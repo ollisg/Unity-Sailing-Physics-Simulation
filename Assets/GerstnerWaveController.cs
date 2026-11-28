@@ -837,6 +837,34 @@ public class GerstnerWaveController : MonoBehaviour
     }
 
     /// <summary>
+    /// Water height (world Y) and water velocity (m/s) at a world position, with one search for
+    /// the source point (cheaper than GetHeight + GetVelocity). Used by HullBuoyancy.
+    /// </summary>
+    public float SampleWater(Vector3 worldPos, out Vector3 velocity)
+    {
+        Vector2 p = FindSourcePoint(new Vector2(worldPos.x, worldPos.z));
+        float kMax = SamplingKMax;
+        float height = 0f;
+        Vector3 v = Vector3.zero;
+        for (int i = 0; i < _count; i++)
+        {
+            Vector4 a = _waveA[i];
+            if (a.w > kMax) continue;
+            Vector4 b = _waveB[i];
+            float phase = a.w * (a.x * p.x + a.y * p.y) + b.z;
+            float s = Mathf.Sin(phase);
+            float c = Mathf.Cos(phase);
+            height += a.z * s;
+            float w = b.y * timeScale;
+            v.x += b.x * a.z * a.x * s * w;
+            v.z += b.x * a.z * a.y * s * w;
+            v.y += -a.z * c * w;
+        }
+        velocity = v;
+        return BaseY + height;
+    }
+
+    /// <summary>
     /// Velocity (m/s) of the water at a world position. Gerstner water moves in circles,
     /// so use it for drag: a floating object is carried along by it, not pushed through still water.
     /// </summary>
