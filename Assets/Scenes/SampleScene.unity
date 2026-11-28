@@ -119,6 +119,11 @@ NavMeshSettings:
     debug:
       m_Flags: 0
   m_NavMeshData: {fileID: 0}
+--- !u!4 &61514349 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 2697417519326995846, guid: 891ad2c3604404cd6826a6b22b12bfd2, type: 3}
+  m_PrefabInstance: {fileID: 1463122659}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &330585543
 GameObject:
   m_ObjectHideFlags: 0
@@ -5525,6 +5530,12 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 891ad2c3604404cd6826a6b22b12bfd2, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1476220322}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 891ad2c3604404cd6826a6b22b12bfd2, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1476220326}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 891ad2c3604404cd6826a6b22b12bfd2, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1476220325}
   m_SourcePrefab: {fileID: 100100000, guid: 891ad2c3604404cd6826a6b22b12bfd2, type: 3}
 --- !u!1 &1476220320 stripped
 GameObject:
@@ -5550,7 +5561,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BoomRig
   boat: {fileID: 1476220324}
   boom: {fileID: 342466268}
-  sail: {fileID: 0}
+  sail: {fileID: 61514349}
   mast: {fileID: 722430579}
   gooseneck: {fileID: 2065275646}
   useSailCloth: 1
@@ -5634,6 +5645,58 @@ Rigidbody:
   m_Interpolate: 1
   m_Constraints: 0
   m_CollisionDetection: 0
+--- !u!114 &1476220325
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1476220320}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6dd10050073344fe7844dd95128d742d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BoatControls
+  rig: {fileID: 1476220322}
+  sailor: {fileID: 2028768295}
+  hikeOutKey: 37
+  hikeInKey: 33
+  hikeSpeed: 0.7
+  easeKey: 18
+  trimKey: 15
+  sheetSpeed: 30
+  minSheetAngle: 0
+  maxSheetAngle: 90
+  showReadout: 1
+--- !u!114 &1476220326
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1476220320}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f57b81f5f9f2b441b88c5ecaa159fea8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HullBuoyancy
+  hull: {fileID: 2117691045}
+  waves: {fileID: 1754560833}
+  lengthColumns: 10
+  widthColumns: 4
+  waterDensity: 1025
+  forwardDrag: 40
+  sideDrag: 900
+  verticalDrag: 2500
+  makeDynamic: 1
+  placeAtWaterline: 1
+  drawColumns: 1
+  columnCount: 0
+  hullVolume: 0
+  submergedVolume: 0
+  buoyancy: 0
+  floatingDraft: 0
+  reserveBuoyancy: 0
 --- !u!1 &1754560828
 GameObject:
   m_ObjectHideFlags: 0
@@ -6141,6 +6204,11 @@ Transform:
 --- !u!4 &2117691043 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -1297019602848362129, guid: 891ad2c3604404cd6826a6b22b12bfd2, type: 3}
+  m_PrefabInstance: {fileID: 1463122659}
+  m_PrefabAsset: {fileID: 0}
+--- !u!33 &2117691045 stripped
+MeshFilter:
+  m_CorrespondingSourceObject: {fileID: -6990193525975602111, guid: 891ad2c3604404cd6826a6b22b12bfd2, type: 3}
   m_PrefabInstance: {fileID: 1463122659}
   m_PrefabAsset: {fileID: 0}
 --- !u!1660057539 &9223372036854775807

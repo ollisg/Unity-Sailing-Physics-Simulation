@@ -1,0 +1,306 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+/// <summary>
+/// Makes the boat float on the Gerstner ocean.
+///
+/// At start the hull mesh is cut into vertical columns (a grid seen from above, like a bed of
+/// nails). For each column we find where the hull bottom and top are by shooting a vertical line
+/// through the mesh. Every physics step each column is checked against the water height under
+/// it: the submerged part of the column displaces water, and Archimedes' upthrust
+/// (ρ·g·volume) pushes up at the middle of that part. Because the columns sit all over the hull,
+/// heel and pitch come out by themselves: the low side is deeper, gets more upthrust and rights
+/// the boat, and the sailor's weight (from BoatMassModel) heels it the other way.
+///
+/// Water drag acts on each submerged column relative to the moving water (the orbital motion of
+/// the waves), with different strengths along, across and up/down the hull: a hull slides
+/// forward easily, resists sideways motion (the centreboard), and is strongly damped vertically.
+///
+/// Needs the boat Rigidbody (made dynamic at start) and a GerstnerWaveController in the scene.
+/// </summary>
+[DefaultExecutionOrder(-50)] // after BoatMassModel (-100), so the mass is already set
+[RequireComponent(typeof(Rigidbody))]
+[DisallowMultipleComponent]
+[AddComponentMenu("Sailing/Hull Buoyancy")]
+public class HullBuoyancy : MonoBehaviour
+{
+    [Tooltip("The hull mesh (found by name 'Hull1' if empty).")]
+    public MeshFilter hull;
+    [Tooltip("Leave empty to use the GerstnerWaveController in the scene.")]
+    public GerstnerWaveController waves;
+
+    [Header("Columns")]
+    [Tooltip("Columns along the hull.")]
+    [Range(2, 24)] public int lengthColumns = 10;
+    [Tooltip("Columns across the hull.")]
+    [Range(2, 12)] public int widthColumns = 4;
+    [Min(1f)] public float waterDensity = 1025f; // sea water
+
+    [Header("Water drag (N per m/s, whole hull submerged)")]
+    [Tooltip("Along the hull. Low: the hull glides.")]
+    [Min(0f)] public float forwardDrag = 40f;
+    [Tooltip("Across the hull. High: the centreboard and hull resist sliding sideways.")]
+    [Min(0f)] public float sideDrag = 900f;
+    [Tooltip("Up and down. Damps bobbing (heave), pitching and rolling.")]
+    [Min(0f)] public float verticalDrag = 2500f;
+
+    [Header("Start")]
+    [Tooltip("Turn the boat's Rigidbody dynamic (not kinematic) at start.")]
+    public bool makeDynamic = true;
+    [Tooltip("Place the boat at its floating depth at start, so it doesn't drop in.")]
+    public bool placeAtWaterline = true;
+
+    [Header("Debug")]
+    public bool drawColumns = true;
+
+    [Header("Read-only")]
+    [SerializeField] int columnCount;
+    [SerializeField] float hullVolume;        // m³, all columns
+    [SerializeField] float submergedVolume;   // m³, this step
+    [SerializeField] float buoyancy;          // N
+    [SerializeField] float floatingDraft;     // m, how deep the hull floats upright in flat water
+    [SerializeField] float reserveBuoyancy;   // total hull buoyancy / weight
+
+    /// <summary>Heel angle in degrees (rotation about the hull's length axis), 0 = upright.</summary>
+    public float HeelDeg => _cols == null ? 0f :
+        Vector3.SignedAngle(Vector3.ProjectOnPlane(Vector3.up, transform.TransformDirection(_fwdL)),
+                            transform.TransformDirection(_upL), transform.TransformDirection(_fwdL));
+    /// <summary>Pitch angle in degrees (bow up positive).</summary>
+    public float PitchDeg => _cols == null ? 0f :
+        Mathf.Asin(Mathf.Clamp(transform.TransformDirection(_fwdL).y, -1f, 1f)) * Mathf.Rad2Deg;
+
+    struct Column
+    {
+        public Vector3 bottom, top; // root-local
+        public float area;          // m², cross-section
+        public float volume;        // m³
+    }
+
+    Rigidbody _rb;
+    Column[] _cols;
+    Vector3 _fwdL, _sideL, _upL;   // hull axes in root-local
+    float _totalArea;
+    float[] _frac;                 // debug: submerged fraction per column
+
+    const int Sub = 3; // sub-rays per column side, to measure the hull outline inside each cell
+
+    void Awake()
+    {
+        _rb = GetComponent<Rigidbody>();
+        if (waves == null) waves = FindAnyObjectByType<GerstnerWaveController>();
+        if (hull == null)
+            foreach (var mf in GetComponentsInChildren<MeshFilter>(true))
+                if (mf.name == "Hull1") { hull = mf; break; }
+    }
+
+    void Start()
+    {
+        if (hull == null || hull.sharedMesh == null)
+        {
+            Debug.LogError("HullBuoyancy: no hull mesh (set Hull, or name the hull object 'Hull1').", this);
+            enabled = false; return;
+        }
+        BuildColumns();
+        if (_cols.Length == 0)
+        {
+            Debug.LogError("HullBuoyancy: couldn't find the hull's bottom and deck. Is the hull mesh closed?", this);
+            enabled = false; return;
+        }
+
+        float weight = _rb.mass * Physics.gravity.magnitude;
+        floatingDraft = FindDraft(_rb.mass);
+        reserveBuoyancy = waterDensity * Physics.gravity.magnitude * hullVolume / Mathf.Max(weight, 1e-3f);
+        Debug.Log($"HullBuoyancy: {columnCount} columns, hull volume {hullVolume:F2} m³. With {_rb.mass:F0} kg " +
+                  $"the boat floats {floatingDraft * 100f:F1} cm deep upright (reserve buoyancy {reserveBuoyancy:F1}×).", this);
+
+        if (placeAtWaterline && waves != null)
+        {
+            // put the hull bottom 'draft' below the water surface under the boat
+            float lowest = float.MaxValue;
+            foreach (var c in _cols) lowest = Mathf.Min(lowest, Vector3.Dot(transform.TransformPoint(c.bottom), Vector3.up));
+            float h = waves.GetHeight(transform.position);
+            transform.position += Vector3.up * (h - floatingDraft - lowest);
+            _rb.position = transform.position;
+        }
+        if (makeDynamic)
+        {
+            _rb.isKinematic = false;
+            _rb.useGravity = true;
+            _rb.linearVelocity = Vector3.zero;
+            _rb.angularVelocity = Vector3.zero;
+        }
+    }
+
+    // ---------- columns ----------
+
+    void BuildColumns()
+    {
+        Mesh mesh = hull.sharedMesh;
+        Vector3[] v = mesh.vertices;
+        int[] tri = mesh.triangles;
+
+        // hull vertices in world space; hull frame: up = world up, forward = long horizontal axis
+        var w = new Vector3[v.Length];
+        Matrix4x4 m = hull.transform.localToWorldMatrix;
+        Vector3 mean = Vector3.zero;
+        for (int i = 0; i < v.Length; i++) { w[i] = m.MultiplyPoint3x4(v[i]); mean += w[i]; }
+        mean /= Mathf.Max(1, v.Length);
+        float cxx = 0, czz = 0, cxz = 0;
+        foreach (var p in w) { float dx = p.x - mean.x, dz = p.z - mean.z; cxx += dx * dx; czz += dz * dz; cxz += dx * dz; }
+        float ang = 0.5f * Mathf.Atan2(2f * cxz, cxx - czz);
+        Vector3 fwd = new Vector3(Mathf.Cos(ang), 0f, Mathf.Sin(ang));
+        Vector3 up = Vector3.up;
+        Vector3 side = Vector3.Cross(up, fwd);
+
+        // hull coordinates (u along, s across, h up)
+        var hc = new Vector3[w.Length];
+        Vector3 min = Vector3.positiveInfinity, max = Vector3.negativeInfinity;
+        for (int i = 0; i < w.Length; i++)
+        {
+            Vector3 d = w[i] - mean;
+            hc[i] = new Vector3(Vector3.Dot(d, fwd), Vector3.Dot(d, side), Vector3.Dot(d, up));
+            min = Vector3.Min(min, hc[i]); max = Vector3.Max(max, hc[i]);
+        }
+
+        float cu = (max.x - min.x) / lengthColumns, cs = (max.y - min.y) / widthColumns;
+        var cols = new List<Column>();
+        var hits = new List<float>();
+        hullVolume = 0f; _totalArea = 0f;
+        for (int iu = 0; iu < lengthColumns; iu++)
+            for (int isd = 0; isd < widthColumns; isd++)
+            {
+                float sumB = 0f, sumT = 0f; int n = 0;
+                for (int a = 0; a < Sub; a++)
+                    for (int b = 0; b < Sub; b++)
+                    {
+                        float u = min.x + cu * (iu + (a + 0.5f) / Sub);
+                        float s = min.y + cs * (isd + (b + 0.5f) / Sub);
+                        hits.Clear();
+                        VerticalHits(hc, tri, u, s, hits);
+                        if (hits.Count < 2) continue;
+                        float lo = float.MaxValue, hi = float.MinValue;
+                        foreach (float h in hits) { lo = Mathf.Min(lo, h); hi = Mathf.Max(hi, h); }
+                        if (hi - lo < 0.01f) continue;
+                        sumB += lo; sumT += hi; n++;
+                    }
+                if (n == 0) continue;
+                float uc = min.x + cu * (iu + 0.5f), sc = min.y + cs * (isd + 0.5f);
+                float bottomH = sumB / n, topH = sumT / n;
+                Vector3 bW = mean + fwd * uc + side * sc + up * bottomH;
+                Vector3 tW = mean + fwd * uc + side * sc + up * topH;
+                float area = cu * cs * n / (Sub * Sub);
+                var col = new Column
+                {
+                    bottom = transform.InverseTransformPoint(bW),
+                    top = transform.InverseTransformPoint(tW),
+                    area = area,
+                    volume = area * (topH - bottomH)
+                };
+                cols.Add(col);
+                hullVolume += col.volume; _totalArea += area;
+            }
+        _cols = cols.ToArray();
+        _frac = new float[_cols.Length];
+        columnCount = _cols.Length;
+        _fwdL = transform.InverseTransformDirection(fwd);
+        _sideL = transform.InverseTransformDirection(side);
+        _upL = transform.InverseTransformDirection(up);
+    }
+
+    // Heights where a vertical line at (u, s) crosses the hull's triangles.
+    static void VerticalHits(Vector3[] hc, int[] tri, float u, float s, List<float> hits)
+    {
+        for (int t = 0; t < tri.Length; t += 3)
+        {
+            Vector3 a = hc[tri[t]], b = hc[tri[t + 1]], c = hc[tri[t + 2]];
+            float d = (b.y - c.y) * (a.x - c.x) + (c.x - b.x) * (a.y - c.y);
+            if (Mathf.Abs(d) < 1e-10f) continue;
+            float l1 = ((b.y - c.y) * (u - c.x) + (c.x - b.x) * (s - c.y)) / d;
+            float l2 = ((c.y - a.y) * (u - c.x) + (a.x - c.x) * (s - c.y)) / d;
+            float l3 = 1f - l1 - l2;
+            if (l1 < 0f || l2 < 0f || l3 < 0f) continue;
+            hits.Add(l1 * a.z + l2 * b.z + l3 * c.z);
+        }
+    }
+
+    // How deep the upright hull floats in flat water with this mass (bisection on the depth).
+    float FindDraft(float mass)
+    {
+        float target = mass / waterDensity; // m³ to displace
+        float lowest = float.MaxValue, highest = float.MinValue;
+        foreach (var c in _cols)
+        {
+            lowest = Mathf.Min(lowest, Vector3.Dot(transform.TransformPoint(c.bottom), Vector3.up));
+            highest = Mathf.Max(highest, Vector3.Dot(transform.TransformPoint(c.top), Vector3.up));
+        }
+        float lo = 0f, hi = highest - lowest;
+        for (int it = 0; it < 40; it++)
+        {
+            float mid = 0.5f * (lo + hi);
+            float vol = 0f;
+            foreach (var c in _cols)
+            {
+                float yb = transform.TransformPoint(c.bottom).y, yt = transform.TransformPoint(c.top).y;
+                float f = Mathf.Clamp01((lowest + mid - yb) / Mathf.Max(yt - yb, 1e-4f));
+                vol += c.volume * f;
+            }
+            if (vol < target) lo = mid; else hi = mid;
+        }
+        return 0.5f * (lo + hi);
+    }
+
+    // ---------- forces ----------
+
+    void FixedUpdate()
+    {
+        if (_cols == null || waves == null || _rb.isKinematic) return;
+        float g = Physics.gravity.magnitude;
+        Vector3 fwd = transform.TransformDirection(_fwdL);
+        Vector3 side = transform.TransformDirection(_sideL);
+        Vector3 up = transform.TransformDirection(_upL);
+        float sub = 0f, lift = 0f;
+
+        for (int i = 0; i < _cols.Length; i++)
+        {
+            var c = _cols[i];
+            Vector3 b = transform.TransformPoint(c.bottom), t = transform.TransformPoint(c.top);
+            Vector3 lowP = b.y <= t.y ? b : t, highP = b.y <= t.y ? t : b;
+            float h = waves.SampleWater(lowP, out Vector3 waterVel);
+            float span = highP.y - lowP.y;
+            float f = span > 1e-4f ? Mathf.Clamp01((h - lowP.y) / span) : (h > lowP.y ? 1f : 0f);
+            _frac[i] = f;
+            if (f <= 0f) continue;
+
+            // Archimedes, at the middle of the submerged part
+            float vol = c.volume * f;
+            Vector3 p = Vector3.Lerp(lowP, highP, 0.5f * f);
+            float fb = waterDensity * g * vol;
+            _rb.AddForceAtPosition(Vector3.up * fb, p);
+
+            // drag against the moving water, per hull axis
+            Vector3 rel = waterVel - _rb.GetPointVelocity(p);
+            float share = f * c.area / _totalArea;
+            Vector3 drag = fwd * (Vector3.Dot(rel, fwd) * forwardDrag)
+                         + side * (Vector3.Dot(rel, side) * sideDrag)
+                         + up * (Vector3.Dot(rel, up) * verticalDrag);
+            _rb.AddForceAtPosition(drag * share, p);
+
+            sub += vol; lift += fb;
+        }
+        submergedVolume = sub;
+        buoyancy = lift;
+    }
+
+    void OnDrawGizmosSelected()
+    {
+        if (!drawColumns || _cols == null) return;
+        for (int i = 0; i < _cols.Length; i++)
+        {
+            Vector3 b = transform.TransformPoint(_cols[i].bottom), t = transform.TransformPoint(_cols[i].top);
+            Gizmos.color = new Color(0.3f, 0.6f, 1f, 0.6f);
+            Gizmos.DrawLine(b, t);
+            float f = _frac != null ? _frac[i] : 0f;
+            if (f > 0f) { Gizmos.color = Color.cyan; Gizmos.DrawLine(b, Vector3.Lerp(b, t, f)); }
+        }
+    }
+}
