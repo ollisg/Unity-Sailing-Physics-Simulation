@@ -797,6 +797,8 @@ public class GerstnerWaveController : MonoBehaviour
     }
 
     float BaseY => waterSurface != null ? waterSurface.position.y : transform.position.y;
+    /// <summary>World Y of the calm (undisturbed) water surface.</summary>
+    public float BaseHeight => BaseY;
 
     /// <summary>World-space water height at a world position.</summary>
     public float GetHeight(Vector3 worldPos)
