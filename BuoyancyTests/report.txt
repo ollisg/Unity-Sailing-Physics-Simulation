@@ -1,0 +1,16 @@
+BUOYANCY TEST  2026-11-28 19:45
+1. STATIC   mass 155.5 kg, water 1025 kg/m³
+   displaced volume 0.1517 m³   expected m/ρ 0.1517 m³   error +0.0 %
+   draft 10.9 cm   heel 10.91°   pitch -0.33°   (ILCA published hull draft ≈ 10 cm)
+   waterplane area 2.81 m²   BM 1.448 m   G above B 0.500 m   GM (roll) 0.948 m   GM (pitch) 12.64 m
+2. HEAVE    lift 10 cm   period 0.656 s   hydrostatic estimate 0.466 s (no added mass)   damping ratio ζ ≈ 0.10   (13 peaks)
+   Real hulls bounce a bit slower than the estimate (the water moved with the hull adds mass).
+3. HEEL     hike   G side shift   heel     predicted (small angle)   righting moment
+            0 %       0.0 cm    10.97°     0.00°                       0 N·m
+           25 %      -8.2 cm    68.30°    -4.92°                     417 N·m
+           50 %     -16.4 cm   175.13°    -9.80°                      24 N·m
+           75 %     -28.3 cm   171.59°   -16.63°                      33 N·m
+           100 %     -37.2 cm   162.32°   -21.41°                      43 N·m
+   Small-angle prediction should match at low heel; at larger heel the real hull shape takes over.
+4. GRID     10x4 -> 20x8 columns
+   volume 0.1517 -> 0.1517 m³ (+0.0 %)   full-hike heel 165.32° -> 160.76°

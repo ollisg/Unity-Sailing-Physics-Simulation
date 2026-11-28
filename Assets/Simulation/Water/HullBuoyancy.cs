@@ -52,6 +52,8 @@ public class HullBuoyancy : MonoBehaviour
 
     [Header("Debug")]
     public bool drawColumns = true;
+    [Tooltip("Testing: ignore the waves and float on flat, still water at the calm sea level.")]
+    public bool flatWater;
 
     [Header("Read-only")]
     [SerializeField] int columnCount;
@@ -79,6 +81,7 @@ public class HullBuoyancy : MonoBehaviour
     Rigidbody _rb;
     Column[] _cols;
     Vector3 _fwdL, _sideL, _upL;   // hull axes in root-local
+    float _cellU, _cellS;          // column cell size (m)
     float _totalArea;
     float[] _frac;                 // debug: submerged fraction per column
 
@@ -150,6 +153,7 @@ public class HullBuoyancy : MonoBehaviour
         float ang = 0.5f * Mathf.Atan2(2f * cxz, cxx - czz);
         Vector3 fwd = new Vector3(Mathf.Cos(ang), 0f, Mathf.Sin(ang));
         Vector3 up = Vector3.up;
+        if (_cols != null) { fwd = HullForward; up = HullUp; } // rebuilding: keep the hull's own frame, even if heeled
         Vector3 side = Vector3.Cross(up, fwd);
 
         // hull coordinates (u along, s across, h up)
@@ -163,6 +167,7 @@ public class HullBuoyancy : MonoBehaviour
         }
 
         float cu = (max.x - min.x) / lengthColumns, cs = (max.y - min.y) / widthColumns;
+        _cellU = cu; _cellS = cs;
         var cols = new List<Column>();
         var hits = new List<float>();
         hullVolume = 0f; _totalArea = 0f;
@@ -249,6 +254,66 @@ public class HullBuoyancy : MonoBehaviour
         return 0.5f * (lo + hi);
     }
 
+    /// <summary>Rebuilds the columns (e.g. after changing Length/Width Columns in Play mode).</summary>
+    public void Rebuild()
+    {
+        BuildColumns();
+    }
+
+    public Vector3 HullForward => transform.TransformDirection(_fwdL);
+    public Vector3 HullSide => transform.TransformDirection(_sideL);
+    public Vector3 HullUp => transform.TransformDirection(_upL);
+    public float WaterDensity => waterDensity;
+
+    /// <summary>Hydrostatics of the hull in its current pose, in flat water at height waterY.</summary>
+    public struct Hydro
+    {
+        public float volume;            // m³ under water
+        public Vector3 centreOfBuoyancy; // world
+        public float waterplaneArea;    // m²
+        public float rollInertia;       // m⁴, waterplane second moment about its centreline (for roll)
+        public float pitchInertia;      // m⁴, about its transverse axis (for pitch)
+        public float lowestBottom;      // world Y of the deepest column bottom
+    }
+
+    public Hydro MeasureFlat(float waterY)
+    {
+        var r = new Hydro { lowestBottom = float.MaxValue };
+        if (_cols == null) return r;
+        Vector3 fwd = HullForward, side = HullSide;
+        Vector3 cbSum = Vector3.zero;
+        float a = 0f, sA = 0f, uA = 0f, s2 = 0f, u2 = 0f;
+        foreach (var c in _cols)
+        {
+            Vector3 b = transform.TransformPoint(c.bottom), t = transform.TransformPoint(c.top);
+            Vector3 lowP = b.y <= t.y ? b : t, highP = b.y <= t.y ? t : b;
+            r.lowestBottom = Mathf.Min(r.lowestBottom, lowP.y);
+            float span = highP.y - lowP.y;
+            float f = span > 1e-4f ? Mathf.Clamp01((waterY - lowP.y) / span) : 0f;
+            if (f <= 0f) continue;
+            float vol = c.volume * f;
+            r.volume += vol;
+            cbSum += Vector3.Lerp(lowP, highP, 0.5f * f) * vol;
+            if (f < 1f) // this column cuts the water surface: part of the waterplane
+            {
+                Vector3 m = 0.5f * (b + t);
+                float sc = Vector3.Dot(m, side), uc = Vector3.Dot(m, fwd);
+                a += c.area; sA += c.area * sc; uA += c.area * uc;
+                s2 += c.area * (sc * sc + _cellS * _cellS / 12f);
+                u2 += c.area * (uc * uc + _cellU * _cellU / 12f);
+            }
+        }
+        if (r.volume > 0f) r.centreOfBuoyancy = cbSum / r.volume;
+        r.waterplaneArea = a;
+        if (a > 0f)
+        {
+            float sm = sA / a, um = uA / a;
+            r.rollInertia = s2 - a * sm * sm;
+            r.pitchInertia = u2 - a * um * um;
+        }
+        return r;
+    }
+
     // ---------- forces ----------
 
     void FixedUpdate()
@@ -265,7 +330,8 @@ public class HullBuoyancy : MonoBehaviour
             var c = _cols[i];
             Vector3 b = transform.TransformPoint(c.bottom), t = transform.TransformPoint(c.top);
             Vector3 lowP = b.y <= t.y ? b : t, highP = b.y <= t.y ? t : b;
-            float h = waves.SampleWater(lowP, out Vector3 waterVel);
+            Vector3 waterVel = Vector3.zero;
+            float h = flatWater ? waves.BaseHeight : waves.SampleWater(lowP, out waterVel);
             float span = highP.y - lowP.y;
             float f = span > 1e-4f ? Mathf.Clamp01((h - lowP.y) / span) : (h > lowP.y ? 1f : 0f);
             _frac[i] = f;
