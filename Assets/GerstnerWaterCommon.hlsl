@@ -355,9 +355,6 @@ half4 ShadeWater(Varyings IN)
     float3 refl = SkyReflection(reflect(-V, N), 1.0 - _Smoothness, IN.positionWS);
     float3 col  = lerp(diffuse, refl, fres);
 
-    // cloud shadows: the reflection dominates the look, so darken the whole surface a bit too
-    col *= lerp(1.0, CloudShadow(IN.positionWS), _CloudShadowDarkening);
-
     // Sun specular
     float3 H = normalize(mainLight.direction + V);
     col += mainLight.color * pow(saturate(dot(N, H)), _SpecularPower) * _Smoothness;
@@ -377,6 +374,9 @@ half4 ShadeWater(Varyings IN)
     }
     float3 foamLit = _FoamColor.rgb * (mainLight.color * (ndl * 0.6 + 0.4) + SampleSH(float3(0, 1, 0)));
     col = lerp(col, foamLit, foam * _FoamColor.a);
+
+    // cloud shadows: the reflection dominates the look, so darken the whole surface (and the foam) too
+    col *= lerp(1.0, CloudShadow(IN.positionWS), _CloudShadowDarkening);
 
     return half4(col, 1.0);
 }

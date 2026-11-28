@@ -75,14 +75,35 @@ public class SkyClouds : MonoBehaviour
     public Color stormSkyTint = new Color(0.62f, 0.66f, 0.72f);
     [Tooltip("How far the sky goes towards the storm colour at full storm.")]
     [Range(0f, 1f)] public float stormSkyAmount = 0.85f;
-    [Tooltip("Play mode: tint the ambient light (the sky light on the boat and sailor) the same way, " +
-             "so models get greyer and darker in a storm too.")]
-    public bool stormAmbient = true;
-    [Tooltip("How much dimmer the sky reflections on models get at full storm.")]
-    [Range(0f, 1f)] public float stormReflectionDim = 0.5f;
     [Tooltip("Play mode: how much weaker the sunlight is overall at full storm (thick, hazy air), " +
              "on top of the cloud shadows.")]
-    [Range(0f, 1f)] public float stormSunDim = 0.3f;
+    [Range(0f, 1f)] public float stormSunDim = 0.5f;
+
+    [Header("Ambient Light")]
+    [Tooltip("Take over Lighting > Environment Lighting with a 3-colour gradient set here (sky above, " +
+             "horizon around, sea below). It looks the same in the editor and in Play mode, and goes " +
+             "grey and darker as storms build. Off = Unity's own ambient, untouched by the weather.")]
+    public bool controlAmbient = true;
+    [Tooltip("Light from above (the open sky). Less blue = warmer models.")]
+    public Color ambientSky = new Color(0.60f, 0.67f, 0.76f);
+    [Tooltip("Light from around the horizon (hits the sides of the sail, hull and sailor).")]
+    public Color ambientHorizon = new Color(0.70f, 0.68f, 0.64f);
+    [Tooltip("Light bounced up from the sea.")]
+    public Color ambientGround = new Color(0.20f, 0.25f, 0.28f);
+    [Range(0f, 2f)] public float ambientIntensity = 1f;
+    [Tooltip("How much darker the ambient light gets at full storm (it is also greyed by the storm tint).")]
+    [Range(0f, 1f)] public float stormAmbientDarken = 0.35f;
+
+    [Header("Environment Reflections")]
+    [Tooltip("Drive Lighting > Environment Reflections > Intensity Multiplier from the wind: Calm value " +
+             "up to Start Wind, easing to Storm value at End Wind.")]
+    public bool controlReflections = true;
+    [Range(0f, 1f)] public float reflectionCalm = 1f;
+    [Range(0f, 1f)] public float reflectionStorm = 0.6f;
+    [Tooltip("Wind speed (m/s) where the reflections start to dim.")]
+    [Min(0f)] public float reflectionStartWind = 7f;
+    [Tooltip("Wind speed (m/s) where they reach the Storm value.")]
+    [Min(0f)] public float reflectionEndWind = 15f;
 
     [Header("Shadows")]
     [Tooltip("How much sunlight a thick cloud blocks.")]
@@ -98,6 +119,8 @@ public class SkyClouds : MonoBehaviour
     [SerializeField, Range(0f, 1f)] float currentCoverage;
     [SerializeField, Range(0f, 1f)] float shadowAtFocus = 1f;
     [SerializeField, Range(0f, 1f)] float stormAmount;
+    [SerializeField] float reflectionIntensity = 1f;
+    float _reflWind = -1f;
 
     const int Size = 256;
     const float DetailScale = 4f; // mip 2 + log2(4) = mip 4 for the detail layer in shadows
@@ -108,9 +131,11 @@ public class SkyClouds : MonoBehaviour
     Vector2 _offA, _offB;
     float _baseIntensity = -1f;
     bool _dimming;
-    UnityEngine.Rendering.SphericalHarmonicsL2 _baseAmbient;
-    float _baseReflection;
-    bool _ambientSaved;
+    // Unity's own environment lighting from before we took over, to give it back
+    [SerializeField, HideInInspector] bool _envTaken;
+    [SerializeField, HideInInspector] UnityEngine.Rendering.AmbientMode _envMode;
+    [SerializeField, HideInInspector] Color _envSky, _envEquator, _envGround;
+    [SerializeField, HideInInspector] float _envIntensity;
 
     static readonly int NoiseId = Shader.PropertyToID("_CloudNoise");
     static readonly int ParamsId = Shader.PropertyToID("_CloudParams");
@@ -131,12 +156,6 @@ public class SkyClouds : MonoBehaviour
         FindRefs();
         BuildNoise();
         if (Application.isPlaying && sun != null) { _baseIntensity = sun.intensity; _dimming = true; }
-        if (Application.isPlaying)
-        {
-            _baseAmbient = RenderSettings.ambientProbe;
-            _baseReflection = RenderSettings.reflectionIntensity;
-            _ambientSaved = true;
-        }
         Push(0f);
     }
 
@@ -144,12 +163,7 @@ public class SkyClouds : MonoBehaviour
     {
         if (_dimming && sun != null && _baseIntensity >= 0f) sun.intensity = _baseIntensity;
         _dimming = false;
-        if (_ambientSaved)
-        {
-            RenderSettings.ambientProbe = _baseAmbient;
-            RenderSettings.reflectionIntensity = _baseReflection;
-            _ambientSaved = false;
-        }
+        ReleaseAmbient();
         Shader.SetGlobalVector(ParamsId, Vector4.zero); // turns the clouds off everywhere
     }
 
@@ -243,7 +257,8 @@ public class SkyClouds : MonoBehaviour
         stormAmount = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(lo, hi, c));
         Color st = stormSkyTint.linear;
         Shader.SetGlobalVector(SkyTintId, new Vector4(st.r, st.g, st.b, stormAmount * stormSkyAmount));
-        if (_ambientSaved) ApplyStormAmbient(st, stormAmount * stormSkyAmount);
+        ApplyAmbient(st);
+        ApplyReflections(dt);
         Shader.SetGlobalVector(SunId, new Vector4(toSun.x, toSun.y, toSun.z, shadowStrength));
 
         // cloud shadow at the boat; dim the sun by it (Play mode only, so the Inspector value stays put)
@@ -262,25 +277,60 @@ public class SkyClouds : MonoBehaviour
         Shader.SetGlobalVector(MiscId, new Vector4(Size, comp, silverLining, domeRadius));
     }
 
-    // Same as StormSky() in SailingClouds.hlsl, applied to the ambient light: each SH coefficient is
-    // greyed (by luminance) and tinted. SH is linear, so this is the same as tinting the sky it came from.
-    void ApplyStormAmbient(Color tint, float amount)
+    // Ambient light as a sky / horizon / ground gradient, greyed and darkened by the storm the same
+    // way the skybox is (StormSky in SailingClouds.hlsl). Unity updates its ambient at once for
+    // gradients, so this is cheap enough to do every frame.
+    void ApplyAmbient(Color stormTintLinear)
     {
-        if (!stormAmbient) amount = 0f;
-        var sh = _baseAmbient;
-        if (amount > 0f)
+        if (!controlAmbient) { ReleaseAmbient(); return; }
+        if (!_envTaken)
         {
-            for (int i = 0; i < 9; i++)
-            {
-                float r = _baseAmbient[0, i], g = _baseAmbient[1, i], b = _baseAmbient[2, i];
-                float lum = 0.2126f * r + 0.7152f * g + 0.0722f * b;
-                sh[0, i] = Mathf.Lerp(r, lum * tint.r, amount);
-                sh[1, i] = Mathf.Lerp(g, lum * tint.g, amount);
-                sh[2, i] = Mathf.Lerp(b, lum * tint.b, amount);
-            }
+            _envMode = RenderSettings.ambientMode;
+            _envSky = RenderSettings.ambientSkyColor;
+            _envEquator = RenderSettings.ambientEquatorColor;
+            _envGround = RenderSettings.ambientGroundColor;
+            _envIntensity = RenderSettings.ambientIntensity;
+            _envTaken = true;
         }
-        RenderSettings.ambientProbe = sh;
-        RenderSettings.reflectionIntensity = _baseReflection * (1f - stormReflectionDim * (stormAmbient ? stormAmount : 0f));
+        float a = stormAmount * stormSkyAmount;
+        float k = ambientIntensity * (1f - stormAmbientDarken * stormAmount);
+        Color tint = stormTintLinear.gamma;
+        RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Trilight;
+        RenderSettings.ambientSkyColor = Storm(ambientSky, tint, a) * k;
+        RenderSettings.ambientEquatorColor = Storm(ambientHorizon, tint, a) * k;
+        RenderSettings.ambientGroundColor = Storm(ambientGround, tint, a) * k;
+    }
+
+    static Color Storm(Color c, Color tint, float a)
+    {
+        float lum = 0.2126f * c.r + 0.7152f * c.g + 0.0722f * c.b;
+        return Color.Lerp(c, new Color(lum * tint.r, lum * tint.g, lum * tint.b), a);
+    }
+
+    // Environment reflection strength from the wind. The wind used here follows the real one
+    // gradually (same timing as the cloud cover), so the reflections fade in step with the sky.
+    void ApplyReflections(float dt)
+    {
+        if (!controlReflections) return;
+        float w = WeatherController.Instance != null ? WeatherController.Instance.WindSpeed : 6f;
+        if (_reflWind < 0f || dt <= 0f || coverageChangeTime <= 0f) _reflWind = w;
+        else _reflWind = Mathf.Lerp(_reflWind, w, Mathf.Clamp01(dt * 3f / coverageChangeTime));
+        float t = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(reflectionStartWind, Mathf.Max(reflectionEndWind, reflectionStartWind + 0.01f), _reflWind));
+        reflectionIntensity = Mathf.Lerp(reflectionCalm, reflectionStorm, t);
+        RenderSettings.reflectionIntensity = reflectionIntensity;
+    }
+
+    // Gives Unity its own environment lighting back.
+    void ReleaseAmbient()
+    {
+        if (!_envTaken) return;
+        RenderSettings.ambientMode = _envMode;
+        RenderSettings.ambientSkyColor = _envSky;
+        RenderSettings.ambientEquatorColor = _envEquator;
+        RenderSettings.ambientGroundColor = _envGround;
+        RenderSettings.ambientIntensity = _envIntensity;
+        _envTaken = false;
+        if (_envMode == UnityEngine.Rendering.AmbientMode.Skybox) DynamicGI.UpdateEnvironment();
     }
 
     // Same as CloudShadow() in SailingClouds.hlsl, on the CPU.
