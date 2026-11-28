@@ -20,11 +20,11 @@ RenderSettings:
   m_FogDensity: 0.01
   m_LinearFogStart: 0
   m_LinearFogEnd: 300
-  m_AmbientSkyColor: {r: 0.212, g: 0.227, b: 0.259, a: 1}
-  m_AmbientEquatorColor: {r: 0.114, g: 0.125, b: 0.133, a: 1}
-  m_AmbientGroundColor: {r: 0.047, g: 0.043, b: 0.035, a: 1}
-  m_AmbientIntensity: 3.26
-  m_AmbientMode: 0
+  m_AmbientSkyColor: {r: 1.078195, g: 1.2183797, b: 1.4028878, a: 1.8608277}
+  m_AmbientEquatorColor: {r: 1.0496376, g: 1.0491226, b: 1.0343357, a: 1.8608277}
+  m_AmbientGroundColor: {r: 0.27264267, g: 0.34298894, b: 0.3921598, a: 1.8608277}
+  m_AmbientIntensity: 2
+  m_AmbientMode: 1
   m_SubtractiveShadowColor: {r: 0.735849, g: 0.735849, b: 0.735849, a: 1}
   m_SkyboxMaterial: {fileID: 2100000, guid: 09dc111fa814b4eb69c287ee114de5a6, type: 2}
   m_HaloStrength: 0.5
@@ -537,9 +537,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::WindParticles
   weather: {fileID: 780220568}
   follow: {fileID: 330585546}
-  density: 1.81
-  streakWidth: 0.047
-  streakLength: 0.272
+  density: 1.1
+  streakWidth: 0.021
+  streakLength: 0.178
   maxOpacity: 0.593
   color: {r: 0.9, g: 0.95, b: 1, a: 1}
   fullOpacityWind: 8
@@ -5911,17 +5911,33 @@ MonoBehaviour:
   silverLining: 0
   horizonFade: 20000
   stormSkyTint: {r: 0.15864186, g: 0.21300258, b: 0.2924528, a: 1}
-  stormSkyAmount: 0.939
-  stormAmbient: 1
-  stormReflectionDim: 0.5
-  stormSunDim: 0.3
+  stormSkyAmount: 0.965
+  stormSunDim: 0.413
+  controlAmbient: 1
+  ambientSky: {r: 0.7971698, g: 0.88621724, b: 1, a: 1}
+  ambientHorizon: {r: 0.7830189, g: 0.76208913, b: 0.7202296, a: 1}
+  ambientGround: {r: 0.2, g: 0.25, b: 0.28, a: 1}
+  ambientIntensity: 2
+  stormAmbientDarken: 0.203
+  controlReflections: 1
+  reflectionCalm: 1
+  reflectionStorm: 0.6
+  reflectionStartWind: 7
+  reflectionEndWind: 15
   shadowStrength: 0.4
-  shadeObjects: 1
+  shadeObjects: 0
   focus: {fileID: 1476220321}
   sun: {fileID: 410087040}
   currentCoverage: 0.453621
   shadowAtFocus: 0.6
   stormAmount: 0.34278905
+  reflectionIntensity: 1
+  _envTaken: 1
+  _envMode: 0
+  _envSky: {r: 0.212, g: 0.227, b: 0.259, a: 1}
+  _envEquator: {r: 0.114, g: 0.125, b: 0.133, a: 1}
+  _envGround: {r: 0.047, g: 0.043, b: 0.035, a: 1}
+  _envIntensity: 2
 --- !u!4 &1983968443
 Transform:
   m_ObjectHideFlags: 0
