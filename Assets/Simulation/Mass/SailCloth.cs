@@ -174,6 +174,21 @@ public class SailCloth : MonoBehaviour
     /// <param name="mastTurns">True when the mast turns with the boom: then the whole rig is one
     /// rigid unit and the luff is simply pinned to it. Otherwise each luff point turns around the
     /// (static) mast centre at its own height.</param>
+    /// <summary>Number of cloth triangles (for the rig's water contact).</summary>
+    public int TriangleCount => _tri != null ? _tri.Length / 3 : 0;
+
+    /// <summary>World positions of the corners of cloth triangle i (current physics step).</summary>
+    public bool GetTriangleWorld(int i, out Vector3 a, out Vector3 b, out Vector3 c)
+    {
+        a = b = c = Vector3.zero;
+        if (_tri == null || _x == null || _root == null || i < 0 || i * 3 + 2 >= _tri.Length) return false;
+        Matrix4x4 m = _root.localToWorldMatrix;
+        a = m.MultiplyPoint3x4(_x[_tri[i * 3]]);
+        b = m.MultiplyPoint3x4(_x[_tri[i * 3 + 1]]);
+        c = m.MultiplyPoint3x4(_x[_tri[i * 3 + 2]]);
+        return true;
+    }
+
     public bool Init(BoomRig rig, Transform root, Transform pivot, Transform mast, float mass, bool mastTurns = false)
     {
         _ready = false;

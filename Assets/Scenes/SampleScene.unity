@@ -20,9 +20,9 @@ RenderSettings:
   m_FogDensity: 0.01
   m_LinearFogStart: 0
   m_LinearFogEnd: 300
-  m_AmbientSkyColor: {r: 1.2777358, g: 1.4326528, b: 1.6339252, a: 1.9165938}
-  m_AmbientEquatorColor: {r: 1.249241, g: 1.2328495, b: 1.191575, a: 1.9165938}
-  m_AmbientGroundColor: {r: 0.32188714, g: 0.403708, b: 0.45709854, a: 1.9165938}
+  m_AmbientSkyColor: {r: 1.078195, g: 1.2183797, b: 1.4028878, a: 1.8608277}
+  m_AmbientEquatorColor: {r: 1.0496376, g: 1.0491226, b: 1.0343357, a: 1.8608277}
+  m_AmbientGroundColor: {r: 0.27264267, g: 0.34298894, b: 0.3921598, a: 1.8608277}
   m_AmbientIntensity: 2
   m_AmbientMode: 1
   m_SubtractiveShadowColor: {r: 0.735849, g: 0.735849, b: 0.735849, a: 1}
@@ -457,7 +457,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bd0bedd0484974c4a8c8c5c410f9b738, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WeatherController
-  windSpeed: 5
+  windSpeed: 6
   windDirection: 34
 --- !u!4 &780220569
 Transform:
@@ -3067,6 +3067,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 891ad2c3604404cd6826a6b22b12bfd2, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1476220328}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 891ad2c3604404cd6826a6b22b12bfd2, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1476220329}
   m_SourcePrefab: {fileID: 100100000, guid: 891ad2c3604404cd6826a6b22b12bfd2, type: 3}
 --- !u!1 &1476220320 stripped
 GameObject:
@@ -3147,6 +3150,7 @@ MonoBehaviour:
   movingParts: []
   hollowFactor: 1.6
   totalMass: 0
+  inertiaScale: 1
   centerOfMassLocal: {x: 0, y: 0, z: 0}
   principalInertia: {x: 0, y: 0, z: 0}
   lateralCentreOfMass: 0
@@ -3324,6 +3328,25 @@ MonoBehaviour:
   drawForces: 1
   leewayDeg: 0
   speedKnots: 0
+--- !u!114 &1476220329
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1476220320}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2219f8f4ab75a47878075d55ccda47f1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CapsizeDrill
+  runOnPlay: 0
+  duration: 9
+  startHeel: 18
+  kp: 0.03
+  kd: 0.006
+  sheetAngle: 60
+  stage: idle
 --- !u!1 &1754560828
 GameObject:
   m_ObjectHideFlags: 0
@@ -3553,11 +3576,11 @@ MonoBehaviour:
   hullWaveFoamHeight: 0.51
   hullWaveFoamSlope: 0.89
   hullWaveFoamRate: 32.4
-  liveSeaWindSpeed: 5
-  livePeakWavelength: 20.75
-  liveWaveHeight: 0.6147225
+  liveSeaWindSpeed: 6
+  livePeakWavelength: 29.88
+  liveWaveHeight: 0.83199364
   liveSteepness: 0.0441
-  liveSpread: 106.29518
+  liveSpread: 103.62275
   liveTurningWaves: 0
 --- !u!114 &1754560899
 MonoBehaviour:
@@ -3647,9 +3670,9 @@ MonoBehaviour:
   shadeObjects: 0
   focus: {fileID: 1476220321}
   sun: {fileID: 410087040}
-  currentCoverage: 0.36168224
+  currentCoverage: 0.453621
   shadowAtFocus: 0.6
-  stormAmount: 0.20543395
+  stormAmount: 0.34278905
   reflectionIntensity: 1
   _envTaken: 1
   _envMode: 0
