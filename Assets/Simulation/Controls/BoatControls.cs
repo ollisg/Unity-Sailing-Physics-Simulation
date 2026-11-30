@@ -5,7 +5,9 @@ using UnityEngine.InputSystem;
 
 /// <summary>
 /// Keyboard / gamepad controls for testing:
-///   W / S (or left stick up/down)        hike out / sit in   -> SailorPose.hike (0..1)
+///   W / S (or left stick up/down)        hike toward the + side / the - side -> SailorPose.hike (-1..1)
+///                                        0 = ducked in the middle; holding S past 0 carries the sailor
+///                                        over (mirrored) to the other side
 ///   D / A (or right / left trigger)      ease / trim the sheet -> BoomRig.sheetMaxAngle
 /// Hiking moves the sailor's mass outboard (SailorMassModel + BoatMassModel), so with buoyancy
 /// on, the boat heels to the other side. The sheet sets how far the boom may swing out.
@@ -101,7 +103,7 @@ public class BoatControls : MonoBehaviour
         }
         if (sailor != null)
         {
-            if (hikeIn != 0f) _hike = Mathf.Clamp01(_hike + Mathf.Clamp(hikeIn, -1f, 1f) * hikeSpeed * dt);
+            if (hikeIn != 0f) _hike = Mathf.Clamp(_hike + Mathf.Clamp(hikeIn, -1f, 1f) * hikeSpeed * dt, -1f, 1f);
             else _hike = sailor.hike; // the Inspector slider still works when no key is held
             sailor.hike = _hike;
         }
@@ -115,7 +117,7 @@ public class BoatControls : MonoBehaviour
         if (!showReadout) return;
         var r = new Rect(10, 10, 260, _foils != null ? 102 : 66);
         GUI.Box(r, GUIContent.none);
-        GUI.Label(new Rect(18, 14, 250, 20), $"Hike  {(sailor != null ? sailor.hike : 0f):P0}   (W out / S in)");
+        GUI.Label(new Rect(18, 14, 250, 20), $"Hike  {(sailor != null ? sailor.hike : 0f):+0.00;-0.00;0.00}   (W + / S -)");
         GUI.Label(new Rect(18, 32, 250, 20), $"Sheet {(rig != null ? rig.sheetMaxAngle : 0f):F0}°   (D ease / A trim)");
         if (_buoy == null) _buoy = GetComponent<HullBuoyancy>();
         if (_buoy != null) GUI.Label(new Rect(18, 50, 250, 20), $"Heel  {_buoy.HeelDeg:F1}°   Pitch {_buoy.PitchDeg:F1}°");

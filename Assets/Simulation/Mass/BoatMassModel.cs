@@ -42,11 +42,16 @@ public class BoatMassModel : MonoBehaviour
     [SerializeField] float totalMass;
     [SerializeField] Vector3 centerOfMassLocal;
     [SerializeField] Vector3 principalInertia;
+    [Tooltip("Whole boat (sailor included): sideways distance of the centre of mass from the hull centreline, m. ≈ 0 at hike 0 with the boom centred; 1 cm ≈ 0.3° of heel.")]
+    [SerializeField] float lateralCentreOfMass;
 
     public float TotalMass => totalMass;
     public Vector3 CenterOfMassLocal => centerOfMassLocal;
+    /// <summary>Whole boat's centre of mass from the hull centreline (m, along the hull's side axis).</summary>
+    public float LateralCentreOfMass => lateralCentreOfMass;
 
     Rigidbody _rb;
+    HullBuoyancy _hull;
     MassAccumulator _fixed;
 
     void Reset()
@@ -72,6 +77,7 @@ public class BoatMassModel : MonoBehaviour
     void Awake()
     {
         _rb = GetComponent<Rigidbody>();
+        _hull = GetComponent<HullBuoyancy>();
         if ((transform.lossyScale - Vector3.one).sqrMagnitude > 1e-4f)
             Debug.LogWarning("BoatMassModel: the boat root should have scale (1,1,1).", this);
 
@@ -140,6 +146,8 @@ public class BoatMassModel : MonoBehaviour
         totalMass = acc.mass;
         centerOfMassLocal = acc.CenterOfMass;
         principalInertia = values;
+        if (_hull != null && _hull.AxesReady)
+            lateralCentreOfMass = _hull.LateralOffsetOf(transform.TransformPoint(acc.CenterOfMass));
     }
 
     void OnDrawGizmosSelected()

@@ -54,6 +54,29 @@ public class SailorMassModel : MassSource
 
     public List<Segment> segments = new List<Segment>();
 
+    [Header("Centreline at zero hike")]
+    [Tooltip("At hike 0 the sailor is ducked in the middle of the boat, but the pose's own centre of mass is a few cm " +
+             "off the centreline. Below Blend Hike that offset is faded out, so the sailor's centre of mass is exactly " +
+             "on the centreline at hike 0 (and does not jump when the model is mirrored to the other side) and fully " +
+             "physical from Blend Hike up.")]
+    public bool centreAtZeroHike = true;
+    [Tooltip("Hike size (0..1) at which the correction has faded out completely.")]
+    [Range(0.02f, 0.5f)] public float blendHike = 0.1f;
+
+    [Header("Centreline (read-only)")]
+    [Tooltip("Sideways offset (m) of the pose's centre of mass at hike 0, + side.")]
+    [SerializeField] float poseOffsetAtZeroPos;
+    [Tooltip("Same, with the model mirrored.")]
+    [SerializeField] float poseOffsetAtZeroNeg;
+    [Tooltip("Sideways shift (m) applied to the sailor's mass this step.")]
+    [SerializeField] float appliedShift;
+    [Tooltip("Sailor's centre of mass from the hull centreline (m) after the shift.")]
+    [SerializeField] float lateralCentreOfMass;
+
+    SailorPose _pose;
+    HullBuoyancy _hull;
+    bool _calibrated;
+
     [Header("Debug (read-only)")]
     [SerializeField] Vector3 worldCenterOfMass;
     [SerializeField] float massFractionTotal;
@@ -88,6 +111,9 @@ public class SailorMassModel : MassSource
     {
         if (segments == null || segments.Count == 0) segments = DefaultSegments();
         Resolve();
+        _pose = GetComponent<SailorPose>();
+        if (_pose == null) _pose = GetComponentInChildren<SailorPose>(true);
+        _hull = GetComponentInParent<HullBuoyancy>();
 
         if (fixAnimatorSettings)
         {
@@ -146,13 +172,82 @@ public class SailorMassModel : MassSource
         return true;
     }
 
+    // Mass-weighted centre of mass of the segments in world space, no correction.
+    bool PoseCentreOfMass(out Vector3 com)
+    {
+        if (!_resolved) Resolve();
+        Vector3 sum = Vector3.zero, trunkCom = transform.position;
+        float mass = 0f, orphan = 0f;
+        bool trunkFound = false;
+        foreach (var s in segments)
+        {
+            float m = bodyMass * s.massFraction;
+            if (!SegmentGeometry(s, out Vector3 c, out _, out _)) { orphan += m; continue; }
+            if (!trunkFound && s.name == "Trunk") { trunkCom = c; trunkFound = true; }
+            sum += c * m; mass += m;
+        }
+        if (orphan > 0f) { sum += trunkCom * orphan; mass += orphan; }
+        com = mass > 0f ? sum / mass : transform.position;
+        return mass > 0f;
+    }
+
+    /// <summary>
+    /// Measures the sideways offset of the pose's centre of mass at hike 0, on both sides (model
+    /// mirrored or not), from the hull centreline. Runs once, the first physics step the hull
+    /// axes exist. Right-click the component > Recalibrate after changing the poses.
+    /// </summary>
+    public bool Calibrate()
+    {
+        if (!Application.isPlaying || _pose == null || _hull == null || !_hull.AxesReady) return false;
+        if (_pose.duck) return false; // wait until the sailor is not ducking
+
+        int side0 = _pose.Side;
+        float mag0 = _pose.Magnitude;
+        _pose.ApplyPoseNow(0f, +1);
+        poseOffsetAtZeroPos = PoseCentreOfMass(out Vector3 cp) ? _hull.LateralOffsetOf(cp) : 0f;
+        _pose.ApplyPoseNow(0f, -1);
+        poseOffsetAtZeroNeg = PoseCentreOfMass(out Vector3 cn) ? _hull.LateralOffsetOf(cn) : 0f;
+        _pose.ApplyPoseNow(mag0, side0);
+        _calibrated = true;
+
+        Debug.Log($"SailorMassModel: pose centre of mass at hike 0 is {poseOffsetAtZeroPos * 100f:+0.0;-0.0;0.0} cm " +
+                  $"({poseOffsetAtZeroNeg * 100f:+0.0;-0.0;0.0} cm mirrored) from the hull centreline; faded out below " +
+                  $"hike {blendHike:0.00}.", this);
+        if (Mathf.Abs(Vector3.Dot(transform.right, _hull.HullSide)) < 0.99f)
+            Debug.LogWarning("SailorMassModel/SailorPose: the sailor's local X axis does not run across the boat, so " +
+                             "the mirrored model is not a true mirror image.", this);
+        float rootOff = _hull.LateralOffsetOf(transform.position);
+        if (Mathf.Abs(rootOff) > 0.02f)
+            Debug.LogWarning($"SailorMassModel/SailorPose: the sailor's origin is {rootOff * 100f:F1} cm off the hull " +
+                             "centreline, so mirroring moves the sailor sideways. Move it onto the centreline.", this);
+        return true;
+    }
+
+    [ContextMenu("Recalibrate")]
+    void Recalibrate() { _calibrated = false; Calibrate(); }
+
+    // Sideways shift that takes the pose's hike-0 offset out near hike 0: exactly cancels it at
+    // hike 0 and fades to nothing at Blend Hike (physical centre of mass from there up).
+    Vector3 CentrelineShift()
+    {
+        appliedShift = 0f;
+        if (!centreAtZeroHike || _pose == null || _hull == null || !_hull.AxesReady) return Vector3.zero;
+        if (!_calibrated && !Calibrate()) return Vector3.zero;
+        float w = Mathf.Clamp01(1f - _pose.Magnitude / Mathf.Max(blendHike, 1e-3f));
+        float c0 = _pose.Side >= 0 ? poseOffsetAtZeroPos : poseOffsetAtZeroNeg;
+        appliedShift = -c0 * w;
+        return _hull.HullSide * appliedShift;
+    }
+
     public override void Accumulate(ref MassAccumulator acc, Vector3 framePos, Quaternion frameRot)
     {
         if (!_resolved) Resolve();
 
+        Vector3 shift = CentrelineShift();
+
         var local = new MassAccumulator();
         float orphanMass = 0f;
-        Vector3 trunkCom = transform.position;
+        Vector3 trunkCom = transform.position + shift;
         bool trunkFound = false;
         Vector3 worldSum = Vector3.zero;
         float worldMass = 0f;
@@ -165,6 +260,7 @@ public class SailorMassModel : MassSource
                 orphanMass += m;
                 continue;
             }
+            com += shift;
             if (!trunkFound && s.name == "Trunk") { trunkCom = com; trunkFound = true; }
 
             local.Add(m, ToFrame(com, framePos, frameRot),
@@ -178,6 +274,7 @@ public class SailorMassModel : MassSource
         }
 
         worldCenterOfMass = worldMass > 0f ? worldSum / worldMass : transform.position;
+        lateralCentreOfMass = _hull != null && _hull.AxesReady ? _hull.LateralOffsetOf(worldCenterOfMass) : 0f;
         acc.Add(local);
     }
 
