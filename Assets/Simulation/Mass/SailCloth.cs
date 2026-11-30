@@ -84,6 +84,35 @@ public class SailCloth : MonoBehaviour
              "smoothly, so stronger wind still fills the sail a bit more but never past this.")]
     [Min(0.1f)] public float maxClothWind = 8f;
 
+    [Header("Force on the boat")]
+    [Tooltip("Push the boat with the wind force on the cloth (real wind, not the softened visual wind). " +
+             "Switch off to look at the sail without it moving the boat.")]
+    public bool applyToBoat = true;
+    [Tooltip("Scales the force on the boat (1 = as computed).")]
+    [Min(0f)] public float boatForceScale = 1f;
+    [Tooltip("Safety ceiling for the force on the boat (N).")]
+    [Min(10f)] public float maxBoatForce = 3000f;
+    [Tooltip("Flow this close to the sail's surface (sine of the angle) counts as luffing: the air runs along the cloth instead of pushing it.")]
+    [Range(0.02f, 0.4f)] public float luffSinAngle = 0.12f;
+
+    [Header("Sail performance (read-only)")]
+    [Tooltip("Force on the boat from the wind on the cloth (world, N).")]
+    [SerializeField] Vector3 sailForce;
+    [Tooltip("Part of the force that pushes the boat forward (N). Negative = braking.")]
+    [SerializeField] float driveForce;
+    [Tooltip("Part of the force that pushes the boat sideways, i.e. heels it and makes leeway (N).")]
+    [SerializeField] float sideForce;
+    [Tooltip("Force the cloth really delivers, divided by the force the same sail would give held in its designed shape " +
+             "in the same wind (along that ideal force). 1 = the air pushes the sail as well as it can; " +
+             "lower = the cloth is blown out of shape, twisted or flapping.")]
+    [Range(0f, 1.5f)] [SerializeField] float sailEfficiency;
+    [Tooltip("1 - efficiency: the share of the ideal force lost to shape and flapping.")]
+    [Range(0f, 1f)] [SerializeField] float flapLoss;
+    [Tooltip("Share of the sail area (0-1) where the air only skims along the cloth (luffing, not pushing).")]
+    [Range(0f, 1f)] [SerializeField] float luffFraction;
+    [Tooltip("How fast the cloth is moving relative to the boat (area average, m/s): a flapping sail is fast, a filled one is still.")]
+    [SerializeField] float flapSpeed;
+
     [Header("Read-only")]
     [SerializeField] int particleCount;
     [SerializeField] int luffCount, footCount, leechCount;
@@ -94,6 +123,15 @@ public class SailCloth : MonoBehaviour
     public Vector3 AeroForce => aeroForce;
     public Vector3 CentreOfEffort => centreOfEffort;
     public bool Ready => _ready;
+    /// <summary>Force the sail puts on the boat (world, N) from the real wind, and its forward / sideways parts.</summary>
+    public Vector3 SailForce => sailForce;
+    public float DriveForce => driveForce;
+    public float SideForce => sideForce;
+    /// <summary>Delivered force / ideal force of the same sail in its designed shape (about 0..1).</summary>
+    public float SailEfficiency => sailEfficiency;
+    public float FlapLoss => flapLoss;
+    public float LuffFraction => luffFraction;
+    public float FlapSpeed => flapSpeed;
 
     // ---- setup ----
     BoomRig _rig;
@@ -111,6 +149,9 @@ public class SailCloth : MonoBehaviour
     // particles (boat-root space)
     Vector3[] _x, _xPrev, _force, _acc;
     Rigidbody _rb;
+    HullBuoyancy _hullB;
+    Matrix4x4 _pivotToRootNow;
+    Vector3[] _restPivot;           // the cloth's designed (flat-lay) shape in pivot space, for the efficiency reference
     Vector3 _prevV, _prevW; bool _hasPrev;
     Vector3[] _good; bool _hasGood; // last healthy shape, in pivot space, to recover from a blow-up
     Vector3[] _xStepPrev, _xDraw;   // positions at the previous physics step / blended for drawing (boat-root space)
@@ -366,6 +407,13 @@ public class SailCloth : MonoBehaviour
         _mesh.MarkDynamic();
         mf.sharedMesh = _mesh;
 
+        // designed shape in pivot space (the boom is at angle 0 here), the reference for "how well does the air push the sail"
+        {
+            Matrix4x4 rootToPivot0 = (_root.worldToLocalMatrix * _pivot.localToWorldMatrix).inverse;
+            _restPivot = new Vector3[n];
+            for (int i = 0; i < n; i++) _restPivot[i] = rootToPivot0.MultiplyPoint3x4(P[i]);
+        }
+        _hullB = _rb != null ? _rb.GetComponent<HullBuoyancy>() : null;
         _ready = true;
         return true;
     }
@@ -532,6 +580,7 @@ public class SailCloth : MonoBehaviour
         var pinNow = _pinNow;
         Matrix4x4 pivotToRoot = _root.worldToLocalMatrix * _pivot.localToWorldMatrix;   // only the boom angle changes this
         Matrix4x4 rootToPivot = pivotToRoot.inverse;
+        _pivotToRootNow = pivotToRoot;
         for (int k = 0; k < _footIdx.Length; k++) pinNow[_footIdx[k]] = pivotToRoot.MultiplyPoint3x4(_footLocal[k]);
         for (int k = 0; k < _luffIdx.Length; k++)
             pinNow[_luffIdx[k]] = _luffCentre[k] + rot * _luffOffset[k];
@@ -565,6 +614,10 @@ public class SailCloth : MonoBehaviour
         wind = invRot * SoftLimit(wind * clothWindGain, maxClothWind);
         Vector3 total = Vector3.zero, momentSum = Vector3.zero; float magSum = 0f;
         float halfRhoCn = 0.5f * airDensity * maxNormalCoefficient * pressureScale;
+        // the real force on the boat: same flat-plate law, but with the real (not softened) wind
+        Vector3 windReal = invRot * (WeatherController.Instance != null ? WeatherController.Instance.WindVector : Vector3.zero);
+        Vector3 totalReal = Vector3.zero, momentReal = Vector3.zero, refReal = Vector3.zero;
+        float magReal = 0f, areaSum = 0f, luffArea = 0f, flapArea = 0f;
         for (int t = 0; t < _tri.Length; t += 3)
         {
             int a = _tri[t], b = _tri[t + 1], c = _tri[t + 2];
@@ -575,6 +628,30 @@ public class SailCloth : MonoBehaviour
             Vector3 centre = (_x[a] + _x[b] + _x[c]) / 3f;
             Vector3 vCloth = ((_x[a] - _xPrev[a]) + (_x[b] - _xPrev[b]) + (_x[c] - _xPrev[c])) / (3f * h);   // relative to the boat
             Vector3 vBoat = _rb != null ? invRot * _rb.GetPointVelocity(rootToWorld.MultiplyPoint3x4(centre)) : Vector3.zero;
+            // real force on the boat and the efficiency reference (the designed shape, same wind, cloth not moving)
+            {
+                float areaT = 0.5f * twoA;
+                Vector3 appR = windReal - vBoat - vCloth;
+                float spR = appR.magnitude;
+                areaSum += areaT; flapArea += areaT * vCloth.magnitude;
+                if (spR > 1e-3f)
+                {
+                    float vnR = Vector3.Dot(appR, nrm);
+                    Vector3 fR = nrm * (halfRhoCn * areaT * spR * vnR);
+                    totalReal += fR; momentReal += centre * fR.magnitude; magReal += fR.magnitude;
+                    if (spR > 0.5f && Mathf.Abs(vnR) / spR < luffSinAngle) luffArea += areaT;
+                }
+                Vector3 c0 = _pivotToRootNow.MultiplyPoint3x4(_restPivot[a]), c1 = _pivotToRootNow.MultiplyPoint3x4(_restPivot[b]), c2 = _pivotToRootNow.MultiplyPoint3x4(_restPivot[c]);
+                Vector3 crR = Vector3.Cross(c1 - c0, c2 - c0);
+                float twoAR = crR.magnitude;
+                if (twoAR > 1e-8f)
+                {
+                    Vector3 nR = crR / twoAR;
+                    Vector3 appI = windReal - vBoat;
+                    float spI = appI.magnitude;
+                    if (spI > 1e-3f) refReal += nR * (halfRhoCn * 0.5f * twoAR * spI * Vector3.Dot(appI, nR));
+                }
+            }
             Vector3 app = SoftLimit(wind - vBoat - vCloth, 1.5f * maxClothWind);   // apparent wind: the boat's own motion is included
             float speed = app.magnitude;
             if (speed < 1e-3f) continue;
@@ -587,6 +664,7 @@ public class SailCloth : MonoBehaviour
             float fm = f.magnitude;
             momentSum += centre * fm; magSum += fm;
         }
+        PublishSailForce(totalReal, momentReal, refReal, magReal, areaSum, luffArea, flapArea, h * subs);
         aeroForce = _root.TransformDirection(total);                        // exposed in world space
         if (magSum > 1e-6f) centreOfEffort = _root.TransformPoint(momentSum / magSum);
 
@@ -651,6 +729,32 @@ public class SailCloth : MonoBehaviour
         {
             for (int i = 0; i < n; i++) _good[i] = rootToPivot.MultiplyPoint3x4(_x[i]);
             _hasGood = true;
+        }
+    }
+
+    // Applies the real wind force to the boat and updates the performance read-outs.
+    void PublishSailForce(Vector3 totalR, Vector3 momentR, Vector3 refR, float magR, float areaSum, float luffArea, float flapArea, float dt)
+    {
+        Vector3 fW = _root.TransformDirection(totalR);
+        if (fW.magnitude > maxBoatForce) fW = fW.normalized * maxBoatForce;
+        sailForce = fW;
+        if (_hullB == null && _rb != null) _hullB = _rb.GetComponent<HullBuoyancy>();
+        if (_hullB != null) { driveForce = Vector3.Dot(fW, _hullB.HullForward); sideForce = Vector3.Dot(fW, _hullB.HullSide); }
+        if (applyToBoat && _rb != null && !_rb.isKinematic && magR > 1e-6f)
+        {
+            Vector3 coe = _root.TransformPoint(momentR / magR);
+            _rb.AddForceAtPosition(fW * boatForceScale, coe, ForceMode.Force);
+        }
+        // read-outs, smoothed over about a quarter of a second
+        float k = 1f - Mathf.Exp(-Mathf.Max(dt, 1e-4f) / 0.25f);
+        float refMag = refR.magnitude;
+        float eff = refMag > 1f ? Mathf.Clamp(Vector3.Dot(totalR, refR / refMag) / refMag, 0f, 1.5f) : sailEfficiency;
+        sailEfficiency = Mathf.Lerp(sailEfficiency, eff, k);
+        flapLoss = Mathf.Clamp01(1f - sailEfficiency);
+        if (areaSum > 1e-6f)
+        {
+            luffFraction = Mathf.Lerp(luffFraction, luffArea / areaSum, k);
+            flapSpeed = Mathf.Lerp(flapSpeed, flapArea / areaSum, k);
         }
     }
 
