@@ -81,6 +81,8 @@ public class HullBuoyancy : MonoBehaviour
     Rigidbody _rb;
     Column[] _cols;
     Vector3 _fwdL, _sideL, _upL;   // hull axes in root-local
+    Vector3 _centreL;              // a point on the hull's centreline, root-local
+    bool _axesReady;
     float _cellU, _cellS;          // column cell size (m)
     float _totalArea;
     float[] _frac;                 // debug: submerged fraction per column
@@ -210,6 +212,9 @@ public class HullBuoyancy : MonoBehaviour
         _fwdL = transform.InverseTransformDirection(fwd);
         _sideL = transform.InverseTransformDirection(side);
         _upL = transform.InverseTransformDirection(up);
+        // middle of the hull's width: the centreline (for a symmetric hull)
+        _centreL = transform.InverseTransformPoint(mean + side * ((min.y + max.y) * 0.5f));
+        _axesReady = true;
     }
 
     // Heights where a vertical line at (u, s) crosses the hull's triangles.
@@ -263,6 +268,12 @@ public class HullBuoyancy : MonoBehaviour
     public Vector3 HullForward => transform.TransformDirection(_fwdL);
     public Vector3 HullSide => transform.TransformDirection(_sideL);
     public Vector3 HullUp => transform.TransformDirection(_upL);
+    /// <summary>True once the hull axes and centreline have been measured (from Start on).</summary>
+    public bool AxesReady => _axesReady;
+    /// <summary>A point on the hull's centreline (middle of the hull's width), in world space.</summary>
+    public Vector3 CentrelinePointWorld => transform.TransformPoint(_centreL);
+    /// <summary>Sideways distance of a world point from the hull's centreline along HullSide (m). Not affected by heel.</summary>
+    public float LateralOffsetOf(Vector3 worldPoint) => Vector3.Dot(worldPoint - CentrelinePointWorld, HullSide);
     public float WaterDensity => waterDensity;
 
     /// <summary>Hydrostatics of the hull in its current pose, in flat water at height waterY.</summary>

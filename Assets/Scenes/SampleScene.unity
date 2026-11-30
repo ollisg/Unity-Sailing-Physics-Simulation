@@ -20,9 +20,9 @@ RenderSettings:
   m_FogDensity: 0.01
   m_LinearFogStart: 0
   m_LinearFogEnd: 300
-  m_AmbientSkyColor: {r: 1.5802273, g: 1.7572936, b: 1.9836942, a: 1.9964006}
-  m_AmbientEquatorColor: {r: 1.5519147, g: 1.5111967, b: 1.4293795, a: 1.9964006}
-  m_AmbientGroundColor: {r: 0.39651868, g: 0.49570897, b: 0.5554164, a: 1.9964006}
+  m_AmbientSkyColor: {r: 1.5943396, g: 1.7724345, b: 2, a: 2}
+  m_AmbientEquatorColor: {r: 1.5660378, g: 1.5241783, b: 1.4404593, a: 2}
+  m_AmbientGroundColor: {r: 0.4, g: 0.5, b: 0.56, a: 2}
   m_AmbientIntensity: 2
   m_AmbientMode: 1
   m_SubtractiveShadowColor: {r: 0.735849, g: 0.735849, b: 0.735849, a: 1}
@@ -428,7 +428,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bd0bedd0484974c4a8c8c5c410f9b738, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WeatherController
-  windSpeed: 2
+  windSpeed: 0
   windDirection: 34
 --- !u!4 &780220569
 Transform:
@@ -3086,6 +3086,7 @@ MonoBehaviour:
   totalMass: 0
   centerOfMassLocal: {x: 0, y: 0, z: 0}
   principalInertia: {x: 0, y: 0, z: 0}
+  lateralCentreOfMass: 0
 --- !u!54 &1476220324
 Rigidbody:
   m_ObjectHideFlags: 0
@@ -3187,6 +3188,7 @@ MonoBehaviour:
   settleTime: 8
   heaveTime: 8
   heaveLift: 0.1
+  smallHeaveLift: 0.02
   heelStepTime: 6
   hikeSteps:
   - 0
@@ -3194,6 +3196,11 @@ MonoBehaviour:
   - 0.5
   - 0.75
   - 1
+  symmetryHikes:
+  - 0.1
+  - 0.25
+  - 0.4
+  gridHike: 0.25
   gridTest: 1
   stage: idle
 --- !u!114 &1476220328
@@ -3464,9 +3471,9 @@ MonoBehaviour:
   foamInjectSoftness: 0.309
   foamDrift: 0
   foamCamera: {fileID: 330585545}
-  liveSeaWindSpeed: 2
-  livePeakWavelength: 3.32
-  liveWaveHeight: 0.13430701
+  liveSeaWindSpeed: 0
+  livePeakWavelength: 0.75
+  liveWaveHeight: 0
   liveSteepness: 0.0441
   liveSpread: 110
   liveTurningWaves: 0
@@ -3538,9 +3545,9 @@ MonoBehaviour:
   shadeObjects: 0
   focus: {fileID: 1476220321}
   sun: {fileID: 410087040}
-  currentCoverage: 0.14890963
-  shadowAtFocus: 0.8843681
-  stormAmount: 0.008865406
+  currentCoverage: 0.099
+  shadowAtFocus: 0.9706522
+  stormAmount: 0
   reflectionIntensity: 1
   _envTaken: 1
   _envMode: 0
@@ -3715,6 +3722,12 @@ MonoBehaviour:
     massFraction: 0.0145
     comFromProximal: 0.5
     radius: 0.04
+  centreAtZeroHike: 1
+  blendHike: 0.1
+  poseOffsetAtZeroPos: 0
+  poseOffsetAtZeroNeg: 0
+  appliedShift: 0
+  lateralCentreOfMass: 0
   worldCenterOfMass: {x: 0, y: 0, z: 0}
   massFractionTotal: 0
 --- !u!1 &2065275645

@@ -8,10 +8,14 @@ using UnityEngine;
 /// <summary>
 /// Automatic validation of HullBuoyancy, run in Play mode. On flat, still water it:
 ///   1. Static   - lets the boat settle and compares the displaced volume with mass / water density.
-///   2. Heave    - lifts the boat 10 cm, lets it go, and measures the bounce period and how fast it
+///   2. Heave    - lifts the boat 2 cm and 10 cm, lets it go, and measures the bounce period and how fast it
 ///                 dies out; compares the period with the hydrostatic estimate T = 2π √(m / ρ g A).
 ///   3. Heel     - steps the sailor's hike 0 -> 100 % and records the steady heel at each step, and
 ///                 compares it with the small-angle estimate tan φ = (side shift of G) / GM.
+///   3c. Righting - static righting-arm curve of the hull, and the equilibrium heel it predicts for each hike step.
+///   3b. Symmetry - hike +h and -h (model mirrored) must give opposite centre of mass and heel.
+///   5. Scorecard - grades the results above against physics laws and against published Laser data (Day 2017);
+///                 overall accuracy % is written to the report and appended to BuoyancyTests/history.csv.
 ///   4. Grid     - repeats the static and full-hike tests with twice as many columns each way, to
 ///                 show the result doesn't depend on the column grid.
 /// Results go to the Console and to CSV files in <project>/BuoyancyTests/.
@@ -26,8 +30,14 @@ public class BuoyancyTest : MonoBehaviour
     [Min(1f)] public float settleTime = 8f;
     [Min(1f)] public float heaveTime = 8f;
     [Min(0.01f)] public float heaveLift = 0.10f;
+    [Tooltip("Second, small drop for the heave test: the hull stays in its linear range (the 10 cm drop is nearly the whole draft).")]
+    [Min(0.005f)] public float smallHeaveLift = 0.02f;
     [Min(1f)] public float heelStepTime = 6f;
     public float[] hikeSteps = { 0f, 0.25f, 0.5f, 0.75f, 1f };
+    [Tooltip("Hike sizes tried on both sides (+h and -h) in the symmetry check. Empty = skip.")]
+    public float[] symmetryHikes = { 0.1f, 0.25f, 0.4f };
+    [Tooltip("Hike used for the column-grid comparison (small enough that the boat does not capsize in flat water without sail force).")]
+    [Range(0.05f, 0.5f)] public float gridHike = 0.25f;
     public bool gridTest = true;
 
     [Header("Read-only")]
@@ -37,6 +47,7 @@ public class BuoyancyTest : MonoBehaviour
     Rigidbody _rb;
     SailorPose _sailor;
     BoomRig _rig;
+    BoatMassModel _mass;
     readonly StringBuilder _report = new StringBuilder();
     string _dir;
 
@@ -48,6 +59,7 @@ public class BuoyancyTest : MonoBehaviour
         _rb = GetComponent<Rigidbody>();
         _sailor = GetComponentInChildren<SailorPose>(true);
         _rig = GetComponentInChildren<BoomRig>(true);
+        _mass = GetComponent<BoatMassModel>();
         bool requested = PlayerPrefs.GetInt(RequestKey, 0) == 1;
         if (requested) { PlayerPrefs.DeleteKey(RequestKey); PlayerPrefs.Save(); }
         if ((runOnPlay || requested) && _b != null) StartCoroutine(Run());
@@ -82,7 +94,13 @@ public class BuoyancyTest : MonoBehaviour
         float draft = _b.waves.BaseHeight - hy.lowestBottom;
         Line($"1. STATIC   mass {m:F1} kg, water {rho:F0} kg/m³");
         Line($"   displaced volume {st.volume:F4} m³   expected m/ρ {vExpected:F4} m³   error {Pct(st.volume, vExpected)}");
-        Line($"   draft {draft * 100f:F1} cm   heel {st.heel:F2}°   pitch {st.pitch:F2}°   (ILCA published hull draft ≈ 10 cm)");
+        Line($"   draft {draft * 100f:F1} cm   heel {st.heel:F2}°   pitch {st.pitch:F2}°   (Day & Nixon 2014: 8.9 cm at 150 kg, 9.4 cm at 160 kg)");
+        if (_mass != null)
+        {
+            float lat0 = _mass.LateralCentreOfMass;
+            Line($"   whole-boat centre of mass from the centreline at hike 0: {lat0 * 100f:+0.0;-0.0;0.0} cm   " +
+                 $"{(Mathf.Abs(lat0) <= 0.01f ? "PASS" : "FAIL")} (limit 1 cm, about 0.3° of heel per cm)");
+        }
 
         // hydrostatics at rest
         Vector3 G = _rb.worldCenterOfMass, B = hy.centreOfBuoyancy, up = _b.HullUp, side = _b.HullSide;
@@ -94,33 +112,73 @@ public class BuoyancyTest : MonoBehaviour
         float Tth = 2f * Mathf.PI * Mathf.Sqrt(m / (rho * g * Mathf.Max(hy.waterplaneArea, 1e-6f)));
         Line($"   waterplane area {hy.waterplaneArea:F2} m²   BM {BM:F3} m   G above B {BGup:F3} m   GM (roll) {GM:F3} m   GM (pitch) {GMl:F2} m");
 
-        // ---------- 2. heave ----------
-        stage = "2/4 heave: lift and release";
-        float yEq = _rb.worldCenterOfMass.y;
-        _rb.position += Vector3.up * heaveLift;
-        _rb.linearVelocity = Vector3.zero; _rb.angularVelocity = Vector3.zero;
-        var t = new List<float>(); var y = new List<float>();
-        float t0 = Time.fixedTime;
-        while (Time.fixedTime - t0 < heaveTime)
+        // ---- scorecard: static checks ----
+        Add(GLaw, "Archimedes: displaced volume = mass / water density", st.volume, vExpected, 0.005f, true, "m³", 2f);
+        Add(GLaw, "Floats level in flat water: heel at hike 0", Mathf.Abs(st.heel), 0f, 0.25f, false, "°");
+        Add(GLaw, "Floats level in flat water: pitch", Mathf.Abs(st.pitch), 0f, 0.5f, false, "°");
+        if (_mass != null)
+            Add(GLaw, "Whole-boat centre of mass on the centreline at hike 0", Mathf.Abs(_mass.LateralCentreOfMass) * 100f, 0f, 1f, false, "cm");
+
+        // Laser reference (Day & Nixon 2014, Table 1: measured hull at 150 / 160 / 170 kg all-up), interpolated at this boat's mass
+        float refLwl = TableAt(m, 3.763f, 3.791f, 3.812f);
+        float refBwl = TableAt(m, 1.095f, 1.103f, 1.111f);
+        float refAw = TableAt(m, 2.813f, 2.859f, 2.901f);
+        float refTc = TableAt(m, 0.089f, 0.094f, 0.099f);
+        float refLcb = TableAt(m, 0.535f, 0.532f, 0.529f);
+        if (WaterlineShape(_b.waves.BaseHeight, hy.centreOfBuoyancy, out float lwl, out float bwl, out float lcb))
         {
-            yield return new WaitForFixedUpdate();
-            t.Add(Time.fixedTime - t0); y.Add(_rb.worldCenterOfMass.y - yEq);
+            Line($"   hull at the waterline: length {lwl:F2} m (Day & Nixon: {refLwl:F2})   beam {bwl:F2} m (Day & Nixon: {refBwl:F2})   " +
+                 $"centre of buoyancy {lcb * 100f:F1} % from the bow (Day & Nixon: {refLcb * 100f:F1} %)");
+            Add(GLaser, "Waterline length", lwl, refLwl, 0.05f, true, "m");
+            Add(GLaser, "Waterline beam", bwl, refBwl, 0.05f, true, "m");
+            Add(GLaser, "Centre of buoyancy, fraction of waterline length from the bow", lcb, refLcb, 0.03f, true, "");
         }
-        HeaveStats(t, y, out float period, out float zeta, out int peaks);
-        var csv = new StringBuilder("time_s,heave_m\n");
-        for (int i = 0; i < t.Count; i++) csv.Append(F(t[i])).Append(',').Append(F(y[i])).Append('\n');
-        File.WriteAllText(Path.Combine(_dir, "heave.csv"), csv.ToString());
-        Line($"2. HEAVE    lift {heaveLift * 100f:F0} cm   period {period:F3} s   hydrostatic estimate {Tth:F3} s (no added mass)   " +
-             $"damping ratio ζ ≈ {zeta:F2}   ({peaks} peaks)");
-        Line("   Real hulls bounce a bit slower than the estimate (the water moved with the hull adds mass).");
+        else Line("   (hull mesh is not readable, waterline shape not checked: enable Read/Write on the hull mesh import)");
+        Add(GLaser, "Waterplane area", hy.waterplaneArea, refAw, 0.05f, true, "m²");
+        Add(GLaser, "Draft of the hull at rest", draft, refTc, 0.05f, true, "m");
+
+        // ---------- 2. heave ----------
+        // Two drop heights: a small one (the hull stays in its linear range) and the 10 cm one,
+        // which is nearly the whole draft, so the waterplane shrinks as the hull lifts.
+        float[] lifts = { smallHeaveLift, heaveLift };
+        float tSmall = float.NaN;
+        for (int li = 0; li < lifts.Length; li++)
+        {
+            float lift = lifts[li];
+            stage = $"2/4 heave: lift {lift * 100f:F0} cm and release";
+            yield return Upright(2f);
+            float yEq = _rb.worldCenterOfMass.y;
+            _rb.position += Vector3.up * lift;
+            _rb.linearVelocity = Vector3.zero; _rb.angularVelocity = Vector3.zero;
+            var t = new List<float>(); var y = new List<float>();
+            float t0 = Time.fixedTime;
+            while (Time.fixedTime - t0 < heaveTime)
+            {
+                yield return new WaitForFixedUpdate();
+                t.Add(Time.fixedTime - t0); y.Add(_rb.worldCenterOfMass.y - yEq);
+            }
+            HeaveStats(t, y, out float period, out float zeta, out int peaks);
+            if (li == 0) tSmall = period;
+            var csv = new StringBuilder("time_s,heave_m\n");
+            for (int i = 0; i < t.Count; i++) csv.Append(F(t[i])).Append(',').Append(F(y[i])).Append('\n');
+            File.WriteAllText(Path.Combine(_dir, li == 0 ? "heave_small.csv" : "heave.csv"), csv.ToString());
+            Line($"2{(char)('a' + li)}. HEAVE   lift {lift * 100f:F0} cm   period {period:F3} s   hydrostatic estimate {Tth:F3} s ({Pct(period, Tth)})   " +
+                 $"damping ratio ζ ≈ {zeta:F2}   ({peaks} peaks)");
+        }
+        Line("   The estimate has no added mass (water moving with the hull), so a real hull bounces a bit slower.");
+        Add(GLaw, "Heave period (2 cm drop) vs hydrostatic estimate 2π√(m / ρ g A)", tSmall, Tth, 0.03f, true, "s", 2f);
 
         // ---------- 3. heel ----------
         var heel = new StringBuilder("hike,com_side_shift_m,heel_deg,predicted_heel_deg,righting_moment_Nm\n");
         Line("3. HEEL     hike   G side shift   heel     predicted (small angle)   righting moment");
         float sideRef = 0f;
+        var gLocals = new List<Vector3>();   // boat-local centre of mass at each hike step
+        var dynHeels = new List<float>();    // measured steady heel at each hike step
+        float fullHikeShift = float.NaN;     // whole-boat centre of mass shift from the centreline at full hike
         for (int k = 0; k < hikeSteps.Length; k++)
         {
             stage = $"3/4 heel: hike {hikeSteps[k]:P0}";
+            yield return Upright(3f);
             SetHike(hikeSteps[k]);
             yield return Settle(heelStepTime);
             var h = Measure(1.5f);
@@ -131,8 +189,11 @@ public class BuoyancyTest : MonoBehaviour
             float shift = Vector3.Dot(Gw - hk.centreOfBuoyancy, Vector3.Cross(Vector3.up, _b.HullForward).normalized);
             float gShift = Vector3.Dot(Gw - transform.position, _b.HullSide);
             if (k == 0) sideRef = gShift;
+            gLocals.Add(_rb.centerOfMass);
+            dynHeels.Add(h.heel);
+            if (hikeSteps[k] >= 0.999f && _mass != null) fullHikeShift = Mathf.Abs(_mass.LateralCentreOfMass);
             float dG = gShift - sideRef;                         // how far hiking moved G across the hull
-            float pred = Mathf.Atan2(dG, Mathf.Max(GM, 1e-4f)) * Mathf.Rad2Deg;
+            float pred = -Mathf.Atan2(dG, Mathf.Max(GM, 1e-4f)) * Mathf.Rad2Deg; // HeelDeg is positive toward -HullSide
             float rm = m * g * Mathf.Abs(shift);                  // = heeling moment at equilibrium
             Line($"           {hikeSteps[k],4:P0}   {dG * 100f,7:F1} cm   {h.heel,6:F2}°   {pred,6:F2}°                  {rm,6:F0} N·m");
             heel.Append(F(hikeSteps[k])).Append(',').Append(F(dG)).Append(',').Append(F(h.heel)).Append(',')
@@ -140,6 +201,142 @@ public class BuoyancyTest : MonoBehaviour
         }
         File.WriteAllText(Path.Combine(_dir, "heel.csv"), heel.ToString());
         Line("   Small-angle prediction should match at low heel; at larger heel the real hull shape takes over.");
+        if (!float.IsNaN(fullHikeShift))
+        {
+            // heeling moment the hiked sailor adds = total weight x sideways shift of the whole-boat centre of mass
+            float hikeMoment = fullHikeShift * m * g;
+            Line($"   hiking moment at full hike {hikeMoment:F0} N·m (Taylor et al., Southampton: 712 ± 38 N·m for hiking poses)");
+            Add(GLaser, "Hiking moment at full hike (Taylor et al.: 712 ± 38 N·m)", hikeMoment, 712f, 0.08f, true, "N·m", 1f,
+                "sailor mass and class not stated in the source");
+        }
+        var sailorMass = GetComponentInChildren<SailorMassModel>(true);
+        if (sailorMass != null && !float.IsNaN(fullHikeShift))
+        {
+            // sailor's centre of mass from the centreline at full hike = whole-boat shift x total mass / sailor mass
+            float crewArm = fullHikeShift * m / sailorMass.bodyMass;
+            const float dayArm = 0.95f * 0.55f * 1.829f;   // Day 2017 section 4: crew CG at most 95 % of the standing CG height (55 % of 1.829 m)
+            Line($"   crew centre of mass at full hike {crewArm:F3} m from the centreline (Day 2017 upper limit for a 1.83 m sailor {dayArm:F3} m)");
+            Add(GLaser, "Crew lever arm at full hike (Day 2017 limit: 0.95 x 0.55 x 1.829 m)", crewArm, dayArm, 0.10f, true, "m");
+        }
+
+        // ---------- 3c. righting curve (static) ----------
+        // No waiting: the hull is rotated by a given heel angle, the waterline that makes the
+        // displaced volume equal mass / density is found (flat water), and the righting arm is the
+        // sideways distance between the centre of buoyancy and the centre of mass. Done with the
+        // sailor ducked (hike 0), and again with the centre of mass of each hike step, which
+        // gives the static equilibrium heel for comparison with the dynamic heel above.
+        {
+            stage = "3c/4 righting curve";
+            yield return Upright(3f);
+            Vector3 gl0 = _rb.centerOfMass;
+            Vector3 axis = _b.HullForward;
+            Quaternion q0 = transform.rotation;
+            float vTarget = _rb.mass / _b.WaterDensity;
+            float sgn = Mathf.Sign(RightingArm(5f, axis, q0, gl0, vTarget));   // restoring = positive at +5°
+            const int Step = 2;
+            int n = 360 / Step + 1;
+            var angles = new float[n];
+            for (int i = 0; i < n; i++) angles[i] = -180f + i * Step;
+
+            int curves = 1 + gLocals.Count;
+            var gz = new float[curves][];
+            for (int c = 0; c < curves; c++)
+            {
+                Vector3 gl = c == 0 ? gl0 : gLocals[c - 1];
+                gz[c] = new float[n];
+                for (int i = 0; i < n; i++) gz[c][i] = sgn * RightingArm(angles[i], axis, q0, gl, vTarget);
+            }
+
+            float W = _rb.mass * Physics.gravity.magnitude;
+            // metacentric height from the curve at a small angle: righting arm / sin φ
+            // metacentric height from the slope of the arm through upright (±4°), so a small sideways offset of the
+            // centre of buoyancy cannot fake a different GM
+            int i0 = 180 / Step, iPlus = i0 + 4 / Step, iMinus = i0 - 4 / Step;
+            float gm = (gz[0][iPlus] - gz[0][iMinus]) / (8f * Mathf.Deg2Rad);
+            float offArm = gz[0][i0];   // righting arm at exactly upright; should be zero
+            float gzMax = 0f, gzMaxAt = 0f, vanish = float.NaN;
+            for (int i = 0; i < n; i++)
+            {
+                if (angles[i] < 0f) continue;
+                if (gz[0][i] > gzMax) { gzMax = gz[0][i]; gzMaxAt = angles[i]; }
+                if (float.IsNaN(vanish) && angles[i] > 0f && gz[0][i] <= 0f) vanish = angles[i];
+            }
+            Line("3c. RIGHTING  static hull curve, flat water, no sail force, sailor ducked (hike 0)");
+            Line($"   GM from the curve slope (±4°) {gm:F3} m (waterplane estimate in step 1: {GM:F3} m)   max righting arm {gzMax:F3} m " +
+                 $"({gzMax * W:F0} N·m) at {gzMaxAt:F0}°   angle of vanishing stability {(float.IsNaN(vanish) ? "none" : vanish.ToString("F0") + "°")}");
+            var rl = new StringBuilder("   righting moment N·m at");
+            foreach (float a in new[] { 10f, 20f, 30f, 40f, 60f, 90f })
+                rl.Append($"  {a:F0}°: {gz[0][(int)((a + 180f) / Step)] * W:F0}");
+            Line(rl.ToString());
+            Line($"   righting arm at exactly upright {offArm * 100f:+0.0;-0.0;0.0} cm (zero if the buoyancy is laterally centred)");
+            Add(GLaw, "Initial roll stiffness: GM from the curve slope vs GM from the waterplane", gm, GM, 0.05f, true, "m", 2f);
+            Add(GLaw, "Upright balance: sideways gap between centre of buoyancy and centre of mass", Mathf.Abs(offArm) * 100f, 0f, 0.5f, false, "cm");
+
+            Line("   hike   static equilibrium heel   dynamic test heel");
+            var rc = new StringBuilder("heel_deg,gz_ducked_m");
+            for (int k = 0; k < gLocals.Count; k++) rc.Append(",gz_hike").Append(F(hikeSteps[k])).Append("_m");
+            rc.Append('\n');
+            for (int k = 0; k < gLocals.Count; k++)
+            {
+                float eq = float.NaN;   // smallest |heel| where the arm crosses zero from negative to positive
+                for (int i = 1; i < n; i++)
+                {
+                    float a0 = gz[k + 1][i - 1], a1 = gz[k + 1][i];
+                    if (a0 < 0f && a1 >= 0f)
+                    {
+                        float ang = angles[i - 1] + Step * (-a0) / (a1 - a0);
+                        if (float.IsNaN(eq) || Mathf.Abs(ang) < Mathf.Abs(eq)) eq = ang;
+                    }
+                }
+                if (!float.IsNaN(eq) && Mathf.Abs(eq) < 40f)
+                    Add(GLaw, $"Settled heel matches the static curve at {hikeSteps[k]:P0} hike", Mathf.Abs(dynHeels[k]), Mathf.Abs(eq), 1.5f, false, "°");
+                Line($"   {hikeSteps[k],4:P0}   {(float.IsNaN(eq) ? "none" : Mathf.Abs(eq).ToString("F1") + "°"),20}   {Mathf.Abs(dynHeels[k]),12:F1}°");
+            }
+            for (int i = 0; i < n; i++)
+            {
+                rc.Append(F(angles[i]));
+                for (int c = 0; c < curves; c++) rc.Append(',').Append(F(gz[c][i]));
+                rc.Append('\n');
+            }
+            File.WriteAllText(Path.Combine(_dir, "righting.csv"), rc.ToString());
+            Line("   Static equilibrium = where the hull's righting arm balances the sailor's shifted weight. If it matches the dynamic heel,");
+            Line("   the hull's static curve alone explains the result; if not, something dynamic (drag, settling) does.");
+        }
+
+        // ---------- 3b. symmetry ----------
+        if (symmetryHikes != null && symmetryHikes.Length > 0)
+        {
+            Line("3b. SYMMETRY the model is mirrored for negative hike, so +h and -h must give opposite results");
+            Line("           hike ±h   G from centreline +h / -h    heel +h / -h        result");
+            var sym = new StringBuilder("hike,lateral_pos_m,lateral_neg_m,heel_pos_deg,heel_neg_deg\n");
+            foreach (float hs in symmetryHikes)
+            {
+                stage = $"3b/4 symmetry: hike ±{hs:P0}";
+                yield return Upright(3f);
+                SetHike(hs);
+                yield return Settle(heelStepTime);
+                var hp = Measure(1.5f);
+                yield return hp.wait;
+                float latP = _mass != null ? _mass.LateralCentreOfMass : 0f;
+                yield return Upright(3f);
+                SetHike(-hs);
+                yield return Settle(heelStepTime);
+                var hn = Measure(1.5f);
+                yield return hn.wait;
+                float latN = _mass != null ? _mass.LateralCentreOfMass : 0f;
+                bool ok = Mathf.Abs(latP + latN) <= 0.01f && Mathf.Abs(hp.heel + hn.heel) <= 1f;
+                Add(GLaw, $"Mirror symmetry at ±{hs:P0} hike: centre of mass", Mathf.Abs(latP + latN) * 100f, 0f, 1f, false, "cm");
+                if (Mathf.Abs(hp.heel) < 30f && Mathf.Abs(hn.heel) < 30f)   // steeper than that the curve is too sensitive to compare
+                    Add(GLaw, $"Mirror symmetry at ±{hs:P0} hike: heel", Mathf.Abs(hp.heel + hn.heel), 0f, 1f, false, "°");
+                Line($"           {hs,6:P0}   {latP * 100f,6:F1} / {latN * 100f,6:F1} cm      {hp.heel,6:F2} / {hn.heel,6:F2}°   {(ok ? "PASS" : "FAIL")}");
+                sym.Append(F(hs)).Append(',').Append(F(latP)).Append(',').Append(F(latN)).Append(',')
+                   .Append(F(hp.heel)).Append(',').Append(F(hn.heel)).Append('\n');
+            }
+            File.WriteAllText(Path.Combine(_dir, "symmetry.csv"), sym.ToString());
+            Line("   PASS = centre of mass within 1 cm and heel within 1° of exactly opposite.");
+            SetHike(0f);
+            yield return Settle(heelStepTime);
+        }
 
         // ---------- 4. grid ----------
         if (gridTest)
@@ -147,17 +344,20 @@ public class BuoyancyTest : MonoBehaviour
             stage = "4/4 grid: fine columns";
             int L = _b.lengthColumns, W = _b.widthColumns;
             float heelCoarse = 0f;
-            { SetHike(1f); yield return Settle(2f); var h = Measure(1f); yield return h.wait; heelCoarse = h.heel; }
-            SetHike(0f); yield return Settle(4f);
+            { yield return Upright(2f); SetHike(gridHike); yield return Settle(heelStepTime); var h = Measure(1.5f); yield return h.wait; heelCoarse = h.heel; }
+            yield return Upright(4f);
             _b.lengthColumns = L * 2; _b.widthColumns = W * 2; _b.Rebuild();
             yield return Settle(settleTime);
             var s2 = Measure(2f); yield return s2.wait;
-            SetHike(1f); yield return Settle(heelStepTime);
+            yield return Upright(2f); SetHike(gridHike); yield return Settle(heelStepTime);
             var h2 = Measure(1.5f); yield return h2.wait;
             Line($"4. GRID     {L}x{W} -> {L * 2}x{W * 2} columns");
-            Line($"   volume {st.volume:F4} -> {s2.volume:F4} m³ ({Pct(s2.volume, st.volume)})   full-hike heel {heelCoarse:F2}° -> {h2.heel:F2}°");
+            Line($"   volume {st.volume:F4} -> {s2.volume:F4} m³ ({Pct(s2.volume, st.volume)})   heel at {gridHike:P0} hike {heelCoarse:F2}° -> {h2.heel:F2}°");
+            Add(GLaw, $"Column grid independence: heel at {gridHike:P0} hike, {L}x{W} vs {L * 2}x{W * 2} columns", Mathf.Abs(heelCoarse), Mathf.Abs(h2.heel), 0.03f, true, "°");
             _b.lengthColumns = L; _b.widthColumns = W; _b.Rebuild();
         }
+
+        Scorecard();
 
         // restore
         _b.flatWater = oldFlat;
@@ -173,6 +373,147 @@ public class BuoyancyTest : MonoBehaviour
     void SetHike(float h) { if (_sailor != null) _sailor.hike = h; }
 
     IEnumerator Settle(float seconds) { yield return new WaitForSeconds(seconds); }
+
+    // Rights the boat (zero heel and pitch, same heading, rotated about its centre of mass), sets
+    // hike 0 and stops it, so a capsized step cannot leak into the next one (an upside-down hull
+    // floats just as stably).
+    IEnumerator Upright(float settleSeconds)
+    {
+        SetHike(0f);
+        Vector3 com = _rb.worldCenterOfMass;
+        Quaternion q = Quaternion.FromToRotation(_b.HullUp, Vector3.up);
+        _rb.rotation = q * _rb.rotation;
+        _rb.position = com + q * (_rb.position - com);
+        _rb.linearVelocity = Vector3.zero; _rb.angularVelocity = Vector3.zero;
+        yield return Settle(settleSeconds);
+    }
+
+
+    // Righting arm (m, sideways distance between centre of buoyancy and centre of mass) of the hull
+    // rotated by heelDeg about its length axis, in flat water, with the centre of mass at
+    // gLocal (boat-local) and the waterline set so the displaced volume is vTarget. The boat's
+    // transform is rotated for the calculation and put back at once (no physics step in between).
+    float RightingArm(float heelDeg, Vector3 axisW, Quaternion q0, Vector3 gLocal, float vTarget)
+    {
+        Quaternion saved = transform.rotation;
+        transform.rotation = Quaternion.AngleAxis(heelDeg, axisW) * q0;
+        float lo = _b.MeasureFlat(0f).lowestBottom, hi = lo + 3f;
+        for (int i = 0; i < 40; i++)
+        {
+            float mid = 0.5f * (lo + hi);
+            if (_b.MeasureFlat(mid).volume < vTarget) lo = mid; else hi = mid;
+        }
+        var hy = _b.MeasureFlat(0.5f * (lo + hi));
+        Vector3 gW = transform.TransformPoint(gLocal);
+        Vector3 sideH = Vector3.Cross(Vector3.up, axisW).normalized;
+        float arm = Vector3.Dot(hy.centreOfBuoyancy - gW, sideH);
+        transform.rotation = saved;
+        return arm;
+    }
+
+    // ---------- scorecard ----------
+    // One graded check. Score 100 % while the error is within `tol`, falling linearly to 0 % at 4 x tol.
+    class Check
+    {
+        public string group, name, unit, note;
+        public float measured, reference, tol, weight;
+        public bool relative;   // error as a fraction of the reference (true) or as an absolute difference in `unit` (false)
+        public float Error => float.IsNaN(measured) || float.IsNaN(reference) ? float.PositiveInfinity
+            : relative ? Mathf.Abs(measured - reference) / Mathf.Max(Mathf.Abs(reference), 1e-9f)
+                       : Mathf.Abs(measured - reference);
+        public float Score => Error <= tol ? 1f : Error >= 4f * tol ? 0f : 1f - (Error - tol) / (3f * tol);
+    }
+
+    readonly List<Check> _checks = new List<Check>();
+    const string GLaw = "Physics laws (the model against theory and against itself)";
+    const string GLaser = "Real Laser (the model against published Laser data: Day & Nixon 2014, Day 2017, Taylor et al.)";
+    public float LastScore { get; private set; }
+
+    void Add(string group, string name, float measured, float reference, float tol, bool relative, string unit, float weight = 1f, string note = "")
+        => _checks.Add(new Check { group = group, name = name, measured = measured, reference = reference, tol = tol,
+                                   relative = relative, unit = unit, weight = weight, note = note });
+
+    // linear table lookup between the three displacements (150, 160, 170 kg) in Day 2017 Table 2, extrapolated outside
+    static float TableAt(float massKg, float a150, float a160, float a170)
+        => massKg <= 160f ? Mathf.LerpUnclamped(a150, a160, (massKg - 150f) / 10f)
+                          : Mathf.LerpUnclamped(a160, a170, (massKg - 160f) / 10f);
+
+    // Waterline length and beam from the hull mesh cut by the water plane (not from the column grid, which is too coarse),
+    // and the centre of buoyancy as a fraction of the waterline length measured from the bow (HullForward = bow).
+    bool WaterlineShape(float waterY, Vector3 centreOfBuoyancy, out float length, out float beam, out float lcbFromBow)
+    {
+        length = beam = lcbFromBow = float.NaN;
+        var mf = _b.hull;
+        if (mf == null || mf.sharedMesh == null || !mf.sharedMesh.isReadable) return false;
+        var mesh = mf.sharedMesh;
+        var v = mesh.vertices; var tri = mesh.triangles;
+        Matrix4x4 M = mf.transform.localToWorldMatrix;
+        Vector3 f = _b.HullForward; f.y = 0f; f.Normalize();
+        Vector3 sd = _b.HullSide; sd.y = 0f; sd.Normalize();
+        var w = new Vector3[v.Length];
+        for (int i = 0; i < v.Length; i++) w[i] = M.MultiplyPoint3x4(v[i]);
+        float fMin = float.MaxValue, fMax = float.MinValue, sMin = float.MaxValue, sMax = float.MinValue;
+        bool any = false;
+        void Cut(Vector3 p, Vector3 q)
+        {
+            if ((p.y - waterY) * (q.y - waterY) >= 0f) return;
+            Vector3 x = p + (q - p) * ((waterY - p.y) / (q.y - p.y));
+            float a = Vector3.Dot(x, f), b = Vector3.Dot(x, sd);
+            if (a < fMin) fMin = a; if (a > fMax) fMax = a;
+            if (b < sMin) sMin = b; if (b > sMax) sMax = b;
+            any = true;
+        }
+        for (int t = 0; t + 2 < tri.Length; t += 3)
+        {
+            Vector3 a = w[tri[t]], b = w[tri[t + 1]], c = w[tri[t + 2]];
+            Cut(a, b); Cut(b, c); Cut(c, a);
+        }
+        if (!any) return false;
+        length = fMax - fMin; beam = sMax - sMin;
+        lcbFromBow = (fMax - Vector3.Dot(centreOfBuoyancy, f)) / Mathf.Max(length, 1e-6f);
+        return true;
+    }
+
+    static string N(float v) => float.IsNaN(v) ? "n/a" : v.ToString("0.###", Inv);
+
+    void Scorecard()
+    {
+        Line("");
+        Line("SCORECARD   each check scores 100 % inside its limit and falls linearly to 0 % at 4 x the limit; weights 1 or 2");
+        float totalW = 0f, totalS = 0f, lawPct = 0f, laserPct = 0f; int pass = 0, count = 0;
+        var csv = new StringBuilder("group,check,measured,reference,error,limit,unit,relative,score,weight\n");
+        foreach (string grp in new[] { GLaw, GLaser })
+        {
+            float gw = 0f, gs = 0f; int gp = 0, gn = 0;
+            Line("  " + grp);
+            foreach (var c in _checks)
+            {
+                if (c.group != grp) continue;
+                bool ok = c.Error <= c.tol; float sc = c.Score;
+                gw += c.weight; gs += sc * c.weight; gn++; if (ok) gp++;
+                string err = c.relative ? (c.Error * 100f).ToString("0.0", Inv) + " %" : N(c.Error) + " " + c.unit;
+                string lim = "≤ " + (c.relative ? (c.tol * 100f).ToString("0.#", Inv) + " %" : N(c.tol) + " " + c.unit);
+                Line($"    {sc * 100f,4:F0} %  {(ok ? "PASS" : "    ")}  {c.name}");
+                Line($"                measured {N(c.measured)}   reference {N(c.reference)} {c.unit}   error {err}   limit {lim}{(c.note.Length > 0 ? "   " + c.note : "")}");
+                csv.Append('"').Append(grp).Append("\",\"").Append(c.name).Append("\",").Append(F(c.measured)).Append(',').Append(F(c.reference)).Append(',')
+                   .Append(F(c.Error)).Append(',').Append(F(c.tol)).Append(',').Append(c.unit).Append(',').Append(c.relative ? 1 : 0).Append(',')
+                   .Append(F(sc)).Append(',').Append(F(c.weight)).Append('\n');
+            }
+            float pct = gw > 0f ? gs / gw * 100f : 0f;
+            if (grp == GLaw) lawPct = pct; else laserPct = pct;
+            Line($"    -> {pct:F1} %  ({gp}/{gn} checks within limit)");
+            totalW += gw; totalS += gs; pass += gp; count += gn;
+        }
+        float overall = totalW > 0f ? totalS / totalW * 100f : 0f;
+        LastScore = overall;
+        Line($"  OVERALL BUOYANCY ACCURACY  {overall:F1} %   ({pass}/{count} checks within limit)   physics laws {lawPct:F1} %   real Laser {laserPct:F1} %");
+        Line("  Not graded yet because there is no reference number in the thesis folder: the shape of the righting curve beyond 10°,");
+        Line("  heave damping and added mass (the damping is a placeholder), wave response, and the hull's drag.");
+        File.WriteAllText(Path.Combine(_dir, "scorecard.csv"), csv.ToString());
+        string hist = Path.Combine(_dir, "history.csv");
+        if (!File.Exists(hist)) File.WriteAllText(hist, "time,overall_pct,physics_laws_pct,real_laser_pct,checks_within_limit,checks\n");
+        File.AppendAllText(hist, $"{System.DateTime.Now:yyyy-MM-dd HH:mm},{F(overall)},{F(lawPct)},{F(laserPct)},{pass},{count}\n");
+    }
 
     class Sample { public float volume, heel, pitch; public IEnumerator wait; }
 

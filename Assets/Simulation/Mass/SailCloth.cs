@@ -4,6 +4,10 @@ using UnityEngine;
 /// <summary>
 /// Custom cloth simulation for the sail (position-based dynamics), replacing Unity's Cloth.
 ///
+/// The cloth is simulated in the boat's own frame (boat-root space), like the boom in BoomRig: it is always drawn in
+/// the boat's (interpolated) pose, so it can't trail behind the hull, and the boat's accelerations and turning reach it
+/// as inertial forces (Boat Inertia). Wind is the apparent wind including the boat's speed.
+///
 /// The physics runs on the sail mesh as modelled (its own vertices); the drawn mesh is subdivided
 /// from it and smoothed (Phong), so the cloth is cheap to simulate but still looks curved.
 /// At start the flat sail mesh is prepared:
@@ -62,6 +66,11 @@ public class SailCloth : MonoBehaviour
     [Tooltip("Draw the cloth between the last two physics steps, so it moves smoothly at any frame rate.")]
     public bool interpolate = true;
 
+    [Header("Boat frame")]
+    [Tooltip("How much of the boat's own motion (acceleration, turning, waves) the cloth feels as inertia. " +
+             "1 = as in reality, 0 = the cloth ignores the boat's motion and only reacts to wind and gravity.")]
+    [Range(0f, 1f)] public float boatInertia = 1f;
+
     [Header("Wind")]
     [Tooltip("Normal force coefficient when the wind hits the cloth side-on (flat plate ~1.2).")]
     [Min(0f)] public float maxNormalCoefficient = 1.2f;
@@ -99,10 +108,12 @@ public class SailCloth : MonoBehaviour
     Vector3[] _pNrm;                // per cloth point normal (world)
     int[] _rvParticle;              // modelled render vertex -> cloth point (used while preparing)
 
-    // particles (world space)
-    Vector3[] _x, _xPrev, _force;
+    // particles (boat-root space)
+    Vector3[] _x, _xPrev, _force, _acc;
+    Rigidbody _rb;
+    Vector3 _prevV, _prevW; bool _hasPrev;
     Vector3[] _good; bool _hasGood; // last healthy shape, in pivot space, to recover from a blow-up
-    Vector3[] _xStepPrev, _xDraw;   // positions at the previous physics step / blended for drawing
+    Vector3[] _xStepPrev, _xDraw;   // positions at the previous physics step / blended for drawing (boat-root space)
     float[] _invMass;
     int[] _tri;                     // particle triangles
     // constraints
@@ -112,7 +123,7 @@ public class SailCloth : MonoBehaviour
     int[] _footIdx; Vector3[] _footLocal;              // in pivot space
     int[] _luffIdx; Vector3[] _luffCentre, _luffOffset; // root space
     Vector3 _axisRoot;
-    Vector3[] _pinPrev, _pinNow;    // per particle, pin targets (world) at the start / end of the step
+    Vector3[] _pinPrev, _pinNow;    // per particle, pin targets (boat-root space) at the start / end of the step
     bool[] _pinned;
 
     // ===================================================================================
@@ -297,12 +308,14 @@ public class SailCloth : MonoBehaviour
         _axisRoot = root.InverseTransformDirection(pivot.up).normalized;
 
         // ---------- state ----------
-        _x = new Vector3[n]; _xPrev = new Vector3[n]; _force = new Vector3[n]; _good = new Vector3[n]; _hasGood = false;
+        _x = new Vector3[n]; _xPrev = new Vector3[n]; _force = new Vector3[n]; _acc = new Vector3[n]; _good = new Vector3[n]; _hasGood = false;
+        _rb = root.GetComponent<Rigidbody>(); if (_rb == null) _rb = root.GetComponentInParent<Rigidbody>();
+        _hasPrev = false;
         _invMass = new float[n]; _pinPrev = new Vector3[n]; _pinNow = new Vector3[n];
         _xStepPrev = new Vector3[n]; _xDraw = new Vector3[n];
         for (int i = 0; i < n; i++)
         {
-            _x[i] = _xPrev[i] = _xStepPrev[i] = root.TransformPoint(P[i]);
+            _x[i] = _xPrev[i] = _xStepPrev[i] = P[i];   // P is already in boat-root space
             float m = Mathf.Max(1e-4f, mass * area[i] / Mathf.Max(totalArea, 1e-6f));
             _invMass[i] = _pinned[i] ? 0f : 1f / m;
             _pinPrev[i] = _x[i];
@@ -517,14 +530,39 @@ public class SailCloth : MonoBehaviour
         // pin targets for the end of this step
         Quaternion rot = Quaternion.AngleAxis(_rig != null ? _rig.SignedAngleDeg : 0f, _axisRoot);
         var pinNow = _pinNow;
-        for (int k = 0; k < _footIdx.Length; k++) pinNow[_footIdx[k]] = _pivot.TransformPoint(_footLocal[k]);
+        Matrix4x4 pivotToRoot = _root.worldToLocalMatrix * _pivot.localToWorldMatrix;   // only the boom angle changes this
+        Matrix4x4 rootToPivot = pivotToRoot.inverse;
+        for (int k = 0; k < _footIdx.Length; k++) pinNow[_footIdx[k]] = pivotToRoot.MultiplyPoint3x4(_footLocal[k]);
         for (int k = 0; k < _luffIdx.Length; k++)
-            pinNow[_luffIdx[k]] = _root.TransformPoint(_luffCentre[k] + rot * _luffOffset[k]);
+            pinNow[_luffIdx[k]] = _luffCentre[k] + rot * _luffOffset[k];
 
-        // wind pressure per triangle (once per step)
+        // The boat's motion (accelerations from the change in velocity since the last step, as in BoomRig)
+        Quaternion invRot = Quaternion.Inverse(_root.rotation);
+        Matrix4x4 rootToWorld = _root.localToWorldMatrix;
+        Vector3 vB = Vector3.zero, wB = Vector3.zero, aB = Vector3.zero, alB = Vector3.zero, comW = _root.position;
+        if (_rb != null)
+        {
+            vB = _rb.linearVelocity; wB = _rb.angularVelocity; comW = _rb.worldCenterOfMass;
+            if (_hasPrev && !_rb.isKinematic) { aB = (vB - _prevV) / dt; alB = (wB - _prevW) / dt; }
+            _prevV = vB; _prevW = wB; _hasPrev = true;
+            if (_rb.isKinematic) wB = Vector3.zero;
+        }
+        Vector3 wLocal = invRot * wB;
+        Vector3 gLocal = useGravity ? invRot * Physics.gravity : Vector3.zero;
+        // acceleration felt in the boat's frame: gravity, minus the frame's acceleration at that point
+        // (centrifugal and Euler terms), minus Coriolis
+        for (int i = 0; i < n; i++)
+        {
+            Vector3 r = rootToWorld.MultiplyPoint3x4(_x[i]) - comW;
+            Vector3 aFrame = aB + Vector3.Cross(alB, r) + Vector3.Cross(wB, Vector3.Cross(wB, r));
+            Vector3 vRel = (_x[i] - _xPrev[i]) / h;
+            _acc[i] = gLocal - boatInertia * (invRot * aFrame + 2f * Vector3.Cross(wLocal, vRel));
+        }
+
+        // wind pressure per triangle (once per step), everything in boat-root space
         for (int i = 0; i < n; i++) _force[i] = Vector3.zero;
         Vector3 wind = WeatherController.Instance != null ? WeatherController.Instance.WindVector : Vector3.zero;
-        wind = SoftLimit(wind * clothWindGain, maxClothWind);
+        wind = invRot * SoftLimit(wind * clothWindGain, maxClothWind);
         Vector3 total = Vector3.zero, momentSum = Vector3.zero; float magSum = 0f;
         float halfRhoCn = 0.5f * airDensity * maxNormalCoefficient * pressureScale;
         for (int t = 0; t < _tri.Length; t += 3)
@@ -535,8 +573,9 @@ public class SailCloth : MonoBehaviour
             if (twoA < 1e-8f) continue;
             Vector3 nrm = cr / twoA;
             Vector3 centre = (_x[a] + _x[b] + _x[c]) / 3f;
-            Vector3 vCloth = ((_x[a] - _xPrev[a]) + (_x[b] - _xPrev[b]) + (_x[c] - _xPrev[c])) / (3f * h);
-            Vector3 app = SoftLimit(wind - vCloth, 1.5f * maxClothWind); // vCloth is world velocity, so the boat's own motion is included
+            Vector3 vCloth = ((_x[a] - _xPrev[a]) + (_x[b] - _xPrev[b]) + (_x[c] - _xPrev[c])) / (3f * h);   // relative to the boat
+            Vector3 vBoat = _rb != null ? invRot * _rb.GetPointVelocity(rootToWorld.MultiplyPoint3x4(centre)) : Vector3.zero;
+            Vector3 app = SoftLimit(wind - vBoat - vCloth, 1.5f * maxClothWind);   // apparent wind: the boat's own motion is included
             float speed = app.magnitude;
             if (speed < 1e-3f) continue;
             float vn = Vector3.Dot(app, nrm);
@@ -548,10 +587,9 @@ public class SailCloth : MonoBehaviour
             float fm = f.magnitude;
             momentSum += centre * fm; magSum += fm;
         }
-        aeroForce = total;
-        if (magSum > 1e-6f) centreOfEffort = momentSum / magSum;
+        aeroForce = _root.TransformDirection(total);                        // exposed in world space
+        if (magSum > 1e-6f) centreOfEffort = _root.TransformPoint(momentSum / magSum);
 
-        Vector3 g = useGravity ? Physics.gravity : Vector3.zero;
         float keep = Mathf.Clamp01(1f - damping * h);
 
         for (int s = 0; s < subs; s++)
@@ -567,7 +605,7 @@ public class SailCloth : MonoBehaviour
                 }
                 Vector3 vel = (_x[i] - _xPrev[i]) * keep;
                 _xPrev[i] = _x[i];
-                _x[i] += vel + (g + _force[i] * _invMass[i]) * (h * h);
+                _x[i] += vel + (_acc[i] + _force[i] * _invMass[i]) * (h * h);
             }
 
             for (int it = 0; it < iterations; it++)
@@ -594,7 +632,7 @@ public class SailCloth : MonoBehaviour
 
         // safety net: if the cloth ever blows up (NaN or flung far away), put it back to the last
         // healthy shape instead of letting it fly off and spam errors
-        Vector3 o = _pivot.position;
+        Vector3 o = pivotToRoot.MultiplyPoint3x4(Vector3.zero);
         bool bad = false;
         for (int i = 0; i < n && !bad; i++)
         {
@@ -605,13 +643,13 @@ public class SailCloth : MonoBehaviour
         {
             for (int i = 0; i < n; i++)
             {
-                Vector3 p = _hasGood ? _pivot.TransformPoint(_good[i]) : (_pinned[i] ? pinNow[i] : o);
+                Vector3 p = _hasGood ? pivotToRoot.MultiplyPoint3x4(_good[i]) : (_pinned[i] ? pinNow[i] : o);
                 _x[i] = _xPrev[i] = _xStepPrev[i] = p;
             }
         }
         else
         {
-            for (int i = 0; i < n; i++) _good[i] = _pivot.InverseTransformPoint(_x[i]);
+            for (int i = 0; i < n; i++) _good[i] = rootToPivot.MultiplyPoint3x4(_x[i]);
             _hasGood = true;
         }
     }
@@ -658,7 +696,7 @@ public class SailCloth : MonoBehaviour
         }
         for (int i = 0; i < n; i++) _pNrm[i] = _pNrm[i].normalized;
 
-        Matrix4x4 toLocal = transform.worldToLocalMatrix;
+        Matrix4x4 toLocal = transform.worldToLocalMatrix * _root.localToWorldMatrix;   // boat-root space -> sail mesh space
         float alpha = smoothing;
         for (int k = 0; k < _fA.Length; k++)
         {
