@@ -5,10 +5,14 @@ using UnityEngine.InputSystem;
 
 /// <summary>
 /// Keyboard / gamepad controls for testing:
-///   W / S (or left stick up/down)        hike toward the + side / the - side -> SailorPose.hike (-1..1)
-///                                        0 = ducked in the middle; holding S past 0 carries the sailor
+///   A / D (or left stick left/right)     hike toward the + side / the - side -> SailorPose.hike (-1..1)
+///                                        0 = ducked in the middle; holding D past 0 carries the sailor
 ///                                        over (mirrored) to the other side
-///   D / A (or right / left trigger)      ease / trim the sheet -> BoomRig.sheetMaxAngle
+///   W / S (or left stick up/down)        ease / trim the sheet (boom line) -> BoomRig.sheetMaxAngle
+///   Left / Right arrow                   rudder
+///   Wind dial (top right, mouse)         click or hold the left mouse button inside the circle: the
+///                                        wind vector points from the centre to the mouse. Centre = calm,
+///                                        edge = Max Wind Speed. Seen from above: right = +X, up = +Z.
 /// Hiking moves the sailor's mass outboard (SailorMassModel + BoatMassModel), so with buoyancy
 /// on, the boat heels to the other side. The sheet sets how far the boom may swing out.
 /// A small on-screen readout shows the values.
@@ -24,16 +28,16 @@ public class BoatControls : MonoBehaviour
 
     [Header("Hiking")]
 #if ENABLE_INPUT_SYSTEM
-    public Key hikeOutKey = Key.W;
-    public Key hikeInKey = Key.S;
+    public Key hikeOutKey = Key.A;
+    public Key hikeInKey = Key.D;
 #endif
     [Tooltip("Hike change per second while a key is held.")]
     [Min(0f)] public float hikeSpeed = 0.7f;
 
     [Header("Mainsheet")]
 #if ENABLE_INPUT_SYSTEM
-    public Key easeKey = Key.D;
-    public Key trimKey = Key.A;
+    public Key easeKey = Key.W;
+    public Key trimKey = Key.S;
 #endif
     [Tooltip("Sheet change in degrees per second while a key is held.")]
     [Min(0f)] public float sheetSpeed = 30f;
@@ -50,6 +54,12 @@ public class BoatControls : MonoBehaviour
     [Range(0f, 35f)] public float maxRudderAngle = 30f;
     [Tooltip("Let go of the keys and the rudder centres itself (degrees per second, 0 = stays put).")]
     [Min(0f)] public float rudderReturnSpeed = 45f;
+
+    [Header("Wind dial")]
+    public bool showWindDial = true;
+    [Min(60f)] public float windDialSize = 150f;
+    [Tooltip("Wind speed at the edge of the dial (m/s).")]
+    [Min(1f)] public float maxWindSpeed = 20f;
 
     [Header("Readout")]
     public bool showReadout = true;
@@ -84,14 +94,14 @@ public class BoatControls : MonoBehaviour
         if (pad != null)
         {
             float y = pad.leftStick.ReadValue().y;
-            if (Mathf.Abs(y) > 0.15f) hikeIn += y;
-            sheetIn += pad.rightTrigger.ReadValue() - pad.leftTrigger.ReadValue();
+            if (Mathf.Abs(y) > 0.15f) sheetIn += y;
             float x = pad.leftStick.ReadValue().x;
-            if (Mathf.Abs(x) > 0.15f) steerIn += x;
+            if (Mathf.Abs(x) > 0.15f) hikeIn -= x;
+            steerIn += pad.rightTrigger.ReadValue() - pad.leftTrigger.ReadValue();
         }
 #else
-        hikeIn = Input.GetAxisRaw("Vertical");
-        sheetIn = Input.GetAxisRaw("Horizontal");
+        hikeIn = Input.GetAxisRaw("Horizontal");
+        sheetIn = Input.GetAxisRaw("Vertical");
 #endif
         float dt = Time.deltaTime;
         if (_foils != null)
@@ -112,19 +122,117 @@ public class BoatControls : MonoBehaviour
                                             minSheetAngle, maxSheetAngle);
     }
 
+    Texture2D _white, _disc;
+    bool _dragWind;
+    SailCloth _cloth;
+
+    void MakeTextures()
+    {
+        if (_white == null) { _white = new Texture2D(1, 1); _white.SetPixel(0, 0, Color.white); _white.Apply(); }
+        if (_disc == null)
+        {
+            const int n = 128;
+            _disc = new Texture2D(n, n, TextureFormat.RGBA32, false) { filterMode = FilterMode.Bilinear };
+            for (int y = 0; y < n; y++)
+                for (int x = 0; x < n; x++)
+                {
+                    float d = Vector2.Distance(new Vector2(x + 0.5f, y + 0.5f), new Vector2(n / 2f, n / 2f)) / (n / 2f);
+                    float fill = Mathf.Clamp01((1f - d) * n / 2f);                    // antialiased edge
+                    float ring = Mathf.Clamp01(1f - Mathf.Abs(d - 0.985f) * n / 2f);  // outline
+                    float mid = Mathf.Clamp01(1f - Mathf.Abs(d - 0.5f) * n / 1.2f);   // half-speed ring
+                    var c = new Color(0.1f, 0.2f, 0.35f, 0.55f * fill);
+                    c = Color.Lerp(c, new Color(1f, 1f, 1f, 0.35f), mid * 0.5f);
+                    c = Color.Lerp(c, new Color(1f, 1f, 1f, 0.9f), ring);
+                    _disc.SetPixel(x, y, c);
+                }
+            _disc.Apply();
+        }
+    }
+
+    // a line of the given thickness from a to b, in GUI space
+    void Line(Vector2 a, Vector2 b, float w, Color col)
+    {
+        Vector2 d = b - a; float len = d.magnitude; if (len < 0.5f) return;
+        var saved = GUI.matrix; var savedCol = GUI.color;
+        GUIUtility.RotateAroundPivot(Mathf.Atan2(d.y, d.x) * Mathf.Rad2Deg, a);
+        GUI.color = col;
+        GUI.DrawTexture(new Rect(a.x, a.y - w * 0.5f, len, w), _white);
+        GUI.matrix = saved; GUI.color = savedCol;
+    }
+
+    void WindDial()
+    {
+        var weather = WeatherController.Instance;
+        if (!showWindDial || weather == null) return;
+        MakeTextures();
+        float size = windDialSize, radius = size * 0.5f;
+        Vector2 centre = new Vector2(Screen.width - size * 0.5f - 14f, size * 0.5f + 28f);
+        var rect = new Rect(centre.x - radius, centre.y - radius, size, size);
+
+        Event e = Event.current;
+        if (e.type == EventType.MouseDown && e.button == 0 && (e.mousePosition - centre).magnitude <= radius) _dragWind = true;
+        if (_dragWind && (e.type == EventType.MouseDown || e.type == EventType.MouseDrag))
+        {
+            Vector2 v = e.mousePosition - centre; v.y = -v.y;        // up on the screen = +Z
+            float speed = Mathf.Clamp01(v.magnitude / radius) * maxWindSpeed;
+            float dir = v.sqrMagnitude < 1f ? weather.windDirection : Mathf.Repeat(Mathf.Atan2(v.y, v.x) * Mathf.Rad2Deg, 360f);
+            weather.SetWind(speed < 0.15f ? 0f : speed, dir);
+            e.Use();
+        }
+        if (e.type == EventType.MouseUp) _dragWind = false;
+
+        if (e.type != EventType.Repaint) return;
+        GUI.DrawTexture(rect, _disc);
+        var label = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontSize = 10 };
+        GUI.Label(new Rect(centre.x - 20, rect.y - 14, 40, 14), "+Z", label);
+        GUI.Label(new Rect(rect.xMax + 0, centre.y - 7, 20, 14), "+X", label);
+
+        float frac = Mathf.Clamp01(weather.windSpeed / maxWindSpeed);
+        float a = weather.windDirection * Mathf.Deg2Rad;
+        Vector2 dirV = new Vector2(Mathf.Cos(a), -Mathf.Sin(a));    // GUI y is down
+        Vector2 tip = centre + dirV * (frac * radius);
+        Color arrow = new Color(1f, 0.85f, 0.2f, 1f);
+        if (frac > 0.01f)
+        {
+            Line(centre, tip, 3f, arrow);
+            Vector2 side = new Vector2(-dirV.y, dirV.x);
+            float h = Mathf.Min(10f, frac * radius);
+            Line(tip, tip - dirV * h + side * h * 0.5f, 3f, arrow);
+            Line(tip, tip - dirV * h - side * h * 0.5f, 3f, arrow);
+        }
+        GUI.DrawTexture(new Rect(centre.x - 3, centre.y - 3, 6, 6), _white);
+        GUI.Label(new Rect(rect.x - 20, rect.yMax + 2, size + 40, 20),
+                  $"Wind {weather.windSpeed:F1} m/s  {weather.windDirection:F0}°", label);
+    }
+
     void OnGUI()
     {
+        WindDial();
         if (!showReadout) return;
-        var r = new Rect(10, 10, 260, _foils != null ? 102 : 66);
+        var r = new Rect(10, 10, 260, (_foils != null ? 102 : 66) + 54);
         GUI.Box(r, GUIContent.none);
-        GUI.Label(new Rect(18, 14, 250, 20), $"Hike  {(sailor != null ? sailor.hike : 0f):+0.00;-0.00;0.00}   (W + / S -)");
-        GUI.Label(new Rect(18, 32, 250, 20), $"Sheet {(rig != null ? rig.sheetMaxAngle : 0f):F0}°   (D ease / A trim)");
+        GUI.Label(new Rect(18, 14, 250, 20), $"Hike  {(sailor != null ? sailor.hike : 0f):+0.00;-0.00;0.00}   (A + / D -)");
+        GUI.Label(new Rect(18, 32, 250, 20), $"Sheet {(rig != null ? rig.sheetMaxAngle : 0f):F0}°   (W ease / S trim)");
         if (_buoy == null) _buoy = GetComponent<HullBuoyancy>();
         if (_buoy != null) GUI.Label(new Rect(18, 50, 250, 20), $"Heel  {_buoy.HeelDeg:F1}°   Pitch {_buoy.PitchDeg:F1}°");
         if (_foils != null)
         {
             GUI.Label(new Rect(18, 68, 250, 20), $"Rudder {_foils.rudderAngle:F0}°   (← / →)");
             GUI.Label(new Rect(18, 86, 250, 20), $"Speed {_foils.SpeedKnots:F1} kn   Leeway {_foils.LeewayDeg:F0}°");
+        }
+        if (_cloth == null && rig != null) _cloth = rig.GetComponentInChildren<SailCloth>(true);
+        if (_cloth == null) _cloth = GetComponentInChildren<SailCloth>(true);
+        float sy = _foils != null ? 104f : 68f;
+        if (_cloth != null && _cloth.Ready)
+        {
+            GUI.Label(new Rect(18, sy + 18, 250, 20), $"Sail push {_cloth.DriveForce:F0} N   side {_cloth.SideForce:F0} N");
+            GUI.Label(new Rect(18, sy + 36, 250, 20), $"Sail eff. {_cloth.SailEfficiency * 100f:F0} %   luff {_cloth.LuffFraction * 100f:F0} %   flap {_cloth.FlapSpeed:F1} m/s");
+        }
+        var wx = WeatherController.Instance;
+        float wy = _foils != null ? 104f : 68f;
+        if (wx != null)
+        {
+            GUI.Label(new Rect(18, wy, 250, 20), $"Wind  {wx.windSpeed:F1} m/s   ");
         }
     }
 }

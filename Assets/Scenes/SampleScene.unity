@@ -3128,11 +3128,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BoatControls
   rig: {fileID: 1476220322}
   sailor: {fileID: 2028768295}
-  hikeOutKey: 37
-  hikeInKey: 33
+  hikeOutKey: 15
+  hikeInKey: 18
   hikeSpeed: 0.7
-  easeKey: 18
-  trimKey: 15
+  easeKey: 37
+  trimKey: 33
   sheetSpeed: 30
   minSheetAngle: 0
   maxSheetAngle: 90
@@ -3156,8 +3156,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::HullBuoyancy
   hull: {fileID: 2117691045}
   waves: {fileID: 1754560833}
-  lengthColumns: 10
-  widthColumns: 4
+  lengthColumns: 20
+  widthColumns: 8
   waterDensity: 1025
   forwardDrag: 40
   sideDrag: 900

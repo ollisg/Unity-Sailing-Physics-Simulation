@@ -112,6 +112,14 @@ public class BuoyancyTest : MonoBehaviour
         float Tth = 2f * Mathf.PI * Mathf.Sqrt(m / (rho * g * Mathf.Max(hy.waterplaneArea, 1e-6f)));
         Line($"   waterplane area {hy.waterplaneArea:F2} m²   BM {BM:F3} m   G above B {BGup:F3} m   GM (roll) {GM:F3} m   GM (pitch) {GMl:F2} m");
 
+        {   // diagnostic: where do B and G sit relative to the hull's centreline, and does HullForward point at the bow?
+            Vector3 cl = _b.CentrelinePointWorld;
+            Transform mastT = _rb.transform.Find("Mast") ?? _rb.GetComponentInChildren<Transform>().Find("Mast");
+            if (mastT == null) foreach (var t in _rb.GetComponentsInChildren<Transform>()) if (t.name.StartsWith("Mast") && !t.name.Contains("Curve")) { mastT = t; break; }
+            string mastInfo = mastT != null ? $"mast is {Vector3.Dot(mastT.position - cl, _b.HullForward):+0.00;-0.00} m along HullForward" : "no mast found";
+            Line($"   DIAG  B sideways of centreline {Vector3.Dot(B - cl, side) * 100f:+0.0;-0.0;0.0} cm   G sideways {Vector3.Dot(G - cl, side) * 100f:+0.0;-0.0;0.0} cm   {mastInfo}");
+        }
+
         // ---- scorecard: static checks ----
         Add(GLaw, "Archimedes: displaced volume = mass / water density", st.volume, vExpected, 0.005f, true, "m³", 2f);
         Add(GLaw, "Floats level in flat water: heel at hike 0", Mathf.Abs(st.heel), 0f, 0.25f, false, "°");
@@ -229,8 +237,11 @@ public class BuoyancyTest : MonoBehaviour
             stage = "3c/4 righting curve";
             yield return Upright(3f);
             Vector3 gl0 = _rb.centerOfMass;
-            Vector3 axis = _b.HullForward;
-            Quaternion q0 = transform.rotation;
+            // the boat may still be swinging after the settle: take the curve's 0° from the exactly upright pose
+            // (hull up = world up), not from wherever the roll happens to be
+            Quaternion fixUp = Quaternion.FromToRotation(_b.HullUp, Vector3.up);
+            Vector3 axis = fixUp * _b.HullForward;
+            Quaternion q0 = fixUp * transform.rotation;
             float vTarget = _rb.mass / _b.WaterDensity;
             float sgn = Mathf.Sign(RightingArm(5f, axis, q0, gl0, vTarget));   // restoring = positive at +5°
             const int Step = 2;
@@ -271,6 +282,11 @@ public class BuoyancyTest : MonoBehaviour
             Line($"   righting arm at exactly upright {offArm * 100f:+0.0;-0.0;0.0} cm (zero if the buoyancy is laterally centred)");
             Add(GLaw, "Initial roll stiffness: GM from the curve slope vs GM from the waterplane", gm, GM, 0.05f, true, "m", 2f);
             Add(GLaw, "Upright balance: sideways gap between centre of buoyancy and centre of mass", Mathf.Abs(offArm) * 100f, 0f, 0.5f, false, "cm");
+            // hull restoring moment at 7.5° of heel, averaged over both sides so the sideways offset above does not count twice
+            float rm75 = W * 0.5f * (ArmAt(gz[0], 7.5f, Step) - ArmAt(gz[0], -7.5f, Step));
+            Line($"   hull restoring moment at 7.5° heel {rm75:F0} N·m (Taylor 2021: about 200 N·m for a Laser)");
+            Add(GLaser, "Hull restoring moment at 7.5° of heel (Taylor thesis: about 200 N·m)", rm75, 200f, 0.15f, true, "N·m", 2f,
+                "single figure, boat condition not stated");
 
             Line("   hike   static equilibrium heel   dynamic test heel");
             var rc = new StringBuilder("heel_deg,gz_ducked_m");
@@ -393,6 +409,7 @@ public class BuoyancyTest : MonoBehaviour
     // rotated by heelDeg about its length axis, in flat water, with the centre of mass at
     // gLocal (boat-local) and the waterline set so the displaced volume is vTarget. The boat's
     // transform is rotated for the calculation and put back at once (no physics step in between).
+    float _dbgB, _dbgG, _dbgWater;
     float RightingArm(float heelDeg, Vector3 axisW, Quaternion q0, Vector3 gLocal, float vTarget)
     {
         Quaternion saved = transform.rotation;
@@ -407,6 +424,7 @@ public class BuoyancyTest : MonoBehaviour
         Vector3 gW = transform.TransformPoint(gLocal);
         Vector3 sideH = Vector3.Cross(Vector3.up, axisW).normalized;
         float arm = Vector3.Dot(hy.centreOfBuoyancy - gW, sideH);
+        _dbgB = _b.LateralOffsetOf(hy.centreOfBuoyancy) * 100f; _dbgG = _b.LateralOffsetOf(gW) * 100f; _dbgWater = 0.5f * (lo + hi);
         transform.rotation = saved;
         return arm;
     }
@@ -426,7 +444,7 @@ public class BuoyancyTest : MonoBehaviour
 
     readonly List<Check> _checks = new List<Check>();
     const string GLaw = "Physics laws (the model against theory and against itself)";
-    const string GLaser = "Real Laser (the model against published Laser data: Day & Nixon 2014, Day 2017, Taylor et al.)";
+    const string GLaser = "Real Laser (the model against published Laser data: Day & Nixon 2014, Day 2017, Taylor 2021)";
     public float LastScore { get; private set; }
 
     void Add(string group, string name, float measured, float reference, float tol, bool relative, string unit, float weight = 1f, string note = "")
@@ -472,6 +490,14 @@ public class BuoyancyTest : MonoBehaviour
         length = fMax - fMin; beam = sMax - sMin;
         lcbFromBow = (fMax - Vector3.Dot(centreOfBuoyancy, f)) / Mathf.Max(length, 1e-6f);
         return true;
+    }
+
+    // righting arm at any heel angle, linearly interpolated on the curve's grid (angles run -180 .. 180 in `step` degrees)
+    static float ArmAt(float[] arm, float angleDeg, int step)
+    {
+        float f = (angleDeg + 180f) / step;
+        int i = Mathf.Clamp(Mathf.FloorToInt(f), 0, arm.Length - 2);
+        return Mathf.Lerp(arm[i], arm[i + 1], Mathf.Clamp01(f - i));
     }
 
     static string N(float v) => float.IsNaN(v) ? "n/a" : v.ToString("0.###", Inv);
