@@ -63,6 +63,13 @@ public class BoatControls : MonoBehaviour
 
     [Header("Readout")]
     public bool showReadout = true;
+    [Tooltip("Scales the whole HUD (readout, speed meter, wind dial).")]
+    [Range(0.5f, 3f)] public float uiScale = 1.3f;
+
+    [Header("Speed meter")]
+    public bool showSpeedMeter = true;
+    [Tooltip("Window for the average and top speed (seconds).")]
+    [Min(5f)] public float speedWindow = 30f;
 
     float _hike;
     FoilForces _foils;
@@ -76,8 +83,48 @@ public class BoatControls : MonoBehaviour
         _foils = GetComponent<FoilForces>();
     }
 
+    // speed history for the meter: (time, knots), oldest first
+    readonly System.Collections.Generic.List<Vector2> _speedLog = new System.Collections.Generic.List<Vector2>();
+    float _speedNow, _speedAvg, _speedTop, _speedBest;
+
+    void SampleSpeed()
+    {
+        if (_foils == null) return;
+        float t = Time.time, v = _foils.SpeedKnots;
+        if (_speedLog.Count > 0 && t < _speedLog[_speedLog.Count - 1].x) { _speedLog.Clear(); _speedBest = 0f; }
+        _speedLog.Add(new Vector2(t, v));
+        int cut = 0;
+        while (cut < _speedLog.Count - 1 && _speedLog[cut].x < t - speedWindow) cut++;
+        if (cut > 0) _speedLog.RemoveRange(0, cut);
+        // time-weighted average over the window, so frame rate does not skew it
+        float sum = 0f, dur = 0f, top = 0f;
+        for (int i = 0; i < _speedLog.Count; i++)
+        {
+            top = Mathf.Max(top, _speedLog[i].y);
+            if (i + 1 < _speedLog.Count)
+            {
+                float dt = _speedLog[i + 1].x - _speedLog[i].x;
+                sum += _speedLog[i].y * dt; dur += dt;
+            }
+        }
+        _speedNow = v; _speedTop = top; _speedAvg = dur > 0.01f ? sum / dur : v;
+        _speedBest = Mathf.Max(_speedBest, v);
+    }
+
+    void SpeedMeter(float y)
+    {
+        if (!showSpeedMeter || _foils == null) return;
+        var box = new Rect(10, y, 260, 74);
+        GUI.Box(box, GUIContent.none);
+        var big = new GUIStyle(GUI.skin.label) { fontSize = 22, fontStyle = FontStyle.Bold };
+        GUI.Label(new Rect(18, y + 4, 240, 30), $"{_speedNow:F1} kn", big);
+        GUI.Label(new Rect(18, y + 36, 250, 20), $"Avg {speedWindow:F0} s  {_speedAvg:F1} kn    Top {_speedTop:F1} kn");
+        GUI.Label(new Rect(18, y + 54, 250, 20), $"Best this run {_speedBest:F1} kn");
+    }
+
     void Update()
     {
+        SampleSpeed();
         float hikeIn = 0f, sheetIn = 0f, steerIn = 0f;
 #if ENABLE_INPUT_SYSTEM
         var kb = Keyboard.current;
@@ -166,7 +213,7 @@ public class BoatControls : MonoBehaviour
         if (!showWindDial || weather == null) return;
         MakeTextures();
         float size = windDialSize, radius = size * 0.5f;
-        Vector2 centre = new Vector2(Screen.width - size * 0.5f - 14f, size * 0.5f + 28f);
+        Vector2 centre = new Vector2(Screen.width / uiScale - size * 0.5f - 14f, size * 0.5f + 28f);
         var rect = new Rect(centre.x - radius, centre.y - radius, size, size);
 
         Event e = Event.current;
@@ -207,6 +254,7 @@ public class BoatControls : MonoBehaviour
 
     void OnGUI()
     {
+        GUI.matrix = Matrix4x4.Scale(new Vector3(uiScale, uiScale, 1f));
         WindDial();
         if (!showReadout) return;
         var r = new Rect(10, 10, 260, (_foils != null ? 102 : 66) + 54);
@@ -234,5 +282,6 @@ public class BoatControls : MonoBehaviour
         {
             GUI.Label(new Rect(18, wy, 250, 20), $"Wind  {wx.windSpeed:F1} m/s   ");
         }
+        SpeedMeter(r.yMax + 6f);
     }
 }
