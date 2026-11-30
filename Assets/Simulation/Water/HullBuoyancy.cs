@@ -123,6 +123,8 @@ public class HullBuoyancy : MonoBehaviour, GerstnerWaveController.IFoamEmitter, 
             Debug.LogError("HullBuoyancy: no hull mesh (set Hull, or name the hull object 'Hull1').", this);
             enabled = false; return;
         }
+        if (GetComponent<RigWaterContact>() == null && GetComponentInChildren<BoomRig>(true) != null)
+            gameObject.AddComponent<RigWaterContact>();   // sail and mast in the water (buoyancy + drag)
         BuildColumns();
         if (_cols.Length == 0)
         {

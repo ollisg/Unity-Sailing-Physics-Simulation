@@ -40,6 +40,8 @@ public class BoatMassModel : MonoBehaviour
 
     [Header("Result (read-only)")]
     [SerializeField] float totalMass;
+    [Tooltip("Multiplies the rotational inertia of the whole boat (1 = as computed from the parts). For experiments.")]
+    [Min(0.1f)] public float inertiaScale = 1f;
     [SerializeField] Vector3 centerOfMassLocal;
     [SerializeField] Vector3 principalInertia;
     [Tooltip("Whole boat (sailor included): sideways distance of the centre of mass from the hull centreline, m. ≈ 0 at hike 0 with the boom centred; 1 cm ≈ 0.3° of heel.")]
@@ -140,7 +142,7 @@ public class BoatMassModel : MonoBehaviour
 
         _rb.mass = acc.mass;
         _rb.centerOfMass = acc.CenterOfMass;
-        _rb.inertiaTensor = values;
+        _rb.inertiaTensor = values * Mathf.Max(inertiaScale, 0.1f);
         _rb.inertiaTensorRotation = axes;
 
         totalMass = acc.mass;
