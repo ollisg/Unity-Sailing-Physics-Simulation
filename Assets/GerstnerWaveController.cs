@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
@@ -150,6 +151,24 @@ public class GerstnerWaveController : MonoBehaviour
     [Tooltip("Optional. The foam map is centred on this camera. Empty = Camera.main.")]
     public Camera foamCamera;
 
+    [Header("Hull Waves (Play mode only; needs Persistent Foam)")]
+    [Tooltip("Simulate the waves the hull pushes up (bow wave, wake). They lift the water surface and make foam where they break.")]
+    public bool hullWaves = true;
+    [Tooltip("How fast the hull's waves travel (m/s). The wake only forms a V once the boat is faster than this; slower waves make a narrower V.")]
+    [Min(0.3f)] public float hullWaveSpeed = 1.6f;
+    [Tooltip("How strongly gravity pulls the raised or lowered water back to flat (rad/s). Higher = waves stay closer to the hull and settle sooner; also makes them more water-like.")]
+    [Range(0.5f, 8f)] public float hullWaveRestore = 3f;
+    [Tooltip("Seconds until the hull's waves have died down to about a third.")]
+    [Min(0.1f)] public float hullWaveLifetime = 2.5f;
+    [Tooltip("Scale of the hull waves on the water surface (1 = as simulated).")]
+    [Range(0f, 4f)] public float hullWaveHeight = 1f;
+    [Tooltip("Wave height (m) above which the hull's waves start to make foam.")]
+    [Min(0.005f)] public float hullWaveFoamHeight = 0.05f;
+    [Tooltip("Wave slope above which the hull's waves start to make foam.")]
+    [Min(0.02f)] public float hullWaveFoamSlope = 0.2f;
+    [Tooltip("How quickly breaking hull waves lay down foam.")]
+    [Min(0f)] public float hullWaveFoamRate = 8f;
+
     [Header("Live Sea State (read-only, overwritten every frame)")]
     [SerializeField] float liveSeaWindSpeed;
     [SerializeField] float livePeakWavelength;
@@ -177,6 +196,50 @@ public class GerstnerWaveController : MonoBehaviour
     static readonly int FmThresholdId = Shader.PropertyToID("_Threshold");
     static readonly int FmSoftnessId = Shader.PropertyToID("_Softness");
     static readonly int FmKCutId = Shader.PropertyToID("_KCut");
+    static readonly int FmSourcesId = Shader.PropertyToID("_Sources");
+    static readonly int FmSourceCountId = Shader.PropertyToID("_SourceCount");
+    static readonly int FmSourceDtId = Shader.PropertyToID("_SourceDt");
+
+    /// <summary>Things that lay foam on the water (the hull): they register here and the foam map asks them every update.</summary>
+    public interface IFoamEmitter
+    {
+        /// <summary>Append foam stamps (x = world X, y = world Z, z = radius in m, w = foam per second) to dst starting at count; return the new count.</summary>
+        int CollectFoam(Vector4[] dst, int count);
+    }
+    public static readonly List<IFoamEmitter> FoamEmitters = new List<IFoamEmitter>();
+
+    /// <summary>Things that push the water (the hull): the wave map asks them every update.</summary>
+    public interface IWaveEmitter
+    {
+        /// <summary>Append pushes (x = world X, y = world Z, z = radius in m, w = upward push in m/s^2) to dst starting at count; return the new count.</summary>
+        int CollectWaves(Vector4[] dst, int count);
+    }
+    public static readonly List<IWaveEmitter> WaveEmitters = new List<IWaveEmitter>();
+    readonly Vector4[] _waveSources = new Vector4[128];
+
+    static readonly int HwMapId = Shader.PropertyToID("_HullWaveMap");
+    static readonly int HwParamsId = Shader.PropertyToID("_HullWaveParams");
+    static readonly int HwInfoId = Shader.PropertyToID("_HullWaveInfo");
+    static readonly int HwKId = Shader.PropertyToID("_K");
+    static readonly int HwBId = Shader.PropertyToID("_B");
+    static readonly int HwVDampId = Shader.PropertyToID("_VDamp");
+    static readonly int HwHDampId = Shader.PropertyToID("_HDamp");
+    static readonly int HwStepDtId = Shader.PropertyToID("_StepDt");
+    static readonly int WaveTexId = Shader.PropertyToID("_WaveTex");
+    static readonly int WaveFoamOnId = Shader.PropertyToID("_WaveFoamOn");
+    static readonly int WaveFoamRateId = Shader.PropertyToID("_WaveFoamRate");
+    static readonly int WaveFoamHeightId = Shader.PropertyToID("_WaveFoamHeight");
+    static readonly int WaveFoamSlopeId = Shader.PropertyToID("_WaveFoamSlope");
+
+    // hull wave map state
+    RenderTexture _wvA, _wvB; // _wvA = latest
+    Material _wvMat;
+    int _wvRes; float _wvSize;
+    int _wvOriginX, _wvOriginZ;
+    bool _wvValid;
+    float _wvAcc;
+    const int MaxFoamSources = 128;
+    readonly Vector4[] _foamSources = new Vector4[MaxFoamSources];
 
     static readonly int SkyTexId = Shader.PropertyToID("_SkyTex");
     static readonly int SkyCubeId = Shader.PropertyToID("_SkyCube");
@@ -291,6 +354,7 @@ public class GerstnerWaveController : MonoBehaviour
     void OnDisable()
     {
         DisableFoamMap();
+        DisableHullWaves();
     }
 
     /// <summary>
@@ -682,6 +746,7 @@ public class GerstnerWaveController : MonoBehaviour
         {
             if (_foamA != null || _foamMat != null) DisableFoamMap();
             else waterMaterial.SetVector(FoamMapParamsId, Vector4.zero);
+            DisableHullWaves();
             return;
         }
 
@@ -740,6 +805,21 @@ public class GerstnerWaveController : MonoBehaviour
         _foamMat.SetFloat(FmThresholdId, foamInjectThreshold);
         _foamMat.SetFloat(FmSoftnessId, foamInjectSoftness);
         _foamMat.SetFloat(FmKCutId, kcut);
+        int srcCount = 0;
+        foreach (var e in FoamEmitters) if (e != null) srcCount = e.CollectFoam(_foamSources, srcCount);
+        _foamMat.SetVectorArray(FmSourcesId, _foamSources);
+        _foamMat.SetFloat(FmSourceCountId, srcCount);
+        _foamMat.SetFloat(FmSourceDtId, simDt);
+
+        UpdateHullWaves(simDt, newX, newZ, texel, res, size);
+        _foamMat.SetFloat(WaveFoamOnId, (hullWaves && _wvA != null) ? 1f : 0f);
+        if (hullWaves && _wvA != null)
+        {
+            _foamMat.SetTexture(WaveTexId, _wvA);
+            _foamMat.SetFloat(WaveFoamRateId, hullWaveFoamRate * simDt);
+            _foamMat.SetFloat(WaveFoamHeightId, hullWaveFoamHeight);
+            _foamMat.SetFloat(WaveFoamSlopeId, hullWaveFoamSlope);
+        }
 
         Graphics.Blit(_foamA, _foamB, _foamMat);
         (_foamA, _foamB) = (_foamB, _foamA);
@@ -752,6 +832,109 @@ public class GerstnerWaveController : MonoBehaviour
         // The leftover (sub-texel) part of the drift is applied here as a smooth offset, so the foam
         // slides continuously instead of hopping one texel at a time.
         waterMaterial.SetVector(FoamMapParamsId, new Vector4((newX + _driftAcc.x) * texel, (newZ + _driftAcc.y) * texel, 1f / size, 1f));
+    }
+
+    // ------------------------------------------------------------------
+    // Hull waves: a small height-field simulation that follows the camera
+    // ------------------------------------------------------------------
+
+    void DisableHullWaves()
+    {
+        if (waterMaterial != null) waterMaterial.SetVector(HwParamsId, Vector4.zero);
+        if (_wvA != null) { _wvA.Release(); if (Application.isPlaying) Destroy(_wvA); else DestroyImmediate(_wvA); _wvA = null; }
+        if (_wvB != null) { _wvB.Release(); if (Application.isPlaying) Destroy(_wvB); else DestroyImmediate(_wvB); _wvB = null; }
+        if (_wvMat != null) { if (Application.isPlaying) Destroy(_wvMat); else DestroyImmediate(_wvMat); _wvMat = null; }
+        _wvValid = false;
+        _wvAcc = 0f;
+    }
+
+    RenderTexture MakeWaveRT(int res)
+    {
+        RenderTextureFormat fmt = SystemInfo.SupportsRenderTextureFormat(RenderTextureFormat.RGHalf)
+            ? RenderTextureFormat.RGHalf : RenderTextureFormat.ARGBHalf;
+        var rt = new RenderTexture(res, res, 0, fmt, RenderTextureReadWrite.Linear)
+        {
+            name = "HullWaveMap",
+            filterMode = FilterMode.Bilinear,
+            wrapMode = TextureWrapMode.Clamp,
+            hideFlags = HideFlags.HideAndDontSave
+        };
+        rt.Create();
+        var prev = RenderTexture.active;
+        RenderTexture.active = rt;
+        GL.Clear(false, true, Color.black);
+        RenderTexture.active = prev;
+        return rt;
+    }
+
+    void WaveBlit(int pass)
+    {
+        Graphics.Blit(_wvA, _wvB, _wvMat, pass);
+        (_wvA, _wvB) = (_wvB, _wvA);
+    }
+
+    void UpdateHullWaves(float simDt, int newX, int newZ, float texel, int res, float size)
+    {
+        if (!hullWaves)
+        {
+            if (_wvA != null || _wvMat != null) DisableHullWaves();
+            else waterMaterial.SetVector(HwParamsId, Vector4.zero);
+            return;
+        }
+        if (_wvMat == null)
+        {
+            Shader sh = Shader.Find("Hidden/HullWaveUpdate");
+            if (sh == null) sh = Resources.Load<Shader>("HullWaveUpdate");
+            if (sh == null) return;
+            _wvMat = new Material(sh) { hideFlags = HideFlags.HideAndDontSave };
+        }
+        if (_wvA == null || _wvRes != res || !Mathf.Approximately(_wvSize, size))
+        {
+            if (_wvA != null) { _wvA.Release(); Destroy(_wvA); }
+            if (_wvB != null) { _wvB.Release(); Destroy(_wvB); }
+            _wvA = MakeWaveRT(res);
+            _wvB = MakeWaveRT(res);
+            _wvRes = res; _wvSize = size;
+            _wvValid = false;
+        }
+        if (!_wvValid) { _wvOriginX = newX; _wvOriginZ = newZ; _wvAcc = 0f; }
+
+        _wvMat.SetVector(FmOriginId, new Vector4(newX * texel, newZ * texel, 0, 0));
+        _wvMat.SetFloat(FmSizeId, size);
+        _wvMat.SetFloat(FmResId, res);
+
+        int sx = newX - _wvOriginX, sz = newZ - _wvOriginZ;
+        if (sx != 0 || sz != 0)
+        {
+            _wvMat.SetVector(FmShiftId, new Vector4(sx, sz, 0, 0));
+            WaveBlit(0);
+        }
+        _wvOriginX = newX; _wvOriginZ = newZ;
+
+        const float step = 1f / 60f;
+        _wvAcc = Mathf.Min(_wvAcc + simDt, step * 4f);
+        int steps = 0;
+        while (_wvAcc >= step && steps < 4) { _wvAcc -= step; steps++; }
+        if (steps > 0)
+        {
+            float cdx = hullWaveSpeed * step / texel;
+            _wvMat.SetFloat(HwKId, Mathf.Min(cdx * cdx, 0.45f));
+            float rw = hullWaveRestore * step;
+            _wvMat.SetFloat(HwBId, rw * rw);
+            _wvMat.SetFloat(HwVDampId, Mathf.Exp(-step / Mathf.Max(hullWaveLifetime, 0.1f)));
+            _wvMat.SetFloat(HwHDampId, Mathf.Exp(-step / (Mathf.Max(hullWaveLifetime, 0.1f) * 6f)));
+            _wvMat.SetFloat(HwStepDtId, step);
+            int n = 0;
+            foreach (var e in WaveEmitters) if (e != null) n = e.CollectWaves(_waveSources, n);
+            _wvMat.SetVectorArray(FmSourcesId, _waveSources);
+            _wvMat.SetFloat(FmSourceCountId, n);
+            for (int i = 0; i < steps; i++) WaveBlit(1);
+        }
+        _wvValid = true;
+
+        waterMaterial.SetTexture(HwMapId, _wvA);
+        waterMaterial.SetVector(HwParamsId, new Vector4(newX * texel, newZ * texel, 1f / size, 1f));
+        waterMaterial.SetVector(HwInfoId, new Vector4(texel, hullWaveHeight, 0, 0));
     }
 
     // ------------------------------------------------------------------

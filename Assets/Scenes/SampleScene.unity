@@ -20,9 +20,9 @@ RenderSettings:
   m_FogDensity: 0.01
   m_LinearFogStart: 0
   m_LinearFogEnd: 300
-  m_AmbientSkyColor: {r: 1.5943396, g: 1.7724345, b: 2, a: 2}
-  m_AmbientEquatorColor: {r: 1.5660378, g: 1.5241783, b: 1.4404593, a: 2}
-  m_AmbientGroundColor: {r: 0.4, g: 0.5, b: 0.56, a: 2}
+  m_AmbientSkyColor: {r: 1.2777358, g: 1.4326528, b: 1.6339252, a: 1.9165938}
+  m_AmbientEquatorColor: {r: 1.249241, g: 1.2328495, b: 1.191575, a: 1.9165938}
+  m_AmbientGroundColor: {r: 0.32188714, g: 0.403708, b: 0.45709854, a: 1.9165938}
   m_AmbientIntensity: 2
   m_AmbientMode: 1
   m_SubtractiveShadowColor: {r: 0.735849, g: 0.735849, b: 0.735849, a: 1}
@@ -136,6 +136,7 @@ GameObject:
   - component: {fileID: 330585545}
   - component: {fileID: 330585544}
   - component: {fileID: 330585547}
+  - component: {fileID: 330585548}
   m_Layer: 0
   m_Name: Main Camera
   m_TagString: MainCamera
@@ -262,6 +263,34 @@ MonoBehaviour:
     m_VarianceClampScale: 0.9
     m_ContrastAdaptiveSharpening: 0
   m_Version: 2
+--- !u!114 &330585548
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 330585543}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 08cd0e56520a241e5a1d803ec29011ef, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MainCamera
+  mainTarget: {fileID: 1476220324}
+  mainTargetWeight: 1.18
+  extraTargets:
+  - {fileID: 1077761006}
+  extraTargetWeight: 1
+  lookAheadSeconds: 0.5
+  projectedLerpSpeed: 9.08
+  projectedWeightSpeed: 6.09
+  targetPointSpeed: 8.93
+  cameraPositionSpeed: 5.49
+  cameraRotationSpeed: 5.59
+  horizontalDefault: 11
+  verticalDefault: 2.5
+  relaxZoom: 0.3
+  fullSpeed: 4
+  boatMultiplier: 1.27
 --- !u!4 &342466268 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -4913063265284743567, guid: 891ad2c3604404cd6826a6b22b12bfd2, type: 3}
@@ -428,7 +457,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bd0bedd0484974c4a8c8c5c410f9b738, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WeatherController
-  windSpeed: 0
+  windSpeed: 5
   windDirection: 34
 --- !u!4 &780220569
 Transform:
@@ -2817,6 +2846,37 @@ ParticleSystem:
         m_PostInfinity: 2
         m_RotationOrder: 4
     vectorLabel1_3: W
+--- !u!1 &1077761005
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1077761006}
+  m_Layer: 0
+  m_Name: MastTop
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1077761006
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1077761005}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 5.28, z: -0.95}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 722430579}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &1202261285
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -2982,6 +3042,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: -4913063265284743567, guid: 891ad2c3604404cd6826a6b22b12bfd2, type: 3}
       insertIndex: -1
       addedObject: {fileID: 2065275646}
+    - targetCorrespondingSourceObject: {fileID: 2960798976494035798, guid: 891ad2c3604404cd6826a6b22b12bfd2, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1077761006}
     m_AddedComponents:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 891ad2c3604404cd6826a6b22b12bfd2, type: 3}
       insertIndex: -1
@@ -3141,6 +3204,9 @@ MonoBehaviour:
   rudderSpeed: 60
   maxRudderAngle: 30
   rudderReturnSpeed: 45
+  showWindDial: 1
+  windDialSize: 150
+  maxWindSpeed: 20
   showReadout: 1
 --- !u!114 &1476220326
 MonoBehaviour:
@@ -3162,6 +3228,13 @@ MonoBehaviour:
   forwardDrag: 40
   sideDrag: 900
   verticalDrag: 2500
+  waveAmount: 1
+  waveRadius: 0.6
+  waveMinSpeed: 0.3
+  foamAmount: 1
+  foamMinSpeed: 0.5
+  foamFullSpeed: 3.5
+  foamRadius: 0.5
   makeDynamic: 1
   placeAtWaterline: 1
   drawColumns: 1
@@ -3264,6 +3337,7 @@ GameObject:
   - component: {fileID: 1754560830}
   - component: {fileID: 1754560829}
   - component: {fileID: 1754560833}
+  - component: {fileID: 1754560899}
   m_Layer: 0
   m_Name: Ocean
   m_TagString: Untagged
@@ -3358,7 +3432,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1754560828}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 5, y: 5, z: 5}
   m_ConstrainProportionsScale: 1
@@ -3458,7 +3532,7 @@ MonoBehaviour:
   speedMultiplier: 0.65
   gravity: 9.81
   timeScale: 1
-  foamTexture: {fileID: 0}
+  foamTexture: {fileID: 2800000, guid: 8cca5fac49695c43ad58cba66588432a, type: 3}
   syncSkyboxReflection: 1
   skyboxOverride: {fileID: 2100000, guid: 09dc111fa814b4eb69c287ee114de5a6, type: 2}
   samplingMinWavelength: 0.5
@@ -3471,12 +3545,40 @@ MonoBehaviour:
   foamInjectSoftness: 0.309
   foamDrift: 0
   foamCamera: {fileID: 330585545}
-  liveSeaWindSpeed: 0
-  livePeakWavelength: 0.75
-  liveWaveHeight: 0
+  hullWaves: 1
+  hullWaveSpeed: 0.57
+  hullWaveRestore: 1.8
+  hullWaveLifetime: 0.15
+  hullWaveHeight: 0.17
+  hullWaveFoamHeight: 0.51
+  hullWaveFoamSlope: 0.89
+  hullWaveFoamRate: 32.4
+  liveSeaWindSpeed: 5
+  livePeakWavelength: 20.75
+  liveWaveHeight: 0.6147225
   liveSteepness: 0.0441
-  liveSpread: 110
+  liveSpread: 106.29518
   liveTurningWaves: 0
+--- !u!114 &1754560899
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1754560828}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5b3e9c1d7a4f4e2b9d6c8a1f0e2d3c4b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::WaterClipmap
+  follow: {fileID: 330585546}
+  baseCell: 2
+  cellsPerSide: 16
+  levels: 4
+  boundsHeight: 60
+  hideOriginal: 1
+  reachMetres: 0
+  triangleCount: 0
 --- !u!1 &1983968441
 GameObject:
   m_ObjectHideFlags: 0
@@ -3545,9 +3647,9 @@ MonoBehaviour:
   shadeObjects: 0
   focus: {fileID: 1476220321}
   sun: {fileID: 410087040}
-  currentCoverage: 0.099
-  shadowAtFocus: 0.9706522
-  stormAmount: 0
+  currentCoverage: 0.36168224
+  shadowAtFocus: 0.6
+  stormAmount: 0.20543395
   reflectionIntensity: 1
   _envTaken: 1
   _envMode: 0

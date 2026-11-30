@@ -31,6 +31,11 @@ Shader "Hidden/GerstnerFoamUpdate"
             #define MAX_WAVES 128
 
             TEXTURE2D(_MainTex);
+            TEXTURE2D(_WaveTex);       // hull wave map (same texel grid): R = height, G = vertical speed
+            float  _WaveFoamOn;
+            float  _WaveFoamRate;      // foam added per update at a fully breaking hull wave
+            float  _WaveFoamHeight;    // height (m) above which a hull wave starts to break
+            float  _WaveFoamSlope;     // slope above which it breaks
 
             float4 _GerstnerWaveA[MAX_WAVES];
             float4 _GerstnerWaveB[MAX_WAVES];
@@ -45,6 +50,12 @@ Shader "Hidden/GerstnerFoamUpdate"
             float  _Threshold;
             float  _Softness;
             float  _KCut;          // waves with a larger k than this are too fine for the map
+
+            // foam laid down by objects (the hull): xy = world XZ, z = radius (m), w = foam per second
+            #define MAX_SOURCES 128
+            float4 _Sources[MAX_SOURCES];
+            float  _SourceCount;
+            float  _SourceDt;      // seconds since the last update
 
             struct Attributes { float4 positionOS : POSITION; };
             struct Varyings   { float4 positionCS : SV_POSITION; };
@@ -104,6 +115,33 @@ Shader "Hidden/GerstnerFoamUpdate"
 
                 float crest = Crest(wxz);
                 float inject = smoothstep(_Threshold, _Threshold + _Softness, crest) * _Inject;
+
+                float stamped = 0;
+                int sc = (int)_SourceCount;
+                [loop]
+                for (int s = 0; s < sc; s++)
+                {
+                    float4 src = _Sources[s];
+                    float d = distance(wxz, src.xy) / max(src.z, 1e-3);
+                    float fall = saturate(1.0 - d);
+                    stamped += src.w * fall * fall;
+                }
+                inject += stamped * _SourceDt;
+
+                // foam on the hull's own waves: where they are high or steep
+                if (_WaveFoamOn > 0.5)
+                {
+                    int2 mx = (int2)_MapRes - 1;
+                    float hC = LOAD_TEXTURE2D(_WaveTex, p).r;
+                    float hl = LOAD_TEXTURE2D(_WaveTex, clamp(p + int2(-1, 0), 0, mx)).r;
+                    float hr = LOAD_TEXTURE2D(_WaveTex, clamp(p + int2(1, 0), 0, mx)).r;
+                    float hd = LOAD_TEXTURE2D(_WaveTex, clamp(p + int2(0, -1), 0, mx)).r;
+                    float hu = LOAD_TEXTURE2D(_WaveTex, clamp(p + int2(0, 1), 0, mx)).r;
+                    float slope = length(float2(hr - hl, hu - hd)) * 0.5 * (_MapRes / _MapSize);
+                    float brk = max(smoothstep(_WaveFoamHeight, _WaveFoamHeight * 2.0, hC),
+                                    smoothstep(_WaveFoamSlope, _WaveFoamSlope * 2.0, slope));
+                    inject += brk * _WaveFoamRate;
+                }
 
                 return saturate(prev * _Decay + inject);
             }

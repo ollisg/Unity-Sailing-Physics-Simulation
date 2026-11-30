@@ -19,6 +19,8 @@ CBUFFER_START(UnityPerMaterial)
     float  _FoamTexMix;
     float4 _FoamMapParams; // xy = map origin (world XZ), z = 1 / map size, w = 1 when the map is valid
     float  _FoamTrailAmount;
+    float4 _HullWaveParams; // xy = map origin (world XZ), z = 1 / map size, w = 1 when the map is valid
+    float4 _HullWaveInfo;   // x = texel size (m), y = height scale
     float  _Smoothness;
     float  _SpecularPower;
     float  _FresnelPower;
@@ -56,6 +58,8 @@ TEXTURE2D(_FoamTex);
 SAMPLER(sampler_FoamTex);
 TEXTURE2D(_FoamMap);
 SAMPLER(sampler_FoamMap);
+TEXTURE2D(_HullWaveMap);
+SAMPLER(sampler_HullWaveMap);
 TEXTURECUBE(_SkyCube);
 SAMPLER(sampler_SkyCube);
 float4 _SkyCube_HDR;
@@ -147,6 +151,23 @@ Varyings BuildWaterVertex(float3 flatPosWS)
     // Time is 0: the controller bakes the motion into each wave's phase (b.z), so waves can change
     // wavelength and direction over time without jumping. _WaveTime only drives the foam/detail scrolling.
     float3 offset = GerstnerWaves(flatPosWS.xz, 0.0, normal, crest);
+    // Waves made by the hull (height-field simulation, see HullWaveUpdate.shader)
+    if (_HullWaveParams.w > 0.5)
+    {
+        float2 huv = (flatPosWS.xz - _HullWaveParams.xy) * _HullWaveParams.z;
+        float fade = saturate(min(min(huv.x, 1.0 - huv.x), min(huv.y, 1.0 - huv.y)) * 12.0);
+        float du = _HullWaveInfo.x * _HullWaveParams.z;
+        float hC = SAMPLE_TEXTURE2D_LOD(_HullWaveMap, sampler_HullWaveMap, huv, 0).r;
+        float hl = SAMPLE_TEXTURE2D_LOD(_HullWaveMap, sampler_HullWaveMap, huv - float2(du, 0), 0).r;
+        float hr = SAMPLE_TEXTURE2D_LOD(_HullWaveMap, sampler_HullWaveMap, huv + float2(du, 0), 0).r;
+        float hd = SAMPLE_TEXTURE2D_LOD(_HullWaveMap, sampler_HullWaveMap, huv - float2(0, du), 0).r;
+        float hu = SAMPLE_TEXTURE2D_LOD(_HullWaveMap, sampler_HullWaveMap, huv + float2(0, du), 0).r;
+        float amp = _HullWaveInfo.y * fade;
+        offset.y += hC * amp;
+        float2 g = float2(hr - hl, hu - hd) / max(2.0 * _HullWaveInfo.x, 1e-4) * amp;
+        normal = normalize(float3(normal.x - g.x * normal.y, normal.y, normal.z - g.y * normal.y));
+    }
+
     float3 posWS = flatPosWS + offset;
 
     Varyings OUT;

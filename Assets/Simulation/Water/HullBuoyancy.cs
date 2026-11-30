@@ -22,7 +22,7 @@ using UnityEngine;
 [RequireComponent(typeof(Rigidbody))]
 [DisallowMultipleComponent]
 [AddComponentMenu("Sailing/Hull Buoyancy")]
-public class HullBuoyancy : MonoBehaviour
+public class HullBuoyancy : MonoBehaviour, GerstnerWaveController.IFoamEmitter, GerstnerWaveController.IWaveEmitter
 {
     [Tooltip("The hull mesh (found by name 'Hull1' if empty).")]
     public MeshFilter hull;
@@ -43,6 +43,24 @@ public class HullBuoyancy : MonoBehaviour
     [Min(0f)] public float sideDrag = 900f;
     [Tooltip("Up and down. Damps bobbing (heave), pitching and rolling.")]
     [Min(0f)] public float verticalDrag = 2500f;
+
+    [Header("Waves")]
+    [Tooltip("How hard the hull pushes the water up at the bow and down at the stern (the bow wave and the wake). 0 = off.")]
+    [Min(0f)] public float waveAmount = 0.06f;
+    [Tooltip("Size of each push (m).")]
+    [Min(0.05f)] public float waveRadius = 0.6f;
+    [Tooltip("Speed through the water (m/s) below which the hull makes no waves.")]
+    [Min(0f)] public float waveMinSpeed = 0.3f;
+
+    [Header("Foam")]
+    [Tooltip("Foam the hull lays on the water where it cuts the surface (bow wave, wake, splashing). 0 = off.")]
+    [Min(0f)] public float foamAmount = 1f;
+    [Tooltip("Speed through the water (m/s) below which the hull makes no foam.")]
+    [Min(0f)] public float foamMinSpeed = 0.5f;
+    [Tooltip("Speed through the water (m/s) at which the foam reaches full strength.")]
+    [Min(0.1f)] public float foamFullSpeed = 3.5f;
+    [Tooltip("Size of the foam spot at each point on the waterline (m).")]
+    [Min(0.05f)] public float foamRadius = 0.5f;
 
     [Header("Start")]
     [Tooltip("Turn the boat's Rigidbody dynamic (not kinematic) at start.")]
@@ -335,6 +353,18 @@ public class HullBuoyancy : MonoBehaviour
         Vector3 side = transform.TransformDirection(_sideL);
         Vector3 up = transform.TransformDirection(_upL);
         float sub = 0f, lift = 0f;
+        _foamCount = 0;
+        _waveCount = 0;
+        if (_alongHalf <= 0f)
+        {
+            float lo = float.MaxValue, hi = float.MinValue;
+            foreach (var cc in _cols) { float d = Vector3.Dot(cc.bottom, _fwdL); lo = Mathf.Min(lo, d); hi = Mathf.Max(hi, d); }
+            _alongMid = 0.5f * (lo + hi); _alongHalf = Mathf.Max(0.5f * (hi - lo), 0.1f);
+        }
+        int wetCols = 0;
+        for (int i = 0; i < _cols.Length; i++) if (_frac != null && _frac[i] > 0f) wetCols++;
+        int waveStride = Mathf.Max(1, Mathf.CeilToInt(wetCols / (float)_wave.Length));
+        int waveIdx = 0;
 
         for (int i = 0; i < _cols.Length; i++)
         {
@@ -362,10 +392,54 @@ public class HullBuoyancy : MonoBehaviour
                          + up * (Vector3.Dot(rel, up) * verticalDrag);
             _rb.AddForceAtPosition(drag * share, p);
 
+            // foam where the column cuts the surface (the waterline): from speed through the water, and from splashing
+            if (f < 1f && foamAmount > 0f && _foamCount < _foam.Length)
+            {
+                float flat = new Vector2(rel.x, rel.z).magnitude;
+                float run = Mathf.Clamp01((flat - foamMinSpeed) / Mathf.Max(foamFullSpeed - foamMinSpeed, 0.1f));
+                float slap = Mathf.Clamp01(Mathf.Abs(rel.y) / 1.5f);
+                float strength = foamAmount * (6f * run * run + 3f * slap);
+                if (strength > 0.05f) _foam[_foamCount++] = new Vector4(p.x, p.z, foamRadius, strength);
+            }
+
+            // waves: push the water up at the bow and down at the stern, in proportion to the speed through it
+            if (waveAmount > 0f && _waveCount < _wave.Length && (waveIdx++ % waveStride) == 0)
+            {
+                float flatW = new Vector2(rel.x, rel.z).magnitude;
+                if (flatW > waveMinSpeed)
+                {
+                    float along = Mathf.Clamp((Vector3.Dot(c.bottom, _fwdL) - _alongMid) / _alongHalf, -1f, 1f);
+                    float push = waveAmount * f * flatW * along * waveStride;
+                    if (Mathf.Abs(push) > 0.01f) _wave[_waveCount++] = new Vector4(p.x, p.z, waveRadius, push);
+                }
+            }
+
             sub += vol; lift += fb;
         }
         submergedVolume = sub;
         buoyancy = lift;
+    }
+
+    readonly Vector4[] _wave = new Vector4[128];
+    int _waveCount;
+    float _alongMid, _alongHalf;
+
+    public int CollectWaves(Vector4[] dst, int count)
+    {
+        for (int i = 0; i < _waveCount && count < dst.Length; i++) dst[count++] = _wave[i];
+        return count;
+    }
+
+    readonly Vector4[] _foam = new Vector4[128];
+    int _foamCount;
+
+    void OnEnable() { GerstnerWaveController.FoamEmitters.Add(this); GerstnerWaveController.WaveEmitters.Add(this); }
+    void OnDisable() { GerstnerWaveController.FoamEmitters.Remove(this); GerstnerWaveController.WaveEmitters.Remove(this); }
+
+    public int CollectFoam(Vector4[] dst, int count)
+    {
+        for (int i = 0; i < _foamCount && count < dst.Length; i++) dst[count++] = _foam[i];
+        return count;
     }
 
     void OnDrawGizmosSelected()

@@ -54,6 +54,9 @@ Shader "Custom/URP/GerstnerWater"
         [HideInInspector] _CullMargin     ("Cull Margin", Float) = 5
         [HideInInspector] [NoScaleOffset] _FoamMap ("Foam Map", 2D) = "black" {}
         [HideInInspector] _FoamMapParams  ("Foam Map Params", Vector) = (0, 0, 0, 0)
+        [HideInInspector] [NoScaleOffset] _HullWaveMap ("Hull Wave Map", 2D) = "black" {}
+        [HideInInspector] _HullWaveParams ("Hull Wave Params", Vector) = (0, 0, 0, 0)
+        [HideInInspector] _HullWaveInfo   ("Hull Wave Info", Vector) = (0, 1, 0, 0)
     }
 
 

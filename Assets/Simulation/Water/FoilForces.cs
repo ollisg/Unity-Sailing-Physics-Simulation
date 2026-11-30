@@ -111,6 +111,12 @@ public class FoilForces : MonoBehaviour
     {
         // bow direction: from the rudder towards the centreboard (both lie on the centreline)
         Transform cb = null, ru = null;
+        // a foil named 'Rudder' counts as the rudder even if the Inspector's isRudder box was left unticked
+        bool anyRudder = false;
+        foreach (var f in foils) if (f != null && f.isRudder) anyRudder = true;
+        if (!anyRudder)
+            foreach (var f in foils)
+                if (f != null && !string.IsNullOrEmpty(f.name) && f.name.ToLowerInvariant().Contains("rudder")) { f.isRudder = true; break; }
         foreach (var f in foils) { if (f == null || f.part == null) continue; if (f.isRudder) ru = f.part; else cb = f.part; }
         Vector3 bow = transform.forward;
         if (cb != null && ru != null && cb != ru)
