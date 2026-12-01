@@ -75,6 +75,10 @@ public class SailCloth : MonoBehaviour
     [Tooltip("Normal force coefficient when the wind hits the cloth side-on (flat plate ~1.2).")]
     [Min(0f)] public float maxNormalCoefficient = 1.2f;
     [Min(0f)] public float airDensity = 1.225f;
+    [Tooltip("Gain on the real force on the boat (not the cloth shape). Tuned against the ILCA 7 wind tunnel data (Magnander & Larsson 2023).")]
+    [Min(0f)] public float tunnelForceGain = 1.06f;
+    [Tooltip("A real sail keeps its normal force at moderate angles of attack instead of falling with sin(alpha) like a flat plate: force is multiplied by 1 + boost*(1 - sin alpha). 0 = flat plate.")]
+    [Range(0f, 1f)] public float lowAngleBoost = 0.5f;
     [Tooltip("Scales the wind pressure on the cloth (1 = physical).")]
     [Min(0f)] public float pressureScale = 1f;
     [Tooltip("Multiplies the wind speed the cloth feels (visual only: the boom uses its own wind " +
@@ -652,7 +656,8 @@ public class SailCloth : MonoBehaviour
                 if (spR > 1e-3f)
                 {
                     float vnR = Vector3.Dot(appR, nrm);
-                    Vector3 fR = nrm * (halfRhoCn * areaT * spR * vnR);
+                    float sinR = Mathf.Abs(vnR) / spR;
+                    Vector3 fR = nrm * (halfRhoCn * tunnelForceGain * (1f + lowAngleBoost * (1f - sinR)) * areaT * spR * vnR);
                     totalReal += fR; momentReal += centre * fR.magnitude; magReal += fR.magnitude;
                     if (spR > 0.5f && Mathf.Abs(vnR) / spR < luffSinAngle) luffArea += areaT;
                 }
@@ -664,7 +669,11 @@ public class SailCloth : MonoBehaviour
                     Vector3 nR = crR / twoAR;
                     Vector3 appI = windReal - vBoat;
                     float spI = appI.magnitude;
-                    if (spI > 1e-3f) refReal += nR * (halfRhoCn * 0.5f * twoAR * spI * Vector3.Dot(appI, nR));
+                    if (spI > 1e-3f)
+                    {
+                        float vnI = Vector3.Dot(appI, nR);
+                        refReal += nR * (halfRhoCn * tunnelForceGain * (1f + lowAngleBoost * (1f - Mathf.Abs(vnI) / spI)) * 0.5f * twoAR * spI * vnI);
+                    }
                 }
             }
             Vector3 app = SoftLimit(wind - vBoat - vCloth, 1.5f * maxClothWind);   // apparent wind: the boat's own motion is included
