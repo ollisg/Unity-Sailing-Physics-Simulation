@@ -153,25 +153,43 @@ public class BuoyancyTest : MonoBehaviour
         if (_mass != null)
             Add(GLaw, "Whole-boat centre of mass on the centreline at hike 0", Mathf.Abs(_mass.LateralCentreOfMass) * 100f, 0f, 1f, false, "cm");
 
+        // The Laser data (Day & Nixon 2014, Day 2017) were measured on the hull at LEVEL trim. The boat floats with its centre of buoyancy
+        // under its centre of mass, so at its own floating trim the centre of buoyancy only shows where the weights are. Compare the hull
+        // itself: the transform is turned level (pitch and heel removed) for these checks and put back at once (no physics step between).
+        float lcbFloating = float.NaN;
+        if (WaterlineShape(_b.waves.BaseHeight, hy.centreOfBuoyancy, out _, out _, out float lcbFl, out _)) lcbFloating = lcbFl;
+        Quaternion qFloat = transform.rotation;
+        transform.rotation = Quaternion.FromToRotation(_b.HullUp, Vector3.up) * qFloat;
+        float waterL;
+        {
+            float lo = _b.MeasureFlat(0f, false).lowestBottom, hi = lo + 0.6f;
+            for (int i = 0; i < 40; i++) { float mid = 0.5f * (lo + hi); if (_b.MeasureFlat(mid, false).volume < vExpected) lo = mid; else hi = mid; }
+            waterL = 0.5f * (lo + hi);
+        }
+        var hyL = _b.MeasureFlat(waterL);
+        float drL = waterL - hyL.lowestBottom;
+
         // Laser reference (Day & Nixon 2014, Table 1: measured hull at 150 / 160 / 170 kg all-up), interpolated at this boat's mass
         float refLwl = TableAt(m, 3.763f, 3.791f, 3.812f);
         float refBwl = TableAt(m, 1.095f, 1.103f, 1.111f);
         float refAw = TableAt(m, 2.813f, 2.859f, 2.901f);
         float refTc = TableAt(m, 0.089f, 0.094f, 0.099f);
         float refLcb = TableAt(m, 0.535f, 0.532f, 0.529f);
-        if (WaterlineShape(_b.waves.BaseHeight, hy.centreOfBuoyancy, out float lwl, out float bwl, out float lcb, out float bowU))
+        if (WaterlineShape(waterL, hyL.centreOfBuoyancy, out float lwl, out float bwl, out float lcb, out float bowU))
         {
-            Line($"   hull at the waterline: length {lwl:F2} m (Day & Nixon: {refLwl:F2})   beam {bwl:F2} m (Day & Nixon: {refBwl:F2})   " +
+            Line($"   hull at the waterline, level trim: length {lwl:F2} m (Day & Nixon: {refLwl:F2})   beam {bwl:F2} m (Day & Nixon: {refBwl:F2})   " +
                  $"centre of buoyancy {lcb * 100f:F1} % from the bow (Day & Nixon: {refLcb * 100f:F1} %)");
+            if (!float.IsNaN(lcbFloating))
+                Line($"   at the boat's own floating trim ({st.pitch:+0.00;-0.00}° bow up) the centre of buoyancy is {lcbFloating * 100f:F1} % from the bow: it sits under the centre of mass, so it shows where the weights are, not the hull shape");
             Add(GLaser, "Waterline length", lwl, refLwl, 0.05f, true, "m");
             Add(GLaser, "Waterline beam", bwl, refBwl, 0.05f, true, "m");
             Add(GLaser, "Centre of buoyancy, fraction of waterline length from the bow", lcb, refLcb, 0.03f, true, "");
 
             // Day 2017 Table 2: form coefficients of the same measured hull (level trim), interpolated at this mass
-            float Aw = hy.waterplaneArea, V = hy.volume;
-            float lcf = (bowU - hy.lcfAlong) / Mathf.Max(lwl, 1e-6f);
-            float cp = hy.maxSectionArea > 1e-6f ? V / (hy.maxSectionArea * lwl) : float.NaN;
-            float cm = hy.maxSectionArea > 1e-6f && draft > 1e-6f ? hy.maxSectionArea / (bwl * draft) : float.NaN;
+            float Aw = hyL.waterplaneArea, V = hyL.volume;
+            float lcf = (bowU - hyL.lcfAlong) / Mathf.Max(lwl, 1e-6f);
+            float cp = hyL.maxSectionArea > 1e-6f ? V / (hyL.maxSectionArea * lwl) : float.NaN;
+            float cm = hyL.maxSectionArea > 1e-6f && drL > 1e-6f ? hyL.maxSectionArea / (bwl * drL) : float.NaN;
             float lcbLcf = lcf > 1e-6f ? lcb / lcf : float.NaN;
             float refCm = TableAt(m, 0.755f, 0.757f, 0.759f);
             // The paper's Cp column is not consistent with its own Cm, beam and draft under the largest-section definition we measure
@@ -181,15 +199,16 @@ public class BuoyancyTest : MonoBehaviour
             float refBT = TableAt(m, 12.262f, 11.755f, 11.234f), refBL = 0.291f, refV13L = TableAt(m, 0.141f, 0.143f, 0.145f);
             Line($"   form coefficients (Day 2017 Table 2, ours vs measured Laser):  Cp {cp:F3} ({refCp:F3})   Cm {cm:F3} ({refCm:F3})   LCB/LCF {lcbLcf:F3} ({refLcbLcf:F3})   " +
                  $"centre of flotation {lcf * 100f:F1} % from the bow");
-            Line($"   dimensionless sizes:  ∇^(2/3)/Aw {Mathf.Pow(V, 2f / 3f) / Aw:F3} ({refV23Aw:F3})   Bwl/Tc {bwl / draft:F2} ({refBT:F2})   Bwl/Lwl {bwl / lwl:F3} ({refBL:F3})   ∇^(1/3)/Lwl {Mathf.Pow(V, 1f / 3f) / lwl:F3} ({refV13L:F3})");
-            StationReport(_b.waves.BaseHeight, bowU, lwl, V, lcb);
+            Line($"   dimensionless sizes:  ∇^(2/3)/Aw {Mathf.Pow(V, 2f / 3f) / Aw:F3} ({refV23Aw:F3})   Bwl/Tc {bwl / drL:F2} ({refBT:F2})   Bwl/Lwl {bwl / lwl:F3} ({refBL:F3})   ∇^(1/3)/Lwl {Mathf.Pow(V, 1f / 3f) / lwl:F3} ({refV13L:F3})");
+            StationReport(waterL, bowU, lwl, V, lcb);
             if (!float.IsNaN(cp)) Add(GLaser, "Prismatic coefficient Cp (Day 2017 Table 2: fullness of the ends)", cp, refCp, 0.05f, true, "");
             if (!float.IsNaN(cm)) Add(GLaser, "Midship section coefficient Cm (Day 2017 Table 2)", cm, refCm, 0.05f, true, "");
             if (!float.IsNaN(lcbLcf)) Add(GLaser, "LCB / LCF from the bow (Day 2017 Table 2)", lcbLcf, refLcbLcf, 0.03f, true, "");
         }
         else Line("   (hull mesh is not readable, waterline shape not checked: enable Read/Write on the hull mesh import)");
-        Add(GLaser, "Waterplane area", hy.waterplaneArea, refAw, 0.05f, true, "m²");
-        Add(GLaser, "Draft of the hull at rest", draft, refTc, 0.05f, true, "m");
+        Add(GLaser, "Waterplane area", hyL.waterplaneArea, refAw, 0.05f, true, "m²");
+        Add(GLaser, "Draft of the hull at rest", drL, refTc, 0.05f, true, "m");
+        transform.rotation = qFloat;   // back to the floating pose
 
         // ---------- 2. heave ----------
         // One small drop (the hull stays in its linear range). The old 10 cm drop was not graded and is gone.

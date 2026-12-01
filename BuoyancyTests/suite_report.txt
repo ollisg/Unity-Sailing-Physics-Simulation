@@ -1,7 +1,7 @@
 
 BUOYANCY MODES  (same hydrostatics checks, columns vs plane)
-   Columns  18/23 checks within limit, accuracy 90.6 %
-   Plane    17/22 checks within limit, accuracy 94.9 %
+   Columns  17/23 checks within limit, accuracy 92.6 %
+   Plane    16/22 checks within limit, accuracy 97.4 %
    check                                                                   columns         plane
    Archimedes: displaced volume = mass / water density                     100 %     100 %
    Floats level in flat water: heel at hike 0                              100 %     100 %
@@ -17,24 +17,24 @@ BUOYANCY MODES  (same hydrostatics checks, columns vs plane)
    Column grid independence: heel at 25 % hike, 20x8 vs 40x16 columns        0 %       n/a
    Waterline length                                                        100 %     100 %
    Waterline beam                                                          100 %     100 %
-   Centre of buoyancy, fraction of waterline length from the bow            57 %      54 %
-   Prismatic coefficient Cp (Day 2017 Table 2: fullness of the ends)       100 %      87 %
-   Midship section coefficient Cm (Day 2017 Table 2)                       100 %     100 %
-   LCB / LCF from the bow (Day 2017 Table 2)                                43 %      53 %
+   Centre of buoyancy, fraction of waterline length from the bow            96 %      99 %
+   Prismatic coefficient Cp (Day 2017 Table 2: fullness of the ends)        86 %      74 %
+   Midship section coefficient Cm (Day 2017 Table 2)                       100 %      90 %
+   LCB / LCF from the bow (Day 2017 Table 2)                                75 %      92 %
    Waterplane area                                                         100 %     100 %
    Draft of the hull at rest                                               100 %     100 %
    Hiking moment at full hike (Taylor et al.: 712 ± 38 N·m)                100 %     100 %
    Crew lever arm at full hike (Day 2017 limit: 0.95 x 0.55 x 1.829 m      100 %     100 %
-   Hull restoring moment at 7.5° of heel (Taylor thesis: about 200 N·       62 %      82 %
-BOAT TEST SUITE  2026-12-01 15:09   (BuoyancyModes, 247 s)
-   editor wind was 4.0 m/s towards 34°: replaced by each category's environment, now put back
+   Hull restoring moment at 7.5° of heel (Taylor thesis: about 200 N·       57 %      84 %
+BOAT TEST SUITE  2026-12-01 16:17   (BuoyancyModes, 247 s)
+   editor wind was 4.1 m/s towards 34°: replaced by each category's environment, now put back
 
-HYDROSTATICS (COLUMNS)   18/23 checks within limit   accuracy 90.6 %   environment 3/3
+HYDROSTATICS (COLUMNS)   17/23 checks within limit   accuracy 92.6 %   environment 3/3
    [PASS] environment set: wind 0 m/s, sea flat (0 m waves), hull on flat water, boat free, no sail force   wind 0.00 m/s, wave height 0.00 cm
    [PASS] sea stayed flat   wave height 0.00 cm
    [PASS] wind stayed 0 and the hull stayed on flat water   nothing was changed during the run
 
-HYDROSTATICS (PLANE)   17/22 checks within limit   accuracy 94.9 %   environment 3/3
+HYDROSTATICS (PLANE)   16/22 checks within limit   accuracy 97.4 %   environment 3/3
    [PASS] environment set: wind 0 m/s, sea flat (0 m waves), hull on flat water, boat free, no sail force   wind 0.00 m/s, wave height 0.00 cm
    [PASS] sea stayed flat   wave height 0.00 cm
    [PASS] wind stayed 0 and the hull stayed on flat water   nothing was changed during the run
