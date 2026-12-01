@@ -146,6 +146,30 @@ public class BuoyancyTest : MonoBehaviour
             Line($"   DIAG  B sideways of centreline {Vector3.Dot(B - cl, side) * 100f:+0.0;-0.0;0.0} cm   G sideways {Vector3.Dot(G - cl, side) * 100f:+0.0;-0.0;0.0} cm   {mastInfo}");
         }
 
+        if (_mass != null)
+        {   // diagnostic: where each mass sits along the hull, relative to the centre of buoyancy B (+ = forward of B)
+            Vector3 fwd = _b.HullForward;
+            float xB = Vector3.Dot(B, fwd), xG = Vector3.Dot(G, fwd);
+            float tot = Mathf.Max(_mass.TotalMass, 1e-6f);
+            Line($"   MASS  along the hull relative to B (+ = forward): whole boat G {100f * (xG - xB):+0.0;-0.0;0.0} cm   (B at level trim differs by the floating pitch)");
+            void Part(string nm, float mass, Vector3 cw) =>
+                Line($"      {nm,-22} {mass,6:F1} kg   {100f * (Vector3.Dot(cw, fwd) - xB):+0.0;-0.0;0.0} cm from B   pulls G {100f * mass / tot * (Vector3.Dot(cw, fwd) - xG):+0.0;-0.0;0.0} cm vs the rest");
+            foreach (var fp in _mass.fixedParts)
+            {
+                if (fp.part == null || fp.mass <= 0f) continue;
+                var mf = fp.part.GetComponent<MeshFilter>();
+                Vector3 c = (mf != null && mf.sharedMesh != null) ? fp.part.TransformPoint(mf.sharedMesh.bounds.center) : fp.part.position;
+                Part(fp.part.name, fp.mass, c + _rb.transform.rotation * fp.comOffset);
+            }
+            foreach (var src in _rb.GetComponentsInChildren<MassSource>(true))
+            {
+                if (src == null || !src.isActiveAndEnabled) continue;
+                var acc = new MassAccumulator();
+                src.Accumulate(ref acc, _rb.transform.position, _rb.transform.rotation);
+                if (acc.mass > 0f) Part(src.GetType().Name, acc.mass, _rb.transform.TransformPoint(acc.CenterOfMass));
+            }
+        }
+
         // ---- scorecard: static checks ----
         Add(GLaw, "Archimedes: displaced volume = mass / water density", st.volume, vExpected, 0.005f, true, "m³", 2f);
         Add(GLaw, "Floats level in flat water: heel at hike 0", Mathf.Abs(st.heel), 0f, 0.25f, false, "°");
@@ -169,12 +193,15 @@ public class BuoyancyTest : MonoBehaviour
         var hyL = _b.MeasureFlat(waterL);
         float drL = waterL - hyL.lowestBottom;
 
-        // Laser reference (Day & Nixon 2014, Table 1: measured hull at 150 / 160 / 170 kg all-up), interpolated at this boat's mass
-        float refLwl = TableAt(m, 3.763f, 3.791f, 3.812f);
-        float refBwl = TableAt(m, 1.095f, 1.103f, 1.111f);
-        float refAw = TableAt(m, 2.813f, 2.859f, 2.901f);
-        float refTc = TableAt(m, 0.089f, 0.094f, 0.099f);
-        float refLcb = TableAt(m, 0.535f, 0.532f, 0.529f);
+        // Laser reference (Day & Nixon 2014, Table 1: measured hull at 0.150 / 0.160 / 0.170 m³ displaced, fresh water), interpolated at this boat's
+        // displaced VOLUME. The tank was fresh water (about 999 kg/m³) and the sim floats in sea water (1025), so the same mass displaces 2.5 % less
+        // here; interpolating by mass would compare the hull at the wrong draught. mRef is the volume in litres, which is the table's 'kg'.
+        float mRef = vExpected * 1000f;
+        float refLwl = TableAt(mRef, 3.763f, 3.791f, 3.812f);
+        float refBwl = TableAt(mRef, 1.095f, 1.103f, 1.111f);
+        float refAw = TableAt(mRef, 2.813f, 2.859f, 2.901f);
+        float refTc = TableAt(mRef, 0.089f, 0.094f, 0.099f);
+        float refLcb = TableAt(mRef, 0.535f, 0.532f, 0.529f);
         if (WaterlineShape(waterL, hyL.centreOfBuoyancy, out float lwl, out float bwl, out float lcb, out float bowU))
         {
             Line($"   hull at the waterline, level trim: length {lwl:F2} m (Day & Nixon: {refLwl:F2})   beam {bwl:F2} m (Day & Nixon: {refBwl:F2})   " +
@@ -191,12 +218,12 @@ public class BuoyancyTest : MonoBehaviour
             float cp = hyL.maxSectionArea > 1e-6f ? V / (hyL.maxSectionArea * lwl) : float.NaN;
             float cm = hyL.maxSectionArea > 1e-6f && drL > 1e-6f ? hyL.maxSectionArea / (bwl * drL) : float.NaN;
             float lcbLcf = lcf > 1e-6f ? lcb / lcf : float.NaN;
-            float refCm = TableAt(m, 0.755f, 0.757f, 0.759f);
+            float refCm = TableAt(mRef, 0.755f, 0.757f, 0.759f);
             // The paper's Cp column is not consistent with its own Cm, beam and draft under the largest-section definition we measure
             // (it implies a midship section about 6 % smaller), so the reference Cp is rebuilt from the same table: V / (Cm Bwl Tc Lwl)
             float refCp = vExpected / Mathf.Max(refCm * refBwl * refTc * refLwl, 1e-6f);
-            float refLcbLcf = TableAt(m, 0.946f, 0.941f, 0.937f), refV23Aw = TableAt(m, 0.100f, 0.103f, 0.106f);
-            float refBT = TableAt(m, 12.262f, 11.755f, 11.234f), refBL = 0.291f, refV13L = TableAt(m, 0.141f, 0.143f, 0.145f);
+            float refLcbLcf = TableAt(mRef, 0.946f, 0.941f, 0.937f), refV23Aw = TableAt(mRef, 0.100f, 0.103f, 0.106f);
+            float refBT = TableAt(mRef, 12.262f, 11.755f, 11.234f), refBL = 0.291f, refV13L = TableAt(mRef, 0.141f, 0.143f, 0.145f);
             Line($"   form coefficients (Day 2017 Table 2, ours vs measured Laser):  Cp {cp:F3} ({refCp:F3})   Cm {cm:F3} ({refCm:F3})   LCB/LCF {lcbLcf:F3} ({refLcbLcf:F3})   " +
                  $"centre of flotation {lcf * 100f:F1} % from the bow");
             Line($"   dimensionless sizes:  ∇^(2/3)/Aw {Mathf.Pow(V, 2f / 3f) / Aw:F3} ({refV23Aw:F3})   Bwl/Tc {bwl / drL:F2} ({refBT:F2})   Bwl/Lwl {bwl / lwl:F3} ({refBL:F3})   ∇^(1/3)/Lwl {Mathf.Pow(V, 1f / 3f) / lwl:F3} ({refV13L:F3})");
@@ -209,6 +236,7 @@ public class BuoyancyTest : MonoBehaviour
         Add(GLaser, "Waterplane area", hyL.waterplaneArea, refAw, 0.05f, true, "m²");
         Add(GLaser, "Draft of the hull at rest", drL, refTc, 0.05f, true, "m");
         transform.rotation = qFloat;   // back to the floating pose
+        LaserHullForm();
 
         // ---------- 2. heave ----------
         // One small drop (the hull stays in its linear range). The old 10 cm drop was not graded and is gone.
@@ -536,6 +564,7 @@ public class BuoyancyTest : MonoBehaviour
     readonly List<Check> _checks = new List<Check>();
     const string GLaw = "Physics laws (the model against theory and against itself)";
     const string GLaser = "Real Laser (the model against published Laser data: Day & Nixon 2014, Day 2017, Taylor 2021)";
+    const string GHull = "Laser hull form at the paper's displacements and trims (Day & Nixon 2014 Tables 1-2)";
     public float LastScore { get; private set; }
 
     void Add(string group, string name, float measured, float reference, float tol, bool relative, string unit, float weight = 1f, string note = "")
@@ -549,6 +578,7 @@ public class BuoyancyTest : MonoBehaviour
 
     // Waterline length and beam from the hull mesh cut by the water plane (not from the column grid, which is too coarse),
     // and the centre of buoyancy as a fraction of the waterline length measured from the bow (HullForward = bow).
+    float _bowAlongHull;
     bool WaterlineShape(float waterY, Vector3 centreOfBuoyancy, out float length, out float beam, out float lcbFromBow, out float bowCoord)
     {
         length = beam = lcbFromBow = bowCoord = float.NaN;
@@ -559,6 +589,7 @@ public class BuoyancyTest : MonoBehaviour
         Matrix4x4 M = mf.transform.localToWorldMatrix;
         Vector3 f = _b.HullForward; f.y = 0f; f.Normalize();
         Vector3 sd = _b.HullSide; sd.y = 0f; sd.Normalize();
+        Vector3 hf = _b.HullForward.normalized; float hMax = float.MinValue;   // the bow along the hull's own axis, the axis Hydro.lcfAlong is measured on
         var w = new Vector3[v.Length];
         for (int i = 0; i < v.Length; i++) w[i] = M.MultiplyPoint3x4(v[i]);
         float fMin = float.MaxValue, fMax = float.MinValue, sMin = float.MaxValue, sMax = float.MinValue;
@@ -568,6 +599,7 @@ public class BuoyancyTest : MonoBehaviour
             if ((p.y - waterY) * (q.y - waterY) >= 0f) return;
             Vector3 x = p + (q - p) * ((waterY - p.y) / (q.y - p.y));
             float a = Vector3.Dot(x, f), b = Vector3.Dot(x, sd);
+            float h = Vector3.Dot(x, hf); if (h > hMax) hMax = h;
             if (a < fMin) fMin = a; if (a > fMax) fMax = a;
             if (b < sMin) sMin = b; if (b > sMax) sMax = b;
             any = true;
@@ -578,11 +610,162 @@ public class BuoyancyTest : MonoBehaviour
             Cut(a, b); Cut(b, c); Cut(c, a);
         }
         if (!any) return false;
+        _bowAlongHull = hMax;
         length = fMax - fMin; beam = sMax - sMin; bowCoord = fMax;
         lcbFromBow = (fMax - Vector3.Dot(centreOfBuoyancy, f)) / Mathf.Max(length, 1e-6f);
         return true;
     }
 
+
+    // ---------- Laser hull form at the paper's own displacements and trims (Day & Nixon 2014, Tables 1 and 2) ----------
+    // The tables are the measured hull at a displaced VOLUME (0.150 / 0.160 / 0.170 m³ of fresh water, 15 °C), so the hull is compared at
+    // those volumes whatever the boat's mass or the sim's water density is. For the three trim rows the paper gives no pitch angle: the hull
+    // is pitched until its waterline length equals the paper's, and the other numbers of the row are then independent checks of the
+    // bow and stern shape that the level-trim checks cannot see. (The paper's Cp and Cm do not agree with its own beam, draft and
+    // length for the trimmed rows, so those two are shown but not graded.)
+    struct FormRow { public string name; public float vol, lwl, bwl, tc, sc, aw, lcb, lcf; }
+    static readonly FormRow[] LaserLevelRows =
+    {
+        new FormRow { name = "150 L level", vol = 0.150f, lwl = 3.763f, bwl = 1.095f, tc = 0.089f, sc = 2.904f, aw = 2.813f, lcb = 0.535f, lcf = 0.565f },
+        new FormRow { name = "160 L level", vol = 0.160f, lwl = 3.791f, bwl = 1.103f, tc = 0.094f, sc = 2.959f, aw = 2.859f, lcb = 0.532f, lcf = 0.565f },
+        new FormRow { name = "170 L level", vol = 0.170f, lwl = 3.812f, bwl = 1.111f, tc = 0.099f, sc = 3.012f, aw = 2.901f, lcb = 0.529f, lcf = 0.565f },
+    };
+    static readonly FormRow[] LaserTrimRows =
+    {
+        new FormRow { name = "160 L bow-down trim",         vol = 0.160f, lwl = 3.455f, bwl = 1.076f, tc = 0.117f, sc = 2.711f, aw = 2.572f, lcb = 0.513f, lcf = 0.570f },
+        new FormRow { name = "160 L extreme bow-down trim", vol = 0.160f, lwl = 3.379f, bwl = 1.066f, tc = 0.124f, sc = 2.653f, aw = 2.504f, lcb = 0.509f, lcf = 0.571f },
+        new FormRow { name = "160 L stern-down trim",       vol = 0.160f, lwl = 3.603f, bwl = 1.116f, tc = 0.094f, sc = 2.910f, aw = 2.827f, lcb = 0.592f, lcf = 0.582f },
+    };
+
+    class FormMeas { public float waterY, lwl = float.NaN, bwl = float.NaN, tc = float.NaN, sc = float.NaN, aw = float.NaN, lcb = float.NaN, lcf = float.NaN, cp = float.NaN, cm = float.NaN; }
+
+    // world height of the still water that makes the hull (in its present pose) displace vol
+    float WaterForVolume(float vol)
+    {
+        float lo = _b.MeasureFlat(0f, false).lowestBottom, hi = lo + 0.6f;
+        for (int i = 0; i < 40; i++) { float mid = 0.5f * (lo + hi); if (_b.MeasureFlat(mid, false).volume < vol) lo = mid; else hi = mid; }
+        return 0.5f * (lo + hi);
+    }
+
+    bool MeasureForm(float vol, bool full, out FormMeas f)
+    {
+        f = new FormMeas { waterY = WaterForVolume(vol) };
+        var hy = _b.MeasureFlat(f.waterY, full);
+        if (!WaterlineShape(f.waterY, hy.centreOfBuoyancy, out f.lwl, out f.bwl, out f.lcb, out float bowU)) return false;
+        f.tc = f.waterY - hy.lowestBottom; f.aw = hy.waterplaneArea;
+        f.sc = hy.wettedArea > 1e-6f ? hy.wettedArea : float.NaN;     // columns mode has no skin area
+        f.lcf = (_bowAlongHull - hy.lcfAlong) / Mathf.Max(f.lwl, 1e-6f);   // both on the hull's own axis, so it stays right when the hull is pitched
+        if (full && hy.maxSectionArea > 1e-6f)
+        {
+            f.cp = vol / (hy.maxSectionArea * f.lwl);
+            f.cm = hy.maxSectionArea / (f.bwl * Mathf.Max(f.tc, 1e-6f));
+        }
+        return true;
+    }
+
+    // pitch in degrees (positive = in the direction of `sign`) at which the waterline length at volume vol equals target; NaN if not reached within 15°
+    float SolveTrim(Quaternion level, Vector3 axis, float sign, float vol, float target)
+    {
+        float Lw(float deg)
+        {
+            transform.rotation = Quaternion.AngleAxis(sign * deg, axis) * level;
+            return MeasureForm(vol, false, out var m) ? m.lwl : float.NaN;
+        }
+        if (!(Lw(0f) > target)) return float.NaN;
+        float prev = 0f;
+        for (float d = 1.5f; d <= 15.01f; d += 1.5f)
+        {
+            float l = Lw(d);
+            if (float.IsNaN(l)) return float.NaN;
+            if (l <= target)
+            {
+                float lo = prev, hi = d;
+                for (int i = 0; i < 12; i++) { float mid = 0.5f * (lo + hi); if (Lw(mid) > target) lo = mid; else hi = mid; }
+                return 0.5f * (lo + hi);
+            }
+            prev = d;
+        }
+        return float.NaN;
+    }
+
+    // Runs inside one frame with the hull turned: no physics step happens in between, and the floating pose is put back at the end.
+    void LaserHullForm()
+    {
+        Line("");
+        Line("1b. LASER HULL FORM at the paper's displacements and trims (Day & Nixon 2014 Tables 1-2; hull only, level or pitched, flat water, same volume as the paper)");
+        Quaternion saved = transform.rotation;
+        var csv = new StringBuilder("condition,quantity,measured,reference,error_pct\n");
+        void Row(string cond, string q, float meas, float refv) =>
+            csv.Append(cond).Append(',').Append(q).Append(',').Append(F(meas)).Append(',').Append(F(refv)).Append(',')
+               .Append(float.IsNaN(meas) ? "" : F((meas - refv) / refv * 100f)).Append('\n');
+        void Graded(string cond, FormRow r, FormMeas f, bool trimmed)
+        {
+            float tolTc = trimmed ? 0.10f : 0.05f, tolAw = trimmed ? 0.08f : 0.05f, tolLcb = trimmed ? 0.04f : 0.03f, tolLcf = trimmed ? 0.04f : 0.03f;
+            const float w = 0.5f;
+            if (!trimmed) Add(GHull, $"{cond}: waterline length", f.lwl, r.lwl, 0.05f, true, "m", w);
+            Add(GHull, $"{cond}: waterline beam", f.bwl, r.bwl, 0.05f, true, "m", w);
+            Add(GHull, $"{cond}: waterplane area", f.aw, r.aw, tolAw, true, "m²", w);
+            Add(GHull, $"{cond}: hull draught", f.tc, r.tc, tolTc, true, "m", w);
+            if (!float.IsNaN(f.sc)) Add(GHull, $"{cond}: wetted area", f.sc, r.sc, 0.05f, true, "m²", 1f, "sets the friction drag");
+            Add(GHull, $"{cond}: centre of buoyancy from the bow / Lwl", f.lcb, r.lcb, tolLcb, true, "", w);
+            Add(GHull, $"{cond}: centre of flotation from the bow / Lwl", f.lcf, r.lcf, tolLcf, true, "", w);
+            Row(cond, "Lwl_m", f.lwl, r.lwl); Row(cond, "Bwl_m", f.bwl, r.bwl); Row(cond, "Aw_m2", f.aw, r.aw); Row(cond, "Tc_m", f.tc, r.tc);
+            Row(cond, "Sc_m2", f.sc, r.sc); Row(cond, "LCB_over_Lwl", f.lcb, r.lcb); Row(cond, "LCF_over_Lwl", f.lcf, r.lcf);
+        }
+        try
+        {
+            // ---- displacement sweep, hull level ----
+            transform.rotation = Quaternion.FromToRotation(_b.HullUp, Vector3.up) * saved;
+            Quaternion level = transform.rotation;
+            var lv = new FormMeas[LaserLevelRows.Length];
+            bool skin = true;
+            for (int i = 0; i < LaserLevelRows.Length; i++)
+            {
+                var r = LaserLevelRows[i];
+                if (!MeasureForm(r.vol, true, out var f)) { Line("   (hull mesh is not readable, hull form not checked)"); return; }
+                lv[i] = f; skin &= !float.IsNaN(f.sc);
+                Line($"   {r.name,-28} Lwl {f.lwl:F3} ({r.lwl:F3})   Bwl {f.bwl:F3} ({r.bwl:F3})   Aw {f.aw:F3} ({r.aw:F3})   draught {f.tc:F3} ({r.tc:F3})   " +
+                     $"wetted {(float.IsNaN(f.sc) ? "n/a (plane mode only)" : f.sc.ToString("F3", Inv))} ({r.sc:F3})   LCB {f.lcb:F3} ({r.lcb:F3})   LCF {f.lcf:F3} ({r.lcf:F3})");
+                Graded(r.name, r, f, false);
+            }
+            // how much the hull grows between 150 and 170 L, as a percentage of its size at 160 L (the sensitivity to crew weight)
+            float G(float a, float b, float c) => (c - a) / b * 100f;
+            var l0 = LaserLevelRows[0]; var l1 = LaserLevelRows[1]; var l2 = LaserLevelRows[2];
+            float gLwl = G(lv[0].lwl, lv[1].lwl, lv[2].lwl), gAw = G(lv[0].aw, lv[1].aw, lv[2].aw);
+            Line($"   growth 150 -> 170 L, % of the 160 L value:  waterline length {gLwl:F2} % (paper {G(l0.lwl, l1.lwl, l2.lwl):F2} %)   waterplane area {gAw:F2} % (paper {G(l0.aw, l1.aw, l2.aw):F2} %)" +
+                 (skin ? $"   wetted area {G(lv[0].sc, lv[1].sc, lv[2].sc):F2} % (paper {G(l0.sc, l1.sc, l2.sc):F2} %)" : ""));
+            Add(GHull, "Hull growth 150 -> 170 L: waterline length (% of the 160 L value)", gLwl, G(l0.lwl, l1.lwl, l2.lwl), 0.5f, false, "pp");
+            Add(GHull, "Hull growth 150 -> 170 L: waterplane area (% of the 160 L value)", gAw, G(l0.aw, l1.aw, l2.aw), 1f, false, "pp");
+            if (skin) Add(GHull, "Hull growth 150 -> 170 L: wetted area (% of the 160 L value)", G(lv[0].sc, lv[1].sc, lv[2].sc), G(l0.sc, l1.sc, l2.sc), 1f, false, "pp", 1f, "weight sensitivity of the friction drag");
+
+            // ---- trims at 160 L ----
+            transform.rotation = level;
+            Vector3 axis = _b.HullSide.normalized;
+            float bowDown = (Quaternion.AngleAxis(1f, axis) * _b.HullForward).y < 0f ? 1f : -1f;
+            for (int i = 0; i < LaserTrimRows.Length; i++)
+            {
+                var r = LaserTrimRows[i];
+                bool stern = r.name.Contains("stern");
+                float deg = SolveTrim(level, axis, stern ? -bowDown : bowDown, r.vol, r.lwl);
+                if (float.IsNaN(deg)) { Line($"   {r.name,-28} the waterline length {r.lwl:F3} m is not reached within 15° of pitch: not checked"); continue; }
+                transform.rotation = Quaternion.AngleAxis((stern ? -bowDown : bowDown) * deg, axis) * level;
+                if (!MeasureForm(r.vol, true, out var f)) continue;
+                string dir = stern ? "stern down" : "bow down";
+                Line($"   {r.name,-28} pitch {deg:F1}° {dir} (set so that Lwl = {r.lwl:F3} m)   Bwl {f.bwl:F3} ({r.bwl:F3})   Aw {f.aw:F3} ({r.aw:F3})   draught {f.tc:F3} ({r.tc:F3})   " +
+                     $"wetted {(float.IsNaN(f.sc) ? "n/a" : f.sc.ToString("F3", Inv))} ({r.sc:F3})   LCB {f.lcb:F3} ({r.lcb:F3})   LCF {f.lcf:F3} ({r.lcf:F3})   [Cp {f.cp:F3}, Cm {f.cm:F3}: not graded]");
+                Graded(r.name, r, f, true);
+                Row(r.name, "pitch_deg_found", deg, deg);
+                if (!float.IsNaN(f.sc) && !float.IsNaN(lv[1].sc))
+                {
+                    float dm = (f.sc / lv[1].sc - 1f) * 100f, dr = (r.sc / l1.sc - 1f) * 100f;
+                    Line($"      wetted area against level at 160 L: {dm:+0.0;-0.0} % (paper {dr:+0.0;-0.0} %)");
+                    Add(GHull, $"{r.name}: wetted area change against level (%)", dm, dr, 2f, false, "pp", 1f, "bow-down trim is meant to cut friction");
+                }
+            }
+        }
+        finally { transform.rotation = saved; }
+        File.WriteAllText(Path.Combine(_dir, "laser_form.csv"), csv.ToString());
+    }
 
     // Where along the hull the underwater volume sits (diagnostic, not scored): 40 stations from bow to stern on a fine column grid.
     void StationReport(float waterY, float bowU, float lwl, float volume, float lcb)
@@ -626,10 +809,10 @@ public class BuoyancyTest : MonoBehaviour
     void Scorecard()
     {
         Line("");
-        Line("SCORECARD   each check scores 100 % inside its limit and falls linearly to 0 % at 4 x the limit; weights 1 or 2");
-        float totalW = 0f, totalS = 0f, lawPct = 0f, laserPct = 0f; int pass = 0, count = 0;
+        Line("SCORECARD   each check scores 100 % inside its limit and falls linearly to 0 % at 4 x the limit; weights 0.5, 1 or 2");
+        float totalW = 0f, totalS = 0f, lawPct = 0f, laserPct = 0f, hullPct = 0f; int pass = 0, count = 0;
         var csv = new StringBuilder("group,check,measured,reference,error,limit,unit,relative,score,weight\n");
-        foreach (string grp in new[] { GLaw, GLaser })
+        foreach (string grp in new[] { GLaw, GLaser, GHull })
         {
             float gw = 0f, gs = 0f; int gp = 0, gn = 0;
             Line("  " + grp);
@@ -647,15 +830,15 @@ public class BuoyancyTest : MonoBehaviour
                    .Append(F(sc)).Append(',').Append(F(c.weight)).Append('\n');
             }
             float pct = gw > 0f ? gs / gw * 100f : 0f;
-            if (grp == GLaw) lawPct = pct; else laserPct = pct;
+            if (grp == GLaw) lawPct = pct; else if (grp == GLaser) laserPct = pct; else hullPct = pct;
             Line($"    -> {pct:F1} %  ({gp}/{gn} checks within limit)");
             totalW += gw; totalS += gs; pass += gp; count += gn;
         }
         float overall = totalW > 0f ? totalS / totalW * 100f : 0f;
         LastScore = overall; Passed = pass; Total = count;
-        Line($"  OVERALL BUOYANCY ACCURACY  {overall:F1} %   ({pass}/{count} checks within limit)   physics laws {lawPct:F1} %   real Laser {laserPct:F1} %");
+        Line($"  OVERALL BUOYANCY ACCURACY  {overall:F1} %   ({pass}/{count} checks within limit)   physics laws {lawPct:F1} %   real Laser {laserPct:F1} %   Laser hull form {hullPct:F1} %");
         Line("  Not graded yet because there is no reference number in the thesis folder: the shape of the righting curve beyond 10°,");
-        Line("  heave damping and added mass (the damping is a placeholder), wave response, and the hull's drag.");
+        Line("  heave damping and added mass (the damping is a placeholder), wave response, and the hull's drag (reference: BuoyancyTests/reference/day_nixon_2014_reference.csv).");
         File.WriteAllText(Path.Combine(_dir, "scorecard.csv"), csv.ToString());
         string hist = Path.Combine(_dir, "history.csv");
         if (!File.Exists(hist)) File.WriteAllText(hist, "time,overall_pct,physics_laws_pct,real_laser_pct,checks_within_limit,checks\n");

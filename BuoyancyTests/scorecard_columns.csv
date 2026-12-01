@@ -1,24 +1,24 @@
 group,check,measured,reference,error,limit,unit,relative,score,weight
-"Physics laws (the model against theory and against itself)","Archimedes: displaced volume = mass / water density",0.1517,0.15171,0.00002,0.005,m³,1,1,2
-"Physics laws (the model against theory and against itself)","Floats level in flat water: heel at hike 0",0.01089,0,0.01089,0.25,°,0,1,1
-"Physics laws (the model against theory and against itself)","Floats level in flat water: pitch",0.58986,0,0.58986,0.5,°,0,0.94009,1
-"Physics laws (the model against theory and against itself)","Whole-boat centre of mass on the centreline at hike 0",0.00757,0,0.00757,1,cm,0,1,1
-"Physics laws (the model against theory and against itself)","Heave period (2 cm drop) vs hydrostatic estimate 2π√(m / ρ g A)",0.4705,0.47491,0.00929,0.03,s,1,1,2
-"Physics laws (the model against theory and against itself)","Initial roll stiffness: GM from the curve slope (±2°) vs GM from the waterplane (fine grid)",0.81143,0.82788,0.01986,0.05,m,1,1,2
-"Physics laws (the model against theory and against itself)","Upright balance: sideways gap between centre of buoyancy and centre of mass",0.01882,0,0.01882,0.5,cm,0,1,1
-"Physics laws (the model against theory and against itself)","Settled heel matches the static curve at 0 % hike",0,0.0133,0.0133,1.5,°,0,1,1
-"Physics laws (the model against theory and against itself)","Settled heel matches the static curve at 25 % hike",11.50792,11.57036,0.06243,1.5,°,0,1,1
-"Physics laws (the model against theory and against itself)","Mirror symmetry at ±25 % hike: centre of mass",0.02216,0,0.02216,1,cm,0,1,1
-"Physics laws (the model against theory and against itself)","Mirror symmetry at ±25 % hike: heel",0.03067,0,0.03067,1,°,0,1,1
-"Physics laws (the model against theory and against itself)","Column grid independence: heel at 25 % hike, 20x8 vs 40x16 columns",11.50545,9.85035,0.16802,0.03,°,1,0,1
-"Real Laser (the model against published Laser data: Day & Nixon 2014, Day 2017, Taylor 2021)","Waterline length",3.79345,3.7784,0.00398,0.05,m,1,1,1
-"Real Laser (the model against published Laser data: Day & Nixon 2014, Day 2017, Taylor 2021)","Waterline beam",1.09409,1.0994,0.00483,0.05,m,1,1,1
-"Real Laser (the model against published Laser data: Day & Nixon 2014, Day 2017, Taylor 2021)","Centre of buoyancy, fraction of waterline length from the bow",0.55128,0.53335,0.03363,0.03,,1,0.95972,1
-"Real Laser (the model against published Laser data: Day & Nixon 2014, Day 2017, Taylor 2021)","Prismatic coefficient Cp (Day 2017 Table 2: fullness of the ends)",0.56353,0.52645,0.07044,0.05,,1,0.86374,1
-"Real Laser (the model against published Laser data: Day & Nixon 2014, Day 2017, Taylor 2021)","Midship section coefficient Cm (Day 2017 Table 2)",0.72629,0.7561,0.03942,0.05,,1,1,1
-"Real Laser (the model against published Laser data: Day & Nixon 2014, Day 2017, Taylor 2021)","LCB / LCF from the bow (Day 2017 Table 2)",0.99292,0.94325,0.05266,0.03,,1,0.7482,1
-"Real Laser (the model against published Laser data: Day & Nixon 2014, Day 2017, Taylor 2021)","Waterplane area",2.8573,2.8383,0.00669,0.05,m²,1,1,1
-"Real Laser (the model against published Laser data: Day & Nixon 2014, Day 2017, Taylor 2021)","Draft of the hull at rest",0.08931,0.09175,0.02663,0.05,m,1,1,1
-"Real Laser (the model against published Laser data: Day & Nixon 2014, Day 2017, Taylor 2021)","Hiking moment at full hike (Taylor et al.: 712 ± 38 N·m)",736.0012,712,0.03371,0.08,N·m,1,1,1
-"Real Laser (the model against published Laser data: Day & Nixon 2014, Day 2017, Taylor 2021)","Crew lever arm at full hike (Day 2017 limit: 0.95 x 0.55 x 1.829 m)",0.93782,0.95565,0.01866,0.1,m,1,1,1
-"Real Laser (the model against published Laser data: Day & Nixon 2014, Day 2017, Taylor 2021)","Hull restoring moment at 7.5° of heel (Taylor thesis: about 200 N·m, rough figure, conditions not stated)",131.0312,200,0.34484,0.15,N·m,1,0.56701,1
+"Physics laws (the model against theory and against itself)","Archimedes: displaced volume = mass / water density",0.15171,0.15171,0.00002,0.005,m³,1,1,2
+"Physics laws (the model against theory and against itself)","Floats level in flat water: heel at hike 0",0.02576,0,0.02576,0.25,°,0,1,1
+"Physics laws (the model against theory and against itself)","Floats level in flat water: pitch",0.38194,0,0.38194,0.5,°,0,1,1
+"Physics laws (the model against theory and against itself)","Whole-boat centre of mass on the centreline at hike 0",0.00701,0,0.00701,1,cm,0,1,1
+"Physics laws (the model against theory and against itself)","Heave period (2 cm drop) vs hydrostatic estimate 2π√(m / ρ g A)",0.45552,0.45267,0.0063,0.03,s,1,1,2
+"Physics laws (the model against theory and against itself)","Initial roll stiffness: GM from the curve slope (±2°) vs GM from the waterplane (fine grid)",0.949,0.91608,0.03594,0.05,m,1,1,2
+"Physics laws (the model against theory and against itself)","Upright balance: sideways gap between centre of buoyancy and centre of mass",0.02013,0,0.02013,0.5,cm,0,1,1
+"Physics laws (the model against theory and against itself)","Settled heel matches the static curve at 0 % hike",0,0.01216,0.01216,1.5,°,0,1,1
+"Physics laws (the model against theory and against itself)","Settled heel matches the static curve at 25 % hike",10.64332,10.67749,0.03417,1.5,°,0,1,1
+"Physics laws (the model against theory and against itself)","Mirror symmetry at ±25 % hike: centre of mass",0.01807,0,0.01807,1,cm,0,1,1
+"Physics laws (the model against theory and against itself)","Mirror symmetry at ±25 % hike: heel",0.03851,0,0.03851,1,°,0,1,1
+"Physics laws (the model against theory and against itself)","Column grid independence: heel at 25 % hike, 20x8 vs 40x16 columns",10.6393,8.9268,0.19184,0.03,°,1,0,1
+"Real Laser (the model against published Laser data: Day & Nixon 2014, Day 2017, Taylor 2021)","Waterline length",3.78497,3.7784,0.00174,0.05,m,1,1,1
+"Real Laser (the model against published Laser data: Day & Nixon 2014, Day 2017, Taylor 2021)","Waterline beam",1.08046,1.0994,0.01723,0.05,m,1,1,1
+"Real Laser (the model against published Laser data: Day & Nixon 2014, Day 2017, Taylor 2021)","Centre of buoyancy, fraction of waterline length from the bow",0.55092,0.53335,0.03294,0.03,,1,0.96737,1
+"Real Laser (the model against published Laser data: Day & Nixon 2014, Day 2017, Taylor 2021)","Prismatic coefficient Cp (Day 2017 Table 2: fullness of the ends)",0.57915,0.52645,0.10011,0.05,,1,0.66593,1
+"Real Laser (the model against published Laser data: Day & Nixon 2014, Day 2017, Taylor 2021)","Midship section coefficient Cm (Day 2017 Table 2)",0.72757,0.7561,0.03774,0.05,,1,1,1
+"Real Laser (the model against published Laser data: Day & Nixon 2014, Day 2017, Taylor 2021)","LCB / LCF from the bow (Day 2017 Table 2)",0.99204,0.94325,0.05172,0.03,,1,0.75864,1
+"Real Laser (the model against published Laser data: Day & Nixon 2014, Day 2017, Taylor 2021)","Waterplane area",2.9795,2.8383,0.04975,0.05,m²,1,1,1
+"Real Laser (the model against published Laser data: Day & Nixon 2014, Day 2017, Taylor 2021)","Draft of the hull at rest",0.08804,0.09175,0.04045,0.05,m,1,1,1
+"Real Laser (the model against published Laser data: Day & Nixon 2014, Day 2017, Taylor 2021)","Hiking moment at full hike (Taylor et al.: 712 ± 38 N·m)",736.0323,712,0.03375,0.08,N·m,1,1,1
+"Real Laser (the model against published Laser data: Day & Nixon 2014, Day 2017, Taylor 2021)","Crew lever arm at full hike (Day 2017 limit: 0.95 x 0.55 x 1.829 m)",0.93786,0.95565,0.01862,0.1,m,1,1,1
+"Real Laser (the model against published Laser data: Day & Nixon 2014, Day 2017, Taylor 2021)","Hull restoring moment at 7.5° of heel (Taylor thesis: about 200 N·m, rough figure, conditions not stated)",146.5714,200,0.26714,0.15,N·m,1,0.73968,1

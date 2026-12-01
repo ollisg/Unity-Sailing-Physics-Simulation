@@ -119,11 +119,6 @@ NavMeshSettings:
     debug:
       m_Flags: 0
   m_NavMeshData: {fileID: 0}
---- !u!4 &61514349 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: 2697417519326995846, guid: 891ad2c3604404cd6826a6b22b12bfd2, type: 3}
-  m_PrefabInstance: {fileID: 1463122659}
-  m_PrefabAsset: {fileID: 0}
 --- !u!1 &330585543
 GameObject:
   m_ObjectHideFlags: 0
@@ -523,6 +518,11 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!4 &838806123 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 2697417519326995846, guid: 891ad2c3604404cd6826a6b22b12bfd2, type: 3}
+  m_PrefabInstance: {fileID: 1463122659}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &960052670
 GameObject:
   m_ObjectHideFlags: 0
@@ -2895,7 +2895,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 7b589de7f7c8b46988a16671ed4730ca, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 0
+      value: 0.1
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 7b589de7f7c8b46988a16671ed4730ca, type: 3}
       propertyPath: m_LocalRotation.w
@@ -3074,6 +3074,16 @@ PrefabInstance:
       insertIndex: -1
       addedObject: {fileID: 1476220330}
   m_SourcePrefab: {fileID: 100100000, guid: 891ad2c3604404cd6826a6b22b12bfd2, type: 3}
+--- !u!4 &1466293807 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: -1297019602848362129, guid: 891ad2c3604404cd6826a6b22b12bfd2, type: 3}
+  m_PrefabInstance: {fileID: 1463122659}
+  m_PrefabAsset: {fileID: 0}
+--- !u!33 &1466293809 stripped
+MeshFilter:
+  m_CorrespondingSourceObject: {fileID: -6990193525975602111, guid: 891ad2c3604404cd6826a6b22b12bfd2, type: 3}
+  m_PrefabInstance: {fileID: 1463122659}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1476220320 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: 891ad2c3604404cd6826a6b22b12bfd2, type: 3}
@@ -3098,7 +3108,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BoomRig
   boat: {fileID: 1476220324}
   boom: {fileID: 342466268}
-  sail: {fileID: 61514349}
+  sail: {fileID: 838806123}
   mast: {fileID: 722430579}
   gooseneck: {fileID: 2065275646}
   useSailCloth: 1
@@ -3134,7 +3144,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BoatMassModel
   fixedParts:
-  - part: {fileID: 2117691043}
+  - part: {fileID: 1466293807}
     mass: 59
     hollow: 1
     comOffset: {x: 0, y: 0, z: 0}
@@ -3230,13 +3240,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f57b81f5f9f2b441b88c5ecaa159fea8, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::HullBuoyancy
-  hull: {fileID: 2117691045}
+  hull: {fileID: 1466293809}
   waves: {fileID: 1754560833}
   lengthColumns: 20
   widthColumns: 8
   waterDensity: 1025
   mode: 0
-  settings: {fileID: 0}
+  settings: {fileID: 11400000, guid: 3e8d5a1c7b2f4d9aa6c0e1f2b3d4a5c6, type: 2}
   planeSamplesAlong: 3
   planeSamplesAcross: 3
   stationCount: 40
@@ -3937,16 +3947,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 342466268}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!4 &2117691043 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: -1297019602848362129, guid: 891ad2c3604404cd6826a6b22b12bfd2, type: 3}
-  m_PrefabInstance: {fileID: 1463122659}
-  m_PrefabAsset: {fileID: 0}
---- !u!33 &2117691045 stripped
-MeshFilter:
-  m_CorrespondingSourceObject: {fileID: -6990193525975602111, guid: 891ad2c3604404cd6826a6b22b12bfd2, type: 3}
-  m_PrefabInstance: {fileID: 1463122659}
-  m_PrefabAsset: {fileID: 0}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

@@ -1,0 +1,455 @@
+source,series,x_name,x,quantity,value,note
+Table1/2,level_70kg,-,,displaced_volume_m3,0.15,
+Table1/2,level_70kg,-,,Lwl_m,3.763,
+Table1/2,level_70kg,-,,Bwl_m,1.095,
+Table1/2,level_70kg,-,,Tc_m,0.089,
+Table1/2,level_70kg,-,,Sc_wetted_area_m2,2.904,
+Table1/2,level_70kg,-,,Aw_m2,2.813,
+Table1/2,level_70kg,-,,Cp,0.546,
+Table1/2,level_70kg,-,,Cm,0.755,
+Table1/2,level_70kg,-,,LCB_fpp_over_Lwl,0.535,
+Table1/2,level_70kg,-,,LCF_fpp_over_Lwl,0.565,
+Table1/2,level_80kg,-,,displaced_volume_m3,0.16,
+Table1/2,level_80kg,-,,Lwl_m,3.791,
+Table1/2,level_80kg,-,,Bwl_m,1.103,
+Table1/2,level_80kg,-,,Tc_m,0.094,
+Table1/2,level_80kg,-,,Sc_wetted_area_m2,2.959,
+Table1/2,level_80kg,-,,Aw_m2,2.859,
+Table1/2,level_80kg,-,,Cp,0.552,
+Table1/2,level_80kg,-,,Cm,0.757,
+Table1/2,level_80kg,-,,LCB_fpp_over_Lwl,0.532,
+Table1/2,level_80kg,-,,LCF_fpp_over_Lwl,0.565,
+Table1/2,level_90kg,-,,displaced_volume_m3,0.17,
+Table1/2,level_90kg,-,,Lwl_m,3.812,
+Table1/2,level_90kg,-,,Bwl_m,1.111,
+Table1/2,level_90kg,-,,Tc_m,0.099,
+Table1/2,level_90kg,-,,Sc_wetted_area_m2,3.012,
+Table1/2,level_90kg,-,,Aw_m2,2.901,
+Table1/2,level_90kg,-,,Cp,0.558,
+Table1/2,level_90kg,-,,Cm,0.759,
+Table1/2,level_90kg,-,,LCB_fpp_over_Lwl,0.529,
+Table1/2,level_90kg,-,,LCF_fpp_over_Lwl,0.565,
+Table1/2,extreme_bow_80kg,-,,displaced_volume_m3,0.16,
+Table1/2,extreme_bow_80kg,-,,Lwl_m,3.379,
+Table1/2,extreme_bow_80kg,-,,Bwl_m,1.066,
+Table1/2,extreme_bow_80kg,-,,Tc_m,0.124,
+Table1/2,extreme_bow_80kg,-,,Sc_wetted_area_m2,2.653,
+Table1/2,extreme_bow_80kg,-,,Aw_m2,2.504,
+Table1/2,extreme_bow_80kg,-,,Cp,0.63,
+Table1/2,extreme_bow_80kg,-,,Cm,0.738,
+Table1/2,extreme_bow_80kg,-,,LCB_fpp_over_Lwl,0.509,
+Table1/2,extreme_bow_80kg,-,,LCF_fpp_over_Lwl,0.571,
+Table1/2,bow_80kg,-,,displaced_volume_m3,0.16,
+Table1/2,bow_80kg,-,,Lwl_m,3.455,
+Table1/2,bow_80kg,-,,Bwl_m,1.076,
+Table1/2,bow_80kg,-,,Tc_m,0.117,
+Table1/2,bow_80kg,-,,Sc_wetted_area_m2,2.711,
+Table1/2,bow_80kg,-,,Aw_m2,2.572,
+Table1/2,bow_80kg,-,,Cp,0.631,
+Table1/2,bow_80kg,-,,Cm,0.74,
+Table1/2,bow_80kg,-,,LCB_fpp_over_Lwl,0.513,
+Table1/2,bow_80kg,-,,LCF_fpp_over_Lwl,0.57,
+Table1/2,stern_80kg,-,,displaced_volume_m3,0.16,
+Table1/2,stern_80kg,-,,Lwl_m,3.603,
+Table1/2,stern_80kg,-,,Bwl_m,1.116,
+Table1/2,stern_80kg,-,,Tc_m,0.094,
+Table1/2,stern_80kg,-,,Sc_wetted_area_m2,2.91,
+Table1/2,stern_80kg,-,,Aw_m2,2.827,
+Table1/2,stern_80kg,-,,Cp,0.552,
+Table1/2,stern_80kg,-,,Cm,0.764,
+Table1/2,stern_80kg,-,,LCB_fpp_over_Lwl,0.592,
+Table1/2,stern_80kg,-,,LCF_fpp_over_Lwl,0.582,
+Fig4/8/9/10,level_70kg,speed_kn,2.0,drag_area_m2,0.01216,
+derived,level_70kg,speed_kn,2.0,Rt_N_hull_only_fresh15C,6.43,"Rt = 0.5*rho*V^2*DragArea, rho=999.1"
+derived,level_70kg,speed_kn,2.0,Rf_ITTC57_N,5.61,"ITTC57 line, Re on Lwl, nu=1.1386e-6, Sc from Table 1/2"
+derived,level_70kg,speed_kn,2.0,Rr_residuary_N,0.82,"Rt - Rf (no form factor) - derived, approximate"
+Fig4/8/9/10,level_70kg,speed_kn,2.5,drag_area_m2,0.01223,
+derived,level_70kg,speed_kn,2.5,Rt_N_hull_only_fresh15C,10.11,"Rt = 0.5*rho*V^2*DragArea, rho=999.1"
+derived,level_70kg,speed_kn,2.5,Rf_ITTC57_N,8.4,"ITTC57 line, Re on Lwl, nu=1.1386e-6, Sc from Table 1/2"
+derived,level_70kg,speed_kn,2.5,Rr_residuary_N,1.7,"Rt - Rf (no form factor) - derived, approximate"
+Fig4/8/9/10,level_70kg,speed_kn,3.0,drag_area_m2,0.01277,
+derived,level_70kg,speed_kn,3.0,Rt_N_hull_only_fresh15C,15.19,"Rt = 0.5*rho*V^2*DragArea, rho=999.1"
+derived,level_70kg,speed_kn,3.0,Rf_ITTC57_N,11.69,"ITTC57 line, Re on Lwl, nu=1.1386e-6, Sc from Table 1/2"
+derived,level_70kg,speed_kn,3.0,Rr_residuary_N,3.5,"Rt - Rf (no form factor) - derived, approximate"
+Fig4/8/9/10,level_70kg,speed_kn,3.5,drag_area_m2,0.01389,
+derived,level_70kg,speed_kn,3.5,Rt_N_hull_only_fresh15C,22.5,"Rt = 0.5*rho*V^2*DragArea, rho=999.1"
+derived,level_70kg,speed_kn,3.5,Rf_ITTC57_N,15.47,"ITTC57 line, Re on Lwl, nu=1.1386e-6, Sc from Table 1/2"
+derived,level_70kg,speed_kn,3.5,Rr_residuary_N,7.02,"Rt - Rf (no form factor) - derived, approximate"
+Fig4/8/9/10,level_70kg,speed_kn,4.0,drag_area_m2,0.01502,
+derived,level_70kg,speed_kn,4.0,Rt_N_hull_only_fresh15C,31.77,"Rt = 0.5*rho*V^2*DragArea, rho=999.1"
+derived,level_70kg,speed_kn,4.0,Rf_ITTC57_N,19.73,"ITTC57 line, Re on Lwl, nu=1.1386e-6, Sc from Table 1/2"
+derived,level_70kg,speed_kn,4.0,Rr_residuary_N,12.04,"Rt - Rf (no form factor) - derived, approximate"
+Fig4/8/9/10,level_70kg,speed_kn,4.5,drag_area_m2,0.01689,
+derived,level_70kg,speed_kn,4.5,Rt_N_hull_only_fresh15C,45.22,"Rt = 0.5*rho*V^2*DragArea, rho=999.1"
+derived,level_70kg,speed_kn,4.5,Rf_ITTC57_N,24.45,"ITTC57 line, Re on Lwl, nu=1.1386e-6, Sc from Table 1/2"
+derived,level_70kg,speed_kn,4.5,Rr_residuary_N,20.77,"Rt - Rf (no form factor) - derived, approximate"
+Fig4/8/9/10,level_70kg,speed_kn,5.0,drag_area_m2,0.01956,
+derived,level_70kg,speed_kn,5.0,Rt_N_hull_only_fresh15C,64.65,"Rt = 0.5*rho*V^2*DragArea, rho=999.1"
+derived,level_70kg,speed_kn,5.0,Rf_ITTC57_N,29.62,"ITTC57 line, Re on Lwl, nu=1.1386e-6, Sc from Table 1/2"
+derived,level_70kg,speed_kn,5.0,Rr_residuary_N,35.02,"Rt - Rf (no form factor) - derived, approximate"
+Fig4/8/9/10,level_70kg,speed_kn,5.5,drag_area_m2,0.02155,
+derived,level_70kg,speed_kn,5.5,Rt_N_hull_only_fresh15C,86.18,"Rt = 0.5*rho*V^2*DragArea, rho=999.1"
+derived,level_70kg,speed_kn,5.5,Rf_ITTC57_N,35.25,"ITTC57 line, Re on Lwl, nu=1.1386e-6, Sc from Table 1/2"
+derived,level_70kg,speed_kn,5.5,Rr_residuary_N,50.93,"Rt - Rf (no form factor) - derived, approximate"
+Fig4/8/9/10,level_70kg,speed_kn,6.0,drag_area_m2,0.02261,
+derived,level_70kg,speed_kn,6.0,Rt_N_hull_only_fresh15C,107.61,"Rt = 0.5*rho*V^2*DragArea, rho=999.1"
+derived,level_70kg,speed_kn,6.0,Rf_ITTC57_N,41.32,"ITTC57 line, Re on Lwl, nu=1.1386e-6, Sc from Table 1/2"
+derived,level_70kg,speed_kn,6.0,Rr_residuary_N,66.29,"Rt - Rf (no form factor) - derived, approximate"
+Fig4/8/9/10,level_70kg,speed_kn,6.5,drag_area_m2,0.02317,
+derived,level_70kg,speed_kn,6.5,Rt_N_hull_only_fresh15C,129.42,"Rt = 0.5*rho*V^2*DragArea, rho=999.1"
+derived,level_70kg,speed_kn,6.5,Rf_ITTC57_N,47.83,"ITTC57 line, Re on Lwl, nu=1.1386e-6, Sc from Table 1/2"
+derived,level_70kg,speed_kn,6.5,Rr_residuary_N,81.59,"Rt - Rf (no form factor) - derived, approximate"
+Fig4/8/9/10,level_70kg,speed_kn,7.0,drag_area_m2,0.02322,
+derived,level_70kg,speed_kn,7.0,Rt_N_hull_only_fresh15C,150.42,"Rt = 0.5*rho*V^2*DragArea, rho=999.1"
+derived,level_70kg,speed_kn,7.0,Rf_ITTC57_N,54.77,"ITTC57 line, Re on Lwl, nu=1.1386e-6, Sc from Table 1/2"
+derived,level_70kg,speed_kn,7.0,Rr_residuary_N,95.65,"Rt - Rf (no form factor) - derived, approximate"
+Fig4/8/9/10,level_70kg,speed_kn,7.5,drag_area_m2,0.0222,
+derived,level_70kg,speed_kn,7.5,Rt_N_hull_only_fresh15C,165.09,"Rt = 0.5*rho*V^2*DragArea, rho=999.1"
+derived,level_70kg,speed_kn,7.5,Rf_ITTC57_N,62.14,"ITTC57 line, Re on Lwl, nu=1.1386e-6, Sc from Table 1/2"
+derived,level_70kg,speed_kn,7.5,Rr_residuary_N,102.96,"Rt - Rf (no form factor) - derived, approximate"
+Fig4/8/9/10,level_70kg,speed_kn,8.0,drag_area_m2,0.02092,
+derived,level_70kg,speed_kn,8.0,Rt_N_hull_only_fresh15C,177.01,"Rt = 0.5*rho*V^2*DragArea, rho=999.1"
+derived,level_70kg,speed_kn,8.0,Rf_ITTC57_N,69.93,"ITTC57 line, Re on Lwl, nu=1.1386e-6, Sc from Table 1/2"
+derived,level_70kg,speed_kn,8.0,Rr_residuary_N,107.08,"Rt - Rf (no form factor) - derived, approximate"
+Fig4/8/9/10,level_70kg,speed_kn,8.5,drag_area_m2,0.02002,
+derived,level_70kg,speed_kn,8.5,Rt_N_hull_only_fresh15C,191.23,"Rt = 0.5*rho*V^2*DragArea, rho=999.1"
+derived,level_70kg,speed_kn,8.5,Rf_ITTC57_N,78.14,"ITTC57 line, Re on Lwl, nu=1.1386e-6, Sc from Table 1/2"
+derived,level_70kg,speed_kn,8.5,Rr_residuary_N,113.09,"Rt - Rf (no form factor) - derived, approximate"
+Fig4/8/9/10,level_70kg,speed_kn,9.0,drag_area_m2,0.01937,
+derived,level_70kg,speed_kn,9.0,Rt_N_hull_only_fresh15C,207.43,"Rt = 0.5*rho*V^2*DragArea, rho=999.1"
+derived,level_70kg,speed_kn,9.0,Rf_ITTC57_N,86.76,"ITTC57 line, Re on Lwl, nu=1.1386e-6, Sc from Table 1/2"
+derived,level_70kg,speed_kn,9.0,Rr_residuary_N,120.66,"Rt - Rf (no form factor) - derived, approximate"
+Fig4/8/9/10,level_80kg,speed_kn,2.0,drag_area_m2,0.01254,
+derived,level_80kg,speed_kn,2.0,Rt_N_hull_only_fresh15C,6.63,"Rt = 0.5*rho*V^2*DragArea, rho=999.1"
+derived,level_80kg,speed_kn,2.0,Rf_ITTC57_N,5.71,"ITTC57 line, Re on Lwl, nu=1.1386e-6, Sc from Table 1/2"
+derived,level_80kg,speed_kn,2.0,Rr_residuary_N,0.92,"Rt - Rf (no form factor) - derived, approximate"
+Fig4/8/9/10,level_80kg,speed_kn,2.5,drag_area_m2,0.01266,
+derived,level_80kg,speed_kn,2.5,Rt_N_hull_only_fresh15C,10.46,"Rt = 0.5*rho*V^2*DragArea, rho=999.1"
+derived,level_80kg,speed_kn,2.5,Rf_ITTC57_N,8.55,"ITTC57 line, Re on Lwl, nu=1.1386e-6, Sc from Table 1/2"
+derived,level_80kg,speed_kn,2.5,Rr_residuary_N,1.91,"Rt - Rf (no form factor) - derived, approximate"
+Fig4/8/9/10,level_80kg,speed_kn,3.0,drag_area_m2,0.01323,
+derived,level_80kg,speed_kn,3.0,Rt_N_hull_only_fresh15C,15.74,"Rt = 0.5*rho*V^2*DragArea, rho=999.1"
+derived,level_80kg,speed_kn,3.0,Rf_ITTC57_N,11.9,"ITTC57 line, Re on Lwl, nu=1.1386e-6, Sc from Table 1/2"
+derived,level_80kg,speed_kn,3.0,Rr_residuary_N,3.84,"Rt - Rf (no form factor) - derived, approximate"
+Fig4/8/9/10,level_80kg,speed_kn,3.5,drag_area_m2,0.01444,
+derived,level_80kg,speed_kn,3.5,Rt_N_hull_only_fresh15C,23.39,"Rt = 0.5*rho*V^2*DragArea, rho=999.1"
+derived,level_80kg,speed_kn,3.5,Rf_ITTC57_N,15.75,"ITTC57 line, Re on Lwl, nu=1.1386e-6, Sc from Table 1/2"
+derived,level_80kg,speed_kn,3.5,Rr_residuary_N,7.64,"Rt - Rf (no form factor) - derived, approximate"
+Fig4/8/9/10,level_80kg,speed_kn,4.0,drag_area_m2,0.01567,
+derived,level_80kg,speed_kn,4.0,Rt_N_hull_only_fresh15C,33.15,"Rt = 0.5*rho*V^2*DragArea, rho=999.1"
+derived,level_80kg,speed_kn,4.0,Rf_ITTC57_N,20.07,"ITTC57 line, Re on Lwl, nu=1.1386e-6, Sc from Table 1/2"
+derived,level_80kg,speed_kn,4.0,Rr_residuary_N,13.07,"Rt - Rf (no form factor) - derived, approximate"
+Fig4/8/9/10,level_80kg,speed_kn,4.5,drag_area_m2,0.01774,
+derived,level_80kg,speed_kn,4.5,Rt_N_hull_only_fresh15C,47.49,"Rt = 0.5*rho*V^2*DragArea, rho=999.1"
+derived,level_80kg,speed_kn,4.5,Rf_ITTC57_N,24.88,"ITTC57 line, Re on Lwl, nu=1.1386e-6, Sc from Table 1/2"
+derived,level_80kg,speed_kn,4.5,Rr_residuary_N,22.62,"Rt - Rf (no form factor) - derived, approximate"
+Fig4/8/9/10,level_80kg,speed_kn,5.0,drag_area_m2,0.0207,
+derived,level_80kg,speed_kn,5.0,Rt_N_hull_only_fresh15C,68.42,"Rt = 0.5*rho*V^2*DragArea, rho=999.1"
+derived,level_80kg,speed_kn,5.0,Rf_ITTC57_N,30.15,"ITTC57 line, Re on Lwl, nu=1.1386e-6, Sc from Table 1/2"
+derived,level_80kg,speed_kn,5.0,Rr_residuary_N,38.27,"Rt - Rf (no form factor) - derived, approximate"
+Fig4/8/9/10,level_80kg,speed_kn,5.5,drag_area_m2,0.02291,
+derived,level_80kg,speed_kn,5.5,Rt_N_hull_only_fresh15C,91.62,"Rt = 0.5*rho*V^2*DragArea, rho=999.1"
+derived,level_80kg,speed_kn,5.5,Rf_ITTC57_N,35.87,"ITTC57 line, Re on Lwl, nu=1.1386e-6, Sc from Table 1/2"
+derived,level_80kg,speed_kn,5.5,Rr_residuary_N,55.75,"Rt - Rf (no form factor) - derived, approximate"
+Fig4/8/9/10,level_80kg,speed_kn,6.0,drag_area_m2,0.02407,
+derived,level_80kg,speed_kn,6.0,Rt_N_hull_only_fresh15C,114.56,"Rt = 0.5*rho*V^2*DragArea, rho=999.1"
+derived,level_80kg,speed_kn,6.0,Rf_ITTC57_N,42.05,"ITTC57 line, Re on Lwl, nu=1.1386e-6, Sc from Table 1/2"
+derived,level_80kg,speed_kn,6.0,Rr_residuary_N,72.51,"Rt - Rf (no form factor) - derived, approximate"
+Fig4/8/9/10,level_80kg,speed_kn,6.5,drag_area_m2,0.02455,
+derived,level_80kg,speed_kn,6.5,Rt_N_hull_only_fresh15C,137.13,"Rt = 0.5*rho*V^2*DragArea, rho=999.1"
+derived,level_80kg,speed_kn,6.5,Rf_ITTC57_N,48.67,"ITTC57 line, Re on Lwl, nu=1.1386e-6, Sc from Table 1/2"
+derived,level_80kg,speed_kn,6.5,Rr_residuary_N,88.46,"Rt - Rf (no form factor) - derived, approximate"
+Fig4/8/9/10,level_80kg,speed_kn,7.0,drag_area_m2,0.02433,
+derived,level_80kg,speed_kn,7.0,Rt_N_hull_only_fresh15C,157.61,"Rt = 0.5*rho*V^2*DragArea, rho=999.1"
+derived,level_80kg,speed_kn,7.0,Rf_ITTC57_N,55.74,"ITTC57 line, Re on Lwl, nu=1.1386e-6, Sc from Table 1/2"
+derived,level_80kg,speed_kn,7.0,Rr_residuary_N,101.88,"Rt - Rf (no form factor) - derived, approximate"
+Fig4/8/9/10,level_80kg,speed_kn,7.5,drag_area_m2,0.02325,
+derived,level_80kg,speed_kn,7.5,Rt_N_hull_only_fresh15C,172.9,"Rt = 0.5*rho*V^2*DragArea, rho=999.1"
+derived,level_80kg,speed_kn,7.5,Rf_ITTC57_N,63.23,"ITTC57 line, Re on Lwl, nu=1.1386e-6, Sc from Table 1/2"
+derived,level_80kg,speed_kn,7.5,Rr_residuary_N,109.67,"Rt - Rf (no form factor) - derived, approximate"
+Fig4/8/9/10,level_80kg,speed_kn,8.0,drag_area_m2,0.02206,
+derived,level_80kg,speed_kn,8.0,Rt_N_hull_only_fresh15C,186.66,"Rt = 0.5*rho*V^2*DragArea, rho=999.1"
+derived,level_80kg,speed_kn,8.0,Rf_ITTC57_N,71.16,"ITTC57 line, Re on Lwl, nu=1.1386e-6, Sc from Table 1/2"
+derived,level_80kg,speed_kn,8.0,Rr_residuary_N,115.49,"Rt - Rf (no form factor) - derived, approximate"
+Fig4/8/9/10,level_80kg,speed_kn,8.5,drag_area_m2,0.02125,
+derived,level_80kg,speed_kn,8.5,Rt_N_hull_only_fresh15C,202.98,"Rt = 0.5*rho*V^2*DragArea, rho=999.1"
+derived,level_80kg,speed_kn,8.5,Rf_ITTC57_N,79.52,"ITTC57 line, Re on Lwl, nu=1.1386e-6, Sc from Table 1/2"
+derived,level_80kg,speed_kn,8.5,Rr_residuary_N,123.46,"Rt - Rf (no form factor) - derived, approximate"
+Fig4/8/9/10,level_80kg,speed_kn,9.0,drag_area_m2,0.02062,
+derived,level_80kg,speed_kn,9.0,Rt_N_hull_only_fresh15C,220.82,"Rt = 0.5*rho*V^2*DragArea, rho=999.1"
+derived,level_80kg,speed_kn,9.0,Rf_ITTC57_N,88.3,"ITTC57 line, Re on Lwl, nu=1.1386e-6, Sc from Table 1/2"
+derived,level_80kg,speed_kn,9.0,Rr_residuary_N,132.52,"Rt - Rf (no form factor) - derived, approximate"
+Fig4/8/9/10,level_90kg,speed_kn,2.0,drag_area_m2,0.01298,
+derived,level_90kg,speed_kn,2.0,Rt_N_hull_only_fresh15C,6.86,"Rt = 0.5*rho*V^2*DragArea, rho=999.1"
+derived,level_90kg,speed_kn,2.0,Rf_ITTC57_N,5.8,"ITTC57 line, Re on Lwl, nu=1.1386e-6, Sc from Table 1/2"
+derived,level_90kg,speed_kn,2.0,Rr_residuary_N,1.06,"Rt - Rf (no form factor) - derived, approximate"
+Fig4/8/9/10,level_90kg,speed_kn,2.5,drag_area_m2,0.01313,
+derived,level_90kg,speed_kn,2.5,Rt_N_hull_only_fresh15C,10.85,"Rt = 0.5*rho*V^2*DragArea, rho=999.1"
+derived,level_90kg,speed_kn,2.5,Rf_ITTC57_N,8.69,"ITTC57 line, Re on Lwl, nu=1.1386e-6, Sc from Table 1/2"
+derived,level_90kg,speed_kn,2.5,Rr_residuary_N,2.16,"Rt - Rf (no form factor) - derived, approximate"
+Fig4/8/9/10,level_90kg,speed_kn,3.0,drag_area_m2,0.01364,
+derived,level_90kg,speed_kn,3.0,Rt_N_hull_only_fresh15C,16.23,"Rt = 0.5*rho*V^2*DragArea, rho=999.1"
+derived,level_90kg,speed_kn,3.0,Rf_ITTC57_N,12.1,"ITTC57 line, Re on Lwl, nu=1.1386e-6, Sc from Table 1/2"
+derived,level_90kg,speed_kn,3.0,Rr_residuary_N,4.13,"Rt - Rf (no form factor) - derived, approximate"
+Fig4/8/9/10,level_90kg,speed_kn,3.5,drag_area_m2,0.01486,
+derived,level_90kg,speed_kn,3.5,Rt_N_hull_only_fresh15C,24.07,"Rt = 0.5*rho*V^2*DragArea, rho=999.1"
+derived,level_90kg,speed_kn,3.5,Rf_ITTC57_N,16.01,"ITTC57 line, Re on Lwl, nu=1.1386e-6, Sc from Table 1/2"
+derived,level_90kg,speed_kn,3.5,Rr_residuary_N,8.06,"Rt - Rf (no form factor) - derived, approximate"
+Fig4/8/9/10,level_90kg,speed_kn,4.0,drag_area_m2,0.01626,
+derived,level_90kg,speed_kn,4.0,Rt_N_hull_only_fresh15C,34.4,"Rt = 0.5*rho*V^2*DragArea, rho=999.1"
+derived,level_90kg,speed_kn,4.0,Rf_ITTC57_N,20.41,"ITTC57 line, Re on Lwl, nu=1.1386e-6, Sc from Table 1/2"
+derived,level_90kg,speed_kn,4.0,Rr_residuary_N,13.98,"Rt - Rf (no form factor) - derived, approximate"
+Fig4/8/9/10,level_90kg,speed_kn,4.5,drag_area_m2,0.01857,
+derived,level_90kg,speed_kn,4.5,Rt_N_hull_only_fresh15C,49.72,"Rt = 0.5*rho*V^2*DragArea, rho=999.1"
+derived,level_90kg,speed_kn,4.5,Rf_ITTC57_N,25.3,"ITTC57 line, Re on Lwl, nu=1.1386e-6, Sc from Table 1/2"
+derived,level_90kg,speed_kn,4.5,Rr_residuary_N,24.42,"Rt - Rf (no form factor) - derived, approximate"
+Fig4/8/9/10,level_90kg,speed_kn,5.0,drag_area_m2,0.02175,
+derived,level_90kg,speed_kn,5.0,Rt_N_hull_only_fresh15C,71.89,"Rt = 0.5*rho*V^2*DragArea, rho=999.1"
+derived,level_90kg,speed_kn,5.0,Rf_ITTC57_N,30.66,"ITTC57 line, Re on Lwl, nu=1.1386e-6, Sc from Table 1/2"
+derived,level_90kg,speed_kn,5.0,Rr_residuary_N,41.23,"Rt - Rf (no form factor) - derived, approximate"
+Fig4/8/9/10,level_90kg,speed_kn,5.5,drag_area_m2,0.02419,
+derived,level_90kg,speed_kn,5.5,Rt_N_hull_only_fresh15C,96.74,"Rt = 0.5*rho*V^2*DragArea, rho=999.1"
+derived,level_90kg,speed_kn,5.5,Rf_ITTC57_N,36.48,"ITTC57 line, Re on Lwl, nu=1.1386e-6, Sc from Table 1/2"
+derived,level_90kg,speed_kn,5.5,Rr_residuary_N,60.26,"Rt - Rf (no form factor) - derived, approximate"
+Fig4/8/9/10,level_90kg,speed_kn,6.0,drag_area_m2,0.02555,
+derived,level_90kg,speed_kn,6.0,Rt_N_hull_only_fresh15C,121.6,"Rt = 0.5*rho*V^2*DragArea, rho=999.1"
+derived,level_90kg,speed_kn,6.0,Rf_ITTC57_N,42.76,"ITTC57 line, Re on Lwl, nu=1.1386e-6, Sc from Table 1/2"
+derived,level_90kg,speed_kn,6.0,Rr_residuary_N,78.84,"Rt - Rf (no form factor) - derived, approximate"
+Fig4/8/9/10,level_90kg,speed_kn,6.5,drag_area_m2,0.02604,
+derived,level_90kg,speed_kn,6.5,Rt_N_hull_only_fresh15C,145.45,"Rt = 0.5*rho*V^2*DragArea, rho=999.1"
+derived,level_90kg,speed_kn,6.5,Rf_ITTC57_N,49.5,"ITTC57 line, Re on Lwl, nu=1.1386e-6, Sc from Table 1/2"
+derived,level_90kg,speed_kn,6.5,Rr_residuary_N,95.96,"Rt - Rf (no form factor) - derived, approximate"
+Fig4/8/9/10,level_90kg,speed_kn,7.0,drag_area_m2,0.02565,
+derived,level_90kg,speed_kn,7.0,Rt_N_hull_only_fresh15C,166.16,"Rt = 0.5*rho*V^2*DragArea, rho=999.1"
+derived,level_90kg,speed_kn,7.0,Rf_ITTC57_N,56.68,"ITTC57 line, Re on Lwl, nu=1.1386e-6, Sc from Table 1/2"
+derived,level_90kg,speed_kn,7.0,Rr_residuary_N,109.48,"Rt - Rf (no form factor) - derived, approximate"
+Fig4/8/9/10,level_90kg,speed_kn,7.5,drag_area_m2,0.02434,
+derived,level_90kg,speed_kn,7.5,Rt_N_hull_only_fresh15C,181.01,"Rt = 0.5*rho*V^2*DragArea, rho=999.1"
+derived,level_90kg,speed_kn,7.5,Rf_ITTC57_N,64.31,"ITTC57 line, Re on Lwl, nu=1.1386e-6, Sc from Table 1/2"
+derived,level_90kg,speed_kn,7.5,Rr_residuary_N,116.7,"Rt - Rf (no form factor) - derived, approximate"
+Fig4/8/9/10,level_90kg,speed_kn,8.0,drag_area_m2,0.02293,
+derived,level_90kg,speed_kn,8.0,Rt_N_hull_only_fresh15C,194.02,"Rt = 0.5*rho*V^2*DragArea, rho=999.1"
+derived,level_90kg,speed_kn,8.0,Rf_ITTC57_N,72.37,"ITTC57 line, Re on Lwl, nu=1.1386e-6, Sc from Table 1/2"
+derived,level_90kg,speed_kn,8.0,Rr_residuary_N,121.65,"Rt - Rf (no form factor) - derived, approximate"
+Fig4/8/9/10,level_90kg,speed_kn,8.5,drag_area_m2,0.02193,
+derived,level_90kg,speed_kn,8.5,Rt_N_hull_only_fresh15C,209.47,"Rt = 0.5*rho*V^2*DragArea, rho=999.1"
+derived,level_90kg,speed_kn,8.5,Rf_ITTC57_N,80.87,"ITTC57 line, Re on Lwl, nu=1.1386e-6, Sc from Table 1/2"
+derived,level_90kg,speed_kn,8.5,Rr_residuary_N,128.61,"Rt - Rf (no form factor) - derived, approximate"
+Fig4/8/9/10,level_90kg,speed_kn,9.0,drag_area_m2,0.02116,
+derived,level_90kg,speed_kn,9.0,Rt_N_hull_only_fresh15C,226.6,"Rt = 0.5*rho*V^2*DragArea, rho=999.1"
+derived,level_90kg,speed_kn,9.0,Rf_ITTC57_N,89.8,"ITTC57 line, Re on Lwl, nu=1.1386e-6, Sc from Table 1/2"
+derived,level_90kg,speed_kn,9.0,Rr_residuary_N,136.8,"Rt - Rf (no form factor) - derived, approximate"
+Fig4/8/9/10,extreme_bow_80kg,speed_kn,2.0,drag_area_m2,0.01207,
+derived,extreme_bow_80kg,speed_kn,2.0,Rt_N_hull_only_fresh15C,6.38,"Rt = 0.5*rho*V^2*DragArea, rho=999.1"
+derived,extreme_bow_80kg,speed_kn,2.0,Rf_ITTC57_N,5.23,"ITTC57 line, Re on Lwl, nu=1.1386e-6, Sc from Table 1/2"
+derived,extreme_bow_80kg,speed_kn,2.0,Rr_residuary_N,1.15,"Rt - Rf (no form factor) - derived, approximate"
+Fig4/8/9/10,extreme_bow_80kg,speed_kn,2.5,drag_area_m2,0.01268,
+derived,extreme_bow_80kg,speed_kn,2.5,Rt_N_hull_only_fresh15C,10.48,"Rt = 0.5*rho*V^2*DragArea, rho=999.1"
+derived,extreme_bow_80kg,speed_kn,2.5,Rf_ITTC57_N,7.83,"ITTC57 line, Re on Lwl, nu=1.1386e-6, Sc from Table 1/2"
+derived,extreme_bow_80kg,speed_kn,2.5,Rr_residuary_N,2.65,"Rt - Rf (no form factor) - derived, approximate"
+Fig4/8/9/10,extreme_bow_80kg,speed_kn,3.0,drag_area_m2,0.01369,
+derived,extreme_bow_80kg,speed_kn,3.0,Rt_N_hull_only_fresh15C,16.29,"Rt = 0.5*rho*V^2*DragArea, rho=999.1"
+derived,extreme_bow_80kg,speed_kn,3.0,Rf_ITTC57_N,10.9,"ITTC57 line, Re on Lwl, nu=1.1386e-6, Sc from Table 1/2"
+derived,extreme_bow_80kg,speed_kn,3.0,Rr_residuary_N,5.39,"Rt - Rf (no form factor) - derived, approximate"
+Fig4/8/9/10,extreme_bow_80kg,speed_kn,3.5,drag_area_m2,0.0155,
+derived,extreme_bow_80kg,speed_kn,3.5,Rt_N_hull_only_fresh15C,25.1,"Rt = 0.5*rho*V^2*DragArea, rho=999.1"
+derived,extreme_bow_80kg,speed_kn,3.5,Rf_ITTC57_N,14.42,"ITTC57 line, Re on Lwl, nu=1.1386e-6, Sc from Table 1/2"
+derived,extreme_bow_80kg,speed_kn,3.5,Rr_residuary_N,10.69,"Rt - Rf (no form factor) - derived, approximate"
+Fig4/8/9/10,extreme_bow_80kg,speed_kn,4.0,drag_area_m2,0.01716,
+derived,extreme_bow_80kg,speed_kn,4.0,Rt_N_hull_only_fresh15C,36.3,"Rt = 0.5*rho*V^2*DragArea, rho=999.1"
+derived,extreme_bow_80kg,speed_kn,4.0,Rf_ITTC57_N,18.38,"ITTC57 line, Re on Lwl, nu=1.1386e-6, Sc from Table 1/2"
+derived,extreme_bow_80kg,speed_kn,4.0,Rr_residuary_N,17.92,"Rt - Rf (no form factor) - derived, approximate"
+Fig4/8/9/10,extreme_bow_80kg,speed_kn,4.5,drag_area_m2,0.02047,
+derived,extreme_bow_80kg,speed_kn,4.5,Rt_N_hull_only_fresh15C,54.8,"Rt = 0.5*rho*V^2*DragArea, rho=999.1"
+derived,extreme_bow_80kg,speed_kn,4.5,Rf_ITTC57_N,22.77,"ITTC57 line, Re on Lwl, nu=1.1386e-6, Sc from Table 1/2"
+derived,extreme_bow_80kg,speed_kn,4.5,Rr_residuary_N,32.03,"Rt - Rf (no form factor) - derived, approximate"
+Fig4/8/9/10,extreme_bow_80kg,speed_kn,5.0,drag_area_m2,0.02363,
+derived,extreme_bow_80kg,speed_kn,5.0,Rt_N_hull_only_fresh15C,78.1,"Rt = 0.5*rho*V^2*DragArea, rho=999.1"
+derived,extreme_bow_80kg,speed_kn,5.0,Rf_ITTC57_N,27.58,"ITTC57 line, Re on Lwl, nu=1.1386e-6, Sc from Table 1/2"
+derived,extreme_bow_80kg,speed_kn,5.0,Rr_residuary_N,50.52,"Rt - Rf (no form factor) - derived, approximate"
+Fig4/8/9/10,bow_80kg,speed_kn,2.0,drag_area_m2,0.01224,
+derived,bow_80kg,speed_kn,2.0,Rt_N_hull_only_fresh15C,6.47,"Rt = 0.5*rho*V^2*DragArea, rho=999.1"
+derived,bow_80kg,speed_kn,2.0,Rf_ITTC57_N,5.32,"ITTC57 line, Re on Lwl, nu=1.1386e-6, Sc from Table 1/2"
+derived,bow_80kg,speed_kn,2.0,Rr_residuary_N,1.15,"Rt - Rf (no form factor) - derived, approximate"
+Fig4/8/9/10,bow_80kg,speed_kn,2.5,drag_area_m2,0.01281,
+derived,bow_80kg,speed_kn,2.5,Rt_N_hull_only_fresh15C,10.58,"Rt = 0.5*rho*V^2*DragArea, rho=999.1"
+derived,bow_80kg,speed_kn,2.5,Rf_ITTC57_N,7.97,"ITTC57 line, Re on Lwl, nu=1.1386e-6, Sc from Table 1/2"
+derived,bow_80kg,speed_kn,2.5,Rr_residuary_N,2.62,"Rt - Rf (no form factor) - derived, approximate"
+Fig4/8/9/10,bow_80kg,speed_kn,3.0,drag_area_m2,0.01379,
+derived,bow_80kg,speed_kn,3.0,Rt_N_hull_only_fresh15C,16.41,"Rt = 0.5*rho*V^2*DragArea, rho=999.1"
+derived,bow_80kg,speed_kn,3.0,Rf_ITTC57_N,11.09,"ITTC57 line, Re on Lwl, nu=1.1386e-6, Sc from Table 1/2"
+derived,bow_80kg,speed_kn,3.0,Rr_residuary_N,5.32,"Rt - Rf (no form factor) - derived, approximate"
+Fig4/8/9/10,bow_80kg,speed_kn,3.5,drag_area_m2,0.01506,
+derived,bow_80kg,speed_kn,3.5,Rt_N_hull_only_fresh15C,24.39,"Rt = 0.5*rho*V^2*DragArea, rho=999.1"
+derived,bow_80kg,speed_kn,3.5,Rf_ITTC57_N,14.67,"ITTC57 line, Re on Lwl, nu=1.1386e-6, Sc from Table 1/2"
+derived,bow_80kg,speed_kn,3.5,Rr_residuary_N,9.72,"Rt - Rf (no form factor) - derived, approximate"
+Fig4/8/9/10,bow_80kg,speed_kn,4.0,drag_area_m2,0.01664,
+derived,bow_80kg,speed_kn,4.0,Rt_N_hull_only_fresh15C,35.2,"Rt = 0.5*rho*V^2*DragArea, rho=999.1"
+derived,bow_80kg,speed_kn,4.0,Rf_ITTC57_N,18.7,"ITTC57 line, Re on Lwl, nu=1.1386e-6, Sc from Table 1/2"
+derived,bow_80kg,speed_kn,4.0,Rr_residuary_N,16.5,"Rt - Rf (no form factor) - derived, approximate"
+Fig4/8/9/10,bow_80kg,speed_kn,4.5,drag_area_m2,0.01974,
+derived,bow_80kg,speed_kn,4.5,Rt_N_hull_only_fresh15C,52.85,"Rt = 0.5*rho*V^2*DragArea, rho=999.1"
+derived,bow_80kg,speed_kn,4.5,Rf_ITTC57_N,23.17,"ITTC57 line, Re on Lwl, nu=1.1386e-6, Sc from Table 1/2"
+derived,bow_80kg,speed_kn,4.5,Rr_residuary_N,29.67,"Rt - Rf (no form factor) - derived, approximate"
+Fig4/8/9/10,bow_80kg,speed_kn,5.0,drag_area_m2,0.02268,
+derived,bow_80kg,speed_kn,5.0,Rt_N_hull_only_fresh15C,74.96,"Rt = 0.5*rho*V^2*DragArea, rho=999.1"
+derived,bow_80kg,speed_kn,5.0,Rf_ITTC57_N,28.08,"ITTC57 line, Re on Lwl, nu=1.1386e-6, Sc from Table 1/2"
+derived,bow_80kg,speed_kn,5.0,Rr_residuary_N,46.88,"Rt - Rf (no form factor) - derived, approximate"
+Fig4/8/9/10,stern_80kg,speed_kn,4.0,drag_area_m2,0.01947,
+derived,stern_80kg,speed_kn,4.0,Rt_N_hull_only_fresh15C,41.19,"Rt = 0.5*rho*V^2*DragArea, rho=999.1"
+derived,stern_80kg,speed_kn,4.0,Rf_ITTC57_N,19.92,"ITTC57 line, Re on Lwl, nu=1.1386e-6, Sc from Table 1/2"
+derived,stern_80kg,speed_kn,4.0,Rr_residuary_N,21.26,"Rt - Rf (no form factor) - derived, approximate"
+Fig4/8/9/10,stern_80kg,speed_kn,4.5,drag_area_m2,0.02336,
+derived,stern_80kg,speed_kn,4.5,Rt_N_hull_only_fresh15C,62.54,"Rt = 0.5*rho*V^2*DragArea, rho=999.1"
+derived,stern_80kg,speed_kn,4.5,Rf_ITTC57_N,24.69,"ITTC57 line, Re on Lwl, nu=1.1386e-6, Sc from Table 1/2"
+derived,stern_80kg,speed_kn,4.5,Rr_residuary_N,37.85,"Rt - Rf (no form factor) - derived, approximate"
+Fig4/8/9/10,stern_80kg,speed_kn,5.0,drag_area_m2,0.02587,
+derived,stern_80kg,speed_kn,5.0,Rt_N_hull_only_fresh15C,85.51,"Rt = 0.5*rho*V^2*DragArea, rho=999.1"
+derived,stern_80kg,speed_kn,5.0,Rf_ITTC57_N,29.91,"ITTC57 line, Re on Lwl, nu=1.1386e-6, Sc from Table 1/2"
+derived,stern_80kg,speed_kn,5.0,Rr_residuary_N,55.59,"Rt - Rf (no form factor) - derived, approximate"
+Fig4/8/9/10,stern_80kg,speed_kn,5.5,drag_area_m2,0.02756,
+derived,stern_80kg,speed_kn,5.5,Rt_N_hull_only_fresh15C,110.22,"Rt = 0.5*rho*V^2*DragArea, rho=999.1"
+derived,stern_80kg,speed_kn,5.5,Rf_ITTC57_N,35.59,"ITTC57 line, Re on Lwl, nu=1.1386e-6, Sc from Table 1/2"
+derived,stern_80kg,speed_kn,5.5,Rr_residuary_N,74.63,"Rt - Rf (no form factor) - derived, approximate"
+Fig4/8/9/10,stern_80kg,speed_kn,6.0,drag_area_m2,0.02783,
+derived,stern_80kg,speed_kn,6.0,Rt_N_hull_only_fresh15C,132.46,"Rt = 0.5*rho*V^2*DragArea, rho=999.1"
+derived,stern_80kg,speed_kn,6.0,Rf_ITTC57_N,41.72,"ITTC57 line, Re on Lwl, nu=1.1386e-6, Sc from Table 1/2"
+derived,stern_80kg,speed_kn,6.0,Rr_residuary_N,90.74,"Rt - Rf (no form factor) - derived, approximate"
+Fig4/8/9/10,stern_80kg,speed_kn,6.5,drag_area_m2,0.02697,
+derived,stern_80kg,speed_kn,6.5,Rt_N_hull_only_fresh15C,150.65,"Rt = 0.5*rho*V^2*DragArea, rho=999.1"
+derived,stern_80kg,speed_kn,6.5,Rf_ITTC57_N,48.29,"ITTC57 line, Re on Lwl, nu=1.1386e-6, Sc from Table 1/2"
+derived,stern_80kg,speed_kn,6.5,Rr_residuary_N,102.36,"Rt - Rf (no form factor) - derived, approximate"
+Fig4/8/9/10,stern_80kg,speed_kn,7.0,drag_area_m2,0.02523,
+derived,stern_80kg,speed_kn,7.0,Rt_N_hull_only_fresh15C,163.44,"Rt = 0.5*rho*V^2*DragArea, rho=999.1"
+derived,stern_80kg,speed_kn,7.0,Rf_ITTC57_N,55.29,"ITTC57 line, Re on Lwl, nu=1.1386e-6, Sc from Table 1/2"
+derived,stern_80kg,speed_kn,7.0,Rr_residuary_N,108.15,"Rt - Rf (no form factor) - derived, approximate"
+Fig4/8/9/10,stern_80kg,speed_kn,7.5,drag_area_m2,0.02305,
+derived,stern_80kg,speed_kn,7.5,Rt_N_hull_only_fresh15C,171.41,"Rt = 0.5*rho*V^2*DragArea, rho=999.1"
+derived,stern_80kg,speed_kn,7.5,Rf_ITTC57_N,62.73,"ITTC57 line, Re on Lwl, nu=1.1386e-6, Sc from Table 1/2"
+derived,stern_80kg,speed_kn,7.5,Rr_residuary_N,108.69,"Rt - Rf (no form factor) - derived, approximate"
+Fig4/8/9/10,stern_80kg,speed_kn,8.0,drag_area_m2,0.02147,
+derived,stern_80kg,speed_kn,8.0,Rt_N_hull_only_fresh15C,181.66,"Rt = 0.5*rho*V^2*DragArea, rho=999.1"
+derived,stern_80kg,speed_kn,8.0,Rf_ITTC57_N,70.59,"ITTC57 line, Re on Lwl, nu=1.1386e-6, Sc from Table 1/2"
+derived,stern_80kg,speed_kn,8.0,Rr_residuary_N,111.07,"Rt - Rf (no form factor) - derived, approximate"
+Fig4/8/9/10,stern_80kg,speed_kn,8.5,drag_area_m2,0.02057,
+derived,stern_80kg,speed_kn,8.5,Rt_N_hull_only_fresh15C,196.48,"Rt = 0.5*rho*V^2*DragArea, rho=999.1"
+derived,stern_80kg,speed_kn,8.5,Rf_ITTC57_N,78.88,"ITTC57 line, Re on Lwl, nu=1.1386e-6, Sc from Table 1/2"
+derived,stern_80kg,speed_kn,8.5,Rr_residuary_N,117.61,"Rt - Rf (no form factor) - derived, approximate"
+Fig4/8/9/10,stern_80kg,speed_kn,9.0,drag_area_m2,0.02,
+derived,stern_80kg,speed_kn,9.0,Rt_N_hull_only_fresh15C,214.18,"Rt = 0.5*rho*V^2*DragArea, rho=999.1"
+derived,stern_80kg,speed_kn,9.0,Rf_ITTC57_N,87.58,"ITTC57 line, Re on Lwl, nu=1.1386e-6, Sc from Table 1/2"
+derived,stern_80kg,speed_kn,9.0,Rr_residuary_N,126.6,"Rt - Rf (no form factor) - derived, approximate"
+Fig4/8/9/10,optimum_trim_80kg,speed_kn,2.0,drag_area_m2,0.01208,
+derived,optimum_trim_80kg,speed_kn,2.0,Rt_N_hull_only_fresh15C,6.39,"Rt = 0.5*rho*V^2*DragArea, rho=999.1"
+Fig4/8/9/10,optimum_trim_80kg,speed_kn,2.5,drag_area_m2,0.01264,
+derived,optimum_trim_80kg,speed_kn,2.5,Rt_N_hull_only_fresh15C,10.44,"Rt = 0.5*rho*V^2*DragArea, rho=999.1"
+Fig4/8/9/10,optimum_trim_80kg,speed_kn,3.0,drag_area_m2,0.01322,
+derived,optimum_trim_80kg,speed_kn,3.0,Rt_N_hull_only_fresh15C,15.73,"Rt = 0.5*rho*V^2*DragArea, rho=999.1"
+Fig4/8/9/10,optimum_trim_80kg,speed_kn,3.5,drag_area_m2,0.01444,
+derived,optimum_trim_80kg,speed_kn,3.5,Rt_N_hull_only_fresh15C,23.39,"Rt = 0.5*rho*V^2*DragArea, rho=999.1"
+Fig4/8/9/10,optimum_trim_80kg,speed_kn,4.0,drag_area_m2,0.01567,
+derived,optimum_trim_80kg,speed_kn,4.0,Rt_N_hull_only_fresh15C,33.15,"Rt = 0.5*rho*V^2*DragArea, rho=999.1"
+Fig4/8/9/10,optimum_trim_80kg,speed_kn,4.5,drag_area_m2,0.01774,
+derived,optimum_trim_80kg,speed_kn,4.5,Rt_N_hull_only_fresh15C,47.49,"Rt = 0.5*rho*V^2*DragArea, rho=999.1"
+Fig4/8/9/10,optimum_trim_80kg,speed_kn,5.0,drag_area_m2,0.02068,
+derived,optimum_trim_80kg,speed_kn,5.0,Rt_N_hull_only_fresh15C,68.35,"Rt = 0.5*rho*V^2*DragArea, rho=999.1"
+Fig4/8/9/10,optimum_trim_80kg,speed_kn,5.5,drag_area_m2,0.0229,
+derived,optimum_trim_80kg,speed_kn,5.5,Rt_N_hull_only_fresh15C,91.58,"Rt = 0.5*rho*V^2*DragArea, rho=999.1"
+Fig4/8/9/10,optimum_trim_80kg,speed_kn,6.0,drag_area_m2,0.02406,
+derived,optimum_trim_80kg,speed_kn,6.0,Rt_N_hull_only_fresh15C,114.51,"Rt = 0.5*rho*V^2*DragArea, rho=999.1"
+Fig4/8/9/10,optimum_trim_80kg,speed_kn,6.5,drag_area_m2,0.02455,
+derived,optimum_trim_80kg,speed_kn,6.5,Rt_N_hull_only_fresh15C,137.13,"Rt = 0.5*rho*V^2*DragArea, rho=999.1"
+Fig4/8/9/10,optimum_trim_80kg,speed_kn,7.0,drag_area_m2,0.02432,
+derived,optimum_trim_80kg,speed_kn,7.0,Rt_N_hull_only_fresh15C,157.55,"Rt = 0.5*rho*V^2*DragArea, rho=999.1"
+Fig4/8/9/10,optimum_trim_80kg,speed_kn,7.5,drag_area_m2,0.02306,
+derived,optimum_trim_80kg,speed_kn,7.5,Rt_N_hull_only_fresh15C,171.49,"Rt = 0.5*rho*V^2*DragArea, rho=999.1"
+Fig4/8/9/10,optimum_trim_80kg,speed_kn,8.0,drag_area_m2,0.02148,
+derived,optimum_trim_80kg,speed_kn,8.0,Rt_N_hull_only_fresh15C,181.75,"Rt = 0.5*rho*V^2*DragArea, rho=999.1"
+Fig4/8/9/10,optimum_trim_80kg,speed_kn,8.5,drag_area_m2,0.02059,
+derived,optimum_trim_80kg,speed_kn,8.5,Rt_N_hull_only_fresh15C,196.68,"Rt = 0.5*rho*V^2*DragArea, rho=999.1"
+Fig4/8/9/10,optimum_trim_80kg,speed_kn,9.0,drag_area_m2,0.02002,
+derived,optimum_trim_80kg,speed_kn,9.0,Rt_N_hull_only_fresh15C,214.39,"Rt = 0.5*rho*V^2*DragArea, rho=999.1"
+Fig6,level_70kg,speed_kn,2.0,delta_resistance_vs_80kg_pct,-2.95,
+Fig6,level_70kg,speed_kn,2.5,delta_resistance_vs_80kg_pct,-3.38,
+Fig6,level_70kg,speed_kn,3.0,delta_resistance_vs_80kg_pct,-3.43,
+Fig6,level_70kg,speed_kn,3.5,delta_resistance_vs_80kg_pct,-3.79,
+Fig6,level_70kg,speed_kn,4.0,delta_resistance_vs_80kg_pct,-4.21,
+Fig6,level_70kg,speed_kn,4.5,delta_resistance_vs_80kg_pct,-4.79,
+Fig6,level_70kg,speed_kn,5.0,delta_resistance_vs_80kg_pct,-5.5,
+Fig6,level_70kg,speed_kn,5.5,delta_resistance_vs_80kg_pct,-5.94,
+Fig6,level_70kg,speed_kn,6.0,delta_resistance_vs_80kg_pct,-6.07,
+Fig6,level_70kg,speed_kn,6.5,delta_resistance_vs_80kg_pct,-5.67,
+Fig6,level_70kg,speed_kn,7.0,delta_resistance_vs_80kg_pct,-4.51,
+Fig6,level_70kg,speed_kn,7.5,delta_resistance_vs_80kg_pct,-4.54,
+Fig6,level_70kg,speed_kn,8.0,delta_resistance_vs_80kg_pct,-5.21,
+Fig6,level_70kg,speed_kn,8.5,delta_resistance_vs_80kg_pct,-5.71,
+Fig6,level_70kg,speed_kn,9.0,delta_resistance_vs_80kg_pct,-6.03,
+Fig6,level_90kg,speed_kn,2.0,delta_resistance_vs_80kg_pct,3.52,
+Fig6,level_90kg,speed_kn,2.5,delta_resistance_vs_80kg_pct,3.81,
+Fig6,level_90kg,speed_kn,3.0,delta_resistance_vs_80kg_pct,3.09,
+Fig6,level_90kg,speed_kn,3.5,delta_resistance_vs_80kg_pct,2.86,
+Fig6,level_90kg,speed_kn,4.0,delta_resistance_vs_80kg_pct,3.77,
+Fig6,level_90kg,speed_kn,4.5,delta_resistance_vs_80kg_pct,4.66,
+Fig6,level_90kg,speed_kn,5.0,delta_resistance_vs_80kg_pct,5.16,
+Fig6,level_90kg,speed_kn,5.5,delta_resistance_vs_80kg_pct,5.59,
+Fig6,level_90kg,speed_kn,6.0,delta_resistance_vs_80kg_pct,6.15,
+Fig6,level_90kg,speed_kn,6.5,delta_resistance_vs_80kg_pct,6.08,
+Fig6,level_90kg,speed_kn,7.0,delta_resistance_vs_80kg_pct,5.5,
+Fig6,level_90kg,speed_kn,7.5,delta_resistance_vs_80kg_pct,4.69,
+Fig6,level_90kg,speed_kn,8.0,delta_resistance_vs_80kg_pct,3.88,
+Fig6,level_90kg,speed_kn,8.5,delta_resistance_vs_80kg_pct,3.22,
+Fig6,level_90kg,speed_kn,9.0,delta_resistance_vs_80kg_pct,2.69,
+Fig7,level_70kg,drive_force_N,20,delta_speed_vs_80kg_pct,1.42,
+Fig7,level_70kg,drive_force_N,30,delta_speed_vs_80kg_pct,1.62,
+Fig7,level_70kg,drive_force_N,40,delta_speed_vs_80kg_pct,1.5,
+Fig7,level_70kg,drive_force_N,50,delta_speed_vs_80kg_pct,1.5,
+Fig7,level_70kg,drive_force_N,60,delta_speed_vs_80kg_pct,1.58,
+Fig7,level_70kg,drive_force_N,70,delta_speed_vs_80kg_pct,1.8,
+Fig7,level_70kg,drive_force_N,80,delta_speed_vs_80kg_pct,2.03,
+Fig7,level_70kg,drive_force_N,90,delta_speed_vs_80kg_pct,2.26,
+Fig7,level_70kg,drive_force_N,100,delta_speed_vs_80kg_pct,2.48,
+Fig7,level_70kg,drive_force_N,120,delta_speed_vs_80kg_pct,2.75,
+Fig7,level_70kg,drive_force_N,140,delta_speed_vs_80kg_pct,2.61,
+Fig7,level_70kg,drive_force_N,160,delta_speed_vs_80kg_pct,3.32,
+Fig7,level_70kg,drive_force_N,180,delta_speed_vs_80kg_pct,4.6,
+Fig7,level_70kg,drive_force_N,200,delta_speed_vs_80kg_pct,4.23,
+Fig7,level_90kg,drive_force_N,20,delta_speed_vs_80kg_pct,-1.05,
+Fig7,level_90kg,drive_force_N,30,delta_speed_vs_80kg_pct,-1.26,
+Fig7,level_90kg,drive_force_N,40,delta_speed_vs_80kg_pct,-1.34,
+Fig7,level_90kg,drive_force_N,50,delta_speed_vs_80kg_pct,-1.33,
+Fig7,level_90kg,drive_force_N,60,delta_speed_vs_80kg_pct,-1.37,
+Fig7,level_90kg,drive_force_N,70,delta_speed_vs_80kg_pct,-1.47,
+Fig7,level_90kg,drive_force_N,80,delta_speed_vs_80kg_pct,-1.64,
+Fig7,level_90kg,drive_force_N,90,delta_speed_vs_80kg_pct,-1.82,
+Fig7,level_90kg,drive_force_N,100,delta_speed_vs_80kg_pct,-2.05,
+Fig7,level_90kg,drive_force_N,120,delta_speed_vs_80kg_pct,-2.49,
+Fig7,level_90kg,drive_force_N,140,delta_speed_vs_80kg_pct,-2.76,
+Fig7,level_90kg,drive_force_N,160,delta_speed_vs_80kg_pct,-3.39,
+Fig7,level_90kg,drive_force_N,180,delta_speed_vs_80kg_pct,-3.84,
+Fig7,level_90kg,drive_force_N,200,delta_speed_vs_80kg_pct,-2.46,
+Fig5,level_80kg (all weights nearly identical),speed_kn,2.0,dynamic_sinkage_over_Lwl_(+down),-0.00803,
+Fig5,level_80kg (all weights nearly identical),speed_kn,2.5,dynamic_sinkage_over_Lwl_(+down),-0.0081,
+Fig5,level_80kg (all weights nearly identical),speed_kn,3.0,dynamic_sinkage_over_Lwl_(+down),-0.0082,
+Fig5,level_80kg (all weights nearly identical),speed_kn,3.5,dynamic_sinkage_over_Lwl_(+down),-0.00798,
+Fig5,level_80kg (all weights nearly identical),speed_kn,4.0,dynamic_sinkage_over_Lwl_(+down),-0.00761,
+Fig5,level_80kg (all weights nearly identical),speed_kn,4.5,dynamic_sinkage_over_Lwl_(+down),-0.00685,
+Fig5,level_80kg (all weights nearly identical),speed_kn,5.0,dynamic_sinkage_over_Lwl_(+down),-0.00504,
+Fig5,level_80kg (all weights nearly identical),speed_kn,5.5,dynamic_sinkage_over_Lwl_(+down),-0.00275,
+Fig5,level_80kg (all weights nearly identical),speed_kn,6.0,dynamic_sinkage_over_Lwl_(+down),-0.00055,
+Fig5,level_80kg (all weights nearly identical),speed_kn,6.5,dynamic_sinkage_over_Lwl_(+down),0.0013,
+Fig5,level_80kg (all weights nearly identical),speed_kn,7.0,dynamic_sinkage_over_Lwl_(+down),0.00279,
+Fig5,level_80kg (all weights nearly identical),speed_kn,8.0,dynamic_sinkage_over_Lwl_(+down),0.00373,
+Fig5,level_80kg (all weights nearly identical),speed_kn,9.0,dynamic_sinkage_over_Lwl_(+down),0.0047,
+Fig5,level_80kg (all weights nearly identical),speed_kn,2.0,dynamic_trim_deg_(+bow_up),-0.01,
+Fig5,level_80kg (all weights nearly identical),speed_kn,2.5,dynamic_trim_deg_(+bow_up),-0.02,
+Fig5,level_80kg (all weights nearly identical),speed_kn,3.0,dynamic_trim_deg_(+bow_up),-0.05,
+Fig5,level_80kg (all weights nearly identical),speed_kn,3.5,dynamic_trim_deg_(+bow_up),0.01,
+Fig5,level_80kg (all weights nearly identical),speed_kn,4.0,dynamic_trim_deg_(+bow_up),0.1,
+Fig5,level_80kg (all weights nearly identical),speed_kn,4.5,dynamic_trim_deg_(+bow_up),0.29,
+Fig5,level_80kg (all weights nearly identical),speed_kn,5.0,dynamic_trim_deg_(+bow_up),0.74,
+Fig5,level_80kg (all weights nearly identical),speed_kn,5.5,dynamic_trim_deg_(+bow_up),1.31,
+Fig5,level_80kg (all weights nearly identical),speed_kn,6.0,dynamic_trim_deg_(+bow_up),1.86,
+Fig5,level_80kg (all weights nearly identical),speed_kn,6.5,dynamic_trim_deg_(+bow_up),2.32,
+Fig5,level_80kg (all weights nearly identical),speed_kn,7.0,dynamic_trim_deg_(+bow_up),2.7,
+Fig5,level_80kg (all weights nearly identical),speed_kn,8.0,dynamic_trim_deg_(+bow_up),2.93,
+Fig5,level_80kg (all weights nearly identical),speed_kn,9.0,dynamic_trim_deg_(+bow_up),3.17,
