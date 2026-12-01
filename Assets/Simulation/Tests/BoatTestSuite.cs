@@ -5,7 +5,7 @@ using System.IO;
 using System.Text;
 using UnityEngine;
 
-public enum TestCategory { All = 0, Hydrostatics = 1, SailAerodynamics = 2 }
+public enum TestCategory { All = 0, Hydrostatics = 1, SailAerodynamics = 2, BuoyancyModes = 3 }
 
 /// <summary>
 /// One runner for all boat tests (Tools > Boat > Tests). Every category runs in an environment that the runner
@@ -54,6 +54,8 @@ public class BoatTestSuite : MonoBehaviour
     static void Bootstrap()
     {
         int req = PlayerPrefs.GetInt(RequestKey, 0);
+        string flag = System.IO.Path.Combine(Application.dataPath, "..", "BuoyancyTests", "run_suite.flag");   // drop a file with 1 (all), 2 (hydrostatics), 3 (aerodynamics) or 4 (hydrostatics in both buoyancy modes, columns vs plane) to run on the next Play
+        if (req <= 0 && File.Exists(flag)) { int.TryParse(File.ReadAllText(flag).Trim(), out req); File.Delete(flag); }
         if (req <= 0) return;
         PlayerPrefs.DeleteKey(RequestKey); PlayerPrefs.Save();
         var h = FindAnyObjectByType<HullBuoyancy>(FindObjectsInactive.Include);
@@ -105,6 +107,7 @@ public class BoatTestSuite : MonoBehaviour
         {
             if (which == TestCategory.All || which == TestCategory.Hydrostatics) yield return Hydrostatics();
             if (which == TestCategory.All || which == TestCategory.SailAerodynamics) yield return SailAerodynamics();
+            if (which == TestCategory.BuoyancyModes) yield return ModeComparison();
         }
         finally
         {
@@ -114,9 +117,9 @@ public class BoatTestSuite : MonoBehaviour
         _stage = "done"; _running = false;
     }
 
-    IEnumerator Hydrostatics()
+    IEnumerator Hydrostatics(string label = "")
     {
-        var env = new Env { name = "Hydrostatics", calmWind = true,
+        var env = new Env { name = label.Length > 0 ? $"Hydrostatics ({label})" : "Hydrostatics", calmWind = true,
             text = "wind 0 m/s, sea flat (0 m waves), hull on flat water, boat free, no sail force" };
         yield return EnterEnvironment(env);
         _stage = env.name;
@@ -124,6 +127,74 @@ public class BoatTestSuite : MonoBehaviour
         yield return StartCoroutine(_buoy.Run());
         _cur.pass = _buoy.Passed; _cur.total = _buoy.Total; _cur.extra = $"accuracy {_buoy.LastScore:F1} %";
         LeaveEnvironment(env);
+    }
+
+    // The hydrostatics category twice, once per buoyancy model, on the same hull and the same checks.
+    // Writes report_<mode>.txt and scorecard_<mode>.csv for each run and mode_comparison.csv with the two side by side.
+    IEnumerator ModeComparison()
+    {
+        string dir = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "BuoyancyTests"));
+        var origMode = _hull.mode;
+        var modes = new[] { BuoyancyMode.Columns, BuoyancyMode.Plane };
+        var cards = new List<List<List<string>>>();
+        var summary = new List<string>();
+        foreach (var md in modes)
+        {
+            _hull.mode = md;
+            string label = md.ToString().ToLowerInvariant();
+            yield return Hydrostatics(label);
+            string rep = Path.Combine(dir, "report.txt"), card = Path.Combine(dir, "scorecard.csv");
+            if (File.Exists(rep)) File.Copy(rep, Path.Combine(dir, $"report_{label}.txt"), true);
+            var rows = new List<List<string>>();
+            if (File.Exists(card))
+            {
+                File.Copy(card, Path.Combine(dir, $"scorecard_{label}.csv"), true);
+                foreach (var l in File.ReadAllLines(card)) rows.Add(SplitCsv(l));
+            }
+            cards.Add(rows);
+            summary.Add($"{md,-8} {_buoy.Passed}/{_buoy.Total} checks within limit, accuracy {_buoy.LastScore:F1} %");
+        }
+        _hull.mode = origMode;
+
+        // join the two scorecards on the check name (columns: group, check, measured, reference, error, limit, unit, relative, score, weight)
+        var plane = new Dictionary<string, List<string>>();
+        for (int i = 1; i < cards[1].Count; i++) if (cards[1][i].Count >= 10) plane[cards[1][i][1]] = cards[1][i];
+        var csv = new StringBuilder("group,check,unit,reference,limit,columns_measured,columns_score,plane_measured,plane_score\n");
+        Line("");
+        Line("BUOYANCY MODES  (same hydrostatics checks, columns vs plane)");
+        foreach (var sline in summary) Line("   " + sline);
+        Line("   check                                                                   columns         plane");
+        for (int i = 1; i < cards[0].Count; i++)
+        {
+            var c = cards[0][i]; if (c.Count < 10) continue;
+            plane.TryGetValue(c[1], out var p);
+            string pm = p != null ? p[2] : "", ps = p != null ? p[8] : "";
+            csv.AppendLine($"{Q(c[0])},{Q(c[1])},{Q(c[6])},{c[3]},{c[5]},{c[2]},{c[8]},{pm},{ps}");
+            float.TryParse(c[8], NumberStyles.Float, Inv, out float sc); float.TryParse(ps, NumberStyles.Float, Inv, out float sp);
+            string nm = c[1].Length > 66 ? c[1].Substring(0, 66) : c[1];
+            Line($"   {nm,-68} {sc * 100f,6:F0} %  {(p != null ? (sp * 100f).ToString("F0", Inv) + " %" : "n/a"),8}");
+        }
+        foreach (var kv in plane)
+            if (!cards[0].Exists(r => r.Count >= 10 && r[1] == kv.Key))
+                csv.AppendLine($"{Q(kv.Value[0])},{Q(kv.Key)},{Q(kv.Value[6])},{kv.Value[3]},{kv.Value[5]},,,{kv.Value[2]},{kv.Value[8]}");
+        File.WriteAllText(Path.Combine(dir, "mode_comparison.csv"), csv.ToString());
+    }
+
+    static string Q(string s) => "\"" + s.Replace("\"", "\"\"") + "\"";
+
+    static List<string> SplitCsv(string line)
+    {
+        var r = new List<string>(); var sb = new StringBuilder(); bool q = false;
+        for (int i = 0; i < line.Length; i++)
+        {
+            char ch = line[i];
+            if (q) { if (ch == '"') { if (i + 1 < line.Length && line[i + 1] == '"') { sb.Append('"'); i++; } else q = false; } else sb.Append(ch); }
+            else if (ch == '"') q = true;
+            else if (ch == ',') { r.Add(sb.ToString()); sb.Clear(); }
+            else sb.Append(ch);
+        }
+        r.Add(sb.ToString());
+        return r;
     }
 
     IEnumerator SailAerodynamics()
@@ -214,6 +285,7 @@ public class BoatTestSuite : MonoBehaviour
             var lines = File.ReadAllLines(hist);
             if (lines.Length > 1) prev = lines[lines.Length - 1].Split(',');
         }
+        bool cmp = which == TestCategory.BuoyancyModes;
         Result hy = _results.Find(r => r.name == "Hydrostatics"), ae = _results.Find(r => r.name == "Sail aerodynamics");
 
         Line("BOAT TEST SUITE  " + System.DateTime.Now.ToString("yyyy-MM-dd HH:mm") + $"   ({which}, {secs:F0} s)");
@@ -221,7 +293,7 @@ public class BoatTestSuite : MonoBehaviour
         foreach (var r in _results)
         {
             Line("");
-            Line($"{r.name.ToUpperInvariant()}   {r.pass}/{r.total} checks {(r.name == "Hydrostatics" ? "within limit" : "passed")}{(r.extra.Length > 0 ? "   " + r.extra : "")}   environment {r.envPass}/{r.envTotal}");
+            Line($"{r.name.ToUpperInvariant()}   {r.pass}/{r.total} checks {(r.name.StartsWith("Hydrostatics") ? "within limit" : "passed")}{(r.extra.Length > 0 ? "   " + r.extra : "")}   environment {r.envPass}/{r.envTotal}");
             foreach (var l in r.envLines) Line(l);
         }
         Line("");
@@ -234,6 +306,7 @@ public class BoatTestSuite : MonoBehaviour
 
         string report = _rep.ToString();
         File.WriteAllText(Path.Combine(dir, "suite_report.txt"), report);
+        if (cmp) { Debug.Log(report); return; }   // the mode comparison has its own files; the history stays for normal runs
         const string histHeader = "time,hydro_pass,hydro_total,hydro_accuracy_pct,aero_pass,aero_total,env_pass,env_total,tunnel_pass,tunnel_total,tunnel_score_pct";
         if (!File.Exists(hist)) File.WriteAllText(hist, histHeader + "\n");
         else

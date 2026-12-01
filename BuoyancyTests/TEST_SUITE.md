@@ -27,3 +27,5 @@ While a run is active the boat controls (keyboard, wind dial) are off.
 
 Known soft spots (not hidden): B1/B2 test BoomRig's placeholder flat-plate torque, not the cloth; the Laser checks with
 "single figure, boat condition not stated" are weak references.
+
+Buoyancy model comparison: write 4 into run_suite.flag (or Tools > Boat > Tests > Run Hydrostatics In Both Buoyancy Modes) to run the hydrostatics checks once with columns and once with plane buoyancy. Output: mode_comparison.csv, report_columns.txt, report_plane.txt, scorecard_columns.csv, scorecard_plane.csv. The mode is set in Assets/Resources/BuoyancySettings.asset (or on HullBuoyancy); the suite puts it back afterwards.

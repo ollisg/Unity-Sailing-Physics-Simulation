@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -35,6 +36,21 @@ public class HullBuoyancy : MonoBehaviour, GerstnerWaveController.IFoamEmitter, 
     [Tooltip("Columns across the hull.")]
     [Range(2, 12)] public int widthColumns = 4;
     [Min(1f)] public float waterDensity = 1025f; // sea water
+
+    [Header("Buoyancy model")]
+    [Tooltip("Columns: the hull is cut into vertical columns, each checked against the water under it (depends on the grid). " +
+             "Plane: a plane is fitted to the water height at a few points under the hull and the real hull mesh is cut by it " +
+             "(exact volume and centre of buoyancy, no grid; waves smaller than the hull are averaged out). " +
+             "Drag, foam and the bow wave use the columns in both modes.")]
+    public BuoyancyMode mode = BuoyancyMode.Columns;
+    [Tooltip("Optional. If empty, Resources/BuoyancySettings is used when it exists. Its mode and grid values replace the ones here when Play starts.")]
+    public BuoyancySettings settings;
+    [Tooltip("Plane mode: water sampling points along the hull.")]
+    [Range(2, 6)] public int planeSamplesAlong = 3;
+    [Tooltip("Plane mode: water sampling points across the hull.")]
+    [Range(2, 5)] public int planeSamplesAcross = 3;
+    [Tooltip("Plane mode: cross-sections for the station report and the midship section.")]
+    [Range(10, 120)] public int stationCount = 40;
 
     [Header("Water drag (N per m/s, whole hull submerged)")]
     [Tooltip("Along the hull. Low: the hull glides.")]
@@ -110,6 +126,8 @@ public class HullBuoyancy : MonoBehaviour, GerstnerWaveController.IFoamEmitter, 
     void Awake()
     {
         _rb = GetComponent<Rigidbody>();
+        if (settings == null) settings = Resources.Load<BuoyancySettings>("BuoyancySettings");
+        if (settings != null) settings.ApplyTo(this);
         if (waves == null) waves = FindAnyObjectByType<GerstnerWaveController>();
         if (hull == null)
             foreach (var mf in GetComponentsInChildren<MeshFilter>(true))
@@ -132,17 +150,17 @@ public class HullBuoyancy : MonoBehaviour, GerstnerWaveController.IFoamEmitter, 
             enabled = false; return;
         }
 
+        BuildPlaneGeometry();
         float weight = _rb.mass * Physics.gravity.magnitude;
         floatingDraft = FindDraft(_rb.mass);
         reserveBuoyancy = waterDensity * Physics.gravity.magnitude * hullVolume / Mathf.Max(weight, 1e-3f);
-        Debug.Log($"HullBuoyancy: {columnCount} columns, hull volume {hullVolume:F2} m³. With {_rb.mass:F0} kg " +
+        Debug.Log($"HullBuoyancy ({mode} mode): {columnCount} columns, hull volume {hullVolume:F2} m³. With {_rb.mass:F0} kg " +
                   $"the boat floats {floatingDraft * 100f:F1} cm deep upright (reserve buoyancy {reserveBuoyancy:F1}×).", this);
 
         if (placeAtWaterline && waves != null)
         {
             // put the hull bottom 'draft' below the water surface under the boat
-            float lowest = float.MaxValue;
-            foreach (var c in _cols) lowest = Mathf.Min(lowest, Vector3.Dot(transform.TransformPoint(c.bottom), Vector3.up));
+            float lowest = LowestWorldY();
             float h = waves.GetHeight(transform.position);
             transform.position += Vector3.up * (h - floatingDraft - lowest);
             _rb.position = transform.position;
@@ -256,6 +274,7 @@ public class HullBuoyancy : MonoBehaviour, GerstnerWaveController.IFoamEmitter, 
     // How deep the upright hull floats in flat water with this mass (bisection on the depth).
     float FindDraft(float mass)
     {
+        if (mode == BuoyancyMode.Plane && _hv != null) return FindDraftPlane(mass);
         float target = mass / waterDensity; // m³ to displace
         float lowest = float.MaxValue, highest = float.MinValue;
         foreach (var c in _cols)
@@ -305,15 +324,49 @@ public class HullBuoyancy : MonoBehaviour, GerstnerWaveController.IFoamEmitter, 
         public float rollInertia;       // m⁴, waterplane second moment about its centreline (for roll)
         public float pitchInertia;      // m⁴, about its transverse axis (for pitch)
         public float lowestBottom;      // world Y of the deepest column bottom
+        public float lcfAlong;          // centre of flotation, coordinate along HullForward (world)
+        public float maxSectionArea;    // m², largest immersed cross-section (midship section)
     }
 
-    public Hydro MeasureFlat(float waterY)
+
+    public struct Station { public float u, area, beam, depth; }
+
+    /// <summary>Immersed cross-sections along the hull at this still-water level, stern to bow order of increasing u
+    /// (u = coordinate along HullForward). area m², beam = width of the waterline there, depth = deepest wet point below the water.</summary>
+    public System.Collections.Generic.List<Station> Stations(float waterY)
     {
+        if (mode == BuoyancyMode.Plane && _hv != null) return StationsPlane(waterY);
+        var map = new System.Collections.Generic.SortedDictionary<int, Station>();
+        if (_cols == null) return new System.Collections.Generic.List<Station>();
+        Vector3 fwd = HullForward;
+        foreach (var c in _cols)
+        {
+            Vector3 b = transform.TransformPoint(c.bottom), t = transform.TransformPoint(c.top);
+            Vector3 lowP = b.y <= t.y ? b : t, highP = b.y <= t.y ? t : b;
+            float span = highP.y - lowP.y;
+            float f = span > 1e-4f ? Mathf.Clamp01((waterY - lowP.y) / span) : 0f;
+            if (f <= 0f) continue;
+            float u = Vector3.Dot(0.5f * (b + t), fwd);
+            int key = Mathf.RoundToInt(u / Mathf.Max(_cellU, 1e-4f));
+            map.TryGetValue(key, out Station st);
+            st.u = key * _cellU;
+            st.area += c.volume * f / Mathf.Max(_cellU, 1e-4f);
+            st.beam += _cellS;
+            st.depth = Mathf.Max(st.depth, waterY - lowP.y);
+            map[key] = st;
+        }
+        return new System.Collections.Generic.List<Station>(map.Values);
+    }
+
+    public Hydro MeasureFlat(float waterY, bool sections = true)
+    {
+        if (mode == BuoyancyMode.Plane && _hv != null) return MeasureFlatPlane(waterY, sections);
         var r = new Hydro { lowestBottom = float.MaxValue };
         if (_cols == null) return r;
         Vector3 fwd = HullForward, side = HullSide;
         Vector3 cbSum = Vector3.zero;
         float a = 0f, sA = 0f, uA = 0f, s2 = 0f, u2 = 0f;
+        var stationVol = new System.Collections.Generic.Dictionary<int, float>();
         foreach (var c in _cols)
         {
             Vector3 b = transform.TransformPoint(c.bottom), t = transform.TransformPoint(c.top);
@@ -325,6 +378,10 @@ public class HullBuoyancy : MonoBehaviour, GerstnerWaveController.IFoamEmitter, 
             float vol = c.volume * f;
             r.volume += vol;
             cbSum += Vector3.Lerp(lowP, highP, 0.5f * f) * vol;
+            {
+                int key = Mathf.RoundToInt(Vector3.Dot(0.5f * (b + t), fwd) / Mathf.Max(_cellU, 1e-4f));
+                stationVol.TryGetValue(key, out float sv); stationVol[key] = sv + vol;
+            }
             if (f < 1f) // this column cuts the water surface: part of the waterplane
             {
                 Vector3 m = 0.5f * (b + t);
@@ -336,9 +393,11 @@ public class HullBuoyancy : MonoBehaviour, GerstnerWaveController.IFoamEmitter, 
         }
         if (r.volume > 0f) r.centreOfBuoyancy = cbSum / r.volume;
         r.waterplaneArea = a;
+        foreach (var kv in stationVol) r.maxSectionArea = Mathf.Max(r.maxSectionArea, kv.Value / Mathf.Max(_cellU, 1e-4f));
         if (a > 0f)
         {
             float sm = sA / a, um = uA / a;
+            r.lcfAlong = um;
             r.rollInertia = s2 - a * sm * sm;
             r.pitchInertia = u2 - a * um * um;
         }
@@ -357,6 +416,9 @@ public class HullBuoyancy : MonoBehaviour, GerstnerWaveController.IFoamEmitter, 
         float sub = 0f, lift = 0f;
         _foamCount = 0;
         _waveCount = 0;
+        bool plane = mode == BuoyancyMode.Plane && _hv != null;
+        Vector3 pc = default; float pbx = 0f, pbz = 0f;
+        if (plane) FitWaterPlane(out pc, out pbx, out pbz);
         if (_alongHalf <= 0f)
         {
             float lo = float.MaxValue, hi = float.MinValue;
@@ -375,6 +437,7 @@ public class HullBuoyancy : MonoBehaviour, GerstnerWaveController.IFoamEmitter, 
             Vector3 lowP = b.y <= t.y ? b : t, highP = b.y <= t.y ? t : b;
             Vector3 waterVel = Vector3.zero;
             float h = flatWater ? waves.BaseHeight : waves.SampleWater(lowP, out waterVel);
+            if (plane) h = pc.y + pbx * (lowP.x - pc.x) + pbz * (lowP.z - pc.z);   // plane mode: the fitted plane replaces the local water height
             float span = highP.y - lowP.y;
             float f = span > 1e-4f ? Mathf.Clamp01((h - lowP.y) / span) : (h > lowP.y ? 1f : 0f);
             _frac[i] = f;
@@ -384,7 +447,7 @@ public class HullBuoyancy : MonoBehaviour, GerstnerWaveController.IFoamEmitter, 
             float vol = c.volume * f;
             Vector3 p = Vector3.Lerp(lowP, highP, 0.5f * f);
             float fb = waterDensity * g * vol;
-            _rb.AddForceAtPosition(Vector3.up * fb, p);
+            if (!plane) _rb.AddForceAtPosition(Vector3.up * fb, p);
 
             // drag against the moving water, per hull axis
             Vector3 rel = waterVel - _rb.GetPointVelocity(p);
@@ -416,10 +479,311 @@ public class HullBuoyancy : MonoBehaviour, GerstnerWaveController.IFoamEmitter, 
                 }
             }
 
-            sub += vol; lift += fb;
+            if (!plane) { sub += vol; lift += fb; }
+        }
+        if (plane)
+        {
+            // Archimedes on the hull mesh cut by the fitted water plane: upthrust = weight of the displaced water, at its centre
+            Vector3 pn = new Vector3(-pbx, 1f, -pbz).normalized;
+            var cl = ClipHull(pc, pn, false, Vector3.forward, Vector3.right);
+            if (cl.volume > 1e-6f)
+            {
+                float fbp = waterDensity * g * cl.volume;
+                _rb.AddForceAtPosition(Vector3.up * fbp, cl.cb);
+                sub = cl.volume; lift = fbp;
+            }
         }
         submergedVolume = sub;
         buoyancy = lift;
+    }
+
+    // ---------- plane mode: the real hull mesh cut by a plane fitted to the water ----------
+
+    Vector3[] _hv;        // hull mesh vertices, root-local
+    int[] _htri;
+    Vector3[] _wv;        // scratch: the same vertices in world space
+    float[] _sd;          // scratch: signed distance of each vertex above the cut plane
+    readonly Vector3[] _poly = new Vector3[4];
+    readonly Vector3[] _tp = new Vector3[3];
+    readonly float[] _tu = new float[3];
+    readonly float[] _fx = new float[40], _fz = new float[40], _fh = new float[40];
+    float _hullSign = 1f; // +1 if the mesh triangles wind outwards, -1 if inside out
+    float _pu0, _pu1, _ps0, _ps1;   // hull extent along and across (root-local hull axes)
+    float _meshVolume;
+    const float PlaneSpanAlong = 0.9f, PlaneSpanAcross = 0.8f;   // share of the hull length / beam covered by the water sampling points
+
+    /// <summary>Volume enclosed by the hull mesh (m³), measured when plane mode was prepared.</summary>
+    public float MeshVolume => _meshVolume;
+
+    void BuildPlaneGeometry()
+    {
+        Mesh mesh = hull.sharedMesh;
+        Vector3[] v = mesh.vertices;
+        _htri = mesh.triangles;
+        _hv = new Vector3[v.Length]; _wv = new Vector3[v.Length]; _sd = new float[v.Length];
+        Matrix4x4 m = hull.transform.localToWorldMatrix;
+        for (int i = 0; i < v.Length; i++) _hv[i] = transform.InverseTransformPoint(m.MultiplyPoint3x4(v[i]));
+        Vector3 f = _fwdL.normalized, s = _sideL.normalized;
+        _pu0 = _ps0 = float.MaxValue; _pu1 = _ps1 = float.MinValue;
+        foreach (var p in _hv)
+        {
+            float u = Vector3.Dot(p, f), sd = Vector3.Dot(p, s);
+            _pu0 = Mathf.Min(_pu0, u); _pu1 = Mathf.Max(_pu1, u);
+            _ps0 = Mathf.Min(_ps0, sd); _ps1 = Mathf.Max(_ps1, sd);
+        }
+        // volume of the whole mesh (cut plane well above the hull); a negative value means the triangles face inwards
+        UpdateWorldVerts(Vector3.zero, Vector3.up);
+        float top = float.MinValue;
+        foreach (var p in _wv) top = Mathf.Max(top, p.y);
+        _hullSign = 1f;
+        float vol = ClipHull(new Vector3(0f, top + 1f, 0f), Vector3.up, false, Vector3.forward, Vector3.right).volume;
+        if (vol < 0f) { _hullSign = -1f; vol = -vol; }
+        _meshVolume = vol;
+        int open = CountOpenEdges(v, _htri);
+        Debug.Log($"HullBuoyancy plane geometry: {v.Length} vertices, {_htri.Length / 3} triangles, mesh volume {vol:F3} m³ " +
+                  $"(column estimate {hullVolume:F3} m³), open edges {open}" +
+                  (open > 0 ? " (the mesh is not closed: plane-mode volumes may be off)." : "."), this);
+    }
+
+    // Edges used by only one triangle (vertices closer than 0.1 mm count as the same point).
+    static int CountOpenEdges(Vector3[] v, int[] tri)
+    {
+        var ids = new Dictionary<Vector3Int, int>();
+        var map = new int[v.Length];
+        for (int i = 0; i < v.Length; i++)
+        {
+            var key = Vector3Int.RoundToInt(v[i] * 10000f);
+            if (!ids.TryGetValue(key, out int id)) { id = ids.Count; ids[key] = id; }
+            map[i] = id;
+        }
+        var edges = new Dictionary<long, int>();
+        for (int t = 0; t < tri.Length; t += 3)
+            for (int k = 0; k < 3; k++)
+            {
+                int a = map[tri[t + k]], b = map[tri[t + (k + 1) % 3]];
+                if (a == b) continue;
+                long key = a < b ? ((long)a << 32) | (uint)b : ((long)b << 32) | (uint)a;
+                edges.TryGetValue(key, out int cnt); edges[key] = cnt + 1;
+            }
+        int open = 0;
+        foreach (var kv in edges) if (kv.Value == 1) open++;
+        return open;
+    }
+
+    void UpdateWorldVerts(Vector3 r, Vector3 n)
+    {
+        Matrix4x4 m = transform.localToWorldMatrix;
+        for (int i = 0; i < _hv.Length; i++)
+        {
+            Vector3 p = m.MultiplyPoint3x4(_hv[i]);
+            _wv[i] = p;
+            _sd[i] = Vector3.Dot(p - r, n);
+        }
+    }
+
+    float LowestWorldY()
+    {
+        float lowest = float.MaxValue;
+        if (mode == BuoyancyMode.Plane && _hv != null)
+        {
+            UpdateWorldVerts(Vector3.zero, Vector3.up);
+            foreach (var p in _wv) lowest = Mathf.Min(lowest, p.y);
+        }
+        else
+            foreach (var c in _cols) lowest = Mathf.Min(lowest, Vector3.Dot(transform.TransformPoint(c.bottom), Vector3.up));
+        return lowest;
+    }
+
+    struct ClipResult { public float volume, capArea, capU, rollI, pitchI; public Vector3 cb; }
+
+    static void Tet(Vector3 r, Vector3 a, Vector3 b, Vector3 c, ref double vol, ref double cx, ref double cy, ref double cz)
+    {
+        double v = Vector3.Dot(a - r, Vector3.Cross(b - r, c - r)) / 6.0;
+        vol += v;
+        cx += v * 0.25 * (a.x + b.x + c.x + r.x);
+        cy += v * 0.25 * (a.y + b.y + c.y + r.y);
+        cz += v * 0.25 * (a.z + b.z + c.z + r.z);
+    }
+
+    // The part of the hull mesh below the plane through r with upward normal n: volume, centre of the volume and
+    // (cap = true) the cut outline's area and second moments, measured along fwd and side. Exact for the mesh.
+    // The volume is the sum of tetrahedra from a point r on the plane to the submerged triangles; the cut outline
+    // lies in the plane, so it adds nothing to the volume.
+    ClipResult ClipHull(Vector3 r, Vector3 n, bool cap, Vector3 fwd, Vector3 side)
+    {
+        UpdateWorldVerts(r, n);
+        double vol = 0, cx = 0, cy = 0, cz = 0, A = 0, Su = 0, Ss = 0, Suu = 0, Sss = 0;
+        for (int t = 0; t < _htri.Length; t += 3)
+        {
+            int i0 = _htri[t], i1 = _htri[t + 1], i2 = _htri[t + 2];
+            float d0 = _sd[i0], d1 = _sd[i1], d2 = _sd[i2];
+            if (d0 > 0f && d1 > 0f && d2 > 0f) continue;
+            Vector3 a = _wv[i0], b = _wv[i1], c = _wv[i2];
+            if (d0 <= 0f && d1 <= 0f && d2 <= 0f) { Tet(r, a, b, c, ref vol, ref cx, ref cy, ref cz); continue; }
+            _tp[0] = a; _tp[1] = b; _tp[2] = c;
+            int np = 0; Vector3 e = default, nn = default;
+            for (int k = 0; k < 3; k++)
+            {
+                Vector3 cur = _tp[k], nxt = _tp[(k + 1) % 3];
+                float dc = k == 0 ? d0 : (k == 1 ? d1 : d2);
+                float dn = k == 0 ? d1 : (k == 1 ? d2 : d0);
+                bool cin = dc <= 0f, nin = dn <= 0f;
+                if (cin) _poly[np++] = cur;
+                if (cin != nin)
+                {
+                    Vector3 x = cur + (nxt - cur) * (dc / (dc - dn));
+                    _poly[np++] = x;
+                    if (cin) e = x; else nn = x;
+                }
+            }
+            for (int k = 1; k + 1 < np; k++) Tet(r, _poly[0], _poly[k], _poly[k + 1], ref vol, ref cx, ref cy, ref cz);
+            if (cap)
+            {
+                double u1 = Vector3.Dot(e, fwd), s1 = Vector3.Dot(e, side), u2 = Vector3.Dot(nn, fwd), s2 = Vector3.Dot(nn, side);
+                double cr = u1 * s2 - u2 * s1;
+                A += 0.5 * cr;
+                Su += cr * (u1 + u2) / 6.0;
+                Ss += cr * (s1 + s2) / 6.0;
+                Suu += cr * (u1 * u1 + u1 * u2 + u2 * u2) / 12.0;
+                Sss += cr * (s1 * s1 + s1 * s2 + s2 * s2) / 12.0;
+            }
+        }
+        var res = new ClipResult { volume = (float)(vol * _hullSign) };
+        if (Math.Abs(vol) > 1e-12) res.cb = new Vector3((float)(cx / vol), (float)(cy / vol), (float)(cz / vol));
+        if (cap && Math.Abs(A) > 1e-9)
+        {
+            double q = A < 0 ? -1.0 : 1.0;      // the outline's direction depends on the mesh winding; area is positive
+            A *= q; Su *= q; Ss *= q; Suu *= q; Sss *= q;
+            double um = Su / A, sm = Ss / A;
+            res.capArea = (float)A;
+            res.capU = (float)um;
+            res.rollI = (float)(Sss - A * sm * sm);
+            res.pitchI = (float)(Suu - A * um * um);
+        }
+        return res;
+    }
+
+    Hydro MeasureFlatPlane(float waterY, bool sections)
+    {
+        var r = new Hydro { lowestBottom = float.MaxValue };
+        var cr = ClipHull(new Vector3(0f, waterY, 0f), Vector3.up, true, HullForward, HullSide);   // leaves the world vertices in _wv
+        foreach (var p in _wv) r.lowestBottom = Mathf.Min(r.lowestBottom, p.y);
+        r.volume = cr.volume; r.centreOfBuoyancy = cr.cb;
+        r.waterplaneArea = cr.capArea; r.rollInertia = cr.rollI; r.pitchInertia = cr.pitchI; r.lcfAlong = cr.capU;
+        if (sections && r.volume > 0f)
+            foreach (var s in StationsPlane(waterY)) r.maxSectionArea = Mathf.Max(r.maxSectionArea, s.area);
+        return r;
+    }
+
+    // Immersed cross-sections at stationCount evenly spaced stations along the hull (plane mode, flat water at waterY).
+    // Each section is the hull mesh cut by a plane across the hull, then the part below the water line.
+    List<Station> StationsPlane(float waterY)
+    {
+        var res = new List<Station>();
+        if (_hv == null) return res;
+        UpdateWorldVerts(Vector3.zero, Vector3.up);
+        Vector3 fwd = HullForward, side = HullSide;
+        float u0 = float.MaxValue, u1 = float.MinValue;
+        foreach (var p in _wv) { float u = Vector3.Dot(p, fwd); u0 = Mathf.Min(u0, u); u1 = Mathf.Max(u1, u); }
+        int N = Mathf.Max(2, stationCount);
+        float du = (u1 - u0) / N;
+        var area = new double[N]; var bMin = new float[N]; var bMax = new float[N]; var dep = new float[N];
+        for (int k = 0; k < N; k++) { bMin[k] = float.MaxValue; bMax[k] = float.MinValue; }
+        for (int t = 0; t < _htri.Length; t += 3)
+        {
+            _tp[0] = _wv[_htri[t]]; _tp[1] = _wv[_htri[t + 1]]; _tp[2] = _wv[_htri[t + 2]];
+            _tu[0] = Vector3.Dot(_tp[0], fwd); _tu[1] = Vector3.Dot(_tp[1], fwd); _tu[2] = Vector3.Dot(_tp[2], fwd);
+            float tmin = Mathf.Min(_tu[0], Mathf.Min(_tu[1], _tu[2])), tmax = Mathf.Max(_tu[0], Mathf.Max(_tu[1], _tu[2]));
+            int k0 = Mathf.Max(0, Mathf.CeilToInt((tmin - u0) / du - 0.5f));
+            int k1 = Mathf.Min(N - 1, Mathf.FloorToInt((tmax - u0) / du - 0.5f));
+            for (int k = k0; k <= k1; k++)
+            {
+                float us = u0 + (k + 0.5f) * du;
+                Vector3 x1 = default, x2 = default; bool h1 = false, h2 = false;
+                for (int q = 0; q < 3; q++)
+                {
+                    int q2 = (q + 1) % 3;
+                    float dc = _tu[q] - us, dn = _tu[q2] - us;
+                    bool cin = dc < 0f, nin = dn < 0f;
+                    if (cin == nin) continue;
+                    Vector3 x = _tp[q] + (_tp[q2] - _tp[q]) * (dc / (dc - dn));
+                    if (cin) { x1 = x; h1 = true; } else { x2 = x; h2 = true; }
+                }
+                if (!h1 || !h2) continue;
+                float s1 = Vector3.Dot(x1, side), y1 = x1.y, s2 = Vector3.Dot(x2, side), y2 = x2.y;
+                bool wl1 = false, wl2 = false;
+                if (y1 > waterY && y2 > waterY) continue;
+                if (y1 > waterY) { float f = (waterY - y1) / (y2 - y1); s1 += (s2 - s1) * f; y1 = waterY; wl1 = true; }
+                else if (y2 > waterY) { float f = (waterY - y2) / (y1 - y2); s2 += (s1 - s2) * f; y2 = waterY; wl2 = true; }
+                area[k] += (waterY - 0.5 * (y1 + y2)) * (s2 - s1);
+                dep[k] = Mathf.Max(dep[k], waterY - Mathf.Min(y1, y2));
+                if (wl1) { bMin[k] = Mathf.Min(bMin[k], s1); bMax[k] = Mathf.Max(bMax[k], s1); }
+                if (wl2) { bMin[k] = Mathf.Min(bMin[k], s2); bMax[k] = Mathf.Max(bMax[k], s2); }
+            }
+        }
+        for (int k = 0; k < N; k++)
+        {
+            double a = Math.Abs(area[k]);
+            if (a < 1e-7) continue;
+            res.Add(new Station { u = u0 + (k + 0.5f) * du, area = (float)a, beam = bMax[k] > bMin[k] ? bMax[k] - bMin[k] : 0f, depth = dep[k] });
+        }
+        return res;
+    }
+
+    float FindDraftPlane(float mass)
+    {
+        float target = mass / waterDensity;
+        UpdateWorldVerts(Vector3.zero, Vector3.up);
+        float lowest = float.MaxValue, highest = float.MinValue;
+        foreach (var p in _wv) { lowest = Mathf.Min(lowest, p.y); highest = Mathf.Max(highest, p.y); }
+        float lo = 0f, hi = highest - lowest;
+        for (int it = 0; it < 30; it++)
+        {
+            float mid = 0.5f * (lo + hi);
+            float vol = ClipHull(new Vector3(0f, lowest + mid, 0f), Vector3.up, false, Vector3.forward, Vector3.right).volume;
+            if (vol < target) lo = mid; else hi = mid;
+        }
+        return 0.5f * (lo + hi);
+    }
+
+    // Least-squares plane through the water height at a grid of points under the hull:
+    // height = c.y + bx (x - c.x) + bz (z - c.z).
+    void FitWaterPlane(out Vector3 c, out float bx, out float bz)
+    {
+        Vector3 f = _fwdL.normalized, s = _sideL.normalized;
+        int na = Mathf.Clamp(planeSamplesAlong, 2, 6), ns = Mathf.Clamp(planeSamplesAcross, 2, 5);
+        if (flatWater)
+        {
+            Vector3 o = transform.TransformPoint(f * (0.5f * (_pu0 + _pu1)) + s * (0.5f * (_ps0 + _ps1)));
+            c = new Vector3(o.x, waves.BaseHeight, o.z); bx = 0f; bz = 0f;
+            return;
+        }
+        int n = 0;
+        double mx = 0, mz = 0, mh = 0;
+        for (int i = 0; i < na; i++)
+        {
+            float fu = i / (float)(na - 1);
+            float u = Mathf.Lerp(_pu0, _pu1, 0.5f + (fu - 0.5f) * PlaneSpanAlong);
+            for (int j = 0; j < ns; j++)
+            {
+                float fs = j / (float)(ns - 1);
+                float sd = Mathf.Lerp(_ps0, _ps1, 0.5f + (fs - 0.5f) * PlaneSpanAcross);
+                Vector3 w = transform.TransformPoint(f * u + s * sd);
+                _fx[n] = w.x; _fz[n] = w.z; _fh[n] = waves.GetHeight(w);
+                mx += _fx[n]; mz += _fz[n]; mh += _fh[n]; n++;
+            }
+        }
+        mx /= n; mz /= n; mh /= n;
+        double sxx = 0, szz = 0, sxz = 0, sxh = 0, szh = 0;
+        for (int i = 0; i < n; i++)
+        {
+            double dx = _fx[i] - mx, dz = _fz[i] - mz, dh = _fh[i] - mh;
+            sxx += dx * dx; szz += dz * dz; sxz += dx * dz; sxh += dx * dh; szh += dz * dh;
+        }
+        double det = sxx * szz - sxz * sxz;
+        if (Math.Abs(det) > 1e-9) { bx = (float)((sxh * szz - szh * sxz) / det); bz = (float)((szh * sxx - sxh * sxz) / det); }
+        else { bx = 0f; bz = 0f; }
+        c = new Vector3((float)mx, (float)mh, (float)mz);
     }
 
     readonly Vector4[] _wave = new Vector4[128];

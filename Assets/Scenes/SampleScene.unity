@@ -20,9 +20,9 @@ RenderSettings:
   m_FogDensity: 0.01
   m_LinearFogStart: 0
   m_LinearFogEnd: 300
-  m_AmbientSkyColor: {r: 1.4339188, g: 1.6002976, b: 1.8145835, a: 1.9584556}
-  m_AmbientEquatorColor: {r: 1.4055059, g: 1.3765901, b: 1.3144364, a: 1.9584556}
-  m_AmbientGroundColor: {r: 0.36042383, g: 0.45121643, b: 0.50787956, a: 1.9584556}
+  m_AmbientSkyColor: {r: 1.2777358, g: 1.4326528, b: 1.6339252, a: 1.9165938}
+  m_AmbientEquatorColor: {r: 1.249241, g: 1.2328495, b: 1.191575, a: 1.9165938}
+  m_AmbientGroundColor: {r: 0.32188714, g: 0.403708, b: 0.45709854, a: 1.9165938}
   m_AmbientIntensity: 2
   m_AmbientMode: 1
   m_SubtractiveShadowColor: {r: 0.735849, g: 0.735849, b: 0.735849, a: 1}
@@ -457,7 +457,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bd0bedd0484974c4a8c8c5c410f9b738, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WeatherController
-  windSpeed: 4
+  windSpeed: 5
   windDirection: 34
 --- !u!4 &780220569
 Transform:
@@ -3235,6 +3235,11 @@ MonoBehaviour:
   lengthColumns: 20
   widthColumns: 8
   waterDensity: 1025
+  mode: 0
+  settings: {fileID: 0}
+  planeSamplesAlong: 3
+  planeSamplesAcross: 3
+  stationCount: 40
   forwardDrag: 40
   sideDrag: 900
   verticalDrag: 2500
@@ -3270,7 +3275,6 @@ MonoBehaviour:
   runOnPlay: 0
   settleTime: 8
   heaveTime: 8
-  heaveLift: 0.1
   smallHeaveLift: 0.02
   heelStepTime: 6
   hikeSteps:
@@ -3279,6 +3283,7 @@ MonoBehaviour:
   - 0.5
   - 0.75
   - 1
+  dynamicHikeLimit: 0.3
   symmetryHikes:
   - 0.1
   - 0.25
@@ -3390,6 +3395,8 @@ MonoBehaviour:
   - 45
   - 80
   stage: idle
+  benchCfxTol: 0.06
+  benchCfyTol: 0.1
 --- !u!1 &1754560828
 GameObject:
   m_ObjectHideFlags: 0
@@ -3619,12 +3626,13 @@ MonoBehaviour:
   hullWaveFoamHeight: 0.51
   hullWaveFoamSlope: 0.89
   hullWaveFoamRate: 32.4
-  liveSeaWindSpeed: 4
-  livePeakWavelength: 13.28
-  liveWaveHeight: 0.42443237
+  liveSeaWindSpeed: 5
+  livePeakWavelength: 20.75
+  liveWaveHeight: 0.6147225
   liveSteepness: 0.0441
-  liveSpread: 108.30114
+  liveSpread: 106.29518
   liveTurningWaves: 0
+  forceFlatSea: 0
 --- !u!114 &1754560899
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3713,9 +3721,9 @@ MonoBehaviour:
   shadeObjects: 0
   focus: {fileID: 1476220321}
   sun: {fileID: 410087040}
-  currentCoverage: 0.27762392
-  shadowAtFocus: 0.8212504
-  stormAmount: 0.10232623
+  currentCoverage: 0.36168224
+  shadowAtFocus: 0.7444333
+  stormAmount: 0.20543395
   reflectionIntensity: 1
   _envTaken: 1
   _envMode: 0

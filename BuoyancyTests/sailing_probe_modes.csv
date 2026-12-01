@@ -1,0 +1,3 @@
+time,mode,sea,trim_mean_deg,trim_sd_deg,trim_min_deg,trim_max_deg,rudder_wet_mean,rudder_wet_min,rudder_dry_pct,speed_kn,heel_rms_deg,frame_ms_mean,frame_ms_p95
+2026-12-01 15:23,Columns,waves,0.82,3.86,-8.35,10.84,0.65,0.35,4.5,0.99,5.7,20.0,20.0
+2026-12-01 15:24,Plane,waves,0.46,3.67,-6.61,10.19,0.64,0.43,5.2,0.61,3.4,20.0,20.0

@@ -88,7 +88,9 @@ public class BuoyancyTest : MonoBehaviour
         _dir = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "BuoyancyTests"));
         Directory.CreateDirectory(_dir);
         _report.Clear();
+        _checks.Clear();   // each run scores only its own checks (a second run in the same Play session used to add to the first)
         Line("BUOYANCY TEST  " + System.DateTime.Now.ToString("yyyy-MM-dd HH:mm"));
+        Line($"   buoyancy model: {_b.mode}" + (_b.mode == BuoyancyMode.Plane ? $" (hull mesh cut by a plane fitted to {_b.planeSamplesAlong}x{_b.planeSamplesAcross} water points; mesh volume {_b.MeshVolume:F3} m³)" : $" ({_b.lengthColumns}x{_b.widthColumns} columns)"));
 
         bool oldFlat = _b.flatWater;
         float oldSheet = _rig != null ? _rig.sheetMaxAngle : 0f;
@@ -124,6 +126,15 @@ public class BuoyancyTest : MonoBehaviour
         float GM = BM - BGup;
         float BMl = hy.pitchInertia / Mathf.Max(hy.volume, 1e-6f);
         float GMl = BMl - BGup;
+        // the same waterplane estimate on a 4x finer column grid: the 10x4 grid is too coarse where the hull bottom is nearly flat at the waterline
+        float GMfine = GM;
+        {
+            int L0 = _b.lengthColumns, W0 = _b.widthColumns;
+            _b.lengthColumns = 40; _b.widthColumns = 16; _b.Rebuild();
+            var hf = _b.MeasureFlat(_b.waves.BaseHeight);
+            _b.lengthColumns = L0; _b.widthColumns = W0; _b.Rebuild();
+            if (hf.volume > 1e-6f) GMfine = hf.rollInertia / hf.volume - Vector3.Dot(G - hf.centreOfBuoyancy, up);
+        }
         float Tth = 2f * Mathf.PI * Mathf.Sqrt(m / (rho * g * Mathf.Max(hy.waterplaneArea, 1e-6f)));
         Line($"   waterplane area {hy.waterplaneArea:F2} m²   BM {BM:F3} m   G above B {BGup:F3} m   GM (roll) {GM:F3} m   GM (pitch) {GMl:F2} m");
 
@@ -148,13 +159,33 @@ public class BuoyancyTest : MonoBehaviour
         float refAw = TableAt(m, 2.813f, 2.859f, 2.901f);
         float refTc = TableAt(m, 0.089f, 0.094f, 0.099f);
         float refLcb = TableAt(m, 0.535f, 0.532f, 0.529f);
-        if (WaterlineShape(_b.waves.BaseHeight, hy.centreOfBuoyancy, out float lwl, out float bwl, out float lcb))
+        if (WaterlineShape(_b.waves.BaseHeight, hy.centreOfBuoyancy, out float lwl, out float bwl, out float lcb, out float bowU))
         {
             Line($"   hull at the waterline: length {lwl:F2} m (Day & Nixon: {refLwl:F2})   beam {bwl:F2} m (Day & Nixon: {refBwl:F2})   " +
                  $"centre of buoyancy {lcb * 100f:F1} % from the bow (Day & Nixon: {refLcb * 100f:F1} %)");
             Add(GLaser, "Waterline length", lwl, refLwl, 0.05f, true, "m");
             Add(GLaser, "Waterline beam", bwl, refBwl, 0.05f, true, "m");
             Add(GLaser, "Centre of buoyancy, fraction of waterline length from the bow", lcb, refLcb, 0.03f, true, "");
+
+            // Day 2017 Table 2: form coefficients of the same measured hull (level trim), interpolated at this mass
+            float Aw = hy.waterplaneArea, V = hy.volume;
+            float lcf = (bowU - hy.lcfAlong) / Mathf.Max(lwl, 1e-6f);
+            float cp = hy.maxSectionArea > 1e-6f ? V / (hy.maxSectionArea * lwl) : float.NaN;
+            float cm = hy.maxSectionArea > 1e-6f && draft > 1e-6f ? hy.maxSectionArea / (bwl * draft) : float.NaN;
+            float lcbLcf = lcf > 1e-6f ? lcb / lcf : float.NaN;
+            float refCm = TableAt(m, 0.755f, 0.757f, 0.759f);
+            // The paper's Cp column is not consistent with its own Cm, beam and draft under the largest-section definition we measure
+            // (it implies a midship section about 6 % smaller), so the reference Cp is rebuilt from the same table: V / (Cm Bwl Tc Lwl)
+            float refCp = vExpected / Mathf.Max(refCm * refBwl * refTc * refLwl, 1e-6f);
+            float refLcbLcf = TableAt(m, 0.946f, 0.941f, 0.937f), refV23Aw = TableAt(m, 0.100f, 0.103f, 0.106f);
+            float refBT = TableAt(m, 12.262f, 11.755f, 11.234f), refBL = 0.291f, refV13L = TableAt(m, 0.141f, 0.143f, 0.145f);
+            Line($"   form coefficients (Day 2017 Table 2, ours vs measured Laser):  Cp {cp:F3} ({refCp:F3})   Cm {cm:F3} ({refCm:F3})   LCB/LCF {lcbLcf:F3} ({refLcbLcf:F3})   " +
+                 $"centre of flotation {lcf * 100f:F1} % from the bow");
+            Line($"   dimensionless sizes:  ∇^(2/3)/Aw {Mathf.Pow(V, 2f / 3f) / Aw:F3} ({refV23Aw:F3})   Bwl/Tc {bwl / draft:F2} ({refBT:F2})   Bwl/Lwl {bwl / lwl:F3} ({refBL:F3})   ∇^(1/3)/Lwl {Mathf.Pow(V, 1f / 3f) / lwl:F3} ({refV13L:F3})");
+            StationReport(_b.waves.BaseHeight, bowU, lwl, V, lcb);
+            if (!float.IsNaN(cp)) Add(GLaser, "Prismatic coefficient Cp (Day 2017 Table 2: fullness of the ends)", cp, refCp, 0.05f, true, "");
+            if (!float.IsNaN(cm)) Add(GLaser, "Midship section coefficient Cm (Day 2017 Table 2)", cm, refCm, 0.05f, true, "");
+            if (!float.IsNaN(lcbLcf)) Add(GLaser, "LCB / LCF from the bow (Day 2017 Table 2)", lcbLcf, refLcbLcf, 0.03f, true, "");
         }
         else Line("   (hull mesh is not readable, waterline shape not checked: enable Read/Write on the hull mesh import)");
         Add(GLaser, "Waterplane area", hy.waterplaneArea, refAw, 0.05f, true, "m²");
@@ -304,18 +335,28 @@ public class BuoyancyTest : MonoBehaviour
             Line("3c. RIGHTING  static hull curve, flat water, no sail force, sailor ducked (hike 0)");
             Line($"   GM from the curve slope (±4°) {gm:F3} m (waterplane estimate in step 1: {GM:F3} m)   max righting arm {gzMax:F3} m " +
                  $"({gzMax * W:F0} N·m) at {gzMaxAt:F0}°   angle of vanishing stability {(float.IsNaN(vanish) ? "none" : vanish.ToString("F0") + "°")}");
+            {   // diagnostic: how fast does GM fall with angle? (a hull that is not wall-sided at the waterline loses GM already at a few degrees)
+                var gl = new StringBuilder("   GM from the curve slope at ±2° / ±4° / ±6° / ±8°:");
+                foreach (int half in new[] { 2, 4, 6, 8 })
+                    gl.Append($"  {(gz[0][i0 + half / Step] - gz[0][i0 - half / Step]) / (2f * half * Mathf.Deg2Rad):F3} m");
+                gl.Append($"   (waterplane estimate {GM:F3} m)");
+                Line(gl.ToString());
+            }
             var rl = new StringBuilder("   righting moment N·m at");
             foreach (float a in new[] { 10f, 20f, 30f, 40f, 60f, 90f })
                 rl.Append($"  {a:F0}°: {gz[0][(int)((a + 180f) / Step)] * W:F0}");
             Line(rl.ToString());
             Line($"   righting arm at exactly upright {offArm * 100f:+0.0;-0.0;0.0} cm (zero if the buoyancy is laterally centred)");
-            Add(GLaw, "Initial roll stiffness: GM from the curve slope vs GM from the waterplane", gm, GM, 0.05f, true, "m", 2f);
+            float gm2 = (gz[0][i0 + 1] - gz[0][i0 - 1]) / (4f * Mathf.Deg2Rad);   // ±2°: closest to the small-angle definition of GM
+            Line($"   initial roll stiffness check: GM from the curve slope at ±2° {gm2:F3} m vs waterplane estimate on the fine 40x16 grid {GMfine:F3} m (coarse 10x4 grid: {GM:F3} m)");
+            Add(GLaw, "Initial roll stiffness: GM from the curve slope (±2°) vs GM from the waterplane (fine grid)", gm2, GMfine, 0.05f, true, "m", 2f);
             Add(GLaw, "Upright balance: sideways gap between centre of buoyancy and centre of mass", Mathf.Abs(offArm) * 100f, 0f, 0.5f, false, "cm");
             // hull restoring moment at 7.5° of heel, averaged over both sides so the sideways offset above does not count twice
             float rm75 = W * 0.5f * (ArmAt(gz[0], 7.5f, Step) - ArmAt(gz[0], -7.5f, Step));
             Line($"   hull restoring moment at 7.5° heel {rm75:F0} N·m (Taylor 2021: about 200 N·m for a Laser)");
-            Add(GLaser, "Hull restoring moment at 7.5° of heel (Taylor thesis: about 200 N·m)", rm75, 200f, 0.15f, true, "N·m", 2f,
-                "single figure, boat condition not stated");
+            // Taylor's introduction gives one rounded figure with no boat mass, crew position or hull condition stated, so it counts for less
+            Add(GLaser, "Hull restoring moment at 7.5° of heel (Taylor thesis: about 200 N·m, rough figure, conditions not stated)", rm75, 200f, 0.15f, true, "N·m", 1f,
+                "single rounded figure, boat mass and crew not stated");
 
             Line("   hike   static equilibrium heel   dynamic test heel");
             var rc = new StringBuilder("heel_deg,gz_ducked_m");
@@ -384,7 +425,9 @@ public class BuoyancyTest : MonoBehaviour
         }
 
         // ---------- 4. grid ----------
-        if (gridTest)
+        if (gridTest && _b.mode == BuoyancyMode.Plane)
+            Line("4. GRID     skipped: plane mode has no column grid (the volume is exact for the hull mesh)");
+        if (gridTest && _b.mode == BuoyancyMode.Columns)
         {
             stage = "4/4 grid: fine columns";
             int L = _b.lengthColumns, W = _b.widthColumns;
@@ -443,11 +486,11 @@ public class BuoyancyTest : MonoBehaviour
     {
         Quaternion saved = transform.rotation;
         transform.rotation = Quaternion.AngleAxis(heelDeg, axisW) * q0;
-        float lo = _b.MeasureFlat(0f).lowestBottom, hi = lo + 3f;
+        float lo = _b.MeasureFlat(0f, false).lowestBottom, hi = lo + 3f;
         for (int i = 0; i < 40; i++)
         {
             float mid = 0.5f * (lo + hi);
-            if (_b.MeasureFlat(mid).volume < vTarget) lo = mid; else hi = mid;
+            if (_b.MeasureFlat(mid, false).volume < vTarget) lo = mid; else hi = mid;
         }
         var hy = _b.MeasureFlat(0.5f * (lo + hi));
         Vector3 gW = transform.TransformPoint(gLocal);
@@ -487,9 +530,9 @@ public class BuoyancyTest : MonoBehaviour
 
     // Waterline length and beam from the hull mesh cut by the water plane (not from the column grid, which is too coarse),
     // and the centre of buoyancy as a fraction of the waterline length measured from the bow (HullForward = bow).
-    bool WaterlineShape(float waterY, Vector3 centreOfBuoyancy, out float length, out float beam, out float lcbFromBow)
+    bool WaterlineShape(float waterY, Vector3 centreOfBuoyancy, out float length, out float beam, out float lcbFromBow, out float bowCoord)
     {
-        length = beam = lcbFromBow = float.NaN;
+        length = beam = lcbFromBow = bowCoord = float.NaN;
         var mf = _b.hull;
         if (mf == null || mf.sharedMesh == null || !mf.sharedMesh.isReadable) return false;
         var mesh = mf.sharedMesh;
@@ -516,9 +559,39 @@ public class BuoyancyTest : MonoBehaviour
             Cut(a, b); Cut(b, c); Cut(c, a);
         }
         if (!any) return false;
-        length = fMax - fMin; beam = sMax - sMin;
+        length = fMax - fMin; beam = sMax - sMin; bowCoord = fMax;
         lcbFromBow = (fMax - Vector3.Dot(centreOfBuoyancy, f)) / Mathf.Max(length, 1e-6f);
         return true;
+    }
+
+
+    // Where along the hull the underwater volume sits (diagnostic, not scored): 40 stations from bow to stern on a fine column grid.
+    void StationReport(float waterY, float bowU, float lwl, float volume, float lcb)
+    {
+        int L = _b.lengthColumns, W = _b.widthColumns;
+        _b.lengthColumns = 40; _b.widthColumns = 16; _b.Rebuild();
+        var st = _b.Stations(waterY);
+        _b.lengthColumns = L; _b.widthColumns = W; _b.Rebuild();
+        if (st.Count == 0) return;
+        st.Sort((a, b) => b.u.CompareTo(a.u));    // bow first
+        var csv = new StringBuilder("from_bow_pct,area_cm2,waterline_width_cm,depth_cm,volume_share_pct\n");
+        float cell = st.Count > 1 ? Mathf.Abs(st[0].u - st[1].u) : 0.1f;
+        float total = 0f; foreach (var s in st) total += s.area * cell;
+        Line("   UNDERWATER VOLUME ALONG THE HULL (bow first, 40 stations; 100 % = displaced volume)");
+        Line("     from bow   section area   waterline width   deepest point   share of volume");
+        float fore = 0f, mid = 0f, aft = 0f; int k = 0;
+        for (int i = 0; i < st.Count; i++)
+        {
+            var s = st[i];
+            float pos = (bowU - s.u) / Mathf.Max(lwl, 1e-6f) * 100f;
+            float share = s.area * cell / Mathf.Max(total, 1e-9f) * 100f;
+            if (pos < 33.3f) fore += share; else if (pos < 66.7f) mid += share; else aft += share;
+            csv.AppendLine(string.Format(Inv, "{0:F1},{1:F1},{2:F1},{3:F2},{4:F2}", pos, s.area * 1e4f, s.beam * 100f, s.depth * 100f, share));
+            if (i % 3 == 0) Line($"     {pos,6:F1} %   {s.area * 1e4f,8:F0} cm²   {s.beam * 100f,9:F0} cm   {s.depth * 100f,9:F1} cm   {share,9:F1} %");
+            k++;
+        }
+        Line($"     volume in the bow third {fore:F1} %   middle third {mid:F1} %   stern third {aft:F1} %   (centre of buoyancy {lcb * 100f:F1} % from the bow; real Laser 53.3 %)");
+        System.IO.File.WriteAllText(System.IO.Path.Combine(_dir, "hull_stations.csv"), csv.ToString());
     }
 
     // righting arm at any heel angle, linearly interpolated on the curve's grid (angles run -180 .. 180 in `step` degrees)
@@ -587,7 +660,7 @@ public class BuoyancyTest : MonoBehaviour
         while (Time.fixedTime - t0 < seconds)
         {
             yield return new WaitForFixedUpdate();
-            v += _b.MeasureFlat(_b.waves.BaseHeight).volume; he += _b.HeelDeg; pi += _b.PitchDeg; n++;
+            v += _b.MeasureFlat(_b.waves.BaseHeight, false).volume; he += _b.HeelDeg; pi += _b.PitchDeg; n++;
         }
         n = Mathf.Max(n, 1);
         s.volume = v / n; s.heel = he / n; s.pitch = pi / n;
