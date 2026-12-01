@@ -326,6 +326,7 @@ public class HullBuoyancy : MonoBehaviour, GerstnerWaveController.IFoamEmitter, 
         public float lowestBottom;      // world Y of the deepest column bottom
         public float lcfAlong;          // centre of flotation, coordinate along HullForward (world)
         public float maxSectionArea;    // m², largest immersed cross-section (midship section)
+        public float wettedArea;        // m², hull skin below the water (plane mode only: the exact mesh area; 0 in columns mode)
     }
 
 
@@ -594,7 +595,9 @@ public class HullBuoyancy : MonoBehaviour, GerstnerWaveController.IFoamEmitter, 
         return lowest;
     }
 
-    struct ClipResult { public float volume, capArea, capU, rollI, pitchI; public Vector3 cb; }
+    struct ClipResult { public float volume, capArea, capU, rollI, pitchI, wetArea; public Vector3 cb; }
+
+    static double TriArea(Vector3 a, Vector3 b, Vector3 c) => 0.5 * Vector3.Cross(b - a, c - a).magnitude;
 
     static void Tet(Vector3 r, Vector3 a, Vector3 b, Vector3 c, ref double vol, ref double cx, ref double cy, ref double cz)
     {
@@ -612,14 +615,14 @@ public class HullBuoyancy : MonoBehaviour, GerstnerWaveController.IFoamEmitter, 
     ClipResult ClipHull(Vector3 r, Vector3 n, bool cap, Vector3 fwd, Vector3 side)
     {
         UpdateWorldVerts(r, n);
-        double vol = 0, cx = 0, cy = 0, cz = 0, A = 0, Su = 0, Ss = 0, Suu = 0, Sss = 0;
+        double vol = 0, cx = 0, cy = 0, cz = 0, A = 0, Su = 0, Ss = 0, Suu = 0, Sss = 0, wet = 0;
         for (int t = 0; t < _htri.Length; t += 3)
         {
             int i0 = _htri[t], i1 = _htri[t + 1], i2 = _htri[t + 2];
             float d0 = _sd[i0], d1 = _sd[i1], d2 = _sd[i2];
             if (d0 > 0f && d1 > 0f && d2 > 0f) continue;
             Vector3 a = _wv[i0], b = _wv[i1], c = _wv[i2];
-            if (d0 <= 0f && d1 <= 0f && d2 <= 0f) { Tet(r, a, b, c, ref vol, ref cx, ref cy, ref cz); continue; }
+            if (d0 <= 0f && d1 <= 0f && d2 <= 0f) { Tet(r, a, b, c, ref vol, ref cx, ref cy, ref cz); wet += TriArea(a, b, c); continue; }
             _tp[0] = a; _tp[1] = b; _tp[2] = c;
             int np = 0; Vector3 e = default, nn = default;
             for (int k = 0; k < 3; k++)
@@ -636,7 +639,7 @@ public class HullBuoyancy : MonoBehaviour, GerstnerWaveController.IFoamEmitter, 
                     if (cin) e = x; else nn = x;
                 }
             }
-            for (int k = 1; k + 1 < np; k++) Tet(r, _poly[0], _poly[k], _poly[k + 1], ref vol, ref cx, ref cy, ref cz);
+            for (int k = 1; k + 1 < np; k++) { Tet(r, _poly[0], _poly[k], _poly[k + 1], ref vol, ref cx, ref cy, ref cz); wet += TriArea(_poly[0], _poly[k], _poly[k + 1]); }
             if (cap)
             {
                 double u1 = Vector3.Dot(e, fwd), s1 = Vector3.Dot(e, side), u2 = Vector3.Dot(nn, fwd), s2 = Vector3.Dot(nn, side);
@@ -648,7 +651,7 @@ public class HullBuoyancy : MonoBehaviour, GerstnerWaveController.IFoamEmitter, 
                 Sss += cr * (s1 * s1 + s1 * s2 + s2 * s2) / 12.0;
             }
         }
-        var res = new ClipResult { volume = (float)(vol * _hullSign) };
+        var res = new ClipResult { volume = (float)(vol * _hullSign), wetArea = (float)wet };
         if (Math.Abs(vol) > 1e-12) res.cb = new Vector3((float)(cx / vol), (float)(cy / vol), (float)(cz / vol));
         if (cap && Math.Abs(A) > 1e-9)
         {
@@ -669,7 +672,7 @@ public class HullBuoyancy : MonoBehaviour, GerstnerWaveController.IFoamEmitter, 
         var cr = ClipHull(new Vector3(0f, waterY, 0f), Vector3.up, true, HullForward, HullSide);   // leaves the world vertices in _wv
         foreach (var p in _wv) r.lowestBottom = Mathf.Min(r.lowestBottom, p.y);
         r.volume = cr.volume; r.centreOfBuoyancy = cr.cb;
-        r.waterplaneArea = cr.capArea; r.rollInertia = cr.rollI; r.pitchInertia = cr.pitchI; r.lcfAlong = cr.capU;
+        r.waterplaneArea = cr.capArea; r.rollInertia = cr.rollI; r.pitchInertia = cr.pitchI; r.lcfAlong = cr.capU; r.wettedArea = cr.wetArea;
         if (sections && r.volume > 0f)
             foreach (var s in StationsPlane(waterY)) r.maxSectionArea = Mathf.Max(r.maxSectionArea, s.area);
         return r;
