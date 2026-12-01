@@ -1,0 +1,1 @@
+verticalDrag 7500  SAILING PROBE sea as set, wind 6 m/s from 100°, sheet 45°: trim (bow up +) mean -0.02°, range -7.83..9.02°, lowest rudder wet fraction 0.45
