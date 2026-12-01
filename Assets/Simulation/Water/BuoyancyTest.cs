@@ -28,14 +28,15 @@ public class BuoyancyTest : MonoBehaviour
     public bool runOnPlay = false;
     public const string RequestKey = "BuoyancyTest.RunOnce";
     [Min(1f)] public float settleTime = 8f;
-    [Min(1f)] public float heaveTime = 8f;
-    [Min(0.01f)] public float heaveLift = 0.10f;
-    [Tooltip("Second, small drop for the heave test: the hull stays in its linear range (the 10 cm drop is nearly the whole draft).")]
+    [Min(1f)] public float heaveTime = 6f;
+    [Tooltip("Drop height for the heave test (m). Small, so the hull stays in its linear range.")]
     [Min(0.005f)] public float smallHeaveLift = 0.02f;
     [Min(1f)] public float heelStepTime = 6f;
     public float[] hikeSteps = { 0f, 0.25f, 0.5f, 0.75f, 1f };
+    [Tooltip("Hike steps above this are only read statically (centre of mass + righting curve). Without sail force the boat capsizes there, so a dynamic run measures nothing.")]
+    [Range(0f, 1f)] public float dynamicHikeLimit = 0.3f;
     [Tooltip("Hike sizes tried on both sides (+h and -h) in the symmetry check. Empty = skip.")]
-    public float[] symmetryHikes = { 0.1f, 0.25f, 0.4f };
+    public float[] symmetryHikes = { 0.25f };
     [Tooltip("Hike used for the column-grid comparison (small enough that the boat does not capsize in flat water without sail force).")]
     [Range(0.05f, 0.5f)] public float gridHike = 0.25f;
     public bool gridTest = true;
@@ -68,7 +69,21 @@ public class BuoyancyTest : MonoBehaviour
     [ContextMenu("Run Tests")]
     public void RunTests() { if (Application.isPlaying) StartCoroutine(Run()); }
 
-    IEnumerator Run()
+    public string Stage => stage;
+    public int Passed { get; private set; }
+    public int Total { get; private set; }
+
+    /// <summary>The compact settings the test suite uses (the serialized values on the component are replaced, not the scene).</summary>
+    public void ApplySuiteProfile()
+    {
+        settleTime = 8f; heaveTime = 6f; heelStepTime = 6f;
+        hikeSteps = new[] { 0f, 0.25f, 0.5f, 0.75f, 1f };
+        dynamicHikeLimit = 0.3f;
+        symmetryHikes = new[] { 0.25f };
+        gridHike = 0.25f; gridTest = true;
+    }
+
+    public IEnumerator Run()
     {
         _dir = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "BuoyancyTests"));
         Directory.CreateDirectory(_dir);
@@ -146,9 +161,8 @@ public class BuoyancyTest : MonoBehaviour
         Add(GLaser, "Draft of the hull at rest", draft, refTc, 0.05f, true, "m");
 
         // ---------- 2. heave ----------
-        // Two drop heights: a small one (the hull stays in its linear range) and the 10 cm one,
-        // which is nearly the whole draft, so the waterplane shrinks as the hull lifts.
-        float[] lifts = { smallHeaveLift, heaveLift };
+        // One small drop (the hull stays in its linear range). The old 10 cm drop was not graded and is gone.
+        float[] lifts = { smallHeaveLift };
         float tSmall = float.NaN;
         for (int li = 0; li < lifts.Length; li++)
         {
@@ -185,12 +199,19 @@ public class BuoyancyTest : MonoBehaviour
         float fullHikeShift = float.NaN;     // whole-boat centre of mass shift from the centreline at full hike
         for (int k = 0; k < hikeSteps.Length; k++)
         {
-            stage = $"3/4 heel: hike {hikeSteps[k]:P0}";
-            yield return Upright(3f);
+            bool dynamic = hikeSteps[k] <= dynamicHikeLimit + 1e-4f;
+            stage = $"3/4 heel: hike {hikeSteps[k]:P0}" + (dynamic ? "" : " (static only)");
+            yield return Upright(dynamic ? 3f : 1f);
             SetHike(hikeSteps[k]);
-            yield return Settle(heelStepTime);
-            var h = Measure(1.5f);
-            yield return h.wait;
+            float hMeasured = float.NaN;
+            if (dynamic)
+            {
+                yield return Settle(heelStepTime);
+                var h = Measure(1.5f);
+                yield return h.wait;
+                hMeasured = h.heel;
+            }
+            else yield return Settle(1.5f);   // the sailor's pose and mass catch up (hikeDamp 0.3 s)
             // side shift of G relative to the centre of buoyancy, measured across the (heeled) hull
             Vector3 Gw = _rb.worldCenterOfMass;
             var hk = _b.MeasureFlat(_b.waves.BaseHeight);
@@ -198,14 +219,22 @@ public class BuoyancyTest : MonoBehaviour
             float gShift = Vector3.Dot(Gw - transform.position, _b.HullSide);
             if (k == 0) sideRef = gShift;
             gLocals.Add(_rb.centerOfMass);
-            dynHeels.Add(h.heel);
+            dynHeels.Add(hMeasured);
             if (hikeSteps[k] >= 0.999f && _mass != null) fullHikeShift = Mathf.Abs(_mass.LateralCentreOfMass);
             float dG = gShift - sideRef;                         // how far hiking moved G across the hull
             float pred = -Mathf.Atan2(dG, Mathf.Max(GM, 1e-4f)) * Mathf.Rad2Deg; // HeelDeg is positive toward -HullSide
-            float rm = m * g * Mathf.Abs(shift);                  // = heeling moment at equilibrium
-            Line($"           {hikeSteps[k],4:P0}   {dG * 100f,7:F1} cm   {h.heel,6:F2}°   {pred,6:F2}°                  {rm,6:F0} N·m");
-            heel.Append(F(hikeSteps[k])).Append(',').Append(F(dG)).Append(',').Append(F(h.heel)).Append(',')
-                .Append(F(pred)).Append(',').Append(F(rm)).Append('\n');
+            if (dynamic)
+            {
+                float rm = m * g * Mathf.Abs(shift);              // = heeling moment at equilibrium
+                Line($"           {hikeSteps[k],4:P0}   {dG * 100f,7:F1} cm   {hMeasured,6:F2}°   {pred,6:F2}°                  {rm,6:F0} N·m");
+                heel.Append(F(hikeSteps[k])).Append(',').Append(F(dG)).Append(',').Append(F(hMeasured)).Append(',')
+                    .Append(F(pred)).Append(',').Append(F(rm)).Append('\n');
+            }
+            else
+            {
+                Line($"           {hikeSteps[k],4:P0}   {dG * 100f,7:F1} cm   (static only: capsizes in flat water without sail force, see the righting curve)");
+                heel.Append(F(hikeSteps[k])).Append(',').Append(F(dG)).Append(",,").Append(F(pred)).Append(",\n");
+            }
         }
         File.WriteAllText(Path.Combine(_dir, "heel.csv"), heel.ToString());
         Line("   Small-angle prediction should match at low heel; at larger heel the real hull shape takes over.");
@@ -304,9 +333,9 @@ public class BuoyancyTest : MonoBehaviour
                         if (float.IsNaN(eq) || Mathf.Abs(ang) < Mathf.Abs(eq)) eq = ang;
                     }
                 }
-                if (!float.IsNaN(eq) && Mathf.Abs(eq) < 40f)
+                if (!float.IsNaN(eq) && !float.IsNaN(dynHeels[k]) && Mathf.Abs(eq) < 40f)
                     Add(GLaw, $"Settled heel matches the static curve at {hikeSteps[k]:P0} hike", Mathf.Abs(dynHeels[k]), Mathf.Abs(eq), 1.5f, false, "°");
-                Line($"   {hikeSteps[k],4:P0}   {(float.IsNaN(eq) ? "none" : Mathf.Abs(eq).ToString("F1") + "°"),20}   {Mathf.Abs(dynHeels[k]),12:F1}°");
+                Line($"   {hikeSteps[k],4:P0}   {(float.IsNaN(eq) ? "none" : Mathf.Abs(eq).ToString("F1") + "°"),20}   {(float.IsNaN(dynHeels[k]) ? "not run" : Mathf.Abs(dynHeels[k]).ToString("F1") + "°"),12}");
             }
             for (int i = 0; i < n; i++)
             {
@@ -531,7 +560,7 @@ public class BuoyancyTest : MonoBehaviour
             totalW += gw; totalS += gs; pass += gp; count += gn;
         }
         float overall = totalW > 0f ? totalS / totalW * 100f : 0f;
-        LastScore = overall;
+        LastScore = overall; Passed = pass; Total = count;
         Line($"  OVERALL BUOYANCY ACCURACY  {overall:F1} %   ({pass}/{count} checks within limit)   physics laws {lawPct:F1} %   real Laser {laserPct:F1} %");
         Line("  Not graded yet because there is no reference number in the thesis folder: the shape of the righting curve beyond 10°,");
         Line("  heave damping and added mass (the damping is a placeholder), wave response, and the hull's drag.");
@@ -591,7 +620,7 @@ public class BuoyancyTest : MonoBehaviour
 
     void OnGUI()
     {
-        if (stage == "idle") return;
+        if (stage == "idle" || stage.StartsWith("done")) return;
         GUI.Box(new Rect(10, 84, 420, 24), GUIContent.none);
         GUI.Label(new Rect(18, 87, 410, 20), "Buoyancy test: " + stage);
     }

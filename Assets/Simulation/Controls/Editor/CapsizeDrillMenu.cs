@@ -4,7 +4,7 @@ using UnityEngine;
 /// <summary>Tools > Boat > Run Capsize Drill: adds CapsizeDrill to the boat (once) and enters Play mode.</summary>
 public static class CapsizeDrillMenu
 {
-    [MenuItem("Tools/Boat/Run Capsize Drill")]
+    [MenuItem("Tools/Boat/Tests/Run Capsize Drill (video comparison, not in the suite)")]
     public static void Run()
     {
         var b = Object.FindAnyObjectByType<HullBuoyancy>(FindObjectsInactive.Include);

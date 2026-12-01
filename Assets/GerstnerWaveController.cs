@@ -302,10 +302,21 @@ public class GerstnerWaveController : MonoBehaviour
     float _seaSpeed;
     float _steepSmooth;
 
+    [Header("Testing")]
+    [Tooltip("Hold the sea flat (0 m waves) whatever the weather says. The test runner switches this on and off; leave it off.")]
+    public bool forceFlatSea;
+
+    /// <summary>Significant wave height of the sea right now (m).</summary>
+    public float LiveWaveHeight => liveWaveHeight;
+
+    /// <summary>Jumps the sea to the current weather at once (no gradual build-up). Used by the test runner.</summary>
+    public void SnapToWeather() { Step(0f, true); }
+
     float TargetWindSpeed
     {
         get
         {
+            if (forceFlatSea) return 0f;
             WeatherController w = weather != null ? weather : WeatherController.Instance;
             return Mathf.Max(0f, w != null ? w.windSpeed : fallbackWindSpeed);
         }

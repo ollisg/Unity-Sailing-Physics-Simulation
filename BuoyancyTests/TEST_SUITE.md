@@ -1,0 +1,29 @@
+# Boat test suite
+
+Run: **Tools > Boat > Tests > Run All Tests** (or one category). ~4 min. Results: `suite_report.txt`, `suite_history.csv`
+(plus the detail files `report.txt`, `sail_wind_report.txt`, ...). Do not use any other way to start the tests:
+the suite is what sets and checks the wind and sea.
+
+## Environments (enforced by BoatTestSuite, checked and reported every run)
+
+| Category | Wind | Sea | Hull | Boat | Runs |
+|---|---|---|---|---|---|
+| Hydrostatics | 0 m/s, locked (any change is undone and reported) | flat, 0 m waves | flat-water sampling | free | BuoyancyTest |
+| Sail aerodynamics | set by each test case | flat, 0 m waves | flat-water sampling | held still | SailWindTest |
+
+The editor's WeatherController wind, flat-water flag, sheet, hike, inertia and boat controls are saved first and restored after.
+While a run is active the boat controls (keyboard, wind dial) are off.
+
+## What was cut or merged, and why
+
+| Test | Decision | Reason |
+|---|---|---|
+| Capsize drill (video) | out of the suite | comparison with a video, no pass/fail; own menu item remains |
+| Heave, 10 cm drop | cut | nearly the whole draft, so non-linear; never graded (damping is a placeholder) |
+| Heel at 50 / 75 / 100 % hike, dynamic | static only | without sail force the boat capsizes (about 94 deg); the static righting curve gives the same answer and is the one that is scored |
+| Symmetry at 10 % and 40 % hike | cut, 25 % kept | 40 % capsizes (heel check skipped); the mass-symmetry check passed at every size, one size is enough |
+| Sail wind: "90 deg, 6 m/s" | merged | identical to the 90 deg case of the angle sweep, now reused |
+| Everything else | kept | each is graded against theory or published Laser data |
+
+Known soft spots (not hidden): B1/B2 test BoomRig's placeholder flat-plate torque, not the cloth; the Laser checks with
+"single figure, boat condition not stated" are weak references.

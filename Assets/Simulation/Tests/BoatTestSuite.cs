@@ -1,0 +1,267 @@
+using System.Collections;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using System.Text;
+using UnityEngine;
+
+public enum TestCategory { All = 0, Hydrostatics = 1, SailAerodynamics = 2 }
+
+/// <summary>
+/// One runner for all boat tests (Tools > Boat > Tests). Every category runs in an environment that the runner
+/// sets, checks and keeps, whatever the scene or the WeatherController says when Play is pressed:
+///
+///   Hydrostatics       wind 0 m/s (locked, any change is undone and reported), sea flat (0 m waves), hull on flat water,
+///                      boat free to move, no sail force.                 -> BuoyancyTest (static, heave, heel, righting curve, symmetry, grid, Laser data)
+///   Sail aerodynamics  sea flat (0 m waves), hull on flat water, boat held still; the wind is set by each test case.
+///                                                                        -> SailWindTest (force vs wind angle / speed / sheet, tack, gust)
+///
+/// The editor's wind (WeatherController) and every changed setting are put back afterwards. While the suite runs the
+/// boat controls (keyboard, wind dial) are switched off so nothing can disturb the environment.
+/// To add a category: write an IEnumerator like Hydrostatics(), start it from RunSuite, and give it an environment.
+/// Left out on purpose: the capsize drill (a comparison with a video, no pass/fail), which has its own menu item.
+/// Results: Console + BuoyancyTests/suite_report.txt and suite_history.csv (the individual test files are still written).
+/// </summary>
+[DisallowMultipleComponent]
+[AddComponentMenu("Sailing/Boat Test Suite")]
+public class BoatTestSuite : MonoBehaviour
+{
+    public const string RequestKey = "BoatTestSuite.RunOnce";
+    static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
+
+    class Env { public string name, text; public bool calmWind; }
+    class Result
+    {
+        public string name, extra = "";
+        public int pass, total;
+        public readonly List<string> envLines = new List<string>();
+        public int envPass, envTotal;
+    }
+
+    HullBuoyancy _hull; Rigidbody _rb; BoomRig _rig; SailorPose _sailor; BoatMassModel _mass;
+    WeatherController _weather; GerstnerWaveController _sea; BoatControls _controls;
+    BuoyancyTest _buoy; SailWindTest _aero;
+    Env _env; Result _cur; int _violations;
+    string _stage = "idle"; bool _running; float _t0;
+    readonly List<Result> _results = new List<Result>();
+    readonly StringBuilder _rep = new StringBuilder();
+    float _origSpeed, _origDir; bool _origFlatHull, _origFlatSea, _origKin, _origControls; float _origSheet, _origHike, _origInertia;
+
+    // ------------------------------------------------------------------ start-up
+
+    // The menu sets a request and enters Play; nothing in the scene has to be added or saved.
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+    static void Bootstrap()
+    {
+        int req = PlayerPrefs.GetInt(RequestKey, 0);
+        if (req <= 0) return;
+        PlayerPrefs.DeleteKey(RequestKey); PlayerPrefs.Save();
+        var h = FindAnyObjectByType<HullBuoyancy>(FindObjectsInactive.Include);
+        if (h == null) { Debug.LogError("BoatTestSuite: no HullBuoyancy in the scene."); return; }
+        Launch(h, (TestCategory)(req - 1));
+    }
+
+    public static BoatTestSuite Launch(HullBuoyancy hull, TestCategory which)
+    {
+        var s = hull.GetComponent<BoatTestSuite>();
+        if (s == null) s = hull.gameObject.AddComponent<BoatTestSuite>();
+        if (!s._running) s.StartCoroutine(s.RunSuite(which));
+        return s;
+    }
+
+    // ------------------------------------------------------------------ suite
+
+    IEnumerator RunSuite(TestCategory which)
+    {
+        _running = true; _t0 = Time.realtimeSinceStartup;
+        _results.Clear(); _rep.Clear(); _violations = 0; _cur = null; _env = null;
+        _stage = "starting";
+        yield return new WaitForSeconds(0.5f);   // let every component finish its own Start
+
+        _hull = GetComponent<HullBuoyancy>(); _rb = GetComponent<Rigidbody>();
+        _rig = GetComponentInChildren<BoomRig>(true); _sailor = GetComponentInChildren<SailorPose>(true);
+        _mass = GetComponent<BoatMassModel>(); _controls = GetComponent<BoatControls>();
+        _weather = WeatherController.Instance;
+        _sea = _hull != null && _hull.waves != null ? _hull.waves : FindAnyObjectByType<GerstnerWaveController>();
+        if (_hull == null || _rb == null || _weather == null || _sea == null)
+        {
+            Debug.LogError($"BoatTestSuite: needs HullBuoyancy ({(_hull != null ? "ok" : "missing")}), Rigidbody ({(_rb != null ? "ok" : "missing")}), " +
+                           $"WeatherController ({(_weather != null ? "ok" : "missing")}) and GerstnerWaveController ({(_sea != null ? "ok" : "missing")}).");
+            _running = false; _stage = "idle"; yield break;
+        }
+
+        // remember everything the suite touches
+        _origSpeed = _weather.windSpeed; _origDir = _weather.windDirection;
+        _origFlatHull = _hull.flatWater; _origFlatSea = _sea.forceFlatSea; _origKin = _rb.isKinematic;
+        _origSheet = _rig != null ? _rig.sheetMaxAngle : 0f; _origHike = _sailor != null ? _sailor.hike : 0f;
+        _origInertia = _mass != null ? _mass.inertiaScale : 1f;
+        _origControls = _controls != null && _controls.enabled;
+        if (_controls != null) _controls.enabled = false;   // no keyboard / wind-dial input while the tests run
+
+        _buoy = GetComponent<BuoyancyTest>(); if (_buoy == null) { _buoy = gameObject.AddComponent<BuoyancyTest>(); yield return null; }
+        _aero = GetComponent<SailWindTest>(); if (_aero == null) { _aero = gameObject.AddComponent<SailWindTest>(); yield return null; }
+
+        try
+        {
+            if (which == TestCategory.All || which == TestCategory.Hydrostatics) yield return Hydrostatics();
+            if (which == TestCategory.All || which == TestCategory.SailAerodynamics) yield return SailAerodynamics();
+        }
+        finally
+        {
+            Restore();
+        }
+        WriteReport(which);
+        _stage = "done"; _running = false;
+    }
+
+    IEnumerator Hydrostatics()
+    {
+        var env = new Env { name = "Hydrostatics", calmWind = true,
+            text = "wind 0 m/s, sea flat (0 m waves), hull on flat water, boat free, no sail force" };
+        yield return EnterEnvironment(env);
+        _stage = env.name;
+        _buoy.ApplySuiteProfile();
+        yield return StartCoroutine(_buoy.Run());
+        _cur.pass = _buoy.Passed; _cur.total = _buoy.Total; _cur.extra = $"accuracy {_buoy.LastScore:F1} %";
+        LeaveEnvironment(env);
+    }
+
+    IEnumerator SailAerodynamics()
+    {
+        var env = new Env { name = "Sail aerodynamics", calmWind = false,
+            text = "sea flat (0 m waves), hull on flat water, boat held still, wind set by each test case" };
+        yield return EnterEnvironment(env);
+        _stage = env.name;
+        yield return StartCoroutine(_aero.Run());
+        _cur.pass = _aero.Passed; _cur.total = _aero.Total;
+        _cur.extra = $"wind tunnel benchmark {_aero.BenchPassed}/{_aero.BenchTotal} within tolerance, score {_aero.BenchScore * 100f:F1} %";
+        LeaveEnvironment(env);
+    }
+
+    // ------------------------------------------------------------------ environment
+
+    IEnumerator EnterEnvironment(Env env)
+    {
+        _env = env; _violations = 0;
+        _cur = new Result { name = env.name }; _results.Add(_cur);
+        _stage = env.name + ": setting the environment";
+        _hull.flatWater = true;
+        _sea.forceFlatSea = true;
+        _weather.SetWind(0f, _origDir);
+        _sea.SnapToWeather();                              // no gradual build-down: the sea is flat now
+        if (_mass != null) _mass.inertiaScale = 1f;
+        _rb.isKinematic = false;
+        if (_sailor != null) _sailor.hike = 0f;
+        if (_rig != null) _rig.sheetMaxAngle = 0f;
+        yield return new WaitForSeconds(0.5f);
+        float wh = _sea.LiveWaveHeight;
+        bool ok = _weather.windSpeed < 1e-4f && wh < 0.001f && _hull.flatWater && _sea.forceFlatSea;
+        EnvCheck($"environment set: {env.text}", ok, $"wind {_weather.windSpeed:F2} m/s, wave height {wh * 100f:F2} cm");
+    }
+
+    void LeaveEnvironment(Env env)
+    {
+        float wh = _sea.LiveWaveHeight;
+        EnvCheck("sea stayed flat", wh < 0.001f, $"wave height {wh * 100f:F2} cm");
+        EnvCheck(env.calmWind ? "wind stayed 0 and the hull stayed on flat water" : "hull stayed on flat water", _violations == 0,
+                 _violations == 0 ? "nothing was changed during the run" : $"{_violations} change(s) were undone (something altered the wind or the flat-water flag)");
+        _env = null;
+    }
+
+    void EnvCheck(string name, bool ok, string detail)
+    {
+        _cur.envTotal++; if (ok) _cur.envPass++;
+        _cur.envLines.Add($"   [{(ok ? "PASS" : "FAIL")}] {name}   {detail}");
+    }
+
+    // keeps the environment true while a category runs
+    void FixedUpdate()
+    {
+        if (_env == null || _weather == null || _hull == null) return;
+        if (_env.calmWind && _weather.windSpeed > 1e-4f) { _weather.SetWind(0f, _origDir); _violations++; }
+        if (!_hull.flatWater) { _hull.flatWater = true; _violations++; }
+        if (_sea != null && !_sea.forceFlatSea) { _sea.forceFlatSea = true; _violations++; }
+    }
+
+    void Restore()
+    {
+        _env = null;
+        if (_weather != null) _weather.SetWind(_origSpeed, _origDir);
+        if (_sea != null) { _sea.forceFlatSea = _origFlatSea; _sea.SnapToWeather(); }   // the editor's sea is back at once
+        if (_hull != null) _hull.flatWater = _origFlatHull;
+        if (_rb != null) _rb.isKinematic = _origKin;
+        if (_rig != null) _rig.sheetMaxAngle = _origSheet;
+        if (_sailor != null) _sailor.hike = _origHike;
+        if (_mass != null) _mass.inertiaScale = _origInertia;
+        if (_controls != null) _controls.enabled = _origControls;
+    }
+
+    // ------------------------------------------------------------------ report
+
+    void Line(string s) { _rep.AppendLine(s); }
+
+    void WriteReport(TestCategory which)
+    {
+        string dir = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "BuoyancyTests"));
+        Directory.CreateDirectory(dir);
+        float secs = Time.realtimeSinceStartup - _t0;
+
+        // previous suite run, for the change column
+        string hist = Path.Combine(dir, "suite_history.csv");
+        string[] prev = null;
+        if (File.Exists(hist))
+        {
+            var lines = File.ReadAllLines(hist);
+            if (lines.Length > 1) prev = lines[lines.Length - 1].Split(',');
+        }
+        Result hy = _results.Find(r => r.name == "Hydrostatics"), ae = _results.Find(r => r.name == "Sail aerodynamics");
+
+        Line("BOAT TEST SUITE  " + System.DateTime.Now.ToString("yyyy-MM-dd HH:mm") + $"   ({which}, {secs:F0} s)");
+        Line($"   editor wind was {_origSpeed:F1} m/s towards {_origDir:F0}°: replaced by each category's environment, now put back");
+        foreach (var r in _results)
+        {
+            Line("");
+            Line($"{r.name.ToUpperInvariant()}   {r.pass}/{r.total} checks {(r.name == "Hydrostatics" ? "within limit" : "passed")}{(r.extra.Length > 0 ? "   " + r.extra : "")}   environment {r.envPass}/{r.envTotal}");
+            foreach (var l in r.envLines) Line(l);
+        }
+        Line("");
+        Line("Details: BuoyancyTests/report.txt (hydrostatics), sail_wind_report.txt (sail aerodynamics)");
+        if (hy != null && prev != null && prev.Length >= 4 && prev[1].Length > 0)
+            Line($"   hydrostatics last time: {prev[1]}/{prev[2]} checks, accuracy {prev[3]} %");
+        if (ae != null && prev != null && prev.Length >= 6 && prev[4].Length > 0)
+            Line($"   sail aerodynamics last time: {prev[4]}/{prev[5]} checks" + (prev.Length >= 11 && prev[10].Length > 0 ? $", wind tunnel score {prev[10]} %" : ""));
+        Line("Left out of the suite: the capsize drill (video comparison). Tools > Boat > Run Capsize Drill still runs it.");
+
+        string report = _rep.ToString();
+        File.WriteAllText(Path.Combine(dir, "suite_report.txt"), report);
+        const string histHeader = "time,hydro_pass,hydro_total,hydro_accuracy_pct,aero_pass,aero_total,env_pass,env_total,tunnel_pass,tunnel_total,tunnel_score_pct";
+        if (!File.Exists(hist)) File.WriteAllText(hist, histHeader + "\n");
+        else
+        {
+            var old = new List<string>(File.ReadAllLines(hist));
+            if (old.Count > 0 && !old[0].Contains("tunnel"))
+            {
+                old[0] = histHeader;
+                for (int i = 1; i < old.Count; i++) old[i] += ",,,";
+                File.WriteAllLines(hist, old);
+            }
+        }
+        int ep = 0, et = 0; foreach (var r in _results) { ep += r.envPass; et += r.envTotal; }
+        string h1 = hy != null ? $"{hy.pass},{hy.total},{_buoy.LastScore.ToString("0.0", Inv)}" : ",,";
+        string a1 = ae != null ? $"{ae.pass},{ae.total}" : ",";
+        string t1 = ae != null ? $"{_aero.BenchPassed},{_aero.BenchTotal},{(_aero.BenchScore * 100f).ToString("0.0", Inv)}" : ",,";
+        File.AppendAllText(hist, $"{System.DateTime.Now:yyyy-MM-dd HH:mm},{h1},{a1},{ep},{et},{t1}\n");
+        Debug.Log(report);
+    }
+
+    void OnGUI()
+    {
+        if (!_running) return;
+        string sub = _stage.StartsWith("Hydro") && _buoy != null ? _buoy.Stage
+                   : _stage.StartsWith("Sail") && _aero != null ? _aero.Stage : "";
+        float w = 560f;
+        GUI.Box(new Rect((Screen.width - w) * 0.5f, Screen.height - 46f, w, 28f), GUIContent.none);
+        GUI.Label(new Rect((Screen.width - w) * 0.5f + 8f, Screen.height - 43f, w - 16f, 22f),
+                  $"Test suite  ·  {_stage}{(sub.Length > 0 ? "  ·  " + sub : "")}  ·  {Time.realtimeSinceStartup - _t0:F0} s   (controls off)");
+    }
+}

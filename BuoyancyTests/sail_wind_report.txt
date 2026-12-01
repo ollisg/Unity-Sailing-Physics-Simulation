@@ -1,0 +1,95 @@
+SAIL WIND TEST  2026-12-01 12:11
+   boat held still (upright, kinematic, flat water), wind 6.0 m/s, settle 4 s, average 2 s
+   boom wind model: simple placeholder torque ON (the boom is driven by BoomRig's flat-plate torque, not the cloth)
+   sail: area 7.06 m², cloth wind gain 1.00, cloth wind ceiling 8.0 m/s, force ceiling 3000 N
+
+TEST A  Sail force against the wind (boat held still)
+   wind from 0°           drive    -5.6 N   side     0.7 N   |F|     5.7 N   efficiency 0.46   luff   63 %   boom   0.1° (sheet 8°)
+   wind from 40°          drive    19.7 N   side   -73.9 N   |F|    76.6 N   efficiency 0.74   luff   12 %   boom  11.0° (sheet 11°)
+   wind from 60°          drive    47.9 N   side   -92.0 N   |F|   103.9 N   efficiency 0.79   luff    0 %   boom  22.0° (sheet 22°)
+   wind from 90°          drive   100.8 N   side   -98.6 N   |F|   141.2 N   efficiency 0.84   luff    0 %   boom  38.5° (sheet 39°)
+   wind from 120°         drive   153.7 N   side   -77.2 N   |F|   172.1 N   efficiency 0.88   luff    0 %   boom  55.0° (sheet 55°)
+   wind from 150°         drive   191.9 N   side   -31.2 N   |F|   194.5 N   efficiency 0.92   luff    0 %   boom  71.5° (sheet 72°)
+   wind from 180°         drive   204.7 N   side    28.9 N   |F|   206.9 N   efficiency 0.95   luff    0 %   boom  88.0° (sheet 88°)
+   wind from -60° (mirror) drive    47.7 N   side    93.0 N   |F|   104.7 N   efficiency 0.79   luff    0 %   boom  22.0° (sheet 22°)
+   wind from -120° (mirror) drive   153.8 N   side    79.0 N   |F|   173.0 N   efficiency 0.88   luff    0 %   boom  55.0° (sheet 55°)
+   90°, 3 m/s             drive    25.9 N   side   -27.4 N   |F|    37.7 N   efficiency 0.90   luff    0 %   boom  38.5° (sheet 39°)
+   90°, 9 m/s             drive   221.9 N   side  -209.9 N   |F|   306.1 N   efficiency 0.80   luff    0 %   boom  38.5° (sheet 39°)
+   90°, 12 m/s            drive   389.8 N   side  -363.3 N   |F|   534.1 N   efficiency 0.79   luff    0 %   boom  38.5° (sheet 39°)
+   checks:
+   [PASS] A1 force never pushes against the wind   lowest force along the wind 5.6 N (at 0°), limit -2 N
+   [PASS] A2 sail is on the lee side (wind from 30°-150°)   boom swung away from the wind in every case
+   [PASS] A3 force grows with wind speed squared   log-log slope 1.91 (2.00 expected, limit ±0.40) over 3-12 m/s
+   [PASS] A4 mirror symmetry at 60°   drive 47.9 vs 47.7 N (diff 0 %), side -92.0 vs 93.0 N (opposite, diff 1 %), limit 15 %
+   [PASS] A4 mirror symmetry at 120°   drive 153.7 vs 153.8 N (diff 0 %), side -77.2 vs 79.0 N (opposite, diff 2 %), limit 15 %
+   [PASS] A5 drive is forward at 60°   drive 47.9 N
+   [PASS] A5 drive is forward at 90°   drive 100.8 N
+   [PASS] A5 drive is forward at 120°   drive 153.7 N
+   [PASS] A5 drive is forward at 150°   drive 191.9 N
+   [PASS] A5 dead downwind: side force small   side 28.9 N of 206.9 N total, limit 15 %
+   [PASS] A5 head to wind: the sail luffs   luff 63 % of the area, force 5.7 N against 141.2 N at 90°
+   info: most drive 204.7 N at wind from 180° (boat held still, so no boat speed: a flat plate gives most drive dead downwind; with boat speed the apparent wind drops there and the peak moves to a reach, check that in the polar diagram)
+   [PASS] A6 force stays under the safety ceiling   largest force 534 N at 12 m/s, ceiling 3000 N
+
+TEST B  Boom and sail dynamics (boat held still)
+   sheet 20°, wind from 120° drive   106.4 N   side  -179.3 N   |F|   208.8 N   efficiency 0.97   luff    0 %   boom  20.0° (sheet 20°)
+   [PASS] B1 boom held at the sheet limit (20°)   boom 20.0° (needs 17.0°-21°), lee side
+   sheet 45°, wind from 120° drive   153.4 N   side  -110.8 N   |F|   189.4 N   efficiency 0.90   luff    0 %   boom  45.0° (sheet 45°)
+   [PASS] B1 boom held at the sheet limit (45°)   boom 45.0° (needs 38.3°-46°), lee side
+   sheet 80°, wind from 120° drive   109.8 N   side    -8.6 N   |F|   110.2 N   efficiency 0.80   luff    0 %   boom  80.0° (sheet 80°)
+   [PASS] B1 boom held at the sheet limit (80°)   boom 80.0° (needs 68.0°-81°), lee side
+   tack 100° -> -100° at 6 m/s, sheet 45°: before side -, boom crossed at 0.48 s, peak boom 45.0°, peak force 181 N
+   [PASS] B2 boom crosses to the new lee side   crossed after 0.48 s (limit 4 s)
+   [PASS] B2 settles on the new lee side at the sheet limit   boom 45.0° of 45° on the new lee side
+   [PASS] B2 no boom overshoot past the sheet limit   peak 45.0° against limit 45°
+   [PASS] B2 force stays finite and under the ceiling   peak 181 N
+   gust 3 -> 9 m/s at 90°: force 37.7 N -> 306.1 N (ratio 8.1, 9 expected from v²), 90 % rise 0.02 s, overshoot 10 %
+   [PASS] B3 force rises about with v² (ratio 5-13)   ratio 8.1
+   [PASS] B3 force responds quickly (90 % within 2 s)   0.02 s
+   [PASS] B3 gust overshoot is moderate (≤ 40 %)   10 %
+
+TEST W  Real ILCA 7 sail against wind tunnel data (Magnander & Larsson 2023), boat held upright
+        CFx = drive / (0.5 rho V² S), CFy = side force (negative = to leeward), tunnel values are the mean of three kicker trims
+   light AWA 150°, sheet 60° drive    86.4 N   side   -34.5 N   |F|    93.0 N   efficiency 0.97   luff    0 %   boom  60.0° (sheet 60°)
+   [PASS] W 4 m/s AWA 150° sheet 60° drive CFx   model 1.25, tunnel 1.22 (±0.06), score 100 %
+   [FAIL] W 4 m/s AWA 150° sheet 60° side CFy   model -0.50, tunnel -0.61 (±0.10), score 96 %
+   light AWA 150°, sheet 70° drive    87.3 N   side   -19.0 N   |F|    89.3 N   efficiency 0.95   luff    0 %   boom  70.0° (sheet 70°)
+   [FAIL] W 4 m/s AWA 150° sheet 70° drive CFx   model 1.26, tunnel 1.33 (±0.06), score 93 %
+   [PASS] W 4 m/s AWA 150° sheet 70° side CFy   model -0.27, tunnel -0.37 (±0.10), score 100 %
+   light AWA 150°, sheet 80° drive    82.9 N   side    -4.2 N   |F|    83.0 N   efficiency 0.92   luff    0 %   boom  80.0° (sheet 80°)
+   [FAIL] W 4 m/s AWA 150° sheet 80° drive CFx   model 1.20, tunnel 1.38 (±0.06), score 30 %
+   [PASS] W 4 m/s AWA 150° sheet 80° side CFy   model -0.06, tunnel -0.14 (±0.10), score 100 %
+   light AWA 150°, sheet 90° drive    73.9 N   side     8.3 N   |F|    74.4 N   efficiency 0.90   luff    0 %   boom  90.0° (sheet 90°)
+   [FAIL] W 4 m/s AWA 150° sheet 90° drive CFx   model 1.07, tunnel 1.38 (±0.06), score 0 %
+   [PASS] W 4 m/s AWA 150° sheet 90° side CFy   model 0.12, tunnel 0.10 (±0.10), score 100 %
+   light AWA 170°, sheet 60° drive    85.5 N   side   -33.6 N   |F|    91.8 N   efficiency 1.02   luff    0 %   boom  60.0° (sheet 60°)
+   [PASS] W 4 m/s AWA 170° sheet 60° drive CFx   model 1.24, tunnel 1.27 (±0.06), score 100 %
+   [FAIL] W 4 m/s AWA 170° sheet 60° side CFy   model -0.49, tunnel -0.64 (±0.10), score 83 %
+   light AWA 170°, sheet 70° drive    91.9 N   side   -19.1 N   |F|    93.9 N   efficiency 0.99   luff    0 %   boom  70.0° (sheet 70°)
+   [PASS] W 4 m/s AWA 170° sheet 70° drive CFx   model 1.33, tunnel 1.35 (±0.06), score 100 %
+   [FAIL] W 4 m/s AWA 170° sheet 70° side CFy   model -0.28, tunnel -0.39 (±0.10), score 95 %
+   light AWA 170°, sheet 80° drive    93.0 N   side    -3.4 N   |F|    93.0 N   efficiency 0.97   luff    0 %   boom  80.0° (sheet 80°)
+   [FAIL] W 4 m/s AWA 170° sheet 80° drive CFx   model 1.34, tunnel 1.41 (±0.06), score 97 %
+   [FAIL] W 4 m/s AWA 170° sheet 80° side CFy   model -0.05, tunnel -0.15 (±0.10), score 99 %
+   light AWA 170°, sheet 90° drive    88.6 N   side    11.5 N   |F|    89.4 N   efficiency 0.95   luff    0 %   boom  90.0° (sheet 90°)
+   [FAIL] W 4 m/s AWA 170° sheet 90° drive CFx   model 1.28, tunnel 1.43 (±0.06), score 52 %
+   [PASS] W 4 m/s AWA 170° sheet 90° side CFy   model 0.17, tunnel 0.09 (±0.10), score 100 %
+   light AWA 190°, sheet 60° drive    73.8 N   side   -28.4 N   |F|    79.1 N   efficiency 1.07   luff    0 %   boom  60.0° (sheet 60°)
+   [FAIL] W 4 m/s AWA 190° sheet 60° drive CFx   model 1.07, tunnel 1.20 (±0.06), score 58 %
+   [FAIL] W 4 m/s AWA 190° sheet 60° side CFy   model -0.41, tunnel -0.60 (±0.10), score 70 %
+   light AWA 190°, sheet 90° drive    92.9 N   side    14.0 N   |F|    94.0 N   efficiency 0.99   luff    0 %   boom  90.0° (sheet 90°)
+   [FAIL] W 4 m/s AWA 190° sheet 90° drive CFx   model 1.34, tunnel 1.42 (±0.06), score 89 %
+   [FAIL] W 4 m/s AWA 190° sheet 90° side CFy   model 0.20, tunnel 0.07 (±0.10), score 89 %
+   strong AWA 180°, sheet 60° drive   252.0 N   side   -84.1 N   |F|   265.7 N   efficiency 1.03   luff    0 %   boom  60.0° (sheet 60°)
+   [FAIL] W 7 m/s AWA 180° sheet 60° drive CFx   model 1.19, tunnel 1.33 (±0.06), score 57 %
+   [PASS] W 7 m/s AWA 180° sheet 60° side CFy   model -0.40, tunnel -0.47 (±0.10), score 100 %
+   strong AWA 180°, sheet 80° drive   282.5 N   side     5.6 N   |F|   282.7 N   efficiency 0.97   luff    0 %   boom  80.0° (sheet 80°)
+   [PASS] W 7 m/s AWA 180° sheet 80° drive CFx   model 1.33, tunnel 1.39 (±0.06), score 100 %
+   [PASS] W 7 m/s AWA 180° sheet 80° side CFy   model 0.03, tunnel -0.02 (±0.10), score 100 %
+   strong AWA 180°, sheet 90° drive   273.3 N   side    49.2 N   |F|   277.9 N   efficiency 0.94   luff    0 %   boom  90.0° (sheet 90°)
+   [FAIL] W 7 m/s AWA 180° sheet 90° drive CFx   model 1.29, tunnel 1.36 (±0.06), score 93 %
+   [PASS] W 7 m/s AWA 180° sheet 90° side CFy   model 0.23, tunnel 0.23 (±0.10), score 100 %
+   wind tunnel benchmark: 11 / 26 within tolerance, score 84.7 %
+   note: the tunnel has no upwind data (AWA >= 150 only) and our sail has no kicker, so this grades the downwind sail only
+
+RESULT  33 / 48 checks passed
