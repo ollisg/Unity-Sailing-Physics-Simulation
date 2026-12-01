@@ -20,9 +20,9 @@ RenderSettings:
   m_FogDensity: 0.01
   m_LinearFogStart: 0
   m_LinearFogEnd: 300
-  m_AmbientSkyColor: {r: 1.2777358, g: 1.4326528, b: 1.6339252, a: 1.9165938}
-  m_AmbientEquatorColor: {r: 1.249241, g: 1.2328495, b: 1.191575, a: 1.9165938}
-  m_AmbientGroundColor: {r: 0.32188714, g: 0.403708, b: 0.45709854, a: 1.9165938}
+  m_AmbientSkyColor: {r: 1.4234471, g: 1.589059, b: 1.8024752, a: 1.9556941}
+  m_AmbientEquatorColor: {r: 1.3950278, g: 1.3669542, b: 1.3062041, a: 1.9556941}
+  m_AmbientGroundColor: {r: 0.35784018, g: 0.44803149, b: 0.50447595, a: 1.9556941}
   m_AmbientIntensity: 2
   m_AmbientMode: 1
   m_SubtractiveShadowColor: {r: 0.735849, g: 0.735849, b: 0.735849, a: 1}
@@ -457,7 +457,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bd0bedd0484974c4a8c8c5c410f9b738, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WeatherController
-  windSpeed: 5
+  windSpeed: 4.08
   windDirection: 34
 --- !u!4 &780220569
 Transform:
@@ -3626,11 +3626,11 @@ MonoBehaviour:
   hullWaveFoamHeight: 0.51
   hullWaveFoamSlope: 0.89
   hullWaveFoamRate: 32.4
-  liveSeaWindSpeed: 5
-  livePeakWavelength: 20.75
-  liveWaveHeight: 0.6147225
+  liveSeaWindSpeed: 4.08
+  livePeakWavelength: 13.816511
+  liveWaveHeight: 0.43861628
   liveSteepness: 0.0441
-  liveSpread: 106.29518
+  liveSpread: 108.16704
   liveTurningWaves: 0
   forceFlatSea: 0
 --- !u!114 &1754560899
@@ -3721,9 +3721,9 @@ MonoBehaviour:
   shadeObjects: 0
   focus: {fileID: 1476220321}
   sun: {fileID: 410087040}
-  currentCoverage: 0.36168224
-  shadowAtFocus: 0.7444333
-  stormAmount: 0.20543395
+  currentCoverage: 0.28396577
+  shadowAtFocus: 0.81545484
+  stormAmount: 0.10912791
   reflectionIntensity: 1
   _envTaken: 1
   _envMode: 0

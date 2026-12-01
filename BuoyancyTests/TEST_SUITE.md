@@ -29,3 +29,6 @@ Known soft spots (not hidden): B1/B2 test BoomRig's placeholder flat-plate torqu
 "single figure, boat condition not stated" are weak references.
 
 Buoyancy model comparison: write 4 into run_suite.flag (or Tools > Boat > Tests > Run Hydrostatics In Both Buoyancy Modes) to run the hydrostatics checks once with columns and once with plane buoyancy. Output: mode_comparison.csv, report_columns.txt, report_plane.txt, scorecard_columns.csv, scorecard_plane.csv. The mode is set in Assets/Resources/BuoyancySettings.asset (or on HullBuoyancy); the suite puts it back afterwards.
+
+Laser form checks (waterline length and beam, centre of buoyancy, Cp, Cm, LCB/LCF, waterplane area, draft) are measured on the hull at LEVEL trim, like the published data (Day 2017). The line "at the boat's own floating trim" in report.txt shows the centre of buoyancy at the pose the boat floats in; it follows the centre of mass and is not a hull property.
+- 2026-12-01 hull midship widened +6% peak (35-80% Lwl, waterline only) via Blender/_hull_widen.py; pre-change backups in Blender/_to_delete/ILCA7_before_midship.*

@@ -15,6 +15,6 @@ MonoBehaviour:
   mode: 1
   lengthColumns: 20
   widthColumns: 8
-  planeSamplesAlong: 3
+  planeSamplesAlong: 5
   planeSamplesAcross: 3
   stationCount: 40
