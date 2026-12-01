@@ -71,6 +71,15 @@ public class MainCamera : MonoBehaviour
         instance = this;
         Camera = GetComponent<Camera>();
 
+        // Graphics: the PC renderer has MSAA off and the camera AA was None, so thin rigging and sail edges
+        // aliased. SMAA is a cheap post-process AA that works with the post-processing stack.
+        var urpData = GetComponent<UnityEngine.Rendering.Universal.UniversalAdditionalCameraData>();
+        if (urpData != null)
+        {
+            urpData.antialiasing = UnityEngine.Rendering.Universal.AntialiasingMode.SubpixelMorphologicalAntiAliasing;
+            urpData.antialiasingQuality = UnityEngine.Rendering.Universal.AntialiasingQuality.High;
+        }
+
         if (mainTarget == null)
         {
             var hull = FindAnyObjectByType<HullBuoyancy>();

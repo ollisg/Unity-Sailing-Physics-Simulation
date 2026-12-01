@@ -42,6 +42,8 @@ public class WindParticles : MonoBehaviour
     ParticleSystemRenderer _renderer;
     Vector3 _wind;
     bool _windReady;
+    float _lastSpeed = -1f, _lastStyleKey = float.NaN;
+    bool _styleDirty = true;
 
     void Awake()
     {
@@ -135,16 +137,35 @@ public class WindParticles : MonoBehaviour
         var emission = _ps.emission;
         emission.rateOverTime = speed * 40f * density;
 
-        var main = _ps.main;
-        main.startSize = new ParticleSystem.MinMaxCurve(streakWidth * 0.6f, streakWidth * 1.4f);
-        main.startColor = new Color(color.r, color.g, color.b, maxOpacity * Mathf.Clamp01(speed / fullOpacityWind));
+        // Optimization: these settings only change with the wind speed or the inspector values,
+        // so they are written only when something actually changed instead of every frame.
+        bool speedChanged = Mathf.Abs(speed - _lastSpeed) > 0.01f;
+        if (speedChanged || _styleDirty)
+        {
+            var main = _ps.main;
+            main.startColor = new Color(color.r, color.g, color.b, maxOpacity * Mathf.Clamp01(speed / fullOpacityWind));
 
-        var shape = _ps.shape;
-        shape.scale = volume;
-        shape.position = new Vector3(0f, centreHeight, 0f);
+            var noise = _ps.noise;
+            noise.strength = (0.2f + speed * 0.05f) * turbulence;
+            _lastSpeed = speed;
+        }
 
-        var noise = _ps.noise;
-        noise.strength = (0.2f + speed * 0.05f) * turbulence;
+        float styleKey = streakWidth * 1000f + volume.x * 7f + volume.y * 13f + volume.z * 17f + centreHeight * 31f
+                       + turbulence * 53f + maxOpacity * 97f + color.r + color.g * 3f + color.b * 5f;
+        if (_styleDirty || styleKey != _lastStyleKey)
+        {
+            var main = _ps.main;
+            main.startSize = new ParticleSystem.MinMaxCurve(streakWidth * 0.6f, streakWidth * 1.4f);
+            var shape = _ps.shape;
+            shape.scale = volume;
+            shape.position = new Vector3(0f, centreHeight, 0f);
+            // colour/noise depend on the inspector values too
+            main.startColor = new Color(color.r, color.g, color.b, maxOpacity * Mathf.Clamp01(speed / fullOpacityWind));
+            var noise = _ps.noise;
+            noise.strength = (0.2f + speed * 0.05f) * turbulence;
+            _lastStyleKey = styleKey;
+            _styleDirty = false;
+        }
 
         _renderer.velocityScale = streakLength;
     }

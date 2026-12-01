@@ -335,6 +335,8 @@ public class GerstnerWaveController : MonoBehaviour
         Step(0f, !Application.isPlaying);
     }
 
+    float _nextSkySync;
+
     void Update()
     {
         float now = Time.realtimeSinceStartup;
@@ -345,8 +347,13 @@ public class GerstnerWaveController : MonoBehaviour
         // Edit mode has no transitions: the sea simply matches the weather.
         Step(dt, !Application.isPlaying);
 
-        if (waterMaterial != null)
+        // Optimization: the sky settings almost never change, so in Play mode push them to the
+        // material only twice a second instead of every frame (edit mode still syncs every frame).
+        if (waterMaterial != null && (!Application.isPlaying || now >= _nextSkySync))
+        {
             SyncSkybox();
+            _nextSkySync = now + 0.5f;
+        }
 
         UpdateFoamMap(dt * timeScale);
     }

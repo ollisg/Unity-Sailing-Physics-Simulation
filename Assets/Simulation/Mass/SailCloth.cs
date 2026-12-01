@@ -794,8 +794,8 @@ public class SailCloth : MonoBehaviour
             pts = _xDraw;
         }
         UpdateDrawnMesh(pts);
-        _mesh.vertices = _fPos;
-        _mesh.normals = _fNrm;
+        _mesh.SetVertices(_fPos);   // optimization: array setters avoid the extra copy the properties make
+        _mesh.SetNormals(_fNrm);
         _mesh.RecalculateBounds();
     }
 
