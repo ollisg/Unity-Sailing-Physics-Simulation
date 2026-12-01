@@ -1,11 +1,11 @@
-BOAT TEST SUITE  2026-12-01 12:15   (SailAerodynamics, 205 s)
+BOAT TEST SUITE  2026-12-01 12:23   (SailAerodynamics, 205 s)
    editor wind was 4.0 m/s towards 34°: replaced by each category's environment, now put back
 
-SAIL AERODYNAMICS   33/48 checks passed   wind tunnel benchmark 11/26 within tolerance, score 84.7 %   environment 3/3
+SAIL AERODYNAMICS   40/48 checks passed   wind tunnel benchmark 18/26 within tolerance, score 95.5 %   environment 3/3
    [PASS] environment set: sea flat (0 m waves), hull on flat water, boat held still, wind set by each test case   wind 0.00 m/s, wave height 0.00 cm
    [PASS] sea stayed flat   wave height 0.00 cm
    [PASS] hull stayed on flat water   nothing was changed during the run
 
 Details: BuoyancyTests/report.txt (hydrostatics), sail_wind_report.txt (sail aerodynamics)
-   sail aerodynamics last time: 22/22 checks
+   sail aerodynamics last time: 33/48 checks, wind tunnel score 84.7 %
 Left out of the suite: the capsize drill (video comparison). Tools > Boat > Run Capsize Drill still runs it.
