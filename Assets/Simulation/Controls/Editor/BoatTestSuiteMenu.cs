@@ -1,0 +1,25 @@
+using UnityEditor;
+using UnityEngine;
+
+/// <summary>Tools > Boat > Tests: runs the boat test suite (all categories, or one) in Play mode. See BoatTestSuite.</summary>
+public static class BoatTestSuiteMenu
+{
+    [MenuItem("Tools/Boat/Tests/Run All Tests")]
+    static void All() { Run(TestCategory.All); }
+
+    [MenuItem("Tools/Boat/Tests/Run Hydrostatics Only (calm water, no wind)")]
+    static void Hydro() { Run(TestCategory.Hydrostatics); }
+
+    [MenuItem("Tools/Boat/Tests/Run Sail Aerodynamics Only")]
+    static void Aero() { Run(TestCategory.SailAerodynamics); }
+
+    static void Run(TestCategory which)
+    {
+        var h = Object.FindAnyObjectByType<HullBuoyancy>(FindObjectsInactive.Include);
+        if (h == null) { Debug.LogError("No HullBuoyancy in the scene."); return; }
+        if (EditorApplication.isPlaying) { BoatTestSuite.Launch(h, which); return; }
+        PlayerPrefs.SetInt(BoatTestSuite.RequestKey, (int)which + 1);
+        PlayerPrefs.Save();
+        EditorApplication.isPlaying = true;
+    }
+}

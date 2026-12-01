@@ -81,6 +81,7 @@ public class BoatControls : MonoBehaviour
         if (sailor == null) sailor = GetComponentInChildren<SailorPose>(true);
         if (sailor != null) _hike = sailor.hike;
         _foils = GetComponent<FoilForces>();
+        if (GetComponent<PolarDiagramHUD>() == null) gameObject.AddComponent<PolarDiagramHUD>(); // live polar, bottom right
     }
 
     // speed history for the meter: (time, knots), oldest first
@@ -201,9 +202,10 @@ public class BoatControls : MonoBehaviour
     {
         Vector2 d = b - a; float len = d.magnitude; if (len < 0.5f) return;
         var saved = GUI.matrix; var savedCol = GUI.color;
-        GUIUtility.RotateAroundPivot(Mathf.Atan2(d.y, d.x) * Mathf.Rad2Deg, a);
+        // rotate about the line's start in the (already scaled) GUI space; GUIUtility.RotateAroundPivot ignores GUI.matrix scale
+        GUI.matrix = saved * Matrix4x4.TRS(new Vector3(a.x, a.y, 0f), Quaternion.Euler(0f, 0f, Mathf.Atan2(d.y, d.x) * Mathf.Rad2Deg), Vector3.one);
         GUI.color = col;
-        GUI.DrawTexture(new Rect(a.x, a.y - w * 0.5f, len, w), _white);
+        GUI.DrawTexture(new Rect(0f, -w * 0.5f, len, w), _white);
         GUI.matrix = saved; GUI.color = savedCol;
     }
 
