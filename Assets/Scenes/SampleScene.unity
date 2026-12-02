@@ -2877,6 +2877,63 @@ Transform:
   m_Children: []
   m_Father: {fileID: 722430579}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1193182225
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1193182227}
+  - component: {fileID: 1193182226}
+  m_Layer: 0
+  m_Name: Level
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1193182226
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1193182225}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 01d631b8a7bae45c18fe3de16f07ac80, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LevelLoader
+  level: {fileID: 4900000, guid: b033dca9125094aa7b913807e4cbaa11, type: 3}
+  loadOnStart: 1
+  startPinPrefab: {fileID: 0}
+  buoyPrefab: {fileID: 9081236558911678562, guid: 43d355829f6b94790920f55afef11c8a, type: 3}
+  goalPrefab: {fileID: 0}
+  startPinDiameter: 1.5
+  buoyDiameter: 2
+  initialBuoyStatus: 1
+  goalDiameter: 3
+  startPinColor: {r: 0.2, g: 0.8, b: 0.3, a: 1}
+  buoyColor: {r: 1, g: 0.5, b: 0, a: 1}
+  goalColor: {r: 0.9, g: 0.1, b: 0.1, a: 1}
+  waves: {fileID: 1754560833}
+--- !u!4 &1193182227
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1193182225}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &1202261285
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -3623,11 +3680,12 @@ MonoBehaviour:
   foamMapResolution: 512
   foamMapSize: 80
   foamLifetime: 2
-  foamInjectRate: 6
-  foamInjectThreshold: 0.09
-  foamInjectSoftness: 0.309
+  foamInjectRate: 2
+  foamInjectThreshold: 0.04
+  foamInjectSoftness: 0.3
   foamDrift: 0
   foamCamera: {fileID: 330585545}
+  foamUpdateRate: 60
   hullWaves: 1
   hullWaveSpeed: 0.57
   hullWaveRestore: 1.8
@@ -3958,3 +4016,4 @@ SceneRoots:
   - {fileID: 1463122659}
   - {fileID: 780220569}
   - {fileID: 1983968443}
+  - {fileID: 1193182227}

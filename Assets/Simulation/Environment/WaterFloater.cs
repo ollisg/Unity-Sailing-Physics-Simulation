@@ -24,6 +24,11 @@ public class WaterFloater : MonoBehaviour
     [Tooltip("Tilt the object to match the surface slope.")]
     public bool alignToSurface = true;
     [Min(0.1f)] public float alignSpeed = 6f;
+    [Tooltip("How much of the surface slope the object tilts with (0 = stays upright, 1 = lies on the surface).")]
+    [Range(0f, 1f)] public float tiltAmount = 1f;
+    [Tooltip("Smooths the up/down motion: seconds of lag. Chop and ripples are filtered out, the big swell " +
+             "still lifts the object. 0 = follows the surface exactly.")]
+    [Min(0f)] public float heaveSmoothing = 0f;
 
     [Header("Buoyant (sphere)")]
     [Tooltip("Density of the object in kg/m3. Water is 1000, so 500 floats half submerged.")]
@@ -41,6 +46,8 @@ public class WaterFloater : MonoBehaviour
 
     Rigidbody _rb;
     float _radius;
+    float _heave;        // smoothed surface height (heaveSmoothing)
+    bool _heaveReady;
 
     float Radius => 0.5f * Mathf.Max(transform.lossyScale.x, Mathf.Max(transform.lossyScale.y, transform.lossyScale.z));
 
@@ -79,11 +86,16 @@ public class WaterFloater : MonoBehaviour
 
         Vector3 pos = transform.position;
         float h = waves.GetHeightAndNormal(pos, out Vector3 normal);
+        if (heaveSmoothing > 0f && _heaveReady)
+            h = Mathf.Lerp(_heave, h, 1f - Mathf.Exp(-Time.deltaTime / heaveSmoothing));
+        _heave = h;
+        _heaveReady = true;
         pos.y = h + heightOffset;
         transform.position = pos;
 
         if (alignToSurface)
         {
+            if (tiltAmount < 1f) normal = Vector3.Slerp(Vector3.up, normal, tiltAmount);
             Quaternion target = Quaternion.FromToRotation(transform.up, normal) * transform.rotation;
             transform.rotation = Quaternion.Slerp(transform.rotation, target, 1f - Mathf.Exp(-alignSpeed * Time.deltaTime));
         }
