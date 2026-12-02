@@ -777,6 +777,22 @@ public class SailCloth : MonoBehaviour
         }
     }
 
+    /// <summary>Puts every cloth point back at its start position (the flat sail at the boom's current angle) with no velocity, so
+    /// a test case does not inherit the shape the cloth had settled into before. Call it after the boom has been placed.</summary>
+    public void ResetShape()
+    {
+        if (!_ready) return;
+        Matrix4x4 pivotToRoot = _root.worldToLocalMatrix * _pivot.localToWorldMatrix;
+        for (int i = 0; i < _x.Length; i++)
+        {
+            Vector3 p = pivotToRoot.MultiplyPoint3x4(_restPivot[i]);
+            _x[i] = _xPrev[i] = _xStepPrev[i] = _xDraw[i] = p;
+            if (_pinned[i]) _pinPrev[i] = p;
+        }
+        _hasPrev = false;
+        _hasGood = false;
+    }
+
     /// <summary>
     /// Developer check: runs the solver of the last physics step and the drawn mesh both ways (plain C# and Burst) from the
     /// current state and reports the largest difference in metres (cloth points) and in position / normal (drawn mesh).

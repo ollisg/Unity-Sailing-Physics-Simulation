@@ -102,7 +102,7 @@ public class BoomRig : MassSource
     float _boomLength, _sailHeight, _sailFoot;
 
     Vector3 _prevV, _prevW;
-    bool _hasPrev, _ready;
+    bool _hasPrev, _ready, _nanReported;
 
     void Awake()
     {
@@ -405,6 +405,13 @@ public class BoomRig : MassSource
         float tauTheta = _sign * tau + aeroTorque
                        - pivotFriction * _omega - airDamping * _omega * Mathf.Abs(_omega);
 
+        if (!_nanReported && (float.IsNaN(tauTheta) || float.IsNaN(_iAxis) || float.IsNaN(_omega) || float.IsNaN(_theta)))
+        {
+            _nanReported = true;
+            Debug.LogError($"BoomRig NaN (first step diagnostic): tauTheta {tauTheta}, windTorque {windTorque}, aeroTorque {aeroTorque}, iAxis {_iAxis}, omega {_omega}, theta {_theta}, " +
+                           $"boat v {v} w {w} com {com} mass {boat.mass} inertia {boat.inertiaTensor} kinematic {boat.isKinematic}, acc {acc} alpha {alpha}, sign {_sign}, " +
+                           $"boomCom {_boomCom} sailCom {_sailCom} boomLen {_boomLength} sailFoot {_sailFoot} ready {_ready} time {Time.time}", this);
+        }
         float omegaOld = _omega;
         _omega += tauTheta / _iAxis * dt;
         _theta += _omega * dt;
@@ -438,6 +445,20 @@ public class BoomRig : MassSource
 
         angleDeg = _theta * Mathf.Rad2Deg;
         angularSpeedDeg = _omega * Mathf.Rad2Deg;
+    }
+
+    /// <summary>Puts the boom at angle theta (rad, clamped to the sheet limit) with no swing speed, as if it had just been placed there.
+    /// Tests use it so a case does not inherit the boom's state from the case before.</summary>
+    public void ResetState(float theta = 0f)
+    {
+        if (!_ready) return;
+        float limit = sheetMaxAngle * Mathf.Deg2Rad;
+        _theta = Mathf.Clamp(theta, -limit, limit);
+        _omega = 0f;
+        _thetaStepPrev = _theta;
+        ApplyAngle(_theta);
+        angleDeg = _theta * Mathf.Rad2Deg;
+        angularSpeedDeg = 0f;
     }
 
     void ApplyAngle(float theta)

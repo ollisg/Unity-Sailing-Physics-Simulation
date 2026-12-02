@@ -11,6 +11,8 @@ Modelling and benchmark changes, in the order they were made. Repository houseke
 
 ## Repository
 
+- 2026-12-02 Sail aerodynamics test made repeatable: each steady case starts from a neutral boom and cloth, the boat is placed and checked before the run (and the run stops if it cannot be placed), the tunnel's CFy is measured towards the sail's side, and the standalone test menu items set a flat sea and no wind. Two runs now agree to 0.1 N. Sail aerodynamics 39/49, wind tunnel 16/26 (93.6 %); hydrostatics unchanged at 57/67. Open: the boat goes NaN on the first physics step in some runs (see `docs/performance.md`).
+
 - 2026-12-02 Performance pass at 120 fps (details and numbers in `docs/performance.md`): `PerfProbe` / `PerfMarkers` / `Tools > Boat > Perf > Build Probe Player` for measuring in a fullscreen player; `RigWaterContact` skips water lookups above the highest wave; wave sampling on a packed wave list; sail cloth solver and drawn mesh on Burst (`SailCloth.useBurst`, `SailClothNative`); foam map advanced at `foamUpdateRate` (60 Hz) instead of every frame; HUD text and styles cached. Physics step 4.4 to 1.9 ms, cloth mesh 1.0 to 0.06 ms per frame, no more dropped frames at a 120 fps cap.
 
 - 2026-12-02 Repository tidy-up: README, `docs/`, `CITATION.cff`; ignore rules for `.DS_Store`, `.idea/`, `*.blend1` and `ResearchMaterial/` (third-party papers stay out of the public repo); one-off Blender scripts moved to `Blender/archive/`; `TEST_SUITE.md` moved to `docs/test-suite.md`; seven loose scripts moved from `Assets/` into `Simulation/Environment` and `Simulation/Utility`, and the test implementations and menus into `Simulation/Tests` (GUIDs unchanged).

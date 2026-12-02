@@ -157,14 +157,7 @@ public class HullBuoyancy : MonoBehaviour, GerstnerWaveController.IFoamEmitter, 
         Debug.Log($"HullBuoyancy ({mode} mode): {columnCount} columns, hull volume {hullVolume:F2} m³. With {_rb.mass:F0} kg " +
                   $"the boat floats {floatingDraft * 100f:F1} cm deep upright (reserve buoyancy {reserveBuoyancy:F1}×).", this);
 
-        if (placeAtWaterline && waves != null)
-        {
-            // put the hull bottom 'draft' below the water surface under the boat
-            float lowest = LowestWorldY();
-            float h = waves.GetHeight(transform.position);
-            transform.position += Vector3.up * (h - floatingDraft - lowest);
-            _rb.position = transform.position;
-        }
+        if (placeAtWaterline && waves != null) PlaceAtWaterline();
         if (makeDynamic)
         {
             _rb.isKinematic = false;
@@ -172,6 +165,18 @@ public class HullBuoyancy : MonoBehaviour, GerstnerWaveController.IFoamEmitter, 
             _rb.linearVelocity = Vector3.zero;
             _rb.angularVelocity = Vector3.zero;
         }
+    }
+
+    /// <summary>Moves the boat straight up or down (heading, tilt and x/z stay) so the hull bottom sits the floating draft below the
+    /// water surface under it. Used at start and by the tests to put the boat back on the water.</summary>
+    public void PlaceAtWaterline()
+    {
+        if (waves == null || _cols == null) return;
+        Physics.SyncTransforms();   // the transform must show the rigidbody's pose before the hull is measured
+        float lowest = LowestWorldY();
+        float h = waves.GetHeight(transform.position);
+        transform.position += Vector3.up * (h - floatingDraft - lowest);
+        _rb.position = transform.position;
     }
 
     // ---------- columns ----------
