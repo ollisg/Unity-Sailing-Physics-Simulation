@@ -371,7 +371,9 @@ public class BoomRig : MassSource
         if (_ready) { _iAxis = AxisInertia(); inertiaAboutMast = _iAxis; }
     }
 
-    void FixedUpdate()
+    void FixedUpdate() { using (PerfMarkers.BoomFixed.Auto()) FixedStep(); }
+
+    void FixedStep()
     {
         if (!_ready) return;
         float dt = Time.fixedDeltaTime;
@@ -444,7 +446,9 @@ public class BoomRig : MassSource
     }
 
     // Drawing: between the last two physics steps
-    void Update()
+    void Update() { using (PerfMarkers.BoomUpdate.Auto()) DrawStep(); }
+
+    void DrawStep()
     {
         if (!_ready || !interpolate) return;
         float dt = Time.fixedDeltaTime;

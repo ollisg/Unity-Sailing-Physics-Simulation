@@ -1,0 +1,80 @@
+# Performance diagnostics
+
+Measured 2026-12-02 on a MacBook Pro (Apple M1 Max, Metal), fullscreen 3456 x 2160, physics at 50 Hz, target 120 fps. The
+simulation itself runs at the fixed step; rendering and the cloth drawing run every frame, so a higher frame rate costs
+more per second in everything that is not physics.
+
+## How to measure
+
+1. `Tools > Boat > Perf > Build Probe Player` builds a development player (write the output path on line 1 of
+   `Temp/build_perf.flag` first). Use a player, not the Editor: the Editor's Game view cannot switch VSync off on macOS and adds its own overhead.
+2. Run it fullscreen: `open -n -W Sailing.app --args -screen-fullscreen 1 -perf-out <folder> [-perf-scenarios a,b] [-perf-measure 10]`.
+   Start it with `open`, otherwise macOS does not give the window a surface to render to.
+3. `PerfProbe` sails the boat on autopilot (beam reach, 6 m/s) and writes `perf_report.json`: frame time statistics, where the CPU
+   time goes (the `Sailing.*` Profiler markers from `PerfMarkers`), GC allocations, and one scenario per feature switched off
+   (`water_off`, `foam_off`, `gui_off`, `cloth_off`, ...). `baseline` is uncapped, `cap120` and `cap60` are capped. The
+   `diag_*` scenarios change the picture on purpose to show what the GPU is limited by.
+4. The same file ends with exactness checks (see below). The Editor route also works: create `Temp/run_perf.flag`
+   (line 1 output folder, line 2 `all`, line 3 seconds per scenario) and press Play.
+
+A player of this project draws nothing as it is (see Known problems); the build menu works around it for the probe build only.
+
+## Result
+
+Same scene, same autopilot, development player (Mono, not IL2CPP). Before = the code as it was, after = this change.
+
+| | before | after |
+|---|---|---|
+| Capped at 120 fps: achieved | 117.3 fps | 119.1 fps |
+| Capped at 120 fps: 99th percentile frame | 16.7 ms (dropped frames) | 9.1 ms |
+| Capped at 120 fps: main thread CPU per frame | 4.4 ms | 2.3 ms |
+| Uncapped (GPU bound) | 182 fps (5.5 ms) | 203 fps (4.9 ms) |
+| Cost of one physics step | 4.4 ms | 1.9 ms |
+| Sail cloth drawn mesh, per rendered frame | 1.04 ms | 0.06 ms |
+| GC allocations per frame | 190 (14 KB) | 103 (11 KB) |
+
+The frames that missed 120 fps were the ones that contained a physics step: 4.4 ms of physics on top of a 4 ms frame. Now a
+physics frame is about 4.2 ms.
+
+### What changed
+
+| Change | Where | Saves | Same result? |
+|---|---|---|---|
+| A sail clear of the water needs no water lookup: skip anything above the highest wave | `RigWaterContact` | 1.7 ms per physics step | identical (a skipped triangle was skipped before, after the lookup) |
+| Water sampling on a packed list of the waves it uses, and cosine only in the 4 fixed-point passes (the sine was thrown away) | `GerstnerWaveController` | about a third of every `SampleWater` / `GetHeight` call (7.0 to 4.5 us) | equal to 1e-6 m (float rounding), checked on 400 points against the old algorithm |
+| Cloth solver and drawn mesh on Burst jobs | `SailCloth`, `SailClothNative` | 0.4 ms per physics step, 1.0 ms per frame | equal to 1e-6 m per step, drawn mesh 7e-7. Over hundreds of steps a flapping sail drifts like any two runs would. `useBurst` off runs the old code |
+| Foam map and hull waves advanced at 60 Hz (`foamUpdateRate`, 0 = every frame) instead of every frame | `GerstnerWaveController` | 0.5 ms GPU per frame at 120 fps | the foam is a slow field, the hull waves already stepped at 60 Hz; set 0 to restore |
+| HUD: styles and texts built once, labels only on repaint | `BoatControls`, `PolarDiagramHUD` | about half the garbage; little CPU | identical text (rebuilt when a shown digit changes) |
+| `WaterClipmap` reuses its array | `WaterClipmap` | 1 allocation per frame | identical |
+| `PerfMarkers` | the scripts above | nothing measurable | markers only, also visible in the Unity Profiler |
+
+### Where the rest goes (120 fps, per frame)
+
+CPU: render submission about 2.4 ms (URP camera render 1.4, finishing the frame 1.0; about 200 set-pass calls; the water material keeps its wave arrays outside the CBUFFER, so it is not
+SRP Batcher compatible), IMGUI 0.8 ms (about 100 allocations; the polar diagram draws up to about 120 textures per repaint), physics step
+1.9 ms on 41 % of frames (up to 160 hull columns, each with its own water sample: 1.3 ms of that).
+
+GPU, from the ablations (4.9 ms uncapped): the water about 2.9 ms (render scale 0.5 takes it from 4.9 to 2.9 ms, so it is fragment
+bound, not tessellation or wave count: 32 waves or 16 px triangles change almost nothing), clouds 0.6 ms, foam map 0.5 ms, shadows,
+bloom and cloth nothing measurable.
+
+### Not done, with the estimate
+
+- Batch the hull column water samples on one Burst job (`HullBuoyancy` plane mode samples 160 points for drag): about 0.9 ms off
+  each physics step.
+- Replace the IMGUI HUD with UI Toolkit, or draw its static layers once: about 0.5 ms per frame and no per frame garbage.
+- The water fragment shader (sky reflection plus cloud layer per pixel) is the largest GPU item and only a GPU capture can say
+  which part. Anything there changes the look, so it was left.
+- `FrameRateCap.TargetFps` is still 60. Set 120 for the 120 fps target; the probe sets its own cap per scenario.
+
+## Known problems found on the way
+
+- **A standalone build of this project renders nothing.** The renderer asset lists a `ScreenSpaceAmbientOcclusion` feature that is
+  switched off; the player strips its shaders and URP still calls `Create()` on it, which throws every frame ("Couldn't find the
+  required resources for the ScreenSpaceAmbientOcclusion render feature"). Remove the feature from `PC_Renderer` (and
+  `Mobile_Renderer`) or enable it. `PerfBuildMenu` takes it out for the duration of the probe build.
+- **The sail aerodynamics test is not repeatable.** Two runs of the same code gave side forces of -100 N and +106 N at 40 deg
+  (mirrored), and the run with `useBurst` off came out very different again (efficiency above 1, 30 % luff at 90 deg). The cause
+  was not found; the hull's forward axis did point to the bow in every probe run. Hydrostatics gave the same 57/67 as the
+  committed run. So differences of a few percent in the sail tests cannot be traced to a code change; the equality checks above
+  are what show the maths is unchanged.

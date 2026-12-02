@@ -150,6 +150,9 @@ public class GerstnerWaveController : MonoBehaviour
     [Range(0f, 0.2f)] public float foamDrift = 0.03f;
     [Tooltip("Optional. The foam map is centred on this camera. Empty = Camera.main.")]
     public Camera foamCamera;
+    [Tooltip("How often the foam map (and the hull waves) are advanced, per second. The foam is a slow field and the hull waves " +
+             "already step at 60 Hz, so 60 looks the same as updating every frame but costs half as much at 120 fps. 0 = every frame.")]
+    [Min(0f)] public float foamUpdateRate = 60f;
 
     [Header("Hull Waves (Play mode only; needs Persistent Foam)")]
     [Tooltip("Simulate the waves the hull pushes up (bow wave, wake). They lift the water surface and make foam where they break.")]
@@ -348,7 +351,9 @@ public class GerstnerWaveController : MonoBehaviour
 
     float _nextSkySync;
 
-    void Update()
+    void Update() { using (PerfMarkers.WavesUpdate.Auto()) UpdateStep(); }
+
+    void UpdateStep()
     {
         float now = Time.realtimeSinceStartup;
         float dt = Application.isPlaying ? Time.deltaTime : now - _lastRealtime;
@@ -366,8 +371,20 @@ public class GerstnerWaveController : MonoBehaviour
             _nextSkySync = now + 0.5f;
         }
 
-        UpdateFoamMap(dt * timeScale);
+        // The foam map is a full-screen-sized pass over a 512 x 512 map with every wave in it: at 120 fps, doing it every frame
+        // was the most expensive thing after the water itself. Frames in between just add their time up.
+        float foamDt = dt * timeScale;
+        if (Application.isPlaying && persistentFoam && foamUpdateRate > 0f && _foamValid)
+        {
+            _foamAcc += foamDt;
+            if (_foamAcc < 0.9f / foamUpdateRate) return;   // 0.9: a frame that lands just short of the interval doesn't wait a whole extra one
+            foamDt = _foamAcc;
+        }
+        _foamAcc = 0f;
+        UpdateFoamMap(foamDt);
     }
+
+    float _foamAcc;
 
     void OnDisable()
     {
@@ -710,6 +727,8 @@ public class GerstnerWaveController : MonoBehaviour
             waterMaterial.SetFloat(CullMarginId, cullMargin);
             SyncFoam();
         }
+
+        RebuildSampling();
     }
 
 
@@ -961,40 +980,77 @@ public class GerstnerWaveController : MonoBehaviour
 
     float SamplingKMax => samplingMinWavelength > 0.01f ? 2f * Mathf.PI / samplingMinWavelength : float.MaxValue;
 
-    /// <summary>Total displacement of the surface point whose undisplaced XZ position is p.</summary>
-    public Vector3 GetDisplacement(Vector2 p)
+    // The waves the CPU sampling uses, packed tightly. Waves shorter than Sampling Min Wavelength and waves that are faded
+    // out are left out (they add nothing), and the products that stay the same between two samples are worked out once per
+    // update instead of once per sample. The sums have the same terms in the same order as before, so the results are the same.
+    readonly float[] _sDx = new float[MaxWaves], _sDz = new float[MaxWaves], _sK = new float[MaxWaves], _sPh = new float[MaxWaves];
+    readonly float[] _sAmp = new float[MaxWaves], _sQ = new float[MaxWaves], _sQax = new float[MaxWaves], _sQaz = new float[MaxWaves], _sW = new float[MaxWaves];
+    int _sCount;
+    float _sSumAmp;
+
+    void RebuildSampling()
     {
         float kMax = SamplingKMax;
-        Vector3 offset = Vector3.zero;
+        int n = 0;
+        float sum = 0f;
         for (int i = 0; i < _count; i++)
         {
             Vector4 a = _waveA[i];
-            if (a.w > kMax) continue;
+            if (a.w > kMax || a.z == 0f) continue;
             Vector4 b = _waveB[i];
-            float phase = a.w * (a.x * p.x + a.y * p.y) + b.z;
+            float qa = b.x * a.z;
+            _sDx[n] = a.x; _sDz[n] = a.y; _sK[n] = a.w; _sPh[n] = b.z; _sAmp[n] = a.z;
+            _sQ[n] = b.x; _sQax[n] = qa * a.x; _sQaz[n] = qa * a.y;
+            _sW[n] = b.y * timeScale;   // d(phase)/dt = -omega * timeScale
+            sum += Mathf.Abs(a.z);
+            n++;
+        }
+        _sCount = n;
+        _sSumAmp = sum;
+    }
+
+    /// <summary>The highest world Y the sampled surface can reach anywhere: calm level plus the sum of all wave amplitudes (plus 1 mm).
+    /// Anything above it is dry, so callers can skip sampling there.</summary>
+    public float SampleCeiling => BaseY + _sSumAmp + 0.001f;
+
+    /// <summary>Total displacement of the surface point whose undisplaced XZ position is p.</summary>
+    public Vector3 GetDisplacement(Vector2 p)
+    {
+        Vector3 offset = Vector3.zero;
+        for (int i = 0; i < _sCount; i++)
+        {
+            float phase = _sK[i] * (_sDx[i] * p.x + _sDz[i] * p.y) + _sPh[i];
             float s = Mathf.Sin(phase);
             float c = Mathf.Cos(phase);
 
-            offset.x += b.x * a.z * a.x * c;
-            offset.z += b.x * a.z * a.y * c;
-            offset.y += a.z * s;
+            offset.x += _sQax[i] * c;
+            offset.z += _sQaz[i] * c;
+            offset.y += _sAmp[i] * s;
         }
         return offset;
     }
 
     /// <summary>
     /// Gerstner waves move points horizontally, so find the undisplaced position that ends up
-    /// at the given world XZ (a few fixed-point iterations are enough).
+    /// at the given world XZ (a few fixed-point iterations are enough). Only the horizontal
+    /// displacement matters here, so only the cosines are worked out.
     /// </summary>
     Vector2 FindSourcePoint(Vector2 target)
     {
-        Vector2 guess = target;
-        for (int i = 0; i < 4; i++)
+        float gx = target.x, gz = target.y;
+        for (int it = 0; it < 4; it++)
         {
-            Vector3 d = GetDisplacement(guess);
-            guess = target - new Vector2(d.x, d.z);
+            float ox = 0f, oz = 0f;
+            for (int i = 0; i < _sCount; i++)
+            {
+                float c = Mathf.Cos(_sK[i] * (_sDx[i] * gx + _sDz[i] * gz) + _sPh[i]);
+                ox += _sQax[i] * c;
+                oz += _sQaz[i] * c;
+            }
+            gx = target.x - ox;
+            gz = target.y - oz;
         }
-        return guess;
+        return new Vector2(gx, gz);
     }
 
     float BaseY => waterSurface != null ? waterSurface.position.y : transform.position.y;
@@ -1004,8 +1060,14 @@ public class GerstnerWaveController : MonoBehaviour
     /// <summary>World-space water height at a world position.</summary>
     public float GetHeight(Vector3 worldPos)
     {
-        Vector2 src = FindSourcePoint(new Vector2(worldPos.x, worldPos.z));
-        return BaseY + GetDisplacement(src).y;
+        Vector2 p = FindSourcePoint(new Vector2(worldPos.x, worldPos.z));
+        float height = 0f;
+        for (int i = 0; i < _sCount; i++)
+        {
+            float phase = _sK[i] * (_sDx[i] * p.x + _sDz[i] * p.y) + _sPh[i];
+            height += _sAmp[i] * Mathf.Sin(phase);
+        }
+        return BaseY + height;
     }
 
     /// <summary>
@@ -1015,24 +1077,20 @@ public class GerstnerWaveController : MonoBehaviour
     public float GetHeightAndNormal(Vector3 worldPos, out Vector3 normal)
     {
         Vector2 p = FindSourcePoint(new Vector2(worldPos.x, worldPos.z));
-        float kMax = SamplingKMax;
 
         float height = 0f;
         float nx = 0f, nz = 0f, ny = 0f;
-        for (int i = 0; i < _count; i++)
+        for (int i = 0; i < _sCount; i++)
         {
-            Vector4 a = _waveA[i];
-            if (a.w > kMax) continue;
-            Vector4 b = _waveB[i];
-            float phase = a.w * (a.x * p.x + a.y * p.y) + b.z;
+            float phase = _sK[i] * (_sDx[i] * p.x + _sDz[i] * p.y) + _sPh[i];
             float s = Mathf.Sin(phase);
             float c = Mathf.Cos(phase);
 
-            float ka = a.w * a.z;
-            height += a.z * s;
-            nx += a.x * ka * c;
-            nz += a.y * ka * c;
-            ny += b.x * ka * s;
+            float ka = _sK[i] * _sAmp[i];
+            height += _sAmp[i] * s;
+            nx += _sDx[i] * ka * c;
+            nz += _sDz[i] * ka * c;
+            ny += _sQ[i] * ka * s;
         }
 
         normal = new Vector3(-nx, 1f - ny, -nz).normalized;
@@ -1046,22 +1104,18 @@ public class GerstnerWaveController : MonoBehaviour
     public float SampleWater(Vector3 worldPos, out Vector3 velocity)
     {
         Vector2 p = FindSourcePoint(new Vector2(worldPos.x, worldPos.z));
-        float kMax = SamplingKMax;
         float height = 0f;
         Vector3 v = Vector3.zero;
-        for (int i = 0; i < _count; i++)
+        for (int i = 0; i < _sCount; i++)
         {
-            Vector4 a = _waveA[i];
-            if (a.w > kMax) continue;
-            Vector4 b = _waveB[i];
-            float phase = a.w * (a.x * p.x + a.y * p.y) + b.z;
+            float phase = _sK[i] * (_sDx[i] * p.x + _sDz[i] * p.y) + _sPh[i];
             float s = Mathf.Sin(phase);
             float c = Mathf.Cos(phase);
-            height += a.z * s;
-            float w = b.y * timeScale;
-            v.x += b.x * a.z * a.x * s * w;
-            v.z += b.x * a.z * a.y * s * w;
-            v.y += -a.z * c * w;
+            float w = _sW[i];
+            height += _sAmp[i] * s;
+            v.x += _sQax[i] * s * w;
+            v.z += _sQaz[i] * s * w;
+            v.y += -_sAmp[i] * c * w;
         }
         velocity = v;
         return BaseY + height;
@@ -1073,25 +1127,7 @@ public class GerstnerWaveController : MonoBehaviour
     /// </summary>
     public Vector3 GetVelocity(Vector3 worldPos)
     {
-        Vector2 p = FindSourcePoint(new Vector2(worldPos.x, worldPos.z));
-        float kMax = SamplingKMax;
-
-        Vector3 v = Vector3.zero;
-        for (int i = 0; i < _count; i++)
-        {
-            Vector4 a = _waveA[i];
-            if (a.w > kMax) continue;
-            Vector4 b = _waveB[i];
-            float phase = a.w * (a.x * p.x + a.y * p.y) + b.z;
-            float s = Mathf.Sin(phase);
-            float c = Mathf.Cos(phase);
-
-            // d(phase)/dt = -omega * timeScale
-            float w = b.y * timeScale;
-            v.x += b.x * a.z * a.x * s * w;
-            v.z += b.x * a.z * a.y * s * w;
-            v.y += -a.z * c * w;
-        }
+        SampleWater(worldPos, out Vector3 v);
         return v;
     }
 }

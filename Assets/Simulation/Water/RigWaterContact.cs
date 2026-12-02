@@ -82,7 +82,9 @@ public class RigWaterContact : MonoBehaviour
         }
     }
 
-    void FixedUpdate()
+    void FixedUpdate() { using (PerfMarkers.RigWaterFixed.Auto()) FixedStep(); }
+
+    void FixedStep()
     {
         if (!active || _rb == null || _rb.isKinematic || _hull == null || _hull.waves == null) return;
         float dt = Time.fixedDeltaTime;
@@ -93,10 +95,15 @@ public class RigWaterContact : MonoBehaviour
         int n = 0;
         float wetA = 0f, wetL = 0f, buoy = 0f, cSum = 0f;
 
+        // Nothing above the highest the waves can reach is wet, so it needs no water lookup (that is the expensive part:
+        // a sail that is clear of the water, which is nearly always, costs next to nothing).
+        float ceiling = _hull.flatWater ? _hull.waves.BaseHeight : _hull.waves.SampleCeiling;
+
         // ---- sail triangles
         for (int i = 0; i < nTri; i++)
         {
             if (!_cloth.GetTriangleWorld(i, out Vector3 a, out Vector3 b, out Vector3 c)) continue;
+            if ((a.y + b.y + c.y) / 3f > ceiling) continue;
             Vector3 cr = Vector3.Cross(b - a, c - a);
             float area = 0.5f * cr.magnitude;
             if (area < 1e-6f) continue;
@@ -125,6 +132,7 @@ public class RigWaterContact : MonoBehaviour
             for (int i = 0; i < mastSamples; i++)
             {
                 Vector3 p = Vector3.Lerp(b0, t0, (i + 0.5f) / mastSamples);
+                if (p.y - ceiling >= mastRadius) continue;   // dry: depth <= -mastRadius below
                 float depth = WaterAt(p, out Vector3 wv) - p.y;
                 if (depth <= -mastRadius) continue;
                 float f = Mathf.Clamp01((depth + mastRadius) / (2f * mastRadius));

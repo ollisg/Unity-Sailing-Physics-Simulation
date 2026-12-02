@@ -407,7 +407,9 @@ public class HullBuoyancy : MonoBehaviour, GerstnerWaveController.IFoamEmitter, 
 
     // ---------- forces ----------
 
-    void FixedUpdate()
+    void FixedUpdate() { using (PerfMarkers.HullFixed.Auto()) FixedStep(); }
+
+    void FixedStep()
     {
         if (_cols == null || waves == null || _rb.isKinematic) return;
         float g = Physics.gravity.magnitude;

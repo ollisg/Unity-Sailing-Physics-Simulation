@@ -139,7 +139,9 @@ public class PolarDiagramHUD : MonoBehaviour
         return centre + new Vector2(Mathf.Sin(a), -Mathf.Cos(a)) * (frac * radius);
     }
 
-    void OnGUI()
+    void OnGUI() { using (PerfMarkers.PolarGui.Auto()) GuiStep(); }
+
+    void GuiStep()
     {
         if (!show || Event.current.type != EventType.Repaint) return;
         MakeTextures();
@@ -154,11 +156,25 @@ public class PolarDiagramHUD : MonoBehaviour
         var panel = new Rect(centre.x - radius - 10f, centre.y - radius - 10f, size + 20f, size + 20f + labelRoom);
         GUI.Box(panel, GUIContent.none);
 
-        var label = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontSize = 10 };
+        // styles and fixed texts are made once, not on every repaint (that was most of the HUD's garbage)
+        if (_label == null)
+        {
+            _label = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontSize = 10 };
+            _labelBold = new GUIStyle(_label) { fontSize = 12, fontStyle = FontStyle.Bold };
+            _spokeText = new string[12];
+            for (int k = 0; k < 12; k++) { int a = k * 30; _spokeText[k] = (a <= 180 ? a : 360 - a).ToString("0"); }
+        }
+        var label = _label;
         var grid = new Color(1f, 1f, 1f, 0.28f);
 
         // speed rings
         int rings = Mathf.FloorToInt(maxSpeedKnots / ringStep + 0.001f);
+        if (_ringText == null || _ringText.Length != rings + 1 || _ringTextStep != ringStep)
+        {
+            _ringText = new string[rings + 1];
+            for (int i = 1; i <= rings; i++) _ringText[i] = (i * ringStep).ToString("0.#");
+            _ringTextStep = ringStep;
+        }
         for (int i = 1; i <= rings; i++)
         {
             float r = radius * (i * ringStep / maxSpeedKnots);
@@ -166,7 +182,7 @@ public class PolarDiagramHUD : MonoBehaviour
             GUI.color = i * ringStep >= maxSpeedKnots - 0.001f ? new Color(1f, 1f, 1f, 0.9f) : grid;
             GUI.DrawTexture(new Rect(centre.x - r, centre.y - r, r * 2f, r * 2f), _ring);
             GUI.color = saved;
-            GUI.Label(new Rect(centre.x - 14f, centre.y - r - 7f, 28f, 14f), (i * ringStep).ToString("0.#"), label);
+            GUI.Label(new Rect(centre.x - 14f, centre.y - r - 7f, 28f, 14f), _ringText[i], label);
         }
         if (Mathf.Abs(rings * ringStep - maxSpeedKnots) > 0.01f)
         {
@@ -180,10 +196,9 @@ public class PolarDiagramHUD : MonoBehaviour
         {
             bool major = a == 0 || a == 90 || a == 180 || a == 270;
             Line(centre, ToScreen(centre, radius, a, 1f), 1f, major ? new Color(1f, 1f, 1f, 0.4f) : grid);
-            float shown = a <= 180 ? a : 360 - a;
             if (a == 0 || a == 180) continue;
             Vector2 p = ToScreen(centre, radius + 8f, a, 1f);
-            GUI.Label(new Rect(p.x - 14f, p.y - 7f, 28f, 14f), shown.ToString("0"), label);
+            GUI.Label(new Rect(p.x - 14f, p.y - 7f, 28f, 14f), _spokeText[a / 30], label);
         }
         GUI.Label(new Rect(centre.x - 30f, centre.y - radius - 22f, 60f, 14f), "WIND", label);
         GUI.Label(new Rect(centre.x - 14f, centre.y + radius + 1f, 28f, 14f), "180", label);
@@ -212,10 +227,24 @@ public class PolarDiagramHUD : MonoBehaviour
             Vector2 tip = ToScreen(centre, radius, TwaDeg, frac);
             Line(centre, tip, 2f, new Color(1f, 0.85f, 0.2f, 0.6f));
             Disc(tip, 5.5f, new Color(1f, 0.45f, 0.1f, 1f));
-            text = $"TWA {Mathf.Abs(TwaDeg):F0}° {(TwaDeg >= 0f ? "stbd" : "port")}   {SpeedKnots:F1} kn";
+            // the text only changes when a shown digit does, so it is only rebuilt then
+            int kTwa = Mathf.RoundToInt(Mathf.Abs(TwaDeg)), kSpd = Mathf.RoundToInt(SpeedKnots * 10f);
+            bool stbd = TwaDeg >= 0f;
+            if (_readout == null || kTwa != _kTwa || kSpd != _kSpeed || stbd != _kStbd)
+            {
+                _kTwa = kTwa; _kSpeed = kSpd; _kStbd = stbd;
+                _readout = $"TWA {Mathf.Abs(TwaDeg):F0}° {(stbd ? "stbd" : "port")}   {SpeedKnots:F1} kn";
+            }
+            text = _readout;
         }
         Disc(centre, 2.5f, Color.white);
-        GUI.Label(new Rect(panel.x, panel.yMax - labelRoom + 4f, panel.width, 18f), text,
-                  new GUIStyle(label) { fontSize = 12, fontStyle = FontStyle.Bold });
+        GUI.Label(new Rect(panel.x, panel.yMax - labelRoom + 4f, panel.width, 18f), text, _labelBold);
     }
+
+    GUIStyle _label, _labelBold;
+    string[] _ringText, _spokeText;
+    float _ringTextStep;
+    string _readout;
+    int _kTwa, _kSpeed;
+    bool _kStbd;
 }

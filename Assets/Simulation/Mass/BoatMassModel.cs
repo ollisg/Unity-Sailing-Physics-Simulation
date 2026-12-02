@@ -124,7 +124,7 @@ public class BoatMassModel : MonoBehaviour
 
     void FixedUpdate()
     {
-        Apply();
+        using (PerfMarkers.MassFixed.Auto()) Apply();
     }
 
     void Apply()

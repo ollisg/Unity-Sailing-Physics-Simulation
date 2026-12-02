@@ -176,7 +176,9 @@ public class FoilForces : MonoBehaviour
 
     // ---------- forces ----------
 
-    void FixedUpdate()
+    void FixedUpdate() { using (PerfMarkers.FoilsFixed.Auto()) FixedStep(); }
+
+    void FixedStep()
     {
         if (_rb.isKinematic) return;
         UpdateRudderPose();
