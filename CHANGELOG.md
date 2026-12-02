@@ -11,4 +11,6 @@ Modelling and benchmark changes, in the order they were made. Repository houseke
 
 ## Repository
 
+- 2026-12-02 Performance pass at 120 fps (details and numbers in `docs/performance.md`): `PerfProbe` / `PerfMarkers` / `Tools > Boat > Perf > Build Probe Player` for measuring in a fullscreen player; `RigWaterContact` skips water lookups above the highest wave; wave sampling on a packed wave list; sail cloth solver and drawn mesh on Burst (`SailCloth.useBurst`, `SailClothNative`); foam map advanced at `foamUpdateRate` (60 Hz) instead of every frame; HUD text and styles cached. Physics step 4.4 to 1.9 ms, cloth mesh 1.0 to 0.06 ms per frame, no more dropped frames at a 120 fps cap.
+
 - 2026-12-02 Repository tidy-up: README, `docs/`, `CITATION.cff`; ignore rules for `.DS_Store`, `.idea/`, `*.blend1` and `ResearchMaterial/` (third-party papers stay out of the public repo); one-off Blender scripts moved to `Blender/archive/`; `TEST_SUITE.md` moved to `docs/test-suite.md`; seven loose scripts moved from `Assets/` into `Simulation/Environment` and `Simulation/Utility`, and the test implementations and menus into `Simulation/Tests` (GUIDs unchanged).

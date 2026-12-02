@@ -117,10 +117,13 @@ public class BoatControls : MonoBehaviour
         if (!showSpeedMeter || _foils == null) return;
         var box = new Rect(10, y, 260, 74);
         GUI.Box(box, GUIContent.none);
-        var big = new GUIStyle(GUI.skin.label) { fontSize = 22, fontStyle = FontStyle.Bold };
-        GUI.Label(new Rect(18, y + 4, 240, 30), $"{_speedNow:F1} kn", big);
-        GUI.Label(new Rect(18, y + 36, 250, 20), $"Avg {speedWindow:F0} s  {_speedAvg:F1} kn    Top {_speedTop:F1} kn");
-        GUI.Label(new Rect(18, y + 54, 250, 20), $"Best this run {_speedBest:F1} kn");
+        var big = _bold22 ?? (_bold22 = new GUIStyle(GUI.skin.label) { fontSize = 22, fontStyle = FontStyle.Bold });
+        if (_tMeterNow.Stale(Q(_speedNow, 10f))) _tMeterNow.Text = $"{_speedNow:F1} kn";
+        if (_tMeterAvg.Stale(Q(speedWindow, 1f), Q(_speedAvg, 10f), Q(_speedTop, 10f))) _tMeterAvg.Text = $"Avg {speedWindow:F0} s  {_speedAvg:F1} kn    Top {_speedTop:F1} kn";
+        if (_tMeterBest.Stale(Q(_speedBest, 10f))) _tMeterBest.Text = $"Best this run {_speedBest:F1} kn";
+        GUI.Label(new Rect(18, y + 4, 240, 30), _tMeterNow.Text, big);
+        GUI.Label(new Rect(18, y + 36, 250, 20), _tMeterAvg.Text);
+        GUI.Label(new Rect(18, y + 54, 250, 20), _tMeterBest.Text);
     }
 
     void Update()
@@ -232,7 +235,7 @@ public class BoatControls : MonoBehaviour
 
         if (e.type != EventType.Repaint) return;
         GUI.DrawTexture(rect, _disc);
-        var label = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontSize = 10 };
+        var label = Label10();
         GUI.Label(new Rect(centre.x - 20, rect.y - 14, 40, 14), "+Z", label);
         GUI.Label(new Rect(rect.xMax + 0, centre.y - 7, 20, 14), "+X", label);
 
@@ -250,39 +253,77 @@ public class BoatControls : MonoBehaviour
             Line(tip, tip - dirV * h - side * h * 0.5f, 3f, arrow);
         }
         GUI.DrawTexture(new Rect(centre.x - 3, centre.y - 3, 6, 6), _white);
-        GUI.Label(new Rect(rect.x - 20, rect.yMax + 2, size + 40, 20),
-                  $"Wind {weather.windSpeed:F1} m/s  {weather.windDirection:F0}°", label);
+        if (_tDial.Stale(Mathf.RoundToInt(weather.windSpeed * 10f), Mathf.RoundToInt(weather.windDirection)))
+            _tDial.Text = $"Wind {weather.windSpeed:F1} m/s  {weather.windDirection:F0}°";
+        GUI.Label(new Rect(rect.x - 20, rect.yMax + 2, size + 40, 20), _tDial.Text, label);
     }
 
-    void OnGUI()
+    // ---- text and styles are made once and only rebuilt when a number that is shown changes: this runs several times a
+    // frame, and building a GUIStyle and a dozen strings each time was most of the HUD's garbage (and a good part of its CPU time)
+    sealed class HudText
+    {
+        int _a, _b, _c; public string Text;
+        public bool Stale(int a, int b = 0, int c = 0)
+        {
+            if (Text != null && a == _a && b == _b && c == _c) return false;
+            _a = a; _b = b; _c = c; return true;
+        }
+    }
+    readonly HudText _tDial = new HudText(), _tHike = new HudText(), _tSheet = new HudText(), _tHeel = new HudText(), _tRudder = new HudText(),
+                     _tSpeed = new HudText(), _tSailPush = new HudText(), _tSailEff = new HudText(), _tWind = new HudText(),
+                     _tMeterNow = new HudText(), _tMeterAvg = new HudText(), _tMeterBest = new HudText();
+    GUIStyle _label10, _bold22;
+    GUIStyle Label10() => _label10 ?? (_label10 = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontSize = 10 });
+    static int Q(float v, float scale) => Mathf.RoundToInt(v * scale);
+
+    void OnGUI() { using (PerfMarkers.ControlsGui.Auto()) GuiStep(); }
+
+    void GuiStep()
     {
         GUI.matrix = Matrix4x4.Scale(new Vector3(uiScale, uiScale, 1f));
         WindDial();
         if (!showReadout) return;
+        if (Event.current.type != EventType.Repaint) return;   // the labels below only draw on repaint
         var r = new Rect(10, 10, 260, (_foils != null ? 102 : 66) + 54);
         GUI.Box(r, GUIContent.none);
-        GUI.Label(new Rect(18, 14, 250, 20), $"Hike  {(sailor != null ? sailor.hike : 0f):+0.00;-0.00;0.00}   (A + / D -)");
-        GUI.Label(new Rect(18, 32, 250, 20), $"Sheet {(rig != null ? rig.sheetMaxAngle : 0f):F0}°   (W ease / S trim)");
+        float hike = sailor != null ? sailor.hike : 0f;
+        if (_tHike.Stale(Q(hike, 100f))) _tHike.Text = $"Hike  {hike:+0.00;-0.00;0.00}   (A + / D -)";
+        GUI.Label(new Rect(18, 14, 250, 20), _tHike.Text);
+        float sheet = rig != null ? rig.sheetMaxAngle : 0f;
+        if (_tSheet.Stale(Q(sheet, 1f))) _tSheet.Text = $"Sheet {sheet:F0}°   (W ease / S trim)";
+        GUI.Label(new Rect(18, 32, 250, 20), _tSheet.Text);
         if (_buoy == null) _buoy = GetComponent<HullBuoyancy>();
-        if (_buoy != null) GUI.Label(new Rect(18, 50, 250, 20), $"Heel  {_buoy.HeelDeg:F1}°   Pitch {_buoy.PitchDeg:F1}°");
+        if (_buoy != null)
+        {
+            float heel = _buoy.HeelDeg, pitch = _buoy.PitchDeg;
+            if (_tHeel.Stale(Q(heel, 10f), Q(pitch, 10f))) _tHeel.Text = $"Heel  {heel:F1}°   Pitch {pitch:F1}°";
+            GUI.Label(new Rect(18, 50, 250, 20), _tHeel.Text);
+        }
         if (_foils != null)
         {
-            GUI.Label(new Rect(18, 68, 250, 20), $"Rudder {_foils.rudderAngle:F0}°   (← / →)");
-            GUI.Label(new Rect(18, 86, 250, 20), $"Speed {_foils.SpeedKnots:F1} kn   Leeway {_foils.LeewayDeg:F0}°");
+            if (_tRudder.Stale(Q(_foils.rudderAngle, 1f))) _tRudder.Text = $"Rudder {_foils.rudderAngle:F0}°   (← / →)";
+            GUI.Label(new Rect(18, 68, 250, 20), _tRudder.Text);
+            if (_tSpeed.Stale(Q(_foils.SpeedKnots, 10f), Q(_foils.LeewayDeg, 1f))) _tSpeed.Text = $"Speed {_foils.SpeedKnots:F1} kn   Leeway {_foils.LeewayDeg:F0}°";
+            GUI.Label(new Rect(18, 86, 250, 20), _tSpeed.Text);
         }
         if (_cloth == null && rig != null) _cloth = rig.GetComponentInChildren<SailCloth>(true);
         if (_cloth == null) _cloth = GetComponentInChildren<SailCloth>(true);
         float sy = _foils != null ? 104f : 68f;
         if (_cloth != null && _cloth.Ready)
         {
-            GUI.Label(new Rect(18, sy + 18, 250, 20), $"Sail push {_cloth.DriveForce:F0} N   side {_cloth.SideForce:F0} N");
-            GUI.Label(new Rect(18, sy + 36, 250, 20), $"Sail eff. {_cloth.SailEfficiency * 100f:F0} %   luff {_cloth.LuffFraction * 100f:F0} %   flap {_cloth.FlapSpeed:F1} m/s");
+            if (_tSailPush.Stale(Q(_cloth.DriveForce, 1f), Q(_cloth.SideForce, 1f)))
+                _tSailPush.Text = $"Sail push {_cloth.DriveForce:F0} N   side {_cloth.SideForce:F0} N";
+            GUI.Label(new Rect(18, sy + 18, 250, 20), _tSailPush.Text);
+            if (_tSailEff.Stale(Q(_cloth.SailEfficiency, 100f), Q(_cloth.LuffFraction, 100f), Q(_cloth.FlapSpeed, 10f)))
+                _tSailEff.Text = $"Sail eff. {_cloth.SailEfficiency * 100f:F0} %   luff {_cloth.LuffFraction * 100f:F0} %   flap {_cloth.FlapSpeed:F1} m/s";
+            GUI.Label(new Rect(18, sy + 36, 250, 20), _tSailEff.Text);
         }
         var wx = WeatherController.Instance;
         float wy = _foils != null ? 104f : 68f;
         if (wx != null)
         {
-            GUI.Label(new Rect(18, wy, 250, 20), $"Wind  {wx.windSpeed:F1} m/s   ");
+            if (_tWind.Stale(Q(wx.windSpeed, 10f))) _tWind.Text = $"Wind  {wx.windSpeed:F1} m/s   ";
+            GUI.Label(new Rect(18, wy, 250, 20), _tWind.Text);
         }
         SpeedMeter(r.yMax + 6f);
     }

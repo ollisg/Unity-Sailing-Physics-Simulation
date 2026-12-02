@@ -65,6 +65,9 @@ public class SailCloth : MonoBehaviour
 
     [Tooltip("Draw the cloth between the last two physics steps, so it moves smoothly at any frame rate.")]
     public bool interpolate = true;
+    [Tooltip("Run the solver and the drawn mesh as Burst-compiled jobs (the same maths, many times faster). " +
+             "Off = the plain C# code, which is kept for comparison (see VerifyNative).")]
+    public bool useBurst = true;
 
     [Header("Boat frame")]
     [Tooltip("How much of the boat's own motion (acceleration, turning, waves) the cloth feels as inertia. " +
@@ -153,6 +156,7 @@ public class SailCloth : MonoBehaviour
     // particles (boat-root space)
     Vector3[] _x, _xPrev, _force, _acc;
     Rigidbody _rb;
+    SailClothNative _native;
     HullBuoyancy _hullB;
     Matrix4x4 _pivotToRootNow;
     Vector3[] _restPivot;           // the cloth's designed (flat-lay) shape in pivot space, for the efficiency reference
@@ -415,6 +419,9 @@ public class SailCloth : MonoBehaviour
         _fPos = new Vector3[_fA.Length]; _fNrm = new Vector3[_fA.Length];
         _pNrm = new Vector3[n];
 
+        _native?.Dispose();
+        _native = new SailClothNative(n, _tri, _cA, _cB, _cRest, _cK, _invMass, _fA, _fB, _fC, _fU, _fV, _fW);
+
         _mesh = new Mesh { name = src.name + " (sail cloth)" };
         _mesh.indexFormat = _fA.Length > 65000 ? UnityEngine.Rendering.IndexFormat.UInt32 : UnityEngine.Rendering.IndexFormat.UInt16;
         UpdateDrawnMesh(_x); // fills _fPos / _fNrm
@@ -584,7 +591,9 @@ public class SailCloth : MonoBehaviour
     // Simulation
     // ===================================================================================
 
-    void FixedUpdate()
+    void FixedUpdate() { using (PerfMarkers.ClothFixed.Auto()) FixedStep(); }
+
+    void FixedStep()
     {
         if (!_ready) return;
         float dt = Time.fixedDeltaTime;
@@ -694,42 +703,10 @@ public class SailCloth : MonoBehaviour
 
         float keep = Mathf.Clamp01(1f - damping * h);
 
-        for (int s = 0; s < subs; s++)
-        {
-            float alpha = (s + 1f) / subs;
-            for (int i = 0; i < n; i++)
-            {
-                if (_pinned[i])
-                {
-                    _xPrev[i] = _x[i];
-                    _x[i] = Vector3.Lerp(_pinPrev[i], pinNow[i], alpha);
-                    continue;
-                }
-                Vector3 vel = (_x[i] - _xPrev[i]) * keep;
-                _xPrev[i] = _x[i];
-                _x[i] += vel + (_acc[i] + _force[i] * _invMass[i]) * (h * h);
-            }
-
-            for (int it = 0; it < iterations; it++)
-            {
-                for (int k = 0; k < _cA.Length; k++)
-                {
-                    int a = _cA[k], b = _cB[k];
-                    float wa = _invMass[a], wb = _invMass[b], w = wa + wb;
-                    if (w <= 0f) continue;
-                    Vector3 d = _x[b] - _x[a];
-                    float len = d.magnitude;
-                    if (len < 1e-9f) continue;
-                    float stiff = _cK[k] == -1f ? stretchStiffness : bendStiffness;
-                    if (stiff <= 0f) continue;
-                    // bending pairs only resist folding (getting closer), not straightening
-                    if (_cK[k] == -2f && len >= _cRest[k]) continue;
-                    Vector3 corr = d * ((len - _cRest[k]) / (len * w) * stiff);
-                    _x[a] += corr * wa;
-                    _x[b] -= corr * wb;
-                }
-            }
-        }
+        if (useBurst && _native != null)
+            _native.Substeps(_x, _xPrev, _acc, _force, _pinPrev, pinNow, subs, iterations, h, keep, stretchStiffness, bendStiffness);
+        else
+            SubstepsManaged(_x, _xPrev, _acc, _force, _pinPrev, pinNow, subs, iterations, h, keep);
         for (int i = 0; i < n; i++) if (_pinned[i]) _pinPrev[i] = pinNow[i];
 
         // safety net: if the cloth ever blows up (NaN or flung far away), put it back to the last
@@ -754,6 +731,89 @@ public class SailCloth : MonoBehaviour
             for (int i = 0; i < n; i++) _good[i] = rootToPivot.MultiplyPoint3x4(_x[i]);
             _hasGood = true;
         }
+    }
+
+    // The solver in plain C#: integrate every free particle, then relax the distance constraints, once per substep.
+    // SailClothNative.Substeps does the same on a Burst job; this stays as the reference and as the fallback.
+    void SubstepsManaged(Vector3[] x, Vector3[] xPrev, Vector3[] acc, Vector3[] force, Vector3[] pinPrev, Vector3[] pinNow,
+                         int subs, int iterations, float h, float keep)
+    {
+        int n = x.Length;
+        for (int s = 0; s < subs; s++)
+        {
+            float alpha = (s + 1f) / subs;
+            for (int i = 0; i < n; i++)
+            {
+                if (_pinned[i])
+                {
+                    xPrev[i] = x[i];
+                    x[i] = Vector3.Lerp(pinPrev[i], pinNow[i], alpha);
+                    continue;
+                }
+                Vector3 vel = (x[i] - xPrev[i]) * keep;
+                xPrev[i] = x[i];
+                x[i] += vel + (acc[i] + force[i] * _invMass[i]) * (h * h);
+            }
+
+            for (int it = 0; it < iterations; it++)
+            {
+                for (int k = 0; k < _cA.Length; k++)
+                {
+                    int a = _cA[k], b = _cB[k];
+                    float wa = _invMass[a], wb = _invMass[b], w = wa + wb;
+                    if (w <= 0f) continue;
+                    Vector3 d = x[b] - x[a];
+                    float len = d.magnitude;
+                    if (len < 1e-9f) continue;
+                    float stiff = _cK[k] == -1f ? stretchStiffness : bendStiffness;
+                    if (stiff <= 0f) continue;
+                    // bending pairs only resist folding (getting closer), not straightening
+                    if (_cK[k] == -2f && len >= _cRest[k]) continue;
+                    Vector3 corr = d * ((len - _cRest[k]) / (len * w) * stiff);
+                    x[a] += corr * wa;
+                    x[b] -= corr * wb;
+                }
+            }
+        }
+    }
+
+    /// <summary>
+    /// Developer check: runs the solver of the last physics step and the drawn mesh both ways (plain C# and Burst) from the
+    /// current state and reports the largest difference in metres (cloth points) and in position / normal (drawn mesh).
+    /// Both should be at float rounding level (about 1e-6). Returns false when there is nothing to compare.
+    /// </summary>
+    public bool VerifyNative(out float solverMaxDiff, out float meshMaxDiff, int steps = 300)
+    {
+        solverMaxDiff = meshMaxDiff = -1f;
+        if (!_ready || _native == null) return false;
+        int subs = Mathf.Max(1, substeps);
+        float h = Time.fixedDeltaTime / subs, keep = Mathf.Clamp01(1f - damping * h);
+        var xa = (Vector3[])_x.Clone(); var pa = (Vector3[])_xPrev.Clone();
+        var xb = (Vector3[])_x.Clone(); var pb = (Vector3[])_xPrev.Clone();
+        // both solvers run the same number of consecutive steps from the same state under the same wind and gravity, so any
+        // difference can grow the way it would in a real run (the pins end where they are and stay there)
+        for (int st = 0; st < Mathf.Max(1, steps); st++)
+        {
+            SubstepsManaged(xa, pa, _acc, _force, st == 0 ? _pinPrev : _pinNow, _pinNow, subs, iterations, h, keep);
+            _native.Substeps(xb, pb, _acc, _force, st == 0 ? _pinPrev : _pinNow, _pinNow, subs, iterations, h, keep, stretchStiffness, bendStiffness);
+        }
+        float d = 0f;
+        for (int i = 0; i < xa.Length; i++) d = Mathf.Max(d, (xa[i] - xb[i]).magnitude);
+        solverMaxDiff = d;
+
+        UpdateDrawnMesh(_x);   // plain C#: fills _fPos / _fNrm
+        _native.Draw(_x, transform.worldToLocalMatrix * _root.localToWorldMatrix, smoothing);
+        var pos = _native.Positions; var nrm = _native.Normals;
+        float m = 0f;
+        for (int k = 0; k < _fPos.Length; k++) m = Mathf.Max(m, (pos[k] - _fPos[k]).magnitude, (nrm[k] - _fNrm[k]).magnitude);
+        meshMaxDiff = m;
+        return true;
+    }
+
+    void OnDestroy()
+    {
+        _native?.Dispose();
+        _native = null;
     }
 
     // Applies the real wind force to the boat and updates the performance read-outs.
@@ -791,7 +851,9 @@ public class SailCloth : MonoBehaviour
         return v * (max * (1f - e) / (1f + e) / m);
     }
 
-    void LateUpdate()
+    void LateUpdate() { using (PerfMarkers.ClothLate.Auto()) DrawStep(); }
+
+    void DrawStep()
     {
         if (!_ready) return;
         Vector3[] pts = _x;
@@ -802,9 +864,18 @@ public class SailCloth : MonoBehaviour
             for (int i = 0; i < _x.Length; i++) _xDraw[i] = Vector3.LerpUnclamped(_xStepPrev[i], _x[i], a);
             pts = _xDraw;
         }
-        UpdateDrawnMesh(pts);
-        _mesh.SetVertices(_fPos);   // optimization: array setters avoid the extra copy the properties make
-        _mesh.SetNormals(_fNrm);
+        if (useBurst && _native != null)
+        {
+            _native.Draw(pts, transform.worldToLocalMatrix * _root.localToWorldMatrix, smoothing);
+            _mesh.SetVertices(_native.Positions);
+            _mesh.SetNormals(_native.Normals);
+        }
+        else
+        {
+            UpdateDrawnMesh(pts);
+            _mesh.SetVertices(_fPos);   // optimization: array setters avoid the extra copy the properties make
+            _mesh.SetNormals(_fNrm);
+        }
         _mesh.RecalculateBounds();
     }
 

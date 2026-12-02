@@ -48,6 +48,7 @@ public class WaterClipmap : MonoBehaviour
     }
 
     readonly List<Level> _levels = new List<Level>();
+    Vector2[] _centres;
     int[][] _indexSets;          // [(oz + 1) * 3 + (ox + 1)] for rings that have a hole
     int[] _fullIndices;          // for the finest ring (no hole)
     Transform _root;
@@ -178,7 +179,9 @@ public class WaterClipmap : MonoBehaviour
         return list.ToArray();
     }
 
-    void LateUpdate()
+    void LateUpdate() { using (PerfMarkers.ClipmapLate.Auto()) FollowStep(); }
+
+    void FollowStep()
     {
         if (_levels.Count == 0) return;
         if (follow == null) { if (Camera.main != null) follow = Camera.main.transform; else return; }
@@ -187,7 +190,8 @@ public class WaterClipmap : MonoBehaviour
 
         // ring k is centred on the camera snapped to the grid of the NEXT coarser ring (twice its own cell),
         // which keeps every ring's edges on the grid of the ring around it
-        var centres = new Vector2[_levels.Count];
+        if (_centres == null || _centres.Length != _levels.Count) _centres = new Vector2[_levels.Count];   // reused every frame
+        var centres = _centres;
         for (int k = 0; k < _levels.Count; k++)
         {
             float s = _levels[k].cell * 2f;
