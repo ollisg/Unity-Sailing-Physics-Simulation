@@ -1,0 +1,71 @@
+# Architecture
+
+How the simulation fits together. Descriptions are condensed from the header comments of each script; where this page and the code disagree, the code is right.
+
+## Data flow
+
+```
+WeatherController          the "real" wind, set in the Inspector or via SetWind
+      |  (the sea chases it, never jumps)
+      v
+GerstnerWaveController     sea state from wind; GPU surface via the GerstnerWater shader,
+      |                    CPU-side GetHeight() so floating objects match the GPU surface
+      |                    (WaterClipmap draws the endless surface around the camera)
+      v
+HullBuoyancy               buoyancy + hull drag on the boat Rigidbody
+   |-- FoilForces          centreboard and rudder as small wings
+   |-- RigWaterContact     buoyancy and drag when the sail/mast touch the water (capsize)
+      ^
+      |  centre of mass and inertia, every physics step
+BoatMassModel              fixed parts (hull, mast, foils) + moving MassSource parts:
+   |-- SailorMassModel     body segments following the animated sailor bones
+   |-- BoomRig             boom and sail swinging round the mast
+         |-- SailCloth     position-based cloth; wind pressure on every triangle
+
+BoatControls               keyboard / gamepad / wind dial  ->  hike, sheet, rudder
+PolarDiagramHUD            live polar diagram
+BoatTestSuite              runs BuoyancyTest, SailWindTest (CapsizeDrill has its own menu item)
+```
+
+There is a **single Rigidbody** for the boat. The sailor and the boom with sail each track their own centre of mass and inertia, and `BoatMassModel` combines them with the fixed parts, so hiking or swinging the boom changes how the boat heels and rolls.
+
+## Components
+
+| Script | Folder | Role |
+| --- | --- | --- |
+| `WeatherController` | `Simulation/Environment` | Scene wind speed and direction |
+| `GerstnerWaveController` | `Simulation/Environment` | Wind-driven sea state, wave sampling for physics and shader |
+| `WaterClipmap`, `WaterGridMesh` | `Simulation/Environment` | Ocean surface meshes |
+| `WaterFloater` | `Simulation/Environment` | Simple test floater: follows the surface or floats as a sphere with drag |
+| `HullBuoyancy` | `Simulation/Water` | Archimedes buoyancy on hull columns or a plane, with directional drag |
+| `BuoyancySettings` | `Simulation/Water` | ScriptableObject choosing the buoyancy mode |
+| `FoilForces` | `Simulation/Water` | Lift and drag of centreboard and rudder, with stall |
+| `RigWaterContact` | `Simulation/Water` | Water forces on a rig that is in the water |
+| `BoatMassModel`, `MassSource`, `MassMath` | `Simulation/Mass` | Mass, centre of mass and inertia of the whole boat |
+| `SailorMassModel` | `Simulation/Mass` | Sailor mass from anthropometric segments (Winter 2009 after Dempster 1955) |
+| `BoomRig` | `Simulation/Mass` | Boom angle as one degree of freedom, mainsheet limit |
+| `SailCloth` | `Simulation/Mass` | Custom cloth replacing Unity's `Cloth` |
+| `BoatControls`, `PolarDiagramHUD` | `Simulation/Controls` | Test controls and live polar diagram |
+| `BoatTestSuite`, `SailingProbe` | `Simulation/Tests` | Test runner and a diagnostic probe |
+| `FrameRateCap` | `Simulation/Utility` | Caps the frame rate at 60 when VSync is off, applied at start-up |
+| `BuoyancyTest`, `SailWindTest`, `CapsizeDrill` | `Simulation/Tests` | Test implementations; their menu items are in `Simulation/Tests/Editor` |
+| `SailorPose` | `Graphics/Character` | Sailor pose and the hike variable |
+| `SkyClouds` | `Graphics/Sky` | Sky and clouds |
+| `WindParticles` | `Simulation/Environment` | Wind streak effect |
+
+## Modelling choices worth knowing
+
+- **Sea follows wind.** Wind speed sets peak wavelength and wave height (fitted to the WMO Beaufort table); short chop turns to a new wind direction quickly, long swell slowly, so a wind shift gives a natural cross-sea.
+- **Hull buoyancy** has two modes. In columns mode the hull mesh is cut into vertical columns and each submerged column pushes up at the middle of its wet part; in plane mode the hull is handled differently (see `HullBuoyancy`). Which one is active is set in `BuoyancySettings`.
+- **Sail cloth** is simulated in the boat's own frame, so it cannot trail behind the hull; it feels the boat's accelerations as inertial forces and the apparent wind including boat speed.
+- **Hike variable**: 0 is ducked in the middle, up to 1 is maximum hike on one side; the sailor model is mirrored to continue to the other side.
+
+## Known gaps
+
+Collected from `docs/test-suite.md`: the boom torque test covers a placeholder flat-plate model rather than the cloth, heave damping is a placeholder, some Laser reference figures state no boat condition, and there is no hull drag model yet (reference data for it is in `BuoyancyTests/reference/`).
+
+## Folder structure
+
+Done (2026-12-02): the ocean, weather and wind scripts moved from the root of `Assets/` to `Simulation/Environment`, the test implementations and their menu items to `Simulation/Tests`, and `FrameRateCap` to `Simulation/Utility`. Files were moved together with their `.meta` files, so asset GUIDs and scene references are unchanged.
+
+Still to do: assembly definitions for runtime, editor and tests code; the water shader files (`GerstnerWater.shader`, `GerstnerWaterCommon.hlsl`, `GerstnerWave1.mat`) still sit at the root of `Assets/`; and splitting the 1,097-line `GerstnerWaveController`.

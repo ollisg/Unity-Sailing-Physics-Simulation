@@ -73,3 +73,25 @@ crashlytics-build.properties
 # Temporary auto-generated Android Assets
 /[Aa]ssets/[Ss]treamingAssets/aa.meta
 /[Aa]ssets/[Ss]treamingAssets/aa/*
+
+# ---------------------------------------------------------------------------
+# Repo hygiene (added during the 2026-12 refactor)
+# ---------------------------------------------------------------------------
+.DS_Store
+.idea/
+*.blend1
+*.blend2
+/Claude outputs/
+Blender/_to_delete/
+BuoyancyTests/*.flag
+
+# Research material: this repo is PUBLIC. Third-party papers, theses, videos and
+# the thesis plan stay on disk only (back them up elsewhere). Only own analysis
+# outputs and the bibliography are tracked; everything else here is ignored.
+/ResearchMaterial/*
+!/ResearchMaterial/README.md
+!/ResearchMaterial/references.bib
+!/ResearchMaterial/_gif_analysis/
+/ResearchMaterial/_gif_analysis/*
+!/ResearchMaterial/_gif_analysis/capsize_*comparison.png
+!/ResearchMaterial/_gif_analysis/heel_video.csv

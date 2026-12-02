@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "Sailing Physics Simulation"
+type: software
+authors:
+  - given-names: "Olli"
+    family-names: "Tuunanen"
+repository-code: "https://github.com/ollisg/Unity-Sailing-Physics-Simulation"
+license: MIT
+abstract: "A Unity simulation of an ILCA 7 dinghy sailing on a wind-driven sea, with buoyancy, foil, sail and mass models and a test suite benchmarked against published Laser data."
+keywords:
+  - sailing
+  - physics simulation
+  - Unity
+  - ILCA 7
+  - Laser
+# version and date-released: add when the first tagged release is made
