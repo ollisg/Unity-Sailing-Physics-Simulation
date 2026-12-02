@@ -117,7 +117,7 @@ Material:
     - _CloudReflection: 0.15
     - _CloudShadowDarkening: 0.499
     - _Cull: 2
-    - _CullMargin: 1.9035914
+    - _CullMargin: 1.8887222
     - _Cutoff: 0.5
     - _DetailAlbedoMapScale: 1
     - _DetailNormalMapScale: 1
@@ -125,12 +125,12 @@ Material:
     - _DstBlendAlpha: 0
     - _EnvReflectionResolution: 128
     - _EnvironmentReflections: 1
-    - _FoamNoiseScale: 3.6
+    - _FoamNoiseScale: 2
     - _FoamNoiseStrength: 0.287
-    - _FoamSoftness: 0.047
+    - _FoamSoftness: 0.032
     - _FoamTexMix: 1
     - _FoamTexScale: 0.5
-    - _FoamThreshold: 0.114
+    - _FoamThreshold: 0.189
     - _FoamTrailAmount: 0.535
     - _FresnelPower: 2.13
     - _GlossMapScale: 0
@@ -157,14 +157,14 @@ Material:
     - _SrcBlendAlpha: 1
     - _Surface: 0
     - _TessEdgeLength: 0.04
-    - _TessMax: 45
+    - _TessMax: 11
     - _TessMaxDist: 44.79
     - _TessMinDist: 12.33
-    - _TessPixels: 10.5
+    - _TessPixels: 15
     - _TotalAmplitude: 0.21930814
     - _UseSkyTex: 2
     - _WaveCount: 46
-    - _WaveTime: 4.086499
+    - _WaveTime: 5.115032
     - _WorkflowMode: 1
     - _XRMotionVectorsPass: 1
     - _ZWrite: 1
