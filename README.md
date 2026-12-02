@@ -1,0 +1,58 @@
+# Sailing Physics Simulation
+
+A Unity simulation of an ILCA 7 (Laser) dinghy sailing on a wind-driven sea, built to study the forces on a small sailing boat and to benchmark them against published data. It is the practical part of an engineering thesis.
+
+The boat, sailor and sail are modelled from scratch: a Gerstner-wave ocean that follows the wind, buoyancy computed from the real hull mesh, centreboard and rudder as small wings, a position-based sail cloth, a boom with its own dynamics, and a sailor whose posture moves the centre of mass. A built-in test suite grades the model against theory and published Laser data.
+
+## Status
+
+Work in progress. Hydrostatics, sail aerodynamics and the capsize drill are in place and tested; a hull drag model (resistance versus speed) is the next big piece. See [`docs/test-suite.md`](docs/test-suite.md) for what is graded today and the known weak spots, and [`CHANGELOG.md`](CHANGELOG.md) for modelling changes.
+
+## Quick start
+
+1. Install Unity **6000.6.10f1** (Universal Render Pipeline 17.6.0).
+2. Clone this repo and open the folder as a Unity project.
+3. Open `Assets/Scenes/SampleScene.unity` and press Play.
+
+Details, including the Blender side, are in [`docs/setup.md`](docs/setup.md).
+
+## Controls (test controls)
+
+| Input | Action |
+| --- | --- |
+| A / D (or left stick left/right) | Hike to one side / the other; 0 is ducked in the middle |
+| W / S (or left stick up/down) | Ease / trim the mainsheet |
+| Left / Right arrow | Rudder |
+| Wind dial (top right) | Click or hold inside the circle to set wind direction and speed |
+
+A live polar diagram (boat speed versus true wind angle) is drawn in the bottom-right corner.
+
+## Running the tests
+
+In the Unity Editor: **Tools > Boat > Tests > Run All Tests** (about 4 minutes). Use only the menu items to start tests: the suite sets and checks the wind and sea itself. Results are written to `BuoyancyTests/` (`suite_report.txt`, `suite_history.csv` and per-test detail files). Full description: [`docs/test-suite.md`](docs/test-suite.md).
+
+## Repository layout
+
+| Path | Contents |
+| --- | --- |
+| `Assets/Simulation/` | Environment (ocean, weather, wind), water physics, mass models, controls, tests, utilities |
+| `Assets/Graphics/` | Models, materials, shaders, sky, wind effect, sailor character |
+| `Assets/GerstnerWater*` | Ocean surface shader and material (still at the root of `Assets/`) |
+| `Blender/` | Source `.blend` files, reference images, export scripts; `archive/` holds one-off scripts |
+| `BuoyancyTests/` | Test output, plus `reference/` with published data used as benchmarks |
+| `docs/` | Setup, architecture, test suite |
+| `ResearchMaterial/` | Local research files; see below |
+
+How the pieces fit together: [`docs/architecture.md`](docs/architecture.md).
+
+## Research material
+
+`ResearchMaterial/` holds the papers, theses, videos and analysis used for the thesis. This repository is public, so third-party documents and the thesis plan are **git-ignored** and exist only on the author's disk. Only the author's own analysis outputs and a bibliography are tracked. See [`ResearchMaterial/README.md`](ResearchMaterial/README.md).
+
+## Reference data
+
+Benchmarks use published Laser data, mainly Day & Nixon (2014) on resistance measurement and prediction, and Day (2017) on performance prediction for sailing dinghies. The transcribed table is in `BuoyancyTests/reference/day_nixon_2014_reference.csv`. All rights to the original publications remain with their authors and publishers.
+
+## License
+
+MIT, see [`LICENSE`](LICENSE). To cite this work, see [`CITATION.cff`](CITATION.cff).
