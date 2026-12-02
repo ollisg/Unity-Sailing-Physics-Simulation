@@ -65,7 +65,7 @@ public class SailWindTest : MonoBehaviour
     string _dir;
     static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
 
-    class Meas { public float drive, side, mag, along, eff, luff, boomAbs, lateral; }
+    class Meas { public float drive, side, mag, along, eff, luff, boomAbs, boomSigned, lateral; }
 
     void Start()
     {
@@ -100,37 +100,44 @@ public class SailWindTest : MonoBehaviour
         m.eff = _cloth.SailEfficiency;
         m.luff = _cloth.LuffFraction;
         m.boomAbs = Mathf.Abs(_rig.Angle * Mathf.Rad2Deg);
+        m.boomSigned = _rig.SignedAngleDeg;
         m.lateral = _b.LateralOffsetOf(_rig.SailCentreWorld);
     }
 
     // mean over a window (vector averaged first, so a flapping sail is judged by its mean force)
     IEnumerator Measure(float seconds, Meas m)
     {
-        Vector3 fSum = Vector3.zero; float eff = 0, luff = 0, boom = 0, lat = 0; int n = 0;
+        Vector3 fSum = Vector3.zero; float eff = 0, luff = 0, boom = 0, boomS = 0, lat = 0; int n = 0;
         float t0 = Time.fixedTime;
         while (Time.fixedTime - t0 < seconds)
         {
             yield return new WaitForFixedUpdate();
+            CheckHeld();
             fSum += _cloth.SailForce; eff += _cloth.SailEfficiency; luff += _cloth.LuffFraction;
-            boom += Mathf.Abs(_rig.Angle * Mathf.Rad2Deg); lat += _b.LateralOffsetOf(_rig.SailCentreWorld); n++;
+            boom += Mathf.Abs(_rig.Angle * Mathf.Rad2Deg); boomS += _rig.SignedAngleDeg; lat += _b.LateralOffsetOf(_rig.SailCentreWorld); n++;
         }
         n = Mathf.Max(n, 1);
         Vector3 f = fSum / n;
         m.drive = Vector3.Dot(f, _b.HullForward); m.side = Vector3.Dot(f, _b.HullSide);
         m.mag = f.magnitude; m.along = Vector3.Dot(f, _wind);
-        m.eff = eff / n; m.luff = luff / n; m.boomAbs = boom / n; m.lateral = lat / n;
+        m.eff = eff / n; m.luff = luff / n; m.boomAbs = boom / n; m.boomSigned = boomS / n; m.lateral = lat / n;
     }
 
     IEnumerator Case(string test, string label, float from, float speed, float sheet, Meas m)
     {
         stage = $"{test}: {label}";
+        // Every case starts from the same state: boom on the centreline, cloth at rest. A luffing sail has more than one resting
+        // state (the boom can sit backwinded on the wrong side), and which one a case ended in used to depend on the case before it,
+        // so two runs of the same code could disagree. The boom still has to find its lee side by itself.
+        _rig.ResetState(0f);
+        _cloth.ResetShape();
         SetSheet(sheet);
         SetWind(from, speed);
         yield return new WaitForSeconds(settleTime);
         yield return Measure(averageTime, m);
-        _csv.AppendLine(string.Format(Inv, "{0},{1},{2:F0},{3:F1},{4:F1},{5:F1},{6:F1},{7:F1},{8:F1},{9:F2},{10:F2},{11:F1},{12:F3}",
-            test, label, from, speed, sheet, m.drive, m.side, m.mag, m.along, m.eff, m.luff, m.boomAbs, m.lateral));
-        Line($"   {label,-22} drive {m.drive,7:F1} N   side {m.side,7:F1} N   |F| {m.mag,7:F1} N   efficiency {m.eff:F2}   luff {m.luff * 100f,4:F0} %   boom {m.boomAbs,5:F1}° (sheet {sheet:F0}°)");
+        _csv.AppendLine(string.Format(Inv, "{0},{1},{2:F0},{3:F1},{4:F1},{5:F1},{6:F1},{7:F1},{8:F1},{9:F2},{10:F2},{11:F1},{12:F3},{13:F1}",
+            test, label, from, speed, sheet, m.drive, m.side, m.mag, m.along, m.eff, m.luff, m.boomAbs, m.lateral, m.boomSigned));
+        Line($"   {label,-22} drive {m.drive,7:F1} N   side {m.side,7:F1} N   |F| {m.mag,7:F1} N   efficiency {m.eff:F2}   luff {m.luff * 100f,4:F0} %   boom {m.boomAbs,5:F1}° (sheet {sheet:F0}°)   signed {m.boomSigned,6:F1}°");
     }
 
     void Check(string name, bool pass, string detail)
@@ -205,7 +212,10 @@ public class SailWindTest : MonoBehaviour
                 yield return Case("W", $"{b.tag} AWA {b.awa:F0}°, sheet {b.sheet[i]:F0}°", b.awa, b.speed, b.sheet[i], m);
                 string id = $"W {b.speed:F0} m/s AWA {b.awa:F0}° sheet {b.sheet[i]:F0}°";
                 BenchCheck(id + " drive CFx", m.drive / q, b.cfx[i], benchCfxTol);
-                BenchCheck(id + " side CFy", m.side / q, b.cfy[i], benchCfyTol);
+                // the tunnel's CFy is negative towards the lee side, i.e. towards the side the sail is on: measured the same way, so
+                // it does not depend on which tack the wind angle puts the boat on (AWA 190 deg is the mirror of 170, 180 deg has no side)
+                float cfyModel = -m.side * Mathf.Sign(m.lateral) / q;
+                BenchCheck(id + " side CFy", cfyModel, b.cfy[i], benchCfyTol);
             }
         }
         BenchPassed = _pass - p0; BenchTotal = _count - c0;
@@ -241,7 +251,7 @@ public class SailWindTest : MonoBehaviour
         _dir = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "BuoyancyTests"));
         Directory.CreateDirectory(_dir);
         _report.Clear(); _csv.Clear(); _series.Clear(); _pass = 0; _count = 0; BenchPassed = 0; BenchTotal = 0; BenchScore = 0f;
-        _csv.AppendLine("test,case,wind_from_deg,wind_ms,sheet_deg,drive_N,side_N,force_N,along_wind_N,efficiency,luff_fraction,boom_deg,sail_lateral_m");
+        _csv.AppendLine("test,case,wind_from_deg,wind_ms,sheet_deg,drive_N,side_N,force_N,along_wind_N,efficiency,luff_fraction,boom_deg,sail_lateral_m,boom_signed_deg");
         _series.AppendLine("test,t,wind_ms,wind_from_deg,boom_deg_signed,sail_lateral_m,drive_N,side_N,force_N");
         Line("SAIL WIND TEST  " + System.DateTime.Now.ToString("yyyy-MM-dd HH:mm"));
         Line($"   boat held still (upright, kinematic, flat water), wind {windSpeed:F1} m/s, settle {settleTime:F0} s, average {averageTime:F0} s");
@@ -249,15 +259,20 @@ public class SailWindTest : MonoBehaviour
         Line($"   sail: area {_rig.sailArea:F2} m², cloth wind gain {_cloth.clothWindGain:F2}, cloth wind ceiling {_cloth.maxClothWind:F1} m/s, force ceiling {_cloth.maxBoatForce:F0} N");
 
         bool oldFlat = _b.flatWater, oldKin = _rb.isKinematic;
+        var sea = _b.waves != null ? _b.waves : FindAnyObjectByType<GerstnerWaveController>();
+        bool oldFlatSea = sea != null && sea.forceFlatSea;
         float oldSheet = _rig.sheetMaxAngle, oldWindS = _weather.windSpeed, oldWindD = _weather.windDirection;
         float oldHike = _sailor != null ? _sailor.hike : 0f;
         bool ok = true;
         try
         {
             _b.flatWater = true;
+            if (sea != null) { sea.forceFlatSea = true; sea.SnapToWeather(); }   // the picture matches the physics: no waves (the suite does the same)
             if (_sailor != null) _sailor.hike = 0f;
             _weather.SetWind(0f, 0f);
+            _placeFailed = false;
             yield return Place();
+            if (_placeFailed) goto finish;
 
             // ---------------- TEST A ----------------
             Line(""); Line("TEST A  Sail force against the wind (boat held still)");
@@ -413,6 +428,10 @@ public class SailWindTest : MonoBehaviour
                 Check("B3 gust overshoot is moderate (≤ 40 %)", over <= 0.4f, $"{over * 100f:F0} %");
             }
             yield return WindTunnelBenchmark();
+            Check("boat stayed upright and at its height while held", _moved == 0,
+                  _moved == 0 ? $"largest height change {_worstUp * 100f:F1} cm, turn {_worstTurn:F2}°; sideways creep {_worstFlat * 100f:F0} cm (not used)"
+                              : $"it moved in {_moved} measuring steps (height up to {_worstUp * 100f:F0} cm, turn up to {_worstTurn:F1}°); {_moveInfo}");
+            finish:;
         }
         finally
         {
@@ -420,6 +439,7 @@ public class SailWindTest : MonoBehaviour
             _b.flatWater = oldFlat;
             _rig.sheetMaxAngle = oldSheet;
             _weather.SetWind(oldWindS, oldWindD);
+            if (sea != null) { sea.forceFlatSea = oldFlatSea; sea.SnapToWeather(); }
             if (_sailor != null) _sailor.hike = oldHike;
             stage = "done";
         }
@@ -437,21 +457,67 @@ public class SailWindTest : MonoBehaviour
         _ = ok;
     }
 
-    // upright, still, then held (kinematic) so the sail force cannot move the boat
+    // Upright, on the water, still, then held (kinematic) so the sail force cannot move the boat. Every number in this test
+    // assumes that, so the placement is checked: a boat that is tilted, under water or in the air (it was, in some runs) is put
+    // back and, if it will not stay, the run says so and stops instead of reporting numbers for a boat in the wrong place.
+    Vector3 _placedPos; Quaternion _placedRot; int _moved; float _worstTurn;
+
     IEnumerator Place()
     {
         stage = "placing the boat";
-        _rb.linearVelocity = Vector3.zero; _rb.angularVelocity = Vector3.zero;
-        Vector3 com = _rb.worldCenterOfMass;
-        Quaternion q = Quaternion.FromToRotation(_b.HullUp, Vector3.up);
-        _rb.rotation = q * _rb.rotation;
-        _rb.position = com + q * (_rb.position - com);
-        yield return new WaitForSeconds(4f);                 // settle upright on flat water, no wind
+        Vector3 posBefore = _rb.position; float tiltBefore = Vector3.Angle(_b.HullUp, Vector3.up);
+        bool ok = false; float tilt = 0f, dy = 0f;
+        for (int attempt = 1; attempt <= 3 && !ok; attempt++)
+        {
+            _rb.isKinematic = false;
+            _rb.linearVelocity = Vector3.zero; _rb.angularVelocity = Vector3.zero;
+            // upright about the centre of mass, heading kept (a boat exactly upside down has no unique shortest turn: roll it about its own length)
+            Vector3 up = _b.HullUp;
+            Quaternion q = Vector3.Dot(up, Vector3.up) < -0.999f
+                ? Quaternion.AngleAxis(180f, Vector3.ProjectOnPlane(_b.HullForward, Vector3.up).normalized)
+                : Quaternion.FromToRotation(up, Vector3.up);
+            Vector3 com = _rb.worldCenterOfMass;
+            _rb.rotation = q * _rb.rotation;
+            _rb.position = com + q * (_rb.position - com);
+            Physics.SyncTransforms();
+            _b.PlaceAtWaterline();                                     // and onto the water, wherever it was
+            float yPlaced = _rb.position.y;
+            yield return new WaitForSeconds(4f);                       // settle upright on flat water, no wind
+            tilt = Vector3.Angle(_b.HullUp, Vector3.up); dy = _rb.position.y - yPlaced;
+            ok = tilt < 3f && Mathf.Abs(dy) < 0.15f;
+            if (!ok) Line($"   boat placement attempt {attempt}: tilt {tilt:F1}°, moved {dy * 100f:F0} cm while settling: trying again");
+        }
+        Line($"   boat placed: before {tiltBefore:F0}° from upright at height {posBefore.y:F2} m, now {tilt:F1}° from upright, heel {_b.HeelDeg:F1}°, trim {_b.PitchDeg:F1}°");
         _rb.linearVelocity = Vector3.zero; _rb.angularVelocity = Vector3.zero;
         _rb.isKinematic = true;
         Physics.SyncTransforms();
         yield return new WaitForFixedUpdate();
+        _placedPos = _rb.position; _placedRot = _rb.rotation; _moved = 0; _worstUp = 0f; _worstFlat = 0f; _worstTurn = 0f; _moveInfo = null;
+        if (!ok)
+        {
+            Check("boat could be placed upright on the water", false, $"tilt {tilt:F1}° and {dy * 100f:F0} cm of drift after 3 tries: nothing below can be trusted");
+            _placeFailed = true;
+        }
     }
+    bool _placeFailed;
+
+    // A held boat should not move. Its rotation and height decide how the sail sits in the wind and above the water, so those
+    // must stay put; sideways creep does not change any number here (still sea, no current) and is only reported. A held (kinematic)
+    // body creeps by a few centimetres over a run (up to about 30 cm seen, no code in the project writes its pose); that is reported
+    // in the detail line and does not fail the check.
+    float _worstUp, _worstFlat;
+    void CheckHeld()
+    {
+        Vector3 d = _rb.position - _placedPos;
+        float up = Mathf.Abs(d.y), flat = new Vector2(d.x, d.z).magnitude, turn = Quaternion.Angle(_rb.rotation, _placedRot);
+        _worstUp = Mathf.Max(_worstUp, up); _worstFlat = Mathf.Max(_worstFlat, flat); _worstTurn = Mathf.Max(_worstTurn, turn);
+        if (up > 0.5f || turn > 0.5f)   // a boat that really fell, flew or rolled; a few cm of creep in a held body changes nothing here
+        {
+            _moved++;
+            if (_moveInfo == null) _moveInfo = $"first at '{stage}' t={Time.time:F1}: height {d.y * 100f:F1} cm, turn {turn:F2}°, kinematic {_rb.isKinematic}";
+        }
+    }
+    string _moveInfo;
 
     void OnGUI()
     {

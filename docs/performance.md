@@ -73,8 +73,10 @@ bloom and cloth nothing measurable.
   switched off; the player strips its shaders and URP still calls `Create()` on it, which throws every frame ("Couldn't find the
   required resources for the ScreenSpaceAmbientOcclusion render feature"). Remove the feature from `PC_Renderer` (and
   `Mobile_Renderer`) or enable it. `PerfBuildMenu` takes it out for the duration of the probe build.
-- **The sail aerodynamics test is not repeatable.** Two runs of the same code gave side forces of -100 N and +106 N at 40 deg
-  (mirrored), and the run with `useBurst` off came out very different again (efficiency above 1, 30 % luff at 90 deg). The cause
-  was not found; the hull's forward axis did point to the bow in every probe run. Hydrostatics gave the same 57/67 as the
-  committed run. So differences of a few percent in the sail tests cannot be traced to a code change; the equality checks above
-  are what show the maths is unchanged.
+- **The sail aerodynamics test was not repeatable (fixed, see `docs/test-suite.md`).** Two runs of the same code gave side forces of
+  -100 N and +106 N. Each case started from the state the previous case left: a luffing sail can rest with the boom backwinded on the
+  wrong side, so the result depended on the order. Each case now starts from a neutral boom and cloth, and two runs agree to 0.1 N.
+- **The boat sometimes goes NaN on the first physics step** (4 of 7 runs of *Sail Aerodynamics Only*, none of 4 runs of *All*): the boom
+  rotation becomes NaN, the mass drops to the sailor and boom alone, the boat has no buoyancy and flies off at 270 kn. The cause is not
+  found; `BoomRig` now logs every torque input the first time one is NaN, and the sail test places and checks the boat and stops with
+  a failed check instead of reporting numbers for a boat in the wrong place.

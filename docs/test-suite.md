@@ -14,6 +14,21 @@ the suite is what sets and checks the wind and sea.
 The editor's WeatherController wind, flat-water flag, sheet, hike, inertia and boat controls are saved first and restored after.
 While a run is active the boat controls (keyboard, wind dial) are off.
 
+## Starting conditions of the sail aerodynamics tests
+
+- Every steady case (A, B1 and the wind tunnel cases) starts from the same state: boom on the centreline, cloth at rest
+  (`BoomRig.ResetState`, `SailCloth.ResetShape`). A luffing sail has more than one resting state, and before this the case before
+  decided which one the next case ended in, so the same code gave different numbers on different runs. The boom still has to
+  find its lee side by itself, so A2 and B1 still test something.
+- The boat is placed upright on the water (`HullBuoyancy.PlaceAtWaterline`), checked (within 3° of upright, steady height) and held.
+  If it cannot be placed the run reports a failed check and stops. A second check at the end confirms it stayed upright and at its
+  height while held (up to 0.5° and 0.5 m; a held body creeps a few cm sideways, reported but not used).
+- The wind tunnel's side coefficient CFy is negative towards the lee side, so it is measured towards the side the sail is on
+  (`-side * sign(lateral) / q`). The raw hull side only fits a boat on starboard tack, which made AWA 190 and 180 deg depend on
+  which side the boom happened to rest on.
+- Run on their own (menu items on the component), the hydrostatics and sail tests now also set a flat sea and no wind and restore
+  them afterwards, as the suite does. Before, the sea stayed rough in the picture.
+
 ## What was cut or merged, and why
 
 | Test | Decision | Reason |

@@ -95,7 +95,15 @@ public class BuoyancyTest : MonoBehaviour
         bool oldFlat = _b.flatWater;
         float oldSheet = _rig != null ? _rig.sheetMaxAngle : 0f;
         float oldHike = _sailor != null ? _sailor.hike : 0f;
+        // run on its own this test must also have a flat sea and no wind (the suite sets both before it starts): no waves in the
+        // picture, no sail force on the free boat
+        var sea = _b.waves != null ? _b.waves : FindAnyObjectByType<GerstnerWaveController>();
+        var weather = WeatherController.Instance;
+        bool oldFlatSea = sea != null && sea.forceFlatSea;
+        float oldWindS = weather != null ? weather.windSpeed : 0f, oldWindD = weather != null ? weather.windDirection : 0f;
         _b.flatWater = true;
+        if (sea != null) { sea.forceFlatSea = true; sea.SnapToWeather(); }
+        if (weather != null) weather.SetWind(0f, oldWindD);
         if (_rig != null) _rig.sheetMaxAngle = 0f;
         SetHike(0f);
         yield return new WaitForFixedUpdate();
@@ -496,6 +504,8 @@ public class BuoyancyTest : MonoBehaviour
 
         // restore
         _b.flatWater = oldFlat;
+        if (sea != null) { sea.forceFlatSea = oldFlatSea; sea.SnapToWeather(); }
+        if (weather != null) weather.SetWind(oldWindS, oldWindD);
         if (_rig != null) _rig.sheetMaxAngle = oldSheet;
         SetHike(oldHike);
         File.WriteAllText(Path.Combine(_dir, "report.txt"), _report.ToString());
