@@ -53,18 +53,8 @@ public static class BuoyBuilder
         var lamp = Part(root.transform, PrimitiveType.Sphere, "Lamp", lampPos,
                         Vector3.one * (0.35f * d), BaseMaterial());
 
-        var lightGo = new GameObject("Light");
-        lightGo.transform.SetParent(root.transform, false);
-        lightGo.transform.localPosition = lampPos + Vector3.up * (0.2f * d);
-        var light = lightGo.AddComponent<Light>();
-        light.type = LightType.Point;
-        light.range = 12f;
-        light.intensity = 8f;
-        light.shadows = LightShadows.None;
-
         var status = root.AddComponent<BuoyLight>();
         status.lampRenderer = lamp.GetComponent<Renderer>();
-        status.pointLight = light;
         return root;
     }
 

@@ -17,7 +17,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &9089072502990427437
 Transform:
   m_ObjectHideFlags: 0
@@ -248,6 +248,7 @@ MonoBehaviour:
   haloSize: 1
   haloScreenSize: 0.01
   haloPull: 0.3
+  haloRange: 300
   haloNearFade: 100
   haloIntensity: 0.75
   haloFalloff: 8
