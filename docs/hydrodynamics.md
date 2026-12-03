@@ -1,0 +1,181 @@
+# Hull hydrodynamics
+
+What the water does to the hull, how it is modelled here, and how much to trust each part. Written to learn from: each
+section gives the idea first, then the formula, then what is assumed.
+
+Code: `Simulation/Water/HullBuoyancy.cs` (floating), `HullHydrodynamics.cs` (moving), `AddedMass.cs` (inertia of the
+water), `FoilForces.cs` (board and rudder), `Environment/GerstnerWaveController.cs` (the water under the hull).
+Switch: **Hull Buoyancy > Use Hydrodynamics**. Off gives the earlier model, for comparison.
+
+## The earlier model, and why it was not enough
+
+Buoyancy plus a linear drag on each hull column. Three things were missing:
+
+| Missing | What you saw |
+| --- | --- |
+| Realistic resistance (3 to 8 times too small from 4 to 8 kn) | Boat speeds far too high |
+| Added mass and wave damping | The hull bounced like a cork on a spring: damping ratios of only 0.05 to 0.09 |
+| Planing lift | Nothing lifted or steadied the hull at speed |
+
+## 1. Resistance
+
+Split the way towing tanks split it:
+
+**Friction**, water dragging along the skin. The ITTC-1957 line:
+
+    Re = U · L / ν          Cf = 0.075 / (log10 Re − 2)²          Rf = ½ ρ U² S Cf
+
+L = 3.79 m waterline length, S ≈ 2.96 m² wetted area, ν = 1.19e-6 m²/s.
+
+**Residuary**, mostly the energy that goes into the boat's own waves. There is no formula worth using for a dinghy, so it
+is a table: Day & Nixon (2014) towing tests of a Laser hull (total minus friction), interpolated by displaced volume.
+Below 2 kn it is assumed to fall as U⁴; above 9 kn the last slope is continued (not measured).
+
+Idea to learn: the **Froude number** `Fn = U / √(g L)` decides how waves behave. Around Fn 0.4 to 0.6 (5 to 7 kn here) the
+boat sits in the trough of its own wave and resistance climbs steeply, the "hump". Past it the hull starts to plane and
+resistance grows much more slowly: 112 N at 6 kn, 216 N at 9 kn.
+
+## 2. Added mass
+
+A hull cannot accelerate without accelerating water too. It behaves as if it were heavier, differently in each direction.
+Estimated by **strip theory**: slice the hull, use a simple 2-D result for each slice, add them up.
+
+| Direction | Per metre of hull | Result | Compare |
+| --- | --- | --- | --- |
+| Heave | 0.6 · ρ π b² / 2 | 637 kg | boat 156 kg |
+| Pitch | 0.6 · ρ π b² x² / 2 | 413 kg·m² | boat 281 |
+| Roll | 0.6 · ρ π b⁴ / 16 | 18 kg·m² | boat 111 |
+| Sway | ρ π T² / 2 | about 29 kg | |
+| Yaw | ρ π T² x² / 2 | about 19 kg·m² | |
+| Surge | 5 % of boat mass | 8 kg | |
+
+b = half beam of the slice, T = its draft, x = distance from the centre of flotation. The 0.6 is a judgement (flat-plate
+values are too high for a short, rounded hull; the true value also depends on the frequency of the motion). The
+centreboard and rudder add their own, ρ π c² / 4 per metre of wet span, reduced for short span.
+
+**Implementation trick.** Unity's Rigidbody has one mass for all directions, and applying `−A · acceleration` as a force
+using last step's acceleration explodes when A is bigger than the mass. `AddedMass` instead runs after all other forces
+and solves `(M + A) · acceleration = forces + weight` (a 6×6 system), then adds the one correction force and torque that
+make PhysX produce that acceleration. Weight acts on the real mass only.
+
+## 3. Wave radiation damping
+
+A bobbing hull sends waves away, and they carry energy off. This is what stops a real boat from bouncing. Set as a share
+ζ of critical damping:
+
+    force = −B · (hull velocity − water surface velocity)          B = 2 ζ √(K (M + A))
+
+ζ = 0.30 heave, 0.30 pitch, 0.08 roll. **These are assumed typical values**, not measured for this hull. They are the
+first thing to calibrate if free-decay measurements of a real ILCA ever become available.
+
+## 4. What waves do to the hull
+
+- **Averaging over the hull.** A wave much shorter than the hull pushes up on one part and down on another. Each wave is
+  weighted by `exp(−(a² + c²) / 6)`, with a = wavenumber along the hull × half length and c the same across. Long waves
+  pass unchanged, short ones vanish. (The earlier 5 × 3 point samples, 0.95 m apart, turned short waves into false heave
+  and pitch.)
+- **Upthrust leans with the water.** It acts along (−slope, 1, −slope), so a wave face can push the boat downhill.
+  This is the Froude–Krylov force, and it is what makes surfing possible.
+- **The water accelerates the added mass.** Force = A · vertical acceleration of the surface, as met by the moving boat
+  (the *encounter* rate: heading into waves meets them faster).
+- **Physics clock.** Waves advance once per drawn frame; inside a physics step the sampling moves the phases to the
+  physics time, so results do not depend on frame rate.
+
+## 5. Planing
+
+At speed, water thrown down by the bottom holds part of the weight. The model has two parts.
+
+**Steady attitude (from data).** The tank measured trim and rise against speed. At start-up the actual hull mesh is put
+at that trim and rise; whatever lift and moment buoyancy then fails to provide is taken to be hydrodynamic. Values for
+this boat are printed to the Console ("attitude calibration"). Why not just stiffness × angle: the pitch restoring moment
+is far from linear. At the boat's displacement it is 704 N·m at 2°, 1117 at 4° and only 1473 at 8°, where a linear
+estimate says 3348. The linear version made the boat stand on its tail above 6.5 kn.
+
+**Changes around it (from theory).** The speed part of Savitsky's (1964) flat planing plate,
+`C_L = 0.012 √λ τ^1.1` (τ trim in degrees, λ wetted length / beam, force = C_L · ½ ρ U² b²), gives how lift changes with
+the angle the bottom meets the water:
+
+    angle = trim − water slope − tank trim − (vertical speed relative to the water) / U
+    ΔL = Lα · angle,        Lα ≈ 515 U² N per radian (60 % of the flat plate, b = 1.07 m, λ = 3)
+
+The `vertical speed / U` term is a damper that grows with speed, and the same lift spread over the wetted length damps
+pitch (`Lα / U · length² / 12`). It fades in between 2 and 4.5 m/s and acts 0.15 m ahead of the centre of flotation.
+
+**One assumption to know about.** When the bow rises above the measured trim, a real hull is met further aft, which
+pushes the bow back down. This is represented by letting the steady bow-up couple fade out over 6° of extra trim (and
+grow below it). Without it, waves could pump the boat into a stern-standing attitude. The 6° is a choice, not data.
+
+## 6. Hull side force, board and rudder
+
+- Water crossing the hull sideways: `½ ρ Cd A v |v|`, Cd = 1.0, A = 0.24 m² underwater side area.
+- Hull as a very short wing (slender-body theory): `Y = (π/2) ρ T² U v`, applied forward of the middle.
+- Foils: aspect ratio now follows the **wet** span (a half-raised rudder is a worse wing), the centreboard's **downwash**
+  turns the flow reaching the rudder (60 % of the far-wake value), and both foils carry added mass.
+
+## How it is checked
+
+`Tools > Boat > Tests` (see [test-suite.md](test-suite.md)), output `BuoyancyTests/hydro_report.txt`.
+
+- **Towing, flat water, 2 to 9 kn:** tow force within 0.6 % and trim within 0.05° of the tank; no porpoising.
+  This is a **calibration check**: the model is built from the same data.
+- **Free decay:** heave, pitch and roll periods and damping come out as the added mass and damping ratios say they should.
+  This checks the implementation, not nature.
+- **Waves (reported, not graded):** old and new model towed at 8 kn through the same sea (6 m/s wind, Hs 83 cm).
+
+Results of 2026-12-03 (repeat runs differ by a few tenths, the wave timing depends slightly on the frame timing):
+
+| Towed at 8 kn | Pitch sd | Vertical acceleration rms | Height over the water sd |
+| --- | --- | --- | --- |
+| Head sea, earlier model | 5.6° | 3.9 m/s² | 3.5 cm |
+| Head sea, new | 5.0° | 1.7 m/s² | 2.3 cm |
+| Following sea, earlier model | 2.7° | 0.86 m/s² | 2.0 cm |
+| Following sea, new | 2.9° | 0.11 m/s² | 0.6 cm |
+
+| Sailing on its own (probe) | Speed mean / max | Pitch sd | Vertical acceleration rms | Rudder less than half wet |
+| --- | --- | --- | --- | --- |
+| 6 m/s, from 100°, earlier | 7.2 / 7.5 kn | 1.9° | 1.07 m/s² | 4.6 % of the time |
+| 6 m/s, from 100°, new | 5.5 / 7.1 kn | 2.3° | 0.49 m/s² | 3.2 % |
+| 9 m/s, from 125°, earlier | 11.4 / 11.7 kn | 3.8° | 1.04 m/s² | 11 % |
+| 9 m/s, from 125°, new | 7.3 / 9.4 kn | 2.9° | 0.44 m/s² | 0 % |
+
+Pitch angle includes following the wave slope, so it need not shrink much; the harsh bouncing shows in the acceleration.
+In the 6 m/s sailing case the new model pitches and heels (rms 4.3° against 2.9°) a little more than the earlier one.
+The capsize drill's fit to the video changed both ways (rms error of the three variants 36 / 33 / 40° before,
+26 / 41 / 51° now); nothing was tuned to it.
+- **Not validated at all:** motions in waves, behaviour above 9 kn, anything heeled or yawed.
+
+## How much to trust each part
+
+| Part | Basis |
+| --- | --- |
+| Upright resistance, 2 to 9 kn | Tank data |
+| Steady trim and rise | Tank data + hull geometry (rise: see the note below) |
+| Added mass | Strip theory with a judgement factor |
+| Damping ratios | Assumed |
+| Changing planing lift | Flat-plate theory with a judgement factor |
+| Couple fade, centre of changing lift | Assumed |
+| Side force, cross-flow, downwash | Textbook approximations |
+
+**Note on the sinkage data.** In `BuoyancyTests/reference/day_nixon_2014_reference.csv` the sinkage column is labelled
+"positive down", but its signs look opposite to the paper's text (sinkage turning negative as the boat starts to plane,
+about 6.5 kn), and its low-speed values are not near zero. The model takes zero rise up to 6 kn and then the magnitude of
+the high-speed values as rise. Check this against the paper's figure before quoting it.
+
+## Still missing
+
+- Resistance changes with heel, leeway, trim by crew weight, and in a seaway (only what the motions themselves add).
+- Wind drag on hull and sailor.
+- The boat's own wave interacting with it, and spray.
+- Ventilation of rudder and board near the surface.
+- Frequency dependence and memory of added mass and damping.
+- Proper forces on a swamped or capsized hull (the current ones are only kept from misbehaving).
+
+## To read further
+
+- J. N. Newman, *Marine Hydrodynamics* (1977): added mass, waves, strip ideas.
+- O. M. Faltinsen, *Sea Loads on Ships and Offshore Structures* (1990): seakeeping and damping.
+- O. M. Faltinsen, *Hydrodynamics of High-Speed Marine Vehicles* (2005): planing and porpoising.
+- D. Savitsky, "Hydrodynamic design of planing hulls", *Marine Technology* (1964).
+- N. Salvesen, E. O. Tuck, O. Faltinsen, "Ship motions and sea loads", *SNAME Transactions* (1970): strip theory.
+- L. Larsson, R. Eliasson, *Principles of Yacht Design*: resistance and foils for sailing boats.
+- Day & Nixon (2014): the Laser tank tests used here.

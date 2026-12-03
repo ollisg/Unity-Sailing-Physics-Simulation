@@ -20,19 +20,26 @@ public class SailingProbe : MonoBehaviour
     string _stage = "idle";
     static float _vdOverride = -1f;
     static string _modeOverride = null;   // third word of the flag: columns or plane
+    // BuoyancyTests/run_probe.flag: "<1 waves | 2 flat> [verticalDrag, -1 = keep] [columns|plane] [wind m/s] [from deg] [sheet deg] [old|new hydrodynamics]"
+    static float[] _case = null;
+    static bool _oldModel;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Bootstrap()
     {
         int req = PlayerPrefs.GetInt(RequestKey, 0);
         string flag = Path.Combine(Application.dataPath, "..", "BuoyancyTests", "run_probe.flag");
-        if (req <= 0 && File.Exists(flag)) { var parts = File.ReadAllText(flag).Trim().Split(' '); int.TryParse(parts[0], out req); if (parts.Length > 1) float.TryParse(parts[1], NumberStyles.Float, CultureInfo.InvariantCulture, out _vdOverride); if (parts.Length > 2) _modeOverride = parts[2].ToLowerInvariant(); File.Delete(flag); }
+        if (req <= 0 && File.Exists(flag)) { var parts = File.ReadAllText(flag).Trim().Split(' '); int.TryParse(parts[0], out req); if (parts.Length > 1) float.TryParse(parts[1], NumberStyles.Float, CultureInfo.InvariantCulture, out _vdOverride); if (parts.Length > 2) _modeOverride = parts[2].ToLowerInvariant();
+            if (parts.Length > 5) _case = new[] { float.Parse(parts[3], CultureInfo.InvariantCulture), float.Parse(parts[4], CultureInfo.InvariantCulture), float.Parse(parts[5], CultureInfo.InvariantCulture) };
+            _oldModel = parts.Length > 6 && parts[6].ToLowerInvariant() == "old"; File.Delete(flag); }
         if (req <= 0) return;
         PlayerPrefs.DeleteKey(RequestKey); PlayerPrefs.Save();
         var h = FindAnyObjectByType<HullBuoyancy>(FindObjectsInactive.Include);
         if (h == null) return;
         var p = h.GetComponent<SailingProbe>(); if (p == null) p = h.gameObject.AddComponent<SailingProbe>();
         p.flatSea = req == 2;
+        if (_case != null) { p.windSpeed = _case[0]; p.windFromDeg = _case[1]; p.sheetDeg = _case[2]; }
+        if (_oldModel) h.useHydrodynamics = false;
         if (_vdOverride > 0f) h.verticalDrag = _vdOverride;
         if (_modeOverride == "plane") h.mode = BuoyancyMode.Plane; else if (_modeOverride == "columns") h.mode = BuoyancyMode.Columns;
         p.StartCoroutine(p.Run(h));
@@ -62,7 +69,9 @@ public class SailingProbe : MonoBehaviour
         if (!flatSea && sea != null) sea.SnapToWeather();   // the sea at full strength from the start, the same in every run
         float headTarget = Mathf.Atan2(fwd.x, fwd.z) * Mathf.Rad2Deg;
 
-        var csv = new StringBuilder("t,speed_kn,trim_deg_bow_up,heel_deg,rudder_wet,board_wet,rudder_fy_N,board_fy_N,sail_drive_N,sail_h_m,wave_h_cm\n");
+        var csv = new StringBuilder("t,speed_kn,trim_deg_bow_up,heel_deg,rudder_wet,board_wet,rudder_fy_N,board_fy_N,sail_force_N,sail_h_m,wave_h_cm,heading_err_deg,awa_deg,boom_deg,drive_N,leeway_deg\n");
+        float sumErr = 0f, sumDrive = 0f;
+        float lastVy = rb.linearVelocity.y, sumAcc2 = 0f, maxSpeed = 0f;
         float t0 = Time.time, nextLog = 0f, minTrim = 99, maxTrim = -99, minWet = 1, sumTrim = 0; int n = 0; float hikeI = 0;
         FoilForces.Foil ru = null, cb = null;
         foreach (var f in foils.foils) { if (f == null) continue; if (f.isRudder) ru = f; else cb = f; }
@@ -70,10 +79,18 @@ public class SailingProbe : MonoBehaviour
         {
             yield return new WaitForFixedUpdate();
             float t = Time.time - t0;
+            float accUp = (rb.linearVelocity.y - lastVy) / Time.fixedDeltaTime; lastVy = rb.linearVelocity.y;
+            if (t > 8f) { sumAcc2 += accUp * accUp; maxSpeed = Mathf.Max(maxSpeed, rb.linearVelocity.magnitude); }
             Vector3 f3 = Vector3.ProjectOnPlane(hull.HullForward, Vector3.up).normalized;
             float head = Mathf.Atan2(f3.x, f3.z) * Mathf.Rad2Deg;
             float err = Mathf.DeltaAngle(head, headTarget);
-            foils.rudderAngle = Mathf.Clamp(-0.8f * err - 0.5f * rb.angularVelocity.y * Mathf.Rad2Deg * 0.1f, -20f, 20f);
+            // err = target - heading, and positive rudder turns to starboard (heading increases), so the rudder follows err;
+            // the yaw-rate term opposes the turn
+            foils.rudderAngle = Mathf.Clamp(0.8f * err - 0.05f * rb.angularVelocity.y * Mathf.Rad2Deg, -20f, 20f);
+            // apparent wind angle: between the bow and where the apparent wind comes from, + = from starboard
+            Vector3 apparent = weather.WindVector - Vector3.ProjectOnPlane(rb.linearVelocity, Vector3.up);
+            float awa = Vector3.SignedAngle(f3, -apparent, Vector3.up);
+            float drive = cloth != null ? Vector3.Dot(cloth.SailForce, f3) : 0f;
             float heel = hull.HeelDeg;
             if (sailor != null) { hikeI = Mathf.Clamp(hikeI - 0.0004f * heel, -1f, 1f); sailor.hike = Mathf.Clamp(-0.04f * heel + hikeI, -1f, 1f); }
             float trim = Mathf.Asin(Mathf.Clamp(hull.HullForward.y, -1f, 1f)) * Mathf.Rad2Deg;
@@ -81,22 +98,23 @@ public class SailingProbe : MonoBehaviour
             {
                 minTrim = Mathf.Min(minTrim, trim); maxTrim = Mathf.Max(maxTrim, trim); sumTrim += trim; n++; trims.Add(trim);
                 if (ru != null) { minWet = Mathf.Min(minWet, ru.wetFraction); rudWet.Add(ru.wetFraction); }
+                sumErr += Mathf.Abs(err); sumDrive += drive;
                 frameMs.Add(Time.unscaledDeltaTime * 1000f); sumSpeed += rb.linearVelocity.magnitude; sumHeel2 += heel * heel;
             }
             if (t >= nextLog)
             {
                 nextLog += 0.25f;
                 float kn = rb.linearVelocity.magnitude * 1.94384f;
-                csv.AppendLine(string.Format(Inv, "{0:F2},{1:F2},{2:F2},{3:F1},{4:F2},{5:F2},{6:F1},{7:F1},{8:F1},{9:F2},{10:F1}",
+                csv.AppendLine(string.Format(Inv, "{0:F2},{1:F2},{2:F2},{3:F1},{4:F2},{5:F2},{6:F1},{7:F1},{8:F1},{9:F2},{10:F1},{11:F1},{12:F1},{13:F1},{14:F1},{15:F1}",
                     t, kn, trim, heel, ru != null ? ru.wetFraction : 0, cb != null ? cb.wetFraction : 0,
                     ru != null ? ru.lift.y + ru.drag.y : 0, cb != null ? cb.lift.y + cb.drag.y : 0,
                     cloth != null ? cloth.SailForce.magnitude : 0, cloth != null ? cloth.CentreOfEffort.y - rb.worldCenterOfMass.y : 0,
-                    sea != null ? sea.LiveWaveHeight * 100f : 0));
+                    sea != null ? sea.LiveWaveHeight * 100f : 0, err, awa, rig.SignedAngleDeg, drive, foils.LeewayDeg));
             }
         }
         string dir = Path.Combine(Application.dataPath, "..", "BuoyancyTests");
         Directory.CreateDirectory(dir);
-        string tag = (flatSea ? "_flat" : "") + (_modeOverride != null ? "_" + _modeOverride : "");
+        string tag = (flatSea ? "_flat" : "") + (_modeOverride != null ? "_" + _modeOverride : "") + (_case != null ? "_wind" + windSpeed.ToString("0", Inv) : "") + (_oldModel ? "_old" : "");
         File.WriteAllText(Path.Combine(dir, "sailing_probe" + tag + ".csv"), csv.ToString());
         string rep = $"verticalDrag {hull.verticalDrag:F0}  " + $"SAILING PROBE {(flatSea ? "flat sea" : "sea as set")}, wind {windSpeed} m/s from {windFromDeg}°, sheet {sheetDeg}°: trim (bow up +) mean {sumTrim / Mathf.Max(n, 1):F2}°, range {minTrim:F2}..{maxTrim:F2}°, lowest rudder wet fraction {minWet:F2}";
         // summary for the mode comparison: how much the stern lifts and how unsteady the trim is
@@ -107,7 +125,8 @@ public class SailingProbe : MonoBehaviour
         frameMs.Sort(); float meanMs = 0f; foreach (var x in frameMs) meanMs += x; meanMs /= Mathf.Max(frameMs.Count, 1);
         float p95 = frameMs.Count > 0 ? frameMs[Mathf.Min(frameMs.Count - 1, (int)(frameMs.Count * 0.95f))] : 0f;
         string sum = $"\n   buoyancy mode {hull.mode}; trim std dev {sdTrim:F2}°; rudder wet fraction mean {meanWet:F2}, below 0.5 for {pctDry:F1} % of the time; " +
-                     $"mean speed {sumSpeed / Mathf.Max(n, 1) * 1.94384f:F2} kn; heel rms {Mathf.Sqrt(sumHeel2 / Mathf.Max(n, 1)):F1}°; frame time mean {meanMs:F1} ms, 95th percentile {p95:F1} ms";
+                     $"mean speed {sumSpeed / Mathf.Max(n, 1) * 1.94384f:F2} kn; heel rms {Mathf.Sqrt(sumHeel2 / Mathf.Max(n, 1)):F1}°; mean heading error {sumErr / Mathf.Max(n, 1):F1}°; mean sail drive {sumDrive / Mathf.Max(n, 1):F0} N; frame time mean {meanMs:F1} ms, 95th percentile {p95:F1} ms";
+        sum += $"; max speed {maxSpeed * 1.94384f:F2} kn; vertical acceleration rms {Mathf.Sqrt(sumAcc2 / Mathf.Max(n, 1)):F2} m/s²; hydrodynamics {(hull.useHydrodynamics ? "on" : "off (earlier model)")}";
         rep += sum;
         File.WriteAllText(Path.Combine(dir, "sailing_probe_report" + tag + ".txt"), rep);
         File.AppendAllText(Path.Combine(dir, "sailing_probe_modes.csv"), (File.Exists(Path.Combine(dir, "sailing_probe_modes.csv")) ? "" : "time,mode,sea,trim_mean_deg,trim_sd_deg,trim_min_deg,trim_max_deg,rudder_wet_mean,rudder_wet_min,rudder_dry_pct,speed_kn,heel_rms_deg,frame_ms_mean,frame_ms_p95\n") +

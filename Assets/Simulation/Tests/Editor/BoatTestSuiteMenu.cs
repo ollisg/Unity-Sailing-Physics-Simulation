@@ -13,6 +13,9 @@ public static class BoatTestSuiteMenu
     [MenuItem("Tools/Boat/Tests/Run Sail Aerodynamics Only")]
     static void Aero() { Run(TestCategory.SailAerodynamics); }
 
+    [MenuItem("Tools/Boat/Tests/Run Hydrodynamics Only (towing, decay, waves)")]
+    static void Hydrodynamics() { Run(TestCategory.Hydrodynamics); }
+
     [MenuItem("Tools/Boat/Tests/Run Hydrostatics In Both Buoyancy Modes (columns vs plane)")]
     static void Modes() { Run(TestCategory.BuoyancyModes); }
 

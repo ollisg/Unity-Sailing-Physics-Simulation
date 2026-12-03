@@ -17,6 +17,11 @@ using UnityEngine;
 /// AR is the effective aspect ratio: the hull above a centreboard acts like a mirror and roughly
 /// doubles it.
 ///
+/// With the hull's Use Hydrodynamics on, three more things happen:
+///   - AR follows the wet part of the span, so a rudder half out of the water is also a stubbier wing,
+///   - the centreboard's wake (downwash) turns the water that reaches the rudder,
+///   - each foil adds the water it would have to accelerate sideways (added mass, see AddedMass).
+///
 /// This is what lets a boat sail upwind (the centreboard turns the sail's sideways push into
 /// forward motion), steers it (rudder) and damps rolling (the board's tip swings sideways
 /// through the water when the boat rolls).
@@ -68,6 +73,11 @@ public class FoilForces : MonoBehaviour
     [Tooltip("Orbital water motion shrinks with depth; use it at the foil's depth (else surface value).")]
     public bool depthDecay = true;
 
+    [Header("Interaction and added mass (hull's Use Hydrodynamics on)")]
+    [Tooltip("Strength of the centreboard's downwash at the rudder, as a share of the far-wake value 2 C_L / (π e AR). 0 = off.")]
+    [Range(0f, 1f)] public float downwash = 0.6f;
+    public bool foilAddedMass = true;
+
     [Header("Debug")]
     public bool drawForces = true;
 
@@ -79,6 +89,8 @@ public class FoilForces : MonoBehaviour
     HullBuoyancy _hull;
     GerstnerWaveController _waves;
     Vector3 _bowL; // bow direction, boat-root local
+    AddedMass _added;
+    Vector3 _wake;  // change of the water velocity behind the centreboard this step
 
     public float SpeedKnots => speedKnots;
     public float LeewayDeg => leewayDeg;
@@ -189,8 +201,12 @@ public class FoilForces : MonoBehaviour
         speedKnots = vFlat.magnitude * 1.943844f;
         leewayDeg = vFlat.sqrMagnitude > 0.01f ? Vector3.SignedAngle(Vector3.ProjectOnPlane(bow, Vector3.up), vFlat, Vector3.up) : 0f;
 
-        foreach (var f in foils) if (f != null) ApplyFoil(f);
+        _wake = Vector3.zero;
+        foreach (var f in foils) if (f != null && !f.isRudder) ApplyFoil(f);     // the centreboard first: its wake reaches the rudder
+        foreach (var f in foils) if (f != null && f.isRudder) ApplyFoil(f);
     }
+
+    bool Hydro => _hull != null && _hull.useHydrodynamics;
 
     void ApplyFoil(Foil f)
     {
@@ -225,6 +241,19 @@ public class FoilForces : MonoBehaviour
         }
 
         Vector3 flow = waterVel - _rb.GetPointVelocity(cp);           // water velocity past the foil
+        if (Hydro && f.isRudder) flow += _wake;
+
+        // the water the foil would have to push aside when accelerated across itself: a flat strip, ρπc²/4 per metre,
+        // less for a short span
+        if (Hydro && foilAddedMass)
+        {
+            if (_added == null) _added = GetComponent<AddedMass>();
+            if (_added != null)
+            {
+                float wetSpan = f.span * f.wetFraction, ratio = f.chord / Mathf.Max(wetSpan, 0.05f);
+                _added.AddAlong(cp, normal, waterDensity * Mathf.PI * 0.25f * f.chord * f.chord * wetSpan / Mathf.Sqrt(1f + ratio * ratio));
+            }
+        }
         flow = Vector3.ProjectOnPlane(flow, spanDir);                  // spanwise flow makes no lift
         float U = flow.magnitude;
         f.flowSpeed = U;
@@ -233,7 +262,8 @@ public class FoilForces : MonoBehaviour
 
         float alpha = Mathf.Atan2(Vector3.Dot(fd, normal), Vector3.Dot(fd, chord)); // -π..π
         f.angleOfAttackDeg = alpha * Mathf.Rad2Deg;
-        Coefficients(alpha, Mathf.Max(f.aspectRatio, 0.1f), out float cl, out float cd);
+        float ar = Hydro ? Mathf.Max(f.aspectRatio * f.wetFraction, 0.5f) : Mathf.Max(f.aspectRatio, 0.1f);
+        Coefficients(alpha, ar, out float cl, out float cd);
 
         float q = 0.5f * waterDensity * U * U * f.area * f.wetFraction;
         Vector3 liftDir = Vector3.Cross(spanDir, fd).normalized;         // ⟂ flow, ≈ +normal at small α
@@ -252,6 +282,8 @@ public class FoilForces : MonoBehaviour
             return;
         }
         _rb.AddForceAtPosition(force, cp);
+        if (Hydro && !f.isRudder && f.lift.sqrMagnitude > 1e-6f)
+            _wake = -f.lift.normalized * (U * downwash * 2f * Mathf.Abs(cl) / (Mathf.PI * spanEfficiency * ar));
 
         if (drawForces)
         {

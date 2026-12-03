@@ -52,7 +52,14 @@ public class HullBuoyancy : MonoBehaviour, GerstnerWaveController.IFoamEmitter, 
     [Tooltip("Plane mode: cross-sections for the station report and the midship section.")]
     [Range(10, 120)] public int stationCount = 40;
 
-    [Header("Water drag (N per m/s, whole hull submerged)")]
+    [Header("Hydrodynamics")]
+    [Tooltip("On: tank-data resistance, added mass, wave radiation damping, planing lift and the wave-slope force " +
+             "(HullHydrodynamics, added at Play). Off: the earlier model with plain linear drag, kept for comparison.")]
+    public bool useHydrodynamics = true;
+    [Tooltip("Hydrodynamics on: drag coefficient of water crossing the hull sideways (the underwater side area is measured).")]
+    [Min(0f)] public float crossFlowDrag = 1f;
+
+    [Header("Water drag of the earlier model (N per m/s, whole hull submerged; used with Hydrodynamics off)")]
     [Tooltip("Along the hull. Low: the hull glides.")]
     [Min(0f)] public float forwardDrag = 40f;
     [Tooltip("Across the hull. High: the centreboard and hull resist sliding sideways.")]
@@ -151,6 +158,7 @@ public class HullBuoyancy : MonoBehaviour, GerstnerWaveController.IFoamEmitter, 
         }
 
         BuildPlaneGeometry();
+        if (useHydrodynamics && GetComponent<HullHydrodynamics>() == null) gameObject.AddComponent<HullHydrodynamics>();
         float weight = _rb.mass * Physics.gravity.magnitude;
         floatingDraft = FindDraft(_rb.mass);
         reserveBuoyancy = waterDensity * Physics.gravity.magnitude * hullVolume / Mathf.Max(weight, 1e-3f);
@@ -425,8 +433,12 @@ public class HullBuoyancy : MonoBehaviour, GerstnerWaveController.IFoamEmitter, 
         _foamCount = 0;
         _waveCount = 0;
         bool plane = mode == BuoyancyMode.Plane && _hv != null;
+        bool hydro = useHydrodynamics;
+        if (hydro) UpdateFootprint();
         Vector3 pc = default; float pbx = 0f, pbz = 0f;
-        if (plane) FitWaterPlane(out pc, out pbx, out pbz);
+        if (plane && hydro) { pc = _footCentre; pc.y = _water.height; pbx = _water.slopeX; pbz = _water.slopeZ; }
+        else if (plane) FitWaterPlane(out pc, out pbx, out pbz);
+        float shareSum = 0f;
         if (_alongHalf <= 0f)
         {
             float lo = float.MaxValue, hi = float.MinValue;
@@ -460,9 +472,18 @@ public class HullBuoyancy : MonoBehaviour, GerstnerWaveController.IFoamEmitter, 
             // drag against the moving water, per hull axis
             Vector3 rel = waterVel - _rb.GetPointVelocity(p);
             float share = f * c.area / _totalArea;
-            Vector3 drag = fwd * (Vector3.Dot(rel, fwd) * forwardDrag)
-                         + side * (Vector3.Dot(rel, side) * sideDrag)
-                         + up * (Vector3.Dot(rel, up) * verticalDrag);
+            shareSum += share;
+            Vector3 drag;
+            if (hydro)
+            {
+                // only water crossing the hull sideways is left to the columns; along and up/down are HullHydrodynamics' job
+                float vs = Vector3.Dot(rel, side);
+                drag = side * (0.5f * waterDensity * crossFlowDrag * LateralArea * Mathf.Abs(vs) * vs / Mathf.Max(_shareSum, 0.03f));
+            }
+            else
+                drag = fwd * (Vector3.Dot(rel, fwd) * forwardDrag)
+                     + side * (Vector3.Dot(rel, side) * sideDrag)
+                     + up * (Vector3.Dot(rel, up) * verticalDrag);
             _rb.AddForceAtPosition(drag * share, p);
 
             // foam where the column cuts the surface (the waterline): from speed through the water, and from splashing
@@ -497,12 +518,39 @@ public class HullBuoyancy : MonoBehaviour, GerstnerWaveController.IFoamEmitter, 
             if (cl.volume > 1e-6f)
             {
                 float fbp = waterDensity * g * cl.volume;
-                _rb.AddForceAtPosition(Vector3.up * fbp, cl.cb);
+                // hydrodynamics on: the upthrust leans with the water surface, which is what lets a wave push the boat
+                // downhill (surfing). Its vertical part stays the weight of the displaced water.
+                Vector3 push = hydro ? new Vector3(-pbx, 1f, -pbz) : Vector3.up;
+                _rb.AddForceAtPosition(push * fbp, cl.cb);
                 sub = cl.volume; lift = fbp;
             }
         }
+        _shareSum = shareSum;
         submergedVolume = sub;
         buoyancy = lift;
+    }
+
+    // ---------- the water under the hull, averaged over its footprint ----------
+
+    GerstnerWaveController.Footprint _water;
+    Vector3 _footCentre;
+    float _shareSum;
+
+    /// <summary>The wave surface averaged over the hull's footprint this physics step (Hydrodynamics on).</summary>
+    public GerstnerWaveController.Footprint Water => _water;
+    /// <summary>Underwater side area of the hull at rest (m²), measured by HullHydrodynamics.</summary>
+    public float LateralArea { get; set; } = 0.25f;
+    public float SubmergedVolume => submergedVolume;
+    public float FloatingDraft => floatingDraft;
+
+    void UpdateFootprint()
+    {
+        Vector3 f = _fwdL.normalized, s = _sideL.normalized;
+        Vector3 o = transform.TransformPoint(f * (0.5f * (_pu0 + _pu1)) + s * (0.5f * (_ps0 + _ps1)));
+        _footCentre = o;
+        if (flatWater) { _water = new GerstnerWaveController.Footprint { height = waves.BaseHeight }; return; }
+        _water = waves.SampleFootprint(o, HullForward, 0.5f * PlaneSpanAlong * (_pu1 - _pu0), 0.5f * PlaneSpanAcross * (_ps1 - _ps0),
+                                       Vector3.ProjectOnPlane(_rb.GetPointVelocity(o), Vector3.up));
     }
 
     // ---------- plane mode: the real hull mesh cut by a plane fitted to the water ----------
