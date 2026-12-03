@@ -8,13 +8,17 @@ using UnityEngine.InputSystem;
 ///   A / D (or left stick left/right)     hike toward the + side / the - side -> SailorPose.hike (-1..1)
 ///                                        0 = ducked in the middle; holding D past 0 carries the sailor
 ///                                        over (mirrored) to the other side
-///   W / S (or left stick up/down)        ease / trim the sheet (boom line) -> BoomRig.sheetMaxAngle
-///   Left / Right arrow                   rudder
+///   W / S (or left stick up/down)        move forward (towards the sail) / aft (towards the rudder)
+///                                        -> SailorPose.foreAft (m from the starting spot)
+///   Up / Down arrow (right stick)        ease / pull in the mainsheet (boom line) -> BoomRig.sheetMaxAngle
+///   Left / Right arrow (triggers)        rudder
+///   R / F (d-pad up / down)              raise / lower the centreboard -> FoilForces.boardUp
 ///   Wind dial (top right, mouse)         click or hold the left mouse button inside the circle: the
 ///                                        wind vector points from the centre to the mouse. Centre = calm,
 ///                                        edge = Max Wind Speed. Seen from above: right = +X, up = +Z.
 /// Hiking moves the sailor's mass outboard (SailorMassModel + BoatMassModel), so with buoyancy
-/// on, the boat heels to the other side. The sheet sets how far the boom may swing out.
+/// on, the boat heels to the other side. Moving fore or aft trims the boat and changes the hull's
+/// drag (HullHydrodynamics). The sheet sets how far the boom may swing out.
 /// A small on-screen readout shows the values.
 /// </summary>
 [DisallowMultipleComponent]
@@ -34,10 +38,18 @@ public class BoatControls : MonoBehaviour
     [Tooltip("Hike change per second while a key is held.")]
     [Min(0f)] public float hikeSpeed = 0.7f;
 
+    [Header("Moving fore and aft")]
+#if ENABLE_INPUT_SYSTEM
+    public Key forwardKey = Key.W;
+    public Key aftKey = Key.S;
+#endif
+    [Tooltip("Metres per second while a key is held. The limits are on the sailor (Fore Aft Range).")]
+    [Min(0f)] public float moveSpeed = 0.5f;
+
     [Header("Mainsheet")]
 #if ENABLE_INPUT_SYSTEM
-    public Key easeKey = Key.W;
-    public Key trimKey = Key.S;
+    public Key sheetEaseKey = Key.UpArrow;
+    public Key sheetTrimKey = Key.DownArrow;
 #endif
     [Tooltip("Sheet change in degrees per second while a key is held.")]
     [Min(0f)] public float sheetSpeed = 30f;
@@ -55,11 +67,19 @@ public class BoatControls : MonoBehaviour
     [Tooltip("Let go of the keys and the rudder centres itself (degrees per second, 0 = stays put).")]
     [Min(0f)] public float rudderReturnSpeed = 45f;
 
+    [Header("Centreboard")]
+#if ENABLE_INPUT_SYSTEM
+    public Key boardRaiseKey = Key.R;
+    public Key boardLowerKey = Key.F;
+#endif
+    [Tooltip("Share of the board raised or lowered per second while a key is held.")]
+    [Min(0f)] public float boardSpeed = 0.5f;
+
     [Header("Wind dial")]
     public bool showWindDial = true;
     [Min(60f)] public float windDialSize = 150f;
-    [Tooltip("Wind speed at the edge of the dial (m/s).")]
-    [Min(1f)] public float maxWindSpeed = 20f;
+    [Tooltip("Wind speed at the edge of the dial.")]
+    [Knots(1f)] public float maxWindSpeed = 20f;
 
     [Header("Readout")]
     public bool showReadout = true;
@@ -72,6 +92,7 @@ public class BoatControls : MonoBehaviour
     [Min(5f)] public float speedWindow = 30f;
 
     float _hike;
+    HullHydrodynamics _hydro;
     FoilForces _foils;
     HullBuoyancy _buoy;
 
@@ -129,30 +150,41 @@ public class BoatControls : MonoBehaviour
     void Update()
     {
         SampleSpeed();
-        float hikeIn = 0f, sheetIn = 0f, steerIn = 0f;
+        float hikeIn = 0f, moveIn = 0f, sheetIn = 0f, steerIn = 0f, boardIn = 0f;
 #if ENABLE_INPUT_SYSTEM
         var kb = Keyboard.current;
         if (kb != null)
         {
             if (kb[hikeOutKey].isPressed) hikeIn += 1f;
             if (kb[hikeInKey].isPressed) hikeIn -= 1f;
-            if (kb[easeKey].isPressed) sheetIn += 1f;
-            if (kb[trimKey].isPressed) sheetIn -= 1f;
+            if (kb[forwardKey].isPressed) moveIn += 1f;
+            if (kb[aftKey].isPressed) moveIn -= 1f;
+            if (kb[sheetEaseKey].isPressed) sheetIn += 1f;
+            if (kb[sheetTrimKey].isPressed) sheetIn -= 1f;
             if (kb[steerRightKey].isPressed) steerIn += 1f;
             if (kb[steerLeftKey].isPressed) steerIn -= 1f;
+            if (kb[boardRaiseKey].isPressed) boardIn += 1f;
+            if (kb[boardLowerKey].isPressed) boardIn -= 1f;
         }
         var pad = Gamepad.current;
         if (pad != null)
         {
             float y = pad.leftStick.ReadValue().y;
-            if (Mathf.Abs(y) > 0.15f) sheetIn += y;
+            if (Mathf.Abs(y) > 0.15f) moveIn += y;
+            float s = pad.rightStick.ReadValue().y;
+            if (Mathf.Abs(s) > 0.15f) sheetIn += s;
             float x = pad.leftStick.ReadValue().x;
             if (Mathf.Abs(x) > 0.15f) hikeIn -= x;
             steerIn += pad.rightTrigger.ReadValue() - pad.leftTrigger.ReadValue();
+            boardIn += pad.dpad.ReadValue().y;
         }
 #else
-        hikeIn = Input.GetAxisRaw("Horizontal");
-        sheetIn = Input.GetAxisRaw("Vertical");
+        float Held(KeyCode plus, KeyCode minus) => (Input.GetKey(plus) ? 1f : 0f) - (Input.GetKey(minus) ? 1f : 0f);
+        hikeIn = Held(KeyCode.A, KeyCode.D);
+        moveIn = Held(KeyCode.W, KeyCode.S);
+        sheetIn = Held(KeyCode.UpArrow, KeyCode.DownArrow);
+        steerIn = Held(KeyCode.RightArrow, KeyCode.LeftArrow);
+        boardIn = Held(KeyCode.R, KeyCode.F);
 #endif
         float dt = Time.deltaTime;
         if (_foils != null)
@@ -161,12 +193,17 @@ public class BoatControls : MonoBehaviour
             if (steerIn != 0f) r += Mathf.Clamp(steerIn, -1f, 1f) * rudderSpeed * dt;
             else r = Mathf.MoveTowards(r, 0f, rudderReturnSpeed * dt);
             _foils.rudderAngle = Mathf.Clamp(r, -maxRudderAngle, maxRudderAngle);
+            if (boardIn != 0f)
+                _foils.boardUp = Mathf.Clamp(_foils.boardUp + Mathf.Clamp(boardIn, -1f, 1f) * boardSpeed * dt, 0f, FoilForces.MaxBoardUp);
         }
         if (sailor != null)
         {
             if (hikeIn != 0f) _hike = Mathf.Clamp(_hike + Mathf.Clamp(hikeIn, -1f, 1f) * hikeSpeed * dt, -1f, 1f);
             else _hike = sailor.hike; // the Inspector slider still works when no key is held
             sailor.hike = _hike;
+            if (moveIn != 0f)
+                sailor.foreAft = Mathf.Clamp(sailor.foreAft + Mathf.Clamp(moveIn, -1f, 1f) * moveSpeed * dt,
+                                             sailor.foreAftRange.x, sailor.foreAftRange.y);
         }
         if (rig != null && sheetIn != 0f)
             rig.sheetMaxAngle = Mathf.Clamp(rig.sheetMaxAngle + Mathf.Clamp(sheetIn, -1f, 1f) * sheetSpeed * dt,
@@ -226,9 +263,9 @@ public class BoatControls : MonoBehaviour
         if (_dragWind && (e.type == EventType.MouseDown || e.type == EventType.MouseDrag))
         {
             Vector2 v = e.mousePosition - centre; v.y = -v.y;        // up on the screen = +Z
-            float speed = Mathf.Clamp01(v.magnitude / radius) * maxWindSpeed;
+            float speed = Mathf.Round(Mathf.Clamp01(v.magnitude / radius) * maxWindSpeed / KnotsAttribute.MsPerKnot) * KnotsAttribute.MsPerKnot;   // whole knots
             float dir = v.sqrMagnitude < 1f ? weather.windDirection : Mathf.Repeat(Mathf.Atan2(v.y, v.x) * Mathf.Rad2Deg, 360f);
-            weather.SetWind(speed < 0.15f ? 0f : speed, dir);
+            weather.SetWind(speed, dir);
             e.Use();
         }
         if (e.type == EventType.MouseUp) _dragWind = false;
@@ -253,8 +290,8 @@ public class BoatControls : MonoBehaviour
             Line(tip, tip - dirV * h - side * h * 0.5f, 3f, arrow);
         }
         GUI.DrawTexture(new Rect(centre.x - 3, centre.y - 3, 6, 6), _white);
-        if (_tDial.Stale(Mathf.RoundToInt(weather.windSpeed * 10f), Mathf.RoundToInt(weather.windDirection)))
-            _tDial.Text = $"Wind {weather.windSpeed:F1} m/s  {weather.windDirection:F0}°";
+        if (_tDial.Stale(Mathf.RoundToInt(weather.windSpeed / KnotsAttribute.MsPerKnot * 10f), Mathf.RoundToInt(weather.windDirection)))
+            _tDial.Text = $"Wind {weather.windSpeed / KnotsAttribute.MsPerKnot:F1} kn  {weather.windDirection:F0}°";
         GUI.Label(new Rect(rect.x - 20, rect.yMax + 2, size + 40, 20), _tDial.Text, label);
     }
 
@@ -271,7 +308,7 @@ public class BoatControls : MonoBehaviour
     }
     readonly HudText _tDial = new HudText(), _tHike = new HudText(), _tSheet = new HudText(), _tHeel = new HudText(), _tRudder = new HudText(),
                      _tSpeed = new HudText(), _tSailPush = new HudText(), _tSailEff = new HudText(), _tWind = new HudText(),
-                     _tMeterNow = new HudText(), _tMeterAvg = new HudText(), _tMeterBest = new HudText();
+                     _tMeterNow = new HudText(), _tMeterAvg = new HudText(), _tMeterBest = new HudText(), _tSeat = new HudText(), _tBoard = new HudText();
     GUIStyle _label10, _bold22;
     GUIStyle Label10() => _label10 ?? (_label10 = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontSize = 10 });
     static int Q(float v, float scale) => Mathf.RoundToInt(v * scale);
@@ -284,31 +321,40 @@ public class BoatControls : MonoBehaviour
         WindDial();
         if (!showReadout) return;
         if (Event.current.type != EventType.Repaint) return;   // the labels below only draw on repaint
-        var r = new Rect(10, 10, 260, (_foils != null ? 102 : 66) + 54);
+        var r = new Rect(10, 10, 260, (_foils != null ? 138 : 84) + 54);
         GUI.Box(r, GUIContent.none);
         float hike = sailor != null ? sailor.hike : 0f;
         if (_tHike.Stale(Q(hike, 100f))) _tHike.Text = $"Hike  {hike:+0.00;-0.00;0.00}   (A + / D -)";
         GUI.Label(new Rect(18, 14, 250, 20), _tHike.Text);
+        if (_hydro == null) _hydro = GetComponent<HullHydrodynamics>();
+        float seat = sailor != null ? sailor.ForeAftShown : 0f;
+        float drag = _hydro != null ? (_hydro.TrimDragFactor - 1f) * 100f : 0f;
+        if (_tSeat.Stale(Q(seat, 100f), Q(drag, 1f)))
+            _tSeat.Text = $"Seat  {Mathf.Abs(seat):F2} m {(seat < -0.005f ? "aft" : "fwd")}   hull drag {drag:+0;-0;0} %   (W / S)";
+        GUI.Label(new Rect(18, 32, 250, 20), _tSeat.Text);
         float sheet = rig != null ? rig.sheetMaxAngle : 0f;
-        if (_tSheet.Stale(Q(sheet, 1f))) _tSheet.Text = $"Sheet {sheet:F0}°   (W ease / S trim)";
-        GUI.Label(new Rect(18, 32, 250, 20), _tSheet.Text);
+        if (_tSheet.Stale(Q(sheet, 1f))) _tSheet.Text = $"Sheet {sheet:F0}°   (↑ ease / ↓ pull in)";
+        GUI.Label(new Rect(18, 50, 250, 20), _tSheet.Text);
         if (_buoy == null) _buoy = GetComponent<HullBuoyancy>();
         if (_buoy != null)
         {
             float heel = _buoy.HeelDeg, pitch = _buoy.PitchDeg;
             if (_tHeel.Stale(Q(heel, 10f), Q(pitch, 10f))) _tHeel.Text = $"Heel  {heel:F1}°   Pitch {pitch:F1}°";
-            GUI.Label(new Rect(18, 50, 250, 20), _tHeel.Text);
+            GUI.Label(new Rect(18, 68, 250, 20), _tHeel.Text);
         }
         if (_foils != null)
         {
             if (_tRudder.Stale(Q(_foils.rudderAngle, 1f))) _tRudder.Text = $"Rudder {_foils.rudderAngle:F0}°   (← / →)";
-            GUI.Label(new Rect(18, 68, 250, 20), _tRudder.Text);
+            GUI.Label(new Rect(18, 86, 250, 20), _tRudder.Text);
             if (_tSpeed.Stale(Q(_foils.SpeedKnots, 10f), Q(_foils.LeewayDeg, 1f))) _tSpeed.Text = $"Speed {_foils.SpeedKnots:F1} kn   Leeway {_foils.LeewayDeg:F0}°";
-            GUI.Label(new Rect(18, 86, 250, 20), _tSpeed.Text);
+            GUI.Label(new Rect(18, 104, 250, 20), _tSpeed.Text);
+            if (_tBoard.Stale(Q(_foils.boardUp, 100f)))
+                _tBoard.Text = $"Board {(_foils.boardUp < 0.005f ? "down" : $"{_foils.boardUp * 100f:F0} % up")}   (R raise / F lower)";
+            GUI.Label(new Rect(18, 122, 250, 20), _tBoard.Text);
         }
         if (_cloth == null && rig != null) _cloth = rig.GetComponentInChildren<SailCloth>(true);
         if (_cloth == null) _cloth = GetComponentInChildren<SailCloth>(true);
-        float sy = _foils != null ? 104f : 68f;
+        float sy = _foils != null ? 140f : 86f;
         if (_cloth != null && _cloth.Ready)
         {
             if (_tSailPush.Stale(Q(_cloth.DriveForce, 1f), Q(_cloth.SideForce, 1f)))
@@ -319,10 +365,15 @@ public class BoatControls : MonoBehaviour
             GUI.Label(new Rect(18, sy + 36, 250, 20), _tSailEff.Text);
         }
         var wx = WeatherController.Instance;
-        float wy = _foils != null ? 104f : 68f;
+        float wy = _foils != null ? 140f : 86f;
         if (wx != null)
         {
-            if (_tWind.Stale(Q(wx.windSpeed, 10f))) _tWind.Text = $"Wind  {wx.windSpeed:F1} m/s   ";
+            float windKn = wx.windSpeed / KnotsAttribute.MsPerKnot;
+            // the dial's wind is the one 10 m up (as in a forecast); lower down, at the sail, there is less
+            bool low = _cloth != null && _cloth.Ready && _buoy != null;
+            float sailKn = low ? windKn * wx.SpeedFactor(_cloth.CentreOfEffort.y - _buoy.WaterLevel) : windKn;
+            if (_tWind.Stale(Q(windKn, 10f), Q(sailKn, 10f)))
+                _tWind.Text = low ? $"Wind  {windKn:F1} kn   ({sailKn:F1} at the sail)" : $"Wind  {windKn:F1} kn";
             GUI.Label(new Rect(18, wy, 250, 20), _tWind.Text);
         }
         SpeedMeter(r.yMax + 6f);

@@ -43,13 +43,13 @@ public class BoatTestSuite : MonoBehaviour
     }
 
     HullBuoyancy _hull; Rigidbody _rb; BoomRig _rig; SailorPose _sailor; BoatMassModel _mass;
-    WeatherController _weather; GerstnerWaveController _sea; BoatControls _controls;
+    WeatherController _weather; GerstnerWaveController _sea; BoatControls _controls; FoilForces _foils;
     BuoyancyTest _buoy; SailWindTest _aero; HydroTest _hydro; SpeedTest _speed;
     Env _env; Result _cur; int _violations;
     string _stage = "idle"; bool _running; float _t0;
     readonly List<Result> _results = new List<Result>();
     readonly StringBuilder _rep = new StringBuilder();
-    float _origSpeed, _origDir; bool _origFlatHull, _origFlatSea, _origKin, _origControls; float _origSheet, _origHike, _origInertia;
+    float _origSpeed, _origDir; bool _origFlatHull, _origFlatSea, _origKin, _origControls; float _origSheet, _origHike, _origForeAft, _origBoardUp, _origInertia;
 
     // ------------------------------------------------------------------ start-up
 
@@ -100,6 +100,8 @@ public class BoatTestSuite : MonoBehaviour
         _origSpeed = _weather.windSpeed; _origDir = _weather.windDirection;
         _origFlatHull = _hull.flatWater; _origFlatSea = _sea.forceFlatSea; _origKin = _rb.isKinematic;
         _origSheet = _rig != null ? _rig.sheetMaxAngle : 0f; _origHike = _sailor != null ? _sailor.hike : 0f;
+        _origForeAft = _sailor != null ? _sailor.foreAft : 0f;
+        _foils = GetComponent<FoilForces>(); _origBoardUp = _foils != null ? _foils.boardUp : 0f;
         _origInertia = _mass != null ? _mass.inertiaScale : 1f;
         _origControls = _controls != null && _controls.enabled;
         if (_controls != null) _controls.enabled = false;   // no keyboard / wind-dial input while the tests run
@@ -257,7 +259,8 @@ public class BoatTestSuite : MonoBehaviour
         _sea.SnapToWeather();                              // no gradual build-down: the sea is flat now
         if (_mass != null) _mass.inertiaScale = 1f;
         _rb.isKinematic = false;
-        if (_sailor != null) _sailor.hike = 0f;
+        if (_sailor != null) { _sailor.hike = 0f; _sailor.foreAft = 0f; }
+        if (_foils != null) _foils.boardUp = 0f;
         if (_rig != null) _rig.sheetMaxAngle = 0f;
         yield return new WaitForSeconds(0.5f);
         float wh = _sea.LiveWaveHeight;
@@ -298,7 +301,8 @@ public class BoatTestSuite : MonoBehaviour
         if (_hull != null) _hull.flatWater = _origFlatHull;
         if (_rb != null) _rb.isKinematic = _origKin;
         if (_rig != null) _rig.sheetMaxAngle = _origSheet;
-        if (_sailor != null) _sailor.hike = _origHike;
+        if (_sailor != null) { _sailor.hike = _origHike; _sailor.foreAft = _origForeAft; }
+        if (_foils != null) _foils.boardUp = _origBoardUp;
         if (_mass != null) _mass.inertiaScale = _origInertia;
         if (_controls != null) _controls.enabled = _origControls;
     }

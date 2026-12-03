@@ -35,6 +35,29 @@ Idea to learn: the **Froude number** `Fn = U / √(g L)` decides how waves behav
 boat sits in the trough of its own wave and resistance climbs steeply, the "hump". Past it the hull starts to plane and
 resistance grows much more slowly: 112 N at 6 kn, 216 N at 9 kn.
 
+**Where the sailor sits.** The same tank tests towed the hull trimmed 'bow down' (2 to 5 kn) and 'stern down' (4 to
+9 kn). The sim uses the ratios to level trim (switch Hull Hydrodynamics > Trim Resistance):
+
+| Speed | Bow down 2.1° | Stern down 1.1° |
+| --- | --- | --- |
+| 2 kn | -2 % | 0 % (assumed) |
+| 3 kn | +4 % | +12 % (assumed) |
+| 4.5 kn | +11 % | +32 % |
+| 5 kn | +10 % (held above) | +25 % |
+| 6 kn | | +16 % |
+| 7 kn | | +4 % |
+| 8 to 9 kn | | -3 % |
+
+- *Measured:* the ratios above (hull only, upright, towed).
+- *Assumed:* the sailor's starting spot counts as level trim; moving them gives a static trim of
+  `80 kg · g · distance / pitch stiffness` (0.35 m forward is about 0.7° bow down, 0.55 m aft about 1° bow up); the drag
+  changes linearly with that angle and stays put beyond the tested trims. The trim angles of the tank's conditions are
+  the ones that reproduce its waterline lengths on this hull model.
+- *Left out:* the sail's own bow-down push (which a real sailor counters by sliding aft) does not enter this number, and
+  neither does heel (light-wind sailors heel to leeward to lift wetted area out).
+- *Seen in the sim* (flat water, automatic sailor): 0.4 m aft close-hauled in 10 kn of wind costs 0.25 kn (5.08 -> 4.83);
+  planing on a 120° reach in 17 kn it gains 0.05 kn (7.58 -> 7.63) and lifts the bow from 1.5 to 2.2°.
+
 ## 2. Added mass
 
 A hull cannot accelerate without accelerating water too. It behaves as if it were heavier, differently in each direction.
@@ -115,6 +138,11 @@ grow below it). Without it, waves could pump the boat into a stern-standing atti
 - Hull as a very short wing (slender-body theory): `Y = (π/2) ρ T² U v`, applied forward of the middle.
 - Foils: aspect ratio now follows the **wet** span (a half-raised rudder is a worse wing), the centreboard's **downwash**
   turns the flow reaching the rudder (60 % of the far-wake value), and both foils carry added mass.
+- **Raising the centreboard** (`FoilForces.boardUp`, R / F, up to 75 %): the span below the hull gets shorter from the
+  bottom, and area, aspect ratio, drag, side force, added mass and roll damping shrink with it. Off the wind there is
+  little side force to resist, so less board means less friction. It is not a free gain upwind: leeway and the drag that
+  comes with lift grow. Day (2017) assumes the board fully down upwind and half down downwind. The board's friction
+  coefficient (0.012 on its planform area) is an estimate, and the 3 kg it moves is ignored.
 
 ## How it is checked
 
@@ -191,7 +219,8 @@ the high-speed values as rise. Check this against the paper's figure before quot
 
 ## Still missing
 
-- Resistance changes with heel, leeway, trim by crew weight, and in a seaway (only what the motions themselves add).
+- Resistance changes with heel, leeway, the trimming push of the sail, and in a seaway (only what the motions
+  themselves add). Trim from the sailor moving fore and aft is included, roughly (section 1).
 - Wind drag on hull and sailor.
 - The boat's own wave interacting with it, and spray.
 - Ventilation of rudder and board near the surface.

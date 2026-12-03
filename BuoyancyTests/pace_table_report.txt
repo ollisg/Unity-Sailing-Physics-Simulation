@@ -1,0 +1,24 @@
+PACE TABLE CHECK  2026-12-03, one-off run of the speed test with changed legs (flat water, automatic sailor, wind at 10 m,
+centreboard fully down: it could not yet be raised).
+Reference: a race-course planning table of ILCA 7 (Laser full rig) pace in minutes per nautical mile for four wind ranges
+(user's copy, not in the repository; no source, sailor weight or sea state given; whole minutes, so each figure is +-3 to 8 %).
+Upwind and run are read as speed made good along a straight windward / leeward leg; reach as speed on a 120 degree reach.
+
+leg                   sim wind kn   sim kn   table range   table min/nm   table kn   sim vs table
+upwind (made good)          6.5     2.68           5-8             20       3.00         -11 %
+upwind (made good)           10     3.59          8-12             19       3.16         +14 %
+upwind (made good)         13.5     3.92         12-15             16       3.75          +5 %
+upwind (made good)           17     3.96           15+             15       4.00          -1 %
+reach                       6.5     3.39           5-8             12       5.00         -32 %
+reach                        10     4.71          8-12              9       6.67         -29 %
+reach                      13.5     5.91         12-15              7       8.57         -31 %
+reach                        17     7.58           15+              6      10.00         -24 %
+run (made good)             6.5     2.52           5-8             17       3.53         -29 %
+run (made good)              10     3.77          8-12             12       5.00         -25 %
+run (made good)            13.5     4.81         12-15             10       6.00         -20 %
+run (made good)              17     5.82           15+              9       6.67         -13 %
+
+Courses sailed: 45, 120 and 170 degrees to the true wind. Same run: 12 kn 45 degrees 5.44 kn, as in the committed speed test.
+Sailor fore-aft position (0 = starting spot):
+  10 kn 45 degrees:  start 5.08 kn, 0.4 m aft 4.83 kn (-5 %), resistance factor 1.19, trim 0.64 -> 1.13 degrees bow up
+  17 kn 120 degrees: start 7.58 kn, 0.4 m aft 7.63 kn (+1 %), resistance factor 0.99, trim 1.46 -> 2.19 degrees bow up

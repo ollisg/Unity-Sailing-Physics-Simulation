@@ -1,7 +1,7 @@
 using UnityEngine;
 
 /// <summary>
-/// Drives the sailor's pose through the Sailor animator controller.
+/// Drives the sailor's pose through the Sailor animator controller, and moves the sailor along the boat.
 ///
 /// hike is signed, -1..1:
 ///    0        ducked / centred in the middle of the boat
@@ -11,6 +11,9 @@ using UnityEngine;
 /// hike passes through 0, so only one set of poses is needed. + is the side the poses were
 /// made for. This object's local X axis must run across the boat and its origin sit on the
 /// boat's centreline, or the mirror is not a true mirror (SailorMassModel warns about it).
+/// foreAft is how far the sailor has moved along the boat from the spot they have in the scene, in metres,
+/// + towards the bow (the sail), - towards the stern (the rudder). It moves this object, so the mass moves with it
+/// (SailorMassModel follows the bones) and the boat trims.
 /// duck: crossfades to the Duck pose (e.g. while tacking under the boom) and back.
 /// Set these from the simulation, or move the slider in the inspector during Play mode.
 /// </summary>
@@ -19,6 +22,12 @@ public class SailorPose : MonoBehaviour
 {
     [Tooltip("-1 .. 1.  0 = ducked in the middle, +1 = fully hiked on the + side, -1 = fully hiked on the other side (model mirrored).")]
     [Range(-1f, 1f)] public float hike;
+
+    [Tooltip("Metres moved along the boat from the starting spot: + towards the bow (sail), - towards the stern (rudder).")]
+    public float foreAft;
+    [Tooltip("How far the sailor can move aft (x, negative) and forward (y) of the starting spot, in metres. " +
+             "An estimate of the room in the cockpit.")]
+    public Vector2 foreAftRange = new Vector2(-0.55f, 0.35f);
 
     [Tooltip("Crossfade to the Duck pose")]
     public bool duck;
@@ -32,6 +41,8 @@ public class SailorPose : MonoBehaviour
     public float Magnitude => Mathf.Abs(_smooth);
     /// <summary>+1, or -1 when the model is mirrored to the other side.</summary>
     public int Side => _side;
+    /// <summary>The smoothed fore-aft offset (m, + towards the bow) the sailor is actually at.</summary>
+    public float ForeAftShown => _foreAft;
 
     static readonly int HikeId = Animator.StringToHash("Hike");
     static readonly int DuckId = Animator.StringToHash("Duck");
@@ -41,6 +52,9 @@ public class SailorPose : MonoBehaviour
     float _smooth, _vel;
     int _side = 1;
     Vector3 _baseScale = Vector3.one;
+    HullBuoyancy _hull;
+    Vector3 _home;
+    float _foreAft, _foreAftVel;
 
     void Awake()
     {
@@ -50,10 +64,25 @@ public class SailorPose : MonoBehaviour
         _smooth = hike;
         _side = hike < 0f ? -1 : 1;
         ApplyScale();
+        _hull = GetComponentInParent<HullBuoyancy>();
+        _home = transform.localPosition;
+    }
+
+    // along the hull's own forward axis, from where the sailor was placed in the scene
+    void MoveAlongBoat()
+    {
+        float want = Mathf.Clamp(foreAft, foreAftRange.x, foreAftRange.y);
+        _foreAft = hikeDamp > 0f ? Mathf.SmoothDamp(_foreAft, want, ref _foreAftVel, hikeDamp) : want;
+        if (want == 0f && Mathf.Abs(_foreAft) < 1e-4f) _foreAft = 0f;
+        Vector3 forward = Vector3.forward;
+        if (_hull != null && _hull.AxesReady)
+            forward = transform.parent != null ? transform.parent.InverseTransformDirection(_hull.HullForward) : _hull.HullForward;
+        transform.localPosition = _home + forward.normalized * _foreAft;
     }
 
     void Update()
     {
+        MoveAlongBoat();
         if (anim.runtimeAnimatorController == null) return;
 
         _smooth = hikeDamp > 0f ? Mathf.SmoothDamp(_smooth, hike, ref _vel, hikeDamp) : hike;

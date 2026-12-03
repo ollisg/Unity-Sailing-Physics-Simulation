@@ -151,6 +151,42 @@ Sheet and hiking that the speed test's automatic sailor ended up with (flat wate
 | 90° | 6.2 m/s | 31° | 0.6 |
 | 150° | 4.6 to 6.2 m/s | 70° | 0.2 |
 
+## Strong wind: why the boat gets knocked down
+
+Hiking fully, the boat can hold about 1000 N·m (hull and sailor; the sailor's 736 N·m agrees with a published
+measurement). With the sail's
+centre of effort about 3.2 m above the centreboard, that is about 300 N of side force, **in any wind**. Everything above
+that has to be got rid of with the sheet, the only depowering control in the sim.
+
+| Wind | Side coefficient the boat can hold | Sheet that gives it (boat upright) | Change per degree of sheet |
+| --- | --- | --- | --- |
+| 16 kn | 0.80 | 26° | 210 N·m |
+| 20 kn | 0.56 | 29° | 280 N·m |
+| 25 kn | 0.39 | 32° | 340 N·m |
+| 30 kn | 0.29 | 34° | 380 N·m |
+
+Calculated from the force law and the righting curve (close-hauled, 5.3 kn boat speed). A sheet at 8° gives a
+coefficient of about 1.3, and the sail goes from there to almost nothing within a narrow range of boom angles. In practice
+heel takes some load off, so the values the automatic sailor settled on are 2 to 3° less.
+
+Measured in the sim (`BuoyancyTests/strong_wind_report.txt`):
+
+- Flat water, automatic sailor, close-hauled: no capsize at 16 / 20 / 25 / 30 kn with the sheet at 24 / 27 / 30 / 31°
+  and full hike (5.6 / 5.6 / 5.2 / 4.6 kn, largest heel 16°). Broad reach at 16 and 25 kn: upright, 5.9 and 9.9 kn.
+- 17.5 kn, sheet held at 12 / 22 / 27°: largest heel 49 / 25 / 20°.
+- Waves at 17.5 kn, sheet held at 27°: largest heel 31° instead of 20°. At 23 kn with the sheet eased by heel, waves made
+  little difference to heel or speed. The sea there is large (open-sea formula: about 1.6 m significant height at
+  17.5 kn, 2.6 m at 23 kn, 4 m at 30 kn).
+- Bow: on flat water it stayed up (0.3 to 1.2°). At 9.9 kn on the 25 kn broad reach it was 0.8° up, against 3.2° when
+  towed at 9 kn: the sail pushes high up and tips the bow down, and in those runs the sailor could not slide aft (W/S
+  does that now). Downwind in 23 kn waves the bow averaged 1.1° down.
+
+A rough what-if, **not in the sim**: applying the same force law to horizontal slices of the sail, with the top opened by
+24° of twist, at 20 kn halves the heeling change per degree of sheet (290 to 140 N·m) and gives more drive at the
+holding limit (130 to 180 N), because the loaded part of the sail is lower and not every height luffs at once. A real
+sailor gets this from the vang, and flattens the sail with cunningham and outhaul (Day 2017 describes sailors spilling
+wind and controlling twist with the vang).
+
 ## Not modelled
 
 - Sail controls: outhaul, cunningham, vang (kicker). Flattening the sail would be the most useful addition. Twist exists

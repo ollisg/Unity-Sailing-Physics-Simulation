@@ -7,17 +7,25 @@ Details: `docs/` (`architecture`, `test-suite`, `hydrodynamics`, `sail-model`), 
 - One boat Rigidbody, 0.02 s step. Script order matters: BoomRig -200, SailCloth -150, BoatMassModel -100,
   HullBuoyancy -50, FoilForces -40, HullHydrodynamics -30, AddedMass 10000 (solves added mass after all forces).
 - `Assets/Resources/SimulationSettings.asset` (wing/cloth sail, buoyancy mode) overrides the components at Play.
-- Wind Speed is m/s at 10 m; the sail gets less (height profile). Benchmarks are mostly in knots.
+- Wind Speed is at 10 m, shown in knots (`[Knots]` attribute, HUD) but stored and used in m/s; the sail gets less
+  (height profile). Benchmarks are mostly in knots.
 - `SailWing.cs` and `BuoyancyTests/reference/fit_sail_wing.py` hold the same force law: change both.
 
 ## Testing
+- Always run tests in the foreground: Unity in front on screen where the author can watch (take full-screen control;
+  no background app control, no headless or batch runs).
 - Start tests only through `Tools > Boat > Tests`, or write a number to `BuoyancyTests/run_suite.flag` and press Play:
   1 all, 2 hydrostatics, 3 sail aero, 4 both buoyancy modes, 5 hydrodynamics, 6 speed. Probe: see `docs/test-suite.md`.
 - Do not edit files under `Assets/` while a run is in Play.
 - Outputs in `BuoyancyTests/` are tracked and overwritten; compare with `git diff` and the `*_history.csv` files.
-- Baseline 2026-12-03: hydrostatics 57/67, sail aero 53/53 (tunnel 22/22), hydrodynamics 11/11, speed 12/13
-  (9 kn broad reach slow).
+- Baseline 2026-12-03: hydrostatics 57/67, sail aero 53/53 (tunnel 22/22), hydrodynamics 11/11, speed 13/13
+  (150° passes narrowly, 12 to 13 % slow).
 - Most checks are calibration (models were built or fitted from the same data). Do not call it validation.
+- Open: knockdowns in 16 kn and more by hand. Flat water is sailable to 30 kn, but the sheet is the only depowering
+  control and its usable range is narrow; no vang or twist (see `docs/sail-model.md`).
+- Open: slow off the wind (race pace table, measurements); upwind agrees. Against Day's setup it is mostly wind
+  over height, then board position (R/F) and unmodelled hull and crew windage (`docs/test-suite.md`).
+- Sailor fore-aft (W/S) changes drag from the trim tows; the starting spot counts as level trim.
 - Open: large speed swings in waves, mainly from wave slope in a fully developed sea (wave Height Scale = 1).
   Motions in waves are unvalidated.
 

@@ -29,8 +29,8 @@ public class GerstnerWaveController : MonoBehaviour
     [Tooltip("Optional. Leave empty to use the WeatherController in the scene. " +
              "Without any WeatherController the fallback wind below is used.")]
     public WeatherController weather;
-    [Tooltip("Used only when there is no WeatherController. Metres per second.")]
-    [Min(0f)] public float fallbackWindSpeed = 6f;
+    [Tooltip("Used only when there is no WeatherController.")]
+    [Knots] public float fallbackWindSpeed = 6f;
     [Tooltip("Used only when there is no WeatherController. Direction the waves travel in degrees (0 = +X axis, 90 = +Z axis).")]
     [Range(0f, 360f)] public float windDirection = 0f;
 
@@ -173,7 +173,7 @@ public class GerstnerWaveController : MonoBehaviour
     [Min(0f)] public float hullWaveFoamRate = 8f;
 
     [Header("Live Sea State (read-only, overwritten every frame)")]
-    [SerializeField] float liveSeaWindSpeed;
+    [SerializeField, Knots] float liveSeaWindSpeed;
     [SerializeField] float livePeakWavelength;
     [SerializeField] float liveWaveHeight;
     [SerializeField] float liveSteepness;

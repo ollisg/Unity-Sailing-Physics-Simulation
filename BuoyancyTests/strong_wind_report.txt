@@ -1,0 +1,54 @@
+STRONG WIND CHECK, 2026-12-03 (one-off, temporary code; not part of any test menu)
+
+1. Speed test's automatic sailor, flat water, wind at 10 m:
+
+16 kn 45°: speed 5.64 kn, sailed 45°, heel mean 8.0° max (after 4 s) 10°, no capsize, sheet 23.7°, hike 1.00, drive 117 N, resistance 96 N, pitch mean 1.0° lowest 1.0° (whole leg -0.1°), leeway 2.0°
+20 kn 45°: speed 5.58 kn, sailed 45°, heel mean 7.8° max (after 4 s) 13°, no capsize, sheet 26.9°, hike 1.00, drive 114 N, resistance 93 N, pitch mean 1.0° lowest 0.9° (whole leg -0.2°), leeway 2.0°
+25 kn 45°: speed 5.20 kn, sailed 45°, heel mean 8.3° max (after 4 s) 15°, no capsize, sheet 29.7°, hike 1.00, drive 89 N, resistance 75 N, pitch mean 0.7° lowest 0.5° (whole leg -0.2°), leeway 3.5°
+30 kn 45°: speed 4.62 kn, sailed 45°, heel mean 8.5° max (after 4 s) 16°, no capsize, sheet 31.3°, hike 1.00, drive 56 N, resistance 51 N, pitch mean 0.3° lowest 0.1° (whole leg -0.2°), leeway 4.5°
+16 kn 150°: speed 5.94 kn, sailed 150°, heel mean 0.0° max (after 4 s) 1°, no capsize, sheet 72.0°, hike 0.22, drive 137 N, resistance 109 N, pitch mean 1.2° lowest 1.2° (whole leg 1.0°), leeway 0.2°
+25 kn 150°: speed 9.86 kn, sailed 150°, heel mean 0.0° max (after 4 s) 3°, no capsize, sheet 70.0°, hike 0.29, drive 324 N, resistance 246 N, pitch mean 0.8° lowest 0.8° (whole leg 0.8°), leeway 0.3°
+
+2. Sailing probe (automatic hiking, 40 s). 9 m/s = 17.5 kn, 12 m/s = 23 kn.
+
+--- 17.5 kn, flat, sheet held 12°
+verticalDrag 2500  SAILING PROBE flat sea, wind 9 m/s from 45°, sheet 12°: trim (bow up +) mean -0.99°, range -1.63..-0.49°, lowest rudder wet fraction 0.11
+   buoyancy mode Plane; trim std dev 0.33°; rudder wet fraction mean 0.30, below 0.5 for 89.7 % of the time; mean speed 3.95 kn; heel rms 36.7°; mean heading error 15.4°; mean sail drive 42 N; frame time mean 20.0 ms, 95th percentile 20.0 ms; max speed 4.56 kn; vertical acceleration rms 0.12 m/s²; hydrodynamics on
+   wind weaker towards the water, share of the set speed at the centre of effort 0.86; mean sail side force 254 N; max heel 49°; did not capsize
+   sail force from the wing model; sheet held, mean 12°
+
+--- 17.5 kn, flat, sheet held 22°
+verticalDrag 2500  SAILING PROBE flat sea, wind 9 m/s from 45°, sheet 22°: trim (bow up +) mean 0.86°, range 0.19..0.89°, lowest rudder wet fraction 0.54
+   buoyancy mode Plane; trim std dev 0.11°; rudder wet fraction mean 0.58, below 0.5 for 0.0 % of the time; mean speed 5.67 kn; heel rms 19.0°; mean heading error 3.7°; mean sail drive 121 N; frame time mean 20.0 ms, 95th percentile 20.0 ms; max speed 5.69 kn; vertical acceleration rms 0.00 m/s²; hydrodynamics on
+   wind weaker towards the water, share of the set speed at the centre of effort 0.88; mean sail side force 316 N; max heel 25°; did not capsize
+   sail force from the wing model; sheet held, mean 22°
+
+--- 17.5 kn, flat, sheet held 27°
+verticalDrag 2500  SAILING PROBE flat sea, wind 9 m/s from 45°, sheet 27°: trim (bow up +) mean 0.79°, range 0.33..0.82°, lowest rudder wet fraction 0.62
+   buoyancy mode Plane; trim std dev 0.08°; rudder wet fraction mean 0.64, below 0.5 for 0.0 % of the time; mean speed 5.30 kn; heel rms 1.8°; mean heading error 1.1°; mean sail drive 100 N; frame time mean 20.0 ms, 95th percentile 20.0 ms; max speed 5.32 kn; vertical acceleration rms 0.00 m/s²; hydrodynamics on
+   wind weaker towards the water, share of the set speed at the centre of effort 0.88; mean sail side force 237 N; max heel 20°; did not capsize
+   sail force from the wing model; sheet held, mean 27°
+
+--- 17.5 kn, waves, sheet held 27°
+verticalDrag 2500  SAILING PROBE sea as set, wind 9 m/s from 45°, sheet 27°: trim (bow up +) mean 0.82°, range -7.54..8.61°, lowest rudder wet fraction 0.38
+   buoyancy mode Plane; trim std dev 3.13°; rudder wet fraction mean 0.63, below 0.5 for 3.6 % of the time; mean speed 5.28 kn; heel rms 4.0°; mean heading error 1.4°; mean sail drive 100 N; frame time mean 20.0 ms, 95th percentile 20.0 ms; max speed 6.48 kn; vertical acceleration rms 0.71 m/s²; hydrodynamics on
+   wind weaker towards the water, share of the set speed at the centre of effort 0.88; mean sail side force 236 N; max heel 31°; did not capsize
+   sail force from the wing model; sheet held, mean 27°
+
+--- 23 kn, flat, sheet eased by heel
+verticalDrag 2500  SAILING PROBE flat sea, wind 12 m/s from 45°, sheet 28°: trim (bow up +) mean 0.95°, range 0.75..0.96°, lowest rudder wet fraction 0.62
+   buoyancy mode Plane; trim std dev 0.03°; rudder wet fraction mean 0.63, below 0.5 for 0.0 % of the time; mean speed 5.57 kn; heel rms 10.4°; mean heading error 2.1°; mean sail drive 114 N; frame time mean 20.0 ms, 95th percentile 20.0 ms; max speed 5.58 kn; vertical acceleration rms 0.00 m/s²; hydrodynamics on
+   wind weaker towards the water, share of the set speed at the centre of effort 0.88; mean sail side force 294 N; max heel 20°; did not capsize
+   sail force from the wing model; sheet eased by heel, mean 29°
+
+--- 23 kn, waves, sheet eased by heel
+verticalDrag 2500  SAILING PROBE sea as set, wind 12 m/s from 45°, sheet 28°: trim (bow up +) mean 0.94°, range -12.55..14.86°, lowest rudder wet fraction 0.35
+   buoyancy mode Plane; trim std dev 4.53°; rudder wet fraction mean 0.61, below 0.5 for 10.1 % of the time; mean speed 5.49 kn; heel rms 10.3°; mean heading error 2.1°; mean sail drive 107 N; frame time mean 20.0 ms, 95th percentile 20.0 ms; max speed 7.61 kn; vertical acceleration rms 0.96 m/s²; hydrodynamics on
+   wind weaker towards the water, share of the set speed at the centre of effort 0.88; mean sail side force 282 N; max heel 19°; did not capsize
+   sail force from the wing model; sheet eased by heel, mean 29°
+
+--- 23 kn, waves, from 150°, sheet held 70°
+verticalDrag 2500  SAILING PROBE sea as set, wind 12 m/s from 150°, sheet 70°: trim (bow up +) mean -1.14°, range -7.06..5.84°, lowest rudder wet fraction 0.44
+   buoyancy mode Plane; trim std dev 2.99°; rudder wet fraction mean 0.67, below 0.5 for 1.9 % of the time; mean speed 9.88 kn; heel rms 4.4°; mean heading error 2.1°; mean sail drive 270 N; frame time mean 20.0 ms, 95th percentile 20.0 ms; max speed 11.29 kn; vertical acceleration rms 0.38 m/s²; hydrodynamics on
+   wind weaker towards the water, share of the set speed at the centre of effort 0.88; mean sail side force 39 N; max heel 23°; did not capsize
+   sail force from the wing model; sheet held, mean 70°
