@@ -52,7 +52,7 @@ There is a **single Rigidbody** for the boat. The sailor and the boom with sail 
 | `SailWing` | `Simulation/Mass` | Wind force on the sail as one cambered wing ([notes](sail-model.md)) |
 | `SailCloth` | `Simulation/Mass` | Custom cloth replacing Unity's `Cloth`; with the wing model on it is the picture and passes that force to the boat |
 | `BoatControls`, `PolarDiagramHUD` | `Simulation/Controls` | Test controls and live polar diagram |
-| `BoatTestSuite`, `SailingProbe` | `Simulation/Tests` | Test runner and a diagnostic probe |
+| `BoatTestSuite`, `SailingProbe`, `TestGrade` | `Simulation/Tests` | Test runner, a diagnostic probe and the one grading rule of the checks |
 | `FrameRateCap` | `Simulation/Utility` | Caps the frame rate at 60 when VSync is off, applied at start-up |
 | `BuoyancyTest`, `SailWindTest`, `HydroTest`, `SpeedTest`, `CapsizeDrill` | `Simulation/Tests` | Test implementations; their menu items are in `Simulation/Tests/Editor` |
 | `SailorPose` | `Graphics/Character` | Sailor pose and the hike variable |

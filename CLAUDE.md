@@ -18,8 +18,9 @@ Details: `docs/` (`architecture`, `test-suite`, `hydrodynamics`, `sail-model`), 
   1 all, 2 hydrostatics, 3 sail aero, 4 both buoyancy modes, 5 hydrodynamics, 6 speed. Probe: see `docs/test-suite.md`.
 - Do not edit files under `Assets/` while a run is in Play.
 - Outputs in `BuoyancyTests/` are tracked and overwritten; compare with `git diff` and the `*_history.csv` files.
-- Baseline 2026-12-03: hydrostatics 57/67, sail aero 53/53 (tunnel 22/22), hydrodynamics 11/11, speed 13/13
-  (150° passes narrowly, 12 to 13 % slow).
+- Checks are graded in % (`Tests/TestGrade.cs`): 100 on target, 75 at the limit, 0 at 4x; requirements 100 or 0.
+- Baseline 2026-12-03, grade (within limit): hydrostatics 86.5 % (57/67), sail aero 96.0 % (53/53; tunnel 93.8 %),
+  hydrodynamics 97.0 % (11/11), speed 93.7 % (13/13; 150° is 12 to 13 % slow, grades 78 and 81 %).
 - Most checks are calibration (models were built or fitted from the same data). Do not call it validation.
 - Open: knockdowns in 16 kn and more by hand. Flat water is sailable to 30 kn, but the sheet is the only depowering
   control and its usable range is narrow; no vang or twist (see `docs/sail-model.md`).

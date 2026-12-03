@@ -50,6 +50,9 @@ public class SpeedTest : MonoBehaviour
 
     public int Passed { get; private set; }
     public int Total { get; private set; }
+    /// <summary>Mean grade of the checks, 0..1.</summary>
+    public float Grade => Total > 0 ? _gradeSum / Total : float.NaN;
+    float _gradeSum;
     public string Stage { get; private set; } = "";
     public string Summary { get; private set; } = "";
 
@@ -75,10 +78,13 @@ public class SpeedTest : MonoBehaviour
 
     void Line(string s) { _rep.AppendLine(s); }
 
-    void Check(string name, bool ok, string detail)
+    // without a grade the check is a requirement (100 % or 0 %); see TestGrade
+    void Check(string name, bool ok, string detail, float? grade = null)
     {
+        float g = grade ?? TestGrade.Met(ok);
         Total++; if (ok) Passed++;
-        Line($"   [{(ok ? "PASS" : "FAIL")}] {name}   {detail}");
+        _gradeSum += g;
+        Line($"{TestGrade.Tag(g, ok)}  {name}   {detail}");
     }
 
     static string F(float v, string fmt = "F2") => float.IsNaN(v) ? "" : v.ToString(fmt, Inv);
@@ -180,7 +186,7 @@ public class SpeedTest : MonoBehaviour
         _hydro = GetComponent<HullHydrodynamics>();
         _dir = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "BuoyancyTests"));
         Directory.CreateDirectory(_dir);
-        Passed = Total = 0; Summary = ""; _rep.Clear();
+        Passed = Total = 0; _gradeSum = 0f; Summary = ""; _rep.Clear();
         LoadReference();
         if (_rig == null || _cloth == null || _foils == null || _sailor == null || _ref.Count == 0)
         {
@@ -201,7 +207,7 @@ public class SpeedTest : MonoBehaviour
         Line("   wind kn  course   speed kn   Day kn   diff     measured kn   made good kn   heel°  sheet°   hike   leeway°  speed sd");
         var table = new StringBuilder("wind_kn,twa_target_deg,twa_sailed_deg,speed_kn,day_vpp_kn,measured_kn,vmg_kn,day_best_vmg_kn,heel_lee_deg,sheet_deg,hike,leeway_deg,drive_N,resistance_N,speed_sd_kn\n");
         var series = new StringBuilder("wind_kn,twa_target_deg,t,twa_sailed_deg,speed_kn,heel_lee_deg,sheet_deg,hike,rudder_deg,awa_deg,drive_N\n");
-        var checks = new List<(string name, bool ok, string detail)>();
+        var checks = new List<(string name, bool ok, string detail, float? grade)>();
         var summary = new List<string>();
 
         Vector3 from = Vector3.forward;
@@ -287,12 +293,12 @@ public class SpeedTest : MonoBehaviour
 
             string id = $"{leg.wind:F0} kn, {leg.twa:F0}°";
             checks.Add(($"{id}: course held and boat upright", Mathf.Abs(sailed.Mean - leg.twa) < 6f && heelS.max < 45f && speed.n > 0,
-                        $"sailed {sailed.Mean:F0}° to the wind, largest heel {heelS.max:F0}°"));
+                        $"sailed {sailed.Mean:F0}° to the wind, largest heel {heelS.max:F0}°", null));
             if (!float.IsNaN(predicted))
             {
                 float tol = leg.twa < 100f ? upwindTolerance : downwindTolerance;
                 checks.Add(($"{id}: speed within {tol * 100f:F0} % of Day's flat-water prediction", Mathf.Abs(diff) <= tol,
-                            $"{speed.Mean:F2} kn against {predicted:F2} kn ({diff * 100f:+0;-0;0} %)"));
+                            $"{speed.Mean:F2} kn against {predicted:F2} kn ({diff * 100f:+0;-0;0} %)", TestGrade.FromError(diff, tol)));
                 summary.Add($"{id}: {speed.Mean:F1}/{predicted:F1} kn");
             }
         }
@@ -301,9 +307,9 @@ public class SpeedTest : MonoBehaviour
         Line("   Day: flat-water prediction, 80 kg sailor (a calculation). measured: Binns et al. 2002 on the water (waves present, surfing likely downwind).");
         Line("   made good: speed towards the wind (negative downwind). heel + = to leeward.");
         Line("");
-        foreach (var c in checks) Check(c.name, c.ok, c.detail);
+        foreach (var c in checks) Check(c.name, c.ok, c.detail, c.grade);
         Line("");
-        Line($"{Passed}/{Total} checks passed");
+        Line($"RESULT  grade {TestGrade.Percent(Grade)}  ({Passed}/{Total} checks within limit)");
         Summary = string.Join("; ", summary);
         _foils.rudderAngle = oldRudder; _rig.sheetMaxAngle = oldSheet; _sailor.hike = oldHike; _foils.boardUp = oldBoard;
         _weather.SetWind(0f, _weather.windDirection);
@@ -312,8 +318,8 @@ public class SpeedTest : MonoBehaviour
         File.WriteAllText(Path.Combine(_dir, "speed.csv"), table.ToString());
         File.WriteAllText(Path.Combine(_dir, "speed_series.csv"), series.ToString());
         string hist = Path.Combine(_dir, "speed_history.csv");
-        if (!File.Exists(hist)) File.WriteAllText(hist, "time,checks_passed,checks,speeds\n");
-        File.AppendAllText(hist, $"{System.DateTime.Now:yyyy-MM-dd HH:mm},{Passed},{Total},\"{Summary}\"\n");
+        TestGrade.AppendHistory(hist, "time,checks_passed,checks,speeds,grade_pct",
+            string.Format(Inv, "{0:yyyy-MM-dd HH:mm},{1},{2},\"{3}\",{4:F1}", System.DateTime.Now, Passed, Total, Summary, Grade * 100f));
         Debug.Log(_rep.ToString());
         Stage = "";
     }

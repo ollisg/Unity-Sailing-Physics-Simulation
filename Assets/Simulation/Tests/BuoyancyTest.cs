@@ -15,7 +15,7 @@ using UnityEngine;
 ///   3c. Righting - static righting-arm curve of the hull, and the equilibrium heel it predicts for each hike step.
 ///   3b. Symmetry - hike +h and -h (model mirrored) must give opposite centre of mass and heel.
 ///   5. Scorecard - grades the results above against physics laws and against published Laser data (Day 2017);
-///                 overall accuracy % is written to the report and appended to BuoyancyTests/history.csv.
+///                 the overall grade is written to the report and appended to BuoyancyTests/history.csv.
 ///   4. Grid     - repeats the static and full-hike tests with twice as many columns each way, to
 ///                 show the result doesn't depend on the column grid.
 /// Results go to the Console and to CSV files in <project>/BuoyancyTests/.
@@ -124,7 +124,7 @@ public class BuoyancyTest : MonoBehaviour
         {
             float lat0 = _mass.LateralCentreOfMass;
             Line($"   whole-boat centre of mass from the centreline at hike 0: {lat0 * 100f:+0.0;-0.0;0.0} cm   " +
-                 $"{(Mathf.Abs(lat0) <= 0.01f ? "PASS" : "FAIL")} (limit 1 cm, about 0.3° of heel per cm)");
+                 $"{TestGrade.FromError(lat0, 0.01f) * 100f:F0} % (limit 1 cm, about 0.3° of heel per cm)");
         }
 
         // hydrostatics at rest
@@ -471,7 +471,7 @@ public class BuoyancyTest : MonoBehaviour
         if (symmetryHikes != null && symmetryHikes.Length > 0)
         {
             Line("3b. SYMMETRY the model is mirrored for negative hike, so +h and -h must give opposite results");
-            Line("           hike ±h   G from centreline +h / -h    heel +h / -h        result");
+            Line("           hike ±h   G from centreline +h / -h    heel +h / -h        grade");
             var sym = new StringBuilder("hike,lateral_pos_m,lateral_neg_m,heel_pos_deg,heel_neg_deg\n");
             foreach (float hs in symmetryHikes)
             {
@@ -493,16 +493,16 @@ public class BuoyancyTest : MonoBehaviour
                 var hn = Measure(1.5f);
                 yield return hn.wait;
                 float latN = _mass != null ? _mass.LateralCentreOfMass : 0f;
-                bool ok = Mathf.Abs(latP + latN) <= 0.01f && Mathf.Abs(heelP + hn.heel) <= 1f;
+                float grade = Mathf.Min(TestGrade.FromError(latP + latN, 0.01f), TestGrade.FromError(heelP + hn.heel, 1f));
                 Add(GLaw, $"Mirror symmetry at ±{hs:P0} hike: centre of mass", Mathf.Abs(latP + latN) * 100f, 0f, 1f, false, "cm");
                 if (Mathf.Abs(heelP) < 30f && Mathf.Abs(hn.heel) < 30f)   // steeper than that the curve is too sensitive to compare
                     Add(GLaw, $"Mirror symmetry at ±{hs:P0} hike: heel", Mathf.Abs(heelP + hn.heel), 0f, 1f, false, "°");
-                Line($"           {hs,6:P0}   {latP * 100f,6:F1} / {latN * 100f,6:F1} cm      {heelP,6:F2} / {hn.heel,6:F2}°   {(ok ? "PASS" : "FAIL")}");
+                Line($"           {hs,6:P0}   {latP * 100f,6:F1} / {latN * 100f,6:F1} cm      {heelP,6:F2} / {hn.heel,6:F2}°   {grade * 100f,3:F0} %");
                 sym.Append(F(hs)).Append(',').Append(F(latP)).Append(',').Append(F(latN)).Append(',')
                    .Append(F(heelP)).Append(',').Append(F(hn.heel)).Append('\n');
             }
             File.WriteAllText(Path.Combine(_dir, "symmetry.csv"), sym.ToString());
-            Line("   PASS = centre of mass within 1 cm and heel within 1° of exactly opposite.");
+            Line("   grade: the worse of centre of mass (limit 1 cm) and heel (limit 1°) against exactly opposite.");
             SetHike(0f);
         }
 
@@ -592,7 +592,7 @@ public class BuoyancyTest : MonoBehaviour
     }
 
     // ---------- scorecard ----------
-    // One graded check. Score 100 % while the error is within `tol`, falling linearly to 0 % at 4 x tol.
+    // One graded check: see TestGrade. `tol` is the allowed error.
     class Check
     {
         public string group, name, unit, note;
@@ -601,7 +601,7 @@ public class BuoyancyTest : MonoBehaviour
         public float Error => float.IsNaN(measured) || float.IsNaN(reference) ? float.PositiveInfinity
             : relative ? Mathf.Abs(measured - reference) / Mathf.Max(Mathf.Abs(reference), 1e-9f)
                        : Mathf.Abs(measured - reference);
-        public float Score => Error <= tol ? 1f : Error >= 4f * tol ? 0f : 1f - (Error - tol) / (3f * tol);
+        public float Score => TestGrade.FromError(Error, tol);
     }
 
     readonly List<Check> _checks = new List<Check>();
@@ -852,7 +852,7 @@ public class BuoyancyTest : MonoBehaviour
     void Scorecard()
     {
         Line("");
-        Line("SCORECARD   each check scores 100 % inside its limit and falls linearly to 0 % at 4 x the limit; weights 0.5, 1 or 2");
+        Line("SCORECARD   each check: 100 % exactly on the reference, 75 % at the limit, 0 % at 4 x the limit; weights 0.5, 1 or 2");
         float totalW = 0f, totalS = 0f, lawPct = 0f, laserPct = 0f, hullPct = 0f; int pass = 0, count = 0;
         var csv = new StringBuilder("group,check,measured,reference,error,limit,unit,relative,score,weight\n");
         foreach (string grp in new[] { GLaw, GLaser, GHull })
@@ -866,7 +866,7 @@ public class BuoyancyTest : MonoBehaviour
                 gw += c.weight; gs += sc * c.weight; gn++; if (ok) gp++;
                 string err = c.relative ? (c.Error * 100f).ToString("0.0", Inv) + " %" : N(c.Error) + " " + c.unit;
                 string lim = "≤ " + (c.relative ? (c.tol * 100f).ToString("0.#", Inv) + " %" : N(c.tol) + " " + c.unit);
-                Line($"    {sc * 100f,4:F0} %  {(ok ? "PASS" : "    ")}  {c.name}");
+                Line($"  {TestGrade.Tag(sc, ok)}  {c.name}");
                 Line($"                measured {N(c.measured)}   reference {N(c.reference)} {c.unit}   error {err}   limit {lim}{(c.note.Length > 0 ? "   " + c.note : "")}");
                 csv.Append('"').Append(grp).Append("\",\"").Append(c.name).Append("\",").Append(F(c.measured)).Append(',').Append(F(c.reference)).Append(',')
                    .Append(F(c.Error)).Append(',').Append(F(c.tol)).Append(',').Append(c.unit).Append(',').Append(c.relative ? 1 : 0).Append(',')
@@ -874,12 +874,12 @@ public class BuoyancyTest : MonoBehaviour
             }
             float pct = gw > 0f ? gs / gw * 100f : 0f;
             if (grp == GLaw) lawPct = pct; else if (grp == GLaser) laserPct = pct; else hullPct = pct;
-            Line($"    -> {pct:F1} %  ({gp}/{gn} checks within limit)");
+            Line($"    -> grade {pct:F1} %  ({gp}/{gn} checks within limit)");
             totalW += gw; totalS += gs; pass += gp; count += gn;
         }
         float overall = totalW > 0f ? totalS / totalW * 100f : 0f;
         LastScore = overall; Passed = pass; Total = count;
-        Line($"  OVERALL BUOYANCY ACCURACY  {overall:F1} %   ({pass}/{count} checks within limit)   physics laws {lawPct:F1} %   real Laser {laserPct:F1} %   Laser hull form {hullPct:F1} %");
+        Line($"  OVERALL BUOYANCY GRADE  {overall:F1} %   ({pass}/{count} checks within limit)   physics laws {lawPct:F1} %   real Laser {laserPct:F1} %   Laser hull form {hullPct:F1} %");
         Line("  Not graded yet because there is no reference number in the thesis folder: the shape of the righting curve beyond 10°,");
         Line("  heave damping and added mass (estimates, no measurement of an ILCA), wave response. Towing resistance and trim: hydro_report.txt.");
         File.WriteAllText(Path.Combine(_dir, "scorecard.csv"), csv.ToString());
