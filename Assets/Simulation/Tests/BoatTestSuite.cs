@@ -38,6 +38,7 @@ public class BoatTestSuite : MonoBehaviour
     {
         public string name, extra = "";
         public int pass, total;
+        public float grade = float.NaN;
         public readonly List<string> envLines = new List<string>();
         public int envPass, envTotal;
     }
@@ -135,7 +136,7 @@ public class BoatTestSuite : MonoBehaviour
         _stage = env.name;
         _buoy.ApplySuiteProfile();
         yield return StartCoroutine(_buoy.Run());
-        _cur.pass = _buoy.Passed; _cur.total = _buoy.Total; _cur.extra = $"accuracy {_buoy.LastScore:F1} %";
+        _cur.pass = _buoy.Passed; _cur.total = _buoy.Total; _cur.grade = _buoy.LastScore / 100f;
         LeaveEnvironment(env);
     }
 
@@ -162,7 +163,7 @@ public class BoatTestSuite : MonoBehaviour
                 foreach (var l in File.ReadAllLines(card)) rows.Add(SplitCsv(l));
             }
             cards.Add(rows);
-            summary.Add($"{md,-8} {_buoy.Passed}/{_buoy.Total} checks within limit, accuracy {_buoy.LastScore:F1} %");
+            summary.Add($"{md,-8} {_buoy.Passed}/{_buoy.Total} checks within limit, grade {_buoy.LastScore:F1} %");
         }
         _hull.mode = origMode;
 
@@ -215,8 +216,8 @@ public class BoatTestSuite : MonoBehaviour
         _stage = env.name;
         _aero.ApplySuiteProfile();
         yield return StartCoroutine(_aero.Run());
-        _cur.pass = _aero.Passed; _cur.total = _aero.Total;
-        _cur.extra = $"wind tunnel benchmark {_aero.BenchPassed}/{_aero.BenchTotal} within tolerance, score {_aero.BenchScore * 100f:F1} %";
+        _cur.pass = _aero.Passed; _cur.total = _aero.Total; _cur.grade = _aero.Grade;
+        _cur.extra = $"wind tunnel benchmark grade {_aero.BenchScore * 100f:F1} % ({_aero.BenchPassed}/{_aero.BenchTotal} within tolerance)";
         LeaveEnvironment(env);
     }
 
@@ -232,7 +233,7 @@ public class BoatTestSuite : MonoBehaviour
         _stage = env.name + ": waves";
         yield return StartCoroutine(_hydro.RunWaves());     // its own sea and wind, the same for both models
         _hydro.Finish();
-        _cur.pass = _hydro.Passed; _cur.total = _hydro.Total; _cur.extra = "(towing, decay and head-sea speed checks)";
+        _cur.pass = _hydro.Passed; _cur.total = _hydro.Total; _cur.grade = _hydro.Grade; _cur.extra = "(towing, decay and head-sea speed checks)";
     }
 
     IEnumerator SpeedRuns()
@@ -242,7 +243,7 @@ public class BoatTestSuite : MonoBehaviour
         yield return EnterEnvironment(env);
         _stage = env.name;
         yield return StartCoroutine(_speed.Run());
-        _cur.pass = _speed.Passed; _cur.total = _speed.Total; _cur.extra = _speed.Summary + " (sim / Day 2017)";
+        _cur.pass = _speed.Passed; _cur.total = _speed.Total; _cur.grade = _speed.Grade; _cur.extra = _speed.Summary + " (sim / Day 2017)";
         LeaveEnvironment(env);
     }
 
@@ -280,7 +281,7 @@ public class BoatTestSuite : MonoBehaviour
     void EnvCheck(string name, bool ok, string detail)
     {
         _cur.envTotal++; if (ok) _cur.envPass++;
-        _cur.envLines.Add($"   [{(ok ? "PASS" : "FAIL")}] {name}   {detail}");
+        _cur.envLines.Add($"{TestGrade.Tag(TestGrade.Met(ok), ok)}  {name}   {detail}");
     }
 
     // keeps the environment true while a category runs
@@ -333,37 +334,29 @@ public class BoatTestSuite : MonoBehaviour
         foreach (var r in _results)
         {
             Line("");
-            Line($"{r.name.ToUpperInvariant()}   {r.pass}/{r.total} checks {(r.name.StartsWith("Hydrostatics") ? "within limit" : "passed")}{(r.extra.Length > 0 ? "   " + r.extra : "")}   environment {r.envPass}/{r.envTotal}");
+            Line($"{r.name.ToUpperInvariant()}   grade {TestGrade.Percent(r.grade)}   {r.pass}/{r.total} checks within limit{(r.extra.Length > 0 ? "   " + r.extra : "")}   environment {r.envPass}/{r.envTotal}");
             foreach (var l in r.envLines) Line(l);
         }
         Line("");
         Line("Details: BuoyancyTests/report.txt (hydrostatics), sail_wind_report.txt (sail aerodynamics), hydro_report.txt (hydrodynamics), speed_report.txt (speed)");
         if (hy != null && prev != null && prev.Length >= 4 && prev[1].Length > 0)
-            Line($"   hydrostatics last time: {prev[1]}/{prev[2]} checks, accuracy {prev[3]} %");
+            Line($"   hydrostatics last time: grade {prev[3]} %, {prev[1]}/{prev[2]} checks within limit");
         if (ae != null && prev != null && prev.Length >= 6 && prev[4].Length > 0)
-            Line($"   sail aerodynamics last time: {prev[4]}/{prev[5]} checks" + (prev.Length >= 11 && prev[10].Length > 0 ? $", wind tunnel score {prev[10]} %" : ""));
+            Line("   sail aerodynamics last time: " + (prev.Length >= 12 && prev[11].Length > 0 ? $"grade {prev[11]} %, " : "") + $"{prev[4]}/{prev[5]} checks within limit"
+                 + (prev.Length >= 11 && prev[10].Length > 0 ? $", wind tunnel grade {prev[10]} %" : ""));
         Line("Not part of Run All: the speed test (Tools > Boat > Tests > Run Speed Test) and the capsize drill (video comparison, Tools > Boat > Run Capsize Drill).");
 
         string report = _rep.ToString();
         File.WriteAllText(Path.Combine(dir, "suite_report.txt"), report);
         if (cmp) { Debug.Log(report); return; }   // the mode comparison has its own files; the history stays for normal runs
-        const string histHeader = "time,hydro_pass,hydro_total,hydro_accuracy_pct,aero_pass,aero_total,env_pass,env_total,tunnel_pass,tunnel_total,tunnel_score_pct";
-        if (!File.Exists(hist)) File.WriteAllText(hist, histHeader + "\n");
-        else
-        {
-            var old = new List<string>(File.ReadAllLines(hist));
-            if (old.Count > 0 && !old[0].Contains("tunnel"))
-            {
-                old[0] = histHeader;
-                for (int i = 1; i < old.Count; i++) old[i] += ",,,";
-                File.WriteAllLines(hist, old);
-            }
-        }
         int ep = 0, et = 0; foreach (var r in _results) { ep += r.envPass; et += r.envTotal; }
         string h1 = hy != null ? $"{hy.pass},{hy.total},{_buoy.LastScore.ToString("0.0", Inv)}" : ",,";
         string a1 = ae != null ? $"{ae.pass},{ae.total}" : ",";
         string t1 = ae != null ? $"{_aero.BenchPassed},{_aero.BenchTotal},{(_aero.BenchScore * 100f).ToString("0.0", Inv)}" : ",,";
-        File.AppendAllText(hist, $"{System.DateTime.Now:yyyy-MM-dd HH:mm},{h1},{a1},{ep},{et},{t1}\n");
+        Result hd = _results.Find(r => r.name == "Hydrodynamics");
+        string g1 = ae != null ? (_aero.Grade * 100f).ToString("0.0", Inv) : "", g2 = hd != null ? (hd.grade * 100f).ToString("0.0", Inv) : "";
+        TestGrade.AppendHistory(hist, "time,hydro_pass,hydro_total,hydro_accuracy_pct,aero_pass,aero_total,env_pass,env_total,tunnel_pass,tunnel_total,tunnel_score_pct,aero_grade_pct,hydrodynamics_grade_pct",
+            $"{System.DateTime.Now:yyyy-MM-dd HH:mm},{h1},{a1},{ep},{et},{t1},{g1},{g2}");
         Debug.Log(report);
     }
 

@@ -45,6 +45,9 @@ public class HydroTest : MonoBehaviour
 
     public int Passed { get; private set; }
     public int Total { get; private set; }
+    /// <summary>Mean grade of the checks, 0..1.</summary>
+    public float Grade => Total > 0 ? _gradeSum / Total : float.NaN;
+    float _gradeSum;
     public string Stage { get; private set; } = "";
 
     const float Knot = 0.514444f;
@@ -67,7 +70,7 @@ public class HydroTest : MonoBehaviour
         _sea = _hull.waves; _weather = WeatherController.Instance;
         _dir = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "BuoyancyTests"));
         Directory.CreateDirectory(_dir);
-        Passed = Total = 0; _rep.Clear();
+        Passed = Total = 0; _gradeSum = 0f; _rep.Clear();
         _origHydro = _hull.useHydrodynamics;
         _origFoils = _foils != null && _foils.enabled;
         _origCloth = _cloth != null && _cloth.applyToBoat;
@@ -91,7 +94,7 @@ public class HydroTest : MonoBehaviour
     public void Finish()
     {
         Line("");
-        Line($"{Passed}/{Total} checks passed");
+        Line($"RESULT  grade {TestGrade.Percent(Grade)}  ({Passed}/{Total} checks within limit)");
         File.WriteAllText(Path.Combine(_dir, "hydro_report.txt"), _rep.ToString());
         Debug.Log(_rep.ToString());
         Restore();
@@ -99,10 +102,13 @@ public class HydroTest : MonoBehaviour
 
     void Line(string s) { _rep.AppendLine(s); }
 
-    void Check(string name, bool ok, string detail)
+    // without a grade the check is a requirement (100 % or 0 %); see TestGrade
+    void Check(string name, bool ok, string detail, float? grade = null)
     {
+        float g = grade ?? TestGrade.Met(ok);
         Total++; if (ok) Passed++;
-        Line($"   [{(ok ? "PASS" : "FAIL")}] {name}   {detail}");
+        _gradeSum += g;
+        Line($"{TestGrade.Tag(g, ok)}  {name}   {detail}");
     }
 
     static string F(float v, string fmt = "F3") => v.ToString(fmt, Inv);
@@ -216,10 +222,10 @@ public class HydroTest : MonoBehaviour
         }
         _hull.useHydrodynamics = true;
         File.WriteAllText(Path.Combine(_dir, "hydro_tow.csv"), csv.ToString());
-        Check("tow force within 6 % of the tank resistance, 4 to 9 kn", worstR < 0.06f, $"worst {worstR * 100f:F1} %");
-        Check("dynamic trim within 0.35° of the tank, 2 to 9 kn", worstT < 0.35f, $"worst {worstT:F2}°");
-        Check("no porpoising: pitch steady in flat water (sd below 0.15°)", worstP < 0.15f, $"worst sd {worstP:F3}°");
-        Check("no bouncing: heave steady in flat water (sd below 4 mm)", worstH < 0.004f, $"worst sd {worstH * 1000f:F1} mm");
+        Check("tow force within 6 % of the tank resistance, 4 to 9 kn", worstR < 0.06f, $"worst {worstR * 100f:F1} %", TestGrade.FromError(worstR, 0.06f));
+        Check("dynamic trim within 0.35° of the tank, 2 to 9 kn", worstT < 0.35f, $"worst {worstT:F2}°", TestGrade.FromError(worstT, 0.35f));
+        Check("no porpoising: pitch steady in flat water (sd below 0.15°)", worstP < 0.15f, $"worst sd {worstP:F3}°", TestGrade.FromError(worstP, 0.15f));
+        Check("no bouncing: heave steady in flat water (sd below 4 mm)", worstH < 0.004f, $"worst sd {worstH * 1000f:F1} mm", TestGrade.FromError(worstH, 0.004f));
     }
 
     // Values from the reference file: level trim, interpolated between the 70, 80 and 90 kg series by displaced volume.
@@ -304,8 +310,10 @@ public class HydroTest : MonoBehaviour
             }
             Analyse(t, x, out float period, out float zeta);
             string detail = $"period {period:F2} s (expected {run.T:F2}), damping ratio {zeta:F2} (set {run.z:F2})";
-            Check($"{run.name}: period within {run.tolT * 100f:F0} % of expected", Mathf.Abs(period - run.T) < run.tolT * run.T, detail);
-            if (run.tolZ > 0f) Check($"{run.name}: damping ratio within {run.tolZ:F2} of the set value", Mathf.Abs(zeta - run.z) < run.tolZ, detail);
+            Check($"{run.name}: period within {run.tolT * 100f:F0} % of expected", Mathf.Abs(period - run.T) < run.tolT * run.T, detail,
+                  TestGrade.FromError(period - run.T, run.tolT * run.T));
+            if (run.tolZ > 0f) Check($"{run.name}: damping ratio within {run.tolZ:F2} of the set value", Mathf.Abs(zeta - run.z) < run.tolZ, detail,
+                                    TestGrade.FromError(zeta - run.z, run.tolZ));
         }
     }
 

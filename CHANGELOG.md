@@ -30,6 +30,7 @@ Modelling and benchmark changes, in the order they were made. Repository houseke
 - 2026-12-03 The centreboard can be raised (`FoilForces.boardUp`, R / F, d-pad, up to 75 %): immersed span, area and aspect ratio shrink with it. The HUD shows it, and the wind at the sail beside the 10 m wind. The test suite resets and restores it.
 - 2026-12-03 Benchmark change: the speed test now raises the board off the wind (25 % from 60°, 50 % from 120°, the latter as Day 2017 assumes). 13/13 (was 12/13): 9 kn 150° 3.73 -> 3.84 kn (-13 %), 12 kn 90° 6.46 -> 6.59, 12 kn 150° 4.71 -> 4.81 (-12 %); upwind unchanged.
 - 2026-12-03 Downwind speed investigated with an offline balance (`docs/test-suite.md`): against Day's setup the gap is mostly wind over height (+8 to +17 % with uniform wind), then the board (+2 to +5 %) and hull and crew windage (not added).
+- 2026-12-03 Test checks are graded in per cent instead of pass / fail (new `TestGrade`, one rule: 100 % on target, 75 % at the limit, 0 % at four times it; requirements 100 or 0 %; under 75 % is marked OUTSIDE LIMIT). Benchmark change: hydrostatics and the wind tunnel no longer give 100 % to everything inside its limit, so from the same measurements hydrostatics reads 86.5 % (was 98.8 %) and the tunnel 93.8 % (was 100 %). Limits and pass counts unchanged: hydrostatics 57/67, sail aerodynamics 53/53 (96.0 %), hydrodynamics 11/11 (97.0 %), speed 13/13 (93.7 %). History files gained grade columns.
 
 ## Repository
 

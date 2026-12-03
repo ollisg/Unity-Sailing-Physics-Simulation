@@ -5,6 +5,37 @@ Game view throughout. Results: `suite_report.txt`, `suite_history.csv`
 (plus the detail files `report.txt`, `sail_wind_report.txt`, ...). Do not use any other way to start the tests:
 the suite is what sets and checks the wind and sea.
 
+## Grades
+
+Every check is graded in per cent (`Assets/Simulation/Tests/TestGrade.cs`, one rule for all categories):
+
+| Kind of check | Grade |
+| --- | --- |
+| Has a target and an allowed error | 100 % exactly on target, 75 % at the edge of the allowed error, 0 % at four times it (linear) |
+| A requirement with no target (stays upright, crosses within 4 s, speed floor in waves) | 100 % if met, 0 % if not |
+
+- Under 75 % is outside the limit; the report line also says **OUTSIDE LIMIT**.
+- Example: 9 kn at 150° is 13 % slower than Day with 15 % allowed: 1 − 13 / (4 × 15) = 78 %. It is not "78 % of Day's speed".
+- A category's grade is the mean of its checks (hydrostatics: weighted 0.5, 1 or 2, as before). The environment checks are
+  shown but not counted. The count of checks within limit is still printed beside the grade.
+- Requirements pull a mean up. In the speed test the 7 "course held" checks are all 100 %; the 6 speed checks alone
+  average 86 %.
+- A grade measures how much of a hand-chosen limit is used up, mostly against data the models were built or fitted from.
+  It is not validation.
+
+Run of 2026-12-03:
+
+| Category | Grade | Within limit | Lowest graded checks |
+| --- | --- | --- | --- |
+| Hydrostatics | 86.5 % | 57 / 67 | prismatic coefficient 53 %, midship coefficient 66 %, 170 L centre of buoyancy 67 % |
+| Sail aerodynamics (wind tunnel part 93.8 %) | 96.0 % | 53 / 53 | tunnel drive at AWA 170°, sheet 90°: 77 % |
+| Hydrodynamics | 97.0 % | 11 / 11 | pitch damping ratio 89 % |
+| Speed | 93.7 % | 13 / 13 | 150° at 9 kn 78 %, at 12 kn 81 % |
+
+Before this, hydrostatics and the wind tunnel gave 100 % to anything inside its limit, so their overall figures read
+higher (98.8 % and 100 %) from the same measurements. `history.csv` (`overall_pct` and the group columns) and the
+hydrostatics and tunnel columns of `suite_history.csv` mix the two rules: compare grades only from 2026-12-03 19:04 on.
+
 ## Environments (enforced by BoatTestSuite, checked and reported every run)
 
 | Category | Wind | Sea | Hull | Boat | Runs |
@@ -37,13 +68,13 @@ The sail aerodynamics tests switch **Weather Controller > Wind Gradient** off: t
 - **Free decay** of heave, pitch and roll against the periods and damping ratios implied by added mass, stiffness and the
   set damping.
 - **Steady push into a head sea** (8 m/s wind, 40 s): the boat is pushed with the force that gives 5 kn in flat water.
-  Graded: it never nearly stops (lowest speed above 35 % of that) and the mean stays at least 70 % of it. These are
+  Required (100 % or 0 %): it never nearly stops (lowest speed above 35 % of that) and the mean stays at least 70 % of it. These are
   limits against something being badly broken, not a comparison with measurements. The report also splits the force along
   the course into the wave slope and everything else.
 - **Old model comparison** (tows and towed waves): off by default, **Compare Old Model** on `HydroTest` turns it on.
   `hydro_waves.csv` is only written then.
 - While tuning, a file `BuoyancyTests/hydro_waves_only.flag` skips to the wave runs.
-- Output: `hydro_report.txt`, `hydro_tow.csv`, `hydro_push.csv`. The history file has no hydrodynamics columns.
+- Output: `hydro_report.txt`, `hydro_tow.csv`, `hydro_push.csv`. `suite_history.csv` keeps its grade.
 
 The model itself is explained in [`hydrodynamics.md`](hydrodynamics.md).
 
@@ -70,8 +101,8 @@ Results of 2026-12-03 (speeds in knots; wind at 10 m in knots and m/s):
 | 12 kn | 150° | 4.81 | 4.71 | 5.17 | 5.44 | 7.36 |
 | 15 kn (7.7 m/s) | 45° | 5.56 | 5.56 | 5.57 | 5.25 | |
 
-- With the sim's normal wind (weaker towards the water) all 13 checks pass, but 150° only just: 13 and 12 % slow
-  against a limit of 15 %. The middle two columns are earlier runs, before the board could be raised.
+- With the sim's normal wind (weaker towards the water) all 13 checks are within limit, but 150° only just: 13 and 12 % slow
+  against a limit of 15 % (grades 78 and 81 %). The middle two columns are earlier runs, before the board could be raised.
 - **Uniform wind** was a one-off run for comparison (`speed_report_uniform_wind.txt`, Wind Gradient switched off in
   code). A text search of Day's paper found no statement of how the wind varies with height.
 - The measured downwind speeds are far above both the sim and Day's calculation; Day suggests surfing and measurement
@@ -116,7 +147,7 @@ While a run is active the boat controls (keyboard, wind dial) are off.
   find its lee side by itself, so A2 and B1 still test something. Cases with the wind from dead astern settle 3 s longer: the
   boom is slow to leave the centreline there.
 - The boat is placed upright on the water (`HullBuoyancy.PlaceAtWaterline`), checked (within 3° of upright, steady height) and held.
-  If it cannot be placed the run reports a failed check and stops. A second check at the end confirms it stayed upright and at its
+  If it cannot be placed the run reports a 0 % check and stops. A second check at the end confirms it stayed upright and at its
   height while held (up to 0.5° and 0.5 m; a held body creeps a few cm sideways, reported but not used).
 - The wind tunnel's side coefficient CFy is negative towards the lee side, so it is measured towards the side the sail is on
   (`-side * sign(lateral) / q`). The raw hull side only fits a boat on starboard tack, which made AWA 190 and 180 deg depend on
@@ -128,7 +159,7 @@ While a run is active the boat controls (keyboard, wind dial) are off.
 
 | Test | Decision | Reason |
 |---|---|---|
-| Capsize drill (video) | out of the suite | comparison with a video, no pass/fail; own menu item remains |
+| Capsize drill (video) | out of the suite | comparison with a video, not graded; own menu item remains |
 | Heave, 10 cm drop | cut | nearly the whole draft, so non-linear; never graded |
 | Heel at 50 / 75 / 100 % hike, dynamic | static only | without sail force the boat capsizes (about 94 deg); the static righting curve gives the same answer and is the one that is scored |
 | Symmetry at 10 % and 40 % hike | cut, 25 % kept | 40 % capsizes (heel check skipped); the mass-symmetry check passed at every size, one size is enough |

@@ -1,20 +1,10 @@
-BOAT TEST SUITE  2026-12-03 18:41   (All, 331 s)
+BOAT TEST SUITE  2026-12-03 19:13   (Speed, 194 s)
    editor wind was 4.1 m/s towards 34°: replaced by each category's environment, now put back
 
-HYDROSTATICS   57/67 checks within limit   accuracy 98.8 %   environment 3/3
-   [PASS] environment set: wind 0 m/s, sea flat (0 m waves), hull on flat water, boat free, no sail force   wind 0.00 m/s, wave height 0.00 cm
-   [PASS] sea stayed flat   wave height 0.00 cm
-   [PASS] wind stayed 0 and the hull stayed on flat water   nothing was changed during the run
-
-SAIL AERODYNAMICS   53/53 checks passed   wind tunnel benchmark 22/22 within tolerance, score 100.0 %   environment 3/3
-   [PASS] environment set: sea flat (0 m waves), hull on flat water, boat held still, wind set by each test case, uniform over height   wind 0.00 m/s, wave height 0.00 cm
-   [PASS] sea stayed flat   wave height 0.00 cm
-   [PASS] hull stayed on flat water   nothing was changed during the run
-
-HYDRODYNAMICS   11/11 checks passed   (towing, decay and head-sea speed checks)   environment 3/3
-   [PASS] environment set: wind 0 m/s, sea flat (0 m waves), hull on flat water, boat towed, foils and sail force off   wind 0.00 m/s, wave height 0.00 cm
-   [PASS] sea stayed flat   wave height 0.00 cm
-   [PASS] wind stayed 0 and the hull stayed on flat water   nothing was changed during the run
+SPEED   grade 93.7 %   13/13 checks within limit   6 kn, 45°: 3.6/3.7 kn; 9 kn, 45°: 4.8/4.9 kn; 9 kn, 150°: 3.8/4.4 kn; 12 kn, 45°: 5.4/5.3 kn; 12 kn, 150°: 4.8/5.4 kn; 15 kn, 45°: 5.6/5.3 kn (sim / Day 2017)   environment 3/3
+ 100 %                 environment set: sea flat (0 m waves), hull on flat water, boat free, automatic sailor, wind set by each leg   wind 0.00 m/s, wave height 0.00 cm
+ 100 %                 sea stayed flat   wave height 0.00 cm
+ 100 %                 hull stayed on flat water   nothing was changed during the run
 
 Details: BuoyancyTests/report.txt (hydrostatics), sail_wind_report.txt (sail aerodynamics), hydro_report.txt (hydrodynamics), speed_report.txt (speed)
 Not part of Run All: the speed test (Tools > Boat > Tests > Run Speed Test) and the capsize drill (video comparison, Tools > Boat > Run Capsize Drill).

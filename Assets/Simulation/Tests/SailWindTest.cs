@@ -142,11 +142,15 @@ public class SailWindTest : MonoBehaviour
         Line($"   {label,-22} drive {m.drive,7:F1} N   side {m.side,7:F1} N   |F| {m.mag,7:F1} N   efficiency {m.eff:F2}   luff {m.luff * 100f,4:F0} %   boom {m.boomAbs,5:F1}° (sheet {sheet:F0}°)   signed {m.boomSigned,6:F1}°");
     }
 
-    void Check(string name, bool pass, string detail)
+    // without a grade the check is a requirement (100 % or 0 %); see TestGrade
+    void Check(string name, bool pass, string detail, float? grade = null)
     {
+        float g = grade ?? TestGrade.Met(pass);
         _count++; if (pass) _pass++;
-        Line($"   [{(pass ? "PASS" : "FAIL")}] {name}   {detail}");
+        _gradeSum += g;
+        Line($"{TestGrade.Tag(g, pass)}  {name}   {detail}");
     }
+    float _gradeSum;
 
     void Line(string s) { _report.AppendLine(s); }
 
@@ -188,13 +192,12 @@ public class SailWindTest : MonoBehaviour
     float _benchScoreSum; int _benchN;
     readonly StringBuilder _benchCsv = new StringBuilder();
 
-    // 100 % inside the tolerance, falling linearly to 0 % at 4x the tolerance (same rule as the buoyancy scorecard)
     void BenchCheck(string name, float model, float reference, float tol)
     {
         float err = Mathf.Abs(model - reference);
-        float score = err <= tol ? 1f : Mathf.Clamp01(1f - (err - tol) / (3f * tol));
+        float score = TestGrade.FromError(err, tol);
         _benchScoreSum += score; _benchN++;
-        Check(name, err <= tol, $"model {model:F2}, tunnel {reference:F2} (±{tol:F2}), score {score * 100f:F0} %");
+        Check(name, err <= tol, $"model {model:F2}, tunnel {reference:F2} (±{tol:F2})", score);
         _benchCsv.AppendLine(string.Format(Inv, "{0},{1:F3},{2:F3},{3:F3},{4:F3},{5:F3}", name.Replace(',', ';'), model, reference, err, tol, score));
     }
 
@@ -241,7 +244,7 @@ public class SailWindTest : MonoBehaviour
         }
         BenchPassed = _pass - p0; BenchTotal = _count - c0;
         BenchScore = _benchN > 0 ? _benchScoreSum / _benchN : 0f;
-        Line($"   wind tunnel benchmark: {BenchPassed} / {BenchTotal} within tolerance, score {BenchScore * 100f:F1} %");
+        Line($"   wind tunnel benchmark: grade {BenchScore * 100f:F1} %  ({BenchPassed} / {BenchTotal} within tolerance)");
         Line("   note: the tunnel has no upwind data (AWA >= 150 only) and our sail has no kicker, so this grades the downwind sail only");
     }
 
@@ -250,6 +253,8 @@ public class SailWindTest : MonoBehaviour
     public string Stage => stage;
     public int Passed => _pass;
     public int Total => _count;
+    /// <summary>Mean grade of the checks, 0..1.</summary>
+    public float Grade => _count > 0 ? _gradeSum / _count : float.NaN;
 
     /// <summary>The compact settings the test suite uses (the serialized values on the component are replaced, not the scene).</summary>
     public void ApplySuiteProfile()
@@ -281,7 +286,7 @@ public class SailWindTest : MonoBehaviour
 
         _dir = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "BuoyancyTests"));
         Directory.CreateDirectory(_dir);
-        _report.Clear(); _csv.Clear(); _series.Clear(); _pass = 0; _count = 0; BenchPassed = 0; BenchTotal = 0; BenchScore = 0f;
+        _report.Clear(); _csv.Clear(); _series.Clear(); _pass = 0; _count = 0; _gradeSum = 0f; BenchPassed = 0; BenchTotal = 0; BenchScore = 0f;
         _csv.AppendLine("test,case,wind_from_deg,wind_ms,sheet_deg,drive_N,side_N,force_N,along_wind_N,efficiency,luff_fraction,boom_deg,sail_lateral_m,boom_signed_deg");
         _series.AppendLine("test,t,wind_ms,wind_from_deg,boom_deg_signed,sail_lateral_m,drive_N,side_N,force_N");
         Line("SAIL WIND TEST  " + System.DateTime.Now.ToString("yyyy-MM-dd HH:mm"));
@@ -356,7 +361,8 @@ public class SailWindTest : MonoBehaviour
             {
                 bool got = Slope(vs, fs, out float s);
                 Check("A3 force grows with wind speed squared", got && Mathf.Abs(s - 2f) <= 0.4f,
-                      got ? $"log-log slope {s:F2} (2.00 expected, limit ±0.40) over {vs[0]:F0}-{vs[vs.Count - 1]:F0} m/s" : "not enough data");
+                      got ? $"log-log slope {s:F2} (2.00 expected, limit ±0.40) over {vs[0]:F0}-{vs[vs.Count - 1]:F0} m/s" : "not enough data",
+                      got ? TestGrade.FromError(s - 2f, 0.4f) : 0f);
             }
             // A4
             foreach (float a in mirrorAngles)
@@ -368,7 +374,8 @@ public class SailWindTest : MonoBehaviour
                 float scaleS = Mathf.Max(Mathf.Max(Mathf.Abs(p.side), Mathf.Abs(q.side)), 20f);
                 float dSide = Mathf.Abs(p.side + q.side) / scaleS;
                 Check($"A4 mirror symmetry at {a:F0}°", dDrive <= 0.15f && dSide <= 0.15f,
-                      $"drive {p.drive:F1} vs {q.drive:F1} N (diff {dDrive * 100f:F0} %), side {p.side:F1} vs {q.side:F1} N (opposite, diff {dSide * 100f:F0} %), limit 15 %");
+                      $"drive {p.drive:F1} vs {q.drive:F1} N (diff {dDrive * 100f:F0} %), side {p.side:F1} vs {q.side:F1} N (opposite, diff {dSide * 100f:F0} %), limit 15 %",
+                      TestGrade.FromError(Mathf.Max(dDrive, dSide), 0.15f));
             }
             // A5
             {
@@ -376,7 +383,8 @@ public class SailWindTest : MonoBehaviour
                     if (mA.ContainsKey(a)) Check($"A5 drive is forward at {a:F0}°", mA[a].drive > 0f, $"drive {mA[a].drive:F1} N");
                 if (mA.ContainsKey(180f))
                     Check("A5 dead downwind: side force small", Mathf.Abs(mA[180f].side) <= 0.15f * Mathf.Max(mA[180f].mag, 20f),
-                          $"side {mA[180f].side:F1} N of {mA[180f].mag:F1} N total, limit 15 %");
+                          $"side {mA[180f].side:F1} N of {mA[180f].mag:F1} N total, limit 15 %",
+                          TestGrade.FromError(mA[180f].side / Mathf.Max(mA[180f].mag, 20f), 0.15f));
                 if (mA.ContainsKey(0f) && mA.ContainsKey(90f))
                     Check("A5 head to wind: the sail luffs", mA[0f].luff > 0.3f || mA[0f].mag < 0.35f * mA[90f].mag,
                           $"luff {mA[0f].luff * 100f:F0} % of the area, force {mA[0f].mag:F1} N against {mA[90f].mag:F1} N at 90°");
@@ -401,7 +409,8 @@ public class SailWindTest : MonoBehaviour
                 SetWind(120f, windSpeed);
                 bool lee = Mathf.Sign(m.lateral) == Mathf.Sign(Vector3.Dot(_wind, _b.HullSide));
                 Check($"B1 boom held at the sheet limit ({sh:F0}°)", m.boomAbs >= 0.85f * sh && m.boomAbs <= sh + 1f && lee,
-                      $"boom {m.boomAbs:F1}° (needs {0.85f * sh:F1}°-{sh + 1f:F0}°), {(lee ? "lee side" : "WRONG SIDE")}");
+                      $"boom {m.boomAbs:F1}° (needs {0.85f * sh:F1}°-{sh + 1f:F0}°), {(lee ? "lee side" : "WRONG SIDE")}",
+                      !lee ? 0f : TestGrade.FromError(m.boomAbs - sh, m.boomAbs > sh ? 1f : 0.15f * sh));
             }
 
             // B2 tack
@@ -426,7 +435,8 @@ public class SailWindTest : MonoBehaviour
                 bool settledLee = Mathf.Sign(after.lateral) == newSide && after.boomAbs >= 0.85f * sheet;
                 Line($"   tack 100° -> -100° at {windSpeed:F0} m/s, sheet {sheet:F0}°: before side {(sideBefore > 0 ? "+" : "-")}, boom crossed at {(crossed ? tCross.ToString("F2", Inv) + " s" : "never")}, peak boom {peakBoom:F1}°, peak force {peakForce:F0} N");
                 Check("B2 boom crosses to the new lee side", crossed && tCross <= 4f, crossed ? $"crossed after {tCross:F2} s (limit 4 s)" : "the boom never crossed");
-                Check("B2 settles on the new lee side at the sheet limit", settledLee, $"boom {after.boomAbs:F1}° of {sheet:F0}° on the {(Mathf.Sign(after.lateral) == newSide ? "new lee" : "OLD")} side");
+                Check("B2 settles on the new lee side at the sheet limit", settledLee, $"boom {after.boomAbs:F1}° of {sheet:F0}° on the {(Mathf.Sign(after.lateral) == newSide ? "new lee" : "OLD")} side",
+                      Mathf.Sign(after.lateral) != newSide ? 0f : TestGrade.FromError(Mathf.Max(0f, sheet - after.boomAbs), 0.15f * sheet));
                 Check("B2 no boom overshoot past the sheet limit", peakBoom <= sheet + 1.5f, $"peak {peakBoom:F1}° against limit {sheet:F0}°");
                 Check("B2 force stays finite and under the ceiling", peakForce < 0.95f * _cloth.maxBoatForce && !float.IsNaN(peakForce), $"peak {peakForce:F0} N");
             }
@@ -457,7 +467,8 @@ public class SailWindTest : MonoBehaviour
                 float ratio = pre.mag > 1f ? fin / pre.mag : float.NaN;
                 float over = fin > 1f ? (peak - fin) / fin : 0f;
                 Line($"   gust 3 -> 9 m/s at 90°: force {pre.mag:F1} N -> {fin:F1} N (ratio {ratio:F1}, 9 expected from v²), 90 % rise {(tRise >= 0f ? tRise.ToString("F2", Inv) + " s" : "never")}, overshoot {over * 100f:F0} %");
-                Check("B3 force rises about with v² (ratio 5-13)", !float.IsNaN(ratio) && ratio >= 5f && ratio <= 13f, $"ratio {ratio:F1}");
+                Check("B3 force rises about with v² (ratio 5-13)", !float.IsNaN(ratio) && ratio >= 5f && ratio <= 13f, $"ratio {ratio:F1} (9 expected)",
+                      TestGrade.FromError(ratio - 9f, 4f));
                 Check("B3 force responds quickly (90 % within 2 s)", tRise >= 0f && tRise <= 2f, tRise >= 0f ? $"{tRise:F2} s" : "never reached");
                 Check("B3 gust overshoot is moderate (≤ 40 %)", over <= 0.4f, $"{over * 100f:F0} %");
             }
@@ -475,7 +486,8 @@ public class SailWindTest : MonoBehaviour
                 float ratio = mC.mag / Mathf.Max(mA[90f].mag, 1e-3f);
                 _weather.windGradient = false;
                 Check("C1 sail force falls as the wind at the centre of effort squared (±0.06)", Mathf.Abs(ratio - factor * factor) <= 0.06f,
-                      $"force ratio {ratio:F2}, expected {factor * factor:F2} (centre of effort {ceHeight:F2} m above the water, wind there {factor * 100f:F0} % of the 10 m value)");
+                      $"force ratio {ratio:F2}, expected {factor * factor:F2} (centre of effort {ceHeight:F2} m above the water, wind there {factor * 100f:F0} % of the 10 m value)",
+                      TestGrade.FromError(ratio - factor * factor, 0.06f));
             }
 
             // ---------------- TEST D ----------------
@@ -490,8 +502,10 @@ public class SailWindTest : MonoBehaviour
                 yield return Case("D", $"AWA {awa:F0}°, sheet {sheet:F1}°", awa, windSpeed, sheet, m);
                 float q = 0.5f * _rig.airDensity * windSpeed * windSpeed * _rig.sailArea;
                 float drag = m.along, lift = Mathf.Sqrt(Mathf.Max(0f, m.drive * m.drive + m.side * m.side - drag * drag));
-                Check($"D AWA {awa:F0}° lift coefficient (±0.12)", Mathf.Abs(lift / q - refCl) <= 0.12f, $"sim {lift / q:F2}, ORC {refCl:F2}  (drag sim {drag / q:F2}, ORC {refCd:F2})");
-                Check($"D AWA {awa:F0}° drive coefficient (±0.08)", Mathf.Abs(m.drive / q - refDrive) <= 0.08f, $"sim {m.drive / q:F2}, ORC {refDrive:F2}  (side {Mathf.Abs(m.side) / q:F2})");
+                Check($"D AWA {awa:F0}° lift coefficient (±0.12)", Mathf.Abs(lift / q - refCl) <= 0.12f, $"sim {lift / q:F2}, ORC {refCl:F2}  (drag sim {drag / q:F2}, ORC {refCd:F2})",
+                      TestGrade.FromError(lift / q - refCl, 0.12f));
+                Check($"D AWA {awa:F0}° drive coefficient (±0.08)", Mathf.Abs(m.drive / q - refDrive) <= 0.08f, $"sim {m.drive / q:F2}, ORC {refDrive:F2}  (side {Mathf.Abs(m.side) / q:F2})",
+                      TestGrade.FromError(m.drive / q - refDrive, 0.08f));
             }
 
             Check("boat stayed upright and at its height while held", _moved == 0,
@@ -512,14 +526,14 @@ public class SailWindTest : MonoBehaviour
         }
 
         // ---------------- output ----------------
-        Line(""); Line($"RESULT  {_pass} / {_count} checks passed");
+        Line(""); Line($"RESULT  grade {TestGrade.Percent(Grade)}  ({_pass} / {_count} checks within limit)");
         File.WriteAllText(Path.Combine(_dir, "sail_wind_report.txt"), _report.ToString());
         File.WriteAllText(Path.Combine(_dir, "sail_wind.csv"), _csv.ToString());
         File.WriteAllText(Path.Combine(_dir, "sail_wind_series.csv"), _series.ToString());
         File.WriteAllText(Path.Combine(_dir, "sail_wind_benchmark.csv"), _benchCsv.ToString());
         string hist = Path.Combine(_dir, "sail_wind_history.csv");
-        if (!File.Exists(hist)) File.WriteAllText(hist, "time,checks_passed,checks\n");
-        File.AppendAllText(hist, $"{System.DateTime.Now:yyyy-MM-dd HH:mm},{_pass},{_count}\n");
+        TestGrade.AppendHistory(hist, "time,checks_passed,checks,grade_pct",
+            string.Format(Inv, "{0:yyyy-MM-dd HH:mm},{1},{2},{3:F1}", System.DateTime.Now, _pass, _count, Grade * 100f));
         Debug.Log(_report.ToString());
         _ = ok;
     }
