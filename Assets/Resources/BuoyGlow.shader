@@ -12,6 +12,7 @@ Shader "Custom/URP/BuoyGlow"
         _Falloff     ("Falloff (higher = tighter)", Float) = 3
         _Pull        ("Pull toward camera (m)", Float) = 0.3
         _NearFade    ("Dim when closer than (m)", Float) = 6
+        _FadeRange   ("Gone at distance (m)", Float) = 300
     }
 
     SubShader
@@ -47,6 +48,7 @@ Shader "Custom/URP/BuoyGlow"
                 float  _Falloff;
                 float  _Pull;
                 float  _NearFade;
+                float  _FadeRange;
             CBUFFER_END
 
             struct Attributes { float4 positionOS : POSITION; };
@@ -63,7 +65,11 @@ Shader "Custom/URP/BuoyGlow"
                 // Move the glow in front of the lamp mesh, or the lamp hides the middle of it
                 centre += (camPos - centre) / max(dist, 0.001) * min(_Pull, dist);
                 // Close up the halo is huge and blown out: dim it, but never to nothing
-                OUT.dim = lerp(0.25, 1.0, saturate(dist / max(_NearFade, 0.001)));
+                float dim = lerp(0.25, 1.0, saturate(dist / max(_NearFade, 0.001)));
+                // Gets dimmer the further away, gone at _FadeRange; then collapse the quad so it costs nothing
+                float farFade = 1.0 - smoothstep(0.0, max(_FadeRange, 0.001), dist);
+                OUT.dim = dim * farFade;
+                if (farFade <= 0.0) radius = 0.0;
 
                 // Quad is -0.5..0.5; q runs -1..1 across it
                 float2 q = IN.positionOS.xy * 2.0;

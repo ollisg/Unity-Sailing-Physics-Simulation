@@ -7,7 +7,8 @@ using UnityEngine;
 /// the inspector, or set the status from code with SetStatus (the course logic will use this to
 /// show which mark is next, which are rounded, and so on).
 ///
-/// Drives a lamp renderer (emission) and an optional point Light. Both are optional.
+/// Drives the lamp renderer (emission) and a camera-facing halo that keeps the lamp visible from far away.
+/// There is no real Light: the halo is the glow.
 /// </summary>
 [DisallowMultipleComponent]
 [AddComponentMenu("Sailing/Buoy Light")]
@@ -40,8 +41,6 @@ public class BuoyLight : MonoBehaviour
     [Tooltip("Which material slot of the lamp renderer is the glowing one. -1 = find it: a material with " +
              "'light' or 'lamp' in its name, else one with emission switched on, else slot 0.")]
     public int lampMaterialIndex = -1;
-    [Tooltip("Optional. Colour follows the lamp; the intensity set on the Light itself is its brightness at 100 %.")]
-    public Light pointLight;
     [Tooltip("Emission strength of the lamp at full brightness (HDR multiplier). Bloom only picks up what is " +
              "brighter than its Threshold, so a high value here (10-30) makes the lamp glow without raising the " +
              "scene-wide bloom.")]
@@ -58,6 +57,8 @@ public class BuoyLight : MonoBehaviour
     [Tooltip("Moves the halo this far toward the camera, so the lamp model does not hide the middle of it " +
              "(set it to about the lamp's radius).")]
     [Min(0f)] public float haloPull = 0.3f;
+    [Tooltip("The halo gets dimmer with camera distance and is gone at this distance (m). Half as bright at half of it.")]
+    [Min(1f)] public float haloRange = 300f;
     [Tooltip("Closer than this the halo dims (down to 25 %), so it does not fill the screen when you sail past.")]
     [Min(0.1f)] public float haloNearFade = 6f;
     [Tooltip("HDR strength of the halo at full brightness.")]
@@ -75,13 +76,12 @@ public class BuoyLight : MonoBehaviour
     static readonly int HaloFalloffId = Shader.PropertyToID("_Falloff");
     static readonly int HaloPullId = Shader.PropertyToID("_Pull");
     static readonly int HaloNearFadeId = Shader.PropertyToID("_NearFade");
+    static readonly int HaloRangeId = Shader.PropertyToID("_FadeRange");
     static Mesh _quad;
 
     Material _mat;      // our own instance of the lamp material
     Material _haloMat;
     MeshRenderer _haloRenderer;
-    float _baseLightIntensity; // intensity authored on the Light = its brightness at 100 %
-    bool _haveBaseLight;
     Color _shown;       // colour currently faded to (before the pattern brightness)
     float _phase, _seed; // per-buoy offsets so a row of buoys does not blink in step
 
@@ -122,12 +122,6 @@ public class BuoyLight : MonoBehaviour
     // Not in Awake: BuoyBuilder adds this component first and assigns the renderer afterwards
     void Init()
     {
-        if (!_haveBaseLight && pointLight != null)
-        {
-            _baseLightIntensity = pointLight.intensity;
-            _haveBaseLight = true;
-        }
-
         if (halo && _haloMat == null && lampRenderer != null) CreateHalo();
 
         if (_mat != null || lampRenderer == null) return;
@@ -230,13 +224,8 @@ public class BuoyLight : MonoBehaviour
                 _haloMat.SetFloat(HaloFalloffId, haloFalloff);
                 _haloMat.SetFloat(HaloPullId, haloPull);
                 _haloMat.SetFloat(HaloNearFadeId, haloNearFade);
+                _haloMat.SetFloat(HaloRangeId, haloRange);
             }
-        }
-        if (pointLight != null)
-        {
-            pointLight.color = _shown;
-            pointLight.intensity = _baseLightIntensity * b;
-            pointLight.enabled = b * Mathf.Max(_shown.r, _shown.g, _shown.b) > 0.01f;
         }
     }
 
