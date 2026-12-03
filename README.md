@@ -6,7 +6,7 @@ The boat, sailor and sail are modelled from scratch: a Gerstner-wave ocean that 
 
 ## Status
 
-Work in progress. Hydrostatics, sail aerodynamics and the capsize drill are in place and tested; a hull drag model (resistance versus speed) is the next big piece. See [`docs/test-suite.md`](docs/test-suite.md) for what is graded today and the known weak spots, and [`CHANGELOG.md`](CHANGELOG.md) for modelling changes.
+Work in progress. Hydrostatics, sail aerodynamics, hull hydrodynamics (resistance, added mass, damping, planing; [notes](docs/hydrodynamics.md)) and the capsize drill are in place. Motions in waves are not yet validated against measurements. See [`docs/test-suite.md`](docs/test-suite.md) for what is graded today and the known weak spots, and [`CHANGELOG.md`](CHANGELOG.md) for modelling changes.
 
 ## Quick start
 
@@ -29,7 +29,7 @@ A live polar diagram (boat speed versus true wind angle) is drawn in the bottom-
 
 ## Running the tests
 
-In the Unity Editor: **Tools > Boat > Tests > Run All Tests** (about 4 minutes). Use only the menu items to start tests: the suite sets and checks the wind and sea itself. Results are written to `BuoyancyTests/` (`suite_report.txt`, `suite_history.csv` and per-test detail files). Full description: [`docs/test-suite.md`](docs/test-suite.md).
+In the Unity Editor: **Tools > Boat > Tests > Run All Tests** (about 11 minutes). Use only the menu items to start tests: the suite sets and checks the wind and sea itself. Results are written to `BuoyancyTests/` (`suite_report.txt`, `suite_history.csv` and per-test detail files). Full description: [`docs/test-suite.md`](docs/test-suite.md).
 
 ## Repository layout
 
@@ -40,7 +40,7 @@ In the Unity Editor: **Tools > Boat > Tests > Run All Tests** (about 4 minutes).
 | `Assets/GerstnerWater*` | Ocean surface shader and material (still at the root of `Assets/`) |
 | `Blender/` | Source `.blend` files, reference images, export scripts; `archive/` holds one-off scripts |
 | `BuoyancyTests/` | Test output, plus `reference/` with published data used as benchmarks |
-| `docs/` | Setup, architecture, test suite |
+| `docs/` | Setup, architecture, hydrodynamics, test suite |
 | `ResearchMaterial/` | Local research files; see below |
 
 How the pieces fit together: [`docs/architecture.md`](docs/architecture.md).

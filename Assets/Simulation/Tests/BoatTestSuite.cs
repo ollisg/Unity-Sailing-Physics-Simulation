@@ -5,7 +5,7 @@ using System.IO;
 using System.Text;
 using UnityEngine;
 
-public enum TestCategory { All = 0, Hydrostatics = 1, SailAerodynamics = 2, BuoyancyModes = 3 }
+public enum TestCategory { All = 0, Hydrostatics = 1, SailAerodynamics = 2, BuoyancyModes = 3, Hydrodynamics = 4 }
 
 /// <summary>
 /// One runner for all boat tests (Tools > Boat > Tests). Every category runs in an environment that the runner
@@ -15,6 +15,8 @@ public enum TestCategory { All = 0, Hydrostatics = 1, SailAerodynamics = 2, Buoy
 ///                      boat free to move, no sail force.                 -> BuoyancyTest (static, heave, heel, righting curve, symmetry, grid, Laser data)
 ///   Sail aerodynamics  sea flat (0 m waves), hull on flat water, boat held still; the wind is set by each test case.
 ///                                                                        -> SailWindTest (force vs wind angle / speed / sheet, tack, gust)
+///   Hydrodynamics      wind 0 m/s, sea flat, boat towed with foils and sail force off; then a wave comparison with the sea
+///                      HydroTest sets itself (same waves for the old and the new model). -> HydroTest
 ///
 /// The editor's wind (WeatherController) and every changed setting are put back afterwards. While the suite runs the
 /// boat controls (keyboard, wind dial) are switched off so nothing can disturb the environment.
@@ -40,7 +42,7 @@ public class BoatTestSuite : MonoBehaviour
 
     HullBuoyancy _hull; Rigidbody _rb; BoomRig _rig; SailorPose _sailor; BoatMassModel _mass;
     WeatherController _weather; GerstnerWaveController _sea; BoatControls _controls;
-    BuoyancyTest _buoy; SailWindTest _aero;
+    BuoyancyTest _buoy; SailWindTest _aero; HydroTest _hydro;
     Env _env; Result _cur; int _violations;
     string _stage = "idle"; bool _running; float _t0;
     readonly List<Result> _results = new List<Result>();
@@ -54,7 +56,7 @@ public class BoatTestSuite : MonoBehaviour
     static void Bootstrap()
     {
         int req = PlayerPrefs.GetInt(RequestKey, 0);
-        string flag = System.IO.Path.Combine(Application.dataPath, "..", "BuoyancyTests", "run_suite.flag");   // drop a file with 1 (all), 2 (hydrostatics), 3 (aerodynamics) or 4 (hydrostatics in both buoyancy modes, columns vs plane) to run on the next Play
+        string flag = System.IO.Path.Combine(Application.dataPath, "..", "BuoyancyTests", "run_suite.flag");   // drop a file with 1 (all), 2 (hydrostatics), 3 (aerodynamics) 4 (hydrostatics in both buoyancy modes, columns vs plane) or 5 (hydrodynamics) to run on the next Play
         if (req <= 0 && File.Exists(flag)) { int.TryParse(File.ReadAllText(flag).Trim(), out req); File.Delete(flag); }
         if (req <= 0) return;
         PlayerPrefs.DeleteKey(RequestKey); PlayerPrefs.Save();
@@ -102,11 +104,13 @@ public class BoatTestSuite : MonoBehaviour
 
         _buoy = GetComponent<BuoyancyTest>(); if (_buoy == null) { _buoy = gameObject.AddComponent<BuoyancyTest>(); yield return null; }
         _aero = GetComponent<SailWindTest>(); if (_aero == null) { _aero = gameObject.AddComponent<SailWindTest>(); yield return null; }
+        _hydro = GetComponent<HydroTest>(); if (_hydro == null) { _hydro = gameObject.AddComponent<HydroTest>(); yield return null; }
 
         try
         {
             if (which == TestCategory.All || which == TestCategory.Hydrostatics) yield return Hydrostatics();
             if (which == TestCategory.All || which == TestCategory.SailAerodynamics) yield return SailAerodynamics();
+            if (which == TestCategory.All || which == TestCategory.Hydrodynamics) yield return Hydrodynamics();
             if (which == TestCategory.BuoyancyModes) yield return ModeComparison();
         }
         finally
@@ -209,6 +213,21 @@ public class BoatTestSuite : MonoBehaviour
         LeaveEnvironment(env);
     }
 
+    IEnumerator Hydrodynamics()
+    {
+        var env = new Env { name = "Hydrodynamics", calmWind = true,
+            text = "wind 0 m/s, sea flat (0 m waves), hull on flat water, boat towed, foils and sail force off" };
+        yield return EnterEnvironment(env);
+        _stage = env.name;
+        _hydro.Begin();
+        yield return StartCoroutine(_hydro.RunCalm());
+        LeaveEnvironment(env);
+        _stage = env.name + ": waves";
+        yield return StartCoroutine(_hydro.RunWaves());     // its own sea and wind, the same for both models
+        _hydro.Finish();
+        _cur.pass = _hydro.Passed; _cur.total = _hydro.Total; _cur.extra = "(towing and decay checks; wave comparison is reported, not graded)";
+    }
+
     // ------------------------------------------------------------------ environment
 
     IEnumerator EnterEnvironment(Env env)
@@ -257,6 +276,7 @@ public class BoatTestSuite : MonoBehaviour
     void Restore()
     {
         _env = null;
+        if (_hydro != null) _hydro.Restore();
         if (_weather != null) _weather.SetWind(_origSpeed, _origDir);
         if (_sea != null) { _sea.forceFlatSea = _origFlatSea; _sea.SnapToWeather(); }   // the editor's sea is back at once
         if (_hull != null) _hull.flatWater = _origFlatHull;
@@ -297,7 +317,7 @@ public class BoatTestSuite : MonoBehaviour
             foreach (var l in r.envLines) Line(l);
         }
         Line("");
-        Line("Details: BuoyancyTests/report.txt (hydrostatics), sail_wind_report.txt (sail aerodynamics)");
+        Line("Details: BuoyancyTests/report.txt (hydrostatics), sail_wind_report.txt (sail aerodynamics), hydro_report.txt (hydrodynamics)");
         if (hy != null && prev != null && prev.Length >= 4 && prev[1].Length > 0)
             Line($"   hydrostatics last time: {prev[1]}/{prev[2]} checks, accuracy {prev[3]} %");
         if (ae != null && prev != null && prev.Length >= 6 && prev[4].Length > 0)
@@ -330,7 +350,8 @@ public class BoatTestSuite : MonoBehaviour
     void OnGUI()
     {
         if (!_running) return;
-        string sub = _stage.StartsWith("Hydro") && _buoy != null ? _buoy.Stage
+        string sub = _stage.StartsWith("Hydrostatics") && _buoy != null ? _buoy.Stage
+                   : _stage.StartsWith("Hydrodynamics") && _hydro != null ? _hydro.Stage
                    : _stage.StartsWith("Sail") && _aero != null ? _aero.Stage : "";
         float w = 560f;
         GUI.Box(new Rect((Screen.width - w) * 0.5f, Screen.height - 46f, w, 28f), GUIContent.none);

@@ -1007,6 +1007,87 @@ public class GerstnerWaveController : MonoBehaviour
         }
         _sCount = n;
         _sSumAmp = sum;
+        System.Array.Copy(_sPh, _sNow, n);
+        _phaseTime = Time.time;
+        _physStamp = float.NaN;
+    }
+
+    // The phases advance once per rendered frame (Update), the physics runs on its own fixed clock. Inside a physics step the
+    // sampling therefore moves every phase on to Time.fixedTime, so the water a hull feels does not depend on the frame rate.
+    readonly float[] _sNow = new float[MaxWaves];
+    float _phaseTime, _physStamp = float.NaN;
+
+    void SyncClock()
+    {
+        if (!Application.isPlaying) return;
+        if (Time.inFixedTimeStep)
+        {
+            if (_physStamp == Time.fixedTime) return;
+            _physStamp = Time.fixedTime;
+            float dt = Time.fixedTime - _phaseTime;
+            for (int i = 0; i < _sCount; i++) _sNow[i] = _sPh[i] - _sW[i] * dt;
+        }
+        else if (!float.IsNaN(_physStamp))
+        {
+            _physStamp = float.NaN;
+            System.Array.Copy(_sPh, _sNow, _sCount);
+        }
+    }
+
+    /// <summary>Starts the sea again from the seed's wave phases at the current weather, so two test runs meet the same waves.</summary>
+    public void ResetPhases() { _randomsReady = false; Step(0f, true); }
+
+    /// <summary>The water surface averaged over a hull-sized rectangle: the plane that fits it best, how that plane moves, and the
+    /// mean orbital velocity. Rates and accelerations are those met by something moving at 'moving' (the wave encounter).</summary>
+    public struct Footprint
+    {
+        public float height;                          // world Y of the plane at the centre
+        public float slopeX, slopeZ;                  // rise per metre along world X / Z
+        public float rise, riseAccel;                 // m/s, m/s2: vertical motion of the plane at the centre
+        public float slopeXRate, slopeZRate;          // 1/s
+        public float slopeXAccel, slopeZAccel;        // 1/s2
+        public Vector3 velocity;                      // mean orbital velocity of the water, m/s
+    }
+
+    /// <summary>The plane of the wave surface under a hull-sized patch (halfLength along 'forward', halfBeam across), worked out
+    /// wave by wave: each wave is weighted by how much of it survives averaging over the patch. The weighting is a smooth
+    /// (Gaussian) one with the spread of an even rectangle, as a hull fades out towards its ends: waves much shorter than the
+    /// hull cancel out completely instead of aliasing into a false heave or tilt, as a few point samples would let them.</summary>
+    public Footprint SampleFootprint(Vector3 centre, Vector3 forward, float halfLength, float halfBeam, Vector3 moving)
+    {
+        SyncClock();
+        var r = new Footprint { height = BaseY };
+        float fx = forward.x, fz = forward.z, len = Mathf.Sqrt(fx * fx + fz * fz);
+        if (len < 1e-5f) { fx = 1f; fz = 0f; } else { fx /= len; fz /= len; }
+        float sx = -fz, sz = fx;
+        Vector2 p = FindSourcePoint(new Vector2(centre.x, centre.z));
+        float su = 0f, sv = 0f, suR = 0f, svR = 0f, suA = 0f, svA = 0f;
+        for (int i = 0; i < _sCount; i++)
+        {
+            float k = _sK[i], kx = k * _sDx[i], kz = k * _sDz[i];
+            float ku = kx * fx + kz * fz, kv = kx * sx + kz * sz;
+            float au2 = ku * halfLength, av2 = kv * halfBeam;
+            float mean = Mathf.Exp(-(au2 * au2 + av2 * av2) / 6f);    // share of this wave left after averaging
+            if (mean < 1e-4f) continue;
+            float phase = kx * p.x + kz * p.y + _sNow[i];
+            float s = Mathf.Sin(phase), c = Mathf.Cos(phase);
+            float A = _sAmp[i], w = _sW[i];
+            float rate = kx * moving.x + kz * moving.z - w;      // phase rate met while moving
+            r.height += A * s * mean;
+            r.rise += A * c * rate * mean;
+            r.riseAccel -= A * s * rate * rate * mean;
+            float au = A * ku * mean, av = A * kv * mean;
+            su += au * c; sv += av * c;
+            suR -= au * s * rate; svR -= av * s * rate;
+            suA -= au * c * rate * rate; svA -= av * c * rate * rate;
+            r.velocity.x += _sQax[i] * s * w * mean;
+            r.velocity.z += _sQaz[i] * s * w * mean;
+            r.velocity.y -= A * c * w * mean;
+        }
+        r.slopeX = su * fx + sv * sx; r.slopeZ = su * fz + sv * sz;
+        r.slopeXRate = suR * fx + svR * sx; r.slopeZRate = suR * fz + svR * sz;
+        r.slopeXAccel = suA * fx + svA * sx; r.slopeZAccel = suA * fz + svA * sz;
+        return r;
     }
 
     /// <summary>The highest world Y the sampled surface can reach anywhere: calm level plus the sum of all wave amplitudes (plus 1 mm).
@@ -1016,10 +1097,11 @@ public class GerstnerWaveController : MonoBehaviour
     /// <summary>Total displacement of the surface point whose undisplaced XZ position is p.</summary>
     public Vector3 GetDisplacement(Vector2 p)
     {
+        SyncClock();
         Vector3 offset = Vector3.zero;
         for (int i = 0; i < _sCount; i++)
         {
-            float phase = _sK[i] * (_sDx[i] * p.x + _sDz[i] * p.y) + _sPh[i];
+            float phase = _sK[i] * (_sDx[i] * p.x + _sDz[i] * p.y) + _sNow[i];
             float s = Mathf.Sin(phase);
             float c = Mathf.Cos(phase);
 
@@ -1043,7 +1125,7 @@ public class GerstnerWaveController : MonoBehaviour
             float ox = 0f, oz = 0f;
             for (int i = 0; i < _sCount; i++)
             {
-                float c = Mathf.Cos(_sK[i] * (_sDx[i] * gx + _sDz[i] * gz) + _sPh[i]);
+                float c = Mathf.Cos(_sK[i] * (_sDx[i] * gx + _sDz[i] * gz) + _sNow[i]);
                 ox += _sQax[i] * c;
                 oz += _sQaz[i] * c;
             }
@@ -1060,11 +1142,12 @@ public class GerstnerWaveController : MonoBehaviour
     /// <summary>World-space water height at a world position.</summary>
     public float GetHeight(Vector3 worldPos)
     {
+        SyncClock();
         Vector2 p = FindSourcePoint(new Vector2(worldPos.x, worldPos.z));
         float height = 0f;
         for (int i = 0; i < _sCount; i++)
         {
-            float phase = _sK[i] * (_sDx[i] * p.x + _sDz[i] * p.y) + _sPh[i];
+            float phase = _sK[i] * (_sDx[i] * p.x + _sDz[i] * p.y) + _sNow[i];
             height += _sAmp[i] * Mathf.Sin(phase);
         }
         return BaseY + height;
@@ -1076,13 +1159,14 @@ public class GerstnerWaveController : MonoBehaviour
     /// </summary>
     public float GetHeightAndNormal(Vector3 worldPos, out Vector3 normal)
     {
+        SyncClock();
         Vector2 p = FindSourcePoint(new Vector2(worldPos.x, worldPos.z));
 
         float height = 0f;
         float nx = 0f, nz = 0f, ny = 0f;
         for (int i = 0; i < _sCount; i++)
         {
-            float phase = _sK[i] * (_sDx[i] * p.x + _sDz[i] * p.y) + _sPh[i];
+            float phase = _sK[i] * (_sDx[i] * p.x + _sDz[i] * p.y) + _sNow[i];
             float s = Mathf.Sin(phase);
             float c = Mathf.Cos(phase);
 
@@ -1103,12 +1187,13 @@ public class GerstnerWaveController : MonoBehaviour
     /// </summary>
     public float SampleWater(Vector3 worldPos, out Vector3 velocity)
     {
+        SyncClock();
         Vector2 p = FindSourcePoint(new Vector2(worldPos.x, worldPos.z));
         float height = 0f;
         Vector3 v = Vector3.zero;
         for (int i = 0; i < _sCount; i++)
         {
-            float phase = _sK[i] * (_sDx[i] * p.x + _sDz[i] * p.y) + _sPh[i];
+            float phase = _sK[i] * (_sDx[i] * p.x + _sDz[i] * p.y) + _sNow[i];
             float s = Mathf.Sin(phase);
             float c = Mathf.Cos(phase);
             float w = _sW[i];

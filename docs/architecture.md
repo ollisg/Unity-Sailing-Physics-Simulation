@@ -12,8 +12,10 @@ GerstnerWaveController     sea state from wind; GPU surface via the GerstnerWate
       |                    CPU-side GetHeight() so floating objects match the GPU surface
       |                    (WaterClipmap draws the endless surface around the camera)
       v
-HullBuoyancy               buoyancy + hull drag on the boat Rigidbody
+HullBuoyancy               buoyancy (and the water averaged under the hull) on the boat Rigidbody
+   |-- HullHydrodynamics   resistance, wave damping, planing lift, side force
    |-- FoilForces          centreboard and rudder as small wings
+   |-- AddedMass           runs last: gives the water's inertia to the Rigidbody
    |-- RigWaterContact     buoyancy and drag when the sail/mast touch the water (capsize)
       ^
       |  centre of mass and inertia, every physics step
@@ -37,7 +39,9 @@ There is a **single Rigidbody** for the boat. The sailor and the boom with sail 
 | `GerstnerWaveController` | `Simulation/Environment` | Wind-driven sea state, wave sampling for physics and shader |
 | `WaterClipmap`, `WaterGridMesh` | `Simulation/Environment` | Ocean surface meshes |
 | `WaterFloater` | `Simulation/Environment` | Simple test floater: follows the surface or floats as a sphere with drag |
-| `HullBuoyancy` | `Simulation/Water` | Archimedes buoyancy on hull columns or a plane, with directional drag |
+| `HullBuoyancy` | `Simulation/Water` | Archimedes buoyancy on hull columns or a plane, cross-flow drag |
+| `HullHydrodynamics` | `Simulation/Water` | Tank-data resistance, damping, wave excitation, planing, hull side force ([notes](hydrodynamics.md)) |
+| `AddedMass` | `Simulation/Water` | Added mass of hull and foils, solved implicitly after all other forces |
 | `BuoyancySettings` | `Simulation/Water` | ScriptableObject choosing the buoyancy mode |
 | `FoilForces` | `Simulation/Water` | Lift and drag of centreboard and rudder, with stall |
 | `RigWaterContact` | `Simulation/Water` | Water forces on a rig that is in the water |
@@ -48,7 +52,7 @@ There is a **single Rigidbody** for the boat. The sailor and the boom with sail 
 | `BoatControls`, `PolarDiagramHUD` | `Simulation/Controls` | Test controls and live polar diagram |
 | `BoatTestSuite`, `SailingProbe` | `Simulation/Tests` | Test runner and a diagnostic probe |
 | `FrameRateCap` | `Simulation/Utility` | Caps the frame rate at 60 when VSync is off, applied at start-up |
-| `BuoyancyTest`, `SailWindTest`, `CapsizeDrill` | `Simulation/Tests` | Test implementations; their menu items are in `Simulation/Tests/Editor` |
+| `BuoyancyTest`, `SailWindTest`, `HydroTest`, `CapsizeDrill` | `Simulation/Tests` | Test implementations; their menu items are in `Simulation/Tests/Editor` |
 | `SailorPose` | `Graphics/Character` | Sailor pose and the hike variable |
 | `SkyClouds` | `Graphics/Sky` | Sky and clouds |
 | `WindParticles` | `Simulation/Environment` | Wind streak effect |
@@ -62,7 +66,7 @@ There is a **single Rigidbody** for the boat. The sailor and the boom with sail 
 
 ## Known gaps
 
-Collected from `docs/test-suite.md`: the boom torque test covers a placeholder flat-plate model rather than the cloth, heave damping is a placeholder, some Laser reference figures state no boat condition, and there is no hull drag model yet (reference data for it is in `BuoyancyTests/reference/`).
+Collected from `docs/test-suite.md`: the boom torque test covers a placeholder flat-plate model rather than the cloth, wave damping ratios and added mass are estimates, motions in waves are not validated, and some Laser reference figures state no boat condition. Hydrodynamic gaps are listed in [`hydrodynamics.md`](hydrodynamics.md).
 
 ## Folder structure
 

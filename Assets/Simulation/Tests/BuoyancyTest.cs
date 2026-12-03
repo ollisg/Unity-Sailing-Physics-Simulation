@@ -273,8 +273,20 @@ public class BuoyancyTest : MonoBehaviour
             Line($"2{(char)('a' + li)}. HEAVE   lift {lift * 100f:F0} cm   period {period:F3} s   hydrostatic estimate {Tth:F3} s ({Pct(period, Tth)})   " +
                  $"damping ratio ζ ≈ {zeta:F2}   ({peaks} peaks)");
         }
-        Line("   The estimate has no added mass (water moving with the hull), so a real hull bounces a bit slower.");
-        Add(GLaw, "Heave period (2 cm drop) vs hydrostatic estimate 2π√(m / ρ g A)", tSmall, Tth, 0.03f, true, "s", 2f);
+        var hh = _b.useHydrodynamics ? GetComponent<HullHydrodynamics>() : null;
+        if (hh != null && hh.Ready)
+        {
+            // with water moving along (added mass) and wave radiation damping the same spring bounces slower
+            float zSet = hh.heaveDampingRatio;
+            float Tadded = Tth * Mathf.Sqrt((m + hh.HeaveAddedMass) / m) / Mathf.Sqrt(1f - zSet * zSet);
+            Line($"   With {hh.HeaveAddedMass:F0} kg of added mass and damping ratio {zSet:F2} the expected period is {Tadded:F3} s ({Pct(tSmall, Tadded)}).");
+            Add(GLaw, "Heave period (2 cm drop) vs 2π√((m + added mass) / ρ g A) / √(1 − ζ²)", tSmall, Tadded, 0.06f, true, "s", 2f);
+        }
+        else
+        {
+            Line("   The estimate has no added mass (water moving with the hull), so a real hull bounces a bit slower.");
+            Add(GLaw, "Heave period (2 cm drop) vs hydrostatic estimate 2π√(m / ρ g A)", tSmall, Tth, 0.03f, true, "s", 2f);
+        }
 
         // ---------- 3. heel ----------
         var heel = new StringBuilder("hike,com_side_shift_m,heel_deg,predicted_heel_deg,righting_moment_Nm\n");
@@ -848,7 +860,7 @@ public class BuoyancyTest : MonoBehaviour
         LastScore = overall; Passed = pass; Total = count;
         Line($"  OVERALL BUOYANCY ACCURACY  {overall:F1} %   ({pass}/{count} checks within limit)   physics laws {lawPct:F1} %   real Laser {laserPct:F1} %   Laser hull form {hullPct:F1} %");
         Line("  Not graded yet because there is no reference number in the thesis folder: the shape of the righting curve beyond 10°,");
-        Line("  heave damping and added mass (the damping is a placeholder), wave response, and the hull's drag (reference: BuoyancyTests/reference/day_nixon_2014_reference.csv).");
+        Line("  heave damping and added mass (estimates, no measurement of an ILCA), wave response. Towing resistance and trim: hydro_report.txt.");
         File.WriteAllText(Path.Combine(_dir, "scorecard.csv"), csv.ToString());
         string hist = Path.Combine(_dir, "history.csv");
         if (!File.Exists(hist)) File.WriteAllText(hist, "time,overall_pct,physics_laws_pct,real_laser_pct,checks_within_limit,checks\n");
@@ -882,9 +894,16 @@ public class BuoyancyTest : MonoBehaviour
     static void HeaveStats(List<float> t, List<float> y, out float period, out float zeta, out int peakCount)
     {
         var ups = new List<float>();
+        bool wentDown = false;   // a crossing only counts after a real swing below, so the noise left when it has died out doesn't
         for (int i = 1; i < y.Count; i++)
-            if (y[i - 1] < 0f && y[i] >= 0f)
+        {
+            if (y[i] < -2e-4f) wentDown = true;
+            if (wentDown && y[i - 1] < 0f && y[i] >= 0f)
+            {
                 ups.Add(t[i - 1] + (t[i] - t[i - 1]) * (-y[i - 1]) / (y[i] - y[i - 1]));
+                wentDown = false;
+            }
+        }
         period = ups.Count >= 2 ? (ups[ups.Count - 1] - ups[0]) / (ups.Count - 1) : float.NaN;
 
         var peaks = new List<float>();
