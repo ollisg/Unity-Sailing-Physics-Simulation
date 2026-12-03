@@ -1,0 +1,4 @@
+verticalDrag 2500  SAILING PROBE flat sea, wind 8 m/s from 90°, sheet 20°: trim (bow up +) mean 1.27°, range 1.26..1.34°, lowest rudder wet fraction 0.65
+   buoyancy mode Plane; trim std dev 0.02°; rudder wet fraction mean 0.65, below 0.5 for 0.0 % of the time; mean speed 8.53 kn; heel rms 9.8°; mean heading error 2.3°; mean sail drive 260 N; frame time mean 20.0 ms, 95th percentile 20.0 ms; max speed 8.60 kn; vertical acceleration rms 0.00 m/s²; hydrodynamics on
+   wind weaker towards the water, share of the set speed at the centre of effort 0.88; mean sail side force 304 N; max heel 19°; did not capsize
+   sail force from the wing model; sheet eased by heel, mean 20°

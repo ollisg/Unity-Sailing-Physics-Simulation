@@ -43,8 +43,8 @@ public class HullBuoyancy : MonoBehaviour, GerstnerWaveController.IFoamEmitter, 
              "(exact volume and centre of buoyancy, no grid; waves smaller than the hull are averaged out). " +
              "Drag, foam and the bow wave use the columns in both modes.")]
     public BuoyancyMode mode = BuoyancyMode.Columns;
-    [Tooltip("Optional. If empty, Resources/BuoyancySettings is used when it exists. Its mode and grid values replace the ones here when Play starts.")]
-    public BuoyancySettings settings;
+    [Tooltip("Optional. If empty, Resources/SimulationSettings is used when it exists. Its values (sail model, buoyancy mode and grid) replace the ones on the boat when Play starts.")]
+    public SimulationSettings settings;
     [Tooltip("Plane mode: water sampling points along the hull.")]
     [Range(2, 6)] public int planeSamplesAlong = 3;
     [Tooltip("Plane mode: water sampling points across the hull.")]
@@ -133,7 +133,7 @@ public class HullBuoyancy : MonoBehaviour, GerstnerWaveController.IFoamEmitter, 
     void Awake()
     {
         _rb = GetComponent<Rigidbody>();
-        if (settings == null) settings = Resources.Load<BuoyancySettings>("BuoyancySettings");
+        if (settings == null) settings = Resources.Load<SimulationSettings>("SimulationSettings");
         if (settings != null) settings.ApplyTo(this);
         if (waves == null) waves = FindAnyObjectByType<GerstnerWaveController>();
         if (hull == null)
@@ -432,6 +432,7 @@ public class HullBuoyancy : MonoBehaviour, GerstnerWaveController.IFoamEmitter, 
         float sub = 0f, lift = 0f;
         _foamCount = 0;
         _waveCount = 0;
+        LeanForce = Vector3.zero;
         bool plane = mode == BuoyancyMode.Plane && _hv != null;
         bool hydro = useHydrodynamics;
         if (hydro) UpdateFootprint();
@@ -522,6 +523,7 @@ public class HullBuoyancy : MonoBehaviour, GerstnerWaveController.IFoamEmitter, 
                 // downhill (surfing). Its vertical part stays the weight of the displaced water.
                 Vector3 push = hydro ? new Vector3(-pbx, 1f, -pbz) : Vector3.up;
                 _rb.AddForceAtPosition(push * fbp, cl.cb);
+                LeanForce = new Vector3(push.x, 0f, push.z) * fbp;
                 sub = cl.volume; lift = fbp;
             }
         }
@@ -541,7 +543,21 @@ public class HullBuoyancy : MonoBehaviour, GerstnerWaveController.IFoamEmitter, 
     /// <summary>Underwater side area of the hull at rest (m²), measured by HullHydrodynamics.</summary>
     public float LateralArea { get; set; } = 0.25f;
     public float SubmergedVolume => submergedVolume;
+    /// <summary>Horizontal part of the upthrust this step (N): the push of a sloping water surface (plane mode, Hydrodynamics on).</summary>
+    public Vector3 LeanForce { get; private set; }
     public float FloatingDraft => floatingDraft;
+
+    /// <summary>World height of the water the boat is on (averaged under the hull with Hydrodynamics on, else at the
+    /// boat's position). Heights in the wind profile are measured from here.</summary>
+    public float WaterLevel
+    {
+        get
+        {
+            if (waves == null) return 0f;
+            if (flatWater) return waves.BaseHeight;
+            return useHydrodynamics && _cols != null && !_rb.isKinematic ? _water.height : waves.GetHeight(transform.position);
+        }
+    }
 
     void UpdateFootprint()
     {

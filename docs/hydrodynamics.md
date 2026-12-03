@@ -76,6 +76,10 @@ first thing to calibrate if free-decay measurements of a real ILCA ever become a
   and pitch.)
 - **Upthrust leans with the water.** It acts along (−slope, 1, −slope), so a wave face can push the boat downhill.
   This is the Froude–Krylov force, and it is what makes surfing possible.
+- **So do the other heave forces.** Wave damping, planing lift and the water's added mass in heave act along the water
+  surface's normal too. Before 2026-12-03 they pointed straight up (added mass: along the mast), which in a head sea gave
+  the boat a forward push that has no physical source. Past about 40° between hull and water the added mass turns over
+  to the hull's own axis (fully by 70°), because a capsized hull is no longer a heaving hull.
 - **The water accelerates the added mass.** Force = A · vertical acceleration of the surface, as met by the moving boat
   (the *encounter* rate: heading into waves meets them faster).
 - **Physics clock.** Waves advance once per drawn frame; inside a physics step the sampling moves the phases to the
@@ -120,7 +124,9 @@ grow below it). Without it, waves could pump the boat into a stern-standing atti
   This is a **calibration check**: the model is built from the same data.
 - **Free decay:** heave, pitch and roll periods and damping come out as the added mass and damping ratios say they should.
   This checks the implementation, not nature.
-- **Waves (reported, not graded):** old and new model towed at 8 kn through the same sea (6 m/s wind, Hs 83 cm).
+- **Steady push into a head sea** (8 m/s wind, Hs 1.34 m): speed must not collapse. See below.
+- **Whole-boat speed:** the [speed test](test-suite.md#speed-test).
+- **Waves, old against new (off by default):** both models towed at 8 kn through the same sea (6 m/s wind, Hs 83 cm).
 
 Results of 2026-12-03 (repeat runs differ by a few tenths, the wave timing depends slightly on the frame timing):
 
@@ -142,6 +148,28 @@ Pitch angle includes following the wave slope, so it need not shrink much; the h
 In the 6 m/s sailing case the new model pitches and heels (rms 4.3° against 2.9°) a little more than the earlier one.
 The capsize drill's fit to the video changed both ways (rms error of the three variants 36 / 33 / 40° before,
 26 / 41 / 51° now); nothing was tuned to it.
+## Speed lost in waves
+
+In a head sea the boat's speed over the ground swings a lot. Pushed with the force that gives 5 kn in flat water, into
+the sea of 8 m/s wind (Hs 1.34 m), 40 s on the same waves:
+
+| | Mean | Lowest | 5 % below | Highest |
+| --- | --- | --- | --- | --- |
+| Heave forces straight up (before) | 5.15 kn | 2.42 | 4.04 | 6.69 |
+| Along the water normal (now) | 4.82 kn | 2.16 | 3.39 | 7.25 |
+
+- The change removed a forward force that should not have been there (the average of the forces other than the wave slope
+  went from 13 to 1 N), so the mean is now below the flat-water speed, as it should be in a head sea.
+- It did **not** make the dips smaller. Most of the swing is the wave-slope force: the boat slows up the face and gains
+  down the back. The water itself moves back and forth in a wave, and a rough estimate for this sea is about ±1.9 kn,
+  similar to the swing seen. No measurement of an ILCA in waves was found or used to check it.
+- The sea is large for a dinghy: **Height Scale** on the wave controller is 1, which is a sea that has had all the room it
+  needs to grow. For a lake or sheltered water, lower it.
+- Sailing close-hauled in the same wind with the automatic sheet (probe, 40 s): mean 5.7 kn, lowest 4.5, highest 6.7,
+  much the same before and after the change.
+
+## What is still unchecked
+
 - **Not validated at all:** motions in waves, behaviour above 9 kn, anything heeled or yawed.
 
 ## How much to trust each part

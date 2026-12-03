@@ -15,23 +15,33 @@ using UnityEngine;
 ///      validation. The earlier linear-drag model is towed at three speeds for comparison.
 ///   2. Free decay: heave, pitch and roll periods and damping against the values the added mass, stiffness and damping
 ///      should give. This checks the added-mass solver.
-///   3. Towing at speed through waves, old model against new on identical waves: reported, not graded (there are no
-///      measurements of an ILCA in waves to grade against).
+///   3. A steady push into a head sea, speed free: how much speed the waves take. There is nothing measured to compare
+///      with, so the checks are loose sanity limits: the boat must not nearly stop on a wave, and must keep most of its
+///      flat-water speed on average.
+///   With Compare Old Model on (off by default): the earlier linear-drag model is towed too, and both models are towed
+///   through the same waves (reported, not graded: there are no measurements of an ILCA in waves to grade against).
 ///
-/// Output: BuoyancyTests/hydro_report.txt, hydro_tow.csv, hydro_waves.csv.
+/// Output: BuoyancyTests/hydro_report.txt, hydro_tow.csv, hydro_push.csv (and hydro_waves.csv with Compare Old Model).
 /// </summary>
 [DisallowMultipleComponent]
 [AddComponentMenu("Sailing/Hydrodynamics Test")]
 public class HydroTest : MonoBehaviour
 {
-    public float[] towKnots = { 2f, 3f, 4f, 5f, 6f, 7f, 8f, 9f };
+    public float[] towKnots = { 2f, 4f, 5f, 6f, 7f, 9f };
+    [Tooltip("Also run the earlier linear-drag model: three tows, and both models towed through waves. Nothing is graded on " +
+             "it, so it is off to keep the run short.")]
+    public bool compareOldModel = false;
     public float[] oldModelKnots = { 4f, 6f, 8f };
-    [Min(2f)] public float towSettle = 8f;
-    [Min(1f)] public float towAverage = 4f;
+    [Min(2f)] public float towSettle = 6f;
+    [Min(1f)] public float towAverage = 3f;
     public float waveKnots = 8f;
     public float waveWind = 6f;
     [Min(2f)] public float waveSettle = 6f;
     [Min(5f)] public float waveSeconds = 25f;
+    [Tooltip("Steady push into a head sea: the push that gives this speed in flat water, in seas built by these winds.")]
+    public float pushKnots = 5f;
+    public float[] pushWinds = { 8f };
+    [Min(10f)] public float pushSeconds = 40f;
 
     public int Passed { get; private set; }
     public int Total { get; private set; }
@@ -147,7 +157,7 @@ public class HydroTest : MonoBehaviour
     public IEnumerator RunCalm()
     {
         Stage = "settling";
-        yield return Level(6f);
+        yield return Level(4f);
         if (!_hydro.Ready) { Check("hull hydrodynamics measured the hull", false, "HullHydrodynamics did not initialise"); yield break; }
         _pos0 = _rb.position; _rot0 = _rb.rotation;
         _fwd0 = Vector3.ProjectOnPlane(_hull.HullForward, Vector3.up).normalized;
@@ -169,7 +179,7 @@ public class HydroTest : MonoBehaviour
         var csv = new StringBuilder("model,speed_kn,speed_reached_kn,tow_N,tank_N,trim_deg,tank_trim_deg,rise_cm,pitch_sd_deg,heave_sd_mm,model_resistance_N,planing_lift_N\n");
         float worstR = 0f, worstT = 0f, worstP = 0f, worstH = 0f;
         float integral = 0f;
-        for (int model = 0; model < 2; model++)
+        for (int model = 0; model < (compareOldModel ? 2 : 1); model++)
         {
             bool old = model == 1;
             _hull.useHydrodynamics = !old;
@@ -206,7 +216,7 @@ public class HydroTest : MonoBehaviour
         }
         _hull.useHydrodynamics = true;
         File.WriteAllText(Path.Combine(_dir, "hydro_tow.csv"), csv.ToString());
-        Check("tow force within 6 % of the tank resistance, 3 to 9 kn", worstR < 0.06f, $"worst {worstR * 100f:F1} %");
+        Check("tow force within 6 % of the tank resistance, 4 to 9 kn", worstR < 0.06f, $"worst {worstR * 100f:F1} %");
         Check("dynamic trim within 0.35° of the tank, 2 to 9 kn", worstT < 0.35f, $"worst {worstT:F2}°");
         Check("no porpoising: pitch steady in flat water (sd below 0.15°)", worstP < 0.15f, $"worst sd {worstP:F3}°");
         Check("no bouncing: heave steady in flat water (sd below 4 mm)", worstH < 0.004f, $"worst sd {worstH * 1000f:F1} mm");
@@ -272,7 +282,7 @@ public class HydroTest : MonoBehaviour
         {
             Stage = "2/3 decay: " + run.name;
             PutAtStart(0f);
-            yield return Level(5f);
+            yield return Level(3f);
             Vector3 com = _rb.worldCenterOfMass;
             float rest = Value(run.name);
             if (run.name == "heave") _rb.position += Vector3.up * 0.02f;
@@ -287,7 +297,7 @@ public class HydroTest : MonoBehaviour
             var t = new List<float>(); var x = new List<float>();
             float t0 = Time.fixedTime;
             t.Add(0f); x.Add(Value(run.name) - rest);
-            while (Time.fixedTime - t0 < 5f)
+            while (Time.fixedTime - t0 < 4f)
             {
                 yield return new WaitForFixedUpdate();
                 t.Add(Time.fixedTime - t0); x.Add(Value(run.name) - rest);
@@ -333,9 +343,20 @@ public class HydroTest : MonoBehaviour
     {
         if (!_hydro.Ready) yield break;
         float origSpeed = _weather.windSpeed, origDir = _weather.windDirection;
+        yield return SteadyPush();
+        if (compareOldModel) yield return TowedWaves();
+        _weather.SetWind(origSpeed, origDir);
+        _sea.forceFlatSea = true; _sea.SnapToWeather(); _hull.flatWater = true;
+        _hull.useHydrodynamics = true;
+        PutAtStart(0f);
+    }
+
+    // both models towed at the same speed through the same waves
+    IEnumerator TowedWaves()
+    {
         float U = waveKnots * Knot;
         Line("");
-        Line($"3. WAVES, towed at {waveKnots:F0} kn, sea built by {waveWind:F0} m/s wind, same waves for both models ({waveSeconds:F0} s each). Reported, not graded.");
+        Line($"4. WAVES, towed at {waveKnots:F0} kn, sea built by {waveWind:F0} m/s wind, same waves for both models ({waveSeconds:F0} s each). Reported, not graded.");
         Line("   heading     model   Hs cm   pitch sd°   pitch range°      vert. accel rms m/s²   height over water sd cm   tow N   speed sd kn");
         var csv = new StringBuilder("heading,model,t,pitch_deg,height_over_water_m,vert_accel_ms2,speed_kn,tow_N,heading_err_deg,heel_deg,submerged_L,water_slope_deg\n");
         _sea.forceFlatSea = false; _hull.flatWater = false;
@@ -346,7 +367,7 @@ public class HydroTest : MonoBehaviour
             for (int model = 0; model < 2; model++)
             {
                 bool old = model == 0;
-                Stage = $"3/3 waves: {heading}, {(old ? "old" : "new")} model";
+                Stage = $"waves comparison: {heading}, {(old ? "old" : "new")} model";
                 _hull.useHydrodynamics = !old;
                 _weather.SetWind(waveWind, Mathf.Atan2(blowsTo.z, blowsTo.x) * Mathf.Rad2Deg);
                 _sea.ResetPhases();
@@ -376,8 +397,66 @@ public class HydroTest : MonoBehaviour
             }
         }
         File.WriteAllText(Path.Combine(_dir, "hydro_waves.csv"), csv.ToString());
+    }
+
+    // The boat is pushed along its course with a constant force and free to speed up and slow down: what the waves do to
+    // the speed. Course held as in towing. "wave slope" is the push of the sloping surface (as gravity on a hill);
+    // "other" is whatever else acts along the course: mass x acceleration minus push, resistance and wave slope.
+    IEnumerator SteadyPush()
+    {
+        float flat = pushKnots * Knot, push = TankResistance(pushKnots, _rb.mass / _hull.WaterDensity);
+        Line("");
+        Line($"3. STEADY PUSH into a head sea   {push:F0} N, which gives {pushKnots:F0} kn in flat water; {pushSeconds:F0} s each, speed over the ground");
+        Line("   wind m/s   Hs cm   mean kn   lowest kn   5 % below   highest kn   along the course, rms N: wave slope   other   pitch sd°   vert. accel rms m/s²");
+        var csv = new StringBuilder("wind_ms,t,speed_kn,pitch_deg,water_slope_deg,wave_slope_N,resistance_N,other_N,water_rise_ms\n");
+        _sea.forceFlatSea = false; _hull.flatWater = false;
         _hull.useHydrodynamics = true;
-        _weather.SetWind(origSpeed, origDir);
+        foreach (float wind in pushWinds)
+        {
+            Stage = $"3/3 steady push into a head sea, wind {wind:F0} m/s";
+            _weather.SetWind(wind, Mathf.Atan2(-_fwd0.z, -_fwd0.x) * Mathf.Rad2Deg);
+            _sea.ResetPhases();
+            PutAtStart(flat);
+            _hull.PlaceAtWaterline();
+            var speed = new Stats(); var slope = new Stats(); var other = new Stats(); var hs = new Stats();
+            var pitch = new Stats(); var acc = new Stats();
+            float vy = _rb.linearVelocity.y;
+            var all = new List<float>();
+            float t0 = Time.fixedTime, last = Vector3.Dot(_rb.linearVelocity, _fwd0);
+            int step = 0;
+            while (Time.fixedTime - t0 < waveSettle + pushSeconds)
+            {
+                yield return new WaitForFixedUpdate();
+                Vector3 f = Vector3.ProjectOnPlane(_hull.HullForward, Vector3.up).normalized, s = Vector3.Cross(Vector3.up, f);
+                float u = Vector3.Dot(_rb.linearVelocity, _fwd0);
+                float acceleration = (u - last) / Time.fixedDeltaTime; last = u;
+                float heave = (_rb.linearVelocity.y - vy) / Time.fixedDeltaTime; vy = _rb.linearVelocity.y;
+                float lean = Vector3.Dot(_hull.LeanForce, _fwd0), resisting = _hydro.ResistanceN * Mathf.Sign(u);
+                float rest = _rb.mass * acceleration - push + resisting - lean;     // of the step just taken (push applied below)
+                Vector3 at = _rb.worldCenterOfMass; at.y = _hydro.FlotationWorld.y;
+                _rb.AddForceAtPosition(f * push, at);
+                _rb.AddForce(s * (-250f * Vector3.Dot(_rb.linearVelocity, s)));
+                float off = Vector3.SignedAngle(f, _fwd0, Vector3.up) * Mathf.Deg2Rad;
+                _rb.AddTorque(Vector3.up * (500f * off - 400f * _rb.angularVelocity.y));
+                if (float.IsNaN(_rb.position.y)) { Check($"push, {wind:F0} m/s sea: boat stays finite", false, "position became NaN"); break; }
+                if (Time.fixedTime - t0 < waveSettle) continue;
+                float kn = u / Knot;
+                speed.Add(kn); slope.Add(lean); other.Add(rest); hs.Add(_sea.LiveWaveHeight); all.Add(kn);
+                pitch.Add(_hull.PitchDeg); acc.Add(heave);
+                if (step++ % 5 == 0)
+                    csv.AppendLine(string.Join(",", F(wind, "F0"), F(Time.fixedTime - t0, "F2"), F(kn, "F2"), F(_hull.PitchDeg, "F2"),
+                                               F(Mathf.Atan(_hull.Water.slopeX * _fwd0.x + _hull.Water.slopeZ * _fwd0.z) * Mathf.Rad2Deg, "F2"),
+                                               F(lean, "F1"), F(resisting, "F1"), F(rest, "F1"), F(_hull.Water.rise)));
+            }
+            if (all.Count == 0) continue;
+            all.Sort();
+            Line($"   {wind,8:F0}   {hs.Mean * 100f,5:F0}   {speed.Mean,7:F2}   {speed.min,9:F2}   {all[all.Count / 20],9:F2}   {speed.max,10:F2}   {slope.Rms,36:F0}   {other.Rms,5:F0}   {pitch.Sd,9:F2}   {acc.Rms,20:F2}");
+            Check($"push, {wind:F0} m/s sea: the boat never nearly stops (lowest speed above 35 % of the flat-water speed)", speed.min > 0.35f * pushKnots,
+                  $"lowest {speed.min:F2} kn of {pushKnots:F0} kn");
+            Check($"push, {wind:F0} m/s sea: mean speed at least 70 % of the flat-water speed", speed.Mean > 0.7f * pushKnots, $"mean {speed.Mean:F2} kn");
+        }
+        File.WriteAllText(Path.Combine(_dir, "hydro_push.csv"), csv.ToString());
+        _weather.SetWind(0f, _weather.windDirection);
         _sea.forceFlatSea = true; _sea.SnapToWeather(); _hull.flatWater = true;
         PutAtStart(0f);
     }

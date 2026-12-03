@@ -9,7 +9,8 @@ using UnityEngine;
 /// - I            boom + sail inertia about the mast axis (from their mass and geometry)
 /// - τ_inertial   what the boat's motion does to the boom in the boat's frame: gravity when
 ///                heeled, the boat's acceleration, turning (centrifugal) and Coriolis forces.
-/// - τ_wind       optional simple wind on the sail (flat plate), until a real sail model exists
+/// - τ_wind       the wind on the sail: from the wing model (SailWing, switch Use Wing Sail in Simulation Settings; it also gives
+///                the force on the boat, which SailCloth applies), else an optional flat-plate placeholder
 /// - τ_aero       set from outside by the future sail script (aeroTorque)
 /// - damping      friction at the gooseneck (c) and air resistance of the swinging sail (k)
 /// The mainsheet limits |θ| to sheetMaxAngle; hitting it bounces with stopRestitution.
@@ -68,6 +69,10 @@ public class BoomRig : MassSource
     [Tooltip("Normal force coefficient of the sail when side-on to the wind (flat plate ≈ 1.2).")]
     [Min(0f)] public float maxNormalCoefficient = 1.2f;
 
+    [Header("Sail force")]
+    [Tooltip("The sail as one cambered wing: its force on the boat and its torque on the boom.")]
+    public SailWing wing = new SailWing();
+
     [Header("Coupling")]
     [Tooltip("Push the boat back when the boom's swing speeds up or slows down (Newton's third law). " +
              "Only used when simple wind is off, i.e. once the sail model applies the sail force to the hull.")]
@@ -90,6 +95,16 @@ public class BoomRig : MassSource
     public Transform Pivot => _pivot;
     public Vector3 SailCentreWorld => _pivot != null ? _pivot.TransformPoint(_sailCom) : Vector3.zero;
 
+    /// <summary>True when the sail force comes from the wing model.</summary>
+    public bool WingActive => _ready && wing.useWingModel;
+    /// <summary>Wind force on the sail (world, N) and where it acts, from the wing model's last step.</summary>
+    public Vector3 WingForce { get; private set; }
+    public Vector3 WingPoint { get; private set; }
+    /// <summary>1 = the sail is full, 0 = luffing (wing model).</summary>
+    public float WingFill { get; private set; }
+    /// <summary>Camber of the sail (depth / chord) used by the wing model.</summary>
+    public float CamberDepth => _cloth != null ? _cloth.draftDepth : 0.1f;
+
     Transform _pivot;
     Quaternion _baseLocalRot;
     float _sign = 1f;
@@ -100,6 +115,8 @@ public class BoomRig : MassSource
     // geometry in pivot space (pivot up = mast axis, forward = boom direction at θ = 0)
     Vector3 _boomCom, _sailCom;
     float _boomLength, _sailHeight, _sailFoot;
+    Vector3 _windCentre;    // where the wing model's force acts, pivot space
+    SailCloth _cloth;
 
     Vector3 _prevV, _prevW;
     bool _hasPrev, _ready, _nanReported;
@@ -230,6 +247,7 @@ public class BoomRig : MassSource
         // geometry in pivot space
         _boomCom = _pivot.InverseTransformPoint(bc);
         SailGeometry();
+        _cloth = cloth;
 
         _iAxis = AxisInertia();
         inertiaAboutMast = _iAxis;
@@ -316,6 +334,7 @@ public class BoomRig : MassSource
     {
         _sailCom = _boomCom + Vector3.up * 2.5f;
         _sailHeight = 5f; _sailFoot = _boomLength;
+        _windCentre = new Vector3(0f, 5f * wing.centreHeight, wing.centreAft * _boomLength);
         if (sail == null) return;
 
         var mesh = SharedMesh(sail);
@@ -348,6 +367,20 @@ public class BoomRig : MassSource
                 _sailCom = sum / area;
                 _sailHeight = maxUp - minUp;
                 _sailFoot = maxOut;
+
+                // the wing model's centre of effort: a set share of the height above the boom, and of the foot aft of
+                // the luff at that height (the luff found where the sail's triangles cross that height)
+                float y = minUp + wing.centreHeight * _sailHeight, luff = float.MaxValue;
+                for (int i = 0; i < tri.Length; i += 3)
+                    for (int k = 0; k < 3; k++)
+                    {
+                        Vector3 a = _pivot.InverseTransformPoint(sail.TransformPoint(v[tri[i + k]]));
+                        Vector3 b = _pivot.InverseTransformPoint(sail.TransformPoint(v[tri[i + (k + 1) % 3]]));
+                        if ((a.y - y) * (b.y - y) > 0f || Mathf.Abs(b.y - a.y) < 1e-5f) continue;
+                        luff = Mathf.Min(luff, Mathf.Lerp(a.z, b.z, (y - a.y) / (b.y - a.y)));
+                    }
+                if (luff == float.MaxValue) luff = 0f;
+                _windCentre = new Vector3(0f, y, luff + wing.centreAft * _sailFoot);
             }
         }
         else
@@ -399,7 +432,10 @@ public class BoomRig : MassSource
         float tau = InertialTorque(_pivot.TransformPoint(_boomCom), boomMass, p, axis, com, acc, alpha, w, boomW)
                   + InertialTorque(_pivot.TransformPoint(_sailCom), sailMass, p, axis, com, acc, alpha, w, boomW);
 
-        windTorque = simpleWindTorque ? SimpleWindTorque(p, axis) : 0f;
+        float airDampingImplicit = 0f;   // how fast the wing torque falls with swing speed, taken implicitly below
+        bool onWing = wing.useWingModel;
+        if (onWing) windTorque = WingTorque(p, axis, out airDampingImplicit);
+        else windTorque = simpleWindTorque ? SimpleWindTorque(p, axis) : 0f;
         tau += windTorque;
 
         float tauTheta = _sign * tau + aeroTorque
@@ -413,7 +449,7 @@ public class BoomRig : MassSource
                            $"boomCom {_boomCom} sailCom {_sailCom} boomLen {_boomLength} sailFoot {_sailFoot} ready {_ready} time {Time.time}", this);
         }
         float omegaOld = _omega;
-        _omega += tauTheta / _iAxis * dt;
+        _omega += tauTheta / (_iAxis + airDampingImplicit * dt) * dt;
         _theta += _omega * dt;
 
         // sheet limit: hard hits bounce a little, slow ones (e.g. wind holding the boom out) rest
@@ -434,7 +470,7 @@ public class BoomRig : MassSource
 
         // Skipped while the placeholder wind is on: its force is not applied to the hull, so
         // passing only the sheet's share of it to the hull would leave a lopsided torque.
-        if (applyReactionTorque && !simpleWindTorque && !boat.isKinematic)
+        if (applyReactionTorque && !simpleWindTorque && !onWing && !boat.isKinematic)
         {
             // The boom's angular momentum about the mast changed by I Δω. Whatever caused that
             // inside the boat (sheet, gooseneck, inertial effects) pushes the boat the other way.
@@ -493,6 +529,57 @@ public class BoomRig : MassSource
     // Flat-plate normal force on the sail from the apparent wind, as torque about the mast.
     // The apparent wind includes the sail's own swinging speed, which gives the real aerodynamic
     // damping of a swinging sail; without it the boom sways around the luffing angle almost undamped.
+    HullBuoyancy _hull;
+
+    float WaterUnder
+    {
+        get
+        {
+            if (_hull == null) _hull = boat.GetComponent<HullBuoyancy>();
+            return _hull != null ? _hull.WaterLevel : 0f;
+        }
+    }
+
+    // The wing model for this step: stores the force and where it acts (SailCloth applies it to the boat) and returns
+    // its torque about the mast. 'damping' is how much that torque drops per rad/s of boom swing.
+    float WingTorque(Vector3 pivot, Vector3 axis, out float damping)
+    {
+        damping = 0f;
+        Vector3 centre = _pivot.TransformPoint(_windCentre);
+        WingPoint = centre; WingForce = Vector3.zero; WingFill = 0f;
+        var weather = WeatherController.Instance;
+        if (weather == null || sailArea <= 0f) return 0f;
+
+        float height = centre.y - WaterUnder;
+        Vector3 wind = weather.WindAt(height) - boat.GetPointVelocity(centre);
+        float dry = Mathf.Clamp01((height - 0.3f) / 1.2f);       // a sail lying on the water (capsize) catches no wind
+        Vector3 arm = centre - pivot;
+        Vector3 chord = Vector3.ProjectOnPlane(_pivot.forward, axis).normalized;
+        float boomDeg = Mathf.Abs(_theta) * Mathf.Rad2Deg;
+
+        Vector3 force = WingForceAt(_omega, wind, arm, axis, chord, boomDeg, dry, true, out float fill);
+        float torque = Vector3.Dot(Vector3.Cross(arm, force), axis);
+        const float step = 0.1f;   // rad/s
+        Vector3 faster = WingForceAt(_omega + step, wind, arm, axis, chord, boomDeg, dry, false, out _);
+        damping = Mathf.Max(0f, -_sign * (Vector3.Dot(Vector3.Cross(arm, faster), axis) - torque) / step);
+
+        WingForce = force; WingFill = fill;
+        return torque;
+    }
+
+    Vector3 WingForceAt(float omega, Vector3 wind, Vector3 arm, Vector3 axis, Vector3 chord, float boomDeg, float dry,
+                        bool show, out float fill)
+    {
+        // the wind met by the swinging sail, in the plane across the mast (this is where heel takes effect)
+        Vector3 app = Vector3.ProjectOnPlane(wind - Vector3.Cross(axis * (_sign * omega), arm), axis);
+        float speed = app.magnitude;
+        fill = 0f;
+        if (speed < 0.05f) return Vector3.zero;
+        Vector3 c = wing.Coefficient(app / speed, chord, boomDeg, CamberDepth, speed, out float alpha, out float cl, out float cd, out fill);
+        if (show) wing.Show(alpha, cl, cd, speed);
+        return c * (0.5f * airDensity * sailArea * speed * speed * dry);
+    }
+
     float SimpleWindTorque(Vector3 pivot, Vector3 axis)
     {
         var weather = WeatherController.Instance;
@@ -500,7 +587,8 @@ public class BoomRig : MassSource
 
         Vector3 ce = _pivot.TransformPoint(_sailCom);
         Vector3 boomSwing = Vector3.Cross(axis * (_sign * _omega), ce - pivot);
-        Vector3 app = weather.WindVector - boat.GetPointVelocity(ce) - boomSwing;
+        float height = ce.y - WaterUnder;
+        Vector3 app = weather.WindAt(height) - boat.GetPointVelocity(ce) - boomSwing;
         app = Vector3.ProjectOnPlane(app, axis);
         float speed = app.magnitude;
         if (speed < 0.05f) return 0f;

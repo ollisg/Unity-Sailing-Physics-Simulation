@@ -12,14 +12,20 @@ public enum BuoyancyMode
 }
 
 /// <summary>
-/// The buoyancy settings in one file. Put a copy at Assets/Resources/BuoyancySettings.asset (this project has one)
-/// and HullBuoyancy picks it up when Play starts, or drag one into HullBuoyancy's Settings slot.
-/// Change Mode here to switch the whole simulation (and the test suite) between columns and plane.
-/// Create another with Assets > Create > Sailing > Buoyancy Settings.
+/// The choices between simulation models, in one file. Put a copy at Assets/Resources/SimulationSettings.asset (this
+/// project has one) and HullBuoyancy picks it up when Play starts, or drag one into HullBuoyancy's Settings slot.
+/// Its values replace the ones on the boat's components, so a change here switches the whole simulation and the test suite.
+/// Create another with Assets > Create > Sailing > Simulation Settings.
 /// </summary>
-[CreateAssetMenu(menuName = "Sailing/Buoyancy Settings", fileName = "BuoyancySettings")]
-public class BuoyancySettings : ScriptableObject
+[CreateAssetMenu(menuName = "Sailing/Simulation Settings", fileName = "SimulationSettings")]
+public class SimulationSettings : ScriptableObject
 {
+    [Header("Sail")]
+    [Tooltip("On: the sail force comes from the wing model (docs/sail-model.md). Off: from the wind pressure on the cloth " +
+             "(the earlier model, much too weak upwind). Replaces Boom Rig > Wing > Use Wing Model when Play starts.")]
+    public bool useWingSail = true;
+
+    [Header("Buoyancy")]
     [Tooltip("Columns or Plane (see BuoyancyMode).")]
     public BuoyancyMode mode = BuoyancyMode.Columns;
 
@@ -35,7 +41,7 @@ public class BuoyancySettings : ScriptableObject
     [Tooltip("Cross-sections used for the station report and the midship section (plane mode).")]
     [Range(10, 120)] public int stationCount = 40;
 
-    /// <summary>Copies these settings into the hull buoyancy component.</summary>
+    /// <summary>Copies these settings into the boat's components.</summary>
     public void ApplyTo(HullBuoyancy h)
     {
         if (h == null) return;
@@ -45,5 +51,7 @@ public class BuoyancySettings : ScriptableObject
         h.planeSamplesAlong = Mathf.Clamp(planeSamplesAlong, 2, 6);
         h.planeSamplesAcross = Mathf.Clamp(planeSamplesAcross, 2, 5);
         h.stationCount = Mathf.Clamp(stationCount, 10, 120);
+        var rig = h.GetComponentInChildren<BoomRig>(true);
+        if (rig != null) rig.wing.useWingModel = useWingSail;
     }
 }

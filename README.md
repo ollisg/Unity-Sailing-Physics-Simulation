@@ -2,11 +2,11 @@
 
 A Unity simulation of an ILCA 7 (Laser) dinghy sailing on a wind-driven sea, built to study the forces on a small sailing boat and to benchmark them against published data. It is the practical part of an engineering thesis.
 
-The boat, sailor and sail are modelled from scratch: a Gerstner-wave ocean that follows the wind, buoyancy computed from the real hull mesh, centreboard and rudder as small wings, a position-based sail cloth, a boom with its own dynamics, and a sailor whose posture moves the centre of mass. A built-in test suite grades the model against theory and published Laser data.
+The boat, sailor and sail are modelled from scratch: a Gerstner-wave ocean that follows the wind, buoyancy computed from the real hull mesh, centreboard and rudder as small wings, a sail whose force comes from a calibrated wing model and whose shape from a position-based cloth, a boom with its own dynamics, and a sailor whose posture moves the centre of mass. A built-in test suite grades the model against theory and published Laser data.
 
 ## Status
 
-Work in progress. Hydrostatics, sail aerodynamics, hull hydrodynamics (resistance, added mass, damping, planing; [notes](docs/hydrodynamics.md)) and the capsize drill are in place. Motions in waves are not yet validated against measurements. See [`docs/test-suite.md`](docs/test-suite.md) for what is graded today and the known weak spots, and [`CHANGELOG.md`](CHANGELOG.md) for modelling changes.
+Work in progress. Hydrostatics, sail aerodynamics, hull hydrodynamics (resistance, added mass, damping, planing; [notes](docs/hydrodynamics.md)), the wing sail model ([notes](docs/sail-model.md)) and the capsize drill are in place. Motions in waves are not yet validated against measurements. See [`docs/test-suite.md`](docs/test-suite.md) for what is graded today and the known weak spots, and [`CHANGELOG.md`](CHANGELOG.md) for modelling changes.
 
 ## Quick start
 
@@ -29,7 +29,7 @@ A live polar diagram (boat speed versus true wind angle) is drawn in the bottom-
 
 ## Running the tests
 
-In the Unity Editor: **Tools > Boat > Tests > Run All Tests** (about 11 minutes). Use only the menu items to start tests: the suite sets and checks the wind and sea itself. Results are written to `BuoyancyTests/` (`suite_report.txt`, `suite_history.csv` and per-test detail files). Full description: [`docs/test-suite.md`](docs/test-suite.md).
+In the Unity Editor: **Tools > Boat > Tests > Run All Tests** (about 5½ minutes). Use only the menu items to start tests: the suite sets and checks the wind and sea itself. Results are written to `BuoyancyTests/` (`suite_report.txt`, `suite_history.csv` and per-test detail files). Full description: [`docs/test-suite.md`](docs/test-suite.md).
 
 ## Repository layout
 
