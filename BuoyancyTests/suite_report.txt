@@ -1,4 +1,4 @@
-BOAT TEST SUITE  2026-12-03 15:57   (All, 331 s)
+BOAT TEST SUITE  2026-12-03 18:41   (All, 331 s)
    editor wind was 4.1 m/s towards 34°: replaced by each category's environment, now put back
 
 HYDROSTATICS   57/67 checks within limit   accuracy 98.8 %   environment 3/3
@@ -17,6 +17,4 @@ HYDRODYNAMICS   11/11 checks passed   (towing, decay and head-sea speed checks) 
    [PASS] wind stayed 0 and the hull stayed on flat water   nothing was changed during the run
 
 Details: BuoyancyTests/report.txt (hydrostatics), sail_wind_report.txt (sail aerodynamics), hydro_report.txt (hydrodynamics), speed_report.txt (speed)
-   hydrostatics last time: 57/67 checks, accuracy 98.8 %
-   sail aerodynamics last time: 53/53 checks, wind tunnel score 100.0 %
 Not part of Run All: the speed test (Tools > Boat > Tests > Run Speed Test) and the capsize drill (video comparison, Tools > Boat > Run Capsize Drill).

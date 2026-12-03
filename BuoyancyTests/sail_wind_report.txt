@@ -1,4 +1,4 @@
-SAIL WIND TEST  2026-12-03 15:53
+SAIL WIND TEST  2026-12-03 18:37
    boat held still (upright, kinematic, flat water), wind 6.0 m/s, settle 2.5 s, average 1 s
    wind uniform over height, as in the wind tunnel and the theory used here (only test C switches the height profile on)
    sail force and boom torque: wing model (SailWing); the cloth is only the picture
@@ -103,6 +103,6 @@ TEST D  Upwind and reaching against the ORC mainsail table (Day 2017, 'low lift'
    AWA 120°, sheet 63.5°  drive   200.2 N   side   -61.7 N   |F|   209.7 N   efficiency 1.00   luff    0 %   boom  63.5° (sheet 64°)   signed   63.5°
    [PASS] D AWA 120° lift coefficient (±0.12)   sim 0.92, ORC 0.84  (drag sim 0.99, ORC 1.02)
    [PASS] D AWA 120° drive coefficient (±0.08)   sim 1.29, ORC 1.24  (side 0.40)
-   [PASS] boat stayed upright and at its height while held   largest height change 6.2 cm, turn 0.00°; sideways creep 18 cm (not used)
+   [PASS] boat stayed upright and at its height while held   largest height change 7.5 cm, turn 0.00°; sideways creep 22 cm (not used)
 
 RESULT  53 / 53 checks passed

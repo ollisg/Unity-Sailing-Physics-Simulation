@@ -25,7 +25,7 @@ BoatMassModel              fixed parts (hull, mast, foils) + moving MassSource p
          |-- SailWing      the sail force on the boat and the torque on the boom
          |-- SailCloth     position-based cloth; wind pressure on every triangle shapes it
 
-BoatControls               keyboard / gamepad / wind dial  ->  hike, sheet, rudder
+BoatControls               keyboard / gamepad / wind dial  ->  hike, fore-aft position, sheet, rudder, centreboard
 PolarDiagramHUD            live polar diagram
 BoatTestSuite              runs BuoyancyTest, SailWindTest, HydroTest (SpeedTest and CapsizeDrill have their own menu items)
 ```
@@ -44,7 +44,7 @@ There is a **single Rigidbody** for the boat. The sailor and the boom with sail 
 | `HullHydrodynamics` | `Simulation/Water` | Tank-data resistance, damping, wave excitation, planing, hull side force ([notes](hydrodynamics.md)) |
 | `AddedMass` | `Simulation/Water` | Added mass of hull and foils, solved implicitly after all other forces |
 | `SimulationSettings` | `Simulation/Utility` | ScriptableObject choosing the sail model and the buoyancy mode |
-| `FoilForces` | `Simulation/Water` | Lift and drag of centreboard and rudder, with stall |
+| `FoilForces` | `Simulation/Water` | Lift and drag of centreboard (can be raised) and rudder, with stall |
 | `RigWaterContact` | `Simulation/Water` | Water forces on a rig that is in the water |
 | `BoatMassModel`, `MassSource`, `MassMath` | `Simulation/Mass` | Mass, centre of mass and inertia of the whole boat |
 | `SailorMassModel` | `Simulation/Mass` | Sailor mass from anthropometric segments (Winter 2009 after Dempster 1955) |
@@ -64,9 +64,10 @@ There is a **single Rigidbody** for the boat. The sailor and the boom with sail 
 - **Sea follows wind.** Wind speed sets peak wavelength and wave height (fitted to the WMO Beaufort table); short chop turns to a new wind direction quickly, long swell slowly, so a wind shift gives a natural cross-sea.
 - **Hull buoyancy** has two modes. In columns mode the hull mesh is cut into vertical columns and each submerged column pushes up at the middle of its wet part; in plane mode the hull is handled differently (see `HullBuoyancy`). Which one is active is set in `SimulationSettings`.
 - **Sail force from a wing, shape from the cloth.** Pressure on cloth triangles cannot make the lift of a curved sail upwind, so the force comes from lift and drag coefficients of the whole sail at its angle of attack ([`sail-model.md`](sail-model.md)). Switch: Use Wing Sail in `Resources/SimulationSettings`.
-- **Wind over height.** Wind Speed is the value at 10 m, as in a forecast. The sail and boom use `WindAt(height above the water)`, a logarithmic profile over open sea (about 88 % at the sail's centre of effort). The sea, sky and wind dial use the 10 m value.
+- **Wind over height.** Wind Speed is the value at 10 m, as in a forecast (shown in knots, stored in m/s). The sail and boom use `WindAt(height above the water)`, a logarithmic profile over open sea (about 88 % at the sail's centre of effort). The sea, sky and wind dial use the 10 m value.
 - **Sail cloth** is simulated in the boat's own frame, so it cannot trail behind the hull; it feels the boat's accelerations as inertial forces and the apparent wind including boat speed.
 - **Hike variable**: 0 is ducked in the middle, up to 1 is maximum hike on one side; the sailor model is mirrored to continue to the other side.
+- **Fore-aft position** (`SailorPose.foreAft`, m, + towards the bow, 0 = where the sailor stands in the scene): moves the sailor object, so the mass and the trim follow; the hull's drag also changes (`hydrodynamics.md`).
 
 ## Known gaps
 

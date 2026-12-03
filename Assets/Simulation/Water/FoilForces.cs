@@ -22,6 +22,9 @@ using UnityEngine;
 ///   - the centreboard's wake (downwash) turns the water that reaches the rudder,
 ///   - each foil adds the water it would have to accelerate sideways (added mass, see AddedMass).
 ///
+/// The centreboard can be pulled partly up (boardUp), as sailors do off the wind: the immersed span, area and aspect
+/// ratio shrink with it, so there is less drag and also less side force and roll damping.
+///
 /// This is what lets a boat sail upwind (the centreboard turns the sail's sideways push into
 /// forward motion), steers it (rudder) and damps rolling (the board's tip swings sideways
 /// through the water when the boat rolls).
@@ -61,6 +64,11 @@ public class FoilForces : MonoBehaviour
     [Header("Steering")]
     [Tooltip("Rudder angle in degrees, positive = trailing edge to starboard (turns the boat to starboard).")]
     [Range(-35f, 35f)] public float rudderAngle;
+
+    [Header("Centreboard")]
+    [Tooltip("Share of the centreboard pulled up (0 = fully down). Real sailors raise it about half way downwind.")]
+    [Range(0f, MaxBoardUp)] public float boardUp;
+    public const float MaxBoardUp = 0.75f;
 
     [Header("Section")]
     [Min(1f)] public float waterDensity = 1025f;
@@ -214,7 +222,9 @@ public class FoilForces : MonoBehaviour
         Transform parent = f.part.parent != null ? f.part.parent : transform;
         Quaternion turn = f.isRudder ? Quaternion.AngleAxis(-rudderAngle, (f.leTop - f.leBottom).normalized) : Quaternion.identity;
 
-        Vector3 top = parent.TransformPoint(f.leTop), bot = parent.TransformPoint(f.leBottom);
+        float down = f.isRudder ? 1f : 1f - Mathf.Clamp(boardUp, 0f, MaxBoardUp);   // share of the span left below the hull
+        Vector3 top = parent.TransformPoint(f.leTop), bot = Vector3.Lerp(top, parent.TransformPoint(f.leBottom), down);
+        float span = f.span * down, area = f.area * down;
         Vector3 spanDir = (top - bot).normalized;                       // pointing up the foil
         Vector3 chord = parent.TransformDirection(turn * f.chordDir).normalized; // leading -> trailing
         chord = Vector3.ProjectOnPlane(chord, spanDir).normalized;
@@ -250,7 +260,7 @@ public class FoilForces : MonoBehaviour
             if (_added == null) _added = GetComponent<AddedMass>();
             if (_added != null)
             {
-                float wetSpan = f.span * f.wetFraction, ratio = f.chord / Mathf.Max(wetSpan, 0.05f);
+                float wetSpan = span * f.wetFraction, ratio = f.chord / Mathf.Max(wetSpan, 0.05f);
                 _added.AddAlong(cp, normal, waterDensity * Mathf.PI * 0.25f * f.chord * f.chord * wetSpan / Mathf.Sqrt(1f + ratio * ratio));
             }
         }
@@ -262,10 +272,10 @@ public class FoilForces : MonoBehaviour
 
         float alpha = Mathf.Atan2(Vector3.Dot(fd, normal), Vector3.Dot(fd, chord)); // -π..π
         f.angleOfAttackDeg = alpha * Mathf.Rad2Deg;
-        float ar = Hydro ? Mathf.Max(f.aspectRatio * f.wetFraction, 0.5f) : Mathf.Max(f.aspectRatio, 0.1f);
+        float ar = Hydro ? Mathf.Max(f.aspectRatio * down * f.wetFraction, 0.5f) : Mathf.Max(f.aspectRatio * down, 0.1f);
         Coefficients(alpha, ar, out float cl, out float cd);
 
-        float q = 0.5f * waterDensity * U * U * f.area * f.wetFraction;
+        float q = 0.5f * waterDensity * U * U * area * f.wetFraction;
         Vector3 liftDir = Vector3.Cross(spanDir, fd).normalized;         // ⟂ flow, ≈ +normal at small α
         f.lift = liftDir * (q * cl);
         f.drag = fd * (q * cd);
@@ -313,9 +323,16 @@ public class FoilForces : MonoBehaviour
         cd = Mathf.Lerp(cdAtt, cdSt, t);
     }
 
-    // ---------- rudder visual ----------
+    // ---------- rudder and centreboard visuals ----------
 
-    void LateUpdate() { UpdateRudderPose(); }
+    void LateUpdate() { UpdateRudderPose(); UpdateBoardPose(); }
+
+    void UpdateBoardPose()
+    {
+        foreach (var f in foils)
+            if (f != null && f.ready && !f.isRudder)
+                f.part.localPosition = f.basePos + (f.leTop - f.leBottom) * Mathf.Clamp(boardUp, 0f, MaxBoardUp);
+    }
 
     void UpdateRudderPose()
     {

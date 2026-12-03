@@ -13,9 +13,9 @@ public class WeatherController : MonoBehaviour
     /// <summary>The active weather controller in the scene (null if there is none).</summary>
     public static WeatherController Instance { get; private set; }
 
-    [Tooltip("Wind speed in metres per second, at Reference Height (a weather forecast quotes it at 10 m).\n" +
-             "~3 light breeze, ~6 moderate (good dinghy sailing), ~10 strong, ~15 near gale.")]
-    [Min(0f)] public float windSpeed = 6f;
+    [Tooltip("Wind speed at Reference Height (a weather forecast quotes it at 10 m). Shown here in knots; the code and the " +
+             "physics use metres per second.\n~6 light breeze, ~12 moderate (good dinghy sailing), ~20 strong, ~30 near gale.")]
+    [Knots] public float windSpeed = 6f;
 
     [Tooltip("Direction the wind blows towards, in degrees (0 = +X axis, 90 = +Z axis). " +
              "Same convention as the waves.")]

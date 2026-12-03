@@ -6,6 +6,8 @@ using UnityEngine;
 ///
 ///   Resistance        friction (ITTC-57 line on the wetted area) + residuary resistance (waves and pressure) from the
 ///                     towing tank tests of a Laser hull by Day &amp; Nixon (2014).
+///   Crew trim         moving the sailor fore or aft raises or lowers that resistance by the ratios the same tests
+///                     measured for the hull trimmed bow down and stern down.
 ///   Added mass        the water that has to accelerate with the hull, from the hull's cross-sections; given to AddedMass.
 ///   Radiation damping a bobbing hull sends waves away and loses energy: damping in heave, pitch and roll, set as damping
 ///                     ratios, acting on the motion relative to the water surface.
@@ -31,6 +33,9 @@ public class HullHydrodynamics : MonoBehaviour
     [Min(0.5f)] public float waterlineLength = 3.79f;
     [Tooltip("Kinematic viscosity of the water (m²/s). Sea water at 15 °C: 1.19e-6.")]
     [Min(1e-7f)] public float viscosity = 1.19e-6f;
+
+    [Tooltip("Resistance changes when the sailor moves fore or aft (the trim tests of the same tank data).")]
+    public bool trimResistance = true;
 
     [Header("Added mass")]
     public bool addedMass = true;
@@ -75,11 +80,16 @@ public class HullHydrodynamics : MonoBehaviour
     [SerializeField] float speedThroughWater;   // m/s along the hull
     [SerializeField] float froudeNumber;
     [SerializeField] float frictionN, residuaryN;
+    [Tooltip("Static trim the sailor's fore-aft move gives (degrees, + bow up).")]
+    [SerializeField] float crewTrimDeg;
+    [SerializeField] float trimDrag = 1f;
     [SerializeField] float planingLiftN;
     [SerializeField] float heaveAddedKg, pitchAddedKgm2, rollAddedKgm2, swayAddedKg, yawAddedKgm2;
     [SerializeField] float heaveDamping, pitchDamping, rollDamping;
 
     public float ResistanceN => frictionN + residuaryN;
+    /// <summary>Resistance multiplier from where the sailor sits along the boat (1 = the starting spot).</summary>
+    public float TrimDragFactor => trimDrag;
     public float PlaningLiftN => planingLiftN;
     public float HeaveAddedMass => addedMass ? heaveAddedKg : 0f;
     public float PitchAddedInertia => addedMass ? pitchAddedKgm2 : 0f;
@@ -95,6 +105,8 @@ public class HullHydrodynamics : MonoBehaviour
     Rigidbody _rb;
     HullBuoyancy _hull;
     AddedMass _solver;
+    SailorPose _sailor;
+    SailorMassModel _sailorMass;
     Vector3 _flotationL;     // centre of flotation, boat-local
     float _designVolume, _waterplane, _heaveStiffness, _pitchStiffness, _rollStiffness, _restPitch;
 
@@ -116,6 +128,24 @@ public class HullHydrodynamics : MonoBehaviour
     static readonly float[] TrimDeg = { 0f, 0f, 0f, 0.01f, 0.1f, 0.29f, 0.74f, 1.31f, 1.86f, 2.32f, 2.7f, 2.93f, 3.17f };
     static readonly float[] RiseKn = { 0f, 6f, 6.5f, 7f, 8f, 9f };
     static readonly float[] RiseShare = { 0f, 0f, 0.0013f, 0.00279f, 0.00373f, 0.0047f };
+
+    // Drag area of the hull trimmed by the crew, as a share of level trim, at 160 kg displacement (Day & Nixon Figs 4, 8, 9).
+    // The trim angles are the ones that give their waterline lengths on this hull model (test suite, Laser hull form).
+    const float BowTrimDeg = 2.1f, SternTrimDeg = 1.1f;
+    static readonly float[] BowKn = { 2f, 2.5f, 3f, 3.5f, 4f, 4.5f, 5f };
+    static readonly float[] BowDrag = { 0.976f, 1.012f, 1.042f, 1.043f, 1.062f, 1.113f, 1.096f };
+    // stern trim was tested from 4 knots; 1 at 2 knots is an assumption
+    static readonly float[] SternKn = { 2f, 4f, 4.5f, 5f, 5.5f, 6f, 6.5f, 7f, 7.5f, 8f, 8.5f, 9f };
+    static readonly float[] SternDrag = { 1f, 1.243f, 1.317f, 1.25f, 1.203f, 1.156f, 1.099f, 1.037f, 0.991f, 0.973f, 0.968f, 0.97f };
+
+    /// <summary>Resistance at this speed (m/s) and crew trim (degrees, + bow up) over resistance at level trim: linear in
+    /// the angle between level and the tested trims, held beyond them.</summary>
+    public static float TrimDragAt(float speed, float trimDeg)
+    {
+        float kn = Mathf.Abs(speed) / Knot;
+        return trimDeg >= 0f ? Mathf.Lerp(1f, Lookup(SternKn, SternDrag, kn), trimDeg / SternTrimDeg)
+                             : Mathf.Lerp(1f, Lookup(BowKn, BowDrag, kn), -trimDeg / BowTrimDeg);
+    }
 
     static float Lookup(float[] x, float[] y, float at)
     {
@@ -169,6 +199,8 @@ public class HullHydrodynamics : MonoBehaviour
     {
         _rb = GetComponent<Rigidbody>();
         _hull = GetComponent<HullBuoyancy>();
+        _sailor = GetComponentInChildren<SailorPose>(true);
+        _sailorMass = GetComponentInChildren<SailorMassModel>(true);
     }
 
     void Start()
@@ -362,10 +394,15 @@ public class HullHydrodynamics : MonoBehaviour
 
         // ---- resistance, along the hull at the waterline
         frictionN = residuaryN = 0f;
+        // The sailor's starting spot counts as the tank's level trim; only moving away from it changes the drag.
+        // The sail's own bow-down push is not included here.
+        crewTrimDeg = _sailor != null && _sailorMass != null
+            ? -_sailorMass.bodyMass * Physics.gravity.magnitude * _sailor.ForeAftShown / _pitchStiffness * Mathf.Rad2Deg : 0f;
+        trimDrag = trimResistance ? TrimDragAt(u, crewTrimDeg) : 1f;
         if (resistance)
         {
             Resistance(u, _rb.mass / rho, rho, out float rf, out float rr);
-            frictionN = rf * resistanceScale * wet; residuaryN = rr * resistanceScale * wet;
+            frictionN = rf * resistanceScale * trimDrag * wet; residuaryN = rr * resistanceScale * trimDrag * wet;
             _rb.AddForceAtPosition(fwd * (-Mathf.Sign(u) * (frictionN + residuaryN)), atWaterline);
         }
 

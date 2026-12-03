@@ -21,9 +21,11 @@ Details, including the Blender side, are in [`docs/setup.md`](docs/setup.md).
 | Input | Action |
 | --- | --- |
 | A / D (or left stick left/right) | Hike to one side / the other; 0 is ducked in the middle |
-| W / S (or left stick up/down) | Ease / trim the mainsheet |
-| Left / Right arrow | Rudder |
-| Wind dial (top right) | Click or hold inside the circle to set wind direction and speed |
+| W / S (or left stick up/down) | Sailor moves forward (towards the sail) / aft (towards the rudder); changes trim and hull drag |
+| Up / Down arrow (or right stick up/down) | Ease / pull in the mainsheet |
+| Left / Right arrow (or triggers) | Rudder |
+| R / F (or d-pad up / down) | Raise / lower the centreboard (raise it off the wind for less drag) |
+| Wind dial (top right) | Click or hold inside the circle to set wind direction and speed (knots) |
 
 A live polar diagram (boat speed versus true wind angle) is drawn in the bottom-right corner.
 

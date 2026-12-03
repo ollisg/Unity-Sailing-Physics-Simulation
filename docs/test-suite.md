@@ -50,8 +50,9 @@ The model itself is explained in [`hydrodynamics.md`](hydrodynamics.md).
 ## Speed test
 
 **Tools > Boat > Tests > Run Speed Test** (or write 6 into `run_suite.flag`, then press Play). About 3 min. Not part of
-Run All. The whole boat sails on flat water with an automatic sailor that holds the course, hikes, sheets for most drive
-and eases to hold 8° of heel. Each leg settles, then averages 10 s. Graded against the flat-water prediction of Day (2017)
+Run All. The whole boat sails on flat water with an automatic sailor that holds the course, hikes, sheets for most drive,
+eases to hold 8° of heel and raises the centreboard off the wind (25 % from 60°, 50 % from 120°; the second is Day's
+assumption, the first a guess). Each leg settles, then averages 10 s. Graded against the flat-water prediction of Day (2017)
 for a Laser with an 80 kg sailor (limit 10 % upwind, 15 % downwind); on-water measurements (Binns et al. 2002) are shown
 but not graded. Reference rows: `reference/ilca_speed_reference.csv` (values read from the paper's figures, about ±0.1 kn,
 ±0.2 kn for the measured reaching points). Output: `speed_report.txt`, `speed.csv`, `speed_series.csv`,
@@ -59,24 +60,43 @@ but not graded. Reference rows: `reference/ilca_speed_reference.csv` (values rea
 
 Results of 2026-12-03 (speeds in knots; wind at 10 m in knots and m/s):
 
-| Wind | Course to the wind | Sim | Sim, uniform wind | Day (2017) | Measured |
-| --- | --- | --- | --- | --- | --- |
-| 6 kn (3.1 m/s) | 45° | 3.56 | 3.93 | 3.70 | |
-| 9 kn (4.6 m/s) | 45° | 4.76 | 5.14 | 4.90 | 4.88 |
-| 9 kn | 150° | **3.73** | 4.14 | 4.42 | 5.97 |
-| 12 kn (6.2 m/s) | 45° | 5.44 | 5.54 | 5.25 | 5.31 |
-| 12 kn | 90° | 6.46 | 7.48 | | 7.35 |
-| 12 kn | 150° | 4.71 | 5.17 | 5.44 | 7.36 |
-| 15 kn (7.7 m/s) | 45° | 5.56 | 5.57 | 5.25 | |
+| Wind | Course to the wind | Sim | Sim, board down | Sim, board down, uniform wind | Day (2017) | Measured |
+| --- | --- | --- | --- | --- | --- | --- |
+| 6 kn (3.1 m/s) | 45° | 3.56 | 3.56 | 3.93 | 3.70 | |
+| 9 kn (4.6 m/s) | 45° | 4.76 | 4.76 | 5.14 | 4.90 | 4.88 |
+| 9 kn | 150° | 3.84 | 3.73 | 4.14 | 4.42 | 5.97 |
+| 12 kn (6.2 m/s) | 45° | 5.44 | 5.44 | 5.54 | 5.25 | 5.31 |
+| 12 kn | 90° | 6.59 | 6.46 | 7.48 | | 7.35 |
+| 12 kn | 150° | 4.81 | 4.71 | 5.17 | 5.44 | 7.36 |
+| 15 kn (7.7 m/s) | 45° | 5.56 | 5.56 | 5.57 | 5.25 | |
 
-- With the sim's normal wind (weaker towards the water) 12 of 13 checks pass; the miss is 9 kn at 150°, 16 % slow.
-- **Uniform wind** is a one-off run for comparison (`speed_report_uniform_wind.txt`, made by switching Wind Gradient off
-  in code): all 13 pass, within 6 %. The downwind gap is therefore about what "9 knots of wind" means at the sail. A text
-  search of Day's paper found no statement of how the wind varies with height.
+- With the sim's normal wind (weaker towards the water) all 13 checks pass, but 150° only just: 13 and 12 % slow
+  against a limit of 15 %. The middle two columns are earlier runs, before the board could be raised.
+- **Uniform wind** was a one-off run for comparison (`speed_report_uniform_wind.txt`, Wind Gradient switched off in
+  code). A text search of Day's paper found no statement of how the wind varies with height.
 - The measured downwind speeds are far above both the sim and Day's calculation; Day suggests surfing and measurement
   error among the causes. The sim's speed test is on flat water.
 - The sail model was fitted upwind to the ORC table that Day also uses, so the upwind agreement is not an independent
   test of the sail.
+- A one-off run against a race-course planning table (pace in minutes per mile, no source or sea state given;
+  `BuoyancyTests/pace_table_report.txt`): speed made good upwind -11 to +14 %, 120° reach 24 to 32 % slower than the
+  table, run 13 to 29 % slower. That run had the board down.
+
+**Why it is slower off the wind.** An offline one-dimensional balance (sail drive = hull resistance + foil drag, using
+the sim's own sail model and tank table; it reproduces the board-down runs within 0.07 kn) puts these sizes on the
+differences from Day's setup, downwind and reaching:
+
+| Change | Speed off the wind | In the sim now |
+| --- | --- | --- |
+| Uniform wind instead of weaker towards the water | +8 to +17 % | no (switch Weather Controller > Wind Gradient) |
+| Centreboard half up | +2 to +5 % | yes, R / F |
+| Wind pushing on hull and sailor (rough areas) | +1 to +2 % running, 0 to -5 % reaching | no; it would also slow the boat upwind |
+
+With all three, 12 kn at 150° comes to 5.37 kn against Day's 5.44, and Day's dead-run speeds (6 to 15 kn) are matched
+within 3 to 6 %. So no unexplained loss shows up against Day. What is left against the race table and the measurements
+(about 7 % on a 17 kn reach even with all three) is likely waves, surfing and pumping, which Day also leaves out, and
+possibly a different height for "the wind". Windward heel in light air ("kiting", in Day's prediction) is not in the
+sim's resistance either.
 
 **Sailing probe** (diagnostic, menu or `BuoyancyTests/run_probe.flag`, then press Play):
 `<1 waves | 2 flat> [verticalDrag, -1 = keep] [columns|plane] [wind m/s] [from deg] [sheet deg] [old|new] [gradient|uniform] [wing|cloth] [hold|trim]`.
@@ -85,7 +105,7 @@ Results of 2026-12-03 (speeds in knots; wind at 10 m in knots and m/s):
 whether the boat capsized. File names carry the options, the wind speed and the wind angle but not the sheet angle, so a
 new case with another sheet overwrites the last one.
 
-The editor's WeatherController wind, flat-water flag, sheet, hike, inertia and boat controls are saved first and restored after.
+The editor's WeatherController wind, flat-water flag, sheet, hike, sailor fore-aft position, inertia and boat controls are saved first and restored after.
 While a run is active the boat controls (keyboard, wind dial) are off.
 
 ## Starting conditions of the sail aerodynamics tests

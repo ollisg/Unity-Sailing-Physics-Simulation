@@ -11,7 +11,8 @@ using UnityEngine;
 ///
 /// Flat water, boat free, the wind as the sim has it (set value at 10 m, weaker towards the water). An automatic sailor
 /// steers the course over the ground, hikes against the heel, sets the sheet to the wing model's best drive for the
-/// apparent wind and eases it when full hiking is not enough to hold the boat down. Each leg: time to settle, then an average.
+/// apparent wind and eases it when full hiking is not enough to hold the boat down. Off the wind it raises the centreboard
+/// (half way downwind, as Day's prediction assumes; a quarter on a beam reach). Each leg: time to settle, then an average.
 ///
 /// Reference (BuoyancyTests/reference/ilca_speed_reference.csv):
 ///   Day (2017)          a velocity prediction program for a Laser with an 80 kg sailor in flat water. A calculation, itself
@@ -39,6 +40,10 @@ public class SpeedTest : MonoBehaviour
     [Min(5f)] public float averageTime = 10f;
     [Tooltip("Leeward heel (degrees) the sailor holds by easing the sheet once hiking is not enough.")]
     [Range(0f, 25f)] public float heelLimit = 8f;
+    [Tooltip("Share of the centreboard raised on courses from 60 up to 120 degrees to the wind.")]
+    [Range(0f, 0.75f)] public float reachBoardUp = 0.25f;
+    [Tooltip("Share of the centreboard raised from 120 degrees on (Day 2017: half).")]
+    [Range(0f, 0.75f)] public float runBoardUp = 0.5f;
     [Tooltip("Allowed difference from Day's flat-water prediction upwind and downwind, as a share.")]
     [Range(0.02f, 0.5f)] public float upwindTolerance = 0.10f;
     [Range(0.02f, 0.5f)] public float downwindTolerance = 0.15f;
@@ -184,12 +189,14 @@ public class SpeedTest : MonoBehaviour
             yield break;
         }
 
-        float oldRudder = _foils.rudderAngle, oldSheet = _rig.sheetMaxAngle, oldHike = _sailor.hike;
+        float oldRudder = _foils.rudderAngle, oldSheet = _rig.sheetMaxAngle, oldHike = _sailor.hike, oldBoard = _foils.boardUp;
         Line("SPEED TEST  " + System.DateTime.Now.ToString("yyyy-MM-dd HH:mm"));
         Line($"   flat water, boat {_rb.mass:F0} kg, wind {(_weather.windGradient ? "set at 10 m, weaker towards the water" : "uniform over height")}, " +
              $"sail force from {(_rig.wing.useWingModel ? "the wing model" : "the cloth (earlier model)")}");
         Line($"   automatic sailor: holds the course over the ground, hikes, sheets for most drive and eases to hold {heelLimit:F0}° of heel; " +
              $"{firstSettle:F0} s to settle ({turnSettle:F0} s after a turn), then {averageTime:F0} s average");
+        Line("");
+        Line($"   centreboard: down upwind, {reachBoardUp * 100f:F0} % up on reaches, {runBoardUp * 100f:F0} % up downwind");
         Line("");
         Line("   wind kn  course   speed kn   Day kn   diff     measured kn   made good kn   heel°  sheet°   hike   leeway°  speed sd");
         var table = new StringBuilder("wind_kn,twa_target_deg,twa_sailed_deg,speed_kn,day_vpp_kn,measured_kn,vmg_kn,day_best_vmg_kn,heel_lee_deg,sheet_deg,hike,leeway_deg,drive_N,resistance_N,speed_sd_kn\n");
@@ -217,6 +224,7 @@ public class SpeedTest : MonoBehaviour
                 PutOnCourse(course, (float.IsNaN(predicted) ? 3f : 0.9f * predicted) * Knot);
                 comp = rudderTrim = hikeI = ease = 0f;
             }
+            _foils.boardUp = leg.twa < 60f ? 0f : leg.twa < 120f ? reachBoardUp : runBoardUp;
             Stage = $"{leg.wind:F0} kn wind, course {leg.twa:F0}° to the wind";
 
             float settle = leg.newWind ? firstSettle : turnSettle;
@@ -297,7 +305,7 @@ public class SpeedTest : MonoBehaviour
         Line("");
         Line($"{Passed}/{Total} checks passed");
         Summary = string.Join("; ", summary);
-        _foils.rudderAngle = oldRudder; _rig.sheetMaxAngle = oldSheet; _sailor.hike = oldHike;
+        _foils.rudderAngle = oldRudder; _rig.sheetMaxAngle = oldSheet; _sailor.hike = oldHike; _foils.boardUp = oldBoard;
         _weather.SetWind(0f, _weather.windDirection);
         _rb.linearVelocity = Vector3.zero; _rb.angularVelocity = Vector3.zero;
         File.WriteAllText(Path.Combine(_dir, "speed_report.txt"), _rep.ToString());
