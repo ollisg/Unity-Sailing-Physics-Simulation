@@ -10,8 +10,9 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: b7c1a1e49d2f4c3a8e5f6a7b8c9d0e1f, type: 3}
-  m_Name: BuoyancySettings
+  m_Name: SimulationSettings
   m_EditorClassIdentifier: 
+  useWingSail: 1
   mode: 1
   lengthColumns: 20
   widthColumns: 8

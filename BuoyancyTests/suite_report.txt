@@ -1,4 +1,4 @@
-BOAT TEST SUITE  2026-12-03 12:21   (All, 638 s)
+BOAT TEST SUITE  2026-12-03 15:57   (All, 331 s)
    editor wind was 4.1 m/s towards 34°: replaced by each category's environment, now put back
 
 HYDROSTATICS   57/67 checks within limit   accuracy 98.8 %   environment 3/3
@@ -6,17 +6,17 @@ HYDROSTATICS   57/67 checks within limit   accuracy 98.8 %   environment 3/3
    [PASS] sea stayed flat   wave height 0.00 cm
    [PASS] wind stayed 0 and the hull stayed on flat water   nothing was changed during the run
 
-SAIL AERODYNAMICS   39/49 checks passed   wind tunnel benchmark 16/26 within tolerance, score 93.6 %   environment 3/3
-   [PASS] environment set: sea flat (0 m waves), hull on flat water, boat held still, wind set by each test case   wind 0.00 m/s, wave height 0.00 cm
+SAIL AERODYNAMICS   53/53 checks passed   wind tunnel benchmark 22/22 within tolerance, score 100.0 %   environment 3/3
+   [PASS] environment set: sea flat (0 m waves), hull on flat water, boat held still, wind set by each test case, uniform over height   wind 0.00 m/s, wave height 0.00 cm
    [PASS] sea stayed flat   wave height 0.00 cm
    [PASS] hull stayed on flat water   nothing was changed during the run
 
-HYDRODYNAMICS   9/9 checks passed   (towing and decay checks; wave comparison is reported, not graded)   environment 3/3
+HYDRODYNAMICS   11/11 checks passed   (towing, decay and head-sea speed checks)   environment 3/3
    [PASS] environment set: wind 0 m/s, sea flat (0 m waves), hull on flat water, boat towed, foils and sail force off   wind 0.00 m/s, wave height 0.00 cm
    [PASS] sea stayed flat   wave height 0.00 cm
    [PASS] wind stayed 0 and the hull stayed on flat water   nothing was changed during the run
 
-Details: BuoyancyTests/report.txt (hydrostatics), sail_wind_report.txt (sail aerodynamics), hydro_report.txt (hydrodynamics)
+Details: BuoyancyTests/report.txt (hydrostatics), sail_wind_report.txt (sail aerodynamics), hydro_report.txt (hydrodynamics), speed_report.txt (speed)
    hydrostatics last time: 57/67 checks, accuracy 98.8 %
-   sail aerodynamics last time: 39/49 checks, wind tunnel score 93.6 %
-Left out of the suite: the capsize drill (video comparison). Tools > Boat > Run Capsize Drill still runs it.
+   sail aerodynamics last time: 53/53 checks, wind tunnel score 100.0 %
+Not part of Run All: the speed test (Tools > Boat > Tests > Run Speed Test) and the capsize drill (video comparison, Tools > Boat > Run Capsize Drill).

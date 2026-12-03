@@ -1,0 +1,49 @@
+source,kind,tws_kn,twa_deg,speed_kn,note
+Day2017_VPP,best_upwind,6,43.6,3.70,speed = VMG 2.68 / cos(TWA); Fig 8 and 9
+Day2017_VPP,best_upwind,9,40.4,4.60,speed = VMG 3.50 / cos(TWA); Fig 8 and 9
+Day2017_VPP,best_upwind,12,41.7,5.01,speed = VMG 3.74 / cos(TWA); Fig 8 and 9
+Day2017_VPP,best_upwind,15,43.6,5.25,speed = VMG 3.80 / cos(TWA); Fig 8 and 9
+Day2017_VPP,best_downwind,6,178.5,2.96,speed = VMG 2.96 / cos; Fig 8 and 9
+Day2017_VPP,best_downwind,9,179.2,4.19,speed = VMG 4.19 / cos; Fig 8 and 9
+Day2017_VPP,best_downwind,12,179.3,5.20,speed = VMG 5.20 / cos; Fig 8 and 9
+Day2017_VPP,best_downwind,15,179.4,6.30,speed = VMG 6.30 / cos; Fig 8 and 9
+Day2017_VPP,polar,9,40,4.57,Fig 4
+Day2017_VPP,polar,9,43,4.78,Fig 4
+Day2017_VPP,polar,9,46,4.96,Fig 4
+Day2017_VPP,polar,9,50,5.16,Fig 4
+Day2017_VPP,polar,9,55,5.39,Fig 4
+Day2017_VPP,polar,9,60,5.52,Fig 4
+Day2017_VPP,polar,12,40,4.86,Fig 5
+Day2017_VPP,polar,12,43,5.10,Fig 5
+Day2017_VPP,polar,12,46,5.33,Fig 5
+Day2017_VPP,polar,12,50,5.62,Fig 5
+Day2017_VPP,polar,12,55,5.99,Fig 5
+Day2017_VPP,polar,12,60,6.20,Fig 5
+Day2017_VPP,polar,9,150,4.42,Fig 6
+Day2017_VPP,polar,9,160,4.31,Fig 6
+Day2017_VPP,polar,9,170,4.23,Fig 6
+Day2017_VPP,polar,9,180,4.20,Fig 6
+Day2017_VPP,polar,12,150,5.44,Fig 7
+Day2017_VPP,polar,12,160,5.33,Fig 7
+Day2017_VPP,polar,12,170,5.26,Fig 7
+Day2017_VPP,polar,12,180,5.24,Fig 7
+Binns2002_measured,polar,9,42,4.65,Day 2017 Fig 4
+Binns2002_measured,polar,9,46.5,5.00,Day 2017 Fig 4
+Binns2002_measured,polar,9,50,5.27,Day 2017 Fig 4
+Binns2002_measured,polar,9,55,5.64,Day 2017 Fig 4
+Binns2002_measured,polar,9,60,5.88,Day 2017 Fig 4
+Binns2002_measured,polar,12,42,5.02,Day 2017 Fig 5
+Binns2002_measured,polar,12,46.5,5.45,Day 2017 Fig 5
+Binns2002_measured,polar,12,50,5.62,Day 2017 Fig 5
+Binns2002_measured,polar,12,55,6.02,Day 2017 Fig 5
+Binns2002_measured,polar,12,60,6.33,Day 2017 Fig 5
+Binns2002_measured,polar,9,150,5.97,Day 2017 Fig 6; surfing likely
+Binns2002_measured,polar,9,160,5.76,Day 2017 Fig 6; surfing likely
+Binns2002_measured,polar,9,170,5.65,Day 2017 Fig 6; surfing likely
+Binns2002_measured,polar,9,180,5.65,Day 2017 Fig 6; surfing likely
+Binns2002_measured,polar,12,150,7.36,Day 2017 Fig 7; surfing likely
+Binns2002_measured,polar,12,160,6.96,Day 2017 Fig 7; surfing likely
+Binns2002_measured,polar,12,170,6.76,Day 2017 Fig 7; surfing likely
+Binns2002_measured,polar,12,180,6.70,Day 2017 Fig 7; surfing likely
+Binns2002_measured,polar,12,90,7.35,read from the polar plot Day 2017 Fig 3 (about +/-0.2 kn); waves present
+Binns2002_measured,polar,12,120,8.2,read from the polar plot Day 2017 Fig 3 (about +/-0.2 kn); waves present

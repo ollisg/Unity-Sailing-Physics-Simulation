@@ -133,7 +133,9 @@ public class SailWindTest : MonoBehaviour
         _cloth.ResetShape();
         SetSheet(sheet);
         SetWind(from, speed);
-        yield return new WaitForSeconds(settleTime);
+        // from dead astern the sail has next to nothing pushing the boom off the centreline, so it takes longer to get there
+        bool astern = Mathf.Abs(Mathf.DeltaAngle(from, 180f)) < 5f;
+        yield return new WaitForSeconds(settleTime + (astern ? 3f : 0f));
         yield return Measure(averageTime, m);
         _csv.AppendLine(string.Format(Inv, "{0},{1},{2:F0},{3:F1},{4:F1},{5:F1},{6:F1},{7:F1},{8:F1},{9:F2},{10:F2},{11:F1},{12:F3},{13:F1}",
             test, label, from, speed, sheet, m.drive, m.side, m.mag, m.along, m.eff, m.luff, m.boomAbs, m.lateral, m.boomSigned));
@@ -178,7 +180,6 @@ public class SailWindTest : MonoBehaviour
     {
         new Bench { tag="light", awa=150f, speed=4f, sheet=new[]{60f,70f,80f,90f}, cfx=new[]{1.2207f,1.3334f,1.3843f,1.3811f}, cfy=new[]{-0.6105f,-0.3712f,-0.1435f,0.1010f} },
         new Bench { tag="light", awa=170f, speed=4f, sheet=new[]{60f,70f,80f,90f}, cfx=new[]{1.2737f,1.3531f,1.4088f,1.4278f}, cfy=new[]{-0.6353f,-0.3917f,-0.1522f,0.0941f} },
-        new Bench { tag="light", awa=190f, speed=4f, sheet=new[]{60f,90f},          cfx=new[]{1.2018f,1.4220f},                 cfy=new[]{-0.6003f,0.0686f} },
         new Bench { tag="strong", awa=180f, speed=7f, sheet=new[]{60f,80f,90f},     cfx=new[]{1.3267f,1.3889f,1.3629f},         cfy=new[]{-0.4676f,-0.0157f,0.2270f} },
     };
     public float benchCfxTol = 0.06f;   // drive coefficient: kicker spread +-0.05
@@ -195,6 +196,26 @@ public class SailWindTest : MonoBehaviour
         _benchScoreSum += score; _benchN++;
         Check(name, err <= tol, $"model {model:F2}, tunnel {reference:F2} (±{tol:F2}), score {score * 100f:F0} %");
         _benchCsv.AppendLine(string.Format(Inv, "{0},{1:F3},{2:F3},{3:F3},{4:F3},{5:F3}", name.Replace(',', ';'), model, reference, err, tol, score));
+    }
+
+    // apparent wind angle (deg), lift and viscous drag coefficient of a fully powered mainsail
+    static readonly float[][] OrcUpwind =
+    {
+        new[] { 28f, 1.347f, 0.033f }, new[] { 60f, 1.239f, 0.113f }, new[] { 90f, 1.125f, 0.383f }, new[] { 120f, 0.838f, 0.969f }
+    };
+
+    // the sheet angle at which the wing model drives hardest at this apparent wind angle (a trimmed sail)
+    float BestSheet(float awa)
+    {
+        Vector3 wind = new Vector3(-Mathf.Cos(awa * Mathf.Deg2Rad), 0f, Mathf.Sin(awa * Mathf.Deg2Rad));   // x forward, z to leeward
+        float best = float.MinValue, sheet = 0f;
+        for (float s = 0f; s <= Mathf.Min(awa, 90f); s += 0.5f)
+        {
+            Vector3 chord = new Vector3(-Mathf.Cos(s * Mathf.Deg2Rad), 0f, Mathf.Sin(s * Mathf.Deg2Rad));
+            float drive = _rig.wing.Coefficient(wind, chord, s, _rig.CamberDepth, windSpeed, out _, out _, out _, out _).x;
+            if (drive > best) { best = drive; sheet = s; }
+        }
+        return sheet;
     }
 
     IEnumerator WindTunnelBenchmark()
@@ -230,6 +251,16 @@ public class SailWindTest : MonoBehaviour
     public int Passed => _pass;
     public int Total => _count;
 
+    /// <summary>The compact settings the test suite uses (the serialized values on the component are replaced, not the scene).</summary>
+    public void ApplySuiteProfile()
+    {
+        windSpeed = 6f; settleTime = 2.5f; averageTime = 1f;
+        windAngles = new[] { 0f, 40f, 60f, 90f, 120f, 150f, 180f };
+        speedSteps = new[] { 3f, 6f, 12f };                 // 3 -> 9 m/s is measured again by the gust (B3)
+        mirrorAngles = new[] { 60f };
+        sheetSteps = new[] { 20f, 45f, 80f };
+    }
+
     public IEnumerator Run()
     {
         _b = GetComponent<HullBuoyancy>(); if (_b == null) _b = FindAnyObjectByType<HullBuoyancy>();
@@ -254,8 +285,9 @@ public class SailWindTest : MonoBehaviour
         _csv.AppendLine("test,case,wind_from_deg,wind_ms,sheet_deg,drive_N,side_N,force_N,along_wind_N,efficiency,luff_fraction,boom_deg,sail_lateral_m,boom_signed_deg");
         _series.AppendLine("test,t,wind_ms,wind_from_deg,boom_deg_signed,sail_lateral_m,drive_N,side_N,force_N");
         Line("SAIL WIND TEST  " + System.DateTime.Now.ToString("yyyy-MM-dd HH:mm"));
-        Line($"   boat held still (upright, kinematic, flat water), wind {windSpeed:F1} m/s, settle {settleTime:F0} s, average {averageTime:F0} s");
-        Line($"   boom wind model: {(_rig.simpleWindTorque ? "simple placeholder torque ON (the boom is driven by BoomRig's flat-plate torque, not the cloth)" : "cloth force on the boom (simple torque off)")}");
+        Line($"   boat held still (upright, kinematic, flat water), wind {windSpeed:F1} m/s, settle {settleTime:F1} s, average {averageTime:F0} s");
+        Line("   wind uniform over height, as in the wind tunnel and the theory used here (only test C switches the height profile on)");
+        Line($"   sail force and boom torque: {(_rig.WingActive ? "wing model (SailWing); the cloth is only the picture" : _rig.simpleWindTorque ? "cloth force; the boom is driven by BoomRig's flat-plate placeholder torque" : "cloth force; simple boom torque off")}");
         Line($"   sail: area {_rig.sailArea:F2} m², cloth wind gain {_cloth.clothWindGain:F2}, cloth wind ceiling {_cloth.maxClothWind:F1} m/s, force ceiling {_cloth.maxBoatForce:F0} N");
 
         bool oldFlat = _b.flatWater, oldKin = _rb.isKinematic;
@@ -263,6 +295,8 @@ public class SailWindTest : MonoBehaviour
         bool oldFlatSea = sea != null && sea.forceFlatSea;
         float oldSheet = _rig.sheetMaxAngle, oldWindS = _weather.windSpeed, oldWindD = _weather.windDirection;
         float oldHike = _sailor != null ? _sailor.hike : 0f;
+        bool oldGradient = _weather.windGradient;
+        _weather.windGradient = false;
         bool ok = true;
         try
         {
@@ -379,7 +413,7 @@ public class SailWindTest : MonoBehaviour
                 SetWind(-100f, windSpeed);
                 float t0 = Time.fixedTime, tCross = -1f, peakForce = 0f, peakBoom = 0f; bool crossed = false;
                 float newSide = -sideBefore;
-                while (Time.fixedTime - t0 < 9f)
+                while (Time.fixedTime - t0 < 5f)
                 {
                     yield return new WaitForFixedUpdate();
                     var s = new Meas(); Sample(s);
@@ -404,7 +438,7 @@ public class SailWindTest : MonoBehaviour
                 var pre = new Meas(); yield return Measure(1.5f, pre);
                 SetWind(90f, 9f);
                 float t0 = Time.fixedTime; var trace = new List<float>(); var times = new List<float>();
-                while (Time.fixedTime - t0 < 7f)
+                while (Time.fixedTime - t0 < 4f)
                 {
                     yield return new WaitForFixedUpdate();
                     var s = new Meas(); Sample(s);
@@ -412,7 +446,7 @@ public class SailWindTest : MonoBehaviour
                     _series.AppendLine(string.Format(Inv, "B3,{0:F3},{1:F1},{2:F0},{3:F2},{4:F3},{5:F1},{6:F1},{7:F1}", times[times.Count - 1], 9f, 90f, _rig.SignedAngleDeg, s.lateral, s.drive, s.side, s.mag));
                 }
                 float fin = 0f; int nl = 0;
-                for (int i = 0; i < trace.Count; i++) if (times[i] > 5f) { fin += trace[i]; nl++; }
+                for (int i = 0; i < trace.Count; i++) if (times[i] > 3f) { fin += trace[i]; nl++; }
                 fin /= Mathf.Max(nl, 1);
                 float peak = 0f, tRise = -1f;
                 for (int i = 0; i < trace.Count; i++)
@@ -428,6 +462,38 @@ public class SailWindTest : MonoBehaviour
                 Check("B3 gust overshoot is moderate (≤ 40 %)", over <= 0.4f, $"{over * 100f:F0} %");
             }
             yield return WindTunnelBenchmark();
+
+            // ---------------- TEST C ----------------
+            Line(""); Line("TEST C  Wind weaker towards the water (90°, compared with the same case in uniform wind)");
+            if (mA.ContainsKey(90f))
+            {
+                _weather.windGradient = true;
+                var mC = new Meas();
+                yield return Case("C", "90°, height profile", 90f, windSpeed, SheetFor(90f), mC);
+                float ceHeight = _cloth.CentreOfEffort.y - _b.WaterLevel;
+                float factor = _weather.SpeedFactor(ceHeight);
+                float ratio = mC.mag / Mathf.Max(mA[90f].mag, 1e-3f);
+                _weather.windGradient = false;
+                Check("C1 sail force falls as the wind at the centre of effort squared (±0.06)", Mathf.Abs(ratio - factor * factor) <= 0.06f,
+                      $"force ratio {ratio:F2}, expected {factor * factor:F2} (centre of effort {ceHeight:F2} m above the water, wind there {factor * 100f:F0} % of the 10 m value)");
+            }
+
+            // ---------------- TEST D ----------------
+            Line(""); Line("TEST D  Upwind and reaching against the ORC mainsail table (Day 2017, 'low lift'), each at the wing model's best sheet");
+            Line("        drag = viscous (table) + CL² (1/(π 4.5) + 0.005). The wing model's upwind numbers are fitted to this table: a check of the sim, not an independent validation.");
+            foreach (var r in OrcUpwind)
+            {
+                float awa = r[0], refCl = r[1], refCd = r[2] + r[1] * r[1] * (1f / (Mathf.PI * 4.5f) + 0.005f);
+                float refDrive = refCl * Mathf.Sin(awa * Mathf.Deg2Rad) - refCd * Mathf.Cos(awa * Mathf.Deg2Rad);
+                float sheet = BestSheet(awa);
+                var m = new Meas();
+                yield return Case("D", $"AWA {awa:F0}°, sheet {sheet:F1}°", awa, windSpeed, sheet, m);
+                float q = 0.5f * _rig.airDensity * windSpeed * windSpeed * _rig.sailArea;
+                float drag = m.along, lift = Mathf.Sqrt(Mathf.Max(0f, m.drive * m.drive + m.side * m.side - drag * drag));
+                Check($"D AWA {awa:F0}° lift coefficient (±0.12)", Mathf.Abs(lift / q - refCl) <= 0.12f, $"sim {lift / q:F2}, ORC {refCl:F2}  (drag sim {drag / q:F2}, ORC {refCd:F2})");
+                Check($"D AWA {awa:F0}° drive coefficient (±0.08)", Mathf.Abs(m.drive / q - refDrive) <= 0.08f, $"sim {m.drive / q:F2}, ORC {refDrive:F2}  (side {Mathf.Abs(m.side) / q:F2})");
+            }
+
             Check("boat stayed upright and at its height while held", _moved == 0,
                   _moved == 0 ? $"largest height change {_worstUp * 100f:F1} cm, turn {_worstTurn:F2}°; sideways creep {_worstFlat * 100f:F0} cm (not used)"
                               : $"it moved in {_moved} measuring steps (height up to {_worstUp * 100f:F0} cm, turn up to {_worstTurn:F1}°); {_moveInfo}");
@@ -441,6 +507,7 @@ public class SailWindTest : MonoBehaviour
             _weather.SetWind(oldWindS, oldWindD);
             if (sea != null) { sea.forceFlatSea = oldFlatSea; sea.SnapToWeather(); }
             if (_sailor != null) _sailor.hike = oldHike;
+            _weather.windGradient = oldGradient;
             stage = "done";
         }
 

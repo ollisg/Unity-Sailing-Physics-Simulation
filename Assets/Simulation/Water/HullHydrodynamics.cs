@@ -38,6 +38,9 @@ public class HullHydrodynamics : MonoBehaviour
     [Range(0f, 1.2f)] public float verticalAddedMassFactor = 0.6f;
     [Tooltip("Surge added mass as a share of the boat's mass.")]
     [Range(0f, 0.3f)] public float surgeAddedMassFraction = 0.05f;
+    [Tooltip("Angle between the deck and the water surface (degrees) over which the heave added mass moves from the water's " +
+             "normal to the deck's: below the first it is normal to the water, above the second to the deck.")]
+    public Vector2 heaveAxisTiltDeg = new Vector2(40f, 70f);
 
     [Header("Wave radiation damping (share of critical damping at rest)")]
     [Range(0f, 1f)] public float heaveDampingRatio = 0.3f;
@@ -335,10 +338,17 @@ public class HullHydrodynamics : MonoBehaviour
         Vector3 hullUp = _hull.HullUp, hullFwd = _hull.HullForward, hullSide = Vector3.Cross(hullUp, hullFwd).normalized;
         Vector3 lift = flotation + hullUp * Vector3.Dot(_rb.worldCenterOfMass - flotation, hullUp);
 
+        // Heaving is motion towards and away from the water surface, so on a wave face the heave forces lean with the face,
+        // as the upthrust does: one vertical newton comes with 'slope' newtons down the face. The heave added mass below acts
+        // along the same normal. (Both must share a direction: a heavy-to-heave boat whose added mass is tilted differently
+        // from the force on it gets pushed forward or back by forces that have no such part.)
+        Vector3 leaned = new Vector3(-water.slopeX, 1f, -water.slopeZ);
+        Vector3 surfaceNormal = leaned.normalized;
+
         // ---- radiation damping against the moving surface, and the water's acceleration pushing on the added mass
         float heaveSpeed = _rb.GetPointVelocity(lift).y;
         float fz = heaveDamping * (water.rise - heaveSpeed) + HeaveAddedMass * water.riseAccel;
-        _rb.AddForceAtPosition(up * (fz * wet), lift);
+        _rb.AddForceAtPosition(leaned * (fz * wet), lift);
         float mp = pitchDamping * (slopeFRate - Vector3.Dot(omega, pitchAxis)) + PitchAddedInertia * slopeFAcc;
         float mr = rollDamping * (slopeSRate - Vector3.Dot(omega, rollAxis)) + (addedMass ? rollAddedKgm2 : 0f) * slopeSAcc;
         _rb.AddTorque((pitchAxis * mp + rollAxis * mr) * wet);
@@ -371,7 +381,7 @@ public class HullHydrodynamics : MonoBehaviour
             float excess = trim - Mathf.Atan(slopeF) - TankTrimDeg(u) * Mathf.Deg2Rad;
             // bow higher than that: the water meets the hull further aft and the couple fades; lower: further forward
             moment *= Mathf.Clamp(1f - excess / (centreShiftDeg * Mathf.Deg2Rad), 0f, 2f);
-            _rb.AddForceAtPosition(up * steady, lift);
+            _rb.AddForceAtPosition(leaned * steady, lift);
             _rb.AddTorque(pitchAxis * moment);
 
             // changing: a planing surface meets the water at an angle made of its trim and its sinking speed
@@ -387,7 +397,7 @@ public class HullHydrodynamics : MonoBehaviour
                 float slope = 0.012f * Mathf.Sqrt(planingLengthRatio) * 1.1f * Mathf.Pow(3f, 0.1f) * Mathf.Rad2Deg;
                 float perRadian = 0.5f * rho * u * u * planingBeam * planingBeam * slope * share * dynamicLiftScale * wet;
                 change = perRadian * angle;
-                _rb.AddForceAtPosition(up * change, cp);
+                _rb.AddForceAtPosition(leaned * change, cp);
                 // that lift is spread over the wetted length, so rotating also meets it: damping in pitch
                 float length = planingBeam * planingLengthRatio;
                 _rb.AddTorque(pitchAxis * (perRadian / u * length * length / 12f * (slopeFRate - Vector3.Dot(omega, pitchAxis))));
@@ -406,10 +416,13 @@ public class HullHydrodynamics : MonoBehaviour
         // ---- added mass
         if (addedMass)
         {
-            // along the hull's own axes: the broad bottom drags water with it perpendicular to the deck, however the boat lies
             _solver.AddAlong(flotation, hullFwd, surgeAddedMassFraction * _rb.mass * wet);
             _solver.AddAlong(flotation, hullSide, swayAddedKg * wet);
-            _solver.AddAlong(lift, hullUp, heaveAddedKg * wet);
+            // heave: normal to the water surface while the boat is more or less upright; knocked far over, the broad bottom
+            // drags water with it perpendicular to the deck instead
+            float over = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(heaveAxisTiltDeg.x, heaveAxisTiltDeg.y, Vector3.Angle(hullUp, surfaceNormal)));
+            _solver.AddAlong(lift, surfaceNormal, heaveAddedKg * wet * (1f - over));
+            _solver.AddAlong(lift, hullUp, heaveAddedKg * wet * over);
             _solver.AddAbout(hullSide, pitchAddedKgm2 * wet);
             _solver.AddAbout(hullFwd, rollAddedKgm2 * wet);
             _solver.AddAbout(hullUp, yawAddedKgm2 * wet);

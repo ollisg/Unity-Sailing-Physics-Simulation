@@ -76,7 +76,7 @@ public class BuoyancyTest : MonoBehaviour
     /// <summary>The compact settings the test suite uses (the serialized values on the component are replaced, not the scene).</summary>
     public void ApplySuiteProfile()
     {
-        settleTime = 8f; heaveTime = 6f; heelStepTime = 6f;
+        settleTime = 6f; heaveTime = 5f; heelStepTime = 6f;
         hikeSteps = new[] { 0f, 0.25f, 0.5f, 0.75f, 1f };
         dynamicHikeLimit = 0.3f;
         symmetryHikes = new[] { 0.25f };
@@ -295,14 +295,17 @@ public class BuoyancyTest : MonoBehaviour
         var gLocals = new List<Vector3>();   // boat-local centre of mass at each hike step
         var dynHeels = new List<float>();    // measured steady heel at each hike step
         float fullHikeShift = float.NaN;     // whole-boat centre of mass shift from the centreline at full hike
+        var settled = new Dictionary<float, (float heel, float lat)>();   // dynamic heel steps, used again by the symmetry check
         for (int k = 0; k < hikeSteps.Length; k++)
         {
             bool dynamic = hikeSteps[k] <= dynamicHikeLimit + 1e-4f;
+            bool atRest = hikeSteps[k] <= 1e-4f;                  // hike 0 was settled and measured in step 1
             stage = $"3/4 heel: hike {hikeSteps[k]:P0}" + (dynamic ? "" : " (static only)");
-            yield return Upright(dynamic ? 3f : 1f);
+            yield return Upright(dynamic && !atRest ? 3f : 1f);
             SetHike(hikeSteps[k]);
             float hMeasured = float.NaN;
-            if (dynamic)
+            if (atRest) { hMeasured = st.heel; yield return Settle(0.5f); }
+            else if (dynamic)
             {
                 yield return Settle(heelStepTime);
                 var h = Measure(1.5f);
@@ -318,6 +321,7 @@ public class BuoyancyTest : MonoBehaviour
             if (k == 0) sideRef = gShift;
             gLocals.Add(_rb.centerOfMass);
             dynHeels.Add(hMeasured);
+            if (dynamic) settled[hikeSteps[k]] = (hMeasured, _mass != null ? _mass.LateralCentreOfMass : 0f);
             if (hikeSteps[k] >= 0.999f && _mass != null) fullHikeShift = Mathf.Abs(_mass.LateralCentreOfMass);
             float dG = gShift - sideRef;                         // how far hiking moved G across the hull
             float pred = -Mathf.Atan2(dG, Mathf.Max(GM, 1e-4f)) * Mathf.Rad2Deg; // HeelDeg is positive toward -HullSide
@@ -380,9 +384,16 @@ public class BuoyancyTest : MonoBehaviour
             var gz = new float[curves][];
             for (int c = 0; c < curves; c++)
             {
-                Vector3 gl = c == 0 ? gl0 : gLocals[c - 1];
                 gz[c] = new float[n];
-                for (int i = 0; i < n; i++) gz[c][i] = sgn * RightingArm(angles[i], axis, q0, gl, vTarget);
+            }
+            var centres = new Vector3[curves];
+            centres[0] = gl0;
+            for (int c = 1; c < curves; c++) centres[c] = gLocals[c - 1];
+            var arms = new float[curves];
+            for (int i = 0; i < n; i++)
+            {
+                RightingArms(angles[i], axis, q0, centres, vTarget, arms);
+                for (int c = 0; c < curves; c++) gz[c][i] = sgn * arms[c];
             }
 
             float W = _rb.mass * Physics.gravity.magnitude;
@@ -465,30 +476,34 @@ public class BuoyancyTest : MonoBehaviour
             foreach (float hs in symmetryHikes)
             {
                 stage = $"3b/4 symmetry: hike ±{hs:P0}";
-                yield return Upright(3f);
-                SetHike(hs);
-                yield return Settle(heelStepTime);
-                var hp = Measure(1.5f);
-                yield return hp.wait;
-                float latP = _mass != null ? _mass.LateralCentreOfMass : 0f;
+                float heelP, latP;
+                if (settled.TryGetValue(hs, out var done)) { heelP = done.heel; latP = done.lat; }   // measured in step 3
+                else
+                {
+                    yield return Upright(3f);
+                    SetHike(hs);
+                    yield return Settle(heelStepTime);
+                    var hp = Measure(1.5f);
+                    yield return hp.wait;
+                    heelP = hp.heel; latP = _mass != null ? _mass.LateralCentreOfMass : 0f;
+                }
                 yield return Upright(3f);
                 SetHike(-hs);
                 yield return Settle(heelStepTime);
                 var hn = Measure(1.5f);
                 yield return hn.wait;
                 float latN = _mass != null ? _mass.LateralCentreOfMass : 0f;
-                bool ok = Mathf.Abs(latP + latN) <= 0.01f && Mathf.Abs(hp.heel + hn.heel) <= 1f;
+                bool ok = Mathf.Abs(latP + latN) <= 0.01f && Mathf.Abs(heelP + hn.heel) <= 1f;
                 Add(GLaw, $"Mirror symmetry at ±{hs:P0} hike: centre of mass", Mathf.Abs(latP + latN) * 100f, 0f, 1f, false, "cm");
-                if (Mathf.Abs(hp.heel) < 30f && Mathf.Abs(hn.heel) < 30f)   // steeper than that the curve is too sensitive to compare
-                    Add(GLaw, $"Mirror symmetry at ±{hs:P0} hike: heel", Mathf.Abs(hp.heel + hn.heel), 0f, 1f, false, "°");
-                Line($"           {hs,6:P0}   {latP * 100f,6:F1} / {latN * 100f,6:F1} cm      {hp.heel,6:F2} / {hn.heel,6:F2}°   {(ok ? "PASS" : "FAIL")}");
+                if (Mathf.Abs(heelP) < 30f && Mathf.Abs(hn.heel) < 30f)   // steeper than that the curve is too sensitive to compare
+                    Add(GLaw, $"Mirror symmetry at ±{hs:P0} hike: heel", Mathf.Abs(heelP + hn.heel), 0f, 1f, false, "°");
+                Line($"           {hs,6:P0}   {latP * 100f,6:F1} / {latN * 100f,6:F1} cm      {heelP,6:F2} / {hn.heel,6:F2}°   {(ok ? "PASS" : "FAIL")}");
                 sym.Append(F(hs)).Append(',').Append(F(latP)).Append(',').Append(F(latN)).Append(',')
-                   .Append(F(hp.heel)).Append(',').Append(F(hn.heel)).Append('\n');
+                   .Append(F(heelP)).Append(',').Append(F(hn.heel)).Append('\n');
             }
             File.WriteAllText(Path.Combine(_dir, "symmetry.csv"), sym.ToString());
             Line("   PASS = centre of mass within 1 cm and heel within 1° of exactly opposite.");
             SetHike(0f);
-            yield return Settle(heelStepTime);
         }
 
         // ---------- 4. grid ----------
@@ -550,24 +565,30 @@ public class BuoyancyTest : MonoBehaviour
     // rotated by heelDeg about its length axis, in flat water, with the centre of mass at
     // gLocal (boat-local) and the waterline set so the displaced volume is vTarget. The boat's
     // transform is rotated for the calculation and put back at once (no physics step in between).
-    float _dbgB, _dbgG, _dbgWater;
     float RightingArm(float heelDeg, Vector3 axisW, Quaternion q0, Vector3 gLocal, float vTarget)
+    {
+        var arm = new float[1];
+        RightingArms(heelDeg, axisW, q0, new[] { gLocal }, vTarget, arm);
+        return arm[0];
+    }
+
+    // Several centres of mass at one heel angle: the waterline and the centre of buoyancy depend only on the hull's pose,
+    // so the (slow) cutting of the hull mesh is done once and every centre of mass is read against it.
+    void RightingArms(float heelDeg, Vector3 axisW, Quaternion q0, Vector3[] gLocals, float vTarget, float[] arms)
     {
         Quaternion saved = transform.rotation;
         transform.rotation = Quaternion.AngleAxis(heelDeg, axisW) * q0;
         float lo = _b.MeasureFlat(0f, false).lowestBottom, hi = lo + 3f;
-        for (int i = 0; i < 40; i++)
+        for (int i = 0; i < 24; i++)                      // 3 m halved 24 times: the waterline to well under a micrometre
         {
             float mid = 0.5f * (lo + hi);
             if (_b.MeasureFlat(mid, false).volume < vTarget) lo = mid; else hi = mid;
         }
         var hy = _b.MeasureFlat(0.5f * (lo + hi));
-        Vector3 gW = transform.TransformPoint(gLocal);
         Vector3 sideH = Vector3.Cross(Vector3.up, axisW).normalized;
-        float arm = Vector3.Dot(hy.centreOfBuoyancy - gW, sideH);
-        _dbgB = _b.LateralOffsetOf(hy.centreOfBuoyancy) * 100f; _dbgG = _b.LateralOffsetOf(gW) * 100f; _dbgWater = 0.5f * (lo + hi);
+        for (int c = 0; c < gLocals.Length; c++)
+            arms[c] = Vector3.Dot(hy.centreOfBuoyancy - transform.TransformPoint(gLocals[c]), sideH);
         transform.rotation = saved;
-        return arm;
     }
 
     // ---------- scorecard ----------

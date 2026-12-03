@@ -1,23 +1,17 @@
-HYDRODYNAMICS  2026-12-03 12:16
+HYDRODYNAMICS  2026-12-03 15:55
 
 1. TOWING, flat water   displaced 0.1517 m³, floating trim 0.39° bow up
    reference: Day & Nixon (2014) hull-only resistance at this volume (scaled to the sim's water density) and dynamic trim.
    The model is built from these data: a calibration check, not an independent validation.
    kn    tow N    tank N    diff     trim°   tank°    rise cm   pitch sd°  heave sd mm
-     2      6.7      6.6     0.6 %    0.00   -0.01      0.00      0.000         0.0
-     3     15.8     15.7     0.6 %    0.00   -0.05      0.00      0.000         0.0
+     2      6.7      6.6     0.5 %    0.00   -0.01      0.00      0.000         0.0
      4     33.0     32.8     0.4 %    0.10    0.10      0.00      0.000         0.0
      5     67.2     67.0     0.3 %    0.74    0.74      0.00      0.000         0.0
      6    111.9    111.6     0.3 %    1.86    1.86      0.00      0.000         0.0
      7    156.0    155.6     0.2 %    2.70    2.70      1.06      0.000         0.0
-     8    183.8    183.3     0.3 %    2.93    2.93      1.41      0.000         0.0
      9    215.7    215.2     0.3 %    3.17    3.17      1.78      0.000         0.0
-   -- earlier model (linear drag), same tow --
-     4     11.8     32.8   -64.2 %    0.00    0.10      0.02      0.002         0.0
-     6     17.6    111.6   -84.2 %    0.00    1.86      0.02      0.000         0.0
-     8     23.5    183.3   -87.2 %   -0.01    2.93      0.03      0.000         0.0
-   [PASS] tow force within 6 % of the tank resistance, 3 to 9 kn   worst 0.6 %
-   [PASS] dynamic trim within 0.35° of the tank, 2 to 9 kn   worst 0.05°
+   [PASS] tow force within 6 % of the tank resistance, 4 to 9 kn   worst 0.4 %
+   [PASS] dynamic trim within 0.35° of the tank, 2 to 9 kn   worst 0.01°
    [PASS] no porpoising: pitch steady in flat water (sd below 0.15°)   worst sd 0.000°
    [PASS] no bouncing: heave steady in flat water (sd below 4 mm)   worst sd 0.0 mm
 
@@ -29,11 +23,10 @@ HYDRODYNAMICS  2026-12-03 12:16
    [PASS] pitch: damping ratio within 0.07 of the set value   period 1.11 s (expected 1.12), damping ratio 0.33 (set 0.30)
    [PASS] roll: period within 20 % of expected   period 1.95 s (expected 1.93), damping ratio 0.09 (set 0.08)
 
-3. WAVES, towed at 8 kn, sea built by 6 m/s wind, same waves for both models (25 s each). Reported, not graded.
-   heading     model   Hs cm   pitch sd°   pitch range°      vert. accel rms m/s²   height over water sd cm   tow N   speed sd kn
-   head sea    old        83       5.58   -14.45 .. 13.22           3.94                  3.5           28       0.03
-   head sea    new        83       4.95    -7.49 .. 15.73           1.66                  2.3          173       0.42
-   following   old        83       2.67    -5.56 ..  5.47           0.86                  2.0           23       0.01
-   following   new        83       2.86    -1.77 .. 10.79           0.11                  0.6          210       0.21
+3. STEADY PUSH into a head sea   67 N, which gives 5 kn in flat water; 40 s each, speed over the ground
+   wind m/s   Hs cm   mean kn   lowest kn   5 % below   highest kn   along the course, rms N: wave slope   other   pitch sd°   vert. accel rms m/s²
+          8     134      4.82        2.16        3.39         7.25                                    111      41        5.01                   1.09
+   [PASS] push, 8 m/s sea: the boat never nearly stops (lowest speed above 35 % of the flat-water speed)   lowest 2.16 kn of 5 kn
+   [PASS] push, 8 m/s sea: mean speed at least 70 % of the flat-water speed   mean 4.82 kn
 
-9/9 checks passed
+11/11 checks passed

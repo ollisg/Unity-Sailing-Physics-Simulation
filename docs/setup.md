@@ -27,9 +27,9 @@ Developed on an Apple Silicon Mac (Metal). Other platforms are untested; the oce
 
 Results land in `BuoyancyTests/`. Each run overwrites the per-test files; `suite_history.csv` keeps one line per run.
 
-## Buoyancy model
+## Simulation settings
 
-`Assets/Resources/BuoyancySettings.asset` selects how hull buoyancy is calculated (columns or plane). Changing it switches the whole simulation and the test suite. Create another settings asset with **Assets > Create > Sailing > Buoyancy Settings**.
+`Assets/Resources/SimulationSettings.asset` holds the choices between models: **Use Wing Sail** (the [wing sail model](sail-model.md) or the earlier pressure on the cloth) and how hull buoyancy is calculated (columns or plane). Changing it switches the whole simulation and the test suite. Its values replace the ones on the boat's components when Play starts. Create another settings asset with **Assets > Create > Sailing > Simulation Settings**.
 
 ## Blender files
 
