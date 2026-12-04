@@ -6,14 +6,16 @@ using UnityEngine.InputSystem;
 /// <summary>
 /// Keyboard / gamepad controls for testing:
 /// The boat is on WASD, the sailor on the arrows.
-///   A / D (triggers)                     rudder. It stays where it is left; it starts slowly (for small corrections)
-///                                        and speeds up while the key is held
+///   A / D (triggers)                     rudder. It starts slowly (for small corrections), speeds up while the
+///                                        key is held, and drifts slowly back to the middle when let go
 ///   W / S (right stick)                  ease / pull in the mainsheet (boom line) -> BoomRig.sheetMaxAngle
 ///   Left / Right arrow (left stick)      hike toward the + side / the - side -> SailorPose.hike (-1..1)
 ///                                        0 = ducked in the middle; holding Right past 0 carries the sailor
 ///                                        over (mirrored) to the other side. The sailor speeds up and brakes
 ///   Up / Down arrow (left stick)         move forward (towards the sail) / aft (towards the rudder)
 ///                                        -> SailorPose.foreAft (m from the starting spot)
+///   H (north button)                     auto-sailor on / off: the sailor hikes and moves fore and aft by
+///                                        themselves. Touching the arrows (or left stick) switches it off
 ///   R / F (d-pad up / down)              raise / lower the centreboard -> FoilForces.boardUp
 ///   E / Q (d-pad right / left)           flatten the sail / let it fill again -> SailWing.flat
 ///   C / Z (right / left shoulder)        let the top of the sail twist off / close it again -> SailWing.twist
@@ -54,6 +56,16 @@ public class BoatControls : MonoBehaviour
     [Tooltip("Metres per second while a key is held. The limits are on the sailor (Fore Aft Range).")]
     [Min(0f)] public float moveSpeed = 0.5f;
 
+    [Header("Auto-sailor")]
+    [Tooltip("The sailor hikes to hold the heel below and moves to the seat the towing tank found easiest for the speed. " +
+             "Steering and sail trim stay with you.")]
+    public bool autoSailor = false;
+#if ENABLE_INPUT_SYSTEM
+    public Key autoSailorKey = Key.H;
+#endif
+    [Tooltip("Heel to leeward the auto-sailor aims for (degrees). Chosen: a nearly flat boat.")]
+    [Range(0f, 20f)] public float autoHeel = 5f;
+
     [Header("Mainsheet")]
 #if ENABLE_INPUT_SYSTEM
     public Key easeSheetKey = Key.W;
@@ -70,14 +82,15 @@ public class BoatControls : MonoBehaviour
     public Key rudderRightKey = Key.D;
 #endif
     [Tooltip("Rudder rate when a key is first pressed (degrees per second): low, so a short tap makes a small correction.")]
-    [Min(0f)] public float rudderStartRate = 25f;
+    [Min(0f)] public float rudderStartRate = 18f;
     [Tooltip("Fastest rudder rate, reached while the key stays held (degrees per second).")]
-    [Min(0f)] public float rudderMaxRate = 120f;
+    [Min(0f)] public float rudderMaxRate = 80f;
     [Tooltip("How quickly the rudder rate builds up while the key is held (degrees per second²).")]
-    [Min(0f)] public float rudderAcceleration = 300f;
+    [Min(0f)] public float rudderAcceleration = 180f;
     [Range(0f, 35f)] public float maxRudderAngle = 30f;
-    [Tooltip("Rudder centring with the keys let go (degrees per second). 0 = it stays put, to hold against weather helm.")]
-    [Min(0f)] public float rudderCentringRate = 0f;
+    [Tooltip("Rudder centring with the keys let go (degrees per second). 0 = it stays put. Chosen, for feel: a real tiller " +
+             "let go does not centre itself like this.")]
+    [Min(0f)] public float rudderCentringRate = 15f;
 
     [Header("Centreboard")]
 #if ENABLE_INPUT_SYSTEM
@@ -116,6 +129,9 @@ public class BoatControls : MonoBehaviour
     [Min(5f)] public float speedWindow = 30f;
 
     float _hike, _hikeVelocity, _rudderRate, _rudderSide;
+    float _autoHikeSum;
+    bool _autoWas;
+    Rigidbody _rb;
     HullHydrodynamics _hydro;
     FoilForces _foils;
     HullBuoyancy _buoy;
@@ -130,7 +146,54 @@ public class BoatControls : MonoBehaviour
     }
 
     // a test run switches the controls off and moves the sailor itself: no leftover motion afterwards
-    void OnDisable() { _hikeVelocity = 0f; _rudderRate = 0f; _rudderSide = 0f; }
+    void OnDisable() { _hikeVelocity = 0f; _rudderRate = 0f; _rudderSide = 0f; _autoWas = false; }
+
+    // Hike: proportional to the heel error and the roll rate, plus a slowly built-up part that finds the hike the wind
+    // asks for. The sailor moves at the same limited speed as with the keys. Gains are chosen, as in the test sailors.
+    void AutoSail(float dt)
+    {
+        if (_rb == null) _rb = GetComponent<Rigidbody>();
+        if (_buoy == null) _buoy = GetComponent<HullBuoyancy>();
+        float input = 0f;
+        if (_buoy != null && _rb != null && dt > 0f)
+        {
+            // leeward side from the wind: fades out head to wind and dead downwind, and in a calm
+            float leeward = 0f;
+            var weather = WeatherController.Instance;
+            if (weather != null && weather.windSpeed > 0.5f)
+            {
+                Vector3 across = Vector3.Cross(Vector3.up, Vector3.ProjectOnPlane(_buoy.HullForward, Vector3.up).normalized);
+                float a = weather.windDirection * Mathf.Deg2Rad;
+                leeward = Mathf.Clamp(3f * Vector3.Dot(across, new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a))), -1f, 1f);
+            }
+            float error = _buoy.HeelDeg + leeward * autoHeel;
+            float rollRate = Vector3.Dot(_rb.angularVelocity, _buoy.HullForward) * Mathf.Rad2Deg;
+            float quick = -0.04f * error - 0.015f * rollRate;
+            if (!_autoWas) _autoHikeSum = Mathf.Clamp(sailor.hike - quick, -1f, 1f);   // starts from where the sailor is
+            _autoHikeSum = Mathf.Clamp(_autoHikeSum - 0.02f * error * dt, -1f, 1f);
+            float wanted = Mathf.Clamp(quick + _autoHikeSum, -1f, 1f);
+            if (Mathf.Abs(wanted - _hike) > 0.01f) input = Mathf.Clamp(6f * (wanted - _hike), -1f, 1f);
+        }
+        _autoWas = true;
+        MoveHike(input, dt);
+        if (_foils != null)
+            sailor.foreAft = Mathf.MoveTowards(sailor.foreAft, BestSeat(_foils.SpeedKnots * 0.514444f), moveSpeed * dt);
+    }
+
+    // The seat (m from the starting spot) with the least hull drag at this speed, from the tank's trimmed tows; the
+    // starting spot unless somewhere else saves at least half a percent. The sail's bow-down push is not in it.
+    float BestSeat(float speed)
+    {
+        if (_hydro == null) _hydro = GetComponent<HullHydrodynamics>();
+        if (_hydro == null || !_hydro.trimResistance) return 0f;
+        float best = 0f, least = 0.995f;
+        for (float x = sailor.foreAftRange.x; x <= sailor.foreAftRange.y + 1e-3f; x += 0.05f)
+        {
+            float drag = HullHydrodynamics.TrimDragAt(speed, _hydro.CrewTrimDegAt(x));
+            if (drag < least) { least = drag; best = x; }
+        }
+        return best;
+    }
 
     void MoveRudder(float input, float dt)
     {
@@ -208,6 +271,7 @@ public class BoatControls : MonoBehaviour
         var kb = Keyboard.current;
         if (kb != null)
         {
+            if (kb[autoSailorKey].wasPressedThisFrame) autoSailor = !autoSailor;
             if (kb[hikePlusKey].isPressed) hikeIn += 1f;
             if (kb[hikeMinusKey].isPressed) hikeIn -= 1f;
             if (kb[seatForwardKey].isPressed) moveIn += 1f;
@@ -226,6 +290,7 @@ public class BoatControls : MonoBehaviour
         var pad = Gamepad.current;
         if (pad != null)
         {
+            if (pad.buttonNorth.wasPressedThisFrame) autoSailor = !autoSailor;
             float y = pad.leftStick.ReadValue().y;
             if (Mathf.Abs(y) > 0.15f) moveIn += y;
             float s = pad.rightStick.ReadValue().y;
@@ -246,6 +311,7 @@ public class BoatControls : MonoBehaviour
         boardIn = Held(KeyCode.R, KeyCode.F);
         flatIn = Held(KeyCode.E, KeyCode.Q);
         twistIn = Held(KeyCode.C, KeyCode.Z);
+        if (Input.GetKeyDown(KeyCode.H)) autoSailor = !autoSailor;
 #endif
         float dt = Time.deltaTime;
         if (_foils != null)
@@ -256,10 +322,16 @@ public class BoatControls : MonoBehaviour
         }
         if (sailor != null)
         {
-            MoveHike(Mathf.Clamp(hikeIn, -1f, 1f), dt);
-            if (moveIn != 0f)
-                sailor.foreAft = Mathf.Clamp(sailor.foreAft + Mathf.Clamp(moveIn, -1f, 1f) * moveSpeed * dt,
-                                             sailor.foreAftRange.x, sailor.foreAftRange.y);
+            if (hikeIn != 0f || moveIn != 0f) autoSailor = false;   // your hand on the sailor takes over
+            if (autoSailor) AutoSail(dt);
+            else
+            {
+                _autoWas = false;
+                MoveHike(Mathf.Clamp(hikeIn, -1f, 1f), dt);
+                if (moveIn != 0f)
+                    sailor.foreAft = Mathf.Clamp(sailor.foreAft + Mathf.Clamp(moveIn, -1f, 1f) * moveSpeed * dt,
+                                                 sailor.foreAftRange.x, sailor.foreAftRange.y);
+            }
         }
         if (rig != null && sheetIn != 0f)
             rig.sheetMaxAngle = Mathf.Clamp(rig.sheetMaxAngle + Mathf.Clamp(sheetIn, -1f, 1f) * sheetSpeed * dt,
@@ -381,7 +453,7 @@ public class BoatControls : MonoBehaviour
         WindDial();
         if (!showReadout) return;
         if (Event.current.type != EventType.Repaint) return;   // the labels below only draw on repaint
-        var r = new Rect(10, 10, 260, (_foils != null ? 138 : 84) + 54 + 18);
+        var r = new Rect(10, 10, 260, (_foils != null ? 138 : 84) + 54 + 36);
         GUI.Box(r, GUIContent.none);
         float hike = sailor != null ? sailor.hike : 0f;
         if (_tHike.Stale(Q(hike, 100f))) _tHike.Text = $"Hike  {hike:+0.00;-0.00;0.00}   (← + / → -)";
@@ -442,6 +514,7 @@ public class BoatControls : MonoBehaviour
                 _tTrim.Text = $"Flat {rig.wing.flat * 100f:F0} %  twist {rig.wing.twist * 100f:F0} %   (E / Q,  C / Z)";
             GUI.Label(new Rect(18, wy + 54, 250, 20), _tTrim.Text);
         }
+        GUI.Label(new Rect(18, wy + 72, 250, 20), autoSailor ? "Auto-sailor ON   (H)" : "Auto-sailor off   (H)");
         SpeedMeter(r.yMax + 6f);
     }
 }
