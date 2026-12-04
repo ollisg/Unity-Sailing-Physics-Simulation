@@ -37,7 +37,7 @@ def hull_moment(speed, leeway_deg, heel_deg, mass=167.0):
     return 0.5 * math.pi * RHO * speed * speed * math.radians(leeway_deg) * volume
 
 
-def helm(S, D, x_ce, y_ce, y_res, x_board, x_rudder, speed, leeway_deg, heel_deg, other):
+def helm(S, D, x_ce, y_ce, y_res, x_board, x_rudder, speed, leeway_deg, heel_deg, other, wet=None):
     """Steady rudder angle (degrees, + = weather helm).
 
     S, D       sail force across and along the boat's course (N)
@@ -46,13 +46,14 @@ def helm(S, D, x_ce, y_ce, y_res, x_board, x_rudder, speed, leeway_deg, heel_deg
     x_board, x_rudder   where the blades' side forces act, ahead of the centre of mass (m)
     other      remaining moments towards the wind: wind drag on the boat, hull cross-flow (N m)
     """
+    area, ar, inflow = wet or (RUDDER_AREA, RUDDER_AR, RUDDER_INFLOW)    # wet = the rudder as logged by the probe
     # turning moments about the centre of mass add to zero, and board + rudder carry the side force S
     f_rudder = (D * (y_ce - y_res) + S * (x_board - x_ce) + hull_moment(speed, leeway_deg, heel_deg) + other) \
                / (x_board - x_rudder)
     f_board = S - f_rudder
     cl_board = f_board / (0.5 * RHO * speed ** 2 * BOARD_AREA)
-    cl_rudder = f_rudder / (0.5 * RHO * (RUDDER_INFLOW * speed) ** 2 * RUDDER_AREA)
-    attack = math.degrees(cl_rudder / lift_slope(RUDDER_AR))
+    cl_rudder = f_rudder / (0.5 * RHO * (inflow * speed) ** 2 * area)
+    attack = math.degrees(cl_rudder / lift_slope(ar))
     downwash = math.degrees(DOWNWASH * 2 * cl_board / (math.pi * BOARD_AR))
     # leeway already gives the centred rudder an angle of attack; the board's wake takes some of it away
     return attack - leeway_deg + downwash, f_rudder
@@ -63,6 +64,14 @@ def steady(case):
     with open(os.path.join(HERE, "..", "helm_series.csv"), encoding="utf-8-sig") as f:
         a = [float(r["helm_deg"]) for r in csv.DictReader(f) if r["case"] == case and -4.0 <= float(r["t"]) <= 0.0]
     return not a or max(a) - min(a) <= 5.0
+
+
+def wet_rudder(case, speed):
+    """The rudder's wet area, its aspect ratio and the water speed at it (share of boat speed), over the same 4 s."""
+    with open(os.path.join(HERE, "..", "helm_series.csv"), encoding="utf-8-sig") as f:
+        rows = [r for r in csv.DictReader(f) if r["case"] == case and -4.0 <= float(r["t"]) <= 0.0]
+    mean = lambda k: sum(float(r[k]) for r in rows) / len(rows)
+    return mean("rudder_wet_area_m2"), mean("rudder_wet_aspect"), mean("rudder_flow_ms") / speed
 
 
 def part1():
@@ -82,7 +91,7 @@ def part1():
             y_res = -v("m_hull_resistance") / D
             h, _ = helm(S, D, v("sail_ce_fwd_m"), v("sail_ce_lee_m"), y_res, v("board_cp_fwd_m"),
                         v("rudder_cp_fwd_m"), v("speed_kn") * KNOT, v("leeway_deg"), v("heel_deg"),
-                        v("m_windage") + v("m_hull_cross"))
+                        v("m_windage") + v("m_hull_cross"), wet_rudder(r["case"], v("speed_kn") * KNOT))
             print(f"   {r['name'][:42]:42s} {v('helm_deg'):7.1f}° {h:8.1f}°  {h - v('helm_deg'):+8.1f}°")
 
 

@@ -3316,22 +3316,26 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BoatControls
   rig: {fileID: 1476220322}
   sailor: {fileID: 2028768295}
-  hikeOutKey: 15
-  hikeInKey: 18
-  hikeSpeed: 0.7
-  forwardKey: 37
-  aftKey: 33
+  hikePlusKey: 61
+  hikeMinusKey: 62
+  hikeMaxRate: 1.8
+  hikeAcceleration: 6
+  hikeBraking: 8
+  seatForwardKey: 63
+  seatAftKey: 64
   moveSpeed: 0.5
-  sheetEaseKey: 63
-  sheetTrimKey: 64
+  easeSheetKey: 37
+  pullSheetKey: 33
   sheetSpeed: 30
   minSheetAngle: 0
   maxSheetAngle: 90
-  steerLeftKey: 61
-  steerRightKey: 62
-  rudderSpeed: 60
+  rudderLeftKey: 15
+  rudderRightKey: 18
+  rudderStartRate: 25
+  rudderMaxRate: 120
+  rudderAcceleration: 300
   maxRudderAngle: 30
-  rudderReturnSpeed: 45
+  rudderCentringRate: 0
   boardRaiseKey: 32
   boardLowerKey: 20
   boardSpeed: 0.5
@@ -3471,6 +3475,7 @@ MonoBehaviour:
   depthDecay: 1
   downwash: 0.6
   foilAddedMass: 1
+  rudderInflow: 1
   drawForces: 1
   leewayDeg: 0
   speedKnots: 0

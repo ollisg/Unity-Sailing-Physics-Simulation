@@ -1,0 +1,49 @@
+HELD-BOAT FORCES  2026-12-04 20:49   (diagnostic, nothing is graded)
+   boat 167 kg, flat water, sailor in the middle, no wind drag on the boat, waterline length 3.77 m
+   held: heading, heel, speed, leeway; free: height and pitch.  side forces + = to windward;  moments + = bow towards the wind
+   references are not this boat unless said: they show size and trend, they do not validate
+
+A. RUDDER, upright, no leeway, 2.315 m/s.  Finn rudders in a towing tank at the same speed (Persson et al. 2018, other class, larger blade)
+   angle    sim side N    N per °    Finn N    sim / Finn    wet share of blade    wet area m²
+      0°         -0.1          -         -           -               65 %            0.106
+      1°         19.1       19.1      19.4        0.98               65 %            0.106
+      2°         38.3       19.1      38.8        0.99               65 %            0.106
+      5°         95.8       19.2      96.9        0.99               65 %            0.106
+     10°        191.6       19.2     194.0        0.99               65 %            0.106
+   mirrored (5°, other side): 95.8 and 96.1 N: same
+   heeled, rudder 5°:  heel    sim side N    wet share    wet area m²
+                          10°         94.3        63 %          0.101
+                          20°         79.7        55 %          0.090
+                          30°         57.3        45 %          0.073
+
+B. BARE HULL (foils off).  Day (2017): the hull's turning moment at leeway, a formula the sim also uses, so agreement checks the code only
+   speed  heel  leeway   side N   drag N   moment N·m = cross-flow + side force & Munk + resistance + rest     Day N·m
+     2.5    0°      0°      0.0     66.2         -0.4 =      0.0 +       -0.2 +     -0.2 +   0.0        0.0
+     2.5    0°      4°     10.1     66.2         14.1 =     -0.7 +       15.0 +     -0.2 +   0.0       15.1
+     2.5   10°      0°      0.0     63.8         -8.3 =      0.0 +       -0.2 +     -8.1 +   0.0        0.0
+     2.5   10°      4°     10.2     63.8          9.7 =     -0.9 +       18.6 +     -8.1 +   0.0       18.6
+     2.5   20°      0°      0.0     60.6        -11.4 =      0.0 +       -0.2 +    -11.2 +   0.0        0.0
+     2.5   20°      4°      9.9     60.6         14.1 =     -1.1 +       26.3 +    -11.1 +   0.0       26.1
+     2.5   30°      0°      0.0     59.5        -10.6 =      0.0 +       -0.2 +    -10.3 +   0.0        0.0
+     2.5   30°      4°      9.2     59.6         26.8 =     -0.9 +       38.0 +    -10.2 +   0.0       37.7
+     2.0   20°      0°      0.0     28.8         -5.4 =      0.0 +       -0.1 +     -5.2 +   0.0        0.0
+     3.0   20°      0°      0.2    104.9        -20.5 =     -0.1 +       -0.3 +    -20.1 +   0.0        0.0
+   mirrored (heel 20°, leeway 4°, moment): 14.1 and 14.3 N·m: same
+   at no leeway, whatever moment is left is the sim's whole moment from heel alone (measured keel yachts have one besides the resistance's)
+
+C. HULL + CENTREBOARD + RUDDER centred, 2.5 m/s.  Where the water's side force acts, ahead of the middle of the waterline
+   470 dinghy in a towing tank, upright (Masuyama and Ogihara 2020, read from figures): 0.050 lengths at 4° leeway, 0.017 at 10°
+   heel  leeway   side N    hull      foils    moment about CoM    ahead of mid-waterline: m    lengths    470
+     0°      4°      276      10        265               36.2                        -0.185     -0.049    0.050
+     0°     10°      706      40        666               85.8                        -0.194     -0.052    0.017
+    20°      4°      255      10        245               25.2                        -0.215     -0.057        -
+   mirrored (upright, leeway 4°, side force): 275.5 and 278.5 N: same
+
+D. SAIL against heel: 14 kn at 10 m, 45° off the bow, boat 2.5 m/s straight, sheet 15°.  About the middle of the waterline
+   heel    drive N   side N   force acts: ahead m, leeward m, height m    moment N·m    rise from upright    drive x upright height x sin(heel)    ratio
+     0°        179      362                -0.30,     0.35,     2.79          169                   -                                    -        -
+    10°        173      349                -0.29,     0.83,     2.70          244                  75                                   84     0.90
+    20°        159      322                -0.27,     1.28,     2.55          292                 123                                  151     0.81
+    30°        137      283                -0.27,     1.70,     2.34          309                 140                                  191     0.73
+   mirrored (heel 20°, moment): 292.2 and 293.8 N·m: same
+   the rise also holds what heel does to the side force's lever and to the force itself; a ratio near 1 means those are small

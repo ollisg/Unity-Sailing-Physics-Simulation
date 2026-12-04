@@ -101,6 +101,10 @@ public class FoilForces : MonoBehaviour
     [Tooltip("Strength of the centreboard's downwash at the rudder, as a share of the far-wake value 2 C_L / (π e AR). 0 = off.")]
     [Range(0f, 1f)] public float downwash = 0.6f;
     public bool foilAddedMass = true;
+    [Tooltip("Share of the boat's flow speed the rudder meets (1 = all of it; Day 2017 takes 0.9 for the hull's wake).")]
+    [Range(0.7f, 1f)] public float rudderInflow = 1f;
+    /// <summary>For tests: treat the whole rudder blade as under water, whatever the water's height.</summary>
+    [System.NonSerialized] public bool rudderAllWet;
 
     [Header("Debug")]
     public bool drawForces = true;
@@ -118,6 +122,8 @@ public class FoilForces : MonoBehaviour
 
     public float SpeedKnots => speedKnots;
     public float LeewayDeg => leewayDeg;
+    /// <summary>The centreboard's downwash velocity added to the rudder's inflow (world, m/s), last step.</summary>
+    public Vector3 Wake => _wake;
 
     void Awake()
     {
@@ -347,6 +353,7 @@ public class FoilForces : MonoBehaviour
         float h = _waves == null ? 0f : flat ? _waves.BaseHeight : _waves.SampleWater(midLE, out waterVel);
         float lo = Mathf.Min(top.y, bot.y), hi = Mathf.Max(top.y, bot.y);
         f.wetFraction = hi > lo ? Mathf.Clamp01((h - lo) / (hi - lo)) : 0f;
+        if (f.isRudder && rudderAllWet) f.wetFraction = 1f;
         if (f.wetFraction <= 0f) { f.lift = f.drag = Vector3.zero; f.flowSpeed = 0f; return; }
 
         // the wet part of the blade, measured from its tip (a raised board is its lower part, moved up)
@@ -365,6 +372,7 @@ public class FoilForces : MonoBehaviour
         }
 
         Vector3 flow = waterVel - _rb.GetPointVelocity(cp);           // water velocity past the foil
+        if (f.isRudder) flow *= rudderInflow;
         if (Hydro && f.isRudder) flow += _wake;
 
         // the water the foil would have to push aside when accelerated across itself: a flat strip, ρπc²/4 per metre,
