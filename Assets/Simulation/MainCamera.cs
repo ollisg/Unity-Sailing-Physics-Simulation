@@ -1,26 +1,31 @@
-using System;
 using System.Collections.Generic;
-using System.Linq;
 using UnityEngine;
+using UnityEngine.Serialization;
+#if ENABLE_INPUT_SYSTEM
+using UnityEngine.InputSystem;
+#endif
 
 /// <summary>
-/// Follow camera that looks at a weighted average of several points at once.
+/// Chase camera for the boat that keeps several points in view at once and leads the boat's motion.
 ///
-/// How it works
-///  - Main Target (a Rigidbody, the boat) decides where the camera sits: it stays "horizontalDefault"
-///    behind the target (along the camera's own flat forward direction) and "verticalDefault" above it,
-///    and it glides there (Camera Position Speed).
-///  - What the camera LOOKS at is a weighted mean of all secondary targets. One of them is always a hidden
-///    "projected position" that runs ahead of the boat (position + velocity * 0.5 s), so the view leads the
-///    motion. You can add more (a buoy, another boat, the sail ...) with AddToSecondary(). Each has a weight;
-///    weights fade in and out smoothly (Projected Weight Speed), so adding or removing a target pans the view
-///    instead of jumping.
-///  - The look point itself is smoothed (Target Point Speed) and the rotation is smoothed too (Camera Rotation Speed).
-///  - When the boat is slow the camera moves in closer (Relax Zoom, speed measured against Full Speed).
+/// How it works, every frame:
+///  1. Direction. The camera swings round to sit BEHIND the boat. The direction it aims for is the bow (the hull's
+///     forward axis, flattened), mixed a little with the course over ground (the velocity, which includes leeway)
+///     when the boat moves forward, plus a lead into a turn (the current rate of turn x Turn Lead Seconds). It
+///     follows that direction with a lag (Yaw Lag), so tacks and gybes are a smooth pan, not a snap.
+///     (The earlier camera never turned behind the boat on its own: it only looked at a point 0.5 s ahead, which
+///     at dinghy speeds is about 2 m and barely moved it, so after a tack it stayed beside or in front of the boat.)
+///  2. Look point. A weighted mean of: the boat, a point ahead of the boat (Look Ahead: metres from seconds of
+///     travel), the Extra Targets (e.g. the mast top) and any targets added while playing (AddTarget: a buoy,
+///     another boat). Targets fade in and out over Fade Time, so the view pans instead of jumping. The look
+///     point is kept relative to the boat, so it does not trail behind when the boat moves; only its changes
+///     are smoothed. Up and down motion of the boat in waves is smoothed separately (Vertical Lag).
+///  3. Distance. At least Distance (closer when slow: Slow Zoom In), and further if needed so that every
+///     framed point stays inside Frame Fill of the screen. Capped at Max Distance.
+///  4. Nearby marks. Buoys, start pins and the goal from the LevelLoader that are within Mark Range and roughly
+///     ahead (Mark Angle) are added as targets automatically, and fade out again once passed.
 ///
-/// Changes from the original (from another project): removed the missing CaptainClanker namespace,
-/// Enums.Layers.Ground raycast and PlayerView.VelocityOfMax, gave every setting a usable default,
-/// runs in LateUpdate, and guards against targets that were destroyed.
+/// Mouse: hold the right button and drag to look around (springs back when released), scroll to zoom.
 /// </summary>
 [AddComponentMenu("Sailing/Main Camera")]
 [RequireComponent(typeof(Camera))]
@@ -31,40 +36,130 @@ public class MainCamera : MonoBehaviour
     [Header("What to follow")]
     [Tooltip("The boat's Rigidbody. Found automatically (the hull with HullBuoyancy) if left empty.")]
     [SerializeField] private Rigidbody mainTarget;
-    [Tooltip("How much the camera looks at the boat itself, compared with the other points (their weight is Extra Target Weight). " +
-             "Example: boat 2, extras 1 gives the boat twice the pull. Can be changed while playing.")]
-    [SerializeField] [Min(0f)] private float mainTargetWeight = 2f;
-    [Tooltip("Extra points to look at (e.g. the top of the mast). More can be added from code with AddToSecondary(). " +
-             "If the boat's own transform is in this list it still uses Main Target Weight.")]
+    [Tooltip("Pull of the boat itself on the look point, against the other points.")]
+    [SerializeField] [Min(0f)] private float mainTargetWeight = 1f;
+    [Tooltip("Extra points kept in view (e.g. the top of the mast). More can be added while playing with AddTarget().")]
     [SerializeField] private Transform[] extraTargets;
-    [Tooltip("Weight of each extra target. Can be changed while playing.")]
+    [Tooltip("Pull of each extra target on the look point.")]
     [SerializeField] [Min(0f)] private float extraTargetWeight = 1f;
-    [Tooltip("How far ahead of the boat (seconds of travel) the view leads.")]
-    [SerializeField] [Min(0f)] private float lookAheadSeconds = 0.5f;
+    [Tooltip("Seconds a target added or removed while playing takes to fade in or out.")]
+    [SerializeField] [Min(0.01f)] private float fadeTime = 1f;
 
-    [Header("Smoothing (higher = snappier)")]
-    [SerializeField] [Range(0.5f, 10f)] private float projectedLerpSpeed = 2f;
-    [SerializeField] [Range(0.5f, 10f)] private float projectedWeightSpeed = 3f;
-    [SerializeField] [Range(0.5f, 10f)] private float targetPointSpeed = 3f;
-    [SerializeField] [Range(0.5f, 10f)] private float cameraPositionSpeed = 2f;
-    [SerializeField] [Range(0.5f, 10f)] private float cameraRotationSpeed = 3f;
+    [Header("Direction (camera swings behind the boat)")]
+    [Tooltip("Seconds the camera takes to swing round behind the boat after a turn. Lower = follows the bow more tightly.")]
+    [SerializeField] [Range(0.1f, 3f)] private float yawLag = 0.8f;
+    [Tooltip("Share of the direction taken from the course over ground (velocity, includes leeway) instead of the bow. " +
+             "Only used while the boat moves forward, so drifting sideways or backwards does not swing the camera.")]
+    [SerializeField] [Range(0f, 1f)] private float courseBlend = 0.3f;
+    [Tooltip("The camera turns ahead of the boat by this many seconds of the current rate of turn, so in a tack it is " +
+             "already looking where the bow is going.")]
+    [SerializeField] [Range(0f, 2f)] private float turnLeadSeconds = 0.6f;
+    [Tooltip("Largest turn lead in degrees.")]
+    [SerializeField] [Range(0f, 90f)] private float maxTurnLead = 35f;
+
+    [Header("Look ahead")]
+    [Tooltip("The look-ahead point runs this many seconds of travel ahead of the boat.")]
+    [SerializeField] [Min(0f)] private float lookAheadTime = 1.5f;
+    [Tooltip("Look-ahead distance in metres when the boat is standing still.")]
+    [SerializeField] [Min(0f)] private float lookAheadMin = 2f;
+    [Tooltip("Longest look-ahead distance in metres.")]
+    [SerializeField] [Min(0f)] private float lookAheadMax = 10f;
+    [Tooltip("Pull of the look-ahead point on the look point.")]
+    [SerializeField] [Min(0f)] private float lookAheadWeight = 1f;
 
     [Header("Distance")]
-    [SerializeField] private float horizontalDefault = 9f;
-    [SerializeField] private float verticalDefault = 3.5f;
-    [Tooltip("0 = never zoom in, 1 = camera sits right on the boat when it is standing still.")]
-    [SerializeField] [Range(0f, 1f)] private float relaxZoom = 0.3f;
-    [Tooltip("Boat speed (m/s) at which the zoom-in has fully relaxed.")]
+    [Tooltip("Normal distance from the camera to the look point (m).")]
+    [FormerlySerializedAs("horizontalDefault")]
+    [SerializeField] [Min(1f)] private float distance = 11f;
+    [Tooltip("How far the camera looks down (degrees).")]
+    [SerializeField] [Range(-10f, 60f)] private float pitch = 12f;
+    [Tooltip("The camera never goes lower than this above the boat (m), so it stays out of the water.")]
+    [SerializeField] [Min(0f)] private float minHeight = 1.2f;
+    [Tooltip("Share by which the distance shrinks when the boat stands still (0 = never).")]
+    [FormerlySerializedAs("relaxZoom")]
+    [SerializeField] [Range(0f, 0.8f)] private float slowZoomIn = 0.1f;
+    [Tooltip("Boat speed (m/s) at which the slow zoom-in has gone.")]
     [SerializeField] [Min(0.1f)] private float fullSpeed = 4f;
-    [Tooltip("Multiplier for the distances when EnterBoat() is called.")]
-    [SerializeField] [Range(1f, 3f)] private float boatMultiplier = 1f;
+    [Tooltip("Framed points are kept inside this share of the screen (from the centre to the edge).")]
+    [SerializeField] [Range(0.3f, 1f)] private float frameFill = 0.75f;
+    [Tooltip("The camera never pulls back further than this to fit the targets (m).")]
+    [SerializeField] [Min(1f)] private float maxDistance = 40f;
 
-    private readonly List<Target> _secondaryTargets = new List<Target>();
-    private Transform _cameraLookerAngler;
-    private Vector3 _lastTargetPoint;
-    private Transform _projectedPosition;
+    [Header("Smoothing (seconds; lower = snappier)")]
+    [Tooltip("Smoothing of changes of the look point relative to the boat (heel, look-ahead, targets).")]
+    [SerializeField] [Range(0.02f, 2f)] private float lookLag = 0.3f;
+    [Tooltip("Smoothing of the boat's up and down motion in waves.")]
+    [SerializeField] [Range(0.02f, 3f)] private float verticalLag = 0.6f;
+    [Tooltip("Smoothing of the distance when pulling back; moving in again takes twice as long.")]
+    [SerializeField] [Range(0.02f, 3f)] private float distanceLag = 0.5f;
+    [Tooltip("A boat jump larger than this in one frame (m), e.g. a test moving it, snaps the camera instead of gliding.")]
+    [SerializeField] [Min(1f)] private float snapDistance = 20f;
+
+    [Header("Nearby marks (from the LevelLoader)")]
+    [SerializeField] private bool frameNearbyMarks = true;
+    [Tooltip("Marks within this distance of the boat (m) are kept in view.")]
+    [SerializeField] [Min(1f)] private float markRange = 35f;
+    [Tooltip("...and only if they are within this angle of the boat's direction (degrees), i.e. roughly ahead.")]
+    [SerializeField] [Range(0f, 180f)] private float markAngle = 60f;
+    [Tooltip("Pull of a mark on the look point.")]
+    [SerializeField] [Min(0f)] private float markWeight = 0.5f;
+
+    [Header("Mouse")]
+    [Tooltip("Degrees of look-around per pixel of mouse movement (right button held).")]
+    [SerializeField] [Min(0f)] private float orbitSensitivity = 0.2f;
+    [Tooltip("Seconds the view takes to return behind the boat after the right button is released.")]
+    [SerializeField] [Range(0.05f, 5f)] private float orbitReturnLag = 1f;
+    [Tooltip("Off: the look-around angle stays where you leave it.")]
+    [SerializeField] private bool orbitSpringsBack = true;
 
     public Camera Camera { get; private set; }
+
+    private class Target
+    {
+        public Transform transform;
+        public Vector3 lastPosition;
+        public float weight;
+        public float fade;        // 0..1, eased in and out
+        public bool frame;        // keep it on screen (not only pull the look point)
+        public bool removing;
+        public bool auto;         // added by the nearby-marks logic
+        public bool fromInspector;
+    }
+
+    private readonly List<Target> _targets = new List<Target>();
+    private readonly List<Vector4> _rel = new List<Vector4>();   // framed points relative to the boat (xyz) and their fade (w)
+    private readonly List<Transform> _marks = new List<Transform>();
+
+    private Vector3 _bowFlat = Vector3.forward;
+    private float _yaw, _yawVel, _yawRate;
+    private float _boatY, _boatYVel;
+    private Vector3 _lookOffset, _lookOffsetVel;
+    private float _dist, _distVel;
+    private float _zoom = 1f;
+    private float _orbitYaw, _orbitYawVel, _orbitPitch, _orbitPitchVel;
+    private Vector3 _lastBoatPos;
+    private bool _snapPending = true;
+    private LevelLoader _level;
+    private float _markTimer;
+
+    // ------------------------------------------------------------------ public API
+
+    /// <summary>Keep this transform in view too (e.g. a buoy). It fades in. Weight = its pull on the look point;
+    /// frame = false only pulls the look point without widening the shot. Adding it again updates the settings.</summary>
+    public void AddTarget(Transform target, float weight = 1f, bool frame = true) => Add(target, weight, frame, false);
+
+    /// <summary>Stop keeping it in view: it fades out. Safe to call with a target that is about to be destroyed
+    /// (the camera keeps its last position while it fades).</summary>
+    public void RemoveTarget(Transform target)
+    {
+        var t = Find(target);
+        if (t != null) t.removing = true;
+    }
+
+    /// <summary>Put the camera straight behind the boat without gliding (e.g. after moving the boat).</summary>
+    public void Snap() => _snapPending = true;
+
+    // ------------------------------------------------------------------ setup
 
     private void Awake()
     {
@@ -92,134 +187,235 @@ public class MainCamera : MonoBehaviour
             return;
         }
 
-        _projectedPosition = new GameObject("CameraTargetProjectedPosition").transform;
-        _cameraLookerAngler = new GameObject("CameraLooker").transform;
-        _projectedPosition.position = mainTarget.position;
-
-        // starting position: behind the boat, in the camera's own direction if it already has one
-        Vector3 back = -Vector3.ProjectOnPlane(transform.forward, Vector3.up);
-        if (back.sqrMagnitude < 1e-4f) back = -mainTarget.transform.forward;
-        transform.position = mainTarget.position + back.normalized * horizontalDefault + Vector3.up * verticalDefault;
-
-        AddToSecondary(_projectedPosition, 1f, 1f);
-        AddToSecondary(mainTarget.transform, mainTargetWeight, mainTargetWeight);
         if (extraTargets != null)
             foreach (var t in extraTargets)
-                if (t != null && t != mainTarget.transform) AddToSecondary(t, extraTargetWeight, extraTargetWeight);
-        _lastTargetPoint = mainTarget.position;
+                if (t != null && t != mainTarget.transform)
+                {
+                    Add(t, extraTargetWeight, true, false);
+                    var added = Find(t);
+                    added.fade = 1f;
+                    added.fromInspector = true;
+                }
+        _dist = distance;
     }
+
+    // ------------------------------------------------------------------ every frame
 
     private void LateUpdate()
     {
         float dt = Time.deltaTime;
+        if (dt <= 0f || mainTarget == null) return;
 
-        // weights set in the Inspector (live): the boat, and the extra targets given there
-        foreach (var s in _secondaryTargets)
-        {
-            if (s.destroyed) continue;
-            if (s.transform == mainTarget.transform) s.SetWeight(mainTargetWeight);
-            else if (extraTargets != null && System.Array.IndexOf(extraTargets, s.transform) >= 0) s.SetWeight(extraTargetWeight);
-        }
+        Transform boat = mainTarget.transform;
+        Vector3 boatPos = boat.position;   // interpolated transform, not the Rigidbody's physics-step position
+        if ((boatPos - _lastBoatPos).sqrMagnitude > snapDistance * snapDistance) _snapPending = true;
+        _lastBoatPos = boatPos;
 
-        // fade the weights of the secondary targets in / out
-        foreach (var s in _secondaryTargets)
-            if (s.delay > 0f) s.delay -= dt;
-            else s.weight = Mathf.Lerp(s.weight, s.targetWeight, dt * (s.destroyed ? projectedWeightSpeed : projectedWeightSpeed * 0.2f));
-        _secondaryTargets.RemoveAll(a => a.transform == null || (a.destroyed && a.weight < 0.01f));
+        ReadMouse(dt);
 
-        // a hidden point that runs ahead of the boat; the view leans towards it
-        Vector3 projectedRaw = mainTarget.position + mainTarget.linearVelocity * lookAheadSeconds;
-        projectedRaw.y = mainTarget.position.y;
-        _projectedPosition.position = Vector3.Lerp(_projectedPosition.position, projectedRaw, dt * projectedLerpSpeed);
-        Debug.DrawLine(mainTarget.position, _projectedPosition.position, Color.red);
+        // 1. direction: behind the bow, with some course over ground and a lead into turns
+        float chaseYaw = ChaseYaw(boat, dt, out float forwardSpeed);
+        if (_snapPending) { _yaw = chaseYaw; _yawVel = 0f; }
+        else _yaw = Mathf.SmoothDampAngle(_yaw, chaseYaw, ref _yawVel, yawLag);
 
-        // where to look: the weighted mean of everything, smoothed
-        Vector3 targetPoint = Vector3.Lerp(_lastTargetPoint, GetPointedTarget(), dt * targetPointSpeed);
-        _cameraLookerAngler.position = transform.position;
-        _cameraLookerAngler.LookAt(targetPoint);
-        transform.rotation = Quaternion.Slerp(transform.rotation, _cameraLookerAngler.rotation, dt * cameraRotationSpeed);
+        if (frameNearbyMarks) UpdateMarks(boatPos, chaseYaw, dt);
+        UpdateTargets(dt);
 
-        // where to sit: behind and above the boat; closer when the boat is slow
-        Vector3 forwardFlat = transform.forward; forwardFlat.y = 0f;
-        if (forwardFlat.sqrMagnitude < 1e-4f) forwardFlat = mainTarget.transform.forward;
-        forwardFlat.Normalize();
-        float speed01 = Mathf.Clamp01(mainTarget.linearVelocity.magnitude / fullSpeed);
-        float zoom = 1f - relaxZoom * (1f - speed01);
-        Vector3 wanted = mainTarget.position - forwardFlat * (horizontalDefault * zoom) + Vector3.up * (verticalDefault * zoom);
-        transform.position = Vector3.Lerp(transform.position, wanted, dt * cameraPositionSpeed);
+        // 2. look point, relative to the boat
+        Vector3 leadDir = Quaternion.Euler(0f, chaseYaw, 0f) * Vector3.forward;
+        float lead = Mathf.Clamp(lookAheadMin + Mathf.Max(0f, forwardSpeed) * lookAheadTime, 0f, lookAheadMax);
 
-        _lastTargetPoint = targetPoint;
-    }
-
-    private Vector3 GetPointedTarget()
-    {
-        float total = 0f;
-        foreach (var s in _secondaryTargets) total += s.weight;
-        if (_secondaryTargets.Count == 0 || total < 1e-5f) return mainTarget.position;   // the original returned (0,0,0) here
+        _rel.Clear();
         Vector3 sum = Vector3.zero;
-        foreach (var s in _secondaryTargets) sum += s.transform.position * (s.weight / total);
-        return sum;
-    }
-
-    /// <summary>Start looking at this transform too. If it is already there (e.g. fading out) it fades back in.</summary>
-    public void AddToSecondary(Transform target, float weight, float targetWeight)
-    {
-        var existing = _secondaryTargets.FirstOrDefault(a => a.transform == target);
-        if (existing != null) existing.CancelDestroy();
-        else _secondaryTargets.Add(new Target(target, weight, targetWeight));
-    }
-
-    /// <summary>Stop looking at it: its weight fades to 0. Pass true if the object is about to be destroyed,
-    /// then the camera keeps looking at where it was for 2 s while the weight fades.</summary>
-    public void RemoveFromSecondary(Transform target, bool underlyingTransformDisappearing = false)
-    {
-        foreach (var s in _secondaryTargets)
-            if (s.transform == target) { s.SetDestroyed(underlyingTransformDisappearing ? 2f : 0f); return; }
-    }
-
-    /// <summary>Camera pulls back by the boat multiplier and also looks at the given point (e.g. the mast top).</summary>
-    public void EnterBoat(Transform mastTarget)
-    {
-        horizontalDefault *= boatMultiplier;
-        verticalDefault *= boatMultiplier;
-        AddToSecondary(mastTarget, 1f, 1f);
-    }
-
-    [Serializable]
-    private class Target
-    {
-        public Transform transform;
-        public float weight;
-        public float targetWeight;
-        public float delay;
-        public bool destroyed;
-        private float _initialTargetWeight;
-
-        public Target(Transform t, float w, float tw)
+        float wSum = 0f;
+        void Point(Vector3 rel, float weight, float fade, bool frame)
         {
-            transform = t; weight = w; targetWeight = tw; _initialTargetWeight = tw;
+            sum += rel * (weight * fade);
+            wSum += weight * fade;
+            if (frame && fade > 0f) _rel.Add(new Vector4(rel.x, rel.y, rel.z, fade));
+        }
+        Point(Vector3.zero, mainTargetWeight, 1f, true);
+        Point(leadDir * lead, lookAheadWeight, 1f, true);
+        foreach (var t in _targets)
+        {
+            if (t.fromInspector) t.weight = extraTargetWeight;   // live Inspector edits
+            Point(t.lastPosition - boatPos, t.weight, Ease(t.fade), t.frame);
+        }
+        Vector3 rawOffset = wSum > 1e-5f ? sum / wSum : Vector3.zero;
+
+        if (_snapPending)
+        {
+            _lookOffset = rawOffset; _lookOffsetVel = Vector3.zero;
+            _boatY = boatPos.y; _boatYVel = 0f;
+        }
+        else
+        {
+            _lookOffset = Vector3.SmoothDamp(_lookOffset, rawOffset, ref _lookOffsetVel, lookLag);
+            _boatY = Mathf.SmoothDamp(_boatY, boatPos.y, ref _boatYVel, verticalLag);
+        }
+        Vector3 look = new Vector3(boatPos.x, _boatY, boatPos.z) + _lookOffset;
+
+        // 3. distance: the normal one, or further if a framed point would leave the screen
+        Quaternion rot = Quaternion.Euler(Mathf.Clamp(pitch + _orbitPitch, -30f, 85f), _yaw + _orbitYaw, 0f);
+        float speed01 = Mathf.Clamp01(Mathf.Abs(forwardSpeed) / fullSpeed);
+        float wanted = distance * _zoom * (1f - slowZoomIn * (1f - speed01));
+        float tanV = Mathf.Tan(Camera.fieldOfView * 0.5f * Mathf.Deg2Rad) * frameFill;
+        float tanH = tanV * Camera.aspect;
+        Quaternion inv = Quaternion.Inverse(rot);
+        foreach (var p in _rel)
+        {
+            // fading targets are drawn towards the look point, so the shot widens and narrows gradually
+            Vector3 local = inv * (((Vector3)p - _lookOffset) * p.w);
+            wanted = Mathf.Max(wanted, Mathf.Abs(local.x) / tanH - local.z, Mathf.Abs(local.y) / tanV - local.z);
+        }
+        wanted = Mathf.Min(wanted, maxDistance);
+        if (_snapPending) { _dist = wanted; _distVel = 0f; }
+        else _dist = Mathf.SmoothDamp(_dist, wanted, ref _distVel, wanted > _dist ? distanceLag : distanceLag * 2f);
+
+        // 4. place the camera, keeping it above the water
+        Vector3 pos = look - rot * Vector3.forward * _dist;
+        float floor = _boatY + minHeight;
+        if (pos.y < floor)
+        {
+            pos.y = floor;
+            rot = Quaternion.LookRotation(look - pos);
+        }
+        transform.SetPositionAndRotation(pos, rot);
+
+        Debug.DrawLine(boatPos, boatPos + leadDir * lead, Color.red);
+        Debug.DrawLine(boatPos, look, Color.yellow);
+        _snapPending = false;
+    }
+
+    // Yaw (degrees about up) the camera should sit behind.
+    private float ChaseYaw(Transform boat, float dt, out float forwardSpeed)
+    {
+        Vector3 bow = boat.forward; bow.y = 0f;
+        if (bow.sqrMagnitude > 1e-4f) _bowFlat = bow.normalized;   // keep the last good one if the bow points up/down
+        float heading = Yaw(_bowFlat);
+
+        // course over ground, only while moving forward (drifting sideways or in irons must not swing the camera)
+        Vector3 v = mainTarget.linearVelocity; v.y = 0f;
+        forwardSpeed = Vector3.Dot(v, _bowFlat);
+        float w = courseBlend * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.3f, 1.5f, forwardSpeed));
+        if (w > 0f) heading += Mathf.DeltaAngle(heading, Yaw(v)) * w;
+
+        // lead into turns: the rate of turn, smoothed over about 0.3 s so wave yawing does not shake it
+        float rate = mainTarget.angularVelocity.y * Mathf.Rad2Deg;
+        _yawRate = _snapPending ? 0f : Mathf.Lerp(_yawRate, rate, 1f - Mathf.Exp(-dt / 0.3f));
+        heading += Mathf.Clamp(_yawRate * turnLeadSeconds, -maxTurnLead, maxTurnLead);
+        return heading;
+    }
+
+    private static float Yaw(Vector3 dir) => Mathf.Atan2(dir.x, dir.z) * Mathf.Rad2Deg;
+    private static float Ease(float x) => x * x * (3f - 2f * x);
+
+    private void UpdateTargets(float dt)
+    {
+        for (int i = _targets.Count - 1; i >= 0; i--)
+        {
+            var t = _targets[i];
+            if (t.transform == null) t.removing = true;   // destroyed: fade out at its last position
+            else t.lastPosition = t.transform.position;
+            t.fade = Mathf.MoveTowards(t.fade, t.removing ? 0f : 1f, dt / fadeTime);
+            if (t.removing && t.fade <= 0f) _targets.RemoveAt(i);
+        }
+    }
+
+    private void UpdateMarks(Vector3 boatPos, float chaseYaw, float dt)
+    {
+        _markTimer -= dt;
+        if (_markTimer > 0f) return;
+        _markTimer = 0.25f;
+        if (_level == null)
+        {
+            _level = FindAnyObjectByType<LevelLoader>();
+            if (_level == null) { _markTimer = 2f; return; }
         }
 
-        public void SetDestroyed(float dummyCopyDelay)
+        _marks.Clear();
+        foreach (var b in _level.Buoys) if (b != null) _marks.Add(b);
+        if (_level.StartPinA != null) _marks.Add(_level.StartPinA);
+        if (_level.StartPinB != null) _marks.Add(_level.StartPinB);
+        if (_level.Goal != null) _marks.Add(_level.Goal);
+
+        Vector3 ahead = Quaternion.Euler(0f, chaseYaw, 0f) * Vector3.forward;
+        foreach (var m in _marks)
         {
-            destroyed = true;
-            targetWeight = 0f;
-            if (dummyCopyDelay > 0f)
-            {
-                // the real object is going away: keep a marker at its last position while the weight fades
-                delay = dummyCopyDelay;
-                var go = new GameObject("CameraTargetDummy");
-                go.transform.position = transform.position;
-                transform = go.transform;
-            }
+            var existing = Find(m);
+            if (existing != null && !existing.auto) continue;   // added by hand: leave it alone
+            bool shown = existing != null && !existing.removing;
+
+            Vector3 d = m.position - boatPos; d.y = 0f;
+            float dist = d.magnitude;
+            float angle = dist > 0.01f ? Vector3.Angle(ahead, d) : 0f;
+            // a little hysteresis so a mark on the edge does not flicker in and out
+            bool want = shown ? dist < markRange * 1.15f && angle < markAngle + 15f
+                              : dist < markRange && angle < markAngle;
+            if (want && !shown) Add(m, markWeight, true, true);
+            else if (!want && shown) existing.removing = true;
+        }
+    }
+
+    private void Add(Transform target, float weight, bool frame, bool auto)
+    {
+        if (target == null || (mainTarget != null && target == mainTarget.transform)) return;
+        var t = Find(target);
+        if (t == null)
+        {
+            t = new Target { transform = target, lastPosition = target.position };
+            _targets.Add(t);
+        }
+        t.weight = weight;
+        t.frame = frame;
+        t.removing = false;
+        t.auto = auto;
+    }
+
+    private Target Find(Transform target)
+    {
+        foreach (var t in _targets) if (t.transform == target) return t;
+        return null;
+    }
+
+    private void ReadMouse(float dt)
+    {
+        bool held;
+        Vector2 delta;
+        float scroll;
+#if ENABLE_INPUT_SYSTEM
+        var mouse = Mouse.current;
+        if (mouse == null) return;
+        held = mouse.rightButton.isPressed;
+        delta = mouse.delta.ReadValue();
+        scroll = mouse.scroll.ReadValue().y;
+#else
+        held = Input.GetMouseButton(1);
+        delta = new Vector2(Input.GetAxis("Mouse X"), Input.GetAxis("Mouse Y")) * 20f;
+        scroll = Input.mouseScrollDelta.y;
+#endif
+        if (held)
+        {
+            _orbitYaw += delta.x * orbitSensitivity;
+            _orbitPitch = Mathf.Clamp(_orbitPitch - delta.y * orbitSensitivity, -pitch - 20f, 80f - pitch);
+            _orbitYawVel = _orbitPitchVel = 0f;
+        }
+        else if (orbitSpringsBack)
+        {
+            _orbitYaw = Mathf.SmoothDampAngle(_orbitYaw, 0f, ref _orbitYawVel, orbitReturnLag);
+            _orbitPitch = Mathf.SmoothDamp(_orbitPitch, 0f, ref _orbitPitchVel, orbitReturnLag);
         }
 
-        public void SetWeight(float w) { targetWeight = w; _initialTargetWeight = w; }
+        // scroll wheels and trackpads report very different sizes, so zoom by a fixed step per frame of scrolling
+        if (scroll > 0f) _zoom /= 1.06f;
+        else if (scroll < 0f) _zoom *= 1.06f;
+        _zoom = Mathf.Clamp(_zoom, 0.4f, 3f);
+    }
 
-        public void CancelDestroy()
-        {
-            destroyed = false;
-            targetWeight = _initialTargetWeight;
-        }
+    private void OnDrawGizmosSelected()
+    {
+        if (!Application.isPlaying) return;
+        Gizmos.color = Color.cyan;
+        foreach (var t in _targets) Gizmos.DrawWireSphere(t.lastPosition, 0.3f + 0.7f * t.fade);
     }
 }
