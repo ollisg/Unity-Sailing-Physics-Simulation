@@ -23,14 +23,14 @@ Every check is graded in per cent (`Assets/Simulation/Tests/TestGrade.cs`, one r
 - A grade measures how much of a hand-chosen limit is used up, mostly against data the models were built or fitted from.
   It is not validation.
 
-Run of 2026-12-03:
+Run of 2026-12-03, except hydrodynamics and speed, which are of 2026-12-04 (after the sinkage fix):
 
 | Category | Grade | Within limit | Lowest graded checks |
 | --- | --- | --- | --- |
 | Hydrostatics | 86.5 % | 57 / 67 | prismatic coefficient 53 %, midship coefficient 66 %, 170 L centre of buoyancy 67 % |
 | Sail aerodynamics (wind tunnel part 93.8 %) | 96.0 % | 53 / 53 | tunnel drive at AWA 170°, sheet 90°: 77 % |
-| Hydrodynamics | 97.0 % | 11 / 11 | pitch damping ratio 89 % |
-| Speed | 93.7 % | 13 / 13 | 150° at 9 kn 78 %, at 12 kn 81 % |
+| Hydrodynamics | 96.9 % | 11 / 11 | pitch damping ratio 89 % |
+| Speed | 93.2 % | 13 / 13 | 150° at 9 kn 78 %, 150° at 12 kn and 45° at 15 kn 81 % |
 
 Before this, hydrostatics and the wind tunnel gave 100 % to anything inside its limit, so their overall figures read
 higher (98.8 % and 100 %) from the same measurements. `history.csv` (`overall_pct` and the group columns) and the
@@ -45,6 +45,7 @@ hydrostatics and tunnel columns of `suite_history.csv` mix the two rules: compar
 | Hydrodynamics, calm | 0 m/s | flat, 0 m waves | flat-water sampling | towed, foils and sail force off | HydroTest |
 | Hydrodynamics, waves | 8 m/s | built by the wind | waves | pushed with a steady force, foils and sail force off | HydroTest |
 | Speed (own menu item) | set by each leg | flat, 0 m waves | flat-water sampling | free, automatic sailor | SpeedTest |
+| Tack (own menu item) | 16 kn | flat first, then built by the wind | flat-water sampling, then waves | free, automatic sailor | TackTest |
 
 ## Sail aerodynamics category
 
@@ -89,17 +90,18 @@ but not graded. Reference rows: `reference/ilca_speed_reference.csv` (values rea
 ±0.2 kn for the measured reaching points). Output: `speed_report.txt`, `speed.csv`, `speed_series.csv`,
 `speed_history.csv`.
 
-Results of 2026-12-03 (speeds in knots; wind at 10 m in knots and m/s):
+Results of 2026-12-04, after the sinkage fix (speeds in knots; wind at 10 m in knots and m/s). The two "board down"
+columns are earlier runs of 2026-12-03:
 
 | Wind | Course to the wind | Sim | Sim, board down | Sim, board down, uniform wind | Day (2017) | Measured |
 | --- | --- | --- | --- | --- | --- | --- |
-| 6 kn (3.1 m/s) | 45° | 3.56 | 3.56 | 3.93 | 3.70 | |
-| 9 kn (4.6 m/s) | 45° | 4.76 | 4.76 | 5.14 | 4.90 | 4.88 |
+| 6 kn (3.1 m/s) | 45° | 3.55 | 3.56 | 3.93 | 3.70 | |
+| 9 kn (4.6 m/s) | 45° | 4.75 | 4.76 | 5.14 | 4.90 | 4.88 |
 | 9 kn | 150° | 3.84 | 3.73 | 4.14 | 4.42 | 5.97 |
-| 12 kn (6.2 m/s) | 45° | 5.44 | 5.44 | 5.54 | 5.25 | 5.31 |
+| 12 kn (6.2 m/s) | 45° | 5.48 | 5.44 | 5.54 | 5.25 | 5.31 |
 | 12 kn | 90° | 6.59 | 6.46 | 7.48 | | 7.35 |
 | 12 kn | 150° | 4.81 | 4.71 | 5.17 | 5.44 | 7.36 |
-| 15 kn (7.7 m/s) | 45° | 5.56 | 5.56 | 5.57 | 5.25 | |
+| 15 kn (7.7 m/s) | 45° | 5.64 | 5.56 | 5.57 | 5.25 | |
 
 - With the sim's normal wind (weaker towards the water) all 13 checks are within limit, but 150° only just: 13 and 12 % slow
   against a limit of 15 % (grades 78 and 81 %). The middle two columns are earlier runs, before the board could be raised.
@@ -138,6 +140,57 @@ new case with another sheet overwrites the last one.
 
 The editor's WeatherController wind, flat-water flag, sheet, hike, sailor fore-aft position, inertia and boat controls are saved first and restored after.
 While a run is active the boat controls (keyboard, wind dial) are off.
+
+## Tack test
+
+**Tools > Boat > Tests > Run Tack Test** (or write 7 into `run_suite.flag`, then press Play). About 4½ min. Not part of
+Run All. A **diagnostic, not graded**: the project has no measured tack to compare with. An automatic sailor sails
+close-hauled (45° to the wind) in 16 kn, board down, then puts the rudder over at the keyboard's rate and holds it until
+the bow is nearly on the new course. On the way up it moves the weight in to keep the boat level; past head to wind it
+crosses and hikes only as far as the heel asks for, easing the sheet if the heel gets large. The weight moves no faster
+than with the A / D keys, but the sailor reads heel and heel rate exactly, which a person at the keyboard cannot.
+"Clean" means the bow got onto the new course with no heel past 60° up to 8 s after. Output: `tack_report.txt`,
+`tack.csv`, `tack_series.csv` (speeds, angles, forces and turning moments over time).
+
+Results of 2026-12-04 (speed in kn: when the rudder moves, head to wind, 8 s after the turn):
+
+| Case | Sea | Rudder | Sailor | Head to wind after | New course after | Speed | Largest heel | Outcome |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | flat | 30° | sheet held | 1.4 s | 2.7 s | 5.6, 4.0, 5.7 | 19° | clean |
+| 2 | flat | 20° | sheet held | 2.1 s | 4.2 s | 5.6, 3.4, 5.6 | 17° | clean |
+| 3 | flat | 15° | sheet held | 2.8 s | 6.3 s | 5.6, 3.2, 5.6 | 18° | clean |
+| 4 | flat | 15° | sheet pulled in while turning up | 2.2 s | 4.7 s | 5.6, 4.3, 5.5 | 18° | clean |
+| 5 | flat | 30° | weight left hiked out until head to wind | 1.3 s | 2.1 s | 5.6, 4.0, 2.1 | 96° | capsized to windward |
+| 6 | waves | 30° | sheet held | 1.4 s | 2.4 s | 6.0, 4.2, 4.9 | 25° | clean |
+| 7 | waves | 15° | sheet held | 2.7 s | 6.1 s | 6.0, 2.9, 6.8 | 14° | clean |
+| 8 | other waves | 30° | sheet held | 1.3 s | 2.4 s | 5.7, 4.7, 6.0 | 24° | clean |
+| 9 | other waves | 15° | sheet held | 11.0 s | 15.0 s | 5.1, 1.3, 4.4 | 24° | stopped, went backwards, got round |
+
+Speed lost between the rudder moving and head to wind, flat water (kn; negative = that force pushed the boat on):
+
+| Case | Hull resistance | Centreboard | Rudder | Sail | Other | Total |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1: rudder 30° | 1.07 | 0.43 | 0.25 | 0.06 | -0.18 | 1.64 |
+| 2: rudder 20° | 1.35 | 0.52 | 0.10 | 0.29 | -0.04 | 2.22 |
+| 3: rudder 15° | 1.57 | 0.17 | 0.00 | 0.57 | 0.13 | 2.45 |
+| 4: rudder 15°, sheet pulled in | 1.88 | 0.96 | -0.09 | -1.34 | -0.05 | 1.37 |
+
+What it shows, for this sim:
+
+- **Getting the bow through the wind is not the hard part.** All nine runs got through; only case 9 stalled there.
+- **Full rudder does not stall it.** The boat starts turning as the rudder goes over, so the stern moves sideways and the
+  rudder meets the water at only 4 to 8° at most in the first 2 s (stall is 14°). With the sheet held, 30° got round
+  sooner and with more speed head to wind than 15° or 20°.
+- **Pulling the sheet in while turning up** kept the sail drawing: 4.3 kn head to wind instead of 3.2 (rudder 15°).
+- **The weight is the delicate part.** Left hiked out (case 5), the boat rolled onto that side, to 31° before head to
+  wind and 58° once it had become the leeward side, then capsized to windward after the late crossing (how it ends also
+  depends on the scripted recovery). A first version of the sailor hiked 80 % out as soon as the bow crossed, before the
+  sail had filled: 6 of its 8 tacks capsized to windward.
+
+How far to trust it: one wind strength, a scripted sailor, and four tacks in waves are a small sample. How fast a real
+ILCA turns and what it loses are not known here; the added yaw inertia (about 19 kg·m²) is an estimate, and nothing in
+yawed motion is validated. Going backwards at up to 4 kn over the ground in case 9 is doubtful (motions in waves are
+unvalidated). Roll tacking was not tried, and the sim has no way to back the sail by hand.
 
 ## Starting conditions of the sail aerodynamics tests
 
@@ -180,6 +233,6 @@ Known soft spots (not hidden): with the wing model off, B1/B2 test BoomRig's pla
 Buoyancy model comparison: write 4 into run_suite.flag (or Tools > Boat > Tests > Run Hydrostatics In Both Buoyancy Modes) to run the hydrostatics checks once with columns and once with plane buoyancy. Output: mode_comparison.csv, report_columns.txt, report_plane.txt, scorecard_columns.csv, scorecard_plane.csv. The mode is set in Assets/Resources/SimulationSettings.asset (or on HullBuoyancy); the suite puts it back afterwards.
 
 Laser form checks (waterline length and beam, centre of buoyancy, Cp, Cm, LCB/LCF, waterplane area, draft) are measured on the hull at LEVEL trim, like the published data (Day 2017). The line "at the boat's own floating trim" in report.txt shows the centre of buoyancy at the pose the boat floats in; it follows the centre of mass and is not a hull property.
-- Reference data for resistance, trim and sinkage: BuoyancyTests/reference/day_nixon_2014_reference.csv. Upright resistance and dynamic trim are used; the weight and trim effects are not graded yet. See the note on the sinkage signs in `hydrodynamics.md`.
+- Reference data for resistance, trim and sinkage: BuoyancyTests/reference/day_nixon_2014_reference.csv. Upright resistance, dynamic trim and sinkage are used; sinkage and the weight and trim effects are not graded yet. The sinkage rows were corrected on 2026-12-04 (`hydrodynamics.md`).
 
 Modelling and benchmark changes are logged in [`../CHANGELOG.md`](../CHANGELOG.md).

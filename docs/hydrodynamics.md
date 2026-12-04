@@ -56,7 +56,8 @@ resistance grows much more slowly: 112 N at 6 kn, 216 N at 9 kn.
 - *Left out:* the sail's own bow-down push (which a real sailor counters by sliding aft) does not enter this number, and
   neither does heel (light-wind sailors heel to leeward to lift wetted area out).
 - *Seen in the sim* (flat water, automatic sailor): 0.4 m aft close-hauled in 10 kn of wind costs 0.25 kn (5.08 -> 4.83);
-  planing on a 120° reach in 17 kn it gains 0.05 kn (7.58 -> 7.63) and lifts the bow from 1.5 to 2.2°.
+  planing on a 120° reach in 17 kn it gains 0.05 kn (7.58 -> 7.63) and lifts the bow from 1.5 to 2.2° (both measured
+  before the 2026-12-04 sinkage fix, not repeated).
 
 ## 2. Added mass
 
@@ -117,6 +118,25 @@ at that trim and rise; whatever lift and moment buoyancy then fails to provide i
 this boat are printed to the Console ("attitude calibration"). Why not just stiffness × angle: the pitch restoring moment
 is far from linear. At the boat's displacement it is 704 N·m at 2°, 1117 at 4° and only 1473 at 8°, where a linear
 estimate says 3348. The linear version made the boat stand on its tail above 6.5 kn.
+
+The steady force for this boat (weight 1530 N), from the console printout:
+
+| Speed | Rise | Steady force (+ up) |
+| --- | --- | --- |
+| 4 kn | -11 mm | -350 N |
+| 5 kn | -14 mm | -444 N |
+| 6 kn | -5 mm | -264 N |
+| 7 kn | +10 mm | +46 N |
+| 8 kn | +21 mm | +269 N |
+| 9 kn | +30 mm | +415 N |
+
+A negative force is the suction that pulls a hull down below planing speed.
+
+**A side effect to know about (assumed, not measured).** The steady force acts on the hull's centre plane, while the
+upthrust moves to the low side when the boat heels. So the part of the righting moment that comes from the hull's shape
+(not the sailor's hiking) grows or shrinks with the upthrust: worked out from the forces above, about 25 to 30 % more at
+4.5 to 5.5 kn and about 18 to 27 % less at 8 to 9 kn. The tank tests were upright, so nothing says how the real dynamic
+pressure acts on a heeled hull.
 
 **Changes around it (from theory).** The speed part of Savitsky's (1964) flat planing plate,
 `C_L = 0.012 √λ τ^1.1` (τ trim in degrees, λ wetted length / beam, force = C_L · ½ ρ U² b²), gives how lift changes with
@@ -196,6 +216,11 @@ the sea of 8 m/s wind (Hs 1.34 m), 40 s on the same waves:
 - Sailing close-hauled in the same wind with the automatic sheet (probe, 40 s): mean 5.7 kn, lowest 4.5, highest 6.7,
   much the same before and after the change.
 
+Run of 2026-12-04, after the sinkage fix: mean 4.82 kn, lowest 1.94, 5 % below 3.61, highest 7.27. The wave-slope force
+in the report grew (111 -> 138 N rms) because the upthrust is larger while the hull is pulled down; the suction leans with
+the same slope, and the total along the course is as before (110 -> 109 N rms). The sailing probe and the towed waves
+above were not repeated.
+
 ## What is still unchecked
 
 - **Not validated at all:** motions in waves, behaviour above 9 kn, anything heeled or yawed.
@@ -205,22 +230,25 @@ the sea of 8 m/s wind (Hs 1.34 m), 40 s on the same waves:
 | Part | Basis |
 | --- | --- |
 | Upright resistance, 2 to 9 kn | Tank data |
-| Steady trim and rise | Tank data + hull geometry (rise: see the note below) |
+| Steady trim and rise | Tank data + hull geometry |
+| Heel stiffness at speed | Follows from where the steady force is put; not measured (section 5) |
 | Added mass | Strip theory with a judgement factor |
 | Damping ratios | Assumed |
 | Changing planing lift | Flat-plate theory with a judgement factor |
 | Couple fade, centre of changing lift | Assumed |
 | Side force, cross-flow, downwash | Textbook approximations |
 
-**Note on the sinkage data.** In `BuoyancyTests/reference/day_nixon_2014_reference.csv` the sinkage column is labelled
-"positive down", but its signs look opposite to the paper's text (sinkage turning negative as the boat starts to plane,
-about 6.5 kn), and its low-speed values are not near zero. The model takes zero rise up to 6 kn and then the magnitude of
-the high-speed values as rise. Check this against the paper's figure before quoting it.
+**Note on the sinkage data.** Until 2026-12-04 the sinkage rows in `BuoyancyTests/reference/day_nixon_2014_reference.csv`
+were wrong: Figure 5 of the paper draws sinkage and trim in one plot with two axes, and the rows held the trim curve read
+off the sinkage axis. They now come from the marker positions in the paper's PDF (80 kg series, positive down), and the
+model uses them: the hull sinks up to 14 mm at 4.5 to 5 kn and rises 30 mm at 9 kn. The paper already shows 5 mm of
+sinkage at 2 kn, its lowest speed; the model goes linearly to zero at rest (assumed).
 
 ## Still missing
 
 - Resistance changes with heel, leeway, the trimming push of the sail, and in a seaway (only what the motions
   themselves add). Trim from the sailor moving fore and aft is included, roughly (section 1).
+- How the dynamic sinking and lifting force acts on a heeled hull (section 5).
 - Wind drag on hull and sailor.
 - The boat's own wave interacting with it, and spray.
 - Ventilation of rudder and board near the surface.

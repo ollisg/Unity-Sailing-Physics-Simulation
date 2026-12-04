@@ -427,19 +427,19 @@ Fig7,level_90kg,drive_force_N,140,delta_speed_vs_80kg_pct,-2.76,
 Fig7,level_90kg,drive_force_N,160,delta_speed_vs_80kg_pct,-3.39,
 Fig7,level_90kg,drive_force_N,180,delta_speed_vs_80kg_pct,-3.84,
 Fig7,level_90kg,drive_force_N,200,delta_speed_vs_80kg_pct,-2.46,
-Fig5,level_80kg (all weights nearly identical),speed_kn,2.0,dynamic_sinkage_over_Lwl_(+down),-0.00803,
-Fig5,level_80kg (all weights nearly identical),speed_kn,2.5,dynamic_sinkage_over_Lwl_(+down),-0.0081,
-Fig5,level_80kg (all weights nearly identical),speed_kn,3.0,dynamic_sinkage_over_Lwl_(+down),-0.0082,
-Fig5,level_80kg (all weights nearly identical),speed_kn,3.5,dynamic_sinkage_over_Lwl_(+down),-0.00798,
-Fig5,level_80kg (all weights nearly identical),speed_kn,4.0,dynamic_sinkage_over_Lwl_(+down),-0.00761,
-Fig5,level_80kg (all weights nearly identical),speed_kn,4.5,dynamic_sinkage_over_Lwl_(+down),-0.00685,
-Fig5,level_80kg (all weights nearly identical),speed_kn,5.0,dynamic_sinkage_over_Lwl_(+down),-0.00504,
-Fig5,level_80kg (all weights nearly identical),speed_kn,5.5,dynamic_sinkage_over_Lwl_(+down),-0.00275,
-Fig5,level_80kg (all weights nearly identical),speed_kn,6.0,dynamic_sinkage_over_Lwl_(+down),-0.00055,
-Fig5,level_80kg (all weights nearly identical),speed_kn,6.5,dynamic_sinkage_over_Lwl_(+down),0.0013,
-Fig5,level_80kg (all weights nearly identical),speed_kn,7.0,dynamic_sinkage_over_Lwl_(+down),0.00279,
-Fig5,level_80kg (all weights nearly identical),speed_kn,8.0,dynamic_sinkage_over_Lwl_(+down),0.00373,
-Fig5,level_80kg (all weights nearly identical),speed_kn,9.0,dynamic_sinkage_over_Lwl_(+down),0.0047,
+Fig5,level_80kg (all weights nearly identical),speed_kn,2.0,dynamic_sinkage_over_Lwl_(+down),0.00143,from the vector marker positions in the paper PDF
+Fig5,level_80kg (all weights nearly identical),speed_kn,2.5,dynamic_sinkage_over_Lwl_(+down),0.00161,from the vector marker positions in the paper PDF
+Fig5,level_80kg (all weights nearly identical),speed_kn,3.0,dynamic_sinkage_over_Lwl_(+down),0.00222,from the vector marker positions in the paper PDF
+Fig5,level_80kg (all weights nearly identical),speed_kn,3.5,dynamic_sinkage_over_Lwl_(+down),0.00254,from the vector marker positions in the paper PDF
+Fig5,level_80kg (all weights nearly identical),speed_kn,4.0,dynamic_sinkage_over_Lwl_(+down),0.00301,from the vector marker positions in the paper PDF
+Fig5,level_80kg (all weights nearly identical),speed_kn,4.5,dynamic_sinkage_over_Lwl_(+down),0.00366,from the vector marker positions in the paper PDF
+Fig5,level_80kg (all weights nearly identical),speed_kn,5.0,dynamic_sinkage_over_Lwl_(+down),0.00371,from the vector marker positions in the paper PDF
+Fig5,level_80kg (all weights nearly identical),speed_kn,5.5,dynamic_sinkage_over_Lwl_(+down),0.00286,from the vector marker positions in the paper PDF
+Fig5,level_80kg (all weights nearly identical),speed_kn,6.0,dynamic_sinkage_over_Lwl_(+down),0.00143,from the vector marker positions in the paper PDF
+Fig5,level_80kg (all weights nearly identical),speed_kn,6.5,dynamic_sinkage_over_Lwl_(+down),-0.00038,from the vector marker positions in the paper PDF
+Fig5,level_80kg (all weights nearly identical),speed_kn,7.0,dynamic_sinkage_over_Lwl_(+down),-0.00273,from the vector marker positions in the paper PDF
+Fig5,level_80kg (all weights nearly identical),speed_kn,8.0,dynamic_sinkage_over_Lwl_(+down),-0.00561,from the vector marker positions in the paper PDF
+Fig5,level_80kg (all weights nearly identical),speed_kn,9.0,dynamic_sinkage_over_Lwl_(+down),-0.00788,from the vector marker positions in the paper PDF
 Fig5,level_80kg (all weights nearly identical),speed_kn,2.0,dynamic_trim_deg_(+bow_up),-0.01,
 Fig5,level_80kg (all weights nearly identical),speed_kn,2.5,dynamic_trim_deg_(+bow_up),-0.02,
 Fig5,level_80kg (all weights nearly identical),speed_kn,3.0,dynamic_trim_deg_(+bow_up),-0.05,

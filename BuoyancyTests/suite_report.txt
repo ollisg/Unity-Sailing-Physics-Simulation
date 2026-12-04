@@ -1,10 +1,10 @@
-BOAT TEST SUITE  2026-12-03 19:13   (Speed, 194 s)
+BOAT TEST SUITE  2026-12-04 11:14   (Tack, 273 s)
    editor wind was 4.1 m/s towards 34°: replaced by each category's environment, now put back
 
-SPEED   grade 93.7 %   13/13 checks within limit   6 kn, 45°: 3.6/3.7 kn; 9 kn, 45°: 4.8/4.9 kn; 9 kn, 150°: 3.8/4.4 kn; 12 kn, 45°: 5.4/5.3 kn; 12 kn, 150°: 4.8/5.4 kn; 15 kn, 45°: 5.6/5.3 kn (sim / Day 2017)   environment 3/3
- 100 %                 environment set: sea flat (0 m waves), hull on flat water, boat free, automatic sailor, wind set by each leg   wind 0.00 m/s, wave height 0.00 cm
+TACK   diagnostic, not graded   4/5 clean tacks on flat water, 4/4 in waves   environment 3/3
+ 100 %                 environment set: sea flat (0 m waves), hull on flat water, boat free, automatic sailor; the cases in waves follow   wind 0.00 m/s, wave height 0.00 cm
  100 %                 sea stayed flat   wave height 0.00 cm
  100 %                 hull stayed on flat water   nothing was changed during the run
 
-Details: BuoyancyTests/report.txt (hydrostatics), sail_wind_report.txt (sail aerodynamics), hydro_report.txt (hydrodynamics), speed_report.txt (speed)
-Not part of Run All: the speed test (Tools > Boat > Tests > Run Speed Test) and the capsize drill (video comparison, Tools > Boat > Run Capsize Drill).
+Details: BuoyancyTests/report.txt (hydrostatics), sail_wind_report.txt (sail aerodynamics), hydro_report.txt (hydrodynamics), speed_report.txt (speed), tack_report.txt (tack)
+Not part of Run All: the speed test (Tools > Boat > Tests > Run Speed Test), the tack test (Run Tack Test) and the capsize drill (video comparison, Tools > Boat > Run Capsize Drill).

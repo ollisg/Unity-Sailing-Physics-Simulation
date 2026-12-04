@@ -49,6 +49,7 @@ public class FoilForces : MonoBehaviour
         public float span, chord, area, aspectRatio;
         public float angleOfAttackDeg, flowSpeed, wetFraction;
         public Vector3 lift, drag;
+        [System.NonSerialized] public Vector3 centreOfPressure; // world, where lift and drag act (last step)
 
         // geometry in the part's parent space (so the rudder can turn about its stock)
         [System.NonSerialized] public Vector3 leTop, leBottom; // leading edge ends
@@ -291,6 +292,7 @@ public class FoilForces : MonoBehaviour
             f.lift = f.drag = Vector3.zero;
             return;
         }
+        f.centreOfPressure = cp;
         _rb.AddForceAtPosition(force, cp);
         if (Hydro && !f.isRudder && f.lift.sqrMagnitude > 1e-6f)
             _wake = -f.lift.normalized * (U * downwash * 2f * Mathf.Abs(cl) / (Mathf.PI * spanEfficiency * ar));

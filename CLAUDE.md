@@ -15,15 +15,16 @@ Details: `docs/` (`architecture`, `test-suite`, `hydrodynamics`, `sail-model`), 
 - Always run tests in the foreground: Unity in front on screen where the author can watch (take full-screen control;
   no background app control, no headless or batch runs).
 - Start tests only through `Tools > Boat > Tests`, or write a number to `BuoyancyTests/run_suite.flag` and press Play:
-  1 all, 2 hydrostatics, 3 sail aero, 4 both buoyancy modes, 5 hydrodynamics, 6 speed. Probe: see `docs/test-suite.md`.
+  1 all, 2 hydrostatics, 3 sail aero, 4 both buoyancy modes, 5 hydrodynamics, 6 speed, 7 tack (ungraded). Probe: `docs/test-suite.md`.
 - Do not edit files under `Assets/` while a run is in Play.
 - Outputs in `BuoyancyTests/` are tracked and overwritten; compare with `git diff` and the `*_history.csv` files.
 - Checks are graded in % (`Tests/TestGrade.cs`): 100 on target, 75 at the limit, 0 at 4x; requirements 100 or 0.
-- Baseline 2026-12-03, grade (within limit): hydrostatics 86.5 % (57/67), sail aero 96.0 % (53/53; tunnel 93.8 %),
-  hydrodynamics 97.0 % (11/11), speed 93.7 % (13/13; 150° is 12 to 13 % slow, grades 78 and 81 %).
+- Baseline, grade (within limit): hydrostatics 86.5 % (57/67) and sail aero 96.0 % (53/53; tunnel 93.8 %) of 2026-12-03;
+  hydrodynamics 96.9 % (11/11) and speed 93.2 % (13/13; 150° is 12 to 13 % slow, grades 78 and 81 %) of 2026-12-04.
 - Most checks are calibration (models were built or fitted from the same data). Do not call it validation.
-- Open: knockdowns in 16 kn and more by hand. Flat water is sailable to 30 kn, but the sheet is the only depowering
-  control and its usable range is narrow; no vang or twist (see `docs/sail-model.md`).
+- Open: knockdowns in 16 kn and more by hand, and tacking by hand (scripted tacks in 16 kn get through; weight timing
+  decides capsizes). The sheet is the only depowering control, with a narrow usable range; no vang or twist
+  (`docs/sail-model.md`). Hull-shape heel stiffness changes with speed through sinkage / planing (assumed).
 - Open: slow off the wind (race pace table, measurements); upwind agrees. Against Day's setup it is mostly wind
   over height, then board position (R/F) and unmodelled hull and crew windage (`docs/test-suite.md`).
 - Sailor fore-aft (W/S) changes drag from the trim tows; the starting spot counts as level trim.
