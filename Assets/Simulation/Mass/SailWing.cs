@@ -91,6 +91,9 @@ public class SailWing
     [SerializeField] float liftCoefficient, dragCoefficient;
     [SerializeField] float apparentSpeed;
 
+    /// <summary>Angle of attack between the apparent wind and the boom (degrees), last step.</summary>
+    public float AttackDeg => attackDeg;
+
     public float LiftSlope => 2f * Mathf.PI * aspectRatio / (aspectRatio + 2f);   // per radian
 
     static float Blend(float from, float to, float x)

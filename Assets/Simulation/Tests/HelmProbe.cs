@@ -50,6 +50,10 @@ public class HelmProbe : MonoBehaviour
         public Move move;
         public float rudder = 30f;      // rudder angle used in the manoeuvre
         public bool noBend, noMunk;     // mast bend off, hull yaw moment not topped up to Day's
+        // the assumption sweeps change one of these (NaN = leave it)
+        public string variant;
+        public float centreAft = float.NaN, rake = float.NaN, downwash = float.NaN, inflow = float.NaN;
+        public bool allWet;
     }
 
     static readonly Case[] Cases =
@@ -82,6 +86,34 @@ public class HelmProbe : MonoBehaviour
         new Case { name = "45°, heel 20°, no mast bend", twa = 45f, heel = 20f, sheet = 8f, noBend = true },
     };
 
+    // Run 3 (Tools > Boat > Tests > Run Helm Probe, assumption sweeps; or "3" in run_helm.flag): three steady states,
+    // each sailed with one assumption of the model changed at a time.
+    static Case[] Sweeps()
+    {
+        var bases = new[]
+        {
+            new Case { name = "45°, flat boat", twa = 45f, heel = 0f, sheet = 8f },
+            new Case { name = "45°, heel 10°", twa = 45f, heel = 10f, sheet = 8f },
+            new Case { name = "70°, flat boat", twa = 70f, heel = 0f, sheet = 25f },
+        };
+        var list = new System.Collections.Generic.List<Case>();
+        foreach (var b in bases)
+        {
+            Case Make(string v) => new Case { name = b.name + ": " + v, twa = b.twa, heel = b.heel, sheet = b.sheet, variant = v };
+            list.Add(Make("as it is"));
+            var c = Make("force at 27 % of the foot"); c.centreAft = 0.27f; list.Add(c);
+            c = Make("force at 39 % of the foot"); c.centreAft = 0.39f; list.Add(c);
+            c = Make("no mast bend"); c.rake = 0f; list.Add(c);
+            c = Make("mast rake 7.6°"); c.rake = 7.6f; list.Add(c);
+            c = Make("mast rake 13.6°"); c.rake = 13.6f; list.Add(c);
+            c = Make("no downwash on the rudder"); c.downwash = 0f; list.Add(c);
+            c = Make("full downwash"); c.downwash = 1f; list.Add(c);
+            c = Make("rudder meets 90 % of the flow"); c.inflow = 0.9f; list.Add(c);
+            c = Make("whole rudder under water"); c.allWet = true; list.Add(c);
+        }
+        return list.ToArray();
+    }
+
     // ------------------------------------------------------------------ start
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -89,13 +121,13 @@ public class HelmProbe : MonoBehaviour
     {
         int req = PlayerPrefs.GetInt(RequestKey, 0);
         string flag = Path.Combine(Application.dataPath, "..", "BuoyancyTests", "run_helm.flag");
-        if (req <= 0 && File.Exists(flag)) { req = File.ReadAllText(flag).Trim() == "2" ? 2 : 1; File.Delete(flag); }
+        if (req <= 0 && File.Exists(flag)) { string s = File.ReadAllText(flag).Trim(); req = s == "3" ? 3 : s == "2" ? 2 : 1; File.Delete(flag); }
         if (req <= 0) return;
         PlayerPrefs.DeleteKey(RequestKey); PlayerPrefs.Save();
         var h = FindAnyObjectByType<HullBuoyancy>(FindObjectsInactive.Include);
         if (h == null) { Debug.LogError("HelmProbe: no HullBuoyancy in the scene."); return; }
         var p = h.GetComponent<HelmProbe>(); if (p == null) p = h.gameObject.AddComponent<HelmProbe>();
-        p.StartCoroutine(p.Run(req == 2 ? Cases2 : Cases));
+        p.StartCoroutine(p.Run(req == 3 ? Sweeps() : req == 2 ? Cases2 : Cases));
     }
 
     // ------------------------------------------------------------------ parts
@@ -136,7 +168,7 @@ public class HelmProbe : MonoBehaviour
     // The moments of the step that has just been simulated, about the centre of mass, + = bow towards the wind ('ws').
     Moments Read(float ws)
     {
-        Vector3 com = _rb.worldCenterOfMass;
+        Vector3 com = _tAll.Com;          // the forces and their points are from before the step, so the centre of mass is too
         Vector3 fSail = _cloth.SailForce * _cloth.boatForceScale;
         Vector3 sailPoint = _rig.WingActive ? _rig.WingPoint : _cloth.CentreOfEffort;
         Vector3 fR = _rudder.lift + _rudder.drag, fB = _board.lift + _board.drag;
@@ -170,7 +202,9 @@ public class HelmProbe : MonoBehaviour
         if (_foils != null && _foils.foils != null)
             foreach (var f in _foils.foils) if (f != null) { if (f.isRudder) _rudder = f; else _board = f; }
         string dir = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "BuoyancyTests"));
-        string tag = Cases == Cases2 ? "helm2" : "helm";
+        bool sweep = Cases.Length > 0 && Cases[0].variant != null;
+        string tag = sweep ? "helm3" : Cases == Cases2 ? "helm2" : "helm";
+        var summary = new System.Collections.Generic.List<(string name, string variant, float helm, float low, float high, float speed, float heel, float sail)>();
         Directory.CreateDirectory(dir);
         if (_rig == null || _cloth == null || _sailor == null || _rudder == null || _board == null || _hydro == null || _weather == null || _sea == null)
         {
@@ -187,6 +221,7 @@ public class HelmProbe : MonoBehaviour
         float oSheet = _rig.sheetMaxAngle, oHike = _sailor.hike, oFore = _sailor.foreAft, oBoard = _foils.boardUp, oRudder = _foils.rudderAngle;
         float oFlat = _rig.wing.flat, oTwist = _rig.wing.twist, oInertia = _mass != null ? _mass.inertiaScale : 1f;
         float oBend = _rig.wing.bentRakeDeg; bool oMunk = _hydro.dayYawMoment;
+        float oAft = _rig.wing.centreAft, oDownwash = _foils.downwash, oInflow = _foils.rudderInflow;
 
         if (_controls != null) _controls.enabled = false;
         _hull.flatWater = true; _sea.forceFlatSea = true; _sea.SnapToWeather();
@@ -206,7 +241,9 @@ public class HelmProbe : MonoBehaviour
                           "m_sail,m_hull_cross,m_board,m_rudder,m_windage,m_hull_hydro,m_hull_hydro_own,m_hull_resistance,m_other,m_total,tap_check,rudder_stall_moment_Nm," +
                           "move,move_turned_deg,move_t90_s,move_min_twa_deg,move_max_twa_deg,move_end_twa_deg,move_end_speed_kn,move_max_heel_deg");
         _series.AppendLine("case,t,twa_deg,speed_kn,forward_kn,yaw_rate_deg_s,heel_deg,hike,sheet_deg,helm_deg,rudder_attack_deg," +
-                           "m_sail,m_hull_cross,m_board,m_rudder,m_windage,m_hull_hydro,m_other,m_total");
+                           "m_sail,m_hull_cross,m_board,m_rudder,m_windage,m_hull_hydro,m_other,m_total," +
+                           "rudder_wet_fraction,rudder_wet_area_m2,rudder_wet_aspect,rudder_flow_ms,rudder_downwash_deg,apparent_wind_ms,apparent_wind_deg,sail_attack_deg,boom_deg," +
+                           "sail_side_N,sail_drive_N,sail_ce_fwd_m,sail_ce_lee_m,resistance_N,m_resistance,resistance_lee_m,rudder_integrator_deg,hike_integrator,sheet_ease_deg,tap_check");
 
         for (int i = 0; i < Cases.Length; i++)
         {
@@ -223,7 +260,11 @@ public class HelmProbe : MonoBehaviour
             _sailor.hike = 0f; _foils.rudderAngle = 0f; _foils.boardUp = 0f;
             _rig.wing.flat = c.flat; _rig.wing.twist = c.twist;
             _rig.sheetMaxAngle = c.sheet;
-            _rig.wing.bentRakeDeg = c.noBend ? 0f : oBend; _hydro.dayYawMoment = !c.noMunk && oMunk;
+            _rig.wing.bentRakeDeg = c.noBend ? 0f : float.IsNaN(c.rake) ? oBend : c.rake; _hydro.dayYawMoment = !c.noMunk && oMunk;
+            _rig.wing.centreAft = float.IsNaN(c.centreAft) ? oAft : c.centreAft;
+            _foils.downwash = float.IsNaN(c.downwash) ? oDownwash : c.downwash;
+            _foils.rudderInflow = float.IsNaN(c.inflow) ? oInflow : c.inflow;
+            _foils.rudderAllWet = c.allWet;
             PutOnCourse(course, (slowStart ? 0.4f : 4.5f) * Knot);
 
             float trim = 0f, hikeI = 0f, ease = 0f;
@@ -234,6 +275,7 @@ public class HelmProbe : MonoBehaviour
             float steadyEnd = slowStart ? 0f : settle + average;
             float slowTime = c.move == Move.Recover ? 20f : 12f;
             float end = steadyEnd + (c.move == Move.None ? 0f : slowStart ? slowTime : manoeuvreTime);
+            float helmLow = float.MaxValue, helmHigh = float.MinValue;
             float moveTurned = float.NaN, t90 = float.NaN, minTwa = float.MaxValue, maxTwa = float.MinValue, endTwa = float.NaN, endSpeed = float.NaN, maxHeel = 0f;
             float twaAtMove = float.NaN, holdHike = 0f;
             bool recovering = false;
@@ -319,7 +361,8 @@ public class HelmProbe : MonoBehaviour
                 if (!moving && t >= settle)
                 {
                     sum = sum + m; n++;
-                    Vector3 com = _rb.worldCenterOfMass;
+                    helmLow = Mathf.Min(helmLow, helm); helmHigh = Mathf.Max(helmHigh, helm);
+                    Vector3 com = _tAll.Com;
                     Vector3 fs = _cloth.SailForce;
                     Vector3 ce = _rig.WingActive ? _rig.WingPoint : _cloth.CentreOfEffort;
                     sHeel += heel; sHike += Mathf.Abs(_sailor.hike); sSheet += _rig.sheetMaxAngle; sSpeed += v.magnitude / Knot;
@@ -330,10 +373,11 @@ public class HelmProbe : MonoBehaviour
                     sStall += RudderStallMoment(com, f); sBend += _rig.BendAft;
                 }
 
-                if (step++ % 5 == 0 && (moving || t >= settle - 1f))
+                if (!sweep && step++ % 5 == 0)
                     _series.AppendLine(string.Join(",", id.ToString(Inv), F(t - steadyEnd, "F2"), F(twa), F(v.magnitude / Knot, "F2"), F(u / Knot, "F2"), F(yaw),
                         F(heel), F(_sailor.hike, "F2"), F(_rig.sheetMaxAngle), F(helm), F(_rudder.angleOfAttackDeg),
-                        F(m.sail, "F0"), F(m.cross, "F0"), F(m.board, "F0"), F(m.rudder, "F0"), F(m.windage, "F0"), F(m.hydro, "F0"), F(m.other, "F0"), F(m.total, "F0")));
+                        F(m.sail, "F0"), F(m.cross, "F0"), F(m.board, "F0"), F(m.rudder, "F0"), F(m.windage, "F0"), F(m.hydro, "F0"), F(m.other, "F0"), F(m.total, "F0"),
+                        SeriesDetail(f, lee, trim, hikeI, ease, ws)));
 
                 if (float.IsNaN(_rb.position.y) || t >= end) break;
             }
@@ -364,12 +408,32 @@ public class HelmProbe : MonoBehaviour
                 F(sSpeed * k, "F2"), F(sLee * k), F(sHelm * k), F(sAtt * k), F(sSide * k, "F0"), F(sDrive * k, "F0"), F(sCeF * k, "F2"), F(sCeL * k, "F2"), F(sBoardF * k, "F2"), F(sRudF * k, "F2"), F(sBend * k, "F2"),
                 F(a.sail, "F0"), F(a.cross, "F0"), F(a.board, "F0"), F(a.rudder, "F0"), F(a.windage, "F0"), F(a.hydro, "F0"), F(a.hydroOwn, "F0"), F(a.hydroDrag, "F0"), F(a.other, "F0"), F(a.total, "F0"), F(a.tapCheck), F(sStall * k, "F0"),
                 c.move.ToString(), F(moveTurned), F(t90), F(minTwa == float.MaxValue ? float.NaN : minTwa), F(maxTwa == float.MinValue ? float.NaN : maxTwa), F(endTwa), F(endSpeed, "F2"), F(maxHeel)));
+            if (sweep) summary.Add((c.name.Substring(0, c.name.IndexOf(':')), c.variant, sHelm * k, helmLow, helmHigh, sSpeed * k, sHeel * k, a.sail));
             File.WriteAllText(Path.Combine(dir, tag + "_report.txt"), _rep.ToString());   // so far, in case the run is stopped
+        }
+
+        if (sweep)
+        {
+            Line("");
+            Line("SUMMARY: the steady rudder angle with one assumption changed (+ = weather helm); 'swing' = how far it moved while averaged");
+            string state = null; float asIs = 0f, low = 0f, high = 0f;
+            foreach (var s in summary)
+            {
+                if (s.name != state)
+                {
+                    if (state != null) Line($"      range over the changes: {low:F1} to {high:F1}°");
+                    state = s.name; asIs = low = high = s.helm;
+                    Line($"   {state}");
+                }
+                low = Mathf.Min(low, s.helm); high = Mathf.Max(high, s.helm);
+                Line($"      {s.variant,-32} helm {s.helm,5:F1}°  change {s.helm - asIs,5:F1}°   swing {s.high - s.low,4:F1}°   speed {s.speed:F2} kn, heel {s.heel,4:F1}°, sail moment {s.sail,4:F0} N·m");
+            }
+            if (state != null) Line($"      range over the changes: {low:F1} to {high:F1}°");
         }
 
         File.WriteAllText(Path.Combine(dir, tag + "_report.txt"), _rep.ToString());
         File.WriteAllText(Path.Combine(dir, tag + ".csv"), _table.ToString());
-        File.WriteAllText(Path.Combine(dir, tag + "_series.csv"), _series.ToString());
+        if (!sweep) File.WriteAllText(Path.Combine(dir, tag + "_series.csv"), _series.ToString());
         Debug.Log(_rep.ToString());
 
         // back to what the editor had
@@ -378,6 +442,7 @@ public class HelmProbe : MonoBehaviour
         if (_windage != null) _windage.apply = oWindage;
         _rig.sheetMaxAngle = oSheet; _sailor.hike = oHike; _sailor.foreAft = oFore; _foils.boardUp = oBoard; _foils.rudderAngle = oRudder;
         _rig.wing.flat = oFlat; _rig.wing.twist = oTwist; _rig.wing.bentRakeDeg = oBend; _hydro.dayYawMoment = oMunk;
+        _rig.wing.centreAft = oAft; _foils.downwash = oDownwash; _foils.rudderInflow = oInflow; _foils.rudderAllWet = false;
         if (_mass != null) _mass.inertiaScale = oInertia;
         if (_controls != null) _controls.enabled = oCtl;
         _stage = "Helm probe done: BuoyancyTests/helm_report.txt";
@@ -400,10 +465,34 @@ public class HelmProbe : MonoBehaviour
     float RudderStallMoment(Vector3 com, Vector3 f)
     {
         float U = Mathf.Abs(Vector3.Dot(_rb.GetPointVelocity(_rudder.centreOfPressure), f));
-        float ar = Mathf.Max(_rudder.aspectRatio, 0.5f);
-        float cl = 2f * Mathf.PI * ar / (ar + 2f) * _foils.stallAngle * Mathf.Deg2Rad;
         float area = _rudder.AreaBelow(_rudder.wetFraction);
+        float ar = RudderWetAspect();
+        float cl = 2f * Mathf.PI * ar / (ar + 2f) * _foils.stallAngle * Mathf.Deg2Rad;
         return 0.5f * _foils.waterDensity * U * U * area * cl * Mathf.Abs(Vector3.Dot(_rudder.centreOfPressure - com, f));
+    }
+
+    // effective aspect ratio of the part of the rudder in the water (as FoilForces)
+    float RudderWetAspect()
+    {
+        float span = _rudder.span * _rudder.wetFraction, area = _rudder.AreaBelow(_rudder.wetFraction);
+        return Mathf.Max(span * span / Mathf.Max(area, 1e-5f) * _rudder.endPlate, 0.5f);
+    }
+
+    // the extra series columns: what the rudder meets, what the sail meets, where the forces act, what the sailor's controllers hold
+    string SeriesDetail(Vector3 f, Vector3 lee, float trim, float hikeI, float ease, float ws)
+    {
+        Vector3 com = _tAll.Com, fs = _cloth.SailForce * _cloth.boatForceScale;
+        Vector3 ce = _rig.WingActive ? _rig.WingPoint : _cloth.CentreOfEffort;
+        float height = ce.y - _hull.WaterLevel;
+        Vector3 apparent = Flat(_weather.WindAt(height) - _rb.GetPointVelocity(ce));   // where it blows to
+        float rN = _hydro.ResistanceN;
+        // + = to leeward of the centre of mass; resistance points aft, so its moment towards the wind is negative there
+        float arm = rN > 1f ? -_hydro.ResistanceYawMoment * ws / rN : float.NaN;
+        float downwash = _rudder.flowSpeed > 0.05f ? Mathf.Atan2(_foils.Wake.magnitude, _rudder.flowSpeed) * Mathf.Rad2Deg : float.NaN;
+        return string.Join(",", F(_rudder.wetFraction, "F3"), F(_rudder.AreaBelow(_rudder.wetFraction), "F4"), F(RudderWetAspect(), "F2"),
+            F(_rudder.flowSpeed, "F2"), F(downwash, "F2"), F(apparent.magnitude, "F2"), F(Vector3.Angle(f, -apparent)), F(_rig.wing.AttackDeg), F(Mathf.Abs(_rig.SignedAngleDeg)),
+            F(Vector3.Dot(fs, lee), "F0"), F(Vector3.Dot(fs, f), "F0"), F(Vector3.Dot(ce - com, f), "F3"), F(Vector3.Dot(ce - com, lee), "F3"),
+            F(rN, "F0"), F(_hydro.ResistanceYawMoment * ws, "F0"), F(arm, "F3"), F(trim), F(hikeI, "F3"), F(ease), F(Read(ws).tapCheck));
     }
 
     // upright, heading along the course, already moving (as TackTest)
@@ -434,10 +523,14 @@ public class HelmProbe : MonoBehaviour
 public abstract class HelmTap : MonoBehaviour
 {
     public float Yaw { get; private set; }   // N·m about world up
+    public Vector3 Force { get; private set; } // force so far in the step (N, world; gravity not included)
+    public Vector3 Com { get; private set; } // centre of mass the step's forces act about (world, before the step)
     Rigidbody _rb;
     protected void FixedUpdate()
     {
         if (_rb == null) _rb = GetComponent<Rigidbody>();
         Yaw = _rb.GetAccumulatedTorque(Time.fixedDeltaTime).y;
+        Com = _rb.worldCenterOfMass;
+        Force = _rb.GetAccumulatedForce(Time.fixedDeltaTime);
     }
 }

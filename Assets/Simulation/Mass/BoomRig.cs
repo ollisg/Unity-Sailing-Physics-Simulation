@@ -118,7 +118,9 @@ public class BoomRig : MassSource
     Vector3 _boomCom, _sailCom;
     float _boomLength, _sailHeight, _sailFoot;
     Vector3 _windCentre;    // where the wing model's force acts (untwisted, straight mast), pivot space
-    float _sailBottom, _bendAft;   // foot of the sail (pivot space) and how far the bent mast moves the force aft
+    float _sailBottom;              // foot of the sail (pivot space)
+    float _luff, _ceFoot;           // luff at the force's height and the foot its share is measured on (pivot space)
+    float _mastRake, _mastReach;    // the model's mast, deck to force height: distance aft and height (0 = not measured)
     float _bendLoad;               // sail force the mast is bent by (N, last steps, smoothed)
     SailCloth _cloth;
 
@@ -339,6 +341,7 @@ public class BoomRig : MassSource
         _sailCom = _boomCom + Vector3.up * 2.5f;
         _sailHeight = 5f; _sailFoot = _boomLength;
         _windCentre = new Vector3(0f, 5f * wing.centreHeight, wing.centreAft * _boomLength);
+            _luff = 0f; _ceFoot = _boomLength;
         if (sail == null) return;
 
         var mesh = SharedMesh(sail);
@@ -386,7 +389,8 @@ public class BoomRig : MassSource
                 if (luff == float.MaxValue) luff = 0f;
                 _windCentre = new Vector3(0f, y, luff + wing.centreAft * _sailFoot);
                 _sailBottom = minUp;
-                _bendAft = MastBend(_windCentre);
+                _luff = luff; _ceFoot = _sailFoot;
+                MeasureMast(_windCentre);
             }
         }
         else
@@ -396,13 +400,13 @@ public class BoomRig : MassSource
         }
     }
 
-    // How much further aft (m) the bent mast carries the centre of effort than the model's mast does: the rake from
-    // the deck to the mast at that height, against SailWing.bentRakeDeg. Measured with the boom on the centreline.
-    float MastBend(Vector3 centre)
+    // The rake of the model's mast from the deck to the height of the centre of effort, measured with the boom on the
+    // centreline. How much further aft the bent mast carries the force is that against SailWing.bentRakeDeg (MastBend).
+    void MeasureMast(Vector3 centre)
     {
         MeshFilter mf = mast != null ? mast.GetComponent<MeshFilter>() : null;
         Mesh mesh = mf != null ? mf.sharedMesh : null;
-        if (mesh == null || !(mesh.isReadable || Application.isEditor) || wing.bentRakeDeg <= 0f) return 0f;
+        if (mesh == null || !(mesh.isReadable || Application.isEditor)) return;
         Vector3 up = boat.transform.up, aft = Vector3.ProjectOnPlane(_pivot.forward, up).normalized, at = _pivot.position;
         var rings = new System.Collections.Generic.List<Vector2>();   // (height, distance aft) of every vertex
         foreach (var v in mesh.vertices)
@@ -423,7 +427,7 @@ public class BoomRig : MassSource
             if (j - i >= 4) line.Add(new Vector2(h / (j - i), 0.5f * (a0 + a1)));
             i = j;
         }
-        if (line.Count < 2) return 0f;
+        if (line.Count < 2) return;
         float AftAt(float height)
         {
             int k = 0;
@@ -431,17 +435,21 @@ public class BoomRig : MassSource
             return line[k].y + (line[k + 1].y - line[k].y) * (height - line[k].x) / Mathf.Max(line[k + 1].x - line[k].x, 1e-4f);
         }
         float deck = -wing.deckBelowBoom, ce = Vector3.Dot(_pivot.TransformPoint(centre) - at, up);
-        float modelled = AftAt(ce) - AftAt(deck), bent = Mathf.Tan(wing.bentRakeDeg * Mathf.Deg2Rad) * (ce - deck);
-        float extra = Mathf.Max(0f, bent - modelled);
+        float modelled = AftAt(ce) - AftAt(deck);
+        _mastRake = modelled; _mastReach = ce - deck;
+        float extra = MastBend();
         Debug.Log($"BoomRig: mast rake from the deck to the centre of effort ({ce - deck:F2} m up) is {Mathf.Atan2(modelled, ce - deck) * Mathf.Rad2Deg:F1}° " +
                   $"in the model; close-hauled the bent mast ({wing.bentRakeDeg:F1}°) carries the sail's force {extra * 100f:F0} cm further aft.", this);
-        return extra;
     }
+
+    // How much further aft (m) the bent mast carries the centre of effort than the model's mast does, fully loaded.
+    float MastBend() => _mastReach > 0f ? Mathf.Max(0f, Mathf.Tan(wing.bentRakeDeg * Mathf.Deg2Rad) * _mastReach - _mastRake) : 0f;
 
     // Where the wing model's force acts now, in the pivot's frame: lowered by twist, carried aft by the bent mast.
     Vector3 CentreNow(float boomDeg)
     {
         Vector3 c = _windCentre;
+        c.z = _luff + wing.centreAft * _ceFoot;
         float full = c.y - _sailBottom;
         c.y = _sailBottom + full * (1f - Mathf.Clamp(wing.twist, 0f, SailWing.MaxTwist));
         float aboveDeck = full + _sailBottom + wing.deckBelowBoom, now = c.y + wing.deckBelowBoom;
@@ -451,7 +459,7 @@ public class BoomRig : MassSource
         // every flutter), as a share of the force that bends it as far as the photographs show
         _bendLoad += (WingForce.magnitude - _bendLoad) * (1f - Mathf.Exp(-Time.fixedDeltaTime / 0.3f));
         float loaded = Mathf.Clamp01(_bendLoad / Mathf.Max(wing.bendFullForce, 1f));
-        BendAft = wing.bentRakeDeg > 0f ? _bendAft * sheeted * loaded * height * height : 0f;
+        BendAft = wing.bentRakeDeg > 0f ? MastBend() * sheeted * loaded * height * height : 0f;
         c.z += BendAft;
         return c;
     }

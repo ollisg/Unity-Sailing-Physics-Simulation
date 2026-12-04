@@ -17,7 +17,7 @@ Details: `docs/` (`architecture`, `test-suite`, `hydrodynamics`, `sail-model`), 
   no background app control, no headless or batch runs).
 - Start tests only through `Tools > Boat > Tests`, or write a number to `BuoyancyTests/run_suite.flag` and press Play:
   1 all, 2 hydrostatics, 3 sail aero, 4 both buoyancy modes, 5 hydrodynamics, 6 speed, 7 tack, 8 speed variants
-  (7 and 8 ungraded), 9 tack comparison with an ILCA 7 study. Sailing and helm probes (own menu items): `docs/test-suite.md`.
+  (7 and 8 ungraded), 9 tack comparison with an ILCA 7 study. Sailing and helm probes, held-boat forces (own menu items): `docs/test-suite.md`.
 - Do not edit files under `Assets/` while a run is in Play.
 - Outputs in `BuoyancyTests/` are tracked and overwritten; compare with `git diff` and the `*_history.csv` files.
 - Checks are graded in % (`Tests/TestGrade.cs`): 100 on target, 75 at the limit, 0 at 4x; requirements 100 or 0.
@@ -31,8 +31,8 @@ Details: `docs/` (`architecture`, `test-suite`, `hydrodynamics`, `sail-model`), 
 - Open: against Day (2017) 6 and 9 kn upwind are 14 and 11 % slow (outside the limit), 150° 11 to 13 % slow. With the
   same wind at every height (one-off) 13/13 are within limit, 2 to 9 % slow; Day does not state theirs (`docs/test-suite.md`).
 - Assumed: hull-shape heel stiffness changes with speed; heel lowers friction only (its gain is an upper bound).
-- Open: weather helm has one weak on-water target (3.3° ± 1.1; sim 0.8° at 40° off the wind, 2.1° at 45°). Downwind sail yaw moment is 2 to 4x the
-  tunnel's, unresolved. Hand calculation: `BuoyancyTests/reference/yaw_balance.py`.
+- Open: weather helm (quote with its sweep range, 14 kn 13° heel: 3.4°, 1.3 to 4.6) has one weak on-water target (3.3° ± 1.1; sim 0.8° at 40° off the wind, 2.1° at 45°). Downwind sail yaw moment is 2 to 4x the
+  tunnel's, whose yaw moment disagrees with its own roll and pitch: not a target. Hand calculation: `BuoyancyTests/reference/yaw_balance.py`.
 - Open: large speed swings in waves (wave slope, wave Height Scale = 1). Motions in waves are unvalidated.
 
 ## Working rules
