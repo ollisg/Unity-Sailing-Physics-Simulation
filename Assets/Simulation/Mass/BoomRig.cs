@@ -100,6 +100,8 @@ public class BoomRig : MassSource
     /// <summary>Wind force on the sail (world, N) and where it acts, from the wing model's last step.</summary>
     public Vector3 WingForce { get; private set; }
     public Vector3 WingPoint { get; private set; }
+    /// <summary>How far aft of its place on the straight mast the wing model's force acts this step (mast bend, m).</summary>
+    public float BendAft { get; private set; }
     /// <summary>1 = the sail is full, 0 = luffing (wing model).</summary>
     public float WingFill { get; private set; }
     /// <summary>Camber of the sail (depth / chord) used by the wing model.</summary>
@@ -115,7 +117,9 @@ public class BoomRig : MassSource
     // geometry in pivot space (pivot up = mast axis, forward = boom direction at θ = 0)
     Vector3 _boomCom, _sailCom;
     float _boomLength, _sailHeight, _sailFoot;
-    Vector3 _windCentre;    // where the wing model's force acts, pivot space
+    Vector3 _windCentre;    // where the wing model's force acts (untwisted, straight mast), pivot space
+    float _sailBottom, _bendAft;   // foot of the sail (pivot space) and how far the bent mast moves the force aft
+    float _bendLoad;               // sail force the mast is bent by (N, last steps, smoothed)
     SailCloth _cloth;
 
     Vector3 _prevV, _prevW;
@@ -381,6 +385,8 @@ public class BoomRig : MassSource
                     }
                 if (luff == float.MaxValue) luff = 0f;
                 _windCentre = new Vector3(0f, y, luff + wing.centreAft * _sailFoot);
+                _sailBottom = minUp;
+                _bendAft = MastBend(_windCentre);
             }
         }
         else
@@ -388,6 +394,66 @@ public class BoomRig : MassSource
             var b = mesh.bounds;
             _sailCom = _pivot.InverseTransformPoint(sail.TransformPoint(b.center));
         }
+    }
+
+    // How much further aft (m) the bent mast carries the centre of effort than the model's mast does: the rake from
+    // the deck to the mast at that height, against SailWing.bentRakeDeg. Measured with the boom on the centreline.
+    float MastBend(Vector3 centre)
+    {
+        MeshFilter mf = mast != null ? mast.GetComponent<MeshFilter>() : null;
+        Mesh mesh = mf != null ? mf.sharedMesh : null;
+        if (mesh == null || !(mesh.isReadable || Application.isEditor) || wing.bentRakeDeg <= 0f) return 0f;
+        Vector3 up = boat.transform.up, aft = Vector3.ProjectOnPlane(_pivot.forward, up).normalized, at = _pivot.position;
+        var rings = new System.Collections.Generic.List<Vector2>();   // (height, distance aft) of every vertex
+        foreach (var v in mesh.vertices)
+        {
+            Vector3 r = mast.TransformPoint(v) - at;
+            rings.Add(new Vector2(Vector3.Dot(r, up), Vector3.Dot(r, aft)));
+        }
+        rings.Sort((p, q) => p.x.CompareTo(q.x));
+        // the mast's centre line: one point per ring of vertices
+        var line = new System.Collections.Generic.List<Vector2>();
+        for (int i = 0; i < rings.Count;)
+        {
+            int j = i; float h = 0f, a0 = float.MaxValue, a1 = float.MinValue;
+            while (j < rings.Count && rings[j].x - rings[i].x < 0.08f)
+            {
+                h += rings[j].x; a0 = Mathf.Min(a0, rings[j].y); a1 = Mathf.Max(a1, rings[j].y); j++;
+            }
+            if (j - i >= 4) line.Add(new Vector2(h / (j - i), 0.5f * (a0 + a1)));
+            i = j;
+        }
+        if (line.Count < 2) return 0f;
+        float AftAt(float height)
+        {
+            int k = 0;
+            while (k < line.Count - 2 && line[k + 1].x < height) k++;
+            return line[k].y + (line[k + 1].y - line[k].y) * (height - line[k].x) / Mathf.Max(line[k + 1].x - line[k].x, 1e-4f);
+        }
+        float deck = -wing.deckBelowBoom, ce = Vector3.Dot(_pivot.TransformPoint(centre) - at, up);
+        float modelled = AftAt(ce) - AftAt(deck), bent = Mathf.Tan(wing.bentRakeDeg * Mathf.Deg2Rad) * (ce - deck);
+        float extra = Mathf.Max(0f, bent - modelled);
+        Debug.Log($"BoomRig: mast rake from the deck to the centre of effort ({ce - deck:F2} m up) is {Mathf.Atan2(modelled, ce - deck) * Mathf.Rad2Deg:F1}° " +
+                  $"in the model; close-hauled the bent mast ({wing.bentRakeDeg:F1}°) carries the sail's force {extra * 100f:F0} cm further aft.", this);
+        return extra;
+    }
+
+    // Where the wing model's force acts now, in the pivot's frame: lowered by twist, carried aft by the bent mast.
+    Vector3 CentreNow(float boomDeg)
+    {
+        Vector3 c = _windCentre;
+        float full = c.y - _sailBottom;
+        c.y = _sailBottom + full * (1f - Mathf.Clamp(wing.twist, 0f, SailWing.MaxTwist));
+        float aboveDeck = full + _sailBottom + wing.deckBelowBoom, now = c.y + wing.deckBelowBoom;
+        float height = aboveDeck > 0.1f ? Mathf.Clamp01(now / aboveDeck) : 1f;   // a bent beam: the offset grows as height²
+        float sheeted = 1f - Mathf.Clamp01(Mathf.InverseLerp(wing.bendFade.x, wing.bendFade.y, boomDeg));
+        // the mast bends with the load on it: the last steps' sail force, smoothed over 0.3 s (the mast does not follow
+        // every flutter), as a share of the force that bends it as far as the photographs show
+        _bendLoad += (WingForce.magnitude - _bendLoad) * (1f - Mathf.Exp(-Time.fixedDeltaTime / 0.3f));
+        float loaded = Mathf.Clamp01(_bendLoad / Mathf.Max(wing.bendFullForce, 1f));
+        BendAft = wing.bentRakeDeg > 0f ? _bendAft * sheeted * loaded * height * height : 0f;
+        c.z += BendAft;
+        return c;
     }
 
     float AxisInertia()
@@ -545,7 +611,7 @@ public class BoomRig : MassSource
     float WingTorque(Vector3 pivot, Vector3 axis, out float damping)
     {
         damping = 0f;
-        Vector3 centre = _pivot.TransformPoint(_windCentre);
+        Vector3 centre = _pivot.TransformPoint(CentreNow(Mathf.Abs(_theta) * Mathf.Rad2Deg));
         WingPoint = centre; WingForce = Vector3.zero; WingFill = 0f;
         var weather = WeatherController.Instance;
         if (weather == null || sailArea <= 0f) return 0f;

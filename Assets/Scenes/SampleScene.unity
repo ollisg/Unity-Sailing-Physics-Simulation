@@ -275,17 +275,33 @@ MonoBehaviour:
   extraTargets:
   - {fileID: 1077761006}
   extraTargetWeight: 1
-  lookAheadSeconds: 0.5
-  projectedLerpSpeed: 9.08
-  projectedWeightSpeed: 6.09
-  targetPointSpeed: 8.93
-  cameraPositionSpeed: 5.49
-  cameraRotationSpeed: 5.59
-  horizontalDefault: 11
-  verticalDefault: 2.5
-  relaxZoom: 0.058
+  fadeTime: 1
+  yawLag: 0.8
+  courseBlend: 0.3
+  turnLeadSeconds: 0.6
+  maxTurnLead: 35
+  lookAheadTime: 1.5
+  lookAheadMin: 2
+  lookAheadMax: 10
+  lookAheadWeight: 1
+  distance: 11
+  pitch: 12
+  minHeight: 1.2
+  slowZoomIn: 0.058
   fullSpeed: 4
-  boatMultiplier: 1.27
+  frameFill: 0.682
+  maxDistance: 40
+  lookLag: 0.3
+  verticalLag: 0.6
+  distanceLag: 0.5
+  snapDistance: 20
+  frameNearbyMarks: 0
+  markRange: 35
+  markAngle: 60
+  markWeight: 0.5
+  orbitSensitivity: 0.2
+  orbitReturnLag: 1
+  orbitSpringsBack: 1
 --- !u!4 &342466268 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -4913063265284743567, guid: 891ad2c3604404cd6826a6b22b12bfd2, type: 3}
@@ -454,7 +470,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::WeatherController
   windSpeed: 4.08
   windDirection: 34
-  windGradient: 1
+  windGradient: 0
   referenceHeight: 10
   roughnessLength: 0.0002
 --- !u!4 &780220569
@@ -3204,6 +3220,13 @@ MonoBehaviour:
     mastPullAt7: 0.23
     centreHeight: 0.364
     centreAft: 0.33
+    flat: 1
+    twist: 0
+    twistDrag: 8
+    bentRakeDeg: 10.6
+    deckBelowBoom: 0.64
+    bendFade: {x: 25, y: 70}
+    bendFullForce: 300
     attackDeg: 0
     liftCoefficient: 0
     dragCoefficient: 0
@@ -3244,6 +3267,9 @@ MonoBehaviour:
     comOffset: {x: 0, y: 0, z: 0}
   movingParts: []
   hollowFactor: 1.6
+  fittingsMass: 6.5
+  fittingsAftDown: {x: 0.47, y: 0.1}
+  fittingsSize: {x: 0.6, y: 0.1, z: 2}
   totalMass: 0
   inertiaScale: 1
   centerOfMassLocal: {x: 0, y: 0, z: 0}
@@ -3293,8 +3319,11 @@ MonoBehaviour:
   hikeOutKey: 15
   hikeInKey: 18
   hikeSpeed: 0.7
-  easeKey: 37
-  trimKey: 33
+  forwardKey: 37
+  aftKey: 33
+  moveSpeed: 0.5
+  sheetEaseKey: 63
+  sheetTrimKey: 64
   sheetSpeed: 30
   minSheetAngle: 0
   maxSheetAngle: 90
@@ -3303,6 +3332,15 @@ MonoBehaviour:
   rudderSpeed: 60
   maxRudderAngle: 30
   rudderReturnSpeed: 45
+  boardRaiseKey: 32
+  boardLowerKey: 20
+  boardSpeed: 0.5
+  flattenKey: 19
+  fillKey: 31
+  twistKey: 17
+  untwistKey: 40
+  flattenSpeed: 0.25
+  twistSpeed: 0.15
   showWindDial: 1
   windDialSize: 150
   maxWindSpeed: 20
@@ -3425,6 +3463,7 @@ MonoBehaviour:
     lift: {x: 0, y: 0, z: 0}
     drag: {x: 0, y: 0, z: 0}
   rudderAngle: 0
+  boardUp: 0
   waterDensity: 1025
   stallAngle: 14
   zeroLiftDrag: 0.012
@@ -3866,6 +3905,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SailorPose
   hike: 0
+  foreAft: 0
+  foreAftRange: {x: -0.55, y: 0.35}
   duck: 0
   hikeDamp: 0
 --- !u!114 &2028768297
@@ -3881,6 +3922,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SailorMassModel
   bodyMass: 80
+  clothingMass: 5
   fixAnimatorSettings: 1
   segments:
   - name: Head+Neck

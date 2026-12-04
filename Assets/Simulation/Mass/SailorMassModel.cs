@@ -47,6 +47,11 @@ public class SailorMassModel : MassSource
 
     [Tooltip("Sailor body mass in kg (ILCA 7 sailors are typically around 80 kg).")]
     [Min(1f)] public float bodyMass = 80f;
+    [Tooltip("Wet sailing clothing, hiking pants and buoyancy aid, carried with the body (Day 2017 adds 5 kg at the " +
+             "crew's centre of mass). Spread over the body segments in proportion to their mass.")]
+    [Min(0f)] public float clothingMass = 5f;
+    /// <summary>The sailor as the boat carries them: body plus clothing (kg).</summary>
+    public float TotalMass => bodyMass + clothingMass;
 
     [Tooltip("Set the Animator to Animate Physics and Always Animate, so the bones are up to " +
              "date in the physics step and keep moving when the sailor is off screen.")]
@@ -181,7 +186,7 @@ public class SailorMassModel : MassSource
         bool trunkFound = false;
         foreach (var s in segments)
         {
-            float m = bodyMass * s.massFraction;
+            float m = TotalMass * s.massFraction;
             if (!SegmentGeometry(s, out Vector3 c, out _, out _)) { orphan += m; continue; }
             if (!trunkFound && s.name == "Trunk") { trunkCom = c; trunkFound = true; }
             sum += c * m; mass += m;
@@ -254,7 +259,7 @@ public class SailorMassModel : MassSource
 
         foreach (var s in segments)
         {
-            float m = bodyMass * s.massFraction;
+            float m = TotalMass * s.massFraction;
             if (!SegmentGeometry(s, out Vector3 com, out Vector3 dir, out float len))
             {
                 orphanMass += m;

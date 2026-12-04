@@ -25,7 +25,7 @@ Split the way towing tanks split it:
 
     Re = U · L / ν          Cf = 0.075 / (log10 Re − 2)²          Rf = ½ ρ U² S Cf
 
-L = 3.79 m waterline length, S ≈ 2.96 m² wetted area, ν = 1.19e-6 m²/s.
+L = 3.79 m waterline length, S ≈ 3.02 m² wetted area at 167 kg, ν = 1.19e-6 m²/s.
 
 **Residuary**, mostly the energy that goes into the boat's own waves. There is no formula worth using for a dinghy, so it
 is a table: Day & Nixon (2014) towing tests of a Laser hull (total minus friction), interpolated by displaced volume.
@@ -50,7 +50,7 @@ resistance grows much more slowly: 112 N at 6 kn, 216 N at 9 kn.
 
 - *Measured:* the ratios above (hull only, upright, towed).
 - *Assumed:* the sailor's starting spot counts as level trim; moving them gives a static trim of
-  `80 kg · g · distance / pitch stiffness` (0.35 m forward is about 0.7° bow down, 0.55 m aft about 1° bow up); the drag
+  `85 kg · g · distance / pitch stiffness` (0.35 m forward is about 0.7° bow down, 0.55 m aft about 1° bow up); the drag
   changes linearly with that angle and stays put beyond the tested trims. The trim angles of the tank's conditions are
   the ones that reproduce its waterline lengths on this hull model.
 - *Left out:* the sail's own bow-down push (which a real sailor counters by sliding aft) does not enter this number, and
@@ -59,6 +59,19 @@ resistance grows much more slowly: 112 N at 6 kn, 216 N at 9 kn.
   planing on a 120° reach in 17 kn it gains 0.05 kn (7.58 -> 7.63) and lifts the bow from 1.5 to 2.2° (both measured
   before the 2026-12-04 sinkage fix, not repeated).
 
+**Heel** (switch Hull Hydrodynamics > Heel Resistance, plane buoyancy only). A heeled dinghy hull has less skin in the
+water, so less friction. At start-up the hull mesh is heeled both ways, sunk to the boat's weight and its wetted area
+read; the friction is multiplied by that ratio:
+
+| Heel | 0° | 5° | 10° | 15° | 20° | 30° | 45° |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Wetted area | 100 % | 97.7 % | 91.6 % | 84.7 % | 80.3 % | 76.7 % | 74.8 % |
+
+- *Measured on the model:* the ratios. Day (2017) estimates the change the same way, from a CAD model.
+- *Left out:* the change in wave-making (residuary) resistance with heel, which Day takes from the Delft series. It
+  works against the friction gain, so the gain from heel here is an **upper bound**.
+- *Seen in the speed variants:* holding 10° of windward heel on a 9 kn broad reach gained 0.05 kn.
+
 ## 2. Added mass
 
 A hull cannot accelerate without accelerating water too. It behaves as if it were heavier, differently in each direction.
@@ -66,11 +79,11 @@ Estimated by **strip theory**: slice the hull, use a simple 2-D result for each 
 
 | Direction | Per metre of hull | Result | Compare |
 | --- | --- | --- | --- |
-| Heave | 0.6 · ρ π b² / 2 | 637 kg | boat 156 kg |
-| Pitch | 0.6 · ρ π b² x² / 2 | 413 kg·m² | boat 281 |
-| Roll | 0.6 · ρ π b⁴ / 16 | 18 kg·m² | boat 111 |
-| Sway | ρ π T² / 2 | about 29 kg | |
-| Yaw | ρ π T² x² / 2 | about 19 kg·m² | |
+| Heave | 0.6 · ρ π b² / 2 | 660 kg | boat 167 kg |
+| Pitch | 0.6 · ρ π b² x² / 2 | 434 kg·m² | boat 285 |
+| Roll | 0.6 · ρ π b⁴ / 16 | 19 kg·m² | boat 112 |
+| Sway | ρ π T² / 2 | about 32 kg | |
+| Yaw | ρ π T² x² / 2 | about 22 kg·m² | |
 | Surge | 5 % of boat mass | 8 kg | |
 
 b = half beam of the slice, T = its draft, x = distance from the centre of flotation. The 0.6 is a judgement (flat-plate
@@ -116,26 +129,26 @@ At speed, water thrown down by the bottom holds part of the weight. The model ha
 **Steady attitude (from data).** The tank measured trim and rise against speed. At start-up the actual hull mesh is put
 at that trim and rise; whatever lift and moment buoyancy then fails to provide is taken to be hydrodynamic. Values for
 this boat are printed to the Console ("attitude calibration"). Why not just stiffness × angle: the pitch restoring moment
-is far from linear. At the boat's displacement it is 704 N·m at 2°, 1117 at 4° and only 1473 at 8°, where a linear
-estimate says 3348. The linear version made the boat stand on its tail above 6.5 kn.
+is far from linear. At the boat's displacement it is 729 N·m at 2°, 1163 at 4° and only 1548 at 8°, where a linear
+estimate says 3482. The linear version made the boat stand on its tail above 6.5 kn.
 
-The steady force for this boat (weight 1530 N), from the console printout:
+The steady force for this boat (weight 1638 N), from the console printout of 2026-12-04:
 
 | Speed | Rise | Steady force (+ up) |
 | --- | --- | --- |
-| 4 kn | -11 mm | -350 N |
-| 5 kn | -14 mm | -444 N |
-| 6 kn | -5 mm | -264 N |
-| 7 kn | +10 mm | +46 N |
-| 8 kn | +21 mm | +269 N |
-| 9 kn | +30 mm | +415 N |
+| 4 kn | -11 mm | -356 N |
+| 5 kn | -14 mm | -447 N |
+| 6 kn | -5 mm | -255 N |
+| 7 kn | +10 mm | +70 N |
+| 8 kn | +21 mm | +300 N |
+| 9 kn | +30 mm | +451 N |
 
 A negative force is the suction that pulls a hull down below planing speed.
 
 **A side effect to know about (assumed, not measured).** The steady force acts on the hull's centre plane, while the
 upthrust moves to the low side when the boat heels. So the part of the righting moment that comes from the hull's shape
-(not the sailor's hiking) grows or shrinks with the upthrust: worked out from the forces above, about 25 to 30 % more at
-4.5 to 5.5 kn and about 18 to 27 % less at 8 to 9 kn. The tank tests were upright, so nothing says how the real dynamic
+(not the sailor's hiking) grows or shrinks with the upthrust: worked out from the forces above, about 23 to 27 % more at
+4.5 to 5.5 kn and about 18 to 28 % less at 8 to 9 kn. The tank tests were upright, so nothing says how the real dynamic
 pressure acts on a heeled hull.
 
 **Changes around it (from theory).** The speed part of Savitsky's (1964) flat planing plate,
@@ -154,8 +167,17 @@ grow below it). Without it, waves could pump the boat into a stern-standing atti
 
 ## 6. Hull side force, board and rudder
 
+- **Blade size from the mesh.** Area, mean chord and the quarter-chord line of board and rudder are measured strip by
+  strip on the blade's outline; the board counts only below the hull's bottom (8.9 cm of the mesh sits inside the hull).
+  Board: span 0.709 m, area 0.264 m², aspect ratio 3.0 with the hull as end plate. Rudder: 0.747 m, 0.152 m², 4.8.
+  Until 2026-12-04 the chord came from the raked blade's bounding box: 0.352 and 0.193 m².
 - Water crossing the hull sideways: `½ ρ Cd A v |v|`, Cd = 1.0, A = 0.24 m² underwater side area.
 - Hull as a very short wing (slender-body theory): `Y = (π/2) ρ T² U v`, applied forward of the middle.
+- **The hull's turning moment at leeway** (switch Day Yaw Moment). A slender hull moving a little sideways is also
+  turned (the Munk moment). The lever of the side force above gave only about half of Day's (2017, eq. 13-14) value, so a
+  pure couple tops it up: `N = (π/2) ρ U v N0`, `N0 = 0.0002164 · mass − 0.014572`, times
+  `1 + 0.00966 φ + 0.00134 φ²` for heel φ in degrees (held at 35° beyond that). *From Day's regression, not measured
+  here.* In the speed variants it changes the speed by 0.01 kn or less and the rudder angle by 0.1 to 0.2°.
 - Foils: aspect ratio now follows the **wet** span (a half-raised rudder is a worse wing), the centreboard's **downwash**
   turns the flow reaching the rudder (60 % of the far-wake value), and both foils carry added mass.
 - **Raising the centreboard** (`FoilForces.boardUp`, R / F, up to 75 %): the span below the hull gets shorter from the
@@ -165,6 +187,9 @@ grow below it). Without it, waves could pump the boat into a stern-standing atti
   coefficient (0.012 on its planform area) is an estimate, and the 3 kg it moves is ignored.
 
 ## How it is checked
+
+Hydrodynamics category on 2026-12-04 with the 167 kg boat: 97.1 %, 11/11; tow forces within 0.4 % of the tank at this
+volume (6.9 to 229 N at 2 to 9 kn); head-sea push mean 4.83 kn, lowest 2.20. Details below are of earlier runs.
 
 `Tools > Boat > Tests` (see [test-suite.md](test-suite.md)), output `BuoyancyTests/hydro_report.txt`.
 
@@ -237,6 +262,8 @@ above were not repeated.
 | Changing planing lift | Flat-plate theory with a judgement factor |
 | Couple fade, centre of changing lift | Assumed |
 | Side force, cross-flow, downwash | Textbook approximations |
+| Friction with heel | Wetted area measured on the mesh; wave-making change left out |
+| Hull yaw moment at leeway | Day's regression |
 
 **Note on the sinkage data.** Until 2026-12-04 the sinkage rows in `BuoyancyTests/reference/day_nixon_2014_reference.csv`
 were wrong: Figure 5 of the paper draws sinkage and trim in one plot with two axes, and the rows held the trim curve read
@@ -246,10 +273,9 @@ sinkage at 2 kn, its lowest speed; the model goes linearly to zero at rest (assu
 
 ## Still missing
 
-- Resistance changes with heel, leeway, the trimming push of the sail, and in a seaway (only what the motions
-  themselves add). Trim from the sailor moving fore and aft is included, roughly (section 1).
+- Wave-making resistance changes with heel; any resistance change with leeway, the trimming push of the sail, and in a
+  seaway (only what the motions themselves add). Friction with heel and the sailor's fore-aft trim are in (section 1).
 - How the dynamic sinking and lifting force acts on a heeled hull (section 5).
-- Wind drag on hull and sailor.
 - The boat's own wave interacting with it, and spray.
 - Ventilation of rudder and board near the surface.
 - Frequency dependence and memory of added mass and damping.

@@ -1,121 +1,203 @@
-BUOYANCY TEST  2026-12-01 17:27
+BUOYANCY TEST  2026-12-04 12:12
    buoyancy model: Columns (20x8 columns)
-1. STATIC   mass 155.5 kg, water 1025 kg/m³
-   displaced volume 0.1517 m³   expected m/ρ 0.1517 m³   error +0.0 %
-   draft 8.9 cm   heel -0.03°   pitch 0.38°   (Day & Nixon 2014: 8.9 cm at 150 kg, 9.4 cm at 160 kg)
-   whole-boat centre of mass from the centreline at hike 0: 0.0 cm   PASS (limit 1 cm, about 0.3° of heel per cm)
-   waterplane area 2.98 m²   BM 1.499 m   G above B 0.449 m   GM (roll) 1.050 m   GM (pitch) 14.99 m
-   DIAG  B sideways of centreline +0.3 cm   G sideways 0.0 cm   mast is +0.92 m along HullForward
-   MASS  along the hull relative to B (+ = forward): whole boat G +0.1 cm   (B at level trim differs by the floating pitch)
-      Hull1                    59.0 kg   +47.1 cm from B   pulls G +17.8 cm vs the rest
-      Mast                      6.0 kg   +97.8 cm from B   pulls G +3.8 cm vs the rest
-      Cube                      3.0 kg   +29.4 cm from B   pulls G +0.6 cm vs the rest
-      Cube.001                  2.0 kg   -179.0 cm from B   pulls G -2.3 cm vs the rest
-      BoomRig                   5.5 kg   +8.9 cm from B   pulls G +0.3 cm vs the rest
-      SailorMassModel          80.0 kg   -39.1 cm from B   pulls G -20.2 cm vs the rest
-   hull at the waterline, level trim: length 3.78 m (Day & Nixon: 3.78)   beam 1.08 m (Day & Nixon: 1.10)   centre of buoyancy 55.1 % from the bow (Day & Nixon: 53.3 %)
-   at the boat's own floating trim (+0.38° bow up) the centre of buoyancy is 56.5 % from the bow: it sits under the centre of mass, so it shows where the weights are, not the hull shape
-   form coefficients (Day 2017 Table 2, ours vs measured Laser):  Cp 0.579 (0.526)   Cm 0.728 (0.756)   LCB/LCF 0.992 (0.943)   centre of flotation 55.5 % from the bow
-   dimensionless sizes:  ∇^(2/3)/Aw 0.095 (0.102)   Bwl/Tc 12.27 (11.98)   Bwl/Lwl 0.285 (0.291)   ∇^(1/3)/Lwl 0.141 (0.142)
+1. STATIC   mass 167.0 kg, water 1025 kg/m³
+   displaced volume 0.1629 m³   expected m/ρ 0.1629 m³   error +0.0 %
+   draft 9.4 cm   heel -0.03°   pitch 0.45°   (Day & Nixon 2014: 8.9 cm at 150 kg, 9.4 cm at 160 kg)
+   whole-boat centre of mass from the centreline at hike 0: 0.0 cm   100 % (limit 1 cm, about 0.3° of heel per cm)
+   waterplane area 2.98 m²   BM 1.395 m   G above B 0.430 m   GM (roll) 0.965 m   GM (pitch) 13.94 m
+   DIAG  B sideways of centreline +1.0 cm   G sideways 0.0 cm   mast is +0.92 m along HullForward
+   MASS  along the hull relative to B (+ = forward): whole boat G +0.3 cm   (B at level trim differs by the floating pitch)
+      Hull1                    59.0 kg   +48.5 cm from B   pulls G +17.0 cm vs the rest
+      Mast                      6.0 kg   +99.2 cm from B   pulls G +3.6 cm vs the rest
+      Cube                      3.0 kg   +30.8 cm from B   pulls G +0.5 cm vs the rest
+      Cube.001                  2.0 kg   -177.6 cm from B   pulls G -2.1 cm vs the rest
+      fittings                  6.5 kg   +1.5 cm from B   pulls G 0.0 cm vs the rest
+      BoomRig                   5.5 kg   +10.3 cm from B   pulls G +0.3 cm vs the rest
+      SailorMassModel          85.0 kg   -37.7 cm from B   pulls G -19.4 cm vs the rest
+   hull at the waterline, level trim: length 3.82 m (Day & Nixon: 3.80)   beam 1.09 m (Day & Nixon: 1.11)   centre of buoyancy 55.1 % from the bow (Day & Nixon: 53.1 %)
+   at the boat's own floating trim (+0.45° bow up) the centre of buoyancy is 56.8 % from the bow: it sits under the centre of mass, so it shows where the weights are, not the hull shape
+   form coefficients (Day 2017 Table 2, ours vs measured Laser):  Cp 0.582 (0.537)   Cm 0.729 (0.758)   LCB/LCF 0.993 (0.940)   centre of flotation 55.5 % from the bow
+   dimensionless sizes:  ∇^(2/3)/Aw 0.100 (0.104)   Bwl/Tc 11.93 (11.60)   Bwl/Lwl 0.287 (0.291)   ∇^(1/3)/Lwl 0.143 (0.144)
    UNDERWATER VOLUME ALONG THE HULL (bow first, 40 stations; 100 % = displaced volume)
      from bow   section area   waterline width   deepest point   share of volume
-        2.6 %         20 cm²          18 cm         1.1 cm         0.1 %
-       11.2 %        122 cm²          36 cm         4.6 cm         0.9 %
-       19.8 %        299 cm²          72 cm         6.8 cm         2.1 %
-       28.4 %        440 cm²          72 cm         7.9 cm         3.1 %
-       37.0 %        523 cm²          90 cm         8.3 cm         3.7 %
-       45.6 %        578 cm²          90 cm         8.3 cm         4.0 %
-       54.2 %        668 cm²         108 cm         8.9 cm         4.7 %
-       62.8 %        693 cm²         108 cm         9.0 cm         4.8 %
-       71.4 %        626 cm²         108 cm         8.0 cm         4.4 %
-       80.0 %        455 cm²          90 cm         5.9 cm         3.2 %
-       88.6 %        274 cm²          72 cm         4.3 cm         1.9 %
-       97.2 %         59 cm²          54 cm         1.3 cm         0.4 %
-     volume in the bow third 18.6 %   middle third 51.6 %   stern third 29.8 %   (centre of buoyancy 55.1 % from the bow; real Laser 53.3 %)
-2a. HEAVE   lift 2 cm   period 0.456 s   hydrostatic estimate 0.453 s (+0.6 %)   damping ratio ζ ≈ 0.09   (8 peaks)
-   The estimate has no added mass (water moving with the hull), so a real hull bounces a bit slower.
+        5.3 %         27 cm²          18 cm         1.5 cm         0.2 %
+       13.8 %        136 cm²          36 cm         4.9 cm         0.9 %
+       22.4 %        326 cm²          72 cm         7.1 cm         2.1 %
+       30.9 %        467 cm²          72 cm         8.3 cm         3.0 %
+       39.4 %        557 cm²          90 cm         8.7 cm         3.6 %
+       47.9 %        612 cm²          99 cm         8.7 cm         4.0 %
+       56.5 %        709 cm²         108 cm         9.3 cm         4.6 %
+       65.0 %        734 cm²         108 cm         9.3 cm         4.8 %
+       73.5 %        667 cm²         108 cm         8.4 cm         4.3 %
+       82.0 %        489 cm²          90 cm         6.2 cm         3.2 %
+       90.6 %        306 cm²          90 cm         4.7 cm         2.0 %
+       99.1 %         80 cm²          54 cm         1.7 cm         0.5 %
+     volume in the bow third 15.5 %   middle third 49.6 %   stern third 34.9 %   (centre of buoyancy 55.1 % from the bow; real Laser 53.3 %)
+
+1b. LASER HULL FORM at the paper's displacements and trims (Day & Nixon 2014 Tables 1-2; hull only, level or pitched, flat water, same volume as the paper)
+   150 L level                  Lwl 3.780 (3.763)   Bwl 1.078 (1.095)   Aw 2.979 (2.813)   draught 0.087 (0.089)   wetted n/a (plane mode only) (2.904)   LCB 0.551 (0.535)   LCF 0.555 (0.565)
+   160 L level                  Lwl 3.809 (3.791)   Bwl 1.091 (1.103)   Aw 2.979 (2.859)   draught 0.091 (0.094)   wetted n/a (plane mode only) (2.959)   LCB 0.551 (0.532)   LCF 0.555 (0.565)
+   170 L level                  Lwl 3.833 (3.812)   Bwl 1.104 (1.111)   Aw 2.979 (2.901)   draught 0.094 (0.099)   wetted n/a (plane mode only) (3.012)   LCB 0.551 (0.529)   LCF 0.555 (0.565)
+   growth 150 -> 170 L, % of the 160 L value:  waterline length 1.39 % (paper 1.29 %)   waterplane area 0.00 % (paper 3.08 %)
+   160 L bow-down trim          pitch 2.2° bow down (set so that Lwl = 3.455 m)   Bwl 1.043 (1.076)   Aw 2.823 (2.572)   draught 0.112 (0.117)   wetted n/a (2.711)   LCB 0.496 (0.513)   LCF 0.551 (0.570)   [Cp 0.643, Cm 0.617: not graded]
+   160 L extreme bow-down trim  pitch 2.5° bow down (set so that Lwl = 3.379 m)   Bwl 1.036 (1.066)   Aw 2.823 (2.504)   draught 0.116 (0.124)   wetted n/a (2.653)   LCB 0.492 (0.509)   LCF 0.568 (0.571)   [Cp 0.639, Cm 0.616: not graded]
+   160 L stern-down trim        pitch 1.2° stern down (set so that Lwl = 3.603 m)   Bwl 1.119 (1.116)   Aw 2.823 (2.827)   draught 0.096 (0.094)   wetted n/a (2.910)   LCB 0.590 (0.592)   LCF 0.556 (0.582)   [Cp 0.562, Cm 0.738: not graded]
+2a. HEAVE   lift 2 cm   period 1.075 s   hydrostatic estimate 0.469 s (+129.3 %)   damping ratio ζ ≈ 0.31   (2 peaks)
+   With 660 kg of added mass and damping ratio 0.30 the expected period is 1.094 s (-1.7 %).
 3. HEEL     hike   G side shift   heel     predicted (small angle)   righting moment
-            0 %       0.0 cm     0.00°     0.00°                       0 N·m
-           25 %     -11.1 cm    10.64°     6.03°                       6 N·m
-           50 %     -28.0 cm   (static only: capsizes in flat water without sail force, see the righting curve)
-           75 %     -39.7 cm   (static only: capsizes in flat water without sail force, see the righting curve)
-           100 %     -48.3 cm   (static only: capsizes in flat water without sail force, see the righting curve)
+            0 %       0.0 cm    -0.03°     0.00°                       0 N·m
+           25 %     -11.0 cm    10.33°     6.49°                      13 N·m
+           50 %     -27.8 cm   (static only: capsizes in flat water without sail force, see the righting curve)
+           75 %     -39.3 cm   (static only: capsizes in flat water without sail force, see the righting curve)
+           100 %     -47.8 cm   (static only: capsizes in flat water without sail force, see the righting curve)
    Small-angle prediction should match at low heel; at larger heel the real hull shape takes over.
-   hiking moment at full hike 736 N·m (Taylor et al., Southampton: 712 ± 38 N·m for hiking poses)
+   hiking moment at full hike 782 N·m with a 85 kg sailor, clothes included (Taylor: 712 ± 38 N·m at about 79.4 kg, so 762 N·m at ours)
    crew centre of mass at full hike 0.938 m from the centreline (Day 2017 upper limit for a 1.83 m sailor 0.956 m)
 3c. RIGHTING  static hull curve, flat water, no sail force, sailor ducked (hike 0)
-   GM from the curve slope (±4°) 0.882 m (waterplane estimate in step 1: 1.050 m)   max righting arm 0.209 m (318 N·m) at 28°   angle of vanishing stability 60°
-   GM from the curve slope at ±2° / ±4° / ±6° / ±8°:  0.949 m  0.882 m  0.783 m  0.722 m   (waterplane estimate 1.050 m)
-   righting moment N·m at  10°: 181  20°: 300  30°: 312  40°: 208  60°: -10  90°: -2475
+   GM from the curve slope (±4°) 0.874 m (waterplane estimate in step 1: 0.965 m)   max righting arm 0.211 m (346 N·m) at 26°   angle of vanishing stability 62°
+   GM from the curve slope at ±2° / ±4° / ±6° / ±8°:  0.912 m  0.874 m  0.770 m  0.708 m   (waterplane estimate 0.965 m)
+   righting moment N·m at  10°: 195  20°: 329  30°: 336  40°: 232  60°: 20  90°: -2186
    righting arm at exactly upright 0.0 cm (zero if the buoyancy is laterally centred)
-   initial roll stiffness check: GM from the curve slope at ±2° 0.949 m vs waterplane estimate on the fine 40x16 grid 0.916 m (coarse 10x4 grid: 1.050 m)
-   hull restoring moment at 7.5° heel 147 N·m (Taylor 2021: about 200 N·m for a Laser)
+   initial roll stiffness check: GM from the curve slope at ±2° 0.912 m vs waterplane estimate on the fine 40x16 grid 0.899 m (coarse 10x4 grid: 0.965 m)
+   hull restoring moment at 7.5° heel 155 N·m (Taylor 2021: about 200 N·m for a Laser)
    hike   static equilibrium heel   dynamic test heel
     0 %                   0.0°           0.0°
-   25 %                  10.7°          10.6°
-   50 %                  88.8°        not run
-   75 %                  88.7°        not run
-   100 %                  88.5°        not run
+   25 %                  10.4°          10.3°
+   50 %                  89.1°        not run
+   75 %                  89.0°        not run
+   100 %                  88.7°        not run
    Static equilibrium = where the hull's righting arm balances the sailor's shifted weight. If it matches the dynamic heel,
    the hull's static curve alone explains the result; if not, something dynamic (drag, settling) does.
 3b. SYMMETRY the model is mirrored for negative hike, so +h and -h must give opposite results
-           hike ±h   G from centreline +h / -h    heel +h / -h        result
-             25 %    -11.1 /   11.1 cm       10.63 / -10.67°   PASS
-   PASS = centre of mass within 1 cm and heel within 1° of exactly opposite.
+           hike ±h   G from centreline +h / -h    heel +h / -h        grade
+             25 %    -11.0 /   11.0 cm       10.33 / -10.35°   100 %
+   grade: the worse of centre of mass (limit 1 cm) and heel (limit 1°) against exactly opposite.
 4. GRID     20x8 -> 40x16 columns
-   volume 0.1517 -> 0.1517 m³ (+0.0 %)   heel at 25 % hike 10.64° -> 8.93°
+   volume 0.1629 -> 0.1629 m³ (+0.0 %)   heel at 25 % hike 10.32° -> 8.73°
 
-SCORECARD   each check scores 100 % inside its limit and falls linearly to 0 % at 4 x the limit; weights 1 or 2
+SCORECARD   each check: 100 % exactly on the reference, 75 % at the limit, 0 % at 4 x the limit; weights 0.5, 1 or 2
   Physics laws (the model against theory and against itself)
-     100 %  PASS  Archimedes: displaced volume = mass / water density
-                measured 0.152   reference 0.152 m³   error 0.0 %   limit ≤ 0.5 %
-     100 %  PASS  Floats level in flat water: heel at hike 0
+   100 %                 Archimedes: displaced volume = mass / water density
+                measured 0.163   reference 0.163 m³   error 0.0 %   limit ≤ 0.5 %
+    97 %                 Floats level in flat water: heel at hike 0
                 measured 0.026   reference 0 °   error 0.026 °   limit ≤ 0.25 °
-     100 %  PASS  Floats level in flat water: pitch
-                measured 0.382   reference 0 °   error 0.382 °   limit ≤ 0.5 °
-     100 %  PASS  Whole-boat centre of mass on the centreline at hike 0
-                measured 0.007   reference 0 cm   error 0.007 cm   limit ≤ 1 cm
-     100 %  PASS  Heave period (2 cm drop) vs hydrostatic estimate 2π√(m / ρ g A)
-                measured 0.456   reference 0.453 s   error 0.6 %   limit ≤ 3 %
-     100 %  PASS  Initial roll stiffness: GM from the curve slope (±2°) vs GM from the waterplane (fine grid)
-                measured 0.949   reference 0.916 m   error 3.6 %   limit ≤ 5 %
-     100 %  PASS  Upright balance: sideways gap between centre of buoyancy and centre of mass
-                measured 0.02   reference 0 cm   error 0.02 cm   limit ≤ 0.5 cm
-     100 %  PASS  Settled heel matches the static curve at 0 % hike
-                measured 0   reference 0.012 °   error 0.012 °   limit ≤ 1.5 °
-     100 %  PASS  Settled heel matches the static curve at 25 % hike
-                measured 10.643   reference 10.677 °   error 0.034 °   limit ≤ 1.5 °
-     100 %  PASS  Mirror symmetry at ±25 % hike: centre of mass
-                measured 0.018   reference 0 cm   error 0.018 cm   limit ≤ 1 cm
-     100 %  PASS  Mirror symmetry at ±25 % hike: heel
-                measured 0.039   reference 0 °   error 0.039 °   limit ≤ 1 °
-       0 %        Column grid independence: heel at 25 % hike, 20x8 vs 40x16 columns
-                measured 10.639   reference 8.927 °   error 19.2 %   limit ≤ 3 %
-    -> 93.3 %  (11/12 checks within limit)
+    77 %                 Floats level in flat water: pitch
+                measured 0.452   reference 0 °   error 0.452 °   limit ≤ 0.5 °
+   100 %                 Whole-boat centre of mass on the centreline at hike 0
+                measured 0.006   reference 0 cm   error 0.006 cm   limit ≤ 1 cm
+    93 %                 Heave period (2 cm drop) vs 2π√((m + added mass) / ρ g A) / √(1 − ζ²)
+                measured 1.075   reference 1.094 s   error 1.7 %   limit ≤ 6 %
+    93 %                 Initial roll stiffness: GM from the curve slope (±2°) vs GM from the waterplane (fine grid)
+                measured 0.912   reference 0.899 m   error 1.4 %   limit ≤ 5 %
+    99 %                 Upright balance: sideways gap between centre of buoyancy and centre of mass
+                measured 0.018   reference 0 cm   error 0.018 cm   limit ≤ 0.5 cm
+   100 %                 Settled heel matches the static curve at 0 % hike
+                measured 0.026   reference 0.012 °   error 0.014 °   limit ≤ 1.5 °
+    98 %                 Settled heel matches the static curve at 25 % hike
+                measured 10.331   reference 10.438 °   error 0.106 °   limit ≤ 1.5 °
+   100 %                 Mirror symmetry at ±25 % hike: centre of mass
+                measured 0.016   reference 0 cm   error 0.016 cm   limit ≤ 1 cm
+   100 %                 Mirror symmetry at ±25 % hike: heel
+                measured 0.018   reference 0 °   error 0.018 °   limit ≤ 1 °
+     0 %  OUTSIDE LIMIT  Column grid independence: heel at 25 % hike, 20x8 vs 40x16 columns
+                measured 10.319   reference 8.731 °   error 18.2 %   limit ≤ 3 %
+    -> grade 89.5 %  (11/12 checks within limit)
   Real Laser (the model against published Laser data: Day & Nixon 2014, Day 2017, Taylor 2021)
-     100 %  PASS  Waterline length
-                measured 3.785   reference 3.778 m   error 0.2 %   limit ≤ 5 %
-     100 %  PASS  Waterline beam
-                measured 1.08   reference 1.099 m   error 1.7 %   limit ≤ 5 %
-      97 %        Centre of buoyancy, fraction of waterline length from the bow
-                measured 0.551   reference 0.533    error 3.3 %   limit ≤ 3 %
-      67 %        Prismatic coefficient Cp (Day 2017 Table 2: fullness of the ends)
-                measured 0.579   reference 0.526    error 10.0 %   limit ≤ 5 %
-     100 %  PASS  Midship section coefficient Cm (Day 2017 Table 2)
-                measured 0.728   reference 0.756    error 3.8 %   limit ≤ 5 %
-      76 %        LCB / LCF from the bow (Day 2017 Table 2)
-                measured 0.992   reference 0.943    error 5.2 %   limit ≤ 3 %
-     100 %  PASS  Waterplane area
-                measured 2.979   reference 2.838 m²   error 5.0 %   limit ≤ 5 %
-     100 %  PASS  Draft of the hull at rest
-                measured 0.088   reference 0.092 m   error 4.0 %   limit ≤ 5 %
-     100 %  PASS  Hiking moment at full hike (Taylor et al.: 712 ± 38 N·m)
-                measured 736.032   reference 712 N·m   error 3.4 %   limit ≤ 8 %   sailor mass and class not stated in the source
-     100 %  PASS  Crew lever arm at full hike (Day 2017 limit: 0.95 x 0.55 x 1.829 m)
+    97 %                 Waterline length
+                measured 3.817   reference 3.797 m   error 0.5 %   limit ≤ 5 %
+    95 %                 Waterline beam
+                measured 1.095   reference 1.105 m   error 0.9 %   limit ≤ 5 %
+    69 %  OUTSIDE LIMIT  Centre of buoyancy, fraction of waterline length from the bow
+                measured 0.551   reference 0.531    error 3.7 %   limit ≤ 3 %
+    57 %  OUTSIDE LIMIT  Prismatic coefficient Cp (Day 2017 Table 2: fullness of the ends)
+                measured 0.582   reference 0.537    error 8.5 %   limit ≤ 5 %
+    81 %                 Midship section coefficient Cm (Day 2017 Table 2)
+                measured 0.729   reference 0.758    error 3.8 %   limit ≤ 5 %
+    53 %  OUTSIDE LIMIT  LCB / LCF from the bow (Day 2017 Table 2)
+                measured 0.993   reference 0.94    error 5.6 %   limit ≤ 3 %
+    81 %                 Waterplane area
+                measured 2.979   reference 2.871 m²   error 3.8 %   limit ≤ 5 %
+    81 %                 Draft of the hull at rest
+                measured 0.092   reference 0.095 m   error 3.8 %   limit ≤ 5 %
+    92 %                 Hiking moment at full hike, per sailor mass (Taylor: 712 ± 38 N·m at 79.4 kg)
+                measured 782.047   reference 762.217 N·m   error 2.6 %   limit ≤ 8 %   same pose family; the subject's height differs
+    95 %                 Crew lever arm at full hike (Day 2017 limit: 0.95 x 0.55 x 1.829 m)
                 measured 0.938   reference 0.956 m   error 1.9 %   limit ≤ 10 %
-      74 %        Hull restoring moment at 7.5° of heel (Taylor thesis: about 200 N·m, rough figure, conditions not stated)
-                measured 146.571   reference 200 N·m   error 26.7 %   limit ≤ 15 %   single rounded figure, boat mass and crew not stated
-    -> 92.1 %  (7/11 checks within limit)
-  OVERALL BUOYANCY ACCURACY  92.8 %   (18/23 checks within limit)   physics laws 93.3 %   real Laser 92.1 %
+    62 %  OUTSIDE LIMIT  Hull restoring moment at 7.5° of heel (Taylor thesis: about 200 N·m, rough figure, conditions not stated)
+                measured 154.508   reference 200 N·m   error 22.7 %   limit ≤ 15 %   single rounded figure, boat mass and crew not stated
+    -> grade 78.6 %  (7/11 checks within limit)
+  Laser hull form at the paper's displacements and trims (Day & Nixon 2014 Tables 1-2)
+    98 %                 150 L level: waterline length
+                measured 3.78   reference 3.763 m   error 0.5 %   limit ≤ 5 %
+    92 %                 150 L level: waterline beam
+                measured 1.078   reference 1.095 m   error 1.5 %   limit ≤ 5 %
+    70 %  OUTSIDE LIMIT  150 L level: waterplane area
+                measured 2.979   reference 2.813 m²   error 5.9 %   limit ≤ 5 %
+    91 %                 150 L level: hull draught
+                measured 0.087   reference 0.089 m   error 1.7 %   limit ≤ 5 %
+    75 %                 150 L level: centre of buoyancy from the bow / Lwl
+                measured 0.551   reference 0.535    error 3.0 %   limit ≤ 3 %
+    86 %                 150 L level: centre of flotation from the bow / Lwl
+                measured 0.555   reference 0.565    error 1.7 %   limit ≤ 3 %
+    98 %                 160 L level: waterline length
+                measured 3.809   reference 3.791 m   error 0.5 %   limit ≤ 5 %
+    95 %                 160 L level: waterline beam
+                measured 1.091   reference 1.103 m   error 1.1 %   limit ≤ 5 %
+    79 %                 160 L level: waterplane area
+                measured 2.979   reference 2.859 m²   error 4.2 %   limit ≤ 5 %
+    83 %                 160 L level: hull draught
+                measured 0.091   reference 0.094 m   error 3.4 %   limit ≤ 5 %
+    71 %  OUTSIDE LIMIT  160 L level: centre of buoyancy from the bow / Lwl
+                measured 0.551   reference 0.532    error 3.5 %   limit ≤ 3 %
+    85 %                 160 L level: centre of flotation from the bow / Lwl
+                measured 0.555   reference 0.565    error 1.8 %   limit ≤ 3 %
+    97 %                 170 L level: waterline length
+                measured 3.833   reference 3.812 m   error 0.5 %   limit ≤ 5 %
+    97 %                 170 L level: waterline beam
+                measured 1.104   reference 1.111 m   error 0.7 %   limit ≤ 5 %
+    86 %                 170 L level: waterplane area
+                measured 2.979   reference 2.901 m²   error 2.7 %   limit ≤ 5 %
+    76 %                 170 L level: hull draught
+                measured 0.094   reference 0.099 m   error 4.9 %   limit ≤ 5 %
+    65 %  OUTSIDE LIMIT  170 L level: centre of buoyancy from the bow / Lwl
+                measured 0.551   reference 0.529    error 4.2 %   limit ≤ 3 %
+    85 %                 170 L level: centre of flotation from the bow / Lwl
+                measured 0.555   reference 0.565    error 1.8 %   limit ≤ 3 %
+    95 %                 Hull growth 150 -> 170 L: waterline length (% of the 160 L value)
+                measured 1.386   reference 1.293 pp   error 0.094 pp   limit ≤ 0.5 pp
+    23 %  OUTSIDE LIMIT  Hull growth 150 -> 170 L: waterplane area (% of the 160 L value)
+                measured 0   reference 3.078 pp   error 3.078 pp   limit ≤ 1 pp
+    85 %                 160 L bow-down trim: waterline beam
+                measured 1.043   reference 1.076 m   error 3.0 %   limit ≤ 5 %
+    70 %  OUTSIDE LIMIT  160 L bow-down trim: waterplane area
+                measured 2.823   reference 2.572 m²   error 9.7 %   limit ≤ 8 %
+    89 %                 160 L bow-down trim: hull draught
+                measured 0.112   reference 0.117 m   error 4.5 %   limit ≤ 10 %
+    79 %                 160 L bow-down trim: centre of buoyancy from the bow / Lwl
+                measured 0.496   reference 0.513    error 3.4 %   limit ≤ 4 %
+    80 %                 160 L bow-down trim: centre of flotation from the bow / Lwl
+                measured 0.551   reference 0.57    error 3.3 %   limit ≤ 4 %
+    86 %                 160 L extreme bow-down trim: waterline beam
+                measured 1.036   reference 1.066 m   error 2.8 %   limit ≤ 5 %
+    60 %  OUTSIDE LIMIT  160 L extreme bow-down trim: waterplane area
+                measured 2.823   reference 2.504 m²   error 12.7 %   limit ≤ 8 %
+    84 %                 160 L extreme bow-down trim: hull draught
+                measured 0.116   reference 0.124 m   error 6.5 %   limit ≤ 10 %
+    79 %                 160 L extreme bow-down trim: centre of buoyancy from the bow / Lwl
+                measured 0.492   reference 0.509    error 3.3 %   limit ≤ 4 %
+    96 %                 160 L extreme bow-down trim: centre of flotation from the bow / Lwl
+                measured 0.568   reference 0.571    error 0.6 %   limit ≤ 4 %
+    99 %                 160 L stern-down trim: waterline beam
+                measured 1.119   reference 1.116 m   error 0.2 %   limit ≤ 5 %
+   100 %                 160 L stern-down trim: waterplane area
+                measured 2.823   reference 2.827 m²   error 0.2 %   limit ≤ 8 %
+    96 %                 160 L stern-down trim: hull draught
+                measured 0.096   reference 0.094 m   error 1.7 %   limit ≤ 10 %
+    97 %                 160 L stern-down trim: centre of buoyancy from the bow / Lwl
+                measured 0.59   reference 0.592    error 0.4 %   limit ≤ 4 %
+    72 %  OUTSIDE LIMIT  160 L stern-down trim: centre of flotation from the bow / Lwl
+                measured 0.556   reference 0.582    error 4.5 %   limit ≤ 4 %
+    -> grade 82.1 %  (28/35 checks within limit)
+  OVERALL BUOYANCY GRADE  83.7 %   (46/58 checks within limit)   physics laws 89.5 %   real Laser 78.6 %   Laser hull form 82.1 %
   Not graded yet because there is no reference number in the thesis folder: the shape of the righting curve beyond 10°,
-  heave damping and added mass (the damping is a placeholder), wave response, and the hull's drag.
+  heave damping and added mass (estimates, no measurement of an ILCA), wave response. Towing resistance and trim: hydro_report.txt.

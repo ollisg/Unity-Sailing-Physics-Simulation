@@ -10,6 +10,10 @@ using UnityEngine;
 ///   Drag = viscous + induced, CL² (1/(π AR) + 0.005).
 /// - Separated flow (large α): a curved plate. A force across the chord, plus a smaller pull towards the mast.
 /// - The two are blended over the stall. Below a few degrees the soft sail cannot hold its shape: it luffs.
+/// - Depowering (Day 2017): Flat keeps only that share of the attached lift; Twist lets the top of the sail fall off,
+///   which lowers the centre of effort by that share and raises the induced drag by 1 + 8 t².
+/// - The unstayed mast bends under sheet load: close-hauled the force acts further aft than on the straight mast of the
+///   model, by more the larger the sail force (BoomRig applies it).
 ///
 /// Where the numbers come from (docs/sail-model.md): lift slope from lifting-line theory; maximum lift, its loss with
 /// the boom eased, the stall range and the viscous drag fitted to the ORC mainsail table quoted by Day (2017); the plate
@@ -56,6 +60,32 @@ public class SailWing
     [Tooltip("Distance aft of the mast, as a share of the foot length (Day 2017).")]
     [Range(0.1f, 0.6f)] public float centreAft = 0.33f;
 
+    [Header("Depowering (Day 2017)")]
+    [Tooltip("Share of the attached-flow lift the sail makes: 1 = full, 0.6 = as flat as it goes (outhaul, cunningham). " +
+             "Does not act on the separated flow downwind.")]
+    [Range(MinFlat, 1f)] public float flat = 1f;
+    [Tooltip("How far the top of the sail is let twist off (vang): lowers the centre of effort by this share of its height " +
+             "above the boom, and costs induced drag.")]
+    [Range(0f, MaxTwist)] public float twist = 0f;
+    [Tooltip("Extra induced drag from twist: factor 1 + this x twist² (Jackson 2001, as used by Day).")]
+    [Min(0f)] public float twistDrag = 8f;
+    public const float MinFlat = 0.6f, MaxTwist = 0.3f;
+
+    [Header("Mast bend upwind")]
+    [Tooltip("Rake of the line from the mast at deck level to the mast at the height of the centre of effort, close-hauled " +
+             "(degrees from the boat's up). Day (2017) reads 11° from photographs of Lasers; less the 0.4° the boat floats " +
+             "bow up. The model's mast is straighter, and the difference moves the sail's force aft. 0 = no bend.")]
+    [Range(0f, 15f)] public float bentRakeDeg = 10.6f;
+    [Tooltip("The deck at the mast, below the boom (m, from the model).")]
+    [Min(0f)] public float deckBelowBoom = 0.64f;
+    [Tooltip("Boom angles over which the bend comes out of the mast as the sheet is eased: full up to the first, gone at " +
+             "the second (assumed).")]
+    public Vector2 bendFade = new Vector2(25f, 70f);
+    [Tooltip("Sail force (N) at which the mast is bent as far as Day's photographs show. A beam bends in proportion to its " +
+             "load, so below this the bend, and the shift of the force aft, are that share of it; above it they stay full. " +
+             "About the force close-hauled with the sailor fully hiked (assumed; the photographs give no wind or load).")]
+    [Min(1f)] public float bendFullForce = 300f;
+
     [Header("Read-only")]
     [SerializeField] float attackDeg;
     [SerializeField] float liftCoefficient, dragCoefficient;
@@ -95,8 +125,9 @@ public class SailWing
         // attached: a cambered wing
         filled = Blend(0f, fullAtDeg, alphaDeg);
         float cap = Mathf.Max(0.5f, maxLift - maxLiftLossPerDeg * Mathf.Abs(boomDeg));
-        float lift = Mathf.Min(LiftSlope * (alpha + camberEffect * 2f * depth), cap) * filled;
-        float drag = viscousDrag + lift * lift * (1f / (Mathf.PI * aspectRatio) + 0.005f) + 0.08f * (1f - filled);
+        float lift = Mathf.Min(LiftSlope * (alpha + camberEffect * 2f * depth), cap) * filled * flat;
+        float induced = (1f + twistDrag * twist * twist) / (Mathf.PI * aspectRatio) + 0.005f;
+        float drag = viscousDrag + lift * lift * induced + 0.08f * (1f - filled);
         Vector3 attached = liftDir * lift + wind * drag;
 
         // separated: a curved plate; fades out as the wind comes from the leech along the sail

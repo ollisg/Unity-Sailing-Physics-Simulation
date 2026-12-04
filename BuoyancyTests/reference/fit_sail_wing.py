@@ -26,6 +26,8 @@ SLOPE = 2 * math.pi * AR / (AR + 2)
 CAMBER_EFFECT = 0.65
 FULL_AT_DEG = 10.0
 DEPTH = 0.10                                    # camber of the sail, depth / chord
+# depowering, after Day (2017); 1 and 0 = full sail, which is what every fit and check here uses
+FLAT, TWIST, TWIST_DRAG = 1.0, 0.0, 8.0
 # fitted to the ILCA 7 wind tunnel
 PLATE = 1.378
 PULL_4, PULL_7 = 0.094, 0.23
@@ -60,8 +62,8 @@ def force(p, awa, sheet, speed=4.0):
 
     filled = smooth(0.0, FULL_AT_DEG, alpha)
     cap = max(0.5, p["max_lift"] - p["loss"] * abs(sheet))
-    cl = min(SLOPE * (R(alpha) + CAMBER_EFFECT * 2 * DEPTH), cap) * filled
-    cd = p["viscous"] + cl * cl * (1 / (math.pi * AR) + 0.005) + 0.08 * (1 - filled)
+    cl = min(SLOPE * (R(alpha) + CAMBER_EFFECT * 2 * DEPTH), cap) * filled * FLAT
+    cd = p["viscous"] + cl * cl * ((1 + TWIST_DRAG * TWIST * TWIST) / (math.pi * AR) + 0.005) + 0.08 * (1 - filled)
 
     pull = PULL_4 + (PULL_7 - PULL_4) * max(0.0, min(1.0, (speed - 4) / 3))
     along = 1.0 if alpha <= 130 else sin_a / math.sin(R(130))

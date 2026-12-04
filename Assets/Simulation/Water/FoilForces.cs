@@ -10,7 +10,9 @@ using UnityEngine;
 ///   - lift  L = ½ ρ U² A C_L(α), perpendicular to the flow,
 ///     drag  D = ½ ρ U² A C_D(α), along the flow,
 ///   - applied at the centre of pressure (¼ chord from the leading edge, middle of the wet span).
-/// A = chord × wet span, so a rudder lifted partly out of the water gives less force.
+/// A = the blade's wet area, so a rudder lifted partly out of the water gives less force. Area, mean chord and the
+/// quarter-chord line are measured from the outline of the blade's mesh seen from the side (strip by strip), and the
+/// centreboard counts only below the hull's bottom (the rest sits inside its case).
 ///
 /// C_L: thin-wing slope 2π·AR/(AR+2) up to stall (~14°), then blends into flat-plate
 /// behaviour (C_L = sin 2α); C_D = C_D0 + C_L²/(π·e·AR) before stall, 2·sin²α after.
@@ -57,6 +59,19 @@ public class FoilForces : MonoBehaviour
         [System.NonSerialized] public Vector3 basePos;
         [System.NonSerialized] public Quaternion baseRot;
         [System.NonSerialized] public bool ready, warned;
+        // the outline, tip (0) to root (1): blade area from the tip up to each strip edge, and how far aft of the
+        // leading-edge line the quarter chord lies (a straight line fitted to the strips: aftTip + s · aftRise)
+        [System.NonSerialized] public float[] areaFromTip;
+        [System.NonSerialized] public float aftTip, aftRise;
+
+        /// <summary>Area of the lower part of the blade, from the tip up to the share s of its span (m²).</summary>
+        public float AreaBelow(float s)
+        {
+            if (areaFromTip == null) return area * Mathf.Clamp01(s);
+            float x = Mathf.Clamp01(s) * (areaFromTip.Length - 1);
+            int i = Mathf.Min((int)x, areaFromTip.Length - 2);
+            return Mathf.Lerp(areaFromTip[i], areaFromTip[i + 1], x - i);
+        }
     }
 
     [Tooltip("Centreboard and rudder blade (found by name 'Cube' and 'Cube.001' if empty).")]
@@ -150,40 +165,69 @@ public class FoilForces : MonoBehaviour
         foreach (var f in foils) if (f != null) Setup(f, bow);
     }
 
+    const int Strips = 64;
+
     void Setup(Foil f, Vector3 bowW)
     {
         if (f.part == null) return;
         var mf = f.part.GetComponent<MeshFilter>();
         if (mf == null || mf.sharedMesh == null) return;
         Vector3[] v = mf.sharedMesh.vertices;
-        Vector3 up = Vector3.up, side = Vector3.Cross(up, bowW);
-        float minU = float.MaxValue, maxU = float.MinValue, minH = float.MaxValue, maxH = float.MinValue;
-        Vector3 mean = Vector3.zero;
+        int[] tri = mf.sharedMesh.triangles;
+        Vector3 up = Vector3.up;
         var w = new Vector3[v.Length];
+        Vector3 mean = Vector3.zero;
         for (int i = 0; i < v.Length; i++) { w[i] = f.part.TransformPoint(v[i]); mean += w[i]; }
         mean /= Mathf.Max(1, v.Length);
-        foreach (var p in w)
+        var us = new float[v.Length]; var hs = new float[v.Length];
+        float maxU = float.MinValue, minH = float.MaxValue, maxH = float.MinValue;
+        for (int i = 0; i < v.Length; i++)
         {
-            float u = Vector3.Dot(p - mean, bowW), h = Vector3.Dot(p - mean, up);
-            minU = Mathf.Min(minU, u); maxU = Mathf.Max(maxU, u);
-            minH = Mathf.Min(minH, h); maxH = Mathf.Max(maxH, h);
+            us[i] = Vector3.Dot(w[i] - mean, bowW); hs[i] = Vector3.Dot(w[i] - mean, up);
+            maxU = Mathf.Max(maxU, us[i]);
+            minH = Mathf.Min(minH, hs[i]); maxH = Mathf.Max(maxH, hs[i]);
         }
         // list elements added in the Inspector start at 0, not at the field defaults
         if (f.endPlate < 1f) f.endPlate = f.isRudder ? 1.3f : 1.6f;
         if (string.IsNullOrEmpty(f.name)) f.name = f.isRudder ? "Rudder" : "Centreboard";
+
+        // the centreboard works only below the hull: cut it off where it enters the bottom
+        float meshTop = maxH;
+        if (!f.isRudder && HullBottomAt(mean, bowW, us, hs, tri, minH, maxH, out float root))
+            maxH = Mathf.Clamp(root, minH + 0.02f, maxH);
+
+        // the outline, strip by strip from the tip to the root
+        var areaFromTip = new float[Strips + 1];
+        float dh = (maxH - minH) / Strips;
+        float sw = 0f, ss = 0f, sd = 0f, sss = 0f, ssd = 0f;
+        var cuts = new System.Collections.Generic.List<Vector2>();
+        for (int k = 0; k < Strips; k++)
+        {
+            float y = minH + (k + 0.5f) * dh;
+            Slice(us, hs, tri, y, cuts, out float c, out float le);
+            areaFromTip[k + 1] = areaFromTip[k] + c * dh;
+            if (c <= 0f) continue;
+            float s = (k + 0.5f) / Strips, d = maxU - (le - 0.25f * c);   // quarter chord, aft of the leading-edge line
+            sw += c; ss += c * s; sd += c * d; sss += c * s * s; ssd += c * s * d;
+        }
         f.span = maxH - minH;
-        f.chord = maxU - minU;
-        f.area = f.span * f.chord * 0.92f; // slightly rounded outline
+        f.area = areaFromTip[Strips];
+        f.chord = f.area / Mathf.Max(f.span, 1e-4f);
         f.aspectRatio = f.span * f.span / Mathf.Max(f.area, 1e-4f) * f.endPlate;
         if (f.span < 0.02f || f.chord < 0.02f || !IsFinite(f.aspectRatio))
         {
             Debug.LogWarning($"FoilForces: '{f.part.name}' doesn't look like a foil (span {f.span:F2} m, chord {f.chord:F2} m), skipped.", this);
             return;
         }
-        Debug.Log($"FoilForces: {f.name} '{f.part.name}': span {f.span:F2} m, chord {f.chord:F2} m, area {f.area:F3} m², " +
-                  $"effective aspect ratio {f.aspectRatio:F1}{(f.isRudder ? " (rudder)" : "")}", this);
+        f.areaFromTip = areaFromTip;
+        float det = sw * sss - ss * ss;
+        f.aftRise = det > 1e-9f ? (sw * ssd - ss * sd) / det : 0f;
+        f.aftTip = (sd - f.aftRise * ss) / sw;
+        Debug.Log($"FoilForces: {f.name} '{f.part.name}': span {f.span:F3} m, mean chord {f.chord:F3} m, area {f.area:F3} m², " +
+                  $"effective aspect ratio {f.aspectRatio:F1}{(f.isRudder ? " (rudder)" : "")}" +
+                  (maxH < meshTop - 0.001f ? $"; {(meshTop - maxH) * 100f:F1} cm of the mesh inside the hull left out" : ""), this);
 
-        // leading edge = most forward edge; store in the parent's space
+        // leading-edge line = vertical through the most forward point (the rudder turns about it); store in the parent's space
         Vector3 leTopW = mean + bowW * maxU + up * maxH;
         Vector3 leBotW = mean + bowW * maxU + up * minH;
         Transform parent = f.part.parent != null ? f.part.parent : transform;
@@ -193,6 +237,71 @@ public class FoilForces : MonoBehaviour
         f.basePos = f.part.localPosition;
         f.baseRot = f.part.localRotation;
         f.ready = true;
+    }
+
+    // The outline's chord at height y (the union of the cuts through all triangles) and its most forward point.
+    internal static void Slice(float[] us, float[] hs, int[] tri, float y, System.Collections.Generic.List<Vector2> cuts, out float chord, out float le)
+    {
+        cuts.Clear();
+        for (int t = 0; t < tri.Length; t += 3)
+        {
+            float lo = float.MaxValue, hi = float.MinValue;
+            for (int q = 0; q < 3; q++)
+            {
+                int a = tri[t + q], b = tri[t + (q + 1) % 3];
+                if (hs[a] < y == hs[b] < y) continue;
+                float u = us[a] + (us[b] - us[a]) * (y - hs[a]) / (hs[b] - hs[a]);
+                lo = Mathf.Min(lo, u); hi = Mathf.Max(hi, u);
+            }
+            if (hi > lo) cuts.Add(new Vector2(lo, hi));
+        }
+        chord = 0f; le = 0f;
+        if (cuts.Count == 0) return;
+        cuts.Sort((p, q) => p.x.CompareTo(q.x));
+        float from = cuts[0].x, to = cuts[0].y;
+        for (int i = 1; i < cuts.Count; i++)
+        {
+            if (cuts[i].x > to + 1e-5f) { chord += to - from; from = cuts[i].x; to = cuts[i].y; }
+            else to = Mathf.Max(to, cuts[i].y);
+        }
+        chord += to - from; le = to;
+    }
+
+    // Height (relative to 'mean') where the centreboard enters the hull: the lowest point of the hull's skin straight
+    // above or below a few points along the blade's chord, averaged.
+    bool HullBottomAt(Vector3 mean, Vector3 bowW, float[] us, float[] hs, int[] tri, float minH, float maxH, out float height)
+    {
+        height = 0f;
+        if (_hull == null || _hull.hull == null || _hull.hull.sharedMesh == null) return false;
+        var cuts = new System.Collections.Generic.List<Vector2>();
+        Slice(us, hs, tri, Mathf.Lerp(minH, maxH, 0.75f), cuts, out float c, out float le);
+        if (c <= 0f) return false;
+        Mesh mesh = _hull.hull.sharedMesh;
+        Vector3[] hv = mesh.vertices;
+        int[] ht = mesh.triangles;
+        var hw = new Vector3[hv.Length];
+        for (int i = 0; i < hv.Length; i++) hw[i] = _hull.hull.transform.TransformPoint(hv[i]);
+        float sum = 0f; int n = 0;
+        for (int k = 1; k <= 5; k++)
+        {
+            Vector3 p = mean + bowW * (le - c * k / 6f);
+            float low = float.MaxValue;
+            for (int t = 0; t < ht.Length; t += 3)
+            {
+                Vector3 a = hw[ht[t]], b = hw[ht[t + 1]], d = hw[ht[t + 2]];
+                float den = (b.z - d.z) * (a.x - d.x) + (d.x - b.x) * (a.z - d.z);
+                if (Mathf.Abs(den) < 1e-10f) continue;
+                float l1 = ((b.z - d.z) * (p.x - d.x) + (d.x - b.x) * (p.z - d.z)) / den;
+                float l2 = ((d.z - a.z) * (p.x - d.x) + (a.x - d.x) * (p.z - d.z)) / den;
+                float l3 = 1f - l1 - l2;
+                if (l1 < -1e-5f || l2 < -1e-5f || l3 < -1e-5f) continue;
+                low = Mathf.Min(low, l1 * a.y + l2 * b.y + l3 * d.y);
+            }
+            if (low < float.MaxValue) { sum += low - mean.y; n++; }
+        }
+        if (n == 0) return false;
+        height = sum / n;
+        return true;
     }
 
     // ---------- forces ----------
@@ -225,7 +334,7 @@ public class FoilForces : MonoBehaviour
 
         float down = f.isRudder ? 1f : 1f - Mathf.Clamp(boardUp, 0f, MaxBoardUp);   // share of the span left below the hull
         Vector3 top = parent.TransformPoint(f.leTop), bot = Vector3.Lerp(top, parent.TransformPoint(f.leBottom), down);
-        float span = f.span * down, area = f.area * down;
+        float span = f.span * down;
         Vector3 spanDir = (top - bot).normalized;                       // pointing up the foil
         Vector3 chord = parent.TransformDirection(turn * f.chordDir).normalized; // leading -> trailing
         chord = Vector3.ProjectOnPlane(chord, spanDir).normalized;
@@ -240,9 +349,13 @@ public class FoilForces : MonoBehaviour
         f.wetFraction = hi > lo ? Mathf.Clamp01((h - lo) / (hi - lo)) : 0f;
         if (f.wetFraction <= 0f) { f.lift = f.drag = Vector3.zero; f.flowSpeed = 0f; return; }
 
+        // the wet part of the blade, measured from its tip (a raised board is its lower part, moved up)
+        float wetShare = down * f.wetFraction, wetSpan = f.span * wetShare;
+        float wetArea = f.AreaBelow(wetShare), wetChord = wetArea / Mathf.Max(wetSpan, 1e-4f);
+
         // centre of pressure: quarter chord, middle of the wet part of the span
         Vector3 lowEnd = bot.y <= top.y ? bot : top, highEnd = bot.y <= top.y ? top : bot;
-        Vector3 cp = Vector3.Lerp(lowEnd, highEnd, f.wetFraction * 0.5f) + chord * (0.25f * f.chord);
+        Vector3 cp = Vector3.Lerp(lowEnd, highEnd, f.wetFraction * 0.5f) + chord * (f.aftTip + f.aftRise * 0.5f * wetShare);
 
         if (depthDecay && !flat && _waves != null)
         {
@@ -261,8 +374,8 @@ public class FoilForces : MonoBehaviour
             if (_added == null) _added = GetComponent<AddedMass>();
             if (_added != null)
             {
-                float wetSpan = span * f.wetFraction, ratio = f.chord / Mathf.Max(wetSpan, 0.05f);
-                _added.AddAlong(cp, normal, waterDensity * Mathf.PI * 0.25f * f.chord * f.chord * wetSpan / Mathf.Sqrt(1f + ratio * ratio));
+                float ratio = wetChord / Mathf.Max(wetSpan, 0.05f);
+                _added.AddAlong(cp, normal, waterDensity * Mathf.PI * 0.25f * wetChord * wetChord * wetSpan / Mathf.Sqrt(1f + ratio * ratio));
             }
         }
         flow = Vector3.ProjectOnPlane(flow, spanDir);                  // spanwise flow makes no lift
@@ -273,10 +386,12 @@ public class FoilForces : MonoBehaviour
 
         float alpha = Mathf.Atan2(Vector3.Dot(fd, normal), Vector3.Dot(fd, chord)); // -π..π
         f.angleOfAttackDeg = alpha * Mathf.Rad2Deg;
-        float ar = Hydro ? Mathf.Max(f.aspectRatio * down * f.wetFraction, 0.5f) : Mathf.Max(f.aspectRatio * down, 0.1f);
+        float arWet = wetSpan * wetSpan / Mathf.Max(wetArea, 1e-5f) * f.endPlate;
+        float arDown = span * span / Mathf.Max(f.AreaBelow(down), 1e-5f) * f.endPlate;
+        float ar = Hydro ? Mathf.Max(arWet, 0.5f) : Mathf.Max(arDown, 0.1f);
         Coefficients(alpha, ar, out float cl, out float cd);
 
-        float q = 0.5f * waterDensity * U * U * area * f.wetFraction;
+        float q = 0.5f * waterDensity * U * U * wetArea;
         Vector3 liftDir = Vector3.Cross(spanDir, fd).normalized;         // ⟂ flow, ≈ +normal at small α
         f.lift = liftDir * (q * cl);
         f.drag = fd * (q * cd);

@@ -19,18 +19,24 @@ Every check is graded in per cent (`Assets/Simulation/Tests/TestGrade.cs`, one r
 - A category's grade is the mean of its checks (hydrostatics: weighted 0.5, 1 or 2, as before). The environment checks are
   shown but not counted. The count of checks within limit is still printed beside the grade.
 - Requirements pull a mean up. In the speed test the 7 "course held" checks are all 100 %; the 6 speed checks alone
-  average 86 %.
+  average 81 %.
 - A grade measures how much of a hand-chosen limit is used up, mostly against data the models were built or fitted from.
   It is not validation.
 
-Run of 2026-12-03, except hydrodynamics and speed, which are of 2026-12-04 (after the sinkage fix):
+Runs of 2026-12-04, after the fixes to blades, mass, wind drag, depowering, sail force position and heel:
 
 | Category | Grade | Within limit | Lowest graded checks |
 | --- | --- | --- | --- |
-| Hydrostatics | 86.5 % | 57 / 67 | prismatic coefficient 53 %, midship coefficient 66 %, 170 L centre of buoyancy 67 % |
+| Hydrostatics | 86.6 % | 57 / 67 | prismatic coefficient 46 %, midship coefficient 66 %, LCB/LCF 66 % |
 | Sail aerodynamics (wind tunnel part 93.8 %) | 96.0 % | 53 / 53 | tunnel drive at AWA 170°, sheet 90°: 77 % |
-| Hydrodynamics | 96.9 % | 11 / 11 | pitch damping ratio 89 % |
-| Speed | 93.2 % | 13 / 13 | 150° at 9 kn 78 %, 150° at 12 kn and 45° at 15 kn 81 % |
+| Hydrodynamics | 97.1 % | 11 / 11 | pitch damping ratio 89 % |
+| Speed | 91.4 % | 11 / 13 | 45° at 6 kn 65 %, 45° at 9 kn 72 % (both outside the limit) |
+| Buoyancy modes: columns / plane | 83.7 % / 86.5 % | 46 / 58, 57 / 67 | columns: grid independence 0 % |
+
+The boat is 167 kg all-up since these fixes (156 kg before): 6.5 kg of fittings and 5 kg of sailor's clothing, after
+Day's 79.5 kg boat without sail. The Laser hull references are interpolated at the displaced volume, so they moved
+with it. The hiking check now compares the moment per sailor mass (Taylor: 712 ± 38 N·m at 79.4 kg): 782 N·m against
+762 for our 85 kg (92 %). Unadjusted it is 10 % above Taylor's figure.
 
 Before this, hydrostatics and the wind tunnel gave 100 % to anything inside its limit, so their overall figures read
 higher (98.8 % and 100 %) from the same measurements. `history.csv` (`overall_pct` and the group columns) and the
@@ -44,8 +50,11 @@ hydrostatics and tunnel columns of `suite_history.csv` mix the two rules: compar
 | Sail aerodynamics | set by each test case, uniform over height (except test C) | flat, 0 m waves | flat-water sampling | held still | SailWindTest |
 | Hydrodynamics, calm | 0 m/s | flat, 0 m waves | flat-water sampling | towed, foils and sail force off | HydroTest |
 | Hydrodynamics, waves | 8 m/s | built by the wind | waves | pushed with a steady force, foils and sail force off | HydroTest |
-| Speed (own menu item) | set by each leg | flat, 0 m waves | flat-water sampling | free, automatic sailor | SpeedTest |
-| Tack (own menu item) | 16 kn | flat first, then built by the wind | flat-water sampling, then waves | free, automatic sailor | TackTest |
+| Speed and speed variants (own menu items) | set by each leg | flat, 0 m waves | flat-water sampling | free, automatic sailor, wind drag on hull, mast and sailor | SpeedTest |
+| Tack (own menu item) | 16 kn | flat first, then built by the wind | flat-water sampling, then waves | free, automatic sailor, wind drag on | TackTest |
+
+Wind drag on hull, mast and sailor (`Windage`) is off in the hydrostatics, sail aerodynamics and hydrodynamics
+categories, which look at water or sail alone.
 
 ## Sail aerodynamics category
 
@@ -83,55 +92,111 @@ The model itself is explained in [`hydrodynamics.md`](hydrodynamics.md).
 
 **Tools > Boat > Tests > Run Speed Test** (or write 6 into `run_suite.flag`, then press Play). About 3 min. Not part of
 Run All. The whole boat sails on flat water with an automatic sailor that holds the course, hikes, sheets for most drive,
-eases to hold 8° of heel and raises the centreboard off the wind (25 % from 60°, 50 % from 120°; the second is Day's
-assumption, the first a guess). Each leg settles, then averages 10 s. Graded against the flat-water prediction of Day (2017)
-for a Laser with an 80 kg sailor (limit 10 % upwind, 15 % downwind); on-water measurements (Binns et al. 2002) are shown
-but not graded. Reference rows: `reference/ilca_speed_reference.csv` (values read from the paper's figures, about ±0.1 kn,
-±0.2 kn for the measured reaching points). Output: `speed_report.txt`, `speed.csv`, `speed_series.csv`,
-`speed_history.csv`.
+and to hold 8° of heel flattens the sail, then twists it, then eases the sheet. It raises the centreboard off the wind
+(25 % from 60°, 50 % from 120°; the second is Day's assumption, the first a guess). Each leg settles, then averages
+10 s. Graded against the flat-water prediction of Day (2017) for a Laser with an 80 kg sailor and 5 kg of clothing
+(limit 10 % upwind, 15 % downwind); on-water measurements (Binns et al. 2002) are shown but not graded. Reference rows:
+`reference/ilca_speed_reference.csv` (values read from the paper's figures, about ±0.1 kn, ±0.2 kn for the measured
+reaching points). Output: `speed_report.txt`, `speed.csv`, `speed_series.csv`, `speed_history.csv`.
 
-Results of 2026-12-04, after the sinkage fix (speeds in knots; wind at 10 m in knots and m/s). The two "board down"
-columns are earlier runs of 2026-12-03:
+Results of 2026-12-04, speeds in knots, wind at 10 m. "Before" is the run of the same morning without the fixes.
 
-| Wind | Course to the wind | Sim | Sim, board down | Sim, board down, uniform wind | Day (2017) | Measured |
+| Wind | Course to the wind | Sim | Sim before | Sim, same wind at every height | Day (2017) | Measured |
 | --- | --- | --- | --- | --- | --- | --- |
-| 6 kn (3.1 m/s) | 45° | 3.55 | 3.56 | 3.93 | 3.70 | |
-| 9 kn (4.6 m/s) | 45° | 4.75 | 4.76 | 5.14 | 4.90 | 4.88 |
-| 9 kn | 150° | 3.84 | 3.73 | 4.14 | 4.42 | 5.97 |
-| 12 kn (6.2 m/s) | 45° | 5.48 | 5.44 | 5.54 | 5.25 | 5.31 |
-| 12 kn | 90° | 6.59 | 6.46 | 7.48 | | 7.35 |
-| 12 kn | 150° | 4.81 | 4.71 | 5.17 | 5.44 | 7.36 |
-| 15 kn (7.7 m/s) | 45° | 5.64 | 5.56 | 5.57 | 5.25 | |
+| 6 kn (3.1 m/s) | 45° | 3.18 (-14 %) | 3.55 | 3.37 (-9 %) | 3.70 | |
+| 9 kn (4.6 m/s) | 45° | 4.36 (-11 %) | 4.75 | 4.61 (-6 %) | 4.90 | 4.88 |
+| 9 kn | 150° | 3.87 (-13 %) | 3.84 | 4.32 (-2 %) | 4.42 | 5.97 |
+| 12 kn (6.2 m/s) | 45° | 5.15 (-2 %) | 5.48 | 4.79 (-9 %) | 5.25 | 5.31 |
+| 12 kn | 90° | 6.21 | 6.59 | 7.03 | | 7.35 |
+| 12 kn | 150° | 4.82 (-11 %) | 4.81 | 5.34 (-2 %) | 5.44 | 7.36 |
+| 15 kn (7.7 m/s) | 45° | 5.17 (-2 %) | 5.64 | 5.04 (-4 %) | 5.25 | |
 
-- With the sim's normal wind (weaker towards the water) all 13 checks are within limit, but 150° only just: 13 and 12 % slow
-  against a limit of 15 % (grades 78 and 81 %). The middle two columns are earlier runs, before the board could be raised.
-- **Uniform wind** was a one-off run for comparison (`speed_report_uniform_wind.txt`, Wind Gradient switched off in
-  code). A text search of Day's paper found no statement of how the wind varies with height.
+- Two checks are outside the limit: close-hauled in light wind. Upwind speed fell 0.3 to 0.5 kn with the fixes,
+  mostly because hull, mast and sailor are now in the wind. Before, the sim agreed better upwind with Day while leaving
+  that drag out and having too much blade area and too little mass: errors that partly cancelled.
+- With the same wind at every height (a one-off run of 2026-12-04 with **Weather Controller > Wind Gradient** unticked,
+  `speed_report_uniform_wind.txt`; not the graded baseline) all 13 checks are within limit, grade 94.2 %: 2 to 9 % below
+  Day. It closes the gap off the wind and part of it in light air upwind. Once the boat is overpowered upwind it is
+  slower instead (12 and 15 kn): the sail is already at what the sailor can hold, and the hull and sailor get more
+  wind (wind drag 43 against 26 N at 12 kn). The 12 kn upwind leg of that run looks unsettled (heel reached 18° during
+  the average, leeway 5.5°), so treat its 4.79 kn with caution.
+- A text search of Day's paper found no statement of how the wind varies with height, so which setup matches theirs is
+  not known. The sim keeps the wind weaker towards the water, which is what a wind over the sea does.
 - The measured downwind speeds are far above both the sim and Day's calculation; Day suggests surfing and measurement
   error among the causes. The sim's speed test is on flat water.
-- The sail model was fitted upwind to the ORC table that Day also uses, so the upwind agreement is not an independent
+- The sail model was fitted upwind to the ORC table that Day also uses, so upwind agreement is not an independent
   test of the sail.
-- A one-off run against a race-course planning table (pace in minutes per mile, no source or sea state given;
-  `BuoyancyTests/pace_table_report.txt`): speed made good upwind -11 to +14 %, 120° reach 24 to 32 % slower than the
-  table, run 13 to 29 % slower. That run had the board down.
 
-**Why it is slower off the wind.** An offline one-dimensional balance (sail drive = hull resistance + foil drag, using
-the sim's own sail model and tank table; it reproduces the board-down runs within 0.07 kn) puts these sizes on the
-differences from Day's setup, downwind and reaching:
+### Speed variants (diagnostic)
 
-| Change | Speed off the wind | In the sim now |
-| --- | --- | --- |
-| Uniform wind instead of weaker towards the water | +8 to +17 % | no (switch Weather Controller > Wind Gradient) |
-| Centreboard half up | +2 to +5 % | yes, R / F |
-| Wind pushing on hull and sailor (rough areas) | +1 to +2 % running, 0 to -5 % reaching | no; it would also slow the boat upwind |
+**Tools > Boat > Tests > Run Speed Variants** (or 8 into `run_suite.flag`). About 9 min, not graded. Three legs of the
+speed test sailed again with one thing changed at a time; output `speed_variants.txt`. Run of 2026-12-04, change in kn
+against the model as it is:
 
-With all three, 12 kn at 150° comes to 5.37 kn against Day's 5.44, and Day's dead-run speeds (6 to 15 kn) are matched
-within 3 to 6 %. So no unexplained loss shows up against Day. What is left against the race table and the measurements
-(about 7 % on a 17 kn reach even with all three) is likely waves, surfing and pumping, which Day also leaves out, and
-possibly a different height for "the wind". Windward heel in light air ("kiting", in Day's prediction) is not in the
-sim's resistance either.
+| Changed | 9 kn, 45° | 9 kn, 150° | 15 kn, 45° |
+| --- | --- | --- | --- |
+| Model as it is (kn) | 4.36 | 3.87 | 5.17 |
+| No wind drag on hull, mast and sailor | +0.37 | -0.02 | +0.66 |
+| Same wind at every height | +0.25 | +0.46 | -0.13 |
+| Both | +0.85 | +0.38 | +1.06 |
+| Sailor holds 10° of windward heel | +0.01 (only 4° reached) | +0.05 | |
+| Hull yaw moment not topped up to Day's | 0.00 | | +0.01 |
+| No mast bend | +0.02 | | -0.02 |
+| Depowering with the sheet alone | | | 0.00 |
 
-**Sailing probe** (diagnostic, menu or `BuoyancyTests/run_probe.flag`, then press Play):
+- With no wind drag, 9 kn upwind is 4.73 kn against 4.75 before the fixes: the added mass, smaller blades and other
+  changes about cancel there. At 15 kn it is 5.83 against 5.64: they gain (the heavier sailor holds more sail force),
+  a split that was not measured one by one.
+- Mast bend and the yaw moment change the rudder angle (about 2° and 0.2° of weather helm), hardly the speed.
+
+### Earlier one-off runs
+
+Before the fixes: a run with uniform wind (2026-12-03, 13/13) and one against a race-course
+planning table (pace in minutes per mile, no source or sea state given; `pace_table_report.txt`: speed made good upwind
+-11 to +14 %, 120° reach 24 to 32 % slower than the table, run 13 to 29 % slower, board down). An offline balance made
+then put the slowness off the wind against Day mostly to wind over height (+8 to +17 % with uniform wind), then the
+centreboard (+2 to +5 % half up, now R / F). Against the race table and the measurements about 7 % on a 17 kn reach was
+left even so: likely waves, surfing and pumping, which Day also leaves out. These were not repeated.
+
+### Helm probe (diagnostic)
+
+**Tools > Boat > Tests > Run Helm Probe** (about 5 min) and **... slow-boat variants** (about 2½ min), or `1` or `2` in
+`BuoyancyTests/run_helm.flag`, then Play. Not graded. 14 kn at 10 m, flat water, board down, wind drag on. An automatic
+sailor holds a heading and, by hiking, a heel (easing the sheet only when full hiking is not enough); then the rudder is
+put over at the keyboard's rate, let go, or the boat starts nearly stopped near the wind. The yaw moment of each part
+about the centre of mass is read from the Rigidbody's accumulated torque between the force scripts (`HelmTapAfter*`,
+by execution order); for board and rudder it agrees with their own forces within about 6 % of the rudder moment.
+Output: `helm_report.txt`, `helm.csv`, `helm_series.csv` (`helm2_*` for the variants). In the bear-away cases the sailor
+stays hiked, so the boat capsizes to windward once the sail depowers: that comes from the probe, not the model.
+
+Run of 2026-12-04, with the mast bend scaled by the sail force (moments in N·m, + = bow towards the wind):
+
+| Case | Speed kn | Heel | Helm | Sail | Board | Hull | Rudder | Rudder's moment at stall |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 45°, flat boat | 5.09 | 3° | 2.8° | 117 | 58 | -2 | -182 | 716 |
+| 45°, heel 13° | 5.40 | 13° | 4.6° | 201 | 63 | 0 | -274 | 781 |
+| 45°, Flat 0.6, Twist 0.3 | 4.66 | 10° | 1.5° | 34 | 60 | 4 | -103 | 575 |
+| 70°, flat boat | 6.76 | 3° | 2.8° | 227 | 36 | -9 | -264 | 1306 |
+| 70°, heel 22° | 6.36 | 22° | 6.3° | 333 | 24 | -12 | -357 | 987 |
+
+"Hull" is cross-flow drag plus side force and Munk moment; wind drag on hull, mast and sailor adds -6 to -13. The sail's
+moment is mostly its drive acting 1.1 to 1.7 m to leeward of the centre of mass (boom out, heel); the board's centre of
+pressure is 0.34 m ahead of it.
+
+- **At speed the rudder has plenty in hand**: full rudder bears away to 90° in 1 to 2 s.
+- **The trap is slow and sheeted in.** Overpowered (20 to 30° of heel, sheet in) the boat rounds up and slows to 1 to 3 kn
+  near 20 to 30° to the wind. The rudder's moment goes with speed squared (93 N·m at 2.2 kn, 3 at 1 kn), sideways drift
+  adds to its angle so 30° of rudder meets the water at 35 to 110° and brakes, and the sheeted sail turns a slow boat back
+  up (from 50°, rudder in the middle, to 22 to 24°). Letting the sheet right out gets to 90° in 9 s.
+- **Mast bend.** With the full 29 cm shift at any load the boat could not get out: nearly stopped at 20°, sheet 15°,
+  10° of rudder reached 30° at 1.9 kn (bend off: 90° in 11 s, 5.8 kn). Scaled with the load: 41° at 4.7 kn (30° of
+  rudder: 52° at 4.0 kn, was 27° at 1.1 kn). Munk top-up off: no change.
+- Still open: at 20° of heel with the sheet in, 45° cannot be held (helm 30°); bend off, the same case sailed at 5.4 kn
+  with 4.3° of helm, but there the sheet ended eased to 21° (14° with bend), so the runs are not like for like.
+
+### Sailing probe
+
+Diagnostic: menu or `BuoyancyTests/run_probe.flag`, then press Play:
 `<1 waves | 2 flat> [verticalDrag, -1 = keep] [columns|plane] [wind m/s] [from deg] [sheet deg] [old|new] [gradient|uniform] [wing|cloth] [hold|trim]`.
 `old|new` picks the hydrodynamics, `wing|cloth` the sail force, and `trim` eases the sheet by 1.5° per degree of heel above
 10° (at most 60°, at 30°/s) where `hold` keeps it fixed. The report gives the mean sail side force, the largest heel and
@@ -152,40 +217,44 @@ than with the A / D keys, but the sailor reads heel and heel rate exactly, which
 "Clean" means the bow got onto the new course with no heel past 60° up to 8 s after. Output: `tack_report.txt`,
 `tack.csv`, `tack_series.csv` (speeds, angles, forces and turning moments over time).
 
-Results of 2026-12-04 (speed in kn: when the rudder moves, head to wind, 8 s after the turn):
+The sailor holds the sail flattened to 0.7 and twisted to 0.19 through every case, and wind drag on hull, mast and
+sailor is on.
+
+Results of 2026-12-04 with the fixes (speed in kn: when the rudder moves, head to wind, 8 s after the turn). The morning
+run, with the full sail and without the fixes, also gave 4 of 5 clean on flat water and 4 of 4 in waves.
 
 | Case | Sea | Rudder | Sailor | Head to wind after | New course after | Speed | Largest heel | Outcome |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | flat | 30° | sheet held | 1.4 s | 2.7 s | 5.6, 4.0, 5.7 | 19° | clean |
-| 2 | flat | 20° | sheet held | 2.1 s | 4.2 s | 5.6, 3.4, 5.6 | 17° | clean |
-| 3 | flat | 15° | sheet held | 2.8 s | 6.3 s | 5.6, 3.2, 5.6 | 18° | clean |
-| 4 | flat | 15° | sheet pulled in while turning up | 2.2 s | 4.7 s | 5.6, 4.3, 5.5 | 18° | clean |
-| 5 | flat | 30° | weight left hiked out until head to wind | 1.3 s | 2.1 s | 5.6, 4.0, 2.1 | 96° | capsized to windward |
-| 6 | waves | 30° | sheet held | 1.4 s | 2.4 s | 6.0, 4.2, 4.9 | 25° | clean |
-| 7 | waves | 15° | sheet held | 2.7 s | 6.1 s | 6.0, 2.9, 6.8 | 14° | clean |
-| 8 | other waves | 30° | sheet held | 1.3 s | 2.4 s | 5.7, 4.7, 6.0 | 24° | clean |
-| 9 | other waves | 15° | sheet held | 11.0 s | 15.0 s | 5.1, 1.3, 4.4 | 24° | stopped, went backwards, got round |
+| 1 | flat | 30° | sheet held | 1.5 s | 3.0 s | 5.3, 3.5, 5.2 | 13° | clean |
+| 2 | flat | 20° | sheet held | 2.2 s | 5.5 s | 5.3, 2.9, 5.0 | 7° | clean |
+| 3 | flat | 15° | sheet held | 3.1 s | 11.5 s | 5.3, 2.3, 5.0 | 8° | clean, almost stopped |
+| 4 | flat | 15° | sheet pulled in while turning up | 2.3 s | 6.1 s | 5.3, 3.6, 5.0 | 11° | clean |
+| 5 | flat | 30° | weight left hiked out until head to wind | 1.4 s | 2.2 s | 5.3, 3.8, 2.2 | 96° | capsized to leeward |
+| 6 | waves | 30° | sheet held | 1.4 s | 4.4 s | 4.9, 4.3, 5.0 | 30° | clean |
+| 7 | waves | 15° | sheet held | 5.0 s | 12.3 s | 5.4, 2.1, 5.4 | 10° | went backwards (3.7 kn), got round |
+| 8 | other waves | 30° | sheet held | 1.6 s | 2.8 s | 4.8, 3.5, 5.3 | 19° | clean |
+| 9 | other waves | 15° | sheet held | 4.3 s | 13.8 s | 5.0, 1.3, 5.0 | 16° | went backwards (2.0 kn), got round |
 
-Speed lost between the rudder moving and head to wind, flat water (kn; negative = that force pushed the boat on):
+Speed lost between the rudder moving and head to wind, flat water (kn; negative = that force pushed the boat on;
+"other" now includes the wind drag):
 
 | Case | Hull resistance | Centreboard | Rudder | Sail | Other | Total |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1: rudder 30° | 1.07 | 0.43 | 0.25 | 0.06 | -0.18 | 1.64 |
-| 2: rudder 20° | 1.35 | 0.52 | 0.10 | 0.29 | -0.04 | 2.22 |
-| 3: rudder 15° | 1.57 | 0.17 | 0.00 | 0.57 | 0.13 | 2.45 |
-| 4: rudder 15°, sheet pulled in | 1.88 | 0.96 | -0.09 | -1.34 | -0.05 | 1.37 |
+| 1: rudder 30° | 0.91 | 0.59 | 0.02 | -0.24 | 0.51 | 1.79 |
+| 2: rudder 20° | 1.13 | 0.59 | -0.06 | -0.02 | 0.81 | 2.45 |
+| 3: rudder 15° | 1.30 | 0.50 | -0.06 | 0.21 | 1.07 | 3.02 |
+| 4: rudder 15°, sheet pulled in | 1.46 | 0.77 | -0.17 | -1.30 | 0.97 | 1.73 |
 
 What it shows, for this sim:
 
-- **Getting the bow through the wind is not the hard part.** All nine runs got through; only case 9 stalled there.
+- **All nine runs got through head to wind**, but at 15° of rudder the boat now nearly stops or goes backwards (cases
+  3, 7 and 9).
 - **Full rudder does not stall it.** The boat starts turning as the rudder goes over, so the stern moves sideways and the
-  rudder meets the water at only 4 to 8° at most in the first 2 s (stall is 14°). With the sheet held, 30° got round
-  sooner and with more speed head to wind than 15° or 20°.
-- **Pulling the sheet in while turning up** kept the sail drawing: 4.3 kn head to wind instead of 3.2 (rudder 15°).
-- **The weight is the delicate part.** Left hiked out (case 5), the boat rolled onto that side, to 31° before head to
-  wind and 58° once it had become the leeward side, then capsized to windward after the late crossing (how it ends also
-  depends on the scripted recovery). A first version of the sailor hiked 80 % out as soon as the bow crossed, before the
-  sail had filled: 6 of its 8 tacks capsized to windward.
+  rudder meets the water at only 2 to 5° at most in the first 2 s (stall is 14°). 30° got round soonest.
+- **Pulling the sheet in while turning up** kept the sail drawing: 3.6 kn head to wind instead of 2.3 (rudder 15°).
+- **The weight is the delicate part.** Left hiked out (case 5), the boat capsizes after the turn. A first version of the
+  sailor (morning of 2026-12-04) hiked 80 % out as soon as the bow crossed, before the sail had filled: 6 of its 8
+  tacks capsized to windward.
 
 How far to trust it: one wind strength, a scripted sailor, and four tacks in waves are a small sample. How fast a real
 ILCA turns and what it loses are not known here; the added yaw inertia (about 19 kg·m²) is an estimate, and nothing in
@@ -212,7 +281,7 @@ unvalidated). Roll tacking was not tried, and the sim has no way to back the sai
 
 | Test | Decision | Reason |
 |---|---|---|
-| Capsize drill (video) | out of the suite | comparison with a video, not graded; own menu item remains |
+| Capsize drill (video) | out of the suite | comparison with a video, not graded; own menu item remains. Run of 2026-12-04: with the latest weight shift peak heel 50° at 3.2 s against 67° at 2.8 s in the video (48° on 2026-12-03); rms differences over 6 s 31 / 56 / 67° for the three shifts (28 / 49 / 61°). Nothing tuned to it |
 | Heave, 10 cm drop | cut | nearly the whole draft, so non-linear; never graded |
 | Heel at 50 / 75 / 100 % hike, dynamic | static only | without sail force the boat capsizes (about 94 deg); the static righting curve gives the same answer and is the one that is scored |
 | Symmetry at 10 % and 40 % hike | cut, 25 % kept | 40 % capsizes (heel check skipped); the mass-symmetry check passed at every size, one size is enough |

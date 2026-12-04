@@ -15,6 +15,7 @@ GerstnerWaveController     sea state from wind; GPU surface via the GerstnerWate
 HullBuoyancy               buoyancy (and the water averaged under the hull) on the boat Rigidbody
    |-- HullHydrodynamics   resistance, wave damping, planing lift, side force
    |-- FoilForces          centreboard and rudder as small wings
+   |-- Windage             wind drag on hull topsides, mast and sailor
    |-- AddedMass           runs last: gives the water's inertia to the Rigidbody
    |-- RigWaterContact     buoyancy and drag when the sail/mast touch the water (capsize)
       ^
@@ -25,9 +26,9 @@ BoatMassModel              fixed parts (hull, mast, foils) + moving MassSource p
          |-- SailWing      the sail force on the boat and the torque on the boom
          |-- SailCloth     position-based cloth; wind pressure on every triangle shapes it
 
-BoatControls               keyboard / gamepad / wind dial  ->  hike, fore-aft position, sheet, rudder, centreboard
+BoatControls               keyboard / gamepad / wind dial  ->  hike, fore-aft position, sheet, flat, twist, rudder, centreboard
 PolarDiagramHUD            live polar diagram
-BoatTestSuite              runs BuoyancyTest, SailWindTest, HydroTest (SpeedTest and CapsizeDrill have their own menu items)
+BoatTestSuite              runs BuoyancyTest, SailWindTest, HydroTest (SpeedTest, TackTest and CapsizeDrill have their own menu items)
 ```
 
 There is a **single Rigidbody** for the boat. The sailor and the boom with sail each track their own centre of mass and inertia, and `BoatMassModel` combines them with the fixed parts, so hiking or swinging the boom changes how the boat heels and rolls.
@@ -44,17 +45,19 @@ There is a **single Rigidbody** for the boat. The sailor and the boom with sail 
 | `HullHydrodynamics` | `Simulation/Water` | Tank-data resistance, damping, wave excitation, planing, hull side force ([notes](hydrodynamics.md)) |
 | `AddedMass` | `Simulation/Water` | Added mass of hull and foils, solved implicitly after all other forces |
 | `SimulationSettings` | `Simulation/Utility` | ScriptableObject choosing the sail model and the buoyancy mode |
-| `FoilForces` | `Simulation/Water` | Lift and drag of centreboard (can be raised) and rudder, with stall |
+| `FoilForces` | `Simulation/Water` | Lift and drag of centreboard (can be raised) and rudder, with stall; blade size measured from the meshes |
+| `Windage` | `Simulation/Mass` | Wind drag of hull, mast and sailor ([notes](sail-model.md)) |
 | `RigWaterContact` | `Simulation/Water` | Water forces on a rig that is in the water |
 | `BoatMassModel`, `MassSource`, `MassMath` | `Simulation/Mass` | Mass, centre of mass and inertia of the whole boat |
 | `SailorMassModel` | `Simulation/Mass` | Sailor mass from anthropometric segments (Winter 2009 after Dempster 1955) |
 | `BoomRig` | `Simulation/Mass` | Boom angle as one degree of freedom, mainsheet limit |
-| `SailWing` | `Simulation/Mass` | Wind force on the sail as one cambered wing ([notes](sail-model.md)) |
+| `SailWing` | `Simulation/Mass` | Wind force on the sail as one cambered wing, with flat and twist ([notes](sail-model.md)) |
 | `SailCloth` | `Simulation/Mass` | Custom cloth replacing Unity's `Cloth`; with the wing model on it is the picture and passes that force to the boat |
 | `BoatControls`, `PolarDiagramHUD` | `Simulation/Controls` | Test controls and live polar diagram |
 | `BoatTestSuite`, `SailingProbe`, `TestGrade` | `Simulation/Tests` | Test runner, a diagnostic probe and the one grading rule of the checks |
+| `MainCamera` | `Simulation` | Chase camera: swings behind the bow (with a lead into turns), looks ahead, widens the shot to keep the mast top, nearby marks and added targets in view; right-drag looks around, scroll zooms |
 | `FrameRateCap` | `Simulation/Utility` | Caps the frame rate at 60 when VSync is off, applied at start-up |
-| `BuoyancyTest`, `SailWindTest`, `HydroTest`, `SpeedTest`, `CapsizeDrill` | `Simulation/Tests` | Test implementations; their menu items are in `Simulation/Tests/Editor` |
+| `BuoyancyTest`, `SailWindTest`, `HydroTest`, `SpeedTest`, `TackTest`, `CapsizeDrill` | `Simulation/Tests` | Test implementations; their menu items are in `Simulation/Tests/Editor` |
 | `SailorPose` | `Graphics/Character` | Sailor pose and the hike variable |
 | `SkyClouds` | `Graphics/Sky` | Sky and clouds |
 | `WindParticles` | `Simulation/Environment` | Wind streak effect |
@@ -71,7 +74,7 @@ There is a **single Rigidbody** for the boat. The sailor and the boom with sail 
 
 ## Known gaps
 
-Collected from `docs/test-suite.md`: the sail model is calibrated rather than validated upwind and has no controls for flattening the sail, wave damping ratios and added mass are estimates, motions in waves are not validated, and some Laser reference figures state no boat condition. Sail force gaps are listed in [`sail-model.md`](sail-model.md), hydrodynamic gaps in [`hydrodynamics.md`](hydrodynamics.md).
+Collected from `docs/test-suite.md`: the sail model is calibrated rather than validated upwind, light-wind upwind speed is 11 to 14 % below Day's prediction, wave damping ratios and added mass are estimates, motions in waves are not validated, and some Laser reference figures state no boat condition. Sail force gaps are listed in [`sail-model.md`](sail-model.md), hydrodynamic gaps in [`hydrodynamics.md`](hydrodynamics.md).
 
 ## Folder structure
 

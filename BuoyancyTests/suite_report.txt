@@ -1,8 +1,8 @@
-BOAT TEST SUITE  2026-12-04 11:14   (Tack, 273 s)
+BOAT TEST SUITE  2026-12-04 14:22   (Speed, 195 s)
    editor wind was 4.1 m/s towards 34°: replaced by each category's environment, now put back
 
-TACK   diagnostic, not graded   4/5 clean tacks on flat water, 4/4 in waves   environment 3/3
- 100 %                 environment set: sea flat (0 m waves), hull on flat water, boat free, automatic sailor; the cases in waves follow   wind 0.00 m/s, wave height 0.00 cm
+SPEED   grade 91.5 %   11/13 checks within limit   6 kn, 45°: 3.2/3.7 kn; 9 kn, 45°: 4.4/4.9 kn; 9 kn, 150°: 3.9/4.4 kn; 12 kn, 45°: 5.2/5.3 kn; 12 kn, 150°: 4.8/5.4 kn; 15 kn, 45°: 5.2/5.3 kn (sim / Day 2017)   environment 3/3
+ 100 %                 environment set: sea flat (0 m waves), hull on flat water, boat free, automatic sailor, wind set by each leg, wind drag on hull, mast and sailor   wind 0.00 m/s, wave height 0.00 cm
  100 %                 sea stayed flat   wave height 0.00 cm
  100 %                 hull stayed on flat water   nothing was changed during the run
 
