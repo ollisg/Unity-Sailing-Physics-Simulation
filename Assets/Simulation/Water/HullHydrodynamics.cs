@@ -171,6 +171,10 @@ public class HullHydrodynamics : MonoBehaviour
                              : Mathf.Lerp(1f, Lookup(BowKn, BowDrag, kn), -trimDeg / BowTrimDeg);
     }
 
+    /// <summary>Static trim (degrees, + bow up) from the sailor sitting this far (m, + forward) from the starting spot.</summary>
+    public float CrewTrimDegAt(float foreAft) => _sailorMass != null && _pitchStiffness > 0f
+        ? -_sailorMass.TotalMass * Physics.gravity.magnitude * foreAft / _pitchStiffness * Mathf.Rad2Deg : 0f;
+
     static float Lookup(float[] x, float[] y, float at)
     {
         if (at <= x[0]) return y[0];
@@ -473,8 +477,7 @@ public class HullHydrodynamics : MonoBehaviour
         frictionN = residuaryN = resistanceYawNm = 0f;
         // The sailor's starting spot counts as the tank's level trim; only moving away from it changes the drag.
         // The sail's own bow-down push is not included here.
-        crewTrimDeg = _sailor != null && _sailorMass != null
-            ? -_sailorMass.TotalMass * Physics.gravity.magnitude * _sailor.ForeAftShown / _pitchStiffness * Mathf.Rad2Deg : 0f;
+        crewTrimDeg = _sailor != null ? CrewTrimDegAt(_sailor.ForeAftShown) : 0f;
         trimDrag = trimResistance ? TrimDragAt(u, crewTrimDeg) : 1f;
         if (resistance)
         {

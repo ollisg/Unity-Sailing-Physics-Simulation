@@ -27,6 +27,7 @@ BoatMassModel              fixed parts (hull, mast, foils) + moving MassSource p
          |-- SailCloth     position-based cloth; wind pressure on every triangle shapes it
 
 BoatControls               keyboard / gamepad / wind dial  ->  hike, fore-aft position, sheet, flat, twist, rudder, centreboard
+                           (auto-sailor, H: hike and fore-aft position by itself)
 PolarDiagramHUD            live polar diagram
 BoatTestSuite              runs BuoyancyTest, SailWindTest, HydroTest (SpeedTest, TackTest and CapsizeDrill have their own menu items)
 ```

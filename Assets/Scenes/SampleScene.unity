@@ -3331,11 +3331,11 @@ MonoBehaviour:
   maxSheetAngle: 90
   rudderLeftKey: 15
   rudderRightKey: 18
-  rudderStartRate: 25
-  rudderMaxRate: 120
-  rudderAcceleration: 300
+  rudderStartRate: 18
+  rudderMaxRate: 80
+  rudderAcceleration: 180
   maxRudderAngle: 30
-  rudderCentringRate: 0
+  rudderCentringRate: 15
   boardRaiseKey: 32
   boardLowerKey: 20
   boardSpeed: 0.5
