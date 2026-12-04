@@ -72,6 +72,23 @@ read; the friction is multiplied by that ratio:
   works against the friction gain, so the gain from heel here is an **upper bound**.
 - *Seen in the speed variants:* holding 10° of windward heel on a 9 kn broad reach gained 0.05 kn.
 
+**Where it acts** (switch Hull Hydrodynamics > Drag At Hull). The water drags on the hull, so the resistance acts across
+the hull at the centre of the displaced water (`HullBuoyancy.CentreOfBuoyancy`, this step), at waterline height. The
+idea to learn: a force that does not pass through the centre of mass also turns the boat. When the sailor hikes, the
+centre of mass of boat and sailor moves to windward, and when the boat heels, the displaced water moves to leeward. In
+steady sailing that gap is the righting lever (heeling moment / weight, about half a metre close-hauled with the
+sailor hiked). Drag acting that far to leeward of the centre of mass turns the bow away from the wind. It works against
+the sail's drive, which acts to leeward at the sail and turns the bow towards the wind. Together they make the heeled
+boat's weather helm.
+
+- Until 2026-12-04 the force acted straight below the centre of mass, so it turned the boat not at all, and the helm
+  carried the sail's part alone.
+- *Assumed:* friction and wave resistance act at the same point across the hull (friction really acts over the wetted
+  skin, a little nearer the centre plane). Fore and aft the point does not matter, and its height is unchanged.
+- *Seen in the helm probe* (14 kn, flat water): 38 to 77 N·m of turn away from the wind. The steady helm fell by 0.5 to
+  1.5°, speed changed by 0.03 kn or less, and at 20° of heel with the sheet in the boat now holds its course instead of
+  rounding up ([test-suite.md](test-suite.md#helm-probe-diagnostic)).
+
 ## 2. Added mass
 
 A hull cannot accelerate without accelerating water too. It behaves as if it were heavier, differently in each direction.
@@ -263,6 +280,7 @@ above were not repeated.
 | Couple fade, centre of changing lift | Assumed |
 | Side force, cross-flow, downwash | Textbook approximations |
 | Friction with heel | Wetted area measured on the mesh; wave-making change left out |
+| Where the resistance acts across the hull | Centre of the displaced water (geometry); friction assumed to act there too |
 | Hull yaw moment at leeway | Day's regression |
 
 **Note on the sinkage data.** Until 2026-12-04 the sinkage rows in `BuoyancyTests/reference/day_nixon_2014_reference.csv`

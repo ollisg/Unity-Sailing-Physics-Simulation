@@ -8,8 +8,8 @@ Details: `docs/` (`architecture`, `test-suite`, `hydrodynamics`, `sail-model`), 
   HullBuoyancy -50, FoilForces -40, Windage -35, HullHydrodynamics -30, AddedMass 10000 (solves added mass last).
 - All-up 167 kg (80 kg sailor, 5 kg clothing). Depowering: sheet, Flat (E / Q), Twist (C / Z). Windage is modelled.
 - `Assets/Resources/SimulationSettings.asset` (wing/cloth sail, buoyancy mode) overrides the components at Play.
-- Wind Speed is at 10 m, shown in knots (`[Knots]` attribute, HUD) but stored and used in m/s; the sail gets less
-  (height profile). Benchmarks are mostly in knots.
+- Wind Speed is at 10 m, shown in knots (`[Knots]`, HUD), stored and used in m/s. Wind Gradient on: the sail gets less
+  (height profile); `SampleScene` keeps it off by the author's choice. Benchmarks are mostly in knots.
 - `SailWing.cs` and `BuoyancyTests/reference/fit_sail_wing.py` hold the same force law: change both.
 
 ## Testing
@@ -17,18 +17,22 @@ Details: `docs/` (`architecture`, `test-suite`, `hydrodynamics`, `sail-model`), 
   no background app control, no headless or batch runs).
 - Start tests only through `Tools > Boat > Tests`, or write a number to `BuoyancyTests/run_suite.flag` and press Play:
   1 all, 2 hydrostatics, 3 sail aero, 4 both buoyancy modes, 5 hydrodynamics, 6 speed, 7 tack, 8 speed variants
-  (7 and 8 ungraded). Sailing and helm probes (own menu items): `docs/test-suite.md`.
+  (7 and 8 ungraded), 9 tack comparison with an ILCA 7 study. Sailing and helm probes (own menu items): `docs/test-suite.md`.
 - Do not edit files under `Assets/` while a run is in Play.
 - Outputs in `BuoyancyTests/` are tracked and overwritten; compare with `git diff` and the `*_history.csv` files.
 - Checks are graded in % (`Tests/TestGrade.cs`): 100 on target, 75 at the limit, 0 at 4x; requirements 100 or 0.
 - Baseline 2026-12-04, grade (within limit): hydrostatics 86.6 % (57/67), sail aero 96.0 % (53/53; tunnel 93.8 %),
-  hydrodynamics 97.1 % (11/11), speed 91.5 % (11/13).
+  hydrodynamics 97.1 % (11/11), speed 91.6 % (11/13), tack comparison 93.1 % (5/5, forces gradient on). Baselines use Wind Gradient on; the speed and helm tests
+  take the scene's setting, so tick it on WeatherControl for the run (do not save the scene) and untick it after.
 - Most checks are calibration (models were built or fitted from the same data). Do not call it validation.
 - Open: knockdowns in 16 kn and more and tacking, by hand (not retried since Flat and Twist were added).
-- Open: overpowered at 14 kn (20° heel, sheet in) the boat rounds up and stalls; mast bend now scales with sail force.
+- Open: at 14 kn, 30° heel and the sheet in the boat rounds up and stalls (20° holds since hull drag acts at the hull);
+  the wing keeps its side force as the boat heads up with the sheet held (luffing range chosen, `docs/test-suite.md`).
 - Open: against Day (2017) 6 and 9 kn upwind are 14 and 11 % slow (outside the limit), 150° 11 to 13 % slow. With the
   same wind at every height (one-off) 13/13 are within limit, 2 to 9 % slow; Day does not state theirs (`docs/test-suite.md`).
 - Assumed: hull-shape heel stiffness changes with speed; heel lowers friction only (its gain is an upper bound).
+- Open: weather helm has one weak on-water target (3.3° ± 1.1; sim 0.8° at 40° off the wind, 2.1° at 45°). Downwind sail yaw moment is 2 to 4x the
+  tunnel's, unresolved. Hand calculation: `BuoyancyTests/reference/yaw_balance.py`.
 - Open: large speed swings in waves (wave slope, wave Height Scale = 1). Motions in waves are unvalidated.
 
 ## Working rules

@@ -6,14 +6,14 @@ using UnityEngine;
 
 /// <summary>
 /// What happens in a tack, and what takes the speed away. Run by BoatTestSuite (Tools > Boat > Tests > Run Tack Test); not
-/// part of Run All. A diagnostic: there is no measured tack to compare with, so nothing is graded.
+/// part of Run All. A diagnostic, not graded (the paper mode below is).
 ///
-/// An automatic sailor sails close-hauled on starboard tack until settled, then puts the rudder over at the keyboard's rate
+/// An automatic sailor sails close-hauled on starboard tack until settled, then puts the rudder over at a fixed rate
 /// to a fixed angle and holds it until the bow is nearly on the new course. On the way up it moves the weight in to keep the
 /// boat level; past head to wind it crosses to the new side and hikes only as far as the heel asks for, easing the sheet if
 /// the heel gets large. The sheet is otherwise left where it was, or pulled in while turning up and eased on the way out. If
 /// the boat starts going backwards the rudder is reversed. One case leaves the weight hiked out until head to wind. Cases:
-/// several rudder angles on flat water, then in the waves of the same wind. The weight moves no faster than with the keyboard.
+/// several rudder angles on flat water, then in the waves of the same wind. The weight moves no faster than Hike Rate.
 ///
 /// A tack is "clean" when the bow gets onto the new course and the heel stays below the knockdown angle until the end.
 ///
@@ -24,6 +24,14 @@ using UnityEngine;
 ///   yaw moments                of rudder, centreboard and sail about the centre of mass, + = helping the turn.
 ///
 /// Output: BuoyancyTests/tack_report.txt, tack.csv (one line per case), tack_series.csv.
+///
+/// Paper mode (Run Tack Comparison): the conditions of an on-water study of an elite ILCA 7 sailor (Semb et al. 2025,
+/// Appl. Sci. 15, 8629): wind 9.2 m/s taken as the 10 m wind with Wind Gradient on, rudder to the 42° their traces
+/// reach on average. Close-hauled is 40° off the wind over ground, half their mean course change (80°), and the sailor
+/// looks 0.35 s ahead (half the time the rudder takes to come back) to settle on the new course instead of swinging past
+/// it. The flat-water tack with that rudder is graded against their 12 tacks and the steady rudder angle
+/// read from their figures. Theirs was a fjord with waves, the wind from a weather station of unstated height.
+/// Output: tack_paper_report.txt, tack_paper.csv, tack_paper_series.csv.
 /// </summary>
 [DisallowMultipleComponent]
 [AddComponentMenu("Sailing/Tack Test")]
@@ -47,7 +55,7 @@ public class TackTest : MonoBehaviour
     [Min(5f)] public float tackTimeout = 20f;
     [Tooltip("Time sailed after the turn before the exit speed is read (s).")]
     [Min(2f)] public float afterTime = 8f;
-    [Tooltip("Rudder and hiking rates, as the keyboard gives them (Boat Controls).")]
+    [Tooltip("Rudder and hiking rates (the keyboard's until 2026-12-04; Boat Controls is faster now).")]
     [Min(1f)] public float rudderRate = 60f;
     [Min(0.1f)] public float hikeRate = 0.7f;
     [Tooltip("Sheet angle the automatic sailor starts from close-hauled; it eases further to hold the heel limit.")]
@@ -80,6 +88,28 @@ public class TackTest : MonoBehaviour
         new Case { rudder = 15f, waves = true, extraSettle = 3.7f },
     };
 
+    static readonly Case[] PaperCases =
+    {
+        new Case { rudder = PaperRudder, trimSheet = true },
+        new Case { rudder = 30f, trimSheet = true },
+        new Case { rudder = PaperRudder, trimSheet = true, waves = true },
+        new Case { rudder = PaperRudder, trimSheet = true, waves = true, extraSettle = 3.7f },
+    };
+
+    /// <summary>Set before Begin: compare with the on-water study instead of the usual cases.</summary>
+    [System.NonSerialized] public bool paper;
+    const float PaperWind = 9.2f / Knot, PaperRudder = 42f;      // knots; degrees (mean peak read from their figures)
+    const float PaperCloseHauled = 40f;                          // degrees over ground: half their mean course change
+    float CloseHauled => paper ? PaperCloseHauled : closeHauled;
+    float Lead => paper ? 0.5f * PaperRudder / rudderRate : 0f;  // s the sailor looks ahead coming out of a turn
+    Case[] Active => paper ? PaperCases : Cases;
+    float WindKnots => paper ? PaperWind : windKnots;
+    float After => paper ? Mathf.Max(afterTime, 10f) : afterTime;
+    string Stem => paper ? "tack_paper" : "tack";
+    bool _oldGradient;
+    float _gradeSum; int _gradeN, _within;
+    public int Passed => _within; public int Total => _gradeN; public float Grade => _gradeN > 0 ? _gradeSum / _gradeN : 0f;
+
     HullBuoyancy _hull; Rigidbody _rb; BoomRig _rig; SailCloth _cloth; SailorPose _sailor; FoilForces _foils;
     WeatherController _weather; HullHydrodynamics _hydro;
     FoilForces.Foil _rudder, _board;
@@ -105,26 +135,30 @@ public class TackTest : MonoBehaviour
         Directory.CreateDirectory(_dir);
         _rep.Clear(); _table.Clear(); _series.Clear(); Summary = "";
         _flatDone = _flatTotal = _wavesDone = _wavesTotal = 0;
+        _gradeSum = 0f; _gradeN = _within = 0;
         _rudder = _board = null;
         if (_foils != null && _foils.foils != null)
             foreach (var f in _foils.foils) if (f != null) { if (f.isRudder) _rudder = f; else _board = f; }
-        Line("TACK TEST  " + System.DateTime.Now.ToString("yyyy-MM-dd HH:mm") + "   (diagnostic, nothing is graded)");
+        Line((paper ? "TACK COMPARISON with Semb et al. 2025  " : "TACK TEST  ") + System.DateTime.Now.ToString("yyyy-MM-dd HH:mm") +
+             (paper ? "   (flat water, rudder 42° graded; the rest shown)" : "   (diagnostic, nothing is graded)"));
         if (_rig == null || _cloth == null || _sailor == null || _rudder == null || _board == null || _hydro == null)
         {
             Line("   cannot run: the boat lacks a rig, sail, sailor, hull hydrodynamics, rudder or centreboard");
-            File.WriteAllText(Path.Combine(_dir, "tack_report.txt"), _rep.ToString());
+            File.WriteAllText(Path.Combine(_dir, Stem + "_report.txt"), _rep.ToString());
             Summary = "could not run";
             return false;
         }
         _oldRudder = _foils.rudderAngle; _oldSheet = _rig.sheetMaxAngle; _oldHike = _sailor.hike; _oldBoard = _foils.boardUp;
         _oldFlat = _rig.wing.flat; _oldTwist = _rig.wing.twist;
         _rig.wing.flat = sailFlat; _rig.wing.twist = sailTwist;
+        _oldGradient = _weather.windGradient;
+        if (paper) _weather.windGradient = true;
         _begun = true;
-        Line($"   wind {windKnots:F0} kn at 10 m{(_weather.windGradient ? ", weaker towards the water" : "")}, boat {_rb.mass:F0} kg, close-hauled {closeHauled:F0}° off the wind, board down");
+        Line($"   wind {WindKnots:F1} kn at 10 m{(_weather.windGradient ? ", weaker towards the water" : "")}, boat {_rb.mass:F0} kg, close-hauled {CloseHauled:F0}° off the wind over ground, board down");
         Line($"   sail held flat {sailFlat:F2}, twist {sailTwist:F2} (set before the tack; 1.00 and 0 = the sail as full as before)");
         Line($"   rudder to the case's angle at {rudderRate:F0}°/s and held; weight across at {hikeRate:F1}/s; rudder reversed if the boat goes backwards");
-        Line($"   completed = bow reaches {closeHauled - 10f:F0}° off the wind on the new tack within {tackTimeout:F0} s");
-        Line($"   knockdown = heel past {knockdownDeg:F0}°; clean = new course reached and no knockdown up to {afterTime:F0} s after the turn");
+        Line($"   completed = bow reaches {CloseHauled - 10f:F0}° off the wind on the new tack within {tackTimeout:F0} s{(paper ? $" (seen {Lead:F2} s ahead by the turn rate)" : "")}");
+        Line($"   knockdown = heel past {knockdownDeg:F0}°; clean = new course reached and no knockdown up to {After:F0} s after the turn");
         _table.AppendLine("case,sea,rudder_deg,sheet,weight,clean,through_wind,new_course,knockdown,t_knockdown_s,went_backwards,t_head_to_wind_s,t_new_course_s,speed_start_kn,speed_head_to_wind_kn,speed_lowest_forward_kn," +
                           "speed_after_kn,max_heel_to_head_wind_deg,max_heel_deg,peak_yaw_rate_deg_s,furthest_deg,rudder_attack_first2s_deg,window_s,lost_total_kn,lost_hull_kn,lost_rudder_kn,lost_board_kn,lost_sail_kn,lost_other_kn," +
                           "moment_rudder_Nm,moment_board_Nm,moment_sail_Nm");
@@ -136,6 +170,7 @@ public class TackTest : MonoBehaviour
     {
         if (!_begun) return;
         _begun = false;
+        if (paper && _weather != null) _weather.windGradient = _oldGradient;
         if (_foils != null) { _foils.rudderAngle = _oldRudder; _foils.boardUp = _oldBoard; }
         if (_rig != null) { _rig.sheetMaxAngle = _oldSheet; _rig.wing.flat = _oldFlat; _rig.wing.twist = _oldTwist; }
         if (_sailor != null) _sailor.hike = _oldHike;
@@ -145,10 +180,11 @@ public class TackTest : MonoBehaviour
     {
         Line("");
         Summary = $"{_flatDone}/{_flatTotal} clean tacks on flat water, {_wavesDone}/{_wavesTotal} in waves";
+        if (paper) Summary = $"grade {TestGrade.Percent(Grade)}, {_within}/{_gradeN} within limit; " + Summary;
         Line("RESULT  " + Summary);
-        File.WriteAllText(Path.Combine(_dir, "tack_report.txt"), _rep.ToString());
-        File.WriteAllText(Path.Combine(_dir, "tack.csv"), _table.ToString());
-        File.WriteAllText(Path.Combine(_dir, "tack_series.csv"), _series.ToString());
+        File.WriteAllText(Path.Combine(_dir, Stem + "_report.txt"), _rep.ToString());
+        File.WriteAllText(Path.Combine(_dir, Stem + ".csv"), _table.ToString());
+        File.WriteAllText(Path.Combine(_dir, Stem + "_series.csv"), _series.ToString());
         _weather.SetWind(0f, _weather.windDirection);
         _rb.linearVelocity = Vector3.zero; _rb.angularVelocity = Vector3.zero;
         Debug.Log(_rep.ToString());
@@ -181,24 +217,24 @@ public class TackTest : MonoBehaviour
     /// <summary>Runs the flat-water cases or the cases in waves; the caller has set the sea.</summary>
     public IEnumerator RunCases(GerstnerWaveController sea, bool waves)
     {
-        float tws = windKnots * Knot;
+        float tws = WindKnots * Knot;
         Line("");
         Line(waves ? "IN THE WAVES OF THIS WIND" : "FLAT WATER");
-        for (int index = 0; index < Cases.Length; index++)
+        for (int index = 0; index < Active.Length; index++)
         {
-            Case c = Cases[index];
+            Case c = Active[index];
             if (c.waves != waves) continue;
             int id = index + 1;
             string name = $"{id}: rudder {c.rudder:F0}°, sheet {(c.trimSheet ? "trimmed" : "held")}{(c.weightLeft ? ", weight left out" : "")}{(c.extraSettle > 0f ? ", other waves" : "")}";
-            Stage = $"case {id}/{Cases.Length}: rudder {c.rudder:F0}°{(waves ? " in waves" : "")}, settling";
+            Stage = $"case {id}/{Active.Length}: rudder {c.rudder:F0}°{(waves ? " in waves" : "")}, settling";
 
-            // the same layout whatever heading the boat has: the wind comes from 'closeHauled' to starboard of where it points now
+            // the same layout whatever heading the boat has: the wind comes from the close-hauled angle to starboard of where it points now
             Vector3 now = Flat(_hull.HullForward).normalized;
-            Vector3 from = Quaternion.AngleAxis(closeHauled, Vector3.up) * now;
+            Vector3 from = Quaternion.AngleAxis(CloseHauled, Vector3.up) * now;
             _weather.SetWind(tws, Mathf.Atan2(-from.z, -from.x) * Mathf.Rad2Deg);
             if (waves) { sea.SnapToWeather(); sea.ResetPhases(); }
-            Vector3 oldCourse = Quaternion.AngleAxis(-closeHauled, Vector3.up) * from;   // wind on the starboard side
-            Vector3 newCourse = Quaternion.AngleAxis(closeHauled, Vector3.up) * from;    // wind on the port side
+            Vector3 oldCourse = Quaternion.AngleAxis(-CloseHauled, Vector3.up) * from;   // wind on the starboard side
+            Vector3 newCourse = Quaternion.AngleAxis(CloseHauled, Vector3.up) * from;    // wind on the port side
             _sailor.hike = 0f; _foils.rudderAngle = 0f; _foils.boardUp = 0f;
             _rig.sheetMaxAngle = closeHauledSheet + 5f;
             PutOnCourse(oldCourse, 5f * Knot);
@@ -210,7 +246,7 @@ public class TackTest : MonoBehaviour
             bool turning = false, across = false, done = false, backwards = false, windowOpen = false;
             float tTurn = 0f, tAcross = float.NaN, tDone = float.NaN, tEnd = float.NaN;
             float speedStart = float.NaN, speedAcross = float.NaN, lowest = float.MaxValue, speedAfter = float.NaN;
-            float maxHeel = 0f, maxHeelUp = 0f, peakYaw = 0f, furthest = -closeHauled, oldSide = 1f, heldSheet = 0f, oldHike = 0f;
+            float maxHeel = 0f, maxHeelUp = 0f, peakYaw = 0f, furthest = -CloseHauled, oldSide = 1f, heldSheet = 0f, oldHike = 0f;
             float tDown = float.NaN, heelPrev = _hull.HeelDeg, heelRate = 0f;
             bool downToWindward = false;
             var attack = new Mean(); var mRudder = new Mean(); var mBoard = new Mean(); var mSail = new Mean();
@@ -218,6 +254,8 @@ public class TackTest : MonoBehaviour
             float window = 0f, windowEndSpeed = float.NaN;
             Vector3 vPrev = Flat(_rb.linearVelocity);
             int step = 0;
+            var track = new System.Collections.Generic.List<Vector3>();   // (time from the rudder moving, speed over ground m/s, course °)
+            var before = new Mean(); float helmLow = float.MaxValue, helmHigh = float.MinValue;
 
             while (true)
             {
@@ -231,11 +269,18 @@ public class TackTest : MonoBehaviour
                 if (Vector3.Dot(lee, -from) < 0f) lee = -lee;
                 float heel = Mathf.Asin(Mathf.Clamp(Vector3.Dot(_hull.HullUp, lee), -1f, 1f)) * Mathf.Rad2Deg;   // + to leeward
 
+                if (paper && t >= start - 6f) track.Add(new Vector3(t - start, v.magnitude, Mathf.Atan2(v.x, v.z) * Mathf.Rad2Deg));
+                if (paper && !turning && t >= start - 4f)
+                {
+                    float helm = -_foils.rudderAngle;     // starboard tack: rudder to port bears away = weather helm
+                    before.Add(helm); helmLow = Mathf.Min(helmLow, helm); helmHigh = Mathf.Max(helmHigh, helm);
+                }
+
                 if (!turning && t >= start)
                 {
                     turning = windowOpen = true; tTurn = t; speedStart = kn;
                     oldHike = _sailor.hike; oldSide = oldHike >= 0f ? 1f : -1f; heldSheet = _rig.sheetMaxAngle;
-                    Stage = $"case {id}/{Cases.Length}: rudder {c.rudder:F0}°{(waves ? " in waves" : "")}, tacking";
+                    Stage = $"case {id}/{Active.Length}: rudder {c.rudder:F0}°{(waves ? " in waves" : "")}, tacking";
                 }
 
                 // what acted during the step just taken (along the velocity it started with) and about the centre of mass
@@ -275,7 +320,7 @@ public class TackTest : MonoBehaviour
                         if ((!across && twa >= 0f) || u <= 0f) windowOpen = false;
                     }
                     if (!across && twa >= 0f) { across = true; tAcross = since; speedAcross = kn; }
-                    if (across && twa >= closeHauled - 10f) { done = true; tDone = since; tEnd = t; comp = rudderTrim = 0f; hikeI = -0.2f * oldSide; }
+                    if (across && twa + Lead * Mathf.Max(0f, yaw) >= CloseHauled - 10f) { done = true; tDone = since; tEnd = t; comp = rudderTrim = 0f; hikeI = -0.2f * oldSide; }
                     else if (since >= tackTimeout) { done = true; tEnd = t; comp = rudderTrim = 0f; hikeI = 0f; }
                 }
 
@@ -302,7 +347,8 @@ public class TackTest : MonoBehaviour
                     if (v.magnitude > 0.8f && Mathf.Abs(off) < 15f) comp = Mathf.Clamp(comp + 0.4f * off * dt, -20f, 20f);
                     float err = Vector3.SignedAngle(f, Quaternion.AngleAxis(comp, Vector3.up) * course, Vector3.up);
                     if (Mathf.Abs(err) < 15f) rudderTrim = Mathf.Clamp(rudderTrim + 0.5f * err * dt, -12f, 12f);
-                    float steer = Mathf.Clamp(0.8f * err + rudderTrim - 0.05f * yaw, -20f, 20f);
+                    float damping = turning && paper ? 0.8f * Lead : 0.05f;      // paper: steer for where the bow is heading
+                    float steer = Mathf.Clamp(0.8f * err + rudderTrim - damping * yaw, -20f, 20f);
                     if (u < -0.15f) steer = -steer;
                     _foils.rudderAngle = Mathf.MoveTowards(_foils.rudderAngle, steer, rudderRate * dt);
                     hikeI = Mathf.Clamp(hikeI - 0.02f * _hull.HeelDeg * dt, -1f, 1f);
@@ -320,7 +366,7 @@ public class TackTest : MonoBehaviour
                                                    F(hullN, "F0"), F(rudderN, "F0"), F(boardN, "F0"), F(sailN, "F0"), F(rudderM, "F0"), F(boardM, "F0"), F(sailM, "F0")));
 
                 if (float.IsNaN(_rb.position.y)) break;
-                if (done && t - tEnd >= afterTime) { speedAfter = kn; break; }
+                if (done && t - tEnd >= After) { speedAfter = kn; break; }
             }
 
             bool onCourse = !float.IsNaN(tDone), knocked = !float.IsNaN(tDown), clean = onCourse && !knocked;
@@ -337,7 +383,7 @@ public class TackTest : MonoBehaviour
             Line($"   {name}:  {outcome}{(backwards ? ", went backwards" : "")}");
             Line($"      head to wind after {D(tAcross)} s, new course after {D(tDone)} s, furthest {furthest:F0}° (0 = head to wind), peak turn rate {peakYaw:F0}°/s");
             Line($"      speed {D(speedStart, "F2")} kn at the start, {D(speedAcross, "F2")} head to wind, lowest forward {D(lowest, "F2")}, " +
-                 $"{D(speedAfter, "F2")} {afterTime:F0} s after the turn;   largest heel {maxHeelUp:F0}° up to head to wind, {maxHeel:F0}° in all, rudder meets the water at {D(attack.Value, "F0")}° (first 2 s)");
+                 $"{D(speedAfter, "F2")} {After:F0} s after the turn;   largest heel {maxHeelUp:F0}° up to head to wind, {maxHeel:F0}° in all, rudder meets the water at {D(attack.Value, "F0")}° (first 2 s)");
             Line($"      speed lost in the first {window:F1} s: {total:F2} kn = hull {lHull:F2} + rudder {lRudder:F2} + centreboard {lBoard:F2} + sail {lSail:F2} + other {other:F2}");
             Line($"      mean yaw moment then (+ helps the turn): rudder {D(mRudder.Value, "F0")}, centreboard {D(mBoard.Value, "F0")}, sail {D(mSail.Value, "F0")} N·m");
             _table.AppendLine(string.Join(",", id.ToString(Inv), waves ? "waves" : "flat", F(c.rudder, "F0"), c.trimSheet ? "trimmed" : "held",
@@ -345,6 +391,52 @@ public class TackTest : MonoBehaviour
                                           knocked ? (downToWindward ? "windward" : "leeward") : "", F(tDown), backwards ? "1" : "0", F(tAcross), F(tDone), F(speedStart), F(speedAcross), F(lowest), F(speedAfter),
                                           F(maxHeelUp, "F1"), F(maxHeel, "F1"), F(peakYaw, "F1"), F(furthest, "F1"), F(attack.Value, "F1"), F(window), F(total), F(lHull), F(lRudder), F(lBoard), F(lSail), F(other),
                                           F(mRudder.Value, "F0"), F(mBoard.Value, "F0"), F(mSail.Value, "F0")));
+            if (paper) Compare(track, tAcross, before.Value, helmLow, helmHigh, !c.waves && c.rudder == PaperRudder);
         }
+    }
+
+    // The study's measures, taken the same way: a 10 s window centred on head to wind; entry from its first 2 s (course 1 s),
+    // exit from its last; time from the start of the window until the speed first reaches 80 % of entry after its low.
+    void Compare(System.Collections.Generic.List<Vector3> track, float apex, float helm, float helmLow, float helmHigh, bool graded)
+    {
+        if (float.IsNaN(apex)) { Line("      not through the wind: nothing to compare"); if (graded) for (int i = 0; i < 5; i++) Check("did not tack", float.NaN, 0f, 1f, ""); return; }
+        float a = apex - 5f, b = apex + 5f;
+        var entry = new Mean(); var exit = new Mean(); var all = new Mean(); var sin0 = new Vector2(); var sin1 = new Vector2();
+        float low = float.MaxValue, tLow = 0f;
+        foreach (var s in track)
+        {
+            if (s.x < a || s.x > b) continue;
+            all.Add(s.y);
+            var dir = new Vector2(Mathf.Cos(s.z * Mathf.Deg2Rad), Mathf.Sin(s.z * Mathf.Deg2Rad));
+            if (s.x <= a + 2f) entry.Add(s.y);
+            if (s.x >= b - 2f) exit.Add(s.y);
+            if (s.x <= a + 1f) sin0 += dir;
+            if (s.x >= b - 1f) sin1 += dir;
+            if (s.x >= 0f && s.y < low) { low = s.y; tLow = s.x; }
+        }
+        float t80 = float.NaN;
+        foreach (var s in track) if (s.x > tLow && s.x <= b && s.y >= 0.8f * entry.Value) { t80 = s.x - a; break; }
+        float lastBelow = float.NaN;
+        foreach (var s in track) if (s.x > tLow && s.y < 0.8f * entry.Value) lastBelow = s.x - a;
+        float turned = Vector2.Angle(sin0, sin1);
+        Line($"      as the study measures it: entry {entry.Value:F2} m/s, exit {exit.Value:F2}, mean {all.Value:F2}, lowest {low:F2};  course changed {turned:F0}° " +
+             $"(study 80 ± 7);  back to 80 % of entry speed {D(t80)} s into the window;  rudder before the tack {helm:F1}° weather ({helmLow:F1} to {helmHigh:F1})");
+        Line($"      speed last below 80 % of entry {D(lastBelow)} s into the window (not graded; the window ends at 10 s)");
+        if (!graded) return;
+        // targets: mean of the study's 12 tacks; limits: about two of their standard deviations
+        Check("entry speed over ground", entry.Value, 2.43f, 0.45f, "m/s");
+        Check("exit speed / entry speed", exit.Value / entry.Value, 0.92f, 0.20f, "");
+        Check("mean speed over the 10 s / entry speed", all.Value / entry.Value, 0.87f, 0.12f, "");
+        Check("time back to 80 % of entry speed", t80, 7.6f, 1.4f, "s");
+        // read from their Figures 5 and 6, both tacks averaged to cancel the sensor's zero (reference/yaw_balance.py)
+        Check("steady weather helm before the tack", helm, 3.3f, 3.0f, "°");
+    }
+
+    void Check(string name, float value, float target, float limit, string unit)
+    {
+        float g = TestGrade.FromError(value - target, limit);
+        bool within = Mathf.Abs(value - target) <= limit;
+        _gradeSum += g; _gradeN++; if (within) _within++;
+        Line($"      {TestGrade.Tag(g, within)} {name}: {D(value, "F2")} {unit}  (study {target:F2} ± {limit:F2})");
     }
 }
