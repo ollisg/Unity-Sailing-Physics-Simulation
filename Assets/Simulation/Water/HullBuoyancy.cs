@@ -432,6 +432,7 @@ public class HullBuoyancy : MonoBehaviour, GerstnerWaveController.IFoamEmitter, 
         Vector3 side = transform.TransformDirection(_sideL);
         Vector3 up = transform.TransformDirection(_upL);
         float sub = 0f, lift = 0f;
+        Vector3 cbSum = Vector3.zero;
         _foamCount = 0;
         _waveCount = 0;
         LeanForce = Vector3.zero;
@@ -511,7 +512,7 @@ public class HullBuoyancy : MonoBehaviour, GerstnerWaveController.IFoamEmitter, 
                 }
             }
 
-            if (!plane) { sub += vol; lift += fb; }
+            if (!plane) { sub += vol; lift += fb; cbSum += p * vol; }
         }
         if (plane)
         {
@@ -526,10 +527,11 @@ public class HullBuoyancy : MonoBehaviour, GerstnerWaveController.IFoamEmitter, 
                 Vector3 push = hydro ? new Vector3(-pbx, 1f, -pbz) : Vector3.up;
                 _rb.AddForceAtPosition(push * fbp, cl.cb);
                 LeanForce = new Vector3(push.x, 0f, push.z) * fbp;
-                sub = cl.volume; lift = fbp;
+                sub = cl.volume; lift = fbp; cbSum = cl.cb * cl.volume;
             }
         }
         _shareSum = shareSum;
+        if (sub > 1e-6f) CentreOfBuoyancy = cbSum / sub;
         submergedVolume = sub;
         buoyancy = lift;
     }
@@ -545,6 +547,10 @@ public class HullBuoyancy : MonoBehaviour, GerstnerWaveController.IFoamEmitter, 
     /// <summary>Underwater side area of the hull at rest (m²), measured by HullHydrodynamics.</summary>
     public float LateralArea { get; set; } = 0.25f;
     public float SubmergedVolume => submergedVolume;
+    /// <summary>Centre of the displaced water this physics step (world; the last wet step's while the hull is clear of the
+    /// water). Heeled, it lies to leeward of the hull's centre plane; with the sailor hiked, well to leeward of the centre
+    /// of mass.</summary>
+    public Vector3 CentreOfBuoyancy { get; private set; }
     /// <summary>Horizontal part of the upthrust this step (N): the push of a sloping water surface (plane mode, Hydrodynamics on).</summary>
     public Vector3 LeanForce { get; private set; }
     public float FloatingDraft => floatingDraft;

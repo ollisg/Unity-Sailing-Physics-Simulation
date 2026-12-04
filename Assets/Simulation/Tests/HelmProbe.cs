@@ -12,8 +12,8 @@ using UnityEngine;
 /// Steady cases: an automatic sailor holds a heading (not a track) to the true wind and, by hiking, a heel angle; it eases
 /// the sheet only if full hiking cannot hold that heel. After it settles, the yaw moment of each part about the centre of
 /// mass is averaged, + = turning the bow towards the wind. Then, in some cases, a manoeuvre from that state: the rudder
-/// put over to bear away at the keyboard's rate (30°), with or without easing the sheet at the keyboard's rate, or the
-/// rudder let go (it centres at the keyboard's rate). Last, starts from nearly stopped close to the wind.
+/// put over to bear away at 60°/s (to 30°), with or without easing the sheet at 30°/s, or the
+/// rudder let go (it centres at 45°/s). Last, starts from nearly stopped close to the wind.
 ///
 /// The moments are read from the Rigidbody's accumulated torque between the scripts (HelmTap*, by execution order), so
 /// every force counts, not only those a part reports:
@@ -22,8 +22,9 @@ using UnityEngine;
 ///   board, rudder FoilForces (worked out here from each foil's force and centre of pressure; their sum is checked
 ///                 against the taps)
 ///   windage       Windage: hull topsides, mast, sailor
-///   hull hydro    HullHydrodynamics: side force and Munk moment at leeway (its own HullYawMoment is also shown), plus
-///                 the part of its pitch and roll couples that points up when the boat heels
+///   hull hydro    HullHydrodynamics: side force and Munk moment at leeway (its own HullYawMoment is also shown), the
+///                 resistance acting at the centre of the displaced water (also shown), plus the part of its pitch and
+///                 roll couples that points up when the boat heels
 ///   other         added-mass correction (AddedMass) and the rig in the water (RigWaterContact)
 /// </summary>
 [DisallowMultipleComponent]
@@ -117,17 +118,18 @@ public class HelmProbe : MonoBehaviour
 
     struct Moments
     {
-        public float sail, cross, board, rudder, windage, hydro, hydroOwn, other, total, tapCheck;
+        public float sail, cross, board, rudder, windage, hydro, hydroOwn, hydroDrag, other, total, tapCheck;
         public static Moments operator +(Moments a, Moments b) => new Moments
         {
             sail = a.sail + b.sail, cross = a.cross + b.cross, board = a.board + b.board, rudder = a.rudder + b.rudder,
-            windage = a.windage + b.windage, hydro = a.hydro + b.hydro, hydroOwn = a.hydroOwn + b.hydroOwn, other = a.other + b.other,
+            windage = a.windage + b.windage, hydro = a.hydro + b.hydro, hydroOwn = a.hydroOwn + b.hydroOwn,
+            hydroDrag = a.hydroDrag + b.hydroDrag, other = a.other + b.other,
             total = a.total + b.total, tapCheck = a.tapCheck + b.tapCheck
         };
         public Moments Times(float k) => new Moments
         {
             sail = sail * k, cross = cross * k, board = board * k, rudder = rudder * k, windage = windage * k, hydro = hydro * k,
-            hydroOwn = hydroOwn * k, other = other * k, total = total * k, tapCheck = tapCheck * k
+            hydroOwn = hydroOwn * k, hydroDrag = hydroDrag * k, other = other * k, total = total * k, tapCheck = tapCheck * k
         };
     }
 
@@ -148,6 +150,7 @@ public class HelmProbe : MonoBehaviour
         m.windage = _tWind.Yaw - _tFoils.Yaw;
         m.hydro = _tHydro.Yaw - _tWind.Yaw;
         m.hydroOwn = _hydro.HullYawMoment;
+        m.hydroDrag = _hydro.ResistanceYawMoment;
         m.other = _tAll.Yaw - _tHydro.Yaw;
         m.total = _tAll.Yaw;
         return m.Times(ws);
@@ -200,7 +203,7 @@ public class HelmProbe : MonoBehaviour
         Line($"   manoeuvres: rudder at {rudderRate:F0}°/s to {maxRudder:F0}°, sheet at {sheetRate:F0}°/s, let go = rudder back at {rudderReturn:F0}°/s; {manoeuvreTime:F0} s");
         _table.AppendLine("case,name,twa_deg,heel_target_deg,heel_deg,hike,sheet_deg,flat,twist,speed_kn,leeway_deg,helm_deg,rudder_attack_deg," +
                           "sail_side_N,sail_drive_N,sail_ce_fwd_m,sail_ce_lee_m,board_cp_fwd_m,rudder_cp_fwd_m,bend_aft_m," +
-                          "m_sail,m_hull_cross,m_board,m_rudder,m_windage,m_hull_hydro,m_hull_hydro_own,m_other,m_total,tap_check,rudder_stall_moment_Nm," +
+                          "m_sail,m_hull_cross,m_board,m_rudder,m_windage,m_hull_hydro,m_hull_hydro_own,m_hull_resistance,m_other,m_total,tap_check,rudder_stall_moment_Nm," +
                           "move,move_turned_deg,move_t90_s,move_min_twa_deg,move_max_twa_deg,move_end_twa_deg,move_end_speed_kn,move_max_heel_deg");
         _series.AppendLine("case,t,twa_deg,speed_kn,forward_kn,yaw_rate_deg_s,heel_deg,hike,sheet_deg,helm_deg,rudder_attack_deg," +
                            "m_sail,m_hull_cross,m_board,m_rudder,m_windage,m_hull_hydro,m_other,m_total");
@@ -347,7 +350,7 @@ public class HelmProbe : MonoBehaviour
                 Line($"   sail force: side {sSide * k:F0} N, drive {sDrive * k:F0} N;  centre of effort {sCeF * k:F2} m ahead of and {sCeL * k:F2} m to leeward of the centre of mass;  " +
                      $"board's centre of pressure {sBoardF * k:F2} m ahead, rudder's {sRudF * k:F2} m;  mast bend carries the force {sBend * k * 100f:F0} cm aft");
                 Line($"   yaw moments: sail {a.sail:F0}, hull cross-flow {a.cross:F0}, board {a.board:F0}, rudder {a.rudder:F0}, wind drag {a.windage:F0}, " +
-                     $"hull hydrodynamics {a.hydro:F0} (its side force and Munk moment {a.hydroOwn:F0}), other {a.other:F0};  total {a.total:F0}   (taps against the foils' own forces: {a.tapCheck:F1})");
+                     $"hull hydrodynamics {a.hydro:F0} (its side force and Munk moment {a.hydroOwn:F0}, resistance {a.hydroDrag:F0}), other {a.other:F0};  total {a.total:F0}   (taps against the foils' own forces: {a.tapCheck:F1})");
                 Line($"   the rudder's moment at stall (14° to the water) at this speed: {sStall * k:F0} N·m;  the turning moment the rudder holds now: {-a.rudder:F0} N·m");
             }
             if (c.move != Move.None)
@@ -359,7 +362,7 @@ public class HelmProbe : MonoBehaviour
             }
             _table.AppendLine(string.Join(",", id.ToString(Inv), "\"" + c.name + "\"", F(c.twa, "F0"), F(c.heel, "F0"), F(sHeel * k), F(sHike * k, "F2"), F(sSheet * k), F(c.flat, "F2"), F(c.twist, "F2"),
                 F(sSpeed * k, "F2"), F(sLee * k), F(sHelm * k), F(sAtt * k), F(sSide * k, "F0"), F(sDrive * k, "F0"), F(sCeF * k, "F2"), F(sCeL * k, "F2"), F(sBoardF * k, "F2"), F(sRudF * k, "F2"), F(sBend * k, "F2"),
-                F(a.sail, "F0"), F(a.cross, "F0"), F(a.board, "F0"), F(a.rudder, "F0"), F(a.windage, "F0"), F(a.hydro, "F0"), F(a.hydroOwn, "F0"), F(a.other, "F0"), F(a.total, "F0"), F(a.tapCheck), F(sStall * k, "F0"),
+                F(a.sail, "F0"), F(a.cross, "F0"), F(a.board, "F0"), F(a.rudder, "F0"), F(a.windage, "F0"), F(a.hydro, "F0"), F(a.hydroOwn, "F0"), F(a.hydroDrag, "F0"), F(a.other, "F0"), F(a.total, "F0"), F(a.tapCheck), F(sStall * k, "F0"),
                 c.move.ToString(), F(moveTurned), F(t90), F(minTwa == float.MaxValue ? float.NaN : minTwa), F(maxTwa == float.MinValue ? float.NaN : maxTwa), F(endTwa), F(endSpeed, "F2"), F(maxHeel)));
             File.WriteAllText(Path.Combine(dir, tag + "_report.txt"), _rep.ToString());   // so far, in case the run is stopped
         }

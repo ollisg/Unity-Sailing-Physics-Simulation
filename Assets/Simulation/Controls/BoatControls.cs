@@ -5,13 +5,15 @@ using UnityEngine.InputSystem;
 
 /// <summary>
 /// Keyboard / gamepad controls for testing:
-///   A / D (or left stick left/right)     hike toward the + side / the - side -> SailorPose.hike (-1..1)
-///                                        0 = ducked in the middle; holding D past 0 carries the sailor
-///                                        over (mirrored) to the other side
-///   W / S (or left stick up/down)        move forward (towards the sail) / aft (towards the rudder)
+/// The boat is on WASD, the sailor on the arrows.
+///   A / D (triggers)                     rudder. It stays where it is left; it starts slowly (for small corrections)
+///                                        and speeds up while the key is held
+///   W / S (right stick)                  ease / pull in the mainsheet (boom line) -> BoomRig.sheetMaxAngle
+///   Left / Right arrow (left stick)      hike toward the + side / the - side -> SailorPose.hike (-1..1)
+///                                        0 = ducked in the middle; holding Right past 0 carries the sailor
+///                                        over (mirrored) to the other side. The sailor speeds up and brakes
+///   Up / Down arrow (left stick)         move forward (towards the sail) / aft (towards the rudder)
 ///                                        -> SailorPose.foreAft (m from the starting spot)
-///   Up / Down arrow (right stick)        ease / pull in the mainsheet (boom line) -> BoomRig.sheetMaxAngle
-///   Left / Right arrow (triggers)        rudder
 ///   R / F (d-pad up / down)              raise / lower the centreboard -> FoilForces.boardUp
 ///   E / Q (d-pad right / left)           flatten the sail / let it fill again -> SailWing.flat
 ///   C / Z (right / left shoulder)        let the top of the sail twist off / close it again -> SailWing.twist
@@ -34,24 +36,28 @@ public class BoatControls : MonoBehaviour
 
     [Header("Hiking")]
 #if ENABLE_INPUT_SYSTEM
-    public Key hikeOutKey = Key.A;
-    public Key hikeInKey = Key.D;
+    public Key hikePlusKey = Key.LeftArrow;
+    public Key hikeMinusKey = Key.RightArrow;
 #endif
-    [Tooltip("Hike change per second while a key is held.")]
-    [Min(0f)] public float hikeSpeed = 0.7f;
+    [Tooltip("Fastest the sailor moves across (hike units per second; 1 = from the middle to fully out).")]
+    [Min(0f)] public float hikeMaxRate = 1.8f;
+    [Tooltip("How quickly the sailor gets up to that speed while a key is held (per second²). A chosen value, for feel.")]
+    [Min(0.1f)] public float hikeAcceleration = 6f;
+    [Tooltip("How quickly the sailor stops after letting go, turning back, or nearing fully out (per second²). Chosen.")]
+    [Min(0.1f)] public float hikeBraking = 8f;
 
     [Header("Moving fore and aft")]
 #if ENABLE_INPUT_SYSTEM
-    public Key forwardKey = Key.W;
-    public Key aftKey = Key.S;
+    public Key seatForwardKey = Key.UpArrow;
+    public Key seatAftKey = Key.DownArrow;
 #endif
     [Tooltip("Metres per second while a key is held. The limits are on the sailor (Fore Aft Range).")]
     [Min(0f)] public float moveSpeed = 0.5f;
 
     [Header("Mainsheet")]
 #if ENABLE_INPUT_SYSTEM
-    public Key sheetEaseKey = Key.UpArrow;
-    public Key sheetTrimKey = Key.DownArrow;
+    public Key easeSheetKey = Key.W;
+    public Key pullSheetKey = Key.S;
 #endif
     [Tooltip("Sheet change in degrees per second while a key is held.")]
     [Min(0f)] public float sheetSpeed = 30f;
@@ -60,14 +66,18 @@ public class BoatControls : MonoBehaviour
 
     [Header("Rudder")]
 #if ENABLE_INPUT_SYSTEM
-    public Key steerLeftKey = Key.LeftArrow;
-    public Key steerRightKey = Key.RightArrow;
+    public Key rudderLeftKey = Key.A;
+    public Key rudderRightKey = Key.D;
 #endif
-    [Tooltip("Rudder angle change in degrees per second while a key is held.")]
-    [Min(0f)] public float rudderSpeed = 60f;
+    [Tooltip("Rudder rate when a key is first pressed (degrees per second): low, so a short tap makes a small correction.")]
+    [Min(0f)] public float rudderStartRate = 25f;
+    [Tooltip("Fastest rudder rate, reached while the key stays held (degrees per second).")]
+    [Min(0f)] public float rudderMaxRate = 120f;
+    [Tooltip("How quickly the rudder rate builds up while the key is held (degrees per second²).")]
+    [Min(0f)] public float rudderAcceleration = 300f;
     [Range(0f, 35f)] public float maxRudderAngle = 30f;
-    [Tooltip("Let go of the keys and the rudder centres itself (degrees per second, 0 = stays put).")]
-    [Min(0f)] public float rudderReturnSpeed = 45f;
+    [Tooltip("Rudder centring with the keys let go (degrees per second). 0 = it stays put, to hold against weather helm.")]
+    [Min(0f)] public float rudderCentringRate = 0f;
 
     [Header("Centreboard")]
 #if ENABLE_INPUT_SYSTEM
@@ -105,7 +115,7 @@ public class BoatControls : MonoBehaviour
     [Tooltip("Window for the average and top speed (seconds).")]
     [Min(5f)] public float speedWindow = 30f;
 
-    float _hike;
+    float _hike, _hikeVelocity, _rudderRate, _rudderSide;
     HullHydrodynamics _hydro;
     FoilForces _foils;
     HullBuoyancy _buoy;
@@ -117,6 +127,35 @@ public class BoatControls : MonoBehaviour
         if (sailor != null) _hike = sailor.hike;
         _foils = GetComponent<FoilForces>();
         if (GetComponent<PolarDiagramHUD>() == null) gameObject.AddComponent<PolarDiagramHUD>(); // live polar, bottom right
+    }
+
+    // a test run switches the controls off and moves the sailor itself: no leftover motion afterwards
+    void OnDisable() { _hikeVelocity = 0f; _rudderRate = 0f; _rudderSide = 0f; }
+
+    void MoveRudder(float input, float dt)
+    {
+        float r = _foils.rudderAngle, side = input > 0f ? 1f : input < 0f ? -1f : 0f;
+        if (side != _rudderSide) { _rudderRate = rudderStartRate; _rudderSide = side; }   // new press or turned back
+        if (side != 0f)
+        {
+            r += input * _rudderRate * dt;   // a trigger pressed part way moves it slower
+            _rudderRate = Mathf.MoveTowards(_rudderRate, rudderMaxRate, rudderAcceleration * dt);
+        }
+        else r = Mathf.MoveTowards(r, 0f, rudderCentringRate * dt);
+        _foils.rudderAngle = Mathf.Clamp(r, -maxRudderAngle, maxRudderAngle);
+    }
+
+    void MoveHike(float input, float dt)
+    {
+        if (input == 0f && _hikeVelocity == 0f) { _hike = sailor.hike; return; }   // the Inspector slider still works
+        float wanted = input * hikeMaxRate;
+        bool braking = input == 0f || wanted * _hikeVelocity < 0f;
+        _hikeVelocity = Mathf.MoveTowards(_hikeVelocity, wanted, (braking ? hikeBraking : hikeAcceleration) * dt);
+        // slow down in time to arrive gently at fully out
+        _hikeVelocity = Mathf.Clamp(_hikeVelocity, -Mathf.Sqrt(2f * hikeBraking * Mathf.Max(0f, 1f + _hike)),
+                                    Mathf.Sqrt(2f * hikeBraking * Mathf.Max(0f, 1f - _hike)));
+        _hike = Mathf.Clamp(_hike + _hikeVelocity * dt, -1f, 1f);
+        sailor.hike = _hike;
     }
 
     // speed history for the meter: (time, knots), oldest first
@@ -169,14 +208,14 @@ public class BoatControls : MonoBehaviour
         var kb = Keyboard.current;
         if (kb != null)
         {
-            if (kb[hikeOutKey].isPressed) hikeIn += 1f;
-            if (kb[hikeInKey].isPressed) hikeIn -= 1f;
-            if (kb[forwardKey].isPressed) moveIn += 1f;
-            if (kb[aftKey].isPressed) moveIn -= 1f;
-            if (kb[sheetEaseKey].isPressed) sheetIn += 1f;
-            if (kb[sheetTrimKey].isPressed) sheetIn -= 1f;
-            if (kb[steerRightKey].isPressed) steerIn += 1f;
-            if (kb[steerLeftKey].isPressed) steerIn -= 1f;
+            if (kb[hikePlusKey].isPressed) hikeIn += 1f;
+            if (kb[hikeMinusKey].isPressed) hikeIn -= 1f;
+            if (kb[seatForwardKey].isPressed) moveIn += 1f;
+            if (kb[seatAftKey].isPressed) moveIn -= 1f;
+            if (kb[easeSheetKey].isPressed) sheetIn += 1f;
+            if (kb[pullSheetKey].isPressed) sheetIn -= 1f;
+            if (kb[rudderRightKey].isPressed) steerIn += 1f;
+            if (kb[rudderLeftKey].isPressed) steerIn -= 1f;
             if (kb[boardRaiseKey].isPressed) boardIn += 1f;
             if (kb[boardLowerKey].isPressed) boardIn -= 1f;
             if (kb[flattenKey].isPressed) flatIn += 1f;
@@ -200,10 +239,10 @@ public class BoatControls : MonoBehaviour
         }
 #else
         float Held(KeyCode plus, KeyCode minus) => (Input.GetKey(plus) ? 1f : 0f) - (Input.GetKey(minus) ? 1f : 0f);
-        hikeIn = Held(KeyCode.A, KeyCode.D);
-        moveIn = Held(KeyCode.W, KeyCode.S);
-        sheetIn = Held(KeyCode.UpArrow, KeyCode.DownArrow);
-        steerIn = Held(KeyCode.RightArrow, KeyCode.LeftArrow);
+        hikeIn = Held(KeyCode.LeftArrow, KeyCode.RightArrow);
+        moveIn = Held(KeyCode.UpArrow, KeyCode.DownArrow);
+        sheetIn = Held(KeyCode.W, KeyCode.S);
+        steerIn = Held(KeyCode.D, KeyCode.A);
         boardIn = Held(KeyCode.R, KeyCode.F);
         flatIn = Held(KeyCode.E, KeyCode.Q);
         twistIn = Held(KeyCode.C, KeyCode.Z);
@@ -211,18 +250,13 @@ public class BoatControls : MonoBehaviour
         float dt = Time.deltaTime;
         if (_foils != null)
         {
-            float r = _foils.rudderAngle;
-            if (steerIn != 0f) r += Mathf.Clamp(steerIn, -1f, 1f) * rudderSpeed * dt;
-            else r = Mathf.MoveTowards(r, 0f, rudderReturnSpeed * dt);
-            _foils.rudderAngle = Mathf.Clamp(r, -maxRudderAngle, maxRudderAngle);
+            MoveRudder(Mathf.Clamp(steerIn, -1f, 1f), dt);
             if (boardIn != 0f)
                 _foils.boardUp = Mathf.Clamp(_foils.boardUp + Mathf.Clamp(boardIn, -1f, 1f) * boardSpeed * dt, 0f, FoilForces.MaxBoardUp);
         }
         if (sailor != null)
         {
-            if (hikeIn != 0f) _hike = Mathf.Clamp(_hike + Mathf.Clamp(hikeIn, -1f, 1f) * hikeSpeed * dt, -1f, 1f);
-            else _hike = sailor.hike; // the Inspector slider still works when no key is held
-            sailor.hike = _hike;
+            MoveHike(Mathf.Clamp(hikeIn, -1f, 1f), dt);
             if (moveIn != 0f)
                 sailor.foreAft = Mathf.Clamp(sailor.foreAft + Mathf.Clamp(moveIn, -1f, 1f) * moveSpeed * dt,
                                              sailor.foreAftRange.x, sailor.foreAftRange.y);
@@ -350,16 +384,16 @@ public class BoatControls : MonoBehaviour
         var r = new Rect(10, 10, 260, (_foils != null ? 138 : 84) + 54 + 18);
         GUI.Box(r, GUIContent.none);
         float hike = sailor != null ? sailor.hike : 0f;
-        if (_tHike.Stale(Q(hike, 100f))) _tHike.Text = $"Hike  {hike:+0.00;-0.00;0.00}   (A + / D -)";
+        if (_tHike.Stale(Q(hike, 100f))) _tHike.Text = $"Hike  {hike:+0.00;-0.00;0.00}   (← + / → -)";
         GUI.Label(new Rect(18, 14, 250, 20), _tHike.Text);
         if (_hydro == null) _hydro = GetComponent<HullHydrodynamics>();
         float seat = sailor != null ? sailor.ForeAftShown : 0f;
         float drag = _hydro != null ? (_hydro.TrimDragFactor - 1f) * 100f : 0f;
         if (_tSeat.Stale(Q(seat, 100f), Q(drag, 1f)))
-            _tSeat.Text = $"Seat  {Mathf.Abs(seat):F2} m {(seat < -0.005f ? "aft" : "fwd")}   hull drag {drag:+0;-0;0} %   (W / S)";
+            _tSeat.Text = $"Seat  {Mathf.Abs(seat):F2} m {(seat < -0.005f ? "aft" : "fwd")}   hull drag {drag:+0;-0;0} %   (↑ / ↓)";
         GUI.Label(new Rect(18, 32, 250, 20), _tSeat.Text);
         float sheet = rig != null ? rig.sheetMaxAngle : 0f;
-        if (_tSheet.Stale(Q(sheet, 1f))) _tSheet.Text = $"Sheet {sheet:F0}°   (↑ ease / ↓ pull in)";
+        if (_tSheet.Stale(Q(sheet, 1f))) _tSheet.Text = $"Sheet {sheet:F0}°   (W ease / S pull in)";
         GUI.Label(new Rect(18, 50, 250, 20), _tSheet.Text);
         if (_buoy == null) _buoy = GetComponent<HullBuoyancy>();
         if (_buoy != null)
@@ -370,7 +404,7 @@ public class BoatControls : MonoBehaviour
         }
         if (_foils != null)
         {
-            if (_tRudder.Stale(Q(_foils.rudderAngle, 1f))) _tRudder.Text = $"Rudder {_foils.rudderAngle:F0}°   (← / →)";
+            if (_tRudder.Stale(Q(_foils.rudderAngle, 1f))) _tRudder.Text = $"Rudder {_foils.rudderAngle:F0}°   (A / D)";
             GUI.Label(new Rect(18, 86, 250, 20), _tRudder.Text);
             if (_tSpeed.Stale(Q(_foils.SpeedKnots, 10f), Q(_foils.LeewayDeg, 1f))) _tSpeed.Text = $"Speed {_foils.SpeedKnots:F1} kn   Leeway {_foils.LeewayDeg:F0}°";
             GUI.Label(new Rect(18, 104, 250, 20), _tSpeed.Text);

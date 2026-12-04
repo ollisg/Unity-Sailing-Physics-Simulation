@@ -20,10 +20,10 @@ Details, including the Blender side, are in [`docs/setup.md`](docs/setup.md).
 
 | Input | Action |
 | --- | --- |
-| A / D (or left stick left/right) | Hike to one side / the other; 0 is ducked in the middle |
-| W / S (or left stick up/down) | Sailor moves forward (towards the sail) / aft (towards the rudder); changes trim and hull drag |
-| Up / Down arrow (or right stick up/down) | Ease / pull in the mainsheet |
-| Left / Right arrow (or triggers) | Rudder |
+| A / D (or triggers) | Rudder; it stays where you leave it. Tap for a small correction, hold to move it fast |
+| W / S (or right stick up/down) | Ease / pull in the mainsheet |
+| Left / Right arrow (or left stick left/right) | Hike to one side / the other; 0 is ducked in the middle. The sailor speeds up and brakes |
+| Up / Down arrow (or left stick up/down) | Sailor moves forward (towards the sail) / aft (towards the rudder); changes trim and hull drag |
 | R / F (or d-pad up / down) | Raise / lower the centreboard (raise it off the wind for less drag) |
 | E / Q (or d-pad right / left) | Flatten the sail / let it fill again (less force in strong wind) |
 | C / Z (or right / left shoulder) | Let the top of the sail twist off / close it (lower, less heeling) |

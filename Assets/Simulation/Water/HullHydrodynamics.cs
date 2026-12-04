@@ -10,6 +10,8 @@ using UnityEngine;
 ///                     measured for the hull trimmed bow down and stern down.
 ///   Heel              the friction part goes with the wetted area of the heeled hull, measured on the hull mesh at
 ///                     start (Day 2017 does the same). A heeled hull's change of wave-making resistance is left out.
+///                     The resistance acts at the centre of the displaced water, which lies to leeward of the centre of
+///                     mass when the sailor hikes or the boat heels, so it turns the bow away from the wind.
 ///   Added mass        the water that has to accelerate with the hull, from the hull's cross-sections; given to AddedMass.
 ///   Radiation damping a bobbing hull sends waves away and loses energy: damping in heave, pitch and roll, set as damping
 ///                     ratios, acting on the motion relative to the water surface.
@@ -41,6 +43,10 @@ public class HullHydrodynamics : MonoBehaviour
     public bool trimResistance = true;
     [Tooltip("Friction follows the wetted area of the heeled hull (plane buoyancy mode only).")]
     public bool heelResistance = true;
+    [Tooltip("On: the resistance acts across the hull at the centre of the displaced water, where the water drags on the " +
+             "hull. With the sailor hiked out that is about half a metre to leeward of the centre of mass, so the drag turns " +
+             "the bow away from the wind. Off: straight below the centre of mass (before 2026-12-04), which leaves that turn out.")]
+    public bool dragAtHull = true;
 
     [Header("Added mass")]
     public bool addedMass = true;
@@ -95,6 +101,7 @@ public class HullHydrodynamics : MonoBehaviour
     [Tooltip("Wetted area of the hull at this heel over upright, and the hull's turning moment at leeway.")]
     [SerializeField] float heelWettedRatio = 1f;
     [SerializeField] float hullYawNm;
+    [SerializeField] float resistanceYawNm;
     [SerializeField] float heaveAddedKg, pitchAddedKgm2, rollAddedKgm2, swayAddedKg, yawAddedKgm2;
     [SerializeField] float heaveDamping, pitchDamping, rollDamping;
 
@@ -102,6 +109,8 @@ public class HullHydrodynamics : MonoBehaviour
     /// <summary>Wetted area of the hull at the present heel as a share of upright (1 = upright, or not measured).</summary>
     public float HeelWettedRatio => heelWettedRatio;
     public float HullYawMoment => hullYawNm;
+    /// <summary>Turning moment of the resistance about the centre of mass (N·m, about world up).</summary>
+    public float ResistanceYawMoment => resistanceYawNm;
     /// <summary>Resistance multiplier from where the sailor sits along the boat (1 = the starting spot).</summary>
     public float TrimDragFactor => trimDrag;
     public float PlaningLiftN => planingLiftN;
@@ -461,7 +470,7 @@ public class HullHydrodynamics : MonoBehaviour
         froudeNumber = Mathf.Abs(u) / Mathf.Sqrt(Physics.gravity.magnitude * waterlineLength);
 
         // ---- resistance, along the hull at the waterline
-        frictionN = residuaryN = 0f;
+        frictionN = residuaryN = resistanceYawNm = 0f;
         // The sailor's starting spot counts as the tank's level trim; only moving away from it changes the drag.
         // The sail's own bow-down push is not included here.
         crewTrimDeg = _sailor != null && _sailorMass != null
@@ -472,7 +481,12 @@ public class HullHydrodynamics : MonoBehaviour
             Resistance(u, _rb.mass / rho, rho, out float rf, out float rr);
             heelWettedRatio = heelResistance ? WettedRatioAt(_hull.HeelDeg) : 1f;
             frictionN = rf * resistanceScale * trimDrag * heelWettedRatio * wet; residuaryN = rr * resistanceScale * trimDrag * wet;
-            _rb.AddForceAtPosition(fwd * (-Mathf.Sign(u) * (frictionN + residuaryN)), atWaterline);
+            // The water drags on the hull, so the force acts across the hull at the centre of the displaced water. Its height
+            // stays at the waterline (the bow-down moment of the drag is unchanged), and along the hull it does not matter.
+            Vector3 dragPoint = dragAtHull ? atWaterline + side * Vector3.Dot(_hull.CentreOfBuoyancy - atWaterline, side) : atWaterline;
+            Vector3 dragForce = fwd * (-Mathf.Sign(u) * (frictionN + residuaryN));
+            _rb.AddForceAtPosition(dragForce, dragPoint);
+            resistanceYawNm = Vector3.Cross(dragPoint - _rb.worldCenterOfMass, dragForce).y;
         }
 
         // ---- planing
