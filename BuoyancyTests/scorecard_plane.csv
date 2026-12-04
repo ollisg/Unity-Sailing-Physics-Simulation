@@ -1,23 +1,68 @@
 group,check,measured,reference,error,limit,unit,relative,score,weight
-"Physics laws (the model against theory and against itself)","Archimedes: displaced volume = mass / water density",0.15171,0.15171,0.00001,0.005,m³,1,1,2
-"Physics laws (the model against theory and against itself)","Floats level in flat water: heel at hike 0",0.01905,0,0.01905,0.25,°,0,1,1
-"Physics laws (the model against theory and against itself)","Floats level in flat water: pitch",0.38959,0,0.38959,0.5,°,0,1,1
-"Physics laws (the model against theory and against itself)","Whole-boat centre of mass on the centreline at hike 0",0.00702,0,0.00702,1,cm,0,1,1
-"Physics laws (the model against theory and against itself)","Heave period (2 cm drop) vs hydrostatic estimate 2π√(m / ρ g A)",0.4606,0.45412,0.01427,0.03,s,1,1,2
-"Physics laws (the model against theory and against itself)","Initial roll stiffness: GM from the curve slope (±2°) vs GM from the waterplane (fine grid)",0.89344,0.91484,0.0234,0.05,m,1,1,2
-"Physics laws (the model against theory and against itself)","Upright balance: sideways gap between centre of buoyancy and centre of mass",0.0195,0,0.0195,0.5,cm,0,1,1
-"Physics laws (the model against theory and against itself)","Settled heel matches the static curve at 0 % hike",0,0.0125,0.0125,1.5,°,0,1,1
-"Physics laws (the model against theory and against itself)","Settled heel matches the static curve at 25 % hike",8.79365,8.9338,0.14015,1.5,°,0,1,1
-"Physics laws (the model against theory and against itself)","Mirror symmetry at ±25 % hike: centre of mass",0.01811,0,0.01811,1,cm,0,1,1
-"Physics laws (the model against theory and against itself)","Mirror symmetry at ±25 % hike: heel",0.02619,0,0.02619,1,°,0,1,1
-"Real Laser (the model against published Laser data: Day & Nixon 2014, Day 2017, Taylor 2021)","Waterline length",3.77261,3.7784,0.00153,0.05,m,1,1,1
-"Real Laser (the model against published Laser data: Day & Nixon 2014, Day 2017, Taylor 2021)","Waterline beam",1.0749,1.0994,0.02228,0.05,m,1,1,1
-"Real Laser (the model against published Laser data: Day & Nixon 2014, Day 2017, Taylor 2021)","Centre of buoyancy, fraction of waterline length from the bow",0.54913,0.53335,0.02958,0.03,,1,1,1
-"Real Laser (the model against published Laser data: Day & Nixon 2014, Day 2017, Taylor 2021)","Prismatic coefficient Cp (Day 2017 Table 2: fullness of the ends)",0.59207,0.52645,0.12465,0.05,,1,0.50236,1
-"Real Laser (the model against published Laser data: Day & Nixon 2014, Day 2017, Taylor 2021)","Midship section coefficient Cm (Day 2017 Table 2)",0.70358,0.7561,0.06946,0.05,,1,0.87025,1
-"Real Laser (the model against published Laser data: Day & Nixon 2014, Day 2017, Taylor 2021)","LCB / LCF from the bow (Day 2017 Table 2)",0.97732,0.94325,0.03612,0.03,,1,0.93205,1
-"Real Laser (the model against published Laser data: Day & Nixon 2014, Day 2017, Taylor 2021)","Waterplane area",2.96475,2.8383,0.04455,0.05,m²,1,1,1
-"Real Laser (the model against published Laser data: Day & Nixon 2014, Day 2017, Taylor 2021)","Draft of the hull at rest",0.08981,0.09175,0.02118,0.05,m,1,1,1
-"Real Laser (the model against published Laser data: Day & Nixon 2014, Day 2017, Taylor 2021)","Hiking moment at full hike (Taylor et al.: 712 ± 38 N·m)",736.0325,712,0.03375,0.08,N·m,1,1,1
-"Real Laser (the model against published Laser data: Day & Nixon 2014, Day 2017, Taylor 2021)","Crew lever arm at full hike (Day 2017 limit: 0.95 x 0.55 x 1.829 m)",0.93786,0.95565,0.01862,0.1,m,1,1,1
-"Real Laser (the model against published Laser data: Day & Nixon 2014, Day 2017, Taylor 2021)","Hull restoring moment at 7.5° of heel (Taylor thesis: about 200 N·m, rough figure, conditions not stated)",163.7126,200,0.18144,0.15,N·m,1,0.93014,1
+"Physics laws (the model against theory and against itself)","Archimedes: displaced volume = mass / water density",0.16289,0.16293,0.00021,0.005,m³,1,0.98938,2
+"Physics laws (the model against theory and against itself)","Floats level in flat water: heel at hike 0",0.05383,0,0.05383,0.25,°,0,0.94617,1
+"Physics laws (the model against theory and against itself)","Floats level in flat water: pitch",0.435,0,0.435,0.5,°,0,0.7825,1
+"Physics laws (the model against theory and against itself)","Whole-boat centre of mass on the centreline at hike 0",0.00617,0,0.00617,1,cm,0,0.99846,1
+"Physics laws (the model against theory and against itself)","Heave period (2 cm drop) vs 2π√((m + added mass) / ρ g A) / √(1 − ζ²)",1.05686,1.0867,0.02746,0.06,s,1,0.88559,2
+"Physics laws (the model against theory and against itself)","Initial roll stiffness: GM from the curve slope (±2°) vs GM from the waterplane (fine grid)",0.88452,0.9034,0.02091,0.05,m,1,0.89547,2
+"Physics laws (the model against theory and against itself)","Upright balance: sideways gap between centre of buoyancy and centre of mass",0.01855,0,0.01855,0.5,cm,0,0.99073,1
+"Physics laws (the model against theory and against itself)","Settled heel matches the static curve at 0 % hike",0.05383,0.01201,0.04182,1.5,°,0,0.99303,1
+"Physics laws (the model against theory and against itself)","Settled heel matches the static curve at 25 % hike",8.85352,8.84468,0.00884,1.5,°,0,0.99853,1
+"Physics laws (the model against theory and against itself)","Mirror symmetry at ±25 % hike: centre of mass",0.01636,0,0.01636,1,cm,0,0.99591,1
+"Physics laws (the model against theory and against itself)","Mirror symmetry at ±25 % hike: heel",0.00047,0,0.00047,1,°,0,0.99988,1
+"Real Laser (the model against published Laser data: Day & Nixon 2014, Day 2017, Taylor 2021)","Waterline length",3.80455,3.79715,0.00195,0.05,m,1,0.99026,1
+"Real Laser (the model against published Laser data: Day & Nixon 2014, Day 2017, Taylor 2021)","Waterline beam",1.08926,1.10534,0.01455,0.05,m,1,0.92724,1
+"Real Laser (the model against published Laser data: Day & Nixon 2014, Day 2017, Taylor 2021)","Centre of buoyancy, fraction of waterline length from the bow",0.54959,0.53112,0.03477,0.03,,1,0.71024,1
+"Real Laser (the model against published Laser data: Day & Nixon 2014, Day 2017, Taylor 2021)","Prismatic coefficient Cp (Day 2017 Table 2: fullness of the ends)",0.59519,0.53675,0.10889,0.05,,1,0.45555,1
+"Real Laser (the model against published Laser data: Day & Nixon 2014, Day 2017, Taylor 2021)","Midship section coefficient Cm (Day 2017 Table 2)",0.7061,0.75759,0.06796,0.05,,1,0.66018,1
+"Real Laser (the model against published Laser data: Day & Nixon 2014, Day 2017, Taylor 2021)","LCB / LCF from the bow (Day 2017 Table 2)",0.9784,0.93983,0.04104,0.03,,1,0.65803,1
+"Real Laser (the model against published Laser data: Day & Nixon 2014, Day 2017, Taylor 2021)","Waterplane area",3.03219,2.87129,0.05603,0.05,m²,1,0.71983,1
+"Real Laser (the model against published Laser data: Day & Nixon 2014, Day 2017, Taylor 2021)","Draft of the hull at rest",0.09355,0.09546,0.02006,0.05,m,1,0.8997,1
+"Real Laser (the model against published Laser data: Day & Nixon 2014, Day 2017, Taylor 2021)","Hiking moment at full hike, per sailor mass (Taylor: 712 ± 38 N·m at 79.4 kg)",782.047,762.2166,0.02602,0.08,N·m,1,0.9187,1
+"Real Laser (the model against published Laser data: Day & Nixon 2014, Day 2017, Taylor 2021)","Crew lever arm at full hike (Day 2017 limit: 0.95 x 0.55 x 1.829 m)",0.93787,0.95565,0.0186,0.1,m,1,0.95349,1
+"Real Laser (the model against published Laser data: Day & Nixon 2014, Day 2017, Taylor 2021)","Hull restoring moment at 7.5° of heel (Taylor thesis: about 200 N·m, rough figure, conditions not stated)",174.8304,200,0.12585,0.15,N·m,1,0.79025,1
+"Laser hull form at the paper's displacements and trims (Day & Nixon 2014 Tables 1-2)","150 L level: waterline length",3.76769,3.763,0.00125,0.05,m,1,0.99377,0.5
+"Laser hull form at the paper's displacements and trims (Day & Nixon 2014 Tables 1-2)","150 L level: waterline beam",1.07269,1.095,0.02038,0.05,m,1,0.89811,0.5
+"Laser hull form at the paper's displacements and trims (Day & Nixon 2014 Tables 1-2)","150 L level: waterplane area",2.95416,2.813,0.05018,0.05,m²,1,0.7491,0.5
+"Laser hull form at the paper's displacements and trims (Day & Nixon 2014 Tables 1-2)","150 L level: hull draught",0.08923,0.089,0.00258,0.05,m,1,0.98708,0.5
+"Laser hull form at the paper's displacements and trims (Day & Nixon 2014 Tables 1-2)","150 L level: wetted area",3.02478,2.904,0.04159,0.05,m²,1,0.79205,1
+"Laser hull form at the paper's displacements and trims (Day & Nixon 2014 Tables 1-2)","150 L level: centre of buoyancy from the bow / Lwl",0.54905,0.535,0.02626,0.03,,1,0.78118,0.5
+"Laser hull form at the paper's displacements and trims (Day & Nixon 2014 Tables 1-2)","150 L level: centre of flotation from the bow / Lwl",0.5619,0.565,0.00549,0.03,,1,0.95425,0.5
+"Laser hull form at the paper's displacements and trims (Day & Nixon 2014 Tables 1-2)","160 L level: waterline length",3.79628,3.791,0.00139,0.05,m,1,0.99303,0.5
+"Laser hull form at the paper's displacements and trims (Day & Nixon 2014 Tables 1-2)","160 L level: waterline beam",1.08554,1.103,0.01583,0.05,m,1,0.92086,0.5
+"Laser hull form at the paper's displacements and trims (Day & Nixon 2014 Tables 1-2)","160 L level: waterplane area",3.01492,2.859,0.05453,0.05,m²,1,0.72733,0.5
+"Laser hull form at the paper's displacements and trims (Day & Nixon 2014 Tables 1-2)","160 L level: hull draught",0.09258,0.094,0.0151,0.05,m,1,0.92449,0.5
+"Laser hull form at the paper's displacements and trims (Day & Nixon 2014 Tables 1-2)","160 L level: wetted area",3.09183,2.959,0.04489,0.05,m²,1,0.77555,1
+"Laser hull form at the paper's displacements and trims (Day & Nixon 2014 Tables 1-2)","160 L level: centre of buoyancy from the bow / Lwl",0.54948,0.532,0.03285,0.03,,1,0.72621,0.5
+"Laser hull form at the paper's displacements and trims (Day & Nixon 2014 Tables 1-2)","160 L level: centre of flotation from the bow / Lwl",0.56176,0.565,0.00573,0.03,,1,0.95222,0.5
+"Laser hull form at the paper's displacements and trims (Day & Nixon 2014 Tables 1-2)","170 L level: waterline length",3.82235,3.812,0.00272,0.05,m,1,0.98642,0.5
+"Laser hull form at the paper's displacements and trims (Day & Nixon 2014 Tables 1-2)","170 L level: waterline beam",1.09815,1.111,0.01157,0.05,m,1,0.94216,0.5
+"Laser hull form at the paper's displacements and trims (Day & Nixon 2014 Tables 1-2)","170 L level: waterplane area",3.07257,2.901,0.05914,0.05,m²,1,0.70429,0.5
+"Laser hull form at the paper's displacements and trims (Day & Nixon 2014 Tables 1-2)","170 L level: hull draught",0.09587,0.099,0.03166,0.05,m,1,0.84169,0.5
+"Laser hull form at the paper's displacements and trims (Day & Nixon 2014 Tables 1-2)","170 L level: wetted area",3.15594,3.012,0.04779,0.05,m²,1,0.76106,1
+"Laser hull form at the paper's displacements and trims (Day & Nixon 2014 Tables 1-2)","170 L level: centre of buoyancy from the bow / Lwl",0.55009,0.529,0.03986,0.03,,1,0.66781,0.5
+"Laser hull form at the paper's displacements and trims (Day & Nixon 2014 Tables 1-2)","170 L level: centre of flotation from the bow / Lwl",0.56184,0.565,0.0056,0.03,,1,0.95336,0.5
+"Laser hull form at the paper's displacements and trims (Day & Nixon 2014 Tables 1-2)","Hull growth 150 -> 170 L: waterline length (% of the 160 L value)",1.43997,1.29254,0.14743,0.5,pp,0,0.92628,1
+"Laser hull form at the paper's displacements and trims (Day & Nixon 2014 Tables 1-2)","Hull growth 150 -> 170 L: waterplane area (% of the 160 L value)",3.92747,3.078,0.84947,1,pp,0,0.78763,1
+"Laser hull form at the paper's displacements and trims (Day & Nixon 2014 Tables 1-2)","Hull growth 150 -> 170 L: wetted area (% of the 160 L value)",4.24214,3.64988,0.59226,1,pp,0,0.85194,1
+"Laser hull form at the paper's displacements and trims (Day & Nixon 2014 Tables 1-2)","160 L bow-down trim: waterline beam",1.03764,1.076,0.03565,0.05,m,1,0.82173,0.5
+"Laser hull form at the paper's displacements and trims (Day & Nixon 2014 Tables 1-2)","160 L bow-down trim: waterplane area",2.72982,2.572,0.06136,0.08,m²,1,0.80825,0.5
+"Laser hull form at the paper's displacements and trims (Day & Nixon 2014 Tables 1-2)","160 L bow-down trim: hull draught",0.11325,0.117,0.03206,0.1,m,1,0.91984,0.5
+"Laser hull form at the paper's displacements and trims (Day & Nixon 2014 Tables 1-2)","160 L bow-down trim: wetted area",2.84076,2.711,0.04786,0.05,m²,1,0.76068,1
+"Laser hull form at the paper's displacements and trims (Day & Nixon 2014 Tables 1-2)","160 L bow-down trim: centre of buoyancy from the bow / Lwl",0.49277,0.513,0.03943,0.04,,1,0.75355,0.5
+"Laser hull form at the paper's displacements and trims (Day & Nixon 2014 Tables 1-2)","160 L bow-down trim: centre of flotation from the bow / Lwl",0.55507,0.57,0.02619,0.04,,1,0.83631,0.5
+"Laser hull form at the paper's displacements and trims (Day & Nixon 2014 Tables 1-2)","160 L bow-down trim: wetted area change against level (%)",-8.12039,-8.38121,0.26083,2,pp,0,0.9674,1
+"Laser hull form at the paper's displacements and trims (Day & Nixon 2014 Tables 1-2)","160 L extreme bow-down trim: waterline beam",1.03061,1.066,0.0332,0.05,m,1,0.83402,0.5
+"Laser hull form at the paper's displacements and trims (Day & Nixon 2014 Tables 1-2)","160 L extreme bow-down trim: waterplane area",2.66043,2.504,0.06247,0.08,m²,1,0.80477,0.5
+"Laser hull form at the paper's displacements and trims (Day & Nixon 2014 Tables 1-2)","160 L extreme bow-down trim: hull draught",0.11755,0.124,0.05204,0.1,m,1,0.86989,0.5
+"Laser hull form at the paper's displacements and trims (Day & Nixon 2014 Tables 1-2)","160 L extreme bow-down trim: wetted area",2.7775,2.653,0.04693,0.05,m²,1,0.76536,1
+"Laser hull form at the paper's displacements and trims (Day & Nixon 2014 Tables 1-2)","160 L extreme bow-down trim: centre of buoyancy from the bow / Lwl",0.4901,0.509,0.03713,0.04,,1,0.76796,0.5
+"Laser hull form at the paper's displacements and trims (Day & Nixon 2014 Tables 1-2)","160 L extreme bow-down trim: centre of flotation from the bow / Lwl",0.55514,0.571,0.02778,0.04,,1,0.8264,0.5
+"Laser hull form at the paper's displacements and trims (Day & Nixon 2014 Tables 1-2)","160 L extreme bow-down trim: wetted area change against level (%)",-10.16644,-10.34133,0.17489,2,pp,0,0.97814,1
+"Laser hull form at the paper's displacements and trims (Day & Nixon 2014 Tables 1-2)","160 L stern-down trim: waterline beam",1.10921,1.116,0.00608,0.05,m,1,0.96958,0.5
+"Laser hull form at the paper's displacements and trims (Day & Nixon 2014 Tables 1-2)","160 L stern-down trim: waterplane area",2.94538,2.827,0.04188,0.08,m²,1,0.86914,0.5
+"Laser hull form at the paper's displacements and trims (Day & Nixon 2014 Tables 1-2)","160 L stern-down trim: hull draught",0.09675,0.094,0.02928,0.1,m,1,0.9268,0.5
+"Laser hull form at the paper's displacements and trims (Day & Nixon 2014 Tables 1-2)","160 L stern-down trim: wetted area",3.02074,2.91,0.03806,0.05,m²,1,0.80972,1
+"Laser hull form at the paper's displacements and trims (Day & Nixon 2014 Tables 1-2)","160 L stern-down trim: centre of buoyancy from the bow / Lwl",0.59402,0.592,0.00341,0.04,,1,0.97867,0.5
+"Laser hull form at the paper's displacements and trims (Day & Nixon 2014 Tables 1-2)","160 L stern-down trim: centre of flotation from the bow / Lwl",0.56775,0.582,0.02449,0.04,,1,0.84693,0.5
+"Laser hull form at the paper's displacements and trims (Day & Nixon 2014 Tables 1-2)","160 L stern-down trim: wetted area change against level (%)",-2.29929,-1.65597,0.64332,2,pp,0,0.91959,1

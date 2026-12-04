@@ -6,6 +6,7 @@ using UnityEngine;
 /// Gives the boat's single Rigidbody its real mass, centre of mass and inertia tensor every
 /// physics step:
 ///     fixed parts (hull, mast, foils; boxes from their mesh bounds)
+///   + the boat's fittings (lines, blocks, tiller, deck fittings: what the parts above leave out)
 ///   + moving parts (every MassSource under the boat: SailorMassModel, BoomRig)
 /// All of it is added up in the boat's own frame, so moving the sailor or swinging the boom
 /// moves the centre of mass and changes the inertia, e.g. a hiked sailor makes the boat slower
@@ -38,6 +39,16 @@ public class BoatMassModel : MonoBehaviour
     [Tooltip("Spreads a hollow part's mass this much more than a solid box (rough shell factor).")]
     [Min(1f)] public float hollowFactor = 1.6f;
 
+    [Header("Fittings")]
+    [Tooltip("Mass the parts above leave out. Day (2017) weighs a Laser without its sail at 79.5 kg; hull, mast, " +
+             "foils and boom add up to 73 kg here. 0 = leave out.")]
+    [Min(0f)] public float fittingsMass = 6.5f;
+    [Tooltip("Where that mass sits, from the middle of the hull mesh: metres aft and metres down. The default is the " +
+             "cockpit floor under the centre of buoyancy, so the floating trim stays as it was (assumed).")]
+    public Vector2 fittingsAftDown = new Vector2(0.47f, 0.10f);
+    [Tooltip("Size of the box the fittings are spread over: across, up, along (m).")]
+    public Vector3 fittingsSize = new Vector3(0.6f, 0.1f, 2f);
+
     [Header("Result (read-only)")]
     [SerializeField] float totalMass;
     [Tooltip("Multiplies the rotational inertia of the whole boat (1 = as computed from the parts). For experiments.")]
@@ -48,6 +59,8 @@ public class BoatMassModel : MonoBehaviour
     [SerializeField] float lateralCentreOfMass;
 
     public float TotalMass => totalMass;
+    /// <summary>Centre of the fittings' mass, boat-root local (set in Start).</summary>
+    public Vector3 FittingsPositionLocal { get; private set; }
     public Vector3 CenterOfMassLocal => centerOfMassLocal;
     /// <summary>Whole boat's centre of mass from the hull centreline (m, along the hull's side axis).</summary>
     public float LateralCentreOfMass => lateralCentreOfMass;
@@ -119,7 +132,41 @@ public class BoatMassModel : MonoBehaviour
             Sym3 spread = MassAccumulator.BoxSpread(size, inv * rotW, fp.hollow ? hollowFactor : 1f);
             _fixed.Add(fp.mass, centre, spread);
         }
+        AddFittings();
         Apply();
+    }
+
+    void AddFittings()
+    {
+        Transform hull = null, board = null, rudder = null;
+        foreach (var fp in fixedParts)
+        {
+            if (fp.part == null) continue;
+            if (fp.hollow && hull == null) hull = fp.part;
+            if (fp.part.name == "Cube") board = fp.part;
+            if (fp.part.name == "Cube.001") rudder = fp.part;
+        }
+        if (fittingsMass <= 0f || hull == null) return;
+        var mf = hull.GetComponent<MeshFilter>();
+        Vector3 centreW = mf != null && mf.sharedMesh != null ? hull.TransformPoint(mf.sharedMesh.bounds.center) : hull.position;
+        // aft = from the centreboard towards the rudder (both on the centreline)
+        Vector3 aft = -transform.forward;
+        if (board != null && rudder != null)
+        {
+            Vector3 d = Vector3.ProjectOnPlane(Centre(rudder) - Centre(board), transform.up);
+            if (d.sqrMagnitude > 1e-4f) aft = d.normalized;
+        }
+        Quaternion inv = Quaternion.Inverse(transform.rotation);
+        Vector3 at = inv * (centreW + aft * fittingsAftDown.x - transform.up * fittingsAftDown.y - transform.position);
+        FittingsPositionLocal = at;
+        Quaternion along = Quaternion.LookRotation(inv * -aft, Vector3.up);
+        _fixed.Add(fittingsMass, at, MassAccumulator.BoxSpread(fittingsSize, along, 1f));
+    }
+
+    static Vector3 Centre(Transform t)
+    {
+        var mf = t.GetComponent<MeshFilter>();
+        return mf != null && mf.sharedMesh != null ? t.TransformPoint(mf.sharedMesh.bounds.center) : t.position;
     }
 
     void FixedUpdate()

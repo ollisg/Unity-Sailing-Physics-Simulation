@@ -5,7 +5,7 @@ using System.IO;
 using System.Text;
 using UnityEngine;
 
-public enum TestCategory { All = 0, Hydrostatics = 1, SailAerodynamics = 2, BuoyancyModes = 3, Hydrodynamics = 4, Speed = 5, Tack = 6 }
+public enum TestCategory { All = 0, Hydrostatics = 1, SailAerodynamics = 2, BuoyancyModes = 3, Hydrodynamics = 4, Speed = 5, Tack = 6, SpeedVariants = 7 }
 
 /// <summary>
 /// One runner for all boat tests (Tools > Boat > Tests). Every category runs in an environment that the runner
@@ -19,6 +19,7 @@ public enum TestCategory { All = 0, Hydrostatics = 1, SailAerodynamics = 2, Buoy
 ///                      HydroTest sets itself. -> HydroTest
 ///   Speed              sea flat, hull on flat water, boat free and sailed by an automatic sailor, wind set by each leg;
 ///                      only from its own menu item (a few minutes of sailing, not part of Run All). -> SpeedTest
+///   Speed variants     the speed environment, a few legs with one thing changed at a time; ungraded, own menu item. -> SpeedTest
 ///   Tack               boat free and sailed by an automatic sailor through tacks, first on flat water, then in the waves of
 ///                      the same wind; a diagnostic, not graded; only from its own menu item. -> TackTest
 ///
@@ -35,7 +36,7 @@ public class BoatTestSuite : MonoBehaviour
     public const string RequestKey = "BoatTestSuite.RunOnce";
     static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
 
-    class Env { public string name, text; public bool calmWind; }
+    class Env { public string name, text; public bool calmWind, windage; }
     class Result
     {
         public string name, extra = "";
@@ -46,13 +47,13 @@ public class BoatTestSuite : MonoBehaviour
     }
 
     HullBuoyancy _hull; Rigidbody _rb; BoomRig _rig; SailorPose _sailor; BoatMassModel _mass;
-    WeatherController _weather; GerstnerWaveController _sea; BoatControls _controls; FoilForces _foils;
+    WeatherController _weather; GerstnerWaveController _sea; BoatControls _controls; FoilForces _foils; Windage _windage;
     BuoyancyTest _buoy; SailWindTest _aero; HydroTest _hydro; SpeedTest _speed; TackTest _tack;
     Env _env; Result _cur; int _violations;
     string _stage = "idle"; bool _running; float _t0;
     readonly List<Result> _results = new List<Result>();
     readonly StringBuilder _rep = new StringBuilder();
-    float _origSpeed, _origDir; bool _origFlatHull, _origFlatSea, _origKin, _origControls; float _origSheet, _origHike, _origForeAft, _origBoardUp, _origInertia;
+    float _origSpeed, _origDir; bool _origFlatHull, _origFlatSea, _origKin, _origControls; float _origSheet, _origHike, _origForeAft, _origBoardUp, _origInertia, _origFlat, _origTwist; bool _origWindage;
 
     // ------------------------------------------------------------------ start-up
 
@@ -61,7 +62,7 @@ public class BoatTestSuite : MonoBehaviour
     static void Bootstrap()
     {
         int req = PlayerPrefs.GetInt(RequestKey, 0);
-        string flag = System.IO.Path.Combine(Application.dataPath, "..", "BuoyancyTests", "run_suite.flag");   // drop a file with 1 (all), 2 (hydrostatics), 3 (aerodynamics) 4 (hydrostatics in both buoyancy modes, columns vs plane) 5 (hydrodynamics), 6 (speed) or 7 (tack) to run on the next Play
+        string flag = System.IO.Path.Combine(Application.dataPath, "..", "BuoyancyTests", "run_suite.flag");   // drop a file with 1 (all), 2 (hydrostatics), 3 (aerodynamics) 4 (hydrostatics in both buoyancy modes, columns vs plane) 5 (hydrodynamics), 6 (speed), 7 (tack) or 8 (speed variants) to run on the next Play
         if (req <= 0 && File.Exists(flag)) { int.TryParse(File.ReadAllText(flag).Trim(), out req); File.Delete(flag); }
         if (req <= 0) return;
         PlayerPrefs.DeleteKey(RequestKey); PlayerPrefs.Save();
@@ -104,8 +105,10 @@ public class BoatTestSuite : MonoBehaviour
         _origFlatHull = _hull.flatWater; _origFlatSea = _sea.forceFlatSea; _origKin = _rb.isKinematic;
         _origSheet = _rig != null ? _rig.sheetMaxAngle : 0f; _origHike = _sailor != null ? _sailor.hike : 0f;
         _origForeAft = _sailor != null ? _sailor.foreAft : 0f;
+        _origFlat = _rig != null ? _rig.wing.flat : 1f; _origTwist = _rig != null ? _rig.wing.twist : 0f;
         _foils = GetComponent<FoilForces>(); _origBoardUp = _foils != null ? _foils.boardUp : 0f;
         _origInertia = _mass != null ? _mass.inertiaScale : 1f;
+        _windage = GetComponent<Windage>(); _origWindage = _windage != null && _windage.apply;
         _origControls = _controls != null && _controls.enabled;
         if (_controls != null) _controls.enabled = false;   // no keyboard / wind-dial input while the tests run
 
@@ -121,7 +124,8 @@ public class BoatTestSuite : MonoBehaviour
             if (which == TestCategory.All || which == TestCategory.SailAerodynamics) yield return SailAerodynamics();
             if (which == TestCategory.All || which == TestCategory.Hydrodynamics) yield return Hydrodynamics();
             if (which == TestCategory.BuoyancyModes) yield return ModeComparison();
-            if (which == TestCategory.Speed) yield return SpeedRuns();
+            if (which == TestCategory.Speed) yield return SpeedRuns(false);
+            if (which == TestCategory.SpeedVariants) yield return SpeedRuns(true);
             if (which == TestCategory.Tack) yield return TackRuns();
         }
         finally
@@ -240,21 +244,22 @@ public class BoatTestSuite : MonoBehaviour
         _cur.pass = _hydro.Passed; _cur.total = _hydro.Total; _cur.grade = _hydro.Grade; _cur.extra = "(towing, decay and head-sea speed checks)";
     }
 
-    IEnumerator SpeedRuns()
+    IEnumerator SpeedRuns(bool variants)
     {
-        var env = new Env { name = "Speed", calmWind = false,
-            text = "sea flat (0 m waves), hull on flat water, boat free, automatic sailor, wind set by each leg" };
+        var env = new Env { name = "Speed", calmWind = false, windage = true,
+            text = "sea flat (0 m waves), hull on flat water, boat free, automatic sailor, wind set by each leg, wind drag on hull, mast and sailor" };
         yield return EnterEnvironment(env);
         _stage = env.name;
+        _speed.variants = variants;
         yield return StartCoroutine(_speed.Run());
-        _cur.pass = _speed.Passed; _cur.total = _speed.Total; _cur.grade = _speed.Grade; _cur.extra = _speed.Summary + " (sim / Day 2017)";
+        _cur.pass = _speed.Passed; _cur.total = _speed.Total; _cur.grade = _speed.Grade; _cur.extra = _speed.Summary + (variants ? "" : " (sim / Day 2017)");
         LeaveEnvironment(env);
     }
 
     IEnumerator TackRuns()
     {
-        var env = new Env { name = "Tack", calmWind = false,
-            text = "sea flat (0 m waves), hull on flat water, boat free, automatic sailor; the cases in waves follow" };
+        var env = new Env { name = "Tack", calmWind = false, windage = true,
+            text = "sea flat (0 m waves), hull on flat water, boat free, automatic sailor, wind drag on hull, mast and sailor; the cases in waves follow" };
         yield return EnterEnvironment(env);
         _stage = env.name;
         bool ok = _tack.Begin();
@@ -283,10 +288,11 @@ public class BoatTestSuite : MonoBehaviour
         _weather.SetWind(0f, _origDir);
         _sea.SnapToWeather();                              // no gradual build-down: the sea is flat now
         if (_mass != null) _mass.inertiaScale = 1f;
+        if (_windage != null) _windage.apply = env.windage;   // off in the water-only and sail-only categories
         _rb.isKinematic = false;
         if (_sailor != null) { _sailor.hike = 0f; _sailor.foreAft = 0f; }
         if (_foils != null) _foils.boardUp = 0f;
-        if (_rig != null) _rig.sheetMaxAngle = 0f;
+        if (_rig != null) { _rig.sheetMaxAngle = 0f; _rig.wing.flat = 1f; _rig.wing.twist = 0f; }
         yield return new WaitForSeconds(0.5f);
         float wh = _sea.LiveWaveHeight;
         bool ok = _weather.windSpeed < 1e-4f && wh < 0.001f && _hull.flatWater && _sea.forceFlatSea;
@@ -326,10 +332,11 @@ public class BoatTestSuite : MonoBehaviour
         if (_sea != null) { _sea.forceFlatSea = _origFlatSea; _sea.SnapToWeather(); }   // the editor's sea is back at once
         if (_hull != null) _hull.flatWater = _origFlatHull;
         if (_rb != null) _rb.isKinematic = _origKin;
-        if (_rig != null) _rig.sheetMaxAngle = _origSheet;
+        if (_rig != null) { _rig.sheetMaxAngle = _origSheet; _rig.wing.flat = _origFlat; _rig.wing.twist = _origTwist; }
         if (_sailor != null) { _sailor.hike = _origHike; _sailor.foreAft = _origForeAft; }
         if (_foils != null) _foils.boardUp = _origBoardUp;
         if (_mass != null) _mass.inertiaScale = _origInertia;
+        if (_windage != null) _windage.apply = _origWindage;
         if (_controls != null) _controls.enabled = _origControls;
     }
 

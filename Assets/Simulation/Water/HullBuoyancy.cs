@@ -150,6 +150,8 @@ public class HullBuoyancy : MonoBehaviour, GerstnerWaveController.IFoamEmitter, 
         }
         if (GetComponent<RigWaterContact>() == null && GetComponentInChildren<BoomRig>(true) != null)
             gameObject.AddComponent<RigWaterContact>();   // sail and mast in the water (buoyancy + drag)
+        if (GetComponent<Windage>() == null && GetComponentInChildren<BoomRig>(true) != null)
+            gameObject.AddComponent<Windage>();           // wind drag on hull, mast and sailor
         BuildColumns();
         if (_cols.Length == 0)
         {

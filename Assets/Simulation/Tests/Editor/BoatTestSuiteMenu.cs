@@ -19,6 +19,9 @@ public static class BoatTestSuiteMenu
     [MenuItem("Tools/Boat/Tests/Run Speed Test (against ILCA figures)")]
     static void Speed() { Run(TestCategory.Speed); }
 
+    [MenuItem("Tools/Boat/Tests/Run Speed Variants (diagnostic)")]
+    static void SpeedVariants() { Run(TestCategory.SpeedVariants); }
+
     [MenuItem("Tools/Boat/Tests/Run Tack Test (diagnostic)")]
     static void Tack() { Run(TestCategory.Tack); }
 

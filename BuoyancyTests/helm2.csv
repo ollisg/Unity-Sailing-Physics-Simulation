@@ -1,0 +1,8 @@
+case,name,twa_deg,heel_target_deg,heel_deg,hike,sheet_deg,flat,twist,speed_kn,leeway_deg,helm_deg,rudder_attack_deg,sail_side_N,sail_drive_N,sail_ce_fwd_m,sail_ce_lee_m,board_cp_fwd_m,rudder_cp_fwd_m,bend_aft_m,m_sail,m_hull_cross,m_board,m_rudder,m_windage,m_hull_hydro,m_hull_hydro_own,m_other,m_total,tap_check,rudder_stall_moment_Nm,move,move_turned_deg,move_t90_s,move_min_twa_deg,move_max_twa_deg,move_end_twa_deg,move_end_speed_kn,move_max_heel_deg
+1,"nearly stopped at 20°, sheet 15°: rudder 10° to bear away",20,0,,,,1.00,0.00,,,,,,,,,,,,,,,,,,,,,,,Irons,21.4,,20.0,41.4,41.4,4.66,16.9
+2,"nearly stopped at 20°: sheet out, rudder 10°, sheet in to 25° from 60° to the wind",20,0,,,,1.00,0.00,,,,,,,,,,,,,,,,,,,,,,,Recover,15.2,,20.0,63.3,35.2,1.99,6.7
+3,"nearly stopped at 20°: sheet out, rudder 30°, sheet in to 25° from 60° to the wind",20,0,,,,1.00,0.00,,,,,,,,,,,,,,,,,,,,,,,Recover,15.3,,20.0,71.0,35.3,2.04,8.9
+4,"nearly stopped at 50°, sheet 15°, rudder in the middle, no mast bend",50,0,,,,1.00,0.00,,,,,,,,,,,,,,,,,,,,,,,Weathercock,-19.7,,27.7,50.7,30.3,3.55,17.0
+5,"nearly stopped at 50°, sheet 15°, rudder in the middle, no Munk top-up",50,0,,,,1.00,0.00,,,,,,,,,,,,,,,,,,,,,,,Weathercock,-24.8,,23.8,50.0,25.2,2.21,14.8
+6,"nearly stopped at 20°, sheet 15°: rudder 10°, no mast bend",20,0,,,,1.00,0.00,,,,,,,,,,,,,,,,,,,,,,,Irons,84.1,11.0,20.0,104.1,104.1,5.77,8.4
+7,"45°, heel 20°, no mast bend",45,20,21.9,0.93,21.1,1.00,0.00,5.41,3.2,4.3,6.0,309,146,0.29,1.64,0.34,-1.79,0.00,149,-18,66,-227,-11,28,28,-2,3,17.9,709,None,,,45.4,45.4,45.4,5.50,21.2

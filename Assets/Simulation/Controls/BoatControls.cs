@@ -13,6 +13,8 @@ using UnityEngine.InputSystem;
 ///   Up / Down arrow (right stick)        ease / pull in the mainsheet (boom line) -> BoomRig.sheetMaxAngle
 ///   Left / Right arrow (triggers)        rudder
 ///   R / F (d-pad up / down)              raise / lower the centreboard -> FoilForces.boardUp
+///   E / Q (d-pad right / left)           flatten the sail / let it fill again -> SailWing.flat
+///   C / Z (right / left shoulder)        let the top of the sail twist off / close it again -> SailWing.twist
 ///   Wind dial (top right, mouse)         click or hold the left mouse button inside the circle: the
 ///                                        wind vector points from the centre to the mouse. Centre = calm,
 ///                                        edge = Max Wind Speed. Seen from above: right = +X, up = +Z.
@@ -74,6 +76,18 @@ public class BoatControls : MonoBehaviour
 #endif
     [Tooltip("Share of the board raised or lowered per second while a key is held.")]
     [Min(0f)] public float boardSpeed = 0.5f;
+
+    [Header("Sail trim (wing model)")]
+#if ENABLE_INPUT_SYSTEM
+    public Key flattenKey = Key.E;
+    public Key fillKey = Key.Q;
+    public Key twistKey = Key.C;
+    public Key untwistKey = Key.Z;
+#endif
+    [Tooltip("Change of Flat per second while a key is held.")]
+    [Min(0f)] public float flattenSpeed = 0.25f;
+    [Tooltip("Change of Twist per second while a key is held.")]
+    [Min(0f)] public float twistSpeed = 0.15f;
 
     [Header("Wind dial")]
     public bool showWindDial = true;
@@ -150,7 +164,7 @@ public class BoatControls : MonoBehaviour
     void Update()
     {
         SampleSpeed();
-        float hikeIn = 0f, moveIn = 0f, sheetIn = 0f, steerIn = 0f, boardIn = 0f;
+        float hikeIn = 0f, moveIn = 0f, sheetIn = 0f, steerIn = 0f, boardIn = 0f, flatIn = 0f, twistIn = 0f;
 #if ENABLE_INPUT_SYSTEM
         var kb = Keyboard.current;
         if (kb != null)
@@ -165,6 +179,10 @@ public class BoatControls : MonoBehaviour
             if (kb[steerLeftKey].isPressed) steerIn -= 1f;
             if (kb[boardRaiseKey].isPressed) boardIn += 1f;
             if (kb[boardLowerKey].isPressed) boardIn -= 1f;
+            if (kb[flattenKey].isPressed) flatIn += 1f;
+            if (kb[fillKey].isPressed) flatIn -= 1f;
+            if (kb[twistKey].isPressed) twistIn += 1f;
+            if (kb[untwistKey].isPressed) twistIn -= 1f;
         }
         var pad = Gamepad.current;
         if (pad != null)
@@ -177,6 +195,8 @@ public class BoatControls : MonoBehaviour
             if (Mathf.Abs(x) > 0.15f) hikeIn -= x;
             steerIn += pad.rightTrigger.ReadValue() - pad.leftTrigger.ReadValue();
             boardIn += pad.dpad.ReadValue().y;
+            flatIn += pad.dpad.ReadValue().x;
+            twistIn += (pad.rightShoulder.isPressed ? 1f : 0f) - (pad.leftShoulder.isPressed ? 1f : 0f);
         }
 #else
         float Held(KeyCode plus, KeyCode minus) => (Input.GetKey(plus) ? 1f : 0f) - (Input.GetKey(minus) ? 1f : 0f);
@@ -185,6 +205,8 @@ public class BoatControls : MonoBehaviour
         sheetIn = Held(KeyCode.UpArrow, KeyCode.DownArrow);
         steerIn = Held(KeyCode.RightArrow, KeyCode.LeftArrow);
         boardIn = Held(KeyCode.R, KeyCode.F);
+        flatIn = Held(KeyCode.E, KeyCode.Q);
+        twistIn = Held(KeyCode.C, KeyCode.Z);
 #endif
         float dt = Time.deltaTime;
         if (_foils != null)
@@ -208,6 +230,10 @@ public class BoatControls : MonoBehaviour
         if (rig != null && sheetIn != 0f)
             rig.sheetMaxAngle = Mathf.Clamp(rig.sheetMaxAngle + Mathf.Clamp(sheetIn, -1f, 1f) * sheetSpeed * dt,
                                             minSheetAngle, maxSheetAngle);
+        if (rig != null && flatIn != 0f)
+            rig.wing.flat = Mathf.Clamp(rig.wing.flat - Mathf.Clamp(flatIn, -1f, 1f) * flattenSpeed * dt, SailWing.MinFlat, 1f);
+        if (rig != null && twistIn != 0f)
+            rig.wing.twist = Mathf.Clamp(rig.wing.twist + Mathf.Clamp(twistIn, -1f, 1f) * twistSpeed * dt, 0f, SailWing.MaxTwist);
     }
 
     Texture2D _white, _disc;
@@ -308,7 +334,7 @@ public class BoatControls : MonoBehaviour
     }
     readonly HudText _tDial = new HudText(), _tHike = new HudText(), _tSheet = new HudText(), _tHeel = new HudText(), _tRudder = new HudText(),
                      _tSpeed = new HudText(), _tSailPush = new HudText(), _tSailEff = new HudText(), _tWind = new HudText(),
-                     _tMeterNow = new HudText(), _tMeterAvg = new HudText(), _tMeterBest = new HudText(), _tSeat = new HudText(), _tBoard = new HudText();
+                     _tMeterNow = new HudText(), _tMeterAvg = new HudText(), _tMeterBest = new HudText(), _tSeat = new HudText(), _tBoard = new HudText(), _tTrim = new HudText();
     GUIStyle _label10, _bold22;
     GUIStyle Label10() => _label10 ?? (_label10 = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontSize = 10 });
     static int Q(float v, float scale) => Mathf.RoundToInt(v * scale);
@@ -321,7 +347,7 @@ public class BoatControls : MonoBehaviour
         WindDial();
         if (!showReadout) return;
         if (Event.current.type != EventType.Repaint) return;   // the labels below only draw on repaint
-        var r = new Rect(10, 10, 260, (_foils != null ? 138 : 84) + 54);
+        var r = new Rect(10, 10, 260, (_foils != null ? 138 : 84) + 54 + 18);
         GUI.Box(r, GUIContent.none);
         float hike = sailor != null ? sailor.hike : 0f;
         if (_tHike.Stale(Q(hike, 100f))) _tHike.Text = $"Hike  {hike:+0.00;-0.00;0.00}   (A + / D -)";
@@ -375,6 +401,12 @@ public class BoatControls : MonoBehaviour
             if (_tWind.Stale(Q(windKn, 10f), Q(sailKn, 10f)))
                 _tWind.Text = low ? $"Wind  {windKn:F1} kn   ({sailKn:F1} at the sail)" : $"Wind  {windKn:F1} kn";
             GUI.Label(new Rect(18, wy, 250, 20), _tWind.Text);
+        }
+        if (rig != null)
+        {
+            if (_tTrim.Stale(Q(rig.wing.flat, 100f), Q(rig.wing.twist, 100f)))
+                _tTrim.Text = $"Flat {rig.wing.flat * 100f:F0} %  twist {rig.wing.twist * 100f:F0} %   (E / Q,  C / Z)";
+            GUI.Label(new Rect(18, wy + 54, 250, 20), _tTrim.Text);
         }
         SpeedMeter(r.yMax + 6f);
     }

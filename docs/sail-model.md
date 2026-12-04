@@ -67,9 +67,75 @@ regimes are blended smoothly. This wide range is a fit, not a picture of where o
 
 36.4 % of the sail's height above the boom and 33 % of the foot aft of the mast, about 2.8 m above the water. It does
 not move with the angle of attack. The force goes to the hull at that point, and its torque about the mast swings the
-boom; the boom's own swing changes the wind it meets, which damps it.
+boom; the boom's own swing changes the wind it meets, which damps it. Twist and mast bend move the point (below).
 
-## Where the numbers come from
+**Mast bend.** The ILCA mast has no wires, so the sheet bends it and the sail's force sits further aft than on a straight
+mast. Day (2017) reads an equivalent rake of 11° at the height of the centre of effort from photographs. The model's mast
+rakes 3.9° there; the sim uses 10.6° (11° less the 0.4° the boat floats bow up), which carries the force 29 cm further
+aft close-hauled. A beam bends in proportion to its load, so the shift is full only from a sail force of 300 N (about
+close-hauled with the sailor fully hiked; the photographs give no wind or load, so this is assumed) and that share of it
+below, the force smoothed over 0.3 s. The bend comes out between boom angles of 25 and 70° (assumed), and lessens as twist
+lowers the force. The drawn mast does not bend. Effect in the speed test: about 2° more rudder to hold a course at 12 to
+15 kn (weather helm), 0.1 to 1.3° at 6 and 9 kn, almost no change of speed.
+
+Why it scales with the load: with the full shift at any load, a boat that had rounded up and slowed with the sheet in
+could not bear away again, because the sail's force then acts about 0.33 m behind the centreboard's (helm probe,
+`docs/test-suite.md`). Before 2026-12-04 afternoon the shift was full at any load.
+
+## 5. Flattening and twisting: depowering without easing the sheet
+
+When the wind is too much for the sailor's weight, a real ILCA sailor first changes the sail's shape. Two numbers stand
+for that, after Day (2017):
+
+- **Flat** (1 down to 0.6; outhaul and cunningham): keeps that share of the lift of the attached flow. The induced drag
+  goes with lift², so it falls faster than the lift: flattening is cheap.
+
+      CL* = Flat · CL
+
+- **Twist** (0 up to 0.3; vang): the top of the sail falls off and stops loading. The centre of effort comes down by
+  that share of its height above the boom, which cuts the heeling lever, and the induced drag per lift² goes up
+  (Jackson 2001, as used by Day):
+
+      Z* = Z (1 − t)          induced factor = (1 + 8 t²) / (π AR) + 0.005
+
+Keys: E / Q flatten / fill, C / Z twist off / close (gamepad: d-pad right / left, shoulders). Neither acts on the
+separated flow downwind. Day's sailor uses a twist of 0.186 at 15 kn; the speed test's sailor flattens to 0.6 first,
+then twists to 0.19, then eases the sheet (the order is assumed).
+
+*Calculated* from Day's formulas; nothing here was measured on this sail. In the speed variants at 15 kn upwind,
+depowering with flat and twist and depowering with the sheet alone gave the same speed (5.17 kn, both holding 8° of
+heel). So in this sim they are another way to hold the boat down, with the sheet left in; they are not faster. Whether
+they widen the narrow sheet range below enough for the keyboard has not been tried by hand.
+
+## 6. Wind on everything else (`Mass/Windage.cs`)
+
+Hull topsides, mast and sailor are in the wind too. Each is a drag area (drag coefficient × projected area):
+
+    F = ½ ρ V² · CdA, along the apparent wind at the part's own height
+    CdA = front + (side − front) · |sin β|          β = apparent wind angle off the bow
+
+| Part | Area | Cd | Basis |
+| --- | --- | --- | --- |
+| Hull topsides | front: beam × freeboard; side: length × (freeboard + ½ beam × 0.73 × sin heel) | 0.816 | areas and blend Day (2017), Cd ORC VPP 2023 table 5.10; freeboard 25.6 cm, length 4.34 m, beam 1.45 m measured on the mesh |
+| Mast below the boom | 0.64 m × 63.5 mm | 0.8 | Day (2017) |
+| Mast in the sleeve | 5.17 m × 57 mm | 0.15 | Day (2017); fades out between 60 and 120° apparent (assumed), where the tunnel data already include it |
+| Sailor | skin area (DuBois) × 0.326 front, × 0.219 side | 1.075, 0.954, then −10 % clothing, −20 % cockpit | Penwarden et al. (1978) as used by Day; the blend is assumed |
+
+Sailor: 0.51 m² from ahead, 0.30 m² from abeam. Not included: sheet, boom, vang, rigging lines, and the way hull, sailor
+and sail shade each other. The sailor's area does not change with hiking.
+
+Close-hauled this holds the boat back by 7 N in 6 kn, 15 N in 9 kn and 35 N in 15 kn; downwind it gives 1 to 2 N of push.
+It is the largest single change to the sim's upwind speed (+0.37 kn at 9 kn and +0.66 kn at 15 kn without it).
+
+Two comparisons, worked out from the formulas with the same wind at every height, not logged by the sim:
+
+- At 15 kn upwind hull, mast and sailor make about 60 % of the total aerodynamic drag. Day reports more than 60 % there.
+  With the wind weaker near the water the share is nearer half.
+- Near an apparent wind of 28°, sail plus hull and mast (no sailor) come to a drag coefficient of about 0.28 upright.
+  Flay's scale-model tunnel test, quoted by Day, measured about 0.27; Day's own prediction for that condition is 0.20.
+  Day's inputs for that figure are not all given, so the difference could not be traced.
+
+## Where the sail's numbers come from
 
 | Value | Number | Basis |
 | --- | --- | --- |
@@ -80,6 +146,9 @@ boom; the boom's own swing changes the wind it meets, which damps it.
 | CLmax, its loss with the boom, stall start and width, CDv | 1.47, 0.0082, 14°, 50°, 0.042 | Fitted to the ORC "low lift" mainsail, Day (2017) Table 1 |
 | Plate force CN, pull CT | 1.378, 0.094 / 0.23 | Fitted to the ILCA 7 wind tunnel, Magnander & Larsson (2023) |
 | Centre of effort | 0.364, 0.33 | Day (2017) |
+| Flat, twist and their limits; mast rake upwind | 0.6 to 1, 0 to 0.3; 10.6° | Day (2017) |
+| Where the mast bend comes out | boom 25 to 70° | Assumed |
+| Sail force for the full bend | 300 N | Assumed |
 
 `BuoyancyTests/reference/fit_sail_wing.py` is a copy of the force law in Python: it prints the tables below without
 Unity, and `--refit` repeats the fit of the upwind numbers. Keep it in step with `SailWing.cs`.
@@ -87,7 +156,7 @@ Unity, and `--refit` repeats the fit of the upwind numbers. Keep it in step with
 ## How it is checked
 
 `Tools > Boat > Tests > Run Sail Aerodynamics Only` (see [test-suite.md](test-suite.md)).
-Results of 2026-12-03, boat held still, each case at the sheet angle that gives most drive:
+Results of 2026-12-04, boat held still (flat 1, twist 0, no windage), each case at the sheet angle that gives most drive:
 
 | Apparent wind angle | Sheet | Lift sim / ORC | Drag sim / ORC | Drive sim / ORC | Side |
 | --- | --- | --- | --- | --- | --- |
@@ -110,6 +179,9 @@ disagree; the model follows the tunnel.
 
 ## Sailing with it
 
+The table and probe runs in this section and the next are of 2026-12-03: 156 kg, no wind drag, no flat or twist, and the
+larger centreboard and rudder of that day. They have not been repeated.
+
 Close-hauled (apparent wind 32°) the side force responds to the sheet like this (coefficient on 7.06 m²):
 
 | Sheet | 0° | 12° | 20° | 24° | 28° | 32° |
@@ -119,8 +191,8 @@ Close-hauled (apparent wind 32°) the side force responds to the sheet like this
 
 - The sail is far stronger upwind than before. In 8 m/s (15.5 kn) the boat has to be depowered by easing the sheet, as a
   real ILCA does (Day 2017 has the ILCA starting to depower upwind at about 9 kn).
-- Because the model has no way to flatten the sail, easing the sheet is the only way to depower. From 0° to 20° the side
-  force changes little; most of the change happens between 20° and 28°.
+- From 0° to 20° of sheet the side force changes little; most of the change happens between 20° and 28°. Flat and twist
+  (section 5) are the other way to bring it down.
 
 Sailing probe, 8 m/s, automatic rudder and hiking, 40 s runs (averages after the first 8 s). "Trimmed" eases the sheet
 by 1.5° for every degree of heel above 10°.
@@ -142,21 +214,22 @@ No run capsized, but close-hauled with the sheet held the heel swings between ab
 growing at the end, and the held beam reach in waves loses its course (mean heading error 24°). Flat-water speeds are
 compared with a published prediction in the [speed test](test-suite.md#speed-test).
 
-Sheet and hiking that the speed test's automatic sailor ended up with (flat water; sheet = largest boom angle):
+Trim that the speed test's automatic sailor ended up with (2026-12-04, flat water; sheet = largest boom angle):
 
-| Course to the wind | Wind | Sheet | Hiking |
-| --- | --- | --- | --- |
-| 45° | 3.1 to 4.6 m/s | 6 to 7° | 0.4 to 0.9 |
-| 45° | 6.2 to 7.7 m/s | 19 to 22° | full |
-| 90° | 6.2 m/s | 31° | 0.6 |
-| 150° | 4.6 to 6.2 m/s | 70° | 0.2 |
+| Course to the wind | Wind | Sheet | Flat / twist | Hiking |
+| --- | --- | --- | --- | --- |
+| 45° | 6 to 9 kn | 7° | 1 / 0 | 0.4 to 0.8 |
+| 45° | 12 kn | 7° | 0.93 / 0 | full |
+| 45° | 15 kn | 7° | 0.67 / 0.09 | full |
+| 90° | 12 kn | 31° | 1 / 0 | 0.5 |
+| 150° | 9 to 12 kn | 70° | 1 / 0 | 0.2 |
 
 ## Strong wind: why the boat gets knocked down
 
-Hiking fully, the boat can hold about 1000 N·m (hull and sailor; the sailor's 736 N·m agrees with a published
-measurement). With the sail's
+(Worked out for the 156 kg boat of 2026-12-03 with the sheet as the only control. The sailor with 5 kg of clothing now
+holds 782 N·m.) Hiking fully, the boat can hold about 1000 N·m (hull and sailor). With the sail's
 centre of effort about 3.2 m above the centreboard, that is about 300 N of side force, **in any wind**. Everything above
-that has to be got rid of with the sheet, the only depowering control in the sim.
+that has to be got rid of, here with the sheet alone.
 
 | Wind | Side coefficient the boat can hold | Sheet that gives it (boat upright) | Change per degree of sheet |
 | --- | --- | --- | --- |
@@ -183,18 +256,19 @@ Measured in the sim (`BuoyancyTests/strong_wind_report.txt`):
 
 A rough what-if, **not in the sim**: applying the same force law to horizontal slices of the sail, with the top opened by
 24° of twist, at 20 kn halves the heeling change per degree of sheet (290 to 140 N·m) and gives more drive at the
-holding limit (130 to 180 N), because the loaded part of the sail is lower and not every height luffs at once. A real
-sailor gets this from the vang, and flattens the sail with cunningham and outhaul (Day 2017 describes sailors spilling
-wind and controlling twist with the vang).
+holding limit (130 to 180 N), because the loaded part of the sail is lower and not every height luffs at once. The Twist
+control (section 5) lowers the centre of effort and adds drag but still treats the sail as one wing, so it does not
+spread the luffing over height.
 
 ## Not modelled
 
-- Sail controls: outhaul, cunningham, vang (kicker). Flattening the sail would be the most useful addition. Twist exists
-  only as the loss of maximum lift with the boom.
-- Camber and twist do not react to wind strength, sheet tension or mast bend.
+- The sail controls themselves (outhaul, cunningham, vang): only their effect, as Flat and Twist.
+- Camber and twist do not react to wind strength, sheet tension or mast bend; the drawn sail does not change shape with
+  Flat, Twist or mast bend.
+- Spilling wind (Day's third depowering step).
 - A centre of effort that moves with the angle of attack.
 - The force follows the wind instantly (no delay in building up lift, so pumping is not represented).
-- Wind drag of hull, mast and sailor.
+- Wind drag of sheet, boom and rigging, and the hull, sailor and sail shading each other.
 - A boom that stops hard does not push back on the hull (as with the earlier boom torque).
 - Heel enters only through the wind across the mast.
 

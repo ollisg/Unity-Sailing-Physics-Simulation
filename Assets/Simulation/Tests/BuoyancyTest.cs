@@ -169,6 +169,8 @@ public class BuoyancyTest : MonoBehaviour
                 Vector3 c = (mf != null && mf.sharedMesh != null) ? fp.part.TransformPoint(mf.sharedMesh.bounds.center) : fp.part.position;
                 Part(fp.part.name, fp.mass, c + _rb.transform.rotation * fp.comOffset);
             }
+            if (_mass.fittingsMass > 0f)
+                Part("fittings", _mass.fittingsMass, _rb.transform.TransformPoint(_mass.FittingsPositionLocal));
             foreach (var src in _rb.GetComponentsInChildren<MassSource>(true))
             {
                 if (src == null || !src.isActiveAndEnabled) continue;
@@ -344,15 +346,20 @@ public class BuoyancyTest : MonoBehaviour
         {
             // heeling moment the hiked sailor adds = total weight x sideways shift of the whole-boat centre of mass
             float hikeMoment = fullHikeShift * m * g;
-            Line($"   hiking moment at full hike {hikeMoment:F0} N·m (Taylor et al., Southampton: 712 ± 38 N·m for hiking poses)");
-            Add(GLaser, "Hiking moment at full hike (Taylor et al.: 712 ± 38 N·m)", hikeMoment, 712f, 0.08f, true, "N·m", 1f,
-                "sailor mass and class not stated in the source");
+            // Taylor's thesis, Table 6.1: the 712 N·m hiking poses are mostly one subject, 76.7 to 80.5 kg as weighed (clothes
+            // included). The moment goes with the sailor's mass, so compare at ours.
+            const float taylorMass = 79.4f;
+            var who = GetComponentInChildren<SailorMassModel>(true);
+            float ourMass = who != null ? who.TotalMass : taylorMass, taylor = 712f * ourMass / taylorMass;
+            Line($"   hiking moment at full hike {hikeMoment:F0} N·m with a {ourMass:F0} kg sailor, clothes included (Taylor: 712 ± 38 N·m at about {taylorMass:F1} kg, so {taylor:F0} N·m at ours)");
+            Add(GLaser, "Hiking moment at full hike, per sailor mass (Taylor: 712 ± 38 N·m at 79.4 kg)", hikeMoment, taylor, 0.08f, true, "N·m", 1f,
+                "same pose family; the subject's height differs");
         }
         var sailorMass = GetComponentInChildren<SailorMassModel>(true);
         if (sailorMass != null && !float.IsNaN(fullHikeShift))
         {
             // sailor's centre of mass from the centreline at full hike = whole-boat shift x total mass / sailor mass
-            float crewArm = fullHikeShift * m / sailorMass.bodyMass;
+            float crewArm = fullHikeShift * m / sailorMass.TotalMass;
             const float dayArm = 0.95f * 0.55f * 1.829f;   // Day 2017 section 4: crew CG at most 95 % of the standing CG height (55 % of 1.829 m)
             Line($"   crew centre of mass at full hike {crewArm:F3} m from the centreline (Day 2017 upper limit for a 1.83 m sailor {dayArm:F3} m)");
             Add(GLaser, "Crew lever arm at full hike (Day 2017 limit: 0.95 x 0.55 x 1.829 m)", crewArm, dayArm, 0.10f, true, "m");

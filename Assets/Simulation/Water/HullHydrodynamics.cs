@@ -8,6 +8,8 @@ using UnityEngine;
 ///                     towing tank tests of a Laser hull by Day &amp; Nixon (2014).
 ///   Crew trim         moving the sailor fore or aft raises or lowers that resistance by the ratios the same tests
 ///                     measured for the hull trimmed bow down and stern down.
+///   Heel              the friction part goes with the wetted area of the heeled hull, measured on the hull mesh at
+///                     start (Day 2017 does the same). A heeled hull's change of wave-making resistance is left out.
 ///   Added mass        the water that has to accelerate with the hull, from the hull's cross-sections; given to AddedMass.
 ///   Radiation damping a bobbing hull sends waves away and loses energy: damping in heave, pitch and roll, set as damping
 ///                     ratios, acting on the motion relative to the water surface.
@@ -15,7 +17,8 @@ using UnityEngine;
 ///   Planing lift      steady rise and bow-up trim against speed from the same tank tests, plus the change of lift with
 ///                     trim and sinking speed of a planing surface (after Savitsky 1964), which grows with speed and
 ///                     damps heave and pitch.
-///   Hull as a wing    the small side force of a slender hull moving at a leeway angle.
+///   Hull as a wing    the small side force of a slender hull moving at a leeway angle, and the turning moment that
+///                     comes with the leeway (the Munk moment, sized after Day 2017, larger when heeled).
 ///
 /// Needs HullBuoyancy with Use Hydrodynamics on (it adds this component at Play).
 /// </summary>
@@ -36,6 +39,8 @@ public class HullHydrodynamics : MonoBehaviour
 
     [Tooltip("Resistance changes when the sailor moves fore or aft (the trim tests of the same tank data).")]
     public bool trimResistance = true;
+    [Tooltip("Friction follows the wetted area of the heeled hull (plane buoyancy mode only).")]
+    public bool heelResistance = true;
 
     [Header("Added mass")]
     public bool addedMass = true;
@@ -75,6 +80,9 @@ public class HullHydrodynamics : MonoBehaviour
     [Header("Hull side force")]
     [Tooltip("Slender-body lift of the bare hull at a leeway angle (1 = theory).")]
     [Range(0f, 2f)] public float hullLiftScale = 1f;
+    [Tooltip("Size the hull's turning moment at leeway after Day (2017) eq. 13-14, which grows with heel. Off: only what the " +
+             "side force's lever gives (about half as much upright).")]
+    public bool dayYawMoment = true;
 
     [Header("Read-only")]
     [SerializeField] float speedThroughWater;   // m/s along the hull
@@ -84,10 +92,16 @@ public class HullHydrodynamics : MonoBehaviour
     [SerializeField] float crewTrimDeg;
     [SerializeField] float trimDrag = 1f;
     [SerializeField] float planingLiftN;
+    [Tooltip("Wetted area of the hull at this heel over upright, and the hull's turning moment at leeway.")]
+    [SerializeField] float heelWettedRatio = 1f;
+    [SerializeField] float hullYawNm;
     [SerializeField] float heaveAddedKg, pitchAddedKgm2, rollAddedKgm2, swayAddedKg, yawAddedKgm2;
     [SerializeField] float heaveDamping, pitchDamping, rollDamping;
 
     public float ResistanceN => frictionN + residuaryN;
+    /// <summary>Wetted area of the hull at the present heel as a share of upright (1 = upright, or not measured).</summary>
+    public float HeelWettedRatio => heelWettedRatio;
+    public float HullYawMoment => hullYawNm;
     /// <summary>Resistance multiplier from where the sailor sits along the boat (1 = the starting spot).</summary>
     public float TrimDragFactor => trimDrag;
     public float PlaningLiftN => planingLiftN;
@@ -257,6 +271,7 @@ public class HullHydrodynamics : MonoBehaviour
         pitchDamping = 2f * pitchDampingRatio * Mathf.Sqrt(_pitchStiffness * (Ipitch + PitchAddedInertia));
         rollDamping = 2f * rollDampingRatio * Mathf.Sqrt(_rollStiffness * (Iroll + (addedMass ? rollAddedKgm2 : 0f)));
         CalibrateAttitude(mass, rho, g, waterY);
+        CalibrateHeel(mass, rho);
         Ready = true;
         Debug.Log($"HullHydrodynamics: waterplane {_waterplane:F2} m², added mass heave {heaveAddedKg:F0} kg, sway {swayAddedKg:F0} kg, " +
                   $"pitch {pitchAddedKgm2:F0} kg·m², roll {rollAddedKgm2:F0} kg·m², yaw {yawAddedKgm2:F0} kg·m²; damping heave {heaveDamping:F0} N·s/m, " +
@@ -334,6 +349,58 @@ public class HullHydrodynamics : MonoBehaviour
         Debug.Log(log.ToString(), this);
     }
 
+    // ---------- heel ----------
+
+    const float HeelStep = 5f, HeelMax = 45f;
+    float[] _heelDeg, _heelWet;     // wetted area over upright, at the floating displacement and trim
+
+    // Heel the hull mesh to each angle, either way, sink it until it displaces the boat's mass and read the wetted area.
+    void CalibrateHeel(float mass, float rho)
+    {
+        Vector3 p0 = transform.position; Quaternion r0 = transform.rotation;
+        Vector3 com = _rb.worldCenterOfMass;
+        Vector3 fwd = Vector3.ProjectOnPlane(_hull.HullForward, Vector3.up).normalized;
+        float heel0 = _hull.HeelDeg;
+        float AreaAt(float heel)
+        {
+            transform.SetPositionAndRotation(p0, r0);
+            // HeelDeg is the angle about the hull's forward axis
+            transform.RotateAround(com, fwd, heel - heel0);
+            float lo = _hull.MeasureFlat(-10000f, false).lowestBottom, hi = lo + 1f;
+            for (int i = 0; i < 30; i++)
+            {
+                float mid = 0.5f * (lo + hi);
+                if (_hull.MeasureFlat(mid, false).volume < mass / rho) lo = mid; else hi = mid;
+            }
+            return _hull.MeasureFlat(0.5f * (lo + hi), false).wettedArea;
+        }
+        int n = Mathf.RoundToInt(HeelMax / HeelStep) + 1;
+        _heelDeg = new float[n]; _heelWet = new float[n];
+        float upright = AreaAt(0f);
+        var log = new System.Text.StringBuilder($"HullHydrodynamics heel calibration: wetted area upright {upright:F3} m²; against upright at heel");
+        for (int i = 0; i < n; i++)
+        {
+            _heelDeg[i] = i * HeelStep;
+            _heelWet[i] = upright > 0.5f ? (i == 0 ? 1f : 0.5f * (AreaAt(_heelDeg[i]) + AreaAt(-_heelDeg[i])) / upright) : 1f;
+            log.Append($"  {_heelDeg[i]:F0}° {_heelWet[i] * 100f:F1} %");
+        }
+        transform.SetPositionAndRotation(p0, r0);
+        Physics.SyncTransforms();
+        Debug.Log(upright > 0.5f ? log.ToString() : "HullHydrodynamics: no wetted area in this buoyancy mode; heel leaves the friction as it is.", this);
+    }
+
+    /// <summary>Wetted area at this heel (degrees, either way) as a share of upright; 1 beyond what was measured.</summary>
+    public float WettedRatioAt(float heelDeg) => _heelDeg == null ? 1f : Lookup(_heelDeg, _heelWet, Mathf.Abs(heelDeg));
+
+    /// <summary>The hull's turning moment at leeway after Day (2017) eq. 13-14, per (½ π ρ U v), in m³:
+    /// the integral of local draught² times a section coefficient along the hull.</summary>
+    public static float DayYawVolume(float mass, float heelDeg)
+    {
+        float phi = Mathf.Min(Mathf.Abs(heelDeg), 35f);     // his fit covers moderate heel
+        float upright = Mathf.Max(0f, 0.0002164f * mass - 0.014572f);
+        return upright * (1f + 0.00966f * phi + 0.00134f * phi * phi);
+    }
+
     float InertiaAbout(Quaternion principal, Vector3 axis)
     {
         Vector3 a = Quaternion.Inverse(principal) * axis.normalized, I = _rb.inertiaTensor;
@@ -398,12 +465,13 @@ public class HullHydrodynamics : MonoBehaviour
         // The sailor's starting spot counts as the tank's level trim; only moving away from it changes the drag.
         // The sail's own bow-down push is not included here.
         crewTrimDeg = _sailor != null && _sailorMass != null
-            ? -_sailorMass.bodyMass * Physics.gravity.magnitude * _sailor.ForeAftShown / _pitchStiffness * Mathf.Rad2Deg : 0f;
+            ? -_sailorMass.TotalMass * Physics.gravity.magnitude * _sailor.ForeAftShown / _pitchStiffness * Mathf.Rad2Deg : 0f;
         trimDrag = trimResistance ? TrimDragAt(u, crewTrimDeg) : 1f;
         if (resistance)
         {
             Resistance(u, _rb.mass / rho, rho, out float rf, out float rr);
-            frictionN = rf * resistanceScale * trimDrag * wet; residuaryN = rr * resistanceScale * trimDrag * wet;
+            heelWettedRatio = heelResistance ? WettedRatioAt(_hull.HeelDeg) : 1f;
+            frictionN = rf * resistanceScale * trimDrag * heelWettedRatio * wet; residuaryN = rr * resistanceScale * trimDrag * wet;
             _rb.AddForceAtPosition(fwd * (-Mathf.Sign(u) * (frictionN + residuaryN)), atWaterline);
         }
 
@@ -444,11 +512,23 @@ public class HullHydrodynamics : MonoBehaviour
         }
 
         // ---- the bare hull as a very short wing
+        hullYawNm = 0f;
         if (hullLiftScale > 0f)
         {
             float t = _hull.FloatingDraft;
             float y = -0.5f * Mathf.PI * rho * t * t * Mathf.Abs(u) * v * hullLiftScale * wet;
-            _rb.AddForceAtPosition(side * y, atWaterline + fwd * (0.35f * waterlineLength * Mathf.Sign(u)));
+            Vector3 lever = fwd * (0.35f * waterlineLength * Mathf.Sign(u));
+            _rb.AddForceAtPosition(side * y, atWaterline + lever);
+            Vector3 moment = Vector3.Cross(lever, side * y);
+            if (dayYawMoment)
+            {
+                // top the side force's own moment up to Day's: a pure couple, the same way round
+                float own = t * t * 0.35f * waterlineLength;
+                float more = own > 1e-6f ? Mathf.Max(0f, DayYawVolume(_rb.mass, _hull.HeelDeg) / own - 1f) : 0f;
+                _rb.AddTorque(moment * more);
+                moment *= 1f + more;
+            }
+            hullYawNm = Vector3.Dot(moment, up);
         }
 
         // ---- added mass

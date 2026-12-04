@@ -55,6 +55,9 @@ public class TackTest : MonoBehaviour
     [Tooltip("Sheet angle pulled in to while turning up, in the cases that trim.")]
     [Range(0f, 30f)] public float turnSheet = 10f;
     [Range(0f, 25f)] public float heelLimit = 8f;
+    [Tooltip("Sail trim held through every case, as a sailor sets it before tacking in this wind: Flat (1 = full) and Twist.")]
+    [Range(SailWing.MinFlat, 1f)] public float sailFlat = 0.7f;
+    [Range(0f, SailWing.MaxTwist)] public float sailTwist = SpeedTest.AutoTwist;
     [Tooltip("Heel (either way) counted as a knockdown.")]
     [Range(30f, 90f)] public float knockdownDeg = 60f;
 
@@ -82,7 +85,7 @@ public class TackTest : MonoBehaviour
     FoilForces.Foil _rudder, _board;
     readonly StringBuilder _rep = new StringBuilder(), _table = new StringBuilder(), _series = new StringBuilder();
     string _dir;
-    float _oldRudder, _oldSheet, _oldHike, _oldBoard;
+    float _oldRudder, _oldSheet, _oldHike, _oldBoard, _oldFlat, _oldTwist;
     int _flatDone, _flatTotal, _wavesDone, _wavesTotal;
     bool _begun;
 
@@ -114,8 +117,11 @@ public class TackTest : MonoBehaviour
             return false;
         }
         _oldRudder = _foils.rudderAngle; _oldSheet = _rig.sheetMaxAngle; _oldHike = _sailor.hike; _oldBoard = _foils.boardUp;
+        _oldFlat = _rig.wing.flat; _oldTwist = _rig.wing.twist;
+        _rig.wing.flat = sailFlat; _rig.wing.twist = sailTwist;
         _begun = true;
         Line($"   wind {windKnots:F0} kn at 10 m{(_weather.windGradient ? ", weaker towards the water" : "")}, boat {_rb.mass:F0} kg, close-hauled {closeHauled:F0}° off the wind, board down");
+        Line($"   sail held flat {sailFlat:F2}, twist {sailTwist:F2} (set before the tack; 1.00 and 0 = the sail as full as before)");
         Line($"   rudder to the case's angle at {rudderRate:F0}°/s and held; weight across at {hikeRate:F1}/s; rudder reversed if the boat goes backwards");
         Line($"   completed = bow reaches {closeHauled - 10f:F0}° off the wind on the new tack within {tackTimeout:F0} s");
         Line($"   knockdown = heel past {knockdownDeg:F0}°; clean = new course reached and no knockdown up to {afterTime:F0} s after the turn");
@@ -131,7 +137,7 @@ public class TackTest : MonoBehaviour
         if (!_begun) return;
         _begun = false;
         if (_foils != null) { _foils.rudderAngle = _oldRudder; _foils.boardUp = _oldBoard; }
-        if (_rig != null) _rig.sheetMaxAngle = _oldSheet;
+        if (_rig != null) { _rig.sheetMaxAngle = _oldSheet; _rig.wing.flat = _oldFlat; _rig.wing.twist = _oldTwist; }
         if (_sailor != null) _sailor.hike = _oldHike;
     }
 

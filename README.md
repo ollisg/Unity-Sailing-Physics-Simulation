@@ -25,6 +25,8 @@ Details, including the Blender side, are in [`docs/setup.md`](docs/setup.md).
 | Up / Down arrow (or right stick up/down) | Ease / pull in the mainsheet |
 | Left / Right arrow (or triggers) | Rudder |
 | R / F (or d-pad up / down) | Raise / lower the centreboard (raise it off the wind for less drag) |
+| E / Q (or d-pad right / left) | Flatten the sail / let it fill again (less force in strong wind) |
+| C / Z (or right / left shoulder) | Let the top of the sail twist off / close it (lower, less heeling) |
 | Wind dial (top right) | Click or hold inside the circle to set wind direction and speed (knots) |
 
 A live polar diagram (boat speed versus true wind angle) is drawn in the bottom-right corner.

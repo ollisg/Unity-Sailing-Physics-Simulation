@@ -1,0 +1,29 @@
+HELM PROBE  2026-12-04 14:16   (diagnostic, nothing is graded)
+   wind 14 kn at 10 m, weaker towards the water, flat water, boat 167 kg, board down, wind drag on, sail from the wing model
+   steady: heading held (not the track), heel held by hiking, sheet eased only when full hiking is not enough; 10 s to settle, 4 s average
+   moments about the centre of mass, N·m, + = bow towards the wind; 'helm' = rudder angle that bears away (+ = weather helm)
+   manoeuvres: rudder at 60°/s to 30°, sheet at 30°/s, let go = rudder back at 45°/s; 10 s
+
+1. nearly stopped at 20°, sheet 15°: rudder 10° to bear away
+   rudder over to bear away (reversed going backwards), sheet held, boat kept level: from 20° to the wind, never reached 90°, least 20°, most 41°, after 12 s 41° at 4.66 kn, largest heel 17°
+
+2. nearly stopped at 20°: sheet out, rudder 10°, sheet in to 25° from 60° to the wind
+   sheet out and rudder over until 60° off the wind, then rudder to the middle and sheet in to 25°, boat kept level: from 20° to the wind, never reached 90°, least 20°, most 63°, after 20 s 35° at 1.99 kn, largest heel 7°
+
+3. nearly stopped at 20°: sheet out, rudder 30°, sheet in to 25° from 60° to the wind
+   sheet out and rudder over until 60° off the wind, then rudder to the middle and sheet in to 25°, boat kept level: from 20° to the wind, never reached 90°, least 20°, most 71°, after 20 s 35° at 2.04 kn, largest heel 9°
+
+4. nearly stopped at 50°, sheet 15°, rudder in the middle, no mast bend
+   rudder in the middle, sheet held, boat kept level: from 50° to the wind, never reached 90°, least 28°, most 51°, after 12 s 30° at 3.55 kn, largest heel 17°
+
+5. nearly stopped at 50°, sheet 15°, rudder in the middle, no Munk top-up
+   rudder in the middle, sheet held, boat kept level: from 50° to the wind, never reached 90°, least 24°, most 50°, after 12 s 25° at 2.21 kn, largest heel 15°
+
+6. nearly stopped at 20°, sheet 15°: rudder 10°, no mast bend
+   rudder over to bear away (reversed going backwards), sheet held, boat kept level: from 20° to the wind, 90° after 11.0 s, least 20°, most 104°, after 12 s 104° at 5.77 kn, largest heel 8°
+
+7. 45°, heel 20°, no mast bend
+   steady: speed 5.41 kn, leeway 3.2°, heel 21.9° (target 20°), hike 0.93, sheet 21°, flat 1.00, twist 0.00;  helm 4.3° (rudder meets the water at 6.0°)
+   sail force: side 309 N, drive 146 N;  centre of effort 0.29 m ahead of and 1.64 m to leeward of the centre of mass;  board's centre of pressure 0.34 m ahead, rudder's -1.79 m;  mast bend carries the force 0 cm aft
+   yaw moments: sail 149, hull cross-flow -18, board 66, rudder -227, wind drag -11, hull hydrodynamics 28 (its side force and Munk moment 28), other -2;  total 3   (taps against the foils' own forces: 17.9)
+   the rudder's moment at stall (14° to the water) at this speed: 709 N·m;  the turning moment the rudder holds now: 227 N·m

@@ -1,4 +1,4 @@
-SAIL WIND TEST  2026-12-03 19:04
+SAIL WIND TEST  2026-12-04 11:51
    boat held still (upright, kinematic, flat water), wind 6.0 m/s, settle 2.5 s, average 1 s
    wind uniform over height, as in the wind tunnel and the theory used here (only test C switches the height profile on)
    sail force and boom torque: wing model (SailWing); the cloth is only the picture
@@ -6,8 +6,8 @@ SAIL WIND TEST  2026-12-03 19:04
    boat placed: before 3° from upright at height -0.09 m, now 0.4° from upright, heel 0.0°, trim 0.4°
 
 TEST A  Sail force against the wind (boat held still)
-   wind from 0°           drive   -18.9 N   side    -0.1 N   |F|    18.9 N   efficiency 0.00   luff  100 %   boom   0.2° (sheet 8°)   signed   -0.2°
-   wind from 40°          drive   105.6 N   side  -187.5 N   |F|   215.3 N   efficiency 1.00   luff    0 %   boom  11.0° (sheet 11°)   signed   11.0°
+   wind from 0°           drive   -18.9 N   side     0.0 N   |F|    18.9 N   efficiency 0.00   luff  100 %   boom   0.2° (sheet 8°)   signed   -0.2°
+   wind from 40°          drive   105.6 N   side  -187.5 N   |F|   215.2 N   efficiency 1.00   luff    0 %   boom  11.0° (sheet 11°)   signed   11.0°
    wind from 60°          drive   135.4 N   side  -153.4 N   |F|   204.7 N   efficiency 1.00   luff    0 %   boom  22.0° (sheet 22°)   signed   22.0°
    wind from 90°          drive   159.7 N   side  -129.7 N   |F|   205.9 N   efficiency 1.00   luff    0 %   boom  38.5° (sheet 39°)   signed   38.5°
    wind from 120°         drive   191.9 N   side   -99.2 N   |F|   216.2 N   efficiency 1.00   luff    0 %   boom  55.0° (sheet 55°)   signed   55.0°
@@ -15,11 +15,11 @@ TEST A  Sail force against the wind (boat held still)
    wind from 180°         drive   214.4 N   side    21.3 N   |F|   215.7 N   efficiency 1.00   luff    0 %   boom  88.0° (sheet 88°)   signed   88.0°
    wind from -60° (mirror) drive   135.0 N   side   153.7 N   |F|   204.7 N   efficiency 1.00   luff    0 %   boom  22.0° (sheet 22°)   signed  -22.0°
    90°, 3 m/s             drive    37.6 N   side   -34.3 N   |F|    50.9 N   efficiency 1.00   luff    0 %   boom  38.5° (sheet 39°)   signed   38.5°
-   90°, 12 m/s            drive   670.4 N   side  -518.9 N   |F|   848.5 N   efficiency 1.00   luff    0 %   boom  38.5° (sheet 39°)   signed   38.5°
+   90°, 12 m/s            drive   675.0 N   side  -524.2 N   |F|   855.4 N   efficiency 1.00   luff    0 %   boom  38.5° (sheet 39°)   signed   38.5°
    checks:
  100 %                 A1 force never pushes against the wind   lowest force along the wind 18.9 N (at 0°), limit -2 N
  100 %                 A2 sail is on the lee side (wind from 30°-150°)   boom swung away from the wind in every case
-  98 %                 A3 force grows with wind speed squared   log-log slope 2.03 (2.00 expected, limit ±0.40) over 3-12 m/s
+  98 %                 A3 force grows with wind speed squared   log-log slope 2.04 (2.00 expected, limit ±0.40) over 3-12 m/s
  100 %                 A4 mirror symmetry at 60°   drive 135.4 vs 135.0 N (diff 0 %), side -153.4 vs 153.7 N (opposite, diff 0 %), limit 15 %
  100 %                 A5 drive is forward at 60°   drive 135.4 N
  100 %                 A5 drive is forward at 90°   drive 159.7 N
@@ -28,7 +28,7 @@ TEST A  Sail force against the wind (boat held still)
   84 %                 A5 dead downwind: side force small   side 21.3 N of 215.7 N total, limit 15 %
  100 %                 A5 head to wind: the sail luffs   luff 100 % of the area, force 18.9 N against 205.9 N at 90°
    info: most drive 214.4 N at wind from 180° (boat held still, so no boat speed: a flat plate gives most drive dead downwind; with boat speed the apparent wind drops there and the peak moves to a reach, check that in the polar diagram)
- 100 %                 A6 force stays under the safety ceiling   largest force 849 N at 12 m/s, ceiling 3000 N
+ 100 %                 A6 force stays under the safety ceiling   largest force 855 N at 12 m/s, ceiling 3000 N
 
 TEST B  Boom and sail dynamics (boat held still)
    sheet 20°, wind from 120° drive   100.3 N   side  -191.5 N   |F|   216.2 N   efficiency 1.00   luff    0 %   boom  20.0° (sheet 20°)   signed   20.0°
@@ -37,13 +37,13 @@ TEST B  Boom and sail dynamics (boat held still)
  100 %                 B1 boom held at the sheet limit (45°)   boom 45.0° (needs 38.3°-46°), lee side
    sheet 80°, wind from 120° drive   168.9 N   side    19.4 N   |F|   170.2 N   efficiency 1.00   luff    0 %   boom  80.0° (sheet 80°)   signed   80.0°
  100 %                 B1 boom held at the sheet limit (80°)   boom 80.0° (needs 68.0°-81°), lee side
-   tack 100° -> -100° at 6 m/s, sheet 45°: before side -, boom crossed at 0.44 s, peak boom 45.0°, peak force 243 N
+   tack 100° -> -100° at 6 m/s, sheet 45°: before side -, boom crossed at 0.44 s, peak boom 45.0°, peak force 246 N
  100 %                 B2 boom crosses to the new lee side   crossed after 0.44 s (limit 4 s)
  100 %                 B2 settles on the new lee side at the sheet limit   boom 45.0° of 45° on the new lee side
  100 %                 B2 no boom overshoot past the sheet limit   peak 45.0° against limit 45°
- 100 %                 B2 force stays finite and under the ceiling   peak 243 N
-   gust 3 -> 9 m/s at 90°: force 50.9 N -> 474.9 N (ratio 9.3, 9 expected from v²), 90 % rise 0.02 s, overshoot 0 %
-  98 %                 B3 force rises about with v² (ratio 5-13)   ratio 9.3 (9 expected)
+ 100 %                 B2 force stays finite and under the ceiling   peak 246 N
+   gust 3 -> 9 m/s at 90°: force 50.9 N -> 478.1 N (ratio 9.4, 9 expected from v²), 90 % rise 0.02 s, overshoot 0 %
+  98 %                 B3 force rises about with v² (ratio 5-13)   ratio 9.4 (9 expected)
  100 %                 B3 force responds quickly (90 % within 2 s)   0.02 s
  100 %                 B3 gust overshoot is moderate (≤ 40 %)   0 %
 
@@ -76,7 +76,7 @@ TEST W  Real ILCA 7 sail against wind tunnel data (Magnander & Larsson 2023), bo
    strong AWA 180°, sheet 60° drive   276.0 N   side  -103.2 N   |F|   295.0 N   efficiency 1.00   luff    0 %   boom  60.0° (sheet 60°)   signed   60.0°
   90 %                 W 7 m/s AWA 180° sheet 60° drive CFx   model 1.30, tunnel 1.33 (±0.06)
   95 %                 W 7 m/s AWA 180° sheet 60° side CFy   model -0.49, tunnel -0.47 (±0.10)
-   strong AWA 180°, sheet 80° drive   294.7 N   side    -2.5 N   |F|   295.0 N   efficiency 1.00   luff    0 %   boom  80.0° (sheet 80°)   signed   80.0°
+   strong AWA 180°, sheet 80° drive   294.6 N   side    -2.5 N   |F|   295.0 N   efficiency 1.00   luff    0 %   boom  80.0° (sheet 80°)   signed   80.0°
   99 %                 W 7 m/s AWA 180° sheet 80° drive CFx   model 1.39, tunnel 1.39 (±0.06)
   99 %                 W 7 m/s AWA 180° sheet 80° side CFy   model -0.01, tunnel -0.02 (±0.10)
    strong AWA 180°, sheet 90° drive   290.6 N   side    48.8 N   |F|   295.0 N   efficiency 1.00   luff    0 %   boom  90.0° (sheet 90°)   signed   90.0°
@@ -86,8 +86,8 @@ TEST W  Real ILCA 7 sail against wind tunnel data (Magnander & Larsson 2023), bo
    note: the tunnel has no upwind data (AWA >= 150 only) and our sail has no kicker, so this grades the downwind sail only
 
 TEST C  Wind weaker towards the water (90°, compared with the same case in uniform wind)
-   90°, height profile    drive   122.1 N   side  -103.3 N   |F|   160.0 N   efficiency 1.00   luff    0 %   boom  38.5° (sheet 39°)   signed   38.5°
-  99 %                 C1 sail force falls as the wind at the centre of effort squared (±0.06)   force ratio 0.78, expected 0.78 (centre of effort 2.83 m above the water, wind there 88 % of the 10 m value)
+   90°, height profile    drive   122.0 N   side  -103.2 N   |F|   159.9 N   efficiency 1.00   luff    0 %   boom  38.5° (sheet 39°)   signed   38.5°
+  99 %                 C1 sail force falls as the wind at the centre of effort squared (±0.06)   force ratio 0.78, expected 0.78 (centre of effort 2.82 m above the water, wind there 88 % of the 10 m value)
 
 TEST D  Upwind and reaching against the ORC mainsail table (Day 2017, 'low lift'), each at the wing model's best sheet
         drag = viscous (table) + CL² (1/(π 4.5) + 0.005). The wing model's upwind numbers are fitted to this table: a check of the sim, not an independent validation.
@@ -97,12 +97,12 @@ TEST D  Upwind and reaching against the ORC mainsail table (Day 2017, 'low lift'
    AWA 60°, sheet 32.5°   drive   148.3 N   side  -123.1 N   |F|   192.9 N   efficiency 1.00   luff    0 %   boom  32.5° (sheet 33°)   signed   32.5°
   96 %                 D AWA 60° lift coefficient (±0.12)   sim 1.22, ORC 1.24  (drag sim 0.21, ORC 0.23)
   98 %                 D AWA 60° drive coefficient (±0.08)   sim 0.95, ORC 0.96  (side 0.79)
-   AWA 90°, sheet 49.5°   drive   174.3 N   side   -72.8 N   |F|   189.0 N   efficiency 1.00   luff    0 %   boom  49.5° (sheet 50°)   signed   49.5°
+   AWA 90°, sheet 49.5°   drive   174.3 N   side   -72.8 N   |F|   189.1 N   efficiency 1.00   luff    0 %   boom  49.5° (sheet 50°)   signed   49.5°
   99 %                 D AWA 90° lift coefficient (±0.12)   sim 1.12, ORC 1.13  (drag sim 0.47, ORC 0.48)
   98 %                 D AWA 90° drive coefficient (±0.08)   sim 1.12, ORC 1.13  (side 0.47)
    AWA 120°, sheet 63.5°  drive   200.2 N   side   -61.7 N   |F|   209.7 N   efficiency 1.00   luff    0 %   boom  63.5° (sheet 64°)   signed   63.5°
   84 %                 D AWA 120° lift coefficient (±0.12)   sim 0.92, ORC 0.84  (drag sim 0.99, ORC 1.02)
   85 %                 D AWA 120° drive coefficient (±0.08)   sim 1.29, ORC 1.24  (side 0.40)
- 100 %                 boat stayed upright and at its height while held   largest height change 9.0 cm, turn 0.00°; sideways creep 27 cm (not used)
+ 100 %                 boat stayed upright and at its height while held   largest height change 8.5 cm, turn 0.00°; sideways creep 23 cm (not used)
 
 RESULT  grade 96.0 %  (53 / 53 checks within limit)
