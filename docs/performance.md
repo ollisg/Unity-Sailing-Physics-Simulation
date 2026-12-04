@@ -19,9 +19,41 @@ more per second in everything that is not physics.
 
 A player of this project draws nothing as it is (see Known problems); the build menu works around it for the probe build only.
 
+## Frame spikes in the Editor: the Profiler window
+
+Measured 2026-12-04 in the Editor (Unity 6000.6.10f1), in Play with the Game view docked and the 60 fps cap. Symptom: most
+frames normal, but spikes of about 40 ms or more several times a second, seen as a long `RenderLoop` bar in the Profiler.
+
+**Cause: a visible Profiler window that is recording redraws its own charts every 0.5 s**
+(`ProfilerWindow.RepaintAllProfilerWindows`, about 30 ms on the frames it lands on). It is not the simulation.
+
+In a 34 s Play capture (2000 frames, 81 over 22 ms, mostly 0.50 s apart), main thread means:
+
+| | Normal frames | Frames over 22 ms |
+|---|---|---|
+| `PlayerLoop` (simulation and its rendering) | 4.9 ms | 4.9 ms |
+| `EditorLoop` (the Editor, including its waiting) | 11.2 ms | 32.5 ms |
+
+Check, 25 s of Play each, frame times logged from `Time.unscaledDeltaTime` by a temporary editor script (not kept):
+
+| Profiler | Frames over 22 ms | Frames over 30 ms | 99th percentile | Worst |
+|---|---|---|---|---|
+| Tab visible, recording | 242 of 1434 | 55 | 47.0 ms | 59.0 ms |
+| Tab hidden, recording | 423 of 1501 | 0 | 26.4 ms | 28.9 ms |
+| Tab hidden, not recording | 15 of 1501 | 0 | 21.1 ms | 26.6 ms |
+
+- To profile: record with another tab in front of the Profiler, stop recording, then open the Profiler to read it.
+  `Window > Analysis > Profiler (Standalone Process)` should also avoid it (not tried).
+- Reading the timeline: the `RenderLoop` bar on the Render Thread includes waiting for the main thread, so it stretches when
+  anything stalls the main thread. Compare `PlayerLoop` and `EditorLoop` on the Main Thread. To see inside `EditorLoop`, set
+  the Profiler target to Edit Mode.
+- Not explained: the smaller 22 to 27 ms frames in the last two rows (uneven pacing under the cap is a guess), and single
+  very long frames (one of 400 ms in the 34 s capture).
+
 ## Result
 
-Same scene, same autopilot, development player (Mono, not IL2CPP). Before = the code as it was, after = this change.
+The player measurements of 2026-12-02. Same scene, same autopilot, development player (Mono, not IL2CPP). Before = the code
+as it was, after = that change.
 
 | | before | after |
 |---|---|---|
