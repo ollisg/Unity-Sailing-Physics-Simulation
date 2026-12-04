@@ -126,8 +126,9 @@ public class HullHydrodynamics : MonoBehaviour
     // dynamic trim (bow up, degrees) and rise of the hull (share of the waterline length), against speed in knots
     static readonly float[] TrimKn = { 0f, 2f, 3f, 3.5f, 4f, 4.5f, 5f, 5.5f, 6f, 6.5f, 7f, 8f, 9f };
     static readonly float[] TrimDeg = { 0f, 0f, 0f, 0.01f, 0.1f, 0.29f, 0.74f, 1.31f, 1.86f, 2.32f, 2.7f, 2.93f, 3.17f };
-    static readonly float[] RiseKn = { 0f, 6f, 6.5f, 7f, 8f, 9f };
-    static readonly float[] RiseShare = { 0f, 0f, 0.0013f, 0.00279f, 0.00373f, 0.0047f };
+    static readonly float[] RiseKn = { 0f, 2f, 2.5f, 3f, 3.5f, 4f, 4.5f, 5f, 5.5f, 6f, 6.5f, 7f, 8f, 9f };
+    static readonly float[] RiseShare = { 0f, -0.00143f, -0.00161f, -0.00222f, -0.00254f, -0.00301f, -0.00366f, -0.00371f,
+                                          -0.00286f, -0.00143f, 0.00038f, 0.00273f, 0.00561f, 0.00788f }; // negative = sinks
 
     // Drag area of the hull trimmed by the crew, as a share of level trim, at 160 kg displacement (Day & Nixon Figs 4, 8, 9).
     // The trim angles are the ones that give their waterline lengths on this hull model (test suite, Laser hull form).

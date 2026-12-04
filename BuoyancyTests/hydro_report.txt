@@ -1,18 +1,18 @@
-HYDRODYNAMICS  2026-12-03 19:06
+HYDRODYNAMICS  2026-12-04 10:30
 
 1. TOWING, flat water   displaced 0.1517 m³, floating trim 0.39° bow up
    reference: Day & Nixon (2014) hull-only resistance at this volume (scaled to the sim's water density) and dynamic trim.
    The model is built from these data: a calibration check, not an independent validation.
    kn    tow N    tank N    diff     trim°   tank°    rise cm   pitch sd°  heave sd mm
-     2      6.7      6.6     0.5 %    0.00   -0.01      0.00      0.000         0.0
-     4     33.0     32.8     0.4 %    0.10    0.10      0.00      0.000         0.0
-     5     67.2     67.0     0.3 %    0.74    0.74      0.00      0.000         0.0
-     6    111.9    111.6     0.3 %    1.86    1.86      0.00      0.000         0.0
-     7    156.0    155.6     0.2 %    2.70    2.70      1.06      0.000         0.0
-     9    215.7    215.2     0.3 %    3.17    3.17      1.78      0.000         0.0
+     2      6.7      6.6     0.5 %    0.00   -0.01     -0.54      0.000         0.0
+     4     33.0     32.8     0.4 %    0.10    0.10     -1.14      0.000         0.0
+     5     67.2     67.0     0.3 %    0.74    0.74     -1.41      0.000         0.0
+     6    111.9    111.6     0.3 %    1.86    1.86     -0.54      0.000         0.0
+     7    156.0    155.6     0.2 %    2.70    2.70      1.03      0.000         0.0
+     9    215.7    215.2     0.3 %    3.17    3.17      2.98      0.001         0.0
   98 %                 tow force within 6 % of the tank resistance, 4 to 9 kn   worst 0.4 %
   99 %                 dynamic trim within 0.35° of the tank, 2 to 9 kn   worst 0.01°
- 100 %                 no porpoising: pitch steady in flat water (sd below 0.15°)   worst sd 0.000°
+ 100 %                 no porpoising: pitch steady in flat water (sd below 0.15°)   worst sd 0.001°
  100 %                 no bouncing: heave steady in flat water (sd below 4 mm)   worst sd 0.0 mm
 
 2. FREE DECAY, flat water, at rest   expected from stiffness, mass + added mass and the damping ratio set on Hull Hydrodynamics
@@ -25,8 +25,8 @@ HYDRODYNAMICS  2026-12-03 19:06
 
 3. STEADY PUSH into a head sea   67 N, which gives 5 kn in flat water; 40 s each, speed over the ground
    wind m/s   Hs cm   mean kn   lowest kn   5 % below   highest kn   along the course, rms N: wave slope   other   pitch sd°   vert. accel rms m/s²
-          8     134      4.82        2.16        3.38         7.26                                    111      41        5.01                   1.09
- 100 %                 push, 8 m/s sea: the boat never nearly stops (lowest speed above 35 % of the flat-water speed)   lowest 2.16 kn of 5 kn
+          8     134      4.82        1.94        3.61         7.27                                    138      46        4.81                   1.07
+ 100 %                 push, 8 m/s sea: the boat never nearly stops (lowest speed above 35 % of the flat-water speed)   lowest 1.94 kn of 5 kn
  100 %                 push, 8 m/s sea: mean speed at least 70 % of the flat-water speed   mean 4.82 kn
 
-RESULT  grade 97.0 %  (11/11 checks within limit)
+RESULT  grade 96.9 %  (11/11 checks within limit)
