@@ -481,6 +481,18 @@ larger than their repeat scatter. At the tack's peak turn rate the damping was o
 197 kg·m²); why it matters this much was not isolated, and it acted on roll and pitch too. The force split above is of
 the 0.05 run.
 
+**2026-12-05 evening, hull inertia and the sailor's movement** (`BoatMassModel`; four runs, flat 42° tack):
+
+| Settings | Grade | Exit / entry | Mean / entry | Back to 80 % | Course change |
+| --- | --- | --- | --- | --- | --- |
+| Hull as box x 1.6 (as before) | 84.0 %, 5/5 | 0.81 | 0.76 | 8.5 s | 84° |
+| Hull as mesh shell (default now) | 65.2 %, 3/5 | 0.70 | 0.77 | not in window | 99° |
+| Shell and Sailor Reaction | 56.5 %, 2/5, knocked down | 0.48 | 0.69 | not in window | 117° |
+
+Yaw inertia fell from 215 to 136 kg·m². The boat turns faster and gets through head to wind with more speed, but the
+test sailor's steering (look-ahead and gains chosen for the slower boat) overshoots the new course. With the reaction on,
+the sailor crossing the boat moves it too; the test sailor was not written for that. Nothing was retuned.
+
 , 5/5 within limit both times. Course change 80° (88°; not graded, and now close by construction).
 The speed no longer drops below 80 % again after recovering (before: until about 12 s into the window). The 30° tack
 recovers in 7.9 s.

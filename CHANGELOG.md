@@ -70,6 +70,25 @@ Modelling and benchmark changes, in the order they were made. Repository houseke
   part of the model). Benchmark change for moving-boat tests. Tack comparison 79.4 -> 83.8 %, 3/5 -> 5/5 (mean speed
   only just inside). Tack test rerun: 4/5 clean flat, 4/4 in waves (counts as on 2026-12-04, slower, many changes in
   between). Not repeated: hydrostatics, sail aerodynamics, hydrodynamics, speed, probes.
+- 2026-12-05 Benchmark change: the hull's inertia is that of a thin shell over its mesh (`BoatMassModel`, switch **Hollow
+  As Mesh Shell**, on; off = the earlier box x 1.6). Geometry (11.7 m², 5.1 kg/m², even thickness assumed), not fitted.
+  The centre of mass stays at the box's centre (the shell's own centroid is 26 cm further aft; not applied). Whole boat,
+  sailor at the starting pose: pitch / yaw / roll 285 / 215 / 111 -> 209 / 136 / 98 kg·m². Tack comparison 84.0 %, 5/5
+  (old settings rerun) -> **65.2 %, 3/5**: the boat turns faster, the test sailor overshoots (course change 84 -> 99°,
+  study 80°) and the speed is not back to 80 % within the window, although it is higher head to wind (2.45 -> 2.61 kn)
+  and 10 s after the turn (3.14 -> 3.80 kn). Speed 95.5 %, 17/17, unchanged. Hydrodynamics 97.2 %, 11/11; pitch period
+  1.11 -> 1.05 s, roll 1.91 -> 1.84 s, lowest speed pushed into a head sea 2.13 -> 3.29 kn. Sail aerodynamics 95.9 %,
+  unchanged. Hydrostatics read 83.0 % (56/67) in the runs with the final defaults: the displaced volume check failed
+  (+2.6 to 2.8 %), as it did once earlier that day before this change; the same code had read 86.5 % (cause not found).
+- 2026-12-05 New switch **Sailor Reaction** (`BoatMassModel`, **off** by default): when the sailor moves, the boat gets
+  the force and torque that keep the momentum of boat and sailor together (the sailor as one mass; limbs' own turning
+  left out; speed smoothed over 0.1 s, chosen). Checked with water, gravity and boom off (temporary script): hiking out,
+  the combined centre of mass moved 7 mm (496 mm without it), the boat ended at rest, angular momentum balanced to about
+  5 to 10 %. With it on (and the shell) the tests' sailors, who move instantly, cannot cope: speed 67.0 %, 10/17
+  (downwind legs heel 47 to 56°), tack comparison 56.5 %, 2/5, knocked down to windward in the graded tack. Hence off.
+- 2026-12-05 The sailor's pose is updated in the physics step instead of once per drawn frame (`SailorPose`), so the
+  sailor's mass no longer moves in frame-rate-sized jumps (the reaction's peak force fell from about 900 to 500 N).
+  Not repeated after these three changes: tack test, speed variants, probes, held-boat forces.
 
 
 - 2026-12-04 Camera rewritten (`MainCamera`): it now swings round behind the bow (some course over ground, a lead into turns), so it no longer ends up beside or in front of the boat after a tack. The look-ahead is in metres from seconds of travel (2 to 10 m), the distance grows to keep every target on screen, and buoys, start pins and the goal near the boat and ahead are added and faded out automatically. Right mouse drag looks around, scroll zooms. No effect on the physics or tests.

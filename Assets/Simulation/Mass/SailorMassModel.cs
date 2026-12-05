@@ -88,6 +88,9 @@ public class SailorMassModel : MassSource
 
     public Vector3 WorldCenterOfMass => worldCenterOfMass;
 
+    /// <summary>The sailor's mass and own inertia as last added up, in the frame given to Accumulate (the boat's).</summary>
+    public MassAccumulator LastInFrame { get; private set; }
+
     bool _resolved;
 
     void Reset() { segments = DefaultSegments(); }
@@ -280,6 +283,7 @@ public class SailorMassModel : MassSource
 
         worldCenterOfMass = worldMass > 0f ? worldSum / worldMass : transform.position;
         lateralCentreOfMass = _hull != null && _hull.AxesReady ? _hull.LateralOffsetOf(worldCenterOfMass) : 0f;
+        LastInFrame = local;
         acc.Add(local);
     }
 

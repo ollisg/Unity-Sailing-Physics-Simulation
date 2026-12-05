@@ -1,4 +1,4 @@
-HYDRODYNAMICS  2026-12-05 15:31
+HYDRODYNAMICS  2026-12-05 19:01
 
 1. TOWING, flat water   displaced 0.1629 m³, floating trim 0.44° bow up
    reference: Day & Nixon (2014) hull-only resistance at this volume (scaled to the sim's water density) and dynamic trim.
@@ -16,17 +16,17 @@ HYDRODYNAMICS  2026-12-05 15:31
  100 %                 no bouncing: heave steady in flat water (sd below 4 mm)   worst sd 0.0 mm
 
 2. FREE DECAY, flat water, at rest   expected from stiffness, mass + added mass and the damping ratio set on Hull Hydrodynamics
-   added mass: heave 660 kg (boat 167 kg), pitch 434 kg·m² (boat 285), roll 19 kg·m² (boat 112)
+   added mass: heave 660 kg (boat 167 kg), pitch 434 kg·m² (boat 209), roll 19 kg·m² (boat 104)
   92 %                 heave: period within 7 % of expected   period 1.06 s (expected 1.08), damping ratio 0.32 (set 0.30)
   93 %                 heave: damping ratio within 0.06 of the set value   period 1.06 s (expected 1.08), damping ratio 0.32 (set 0.30)
-  98 %                 pitch: period within 10 % of expected   period 1.11 s (expected 1.12), damping ratio 0.33 (set 0.30)
-  89 %                 pitch: damping ratio within 0.07 of the set value   period 1.11 s (expected 1.12), damping ratio 0.33 (set 0.30)
-  99 %                 roll: period within 20 % of expected   period 1.91 s (expected 1.89), damping ratio 0.09 (set 0.08)
+  97 %                 pitch: period within 10 % of expected   period 1.05 s (expected 1.06), damping ratio 0.33 (set 0.30)
+  90 %                 pitch: damping ratio within 0.07 of the set value   period 1.05 s (expected 1.06), damping ratio 0.33 (set 0.30)
+  99 %                 roll: period within 20 % of expected   period 1.84 s (expected 1.83), damping ratio 0.08 (set 0.08)
 
 3. STEADY PUSH into a head sea   71 N, which gives 5 kn in flat water; 40 s each, speed over the ground
    wind m/s   Hs cm   mean kn   lowest kn   5 % below   highest kn   along the course, rms N: wave slope   other   pitch sd°   vert. accel rms m/s²
-          8     134      4.83        2.13        3.39         7.30                                    152      52        4.98                   1.14
- 100 %                 push, 8 m/s sea: the boat never nearly stops (lowest speed above 35 % of the flat-water speed)   lowest 2.13 kn of 5 kn
- 100 %                 push, 8 m/s sea: mean speed at least 70 % of the flat-water speed   mean 4.83 kn
+          8     134      4.86        3.29        3.74         7.48                                    162      78        5.69                   1.95
+ 100 %                 push, 8 m/s sea: the boat never nearly stops (lowest speed above 35 % of the flat-water speed)   lowest 3.29 kn of 5 kn
+ 100 %                 push, 8 m/s sea: mean speed at least 70 % of the flat-water speed   mean 4.86 kn
 
-RESULT  grade 97.1 %  (11/11 checks within limit)
+RESULT  grade 97.2 %  (11/11 checks within limit)

@@ -149,6 +149,36 @@ public struct MassAccumulator
         return local.Rotated(rot);
     }
 
+    /// <summary>
+    /// A thin shell of even thickness over a triangle mesh: its mass per unit area is the same everywhere, so every
+    /// triangle counts by its area. Gives the spread about the shell's own centroid (also returned, with the area), in the
+    /// frame the vertices are given in. Exact for the triangles: the integral of x xᵀ over one is
+    /// A/12 (a aᵀ + b bᵀ + c cᵀ + s sᵀ) with s = a + b + c.
+    /// </summary>
+    public static Sym3 ShellSpread(Vector3[] v, int[] tri, out Vector3 centroid, out float area)
+    {
+        double total = 0, x = 0, y = 0, z = 0, xx = 0, yy = 0, zz = 0, xy = 0, xz = 0, yz = 0;
+        for (int i = 0; i + 2 < tri.Length; i += 3)
+        {
+            Vector3 a = v[tri[i]], b = v[tri[i + 1]], c = v[tri[i + 2]], s = a + b + c;
+            double A = 0.5 * Vector3.Cross(b - a, c - a).magnitude, k = A / 12.0;
+            total += A;
+            x += A * s.x / 3.0; y += A * s.y / 3.0; z += A * s.z / 3.0;
+            xx += k * (a.x * a.x + b.x * b.x + c.x * c.x + s.x * s.x);
+            yy += k * (a.y * a.y + b.y * b.y + c.y * c.y + s.y * s.y);
+            zz += k * (a.z * a.z + b.z * b.z + c.z * c.z + s.z * s.z);
+            xy += k * (a.x * a.y + b.x * b.y + c.x * c.y + s.x * s.y);
+            xz += k * (a.x * a.z + b.x * b.z + c.x * c.z + s.x * s.z);
+            yz += k * (a.y * a.z + b.y * b.z + c.y * c.z + s.y * s.z);
+        }
+        area = (float)total;
+        if (total <= 0) { centroid = Vector3.zero; return Sym3.Zero; }
+        double cx = x / total, cy = y / total, cz = z / total;
+        centroid = new Vector3((float)cx, (float)cy, (float)cz);
+        return new Sym3((float)(xx / total - cx * cx), (float)(yy / total - cy * cy), (float)(zz / total - cz * cz),
+                        (float)(xy / total - cx * cy), (float)(xz / total - cx * cz), (float)(yz / total - cy * cz));
+    }
+
     /// <summary>Flat triangle with its luff on one edge: height h along a, foot b along c.</summary>
     public static Sym3 TriangleSpread(Vector3 a, float h, Vector3 c, float b)
     {
