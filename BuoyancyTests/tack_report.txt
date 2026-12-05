@@ -1,5 +1,5 @@
-TACK TEST  2026-12-04 12:33   (diagnostic, nothing is graded)
-   wind 16 kn at 10 m, weaker towards the water, boat 167 kg, close-hauled 45° off the wind, board down
+TACK TEST  2026-12-05 17:31   (diagnostic, nothing is graded)
+   wind 16.0 kn, the same at every height, boat 167 kg, close-hauled 45° off the wind over ground, board down
    sail held flat 0.70, twist 0.19 (set before the tack; 1.00 and 0 = the sail as full as before)
    rudder to the case's angle at 60°/s and held; weight across at 0.7/s; rudder reversed if the boat goes backwards
    completed = bow reaches 35° off the wind on the new tack within 20 s
@@ -8,59 +8,59 @@ TACK TEST  2026-12-04 12:33   (diagnostic, nothing is graded)
 FLAT WATER
 
    1: rudder 30°, sheet held:  CLEAN TACK
-      head to wind after 1.5 s, new course after 3.0 s, furthest 35° (0 = head to wind), peak turn rate 37°/s
-      speed 5.31 kn at the start, 3.52 head to wind, lowest forward 2.30, 5.18 8 s after the turn;   largest heel 5° up to head to wind, 13° in all, rudder meets the water at 3° (first 2 s)
-      speed lost in the first 1.6 s: 1.79 kn = hull 0.91 + rudder 0.02 + centreboard 0.59 + sail -0.24 + other 0.51
-      mean yaw moment then (+ helps the turn): rudder 9, centreboard 103, sail 13 N·m
+      head to wind after 1.7 s, new course after 3.8 s, furthest 35° (0 = head to wind), peak turn rate 34°/s
+      speed 4.91 kn at the start, 2.83 head to wind, lowest forward 0.95, 5.35 8 s after the turn;   largest heel 10° up to head to wind, 13° in all, rudder meets the water at 4° (first 2 s)
+      speed lost in the first 1.7 s: 2.07 kn = hull 0.68 + rudder 0.11 + centreboard 0.28 + sail 0.00 + other 1.00
+      mean yaw moment then (+ helps the turn): rudder 17, centreboard 76, sail 10 N·m
 
-   2: rudder 20°, sheet held:  CLEAN TACK
-      head to wind after 2.2 s, new course after 5.5 s, furthest 35° (0 = head to wind), peak turn rate 26°/s
-      speed 5.31 kn at the start, 2.86 head to wind, lowest forward 1.37, 5.04 8 s after the turn;   largest heel 5° up to head to wind, 7° in all, rudder meets the water at 2° (first 2 s)
-      speed lost in the first 2.3 s: 2.45 kn = hull 1.13 + rudder -0.06 + centreboard 0.59 + sail -0.02 + other 0.81
-      mean yaw moment then (+ helps the turn): rudder -36, centreboard 73, sail 7 N·m
+   2: rudder 20°, sheet held:  CLEAN TACK, went backwards
+      head to wind after 2.6 s, new course after 6.9 s, furthest 35° (0 = head to wind), peak turn rate 24°/s
+      speed 4.90 kn at the start, 1.79 head to wind, lowest forward -1.37, 4.58 8 s after the turn;   largest heel 10° up to head to wind, 16° in all, rudder meets the water at 3° (first 2 s)
+      speed lost in the first 2.6 s: 3.12 kn = hull 0.80 + rudder -0.05 + centreboard 0.25 + sail 0.42 + other 1.69
+      mean yaw moment then (+ helps the turn): rudder -24, centreboard 58, sail 0 N·m
 
-   3: rudder 15°, sheet held:  CLEAN TACK
-      head to wind after 3.1 s, new course after 11.5 s, furthest 35° (0 = head to wind), peak turn rate 20°/s
-      speed 5.31 kn at the start, 2.29 head to wind, lowest forward -0.08, 4.95 8 s after the turn;   largest heel 5° up to head to wind, 8° in all, rudder meets the water at 2° (first 2 s)
-      speed lost in the first 3.1 s: 3.02 kn = hull 1.30 + rudder -0.06 + centreboard 0.50 + sail 0.21 + other 1.07
-      mean yaw moment then (+ helps the turn): rudder -42, centreboard 55, sail 4 N·m
+   3: rudder 15°, sheet held:  CLEAN TACK, went backwards
+      head to wind after 3.9 s, new course after 9.7 s, furthest 35° (0 = head to wind), peak turn rate 19°/s
+      speed 4.90 kn at the start, 0.56 head to wind, lowest forward -2.65, 3.53 8 s after the turn;   largest heel 12° up to head to wind, 15° in all, rudder meets the water at 2° (first 2 s)
+      speed lost in the first 4.0 s: 4.35 kn = hull 0.87 + rudder -0.02 + centreboard -0.08 + sail 0.88 + other 2.71
+      mean yaw moment then (+ helps the turn): rudder -20, centreboard 35, sail -2 N·m
 
-   4: rudder 15°, sheet trimmed:  CLEAN TACK
-      head to wind after 2.3 s, new course after 6.1 s, furthest 35° (0 = head to wind), peak turn rate 22°/s
-      speed 5.31 kn at the start, 3.58 head to wind, lowest forward 1.00, 5.04 8 s after the turn;   largest heel 11° up to head to wind, 11° in all, rudder meets the water at 3° (first 2 s)
-      speed lost in the first 2.4 s: 1.73 kn = hull 1.46 + rudder -0.17 + centreboard 0.77 + sail -1.30 + other 0.97
-      mean yaw moment then (+ helps the turn): rudder -98, centreboard 107, sail 24 N·m
+   4: rudder 15°, sheet trimmed:  CLEAN TACK, went backwards
+      head to wind after 2.4 s, new course after 6.7 s, furthest 35° (0 = head to wind), peak turn rate 21°/s
+      speed 4.90 kn at the start, 3.04 head to wind, lowest forward -0.93, 3.73 8 s after the turn;   largest heel 14° up to head to wind, 24° in all, rudder meets the water at 4° (first 2 s)
+      speed lost in the first 2.4 s: 1.87 kn = hull 1.09 + rudder -0.15 + centreboard 0.79 + sail -1.53 + other 1.66
+      mean yaw moment then (+ helps the turn): rudder -80, centreboard 115, sail 18 N·m
 
-   5: rudder 30°, sheet held, weight left out:  onto the new course, KNOCKED DOWN to leeward 2.5 s after the rudder moved
-      head to wind after 1.4 s, new course after 2.2 s, furthest 35° (0 = head to wind), peak turn rate 42°/s
-      speed 5.31 kn at the start, 3.75 head to wind, lowest forward 2.98, 2.24 8 s after the turn;   largest heel 26° up to head to wind, 96° in all, rudder meets the water at 2° (first 2 s)
-      speed lost in the first 1.4 s: 1.56 kn = hull 0.89 + rudder 0.16 + centreboard 0.43 + sail -0.42 + other 0.48
-      mean yaw moment then (+ helps the turn): rudder 48, centreboard 153, sail 18 N·m
+   5: rudder 30°, sheet held, weight left out:  onto the new course, KNOCKED DOWN to leeward 2.3 s after the rudder moved, went backwards
+      head to wind after 1.5 s, new course after 2.4 s, furthest 35° (0 = head to wind), peak turn rate 38°/s
+      speed 4.90 kn at the start, 3.00 head to wind, lowest forward 1.93, 0.72 8 s after the turn;   largest heel 35° up to head to wind, 96° in all, rudder meets the water at 3° (first 2 s)
+      speed lost in the first 1.5 s: 1.91 kn = hull 0.66 + rudder 0.32 + centreboard 0.15 + sail -0.10 + other 0.87
+      mean yaw moment then (+ helps the turn): rudder 71, centreboard 130, sail 14 N·m
 
 IN THE WAVES OF THIS WIND
 
    6: rudder 30°, sheet held:  CLEAN TACK
-      head to wind after 1.4 s, new course after 4.4 s, furthest 35° (0 = head to wind), peak turn rate 44°/s
-      speed 4.85 kn at the start, 4.29 head to wind, lowest forward 0.47, 5.01 8 s after the turn;   largest heel 10° up to head to wind, 30° in all, rudder meets the water at 5° (first 2 s)
-      speed lost in the first 1.4 s: 0.56 kn = hull 0.88 + rudder 0.33 + centreboard 0.24 + sail -0.29 + other -0.59
-      mean yaw moment then (+ helps the turn): rudder 86, centreboard 71, sail 1 N·m
+      head to wind after 1.6 s, new course after 2.8 s, furthest 35° (0 = head to wind), peak turn rate 42°/s
+      speed 5.24 kn at the start, 3.11 head to wind, lowest forward 1.78, 3.64 8 s after the turn;   largest heel 18° up to head to wind, 22° in all, rudder meets the water at 3° (first 2 s)
+      speed lost in the first 1.6 s: 2.14 kn = hull 0.75 + rudder 0.12 + centreboard 0.61 + sail -0.17 + other 0.83
+      mean yaw moment then (+ helps the turn): rudder 30, centreboard 126, sail 10 N·m
 
    7: rudder 15°, sheet held:  CLEAN TACK, went backwards
-      head to wind after 5.0 s, new course after 12.3 s, furthest 35° (0 = head to wind), peak turn rate 15°/s
-      speed 5.37 kn at the start, 2.05 head to wind, lowest forward -3.67, 5.40 8 s after the turn;   largest heel 8° up to head to wind, 10° in all, rudder meets the water at 5° (first 2 s)
-      speed lost in the first 5.0 s: 3.33 kn = hull 0.99 + rudder 0.06 + centreboard 0.53 + sail 1.43 + other 0.32
-      mean yaw moment then (+ helps the turn): rudder 11, centreboard 26, sail -12 N·m
+      head to wind after 3.4 s, new course after 10.2 s, furthest 35° (0 = head to wind), peak turn rate 25°/s
+      speed 4.37 kn at the start, 2.35 head to wind, lowest forward -4.53, 1.81 8 s after the turn;   largest heel 9° up to head to wind, 16° in all, rudder meets the water at 3° (first 2 s)
+      speed lost in the first 3.4 s: 2.01 kn = hull 0.99 + rudder -0.11 + centreboard 0.44 + sail 0.16 + other 0.53
+      mean yaw moment then (+ helps the turn): rudder -41, centreboard 52, sail -1 N·m
 
    8: rudder 30°, sheet held, other waves:  CLEAN TACK
-      head to wind after 1.6 s, new course after 2.8 s, furthest 35° (0 = head to wind), peak turn rate 40°/s
-      speed 4.84 kn at the start, 3.49 head to wind, lowest forward 3.24, 5.30 8 s after the turn;   largest heel 14° up to head to wind, 19° in all, rudder meets the water at 4° (first 2 s)
-      speed lost in the first 1.7 s: 1.35 kn = hull 0.77 + rudder -0.09 + centreboard 0.76 + sail -0.42 + other 0.32
-      mean yaw moment then (+ helps the turn): rudder -18, centreboard 143, sail 14 N·m
+      head to wind after 1.8 s, new course after 3.6 s, furthest 35° (0 = head to wind), peak turn rate 39°/s
+      speed 5.37 kn at the start, 2.79 head to wind, lowest forward 0.94, 4.99 8 s after the turn;   largest heel 15° up to head to wind, 18° in all, rudder meets the water at 5° (first 2 s)
+      speed lost in the first 1.8 s: 2.58 kn = hull 0.77 + rudder 0.18 + centreboard 0.34 + sail -0.61 + other 1.90
+      mean yaw moment then (+ helps the turn): rudder 32, centreboard 133, sail 48 N·m
 
    9: rudder 15°, sheet held, other waves:  CLEAN TACK, went backwards
-      head to wind after 4.3 s, new course after 13.8 s, furthest 35° (0 = head to wind), peak turn rate 18°/s
-      speed 4.97 kn at the start, 1.29 head to wind, lowest forward -2.03, 5.00 8 s after the turn;   largest heel 8° up to head to wind, 16° in all, rudder meets the water at 4° (first 2 s)
-      speed lost in the first 4.3 s: 3.68 kn = hull 1.13 + rudder -0.06 + centreboard 0.68 + sail -0.09 + other 2.02
-      mean yaw moment then (+ helps the turn): rudder -23, centreboard 46, sail 8 N·m
+      head to wind after 2.6 s, new course after 8.3 s, furthest 35° (0 = head to wind), peak turn rate 26°/s
+      speed 4.79 kn at the start, 1.64 head to wind, lowest forward -2.18, 2.02 8 s after the turn;   largest heel 19° up to head to wind, 26° in all, rudder meets the water at 6° (first 2 s)
+      speed lost in the first 2.6 s: 3.15 kn = hull 0.67 + rudder -0.20 + centreboard -0.17 + sail 0.39 + other 2.45
+      mean yaw moment then (+ helps the turn): rudder -73, centreboard 53, sail 0 N·m
 
 RESULT  4/5 clean tacks on flat water, 4/4 in waves
