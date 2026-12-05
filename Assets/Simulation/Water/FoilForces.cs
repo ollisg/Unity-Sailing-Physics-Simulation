@@ -22,7 +22,10 @@ using UnityEngine;
 /// With the hull's Use Hydrodynamics on, three more things happen:
 ///   - AR follows the wet part of the span, so a rudder half out of the water is also a stubbier wing,
 ///   - the centreboard's wake (downwash) turns the water that reaches the rudder,
-///   - each foil adds the water it would have to accelerate sideways (added mass, see AddedMass).
+///   - each foil adds the water it would have to accelerate sideways (added mass, see AddedMass),
+///   - the hull ahead of the centreboard carries some of its lift (Keuning and Verwerft, as Day 2017 uses it):
+///     the board's lift, and the induced drag that goes with it, are those of a board with C_L × (1 + 1.8 T / b),
+///     T = the hull's draft, b = the board's wet span (about 1.24 with the board down).
 ///
 /// The centreboard can be pulled partly up (boardUp), as sailors do off the wind: the immersed span, area and aspect
 /// ratio shrink with it, so there is less drag and also less side force and roll damping.
@@ -101,6 +104,9 @@ public class FoilForces : MonoBehaviour
     [Tooltip("Strength of the centreboard's downwash at the rudder, as a share of the far-wake value 2 C_L / (π e AR). 0 = off.")]
     [Range(0f, 1f)] public float downwash = 0.6f;
     public bool foilAddedMass = true;
+    [Tooltip("The hull carries some of the centreboard's lift: C_L × (1 + 1.8 · hull draft / wet span), from tank tests of " +
+             "yacht keels (Keuning and Verwerft), as Day (2017) uses it for the Laser. Off = the board alone (before 2026-12-05).")]
+    public bool hullCarryOver = true;
     [Tooltip("Share of the boat's flow speed the rudder meets (1 = all of it; Day 2017 takes 0.9 for the hull's wake).")]
     [Range(0.7f, 1f)] public float rudderInflow = 1f;
     /// <summary>For tests: treat the whole rudder blade as under water, whatever the water's height.</summary>
@@ -397,7 +403,8 @@ public class FoilForces : MonoBehaviour
         float arWet = wetSpan * wetSpan / Mathf.Max(wetArea, 1e-5f) * f.endPlate;
         float arDown = span * span / Mathf.Max(f.AreaBelow(down), 1e-5f) * f.endPlate;
         float ar = Hydro ? Mathf.Max(arWet, 0.5f) : Mathf.Max(arDown, 0.1f);
-        Coefficients(alpha, ar, out float cl, out float cd);
+        float gain = Hydro && hullCarryOver && !f.isRudder ? 1f + 1.8f * _hull.FloatingDraft / Mathf.Max(wetSpan, 0.05f) : 1f;
+        Coefficients(alpha, ar, gain, out float cl, out float cd);
 
         float q = 0.5f * waterDensity * U * U * wetArea;
         Vector3 liftDir = Vector3.Cross(spanDir, fd).normalized;         // ⟂ flow, ≈ +normal at small α
@@ -428,7 +435,7 @@ public class FoilForces : MonoBehaviour
     }
 
     // Lift and drag coefficients of a symmetric foil, for any angle (flow from behind included).
-    void Coefficients(float alpha, float ar, out float cl, out float cd)
+    void Coefficients(float alpha, float ar, float gain, out float cl, out float cd)
     {
         // symmetric section: flow from behind behaves like flow from the front (period π)
         float a = alpha;
@@ -437,7 +444,7 @@ public class FoilForces : MonoBehaviour
         float absDeg = Mathf.Abs(a) * Mathf.Rad2Deg;
 
         float slope = 2f * Mathf.PI * ar / (ar + 2f);
-        float clAtt = slope * a;
+        float clAtt = slope * a * gain;      // gain: lift carried over by the hull; its induced drag follows below
         float cdAtt = zeroLiftDrag + clAtt * clAtt / (Mathf.PI * spanEfficiency * ar);
         float s = Mathf.Sin(a);
         float clSt = Mathf.Sin(2f * a);

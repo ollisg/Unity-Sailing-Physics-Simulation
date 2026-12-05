@@ -119,7 +119,10 @@ the weight (negative: the hull squats, as in the tank below about 6.5 kn).
 | 15 kn | 120° | 7.86 | | | | 1.0 | 1 % | 0.66 |
 | 18 kn (9.3 m/s) | 120° | 10.09 | | | | 0.3 | -15 % | 0.85 |
 
-The same run repeated with the same code gave the same speeds to 0.01 kn.
+The same run repeated with the same code gave the same speeds to 0.01 kn. With the hull carry-over of the board's lift
+(15:19 the same day, 95.5 %, 17/17) every speed is within 0.02 kn of this table; leeway upwind is 0.7 to 0.8° less
+(9 kn 3.8 to 3.1°, 15 kn 4.5 to 3.7°) and the rudder angle 0.7 to 0.9° more (9 kn 1.3 to 2.0°, 12 kn 2.3 to 3.1°,
+15 kn 1.9 to 2.8°).
 
 - All graded legs are 2 to 9 % below Day. The wind is now the same at every height, so the sail gets the 10 m wind
   (faster off the wind and in light air) and so do the hull and sailor (slower once overpowered: at 12 kn upwind the
@@ -414,6 +417,13 @@ but sails slow and high: 3.1 kn, heading 32.5° off the true wind with 7.5° of 
 gradient 4.3 kn, 35.5° and 4.5°). Slower foils need more leeway for the same side force, which turns the bow higher
 still. The rudder meets the water at 5.6° while the tiller shows about 1°: leeway takes the rest, so high leeway also
 lowers the measured helm. It goes backwards in every tack. The study's 17.9 kn is kept (author's choice, 2026-12-05).
+
+**2026-12-05, with the hull carry-over of the board's lift** (`docs/hydrodynamics.md`): **79.7 %, 3/5**. Before the
+tack 4.0 kn, heading 34.5° off the wind, about 5.5° of leeway, heel 5°, fully hiked. Entry 2.06 m/s (80 %), exit /
+entry 0.76 (80 %), mean / entry 0.74 (outside), back to 80 % in 9.2 s (outside), **weather helm 4.05°** (94 %, study
+3.3). No tack goes backwards on flat water; one in waves does. The approach has two states (slow and high, or faster and
+lower) and a 13 % stronger board moved it from one to the other, so the helm jump (1.2 to 4.05°) is far larger than
+the 0.7 to 0.9° the same change gives in the speed test. Treat the helm agreement as a hint, not a match.
 
 Run of 2026-12-04: grade 93.1 % (86.6 %), 5/5 within limit both times. Course change 80° (88°; not graded, and now close by construction).
 The speed no longer drops below 80 % again after recovering (before: until about 12 s into the window). The 30° tack

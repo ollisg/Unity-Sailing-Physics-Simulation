@@ -195,6 +195,13 @@ grow below it). Without it, waves could pump the boat into a stern-standing atti
   pure couple tops it up: `N = (π/2) ρ U v N0`, `N0 = 0.0002164 · mass − 0.014572`, times
   `1 + 0.00966 φ + 0.00134 φ²` for heel φ in degrees (held at 35° beyond that). *From Day's regression, not measured
   here.* In the speed variants it changes the speed by 0.01 kn or less and the rudder angle by 0.1 to 0.2°.
+- **Hull carry-over of the centreboard's lift** (switch Foil Forces > Hull Carry Over, on since 2026-12-05). The hull
+  ahead of a keel or board turns the water too, so together they make more side force than the board alone. Day (2017)
+  takes this from Keuning and Verwerft's regression of yacht-keel tank tests: lift × (1 + 1.8 T / b), T the hull's draft
+  (9.5 cm at rest), b the board's wet span (0.709 m down): 1.24, more with the board raised. The sim multiplies the board's
+  C_L by it, and its induced drag grows to match. Day's lift slope for the same board, 5.7 AR / (1.8 + √(AR² + 4)) with
+  AR = 2 b / c = 3.8, is 3.56 per radian, close to the sim's 3.79 (aspect ratio 3.0 with the hull as a 1.6 end plate), so
+  only the carry-over was added. *From a yacht regression applied to a dinghy, as Day does; not measured on a Laser.*
 - Foils: aspect ratio now follows the **wet** span (a half-raised rudder is a worse wing), the centreboard's **downwash**
   turns the flow reaching the rudder (60 % of the far-wake value), and both foils carry added mass.
 - **Raising the centreboard** (`FoilForces.boardUp`, R / F, up to 75 %): the span below the hull gets shorter from the
@@ -282,6 +289,7 @@ above were not repeated.
 | Friction with heel | Wetted area measured on the mesh; wave-making change left out |
 | Where the resistance acts across the hull | Centre of the displaced water (geometry); friction assumed to act there too |
 | Hull yaw moment at leeway | Day's regression |
+| Hull carry-over of board lift | Keuning and Verwerft's yacht regression, as Day uses it |
 
 **Note on the sinkage data.** Until 2026-12-04 the sinkage rows in `BuoyancyTests/reference/day_nixon_2014_reference.csv`
 were wrong: Figure 5 of the paper draws sinkage and trim in one plot with two axes, and the rows held the trim curve read

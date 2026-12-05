@@ -19,6 +19,8 @@ using UnityEngine.InputSystem;
 ///   R / F (d-pad up / down)              raise / lower the centreboard -> FoilForces.boardUp
 ///   E / Q (d-pad right / left)           flatten the sail / let it fill again -> SailWing.flat
 ///   C / Z (right / left shoulder)        let the top of the sail twist off / close it again -> SailWing.twist
+///   T (west button)                      auto-trim on / off: Flat, Twist and the centreboard set themselves, as the
+///                                        speed test's sailor sets them. Touching E / Q, C / Z or R / F switches it off
 ///   Wind dial (top right, mouse)         click or hold the left mouse button inside the circle: the
 ///                                        wind vector points from the centre to the mouse. Centre = calm,
 ///                                        edge = Max Wind Speed. Seen from above: right = +X, up = +Z.
@@ -65,6 +67,19 @@ public class BoatControls : MonoBehaviour
 #endif
     [Tooltip("Heel to leeward the auto-sailor aims for (degrees). Chosen: a nearly flat boat.")]
     [Range(0f, 20f)] public float autoHeel = 5f;
+
+    [Header("Auto-trim")]
+    [Tooltip("Flat, Twist and the centreboard set themselves (sheet and steering stay with you): the board goes up off the " +
+             "wind, and once the boat heels past Depower Heel the sail is flattened, then twisted, in the order of the speed " +
+             "test's sailor (after Day 2017). It fills again when the heel drops.")]
+    public bool autoTrim = false;
+#if ENABLE_INPUT_SYSTEM
+    public Key autoTrimKey = Key.T;
+#endif
+    [Tooltip("Heel to leeward (degrees) past which auto-trim depowers. Chosen, as the speed test's 8°.")]
+    [Range(0f, 25f)] public float depowerHeel = 8f;
+    [Tooltip("Share of the centreboard raised from 60° and from 120° off the true wind (as the speed test: 25 % and Day's 50 %).")]
+    public Vector2 autoBoardUp = new Vector2(0.25f, 0.5f);
 
     [Header("Mainsheet")]
 #if ENABLE_INPUT_SYSTEM
@@ -129,8 +144,8 @@ public class BoatControls : MonoBehaviour
     [Min(5f)] public float speedWindow = 30f;
 
     float _hike, _hikeVelocity, _rudderRate, _rudderSide;
-    float _autoHikeSum;
-    bool _autoWas;
+    float _autoHikeSum, _trimEffort;
+    bool _autoWas, _trimWas;
     Rigidbody _rb;
     HullHydrodynamics _hydro;
     FoilForces _foils;
@@ -146,7 +161,38 @@ public class BoatControls : MonoBehaviour
     }
 
     // a test run switches the controls off and moves the sailor itself: no leftover motion afterwards
-    void OnDisable() { _hikeVelocity = 0f; _rudderRate = 0f; _rudderSide = 0f; _autoWas = false; }
+    void OnDisable() { _hikeVelocity = 0f; _rudderRate = 0f; _rudderSide = 0f; _autoWas = false; _trimWas = false; }
+
+    // Flat and Twist from one depowering effort, built up while the boat heels past depowerHeel and let off below it
+    // (SpeedTest.Depower: flatten to 0.6, then twist to 0.19; the sheet part is left to you). The board by the true wind angle.
+    void AutoTrim(float dt)
+    {
+        if (_buoy == null) _buoy = GetComponent<HullBuoyancy>();
+        var weather = WeatherController.Instance;
+        if (_buoy == null || rig == null || weather == null || dt <= 0f) return;
+        Vector3 f = Vector3.ProjectOnPlane(_buoy.HullForward, Vector3.up).normalized;
+        Vector3 windTo = Vector3.ProjectOnPlane(weather.WindVector, Vector3.up);
+        if (!_trimWas)   // start from the trim as it is
+            _trimEffort = rig.wing.twist > 0.001f ? SpeedTest.FlattenEffort + rig.wing.twist / SpeedTest.AutoTwist * SpeedTest.TwistEffort
+                        : (1f - rig.wing.flat) / (1f - SailWing.MinFlat) * SpeedTest.FlattenEffort;
+        _trimWas = true;
+        if (windTo.magnitude < 0.5f) return;
+        Vector3 lee = Vector3.Cross(Vector3.up, f).normalized;
+        if (Vector3.Dot(lee, windTo) < 0f) lee = -lee;
+        float heel = Mathf.Asin(Mathf.Clamp(Vector3.Dot(_buoy.HullUp, lee), -1f, 1f)) * Mathf.Rad2Deg;   // + to leeward
+        _trimEffort = Mathf.Clamp(_trimEffort + 1.2f * (heel - depowerHeel) * dt, 0f, SpeedTest.FlattenEffort + SpeedTest.TwistEffort);
+        float flat = rig.wing.flat, twist = rig.wing.twist;
+        SpeedTest.Depower(rig.wing, _trimEffort);
+        float wantFlat = rig.wing.flat, wantTwist = rig.wing.twist;   // move there at the keys' speed
+        rig.wing.flat = Mathf.MoveTowards(flat, wantFlat, flattenSpeed * dt);
+        rig.wing.twist = Mathf.MoveTowards(twist, wantTwist, twistSpeed * dt);
+        if (_foils != null)
+        {
+            float twa = Vector3.Angle(f, -windTo);
+            float want = twa < 60f ? 0f : twa < 120f ? autoBoardUp.x : autoBoardUp.y;
+            _foils.boardUp = Mathf.MoveTowards(_foils.boardUp, Mathf.Min(want, FoilForces.MaxBoardUp), boardSpeed * dt);
+        }
+    }
 
     // Hike: proportional to the heel error and the roll rate, plus a slowly built-up part that finds the hike the wind
     // asks for. The sailor moves at the same limited speed as with the keys. Gains are chosen, as in the test sailors.
@@ -272,6 +318,7 @@ public class BoatControls : MonoBehaviour
         if (kb != null)
         {
             if (kb[autoSailorKey].wasPressedThisFrame) autoSailor = !autoSailor;
+            if (kb[autoTrimKey].wasPressedThisFrame) autoTrim = !autoTrim;
             if (kb[hikePlusKey].isPressed) hikeIn += 1f;
             if (kb[hikeMinusKey].isPressed) hikeIn -= 1f;
             if (kb[seatForwardKey].isPressed) moveIn += 1f;
@@ -291,6 +338,7 @@ public class BoatControls : MonoBehaviour
         if (pad != null)
         {
             if (pad.buttonNorth.wasPressedThisFrame) autoSailor = !autoSailor;
+            if (pad.buttonWest.wasPressedThisFrame) autoTrim = !autoTrim;
             float y = pad.leftStick.ReadValue().y;
             if (Mathf.Abs(y) > 0.15f) moveIn += y;
             float s = pad.rightStick.ReadValue().y;
@@ -312,8 +360,11 @@ public class BoatControls : MonoBehaviour
         flatIn = Held(KeyCode.E, KeyCode.Q);
         twistIn = Held(KeyCode.C, KeyCode.Z);
         if (Input.GetKeyDown(KeyCode.H)) autoSailor = !autoSailor;
+        if (Input.GetKeyDown(KeyCode.T)) autoTrim = !autoTrim;
 #endif
         float dt = Time.deltaTime;
+        if (boardIn != 0f || flatIn != 0f || twistIn != 0f) autoTrim = false;   // your hand on the trim takes over
+        if (autoTrim) AutoTrim(dt); else _trimWas = false;
         if (_foils != null)
         {
             MoveRudder(Mathf.Clamp(steerIn, -1f, 1f), dt);
@@ -453,7 +504,7 @@ public class BoatControls : MonoBehaviour
         WindDial();
         if (!showReadout) return;
         if (Event.current.type != EventType.Repaint) return;   // the labels below only draw on repaint
-        var r = new Rect(10, 10, 260, (_foils != null ? 138 : 84) + 54 + 36);
+        var r = new Rect(10, 10, 260, (_foils != null ? 138 : 84) + 54 + 54);
         GUI.Box(r, GUIContent.none);
         float hike = sailor != null ? sailor.hike : 0f;
         if (_tHike.Stale(Q(hike, 100f))) _tHike.Text = $"Hike  {hike:+0.00;-0.00;0.00}   (← + / → -)";
@@ -512,6 +563,7 @@ public class BoatControls : MonoBehaviour
             GUI.Label(new Rect(18, wy + 54, 250, 20), _tTrim.Text);
         }
         GUI.Label(new Rect(18, wy + 72, 250, 20), autoSailor ? "Auto-sailor ON   (H)" : "Auto-sailor off   (H)");
+        GUI.Label(new Rect(18, wy + 90, 250, 20), autoTrim ? "Auto-trim ON   (T)" : "Auto-trim off   (T)");
         SpeedMeter(r.yMax + 6f);
     }
 }
