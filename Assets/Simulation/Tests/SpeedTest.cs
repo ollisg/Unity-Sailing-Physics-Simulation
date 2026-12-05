@@ -67,7 +67,7 @@ public class SpeedTest : MonoBehaviour
     class Variant
     {
         public string name = "the model as it is";
-        public bool noWindage, noYawTopUp, noMastBend, sheetOnly;
+        public bool noWindage, hullCrossFlow, noYawTopUp, noMastBend, sheetOnly;
         public float heel;          // the heel the sailor holds, degrees, + to leeward
         public int[] legs;          // which of Legs are sailed (null = all)
     }
@@ -77,6 +77,7 @@ public class SpeedTest : MonoBehaviour
     {
         new Variant { legs = new[] { 1, 2, 7 } },
         new Variant { name = "no wind drag on hull, mast and sailor", noWindage = true, legs = new[] { 1, 2, 7 } },
+        new Variant { name = "hull wind drag by cross flow instead of Day's blend", hullCrossFlow = true, legs = new[] { 1, 2, 7 } },
         new Variant { name = "sailor holds 10° of heel to windward", heel = -10f, legs = new[] { 1, 2 } },
         new Variant { name = "hull yaw moment not topped up to Day's", noYawTopUp = true, legs = new[] { 1, 7 } },
         new Variant { name = "sail force not carried aft by mast bend", noMastBend = true, legs = new[] { 1, 7 } },
@@ -239,7 +240,7 @@ public class SpeedTest : MonoBehaviour
 
         float oldRudder = _foils.rudderAngle, oldSheet = _rig.sheetMaxAngle, oldHike = _sailor.hike, oldBoard = _foils.boardUp;
         float oldFlat = _rig.wing.flat, oldTwist = _rig.wing.twist, oldRake = _rig.wing.bentRakeDeg;
-        bool oldWindage = _windage != null && _windage.apply, oldYaw = _hydro != null && _hydro.dayYawMoment;
+        bool oldWindage = _windage != null && _windage.apply, oldCross = _windage != null && _windage.hullCrossFlow, oldYaw = _hydro != null && _hydro.dayYawMoment;
         var alt = new StringBuilder();
         alt.AppendLine("SPEED VARIANTS  " + System.DateTime.Now.ToString("yyyy-MM-dd HH:mm") + "   (diagnostic, nothing is graded)");
         alt.AppendLine($"   flat water, all-up mass {_rb.mass:F0} kg; the speed test's automatic sailor, with one thing changed at a time");
@@ -262,7 +263,7 @@ public class SpeedTest : MonoBehaviour
         var asItIs = new Dictionary<int, float>();
         foreach (var variant in variants ? Variants : new[] { new Variant() })
         {
-        if (_windage != null) _windage.apply = oldWindage && !variant.noWindage;
+        if (_windage != null) { _windage.apply = oldWindage && !variant.noWindage; _windage.hullCrossFlow = oldCross || variant.hullCrossFlow; }
         if (_hydro != null) _hydro.dayYawMoment = oldYaw && !variant.noYawTopUp;
         _rig.wing.bentRakeDeg = variant.noMastBend ? 0f : oldRake;
         if (variants)
@@ -392,7 +393,7 @@ public class SpeedTest : MonoBehaviour
         }
 
         }
-        if (_windage != null) _windage.apply = oldWindage;
+        if (_windage != null) { _windage.apply = oldWindage; _windage.hullCrossFlow = oldCross; }
         if (_hydro != null) _hydro.dayYawMoment = oldYaw;
         _rig.wing.bentRakeDeg = oldRake;
         if (variants)

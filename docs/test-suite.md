@@ -148,23 +148,30 @@ The same run repeated with the same code gave the same speeds to 0.01 kn. With t
 
 ### Speed variants (diagnostic)
 
-**Tools > Boat > Tests > Run Speed Variants** (or 8 into `run_suite.flag`). About 9 min, not graded. Three legs of the
-speed test sailed again with one thing changed at a time; output `speed_variants.txt`. Run of 2026-12-04 (with the
-wind gradient; the two height variants were removed with it on 2026-12-05, the rest not rerun), change in kn
-against the model as it is:
+**Tools > Boat > Tests > Run Speed Variants** (or 8 into `run_suite.flag`). 447 s (2026-12-05), not graded. Three
+legs of the speed test sailed again with one thing changed at a time; output `speed_variants.txt`. Run of 2026-12-05
+20:16, wind the same at every height, change in kn against the model as it is:
 
 | Changed | 9 kn, 45° | 9 kn, 150° | 15 kn, 45° |
 | --- | --- | --- | --- |
-| Model as it is (kn) | 4.36 | 3.87 | 5.17 |
-| No wind drag on hull, mast and sailor | +0.37 | -0.02 | +0.66 |
-| Same wind at every height | +0.25 | +0.46 | -0.13 |
-| Both | +0.85 | +0.38 | +1.06 |
-| Sailor holds 10° of windward heel | +0.01 (only 4° reached) | +0.05 | |
-| Hull yaw moment not topped up to Day's | 0.00 | | +0.01 |
-| No mast bend | +0.02 | | -0.02 |
-| Depowering with the sheet alone | | | 0.00 |
+| Model as it is (kn) | 4.61 | 4.32 | 5.04 |
+| No wind drag on hull, mast and sailor | +0.60 | -0.08 | +1.20 |
+| Hull wind drag by cross flow (Windage > Hull Cross Flow) | +0.16 | -0.04 | +0.45 |
+| Sailor holds 10° of windward heel | 0.00 (not reached upwind) | +0.04 | |
+| Hull yaw moment not topped up to Day's | 0.00 | | 0.00 |
+| No mast bend | -0.04 | | -0.01 |
+| Depowering with the sheet alone | | | -0.28 |
 
-- With no wind drag, 9 kn upwind is 4.73 kn against 4.75 before the fixes: the added mass, smaller blades and other
+- Cross flow: the wind along the hull meets its front area and the wind across it the side area, each pushing its own
+  way, instead of Day's |sin β| blend along the wind. Wind drag along the boat 25 -> 18 N at 9 kn and 61 -> 39 N at
+  15 kn; 9 kn upwind 4.77 kn (Day 4.90, measured 4.88), 15 kn 5.49 (Day 5.25). Neither law is measured for a Laser hull,
+  so the two bracket the hull's share: up to 0.16 kn at 9 kn and 0.45 kn at 15 kn.
+- Depowering with the sheet alone is now 0.28 kn slower at 15 kn (0.00 on 2026-12-04, with the wind gradient).
+
+Run of 2026-12-04 (with the wind gradient, before the variants above were rerun), for comparison: no wind drag +0.37 /
+-0.02 / +0.66, wind the same at every height +0.25 / +0.46 / -0.13.
+
+- (2026-12-04, gradient) With no wind drag, 9 kn upwind was 4.73 kn against 4.75 before the fixes: the added mass, smaller blades and other
   changes about cancel there. At 15 kn it is 5.83 against 5.64: they gain (the heavier sailor holds more sail force),
   a split that was not measured one by one.
 - Mast bend and the yaw moment change the rudder angle (about 2° and 0.2° of weather helm), hardly the speed.

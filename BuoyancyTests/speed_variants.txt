@@ -1,47 +1,41 @@
-SPEED VARIANTS  2026-12-04 12:19   (diagnostic, nothing is graded)
+SPEED VARIANTS  2026-12-05 20:16   (diagnostic, nothing is graded)
    flat water, all-up mass 167 kg; the speed test's automatic sailor, with one thing changed at a time
 
 THE MODEL AS IT IS
    wind kn  course   speed kn   change   made good kn   heel°  sheet°   hike   leeway°  flat  twist  sail drive N  hull drag N  wind drag N  rudder°
-         9     45°       4.36        -           3.08     0.0     7.0   0.77       3.2  1.00   0.00            67           45        -14.6     -1.8
-         9    150°       3.87        -          -3.35     0.0    69.2   0.16       0.7  1.00   0.00            37           32          0.8     -0.7
-        15     45°       5.17        -           3.66     8.3     7.0   0.99       3.9  0.67   0.09           122           76        -35.4     -3.2
+         9     45°       4.61        -           3.26     0.8     7.0   1.00       3.1  1.00   0.00            88           54        -25.1     -2.0
+         9    150°       4.32        -          -3.74     0.0    69.0   0.17       0.1  1.00   0.00            48           44          3.6     -1.1
+        15     45°       5.04        -           3.56     8.0     6.7   1.00       3.7  0.60   0.19           141           71        -61.0     -2.8
 
 NO WIND DRAG ON HULL, MAST AND SAILOR
    wind kn  course   speed kn   change   made good kn   heel°  sheet°   hike   leeway°  flat  twist  sail drive N  hull drag N  wind drag N  rudder°
-         9     45°       4.73    +0.37           3.34     0.0     6.0   0.82       2.8  1.00   0.00            69           59          0.0     -1.6
-         9    150°       3.84    -0.02          -3.33     0.0    69.3   0.16       0.6  1.00   0.00            37           31          0.0     -0.8
-        15     45°       5.83    +0.66           4.10     8.4     6.3   1.00       3.1  0.65   0.08           125          108          0.0     -2.5
+         9     45°       5.21    +0.60           3.68     2.8     6.0   1.00       2.5  1.00   0.00            94           81          0.0     -1.8
+         9    150°       4.25    -0.08          -3.67    -0.1    69.8   0.17       0.2  1.00   0.00            49           42          0.0     -1.1
+        15     45°       6.24    +1.20           4.41     8.0    11.9   1.00       2.0  0.60   0.19           150          128          0.0     -1.8
 
-THE SAME WIND AT EVERY HEIGHT
+HULL WIND DRAG BY CROSS FLOW INSTEAD OF DAY'S BLEND
    wind kn  course   speed kn   change   made good kn   heel°  sheet°   hike   leeway°  flat  twist  sail drive N  hull drag N  wind drag N  rudder°
-         9     45°       4.61    +0.25           3.26     0.7     7.0   1.00       3.5  1.00   0.00            86           54        -25.1     -2.3
-         9    150°       4.32    +0.46          -3.74     0.0    69.1   0.17       0.3  1.00   0.00            48           44          3.6     -1.0
-        15     45°       5.04    -0.13           3.57     8.0     6.2   1.00       4.2  0.60   0.19           138           71        -61.0     -2.9
-
-SAME WIND AT EVERY HEIGHT, NO WIND DRAG
-   wind kn  course   speed kn   change   made good kn   heel°  sheet°   hike   leeway°  flat  twist  sail drive N  hull drag N  wind drag N  rudder°
-         9     45°       5.20    +0.85           3.68     2.7     6.0   1.00       2.7  1.00   0.00            93           81          0.0     -2.1
-         9    150°       4.24    +0.38          -3.67     0.0    69.6   0.17       0.4  1.00   0.00            49           42          0.0     -1.1
-        15     45°       6.23    +1.06           4.41     7.9    11.4   1.00       2.1  0.60   0.19           149          128          0.0     -2.4
+         9     45°       4.77    +0.16           3.37     1.3     7.0   1.00       2.9  1.00   0.00            89           61        -18.2     -2.0
+         9    150°       4.28    -0.04          -3.70     0.0    69.3   0.17       0.1  1.00   0.00            49           43          1.7     -1.1
+        15     45°       5.49    +0.45           3.88     8.0     8.9   1.00       2.9  0.60   0.19           145           93        -38.5     -2.5
 
 SAILOR HOLDS 10° OF HEEL TO WINDWARD
    wind kn  course   speed kn   change   made good kn   heel°  sheet°   hike   leeway°  flat  twist  sail drive N  hull drag N  wind drag N  rudder°
-         9     45°       4.36    +0.01           3.08    -4.1     7.0   1.00       3.3  1.00   0.00            66           45        -14.7     -1.6
-         9    150°       3.91    +0.05          -3.38   -10.0    68.5   0.38       0.7  1.00   0.00            36           31          1.0     -0.4
+         9     45°       4.61     0.00           3.26     0.8     7.0   1.00       3.1  1.00   0.00            88           54        -25.1     -2.0
+         9    150°       4.36    +0.04          -3.77   -10.0    68.8   0.39       0.3  1.00   0.00            46           43          4.3     -0.7
 
 HULL YAW MOMENT NOT TOPPED UP TO DAY'S
    wind kn  course   speed kn   change   made good kn   heel°  sheet°   hike   leeway°  flat  twist  sail drive N  hull drag N  wind drag N  rudder°
-         9     45°       4.36     0.00           3.08     0.0     7.0   0.77       3.3  1.00   0.00            66           45        -14.6     -1.7
-        15     45°       5.18    +0.01           3.68     8.1     6.8   1.00       3.8  0.66   0.08           122           77        -35.3     -3.0
+         9     45°       4.61     0.00           3.26     0.8     7.0   1.00       3.2  1.00   0.00            87           54        -25.1     -1.9
+        15     45°       5.04     0.00           3.56     8.0     6.8   1.00       3.7  0.60   0.19           141           71        -61.0     -2.6
 
 SAIL FORCE NOT CARRIED AFT BY MAST BEND
    wind kn  course   speed kn   change   made good kn   heel°  sheet°   hike   leeway°  flat  twist  sail drive N  hull drag N  wind drag N  rudder°
-         9     45°       4.37    +0.02           3.09     0.0     6.0   0.79       3.8  1.00   0.00            65           45        -14.7      0.1
-        15     45°       5.15    -0.02           3.65     8.3     6.6   0.99       4.1  0.66   0.09           116           75        -35.3     -1.3
+         9     45°       4.57    -0.04           3.23     0.9     7.0   1.00       3.6  1.00   0.00            83           52        -25.0     -0.3
+        15     45°       5.03    -0.01           3.55     8.0     6.9   1.00       4.1  0.60   0.19           137           70        -61.0     -1.1
 
 DEPOWERING WITH THE SHEET ALONE
    wind kn  course   speed kn   change   made good kn   heel°  sheet°   hike   leeway°  flat  twist  sail drive N  hull drag N  wind drag N  rudder°
-        15     45°       5.17     0.00           3.65     8.0    21.8   1.00       3.1  1.00   0.00           125           77        -34.9     -3.7
+        15     45°       4.76    -0.28           3.38     7.8    24.3   1.00       3.2  1.00   0.00           129           59        -59.3     -4.3
 
    change: speed against the model as it is, same leg (knots). hull drag: the tank resistance, without foils. wind drag: along the boat, - = holding back.

@@ -108,6 +108,12 @@ Modelling and benchmark changes, in the order they were made. Repository houseke
   be part of the gap to the measured upwind points. Weakest parts: the hull topsides (half the drag; ORC's |sin β| blend,
   all of it along the wind, where a cross-flow estimate gives about half as much along the boat), and a sailor taken
   from standing people with constant area when hiked.
+- 2026-12-05 New switch **Hull Cross Flow** (`Windage`, off; diagnostic) and a speed variant with it: the topsides'
+  front area meets the wind along the hull and the side area the wind across it, each pushing its own way (cross-flow
+  principle, not measured). Speed variants rerun (447 s, wind the same at every height; first run since the gradient
+  was removed): cross flow +0.16 kn at 9 kn upwind (4.77; Day 4.90, measured 4.88), -0.04 at 9 kn 150°, +0.45 at 15 kn
+  upwind (5.49; Day 5.25). No wind drag at all +0.60 / -0.08 / +1.20. Depowering with the sheet alone is now -0.28 kn
+  at 15 kn (was 0.00). Default model unchanged; graded tests not rerun.
 
 
 - 2026-12-04 Camera rewritten (`MainCamera`): it now swings round behind the bow (some course over ground, a lead into turns), so it no longer ends up beside or in front of the boat after a tack. The look-ahead is in metres from seconds of travel (2 to 10 m), the distance grows to keep every target on screen, and buoys, start pins and the goal near the boat and ahead are added and faded out automatically. Right mouse drag looks around, scroll zooms. No effect on the physics or tests.

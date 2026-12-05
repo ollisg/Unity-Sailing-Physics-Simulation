@@ -16,6 +16,9 @@ using UnityEngine;
 /// - Sailor: body surface after DuBois, frontal and side areas and drag coefficients after Penwarden et al. (1978), less
 ///   10 % for clothing and 20 % for sitting in the cockpit (Day 2017).
 /// The sheet, boom, rigging lines and the wind shadows between the parts are left out.
+/// Hull Cross Flow (off; diagnostic): the topsides instead as a long body, each wind component on its own area,
+///     F_along = ½ ρ Cd A_front u|u|,   F_across = ½ ρ Cd A_side w|w|,   u, w = apparent wind along and across the hull,
+/// so at small angles the side area counts with sin² β and pushes mostly sideways (cross-flow principle; not measured).
 /// </summary>
 [DefaultExecutionOrder(-35)]
 [RequireComponent(typeof(Rigidbody))]
@@ -31,6 +34,10 @@ public class Windage : MonoBehaviour
     [Min(0f)] public float hullCd = 0.816f;
     [Tooltip("Waterplane area / (waterline length x beam), used for the extra side area when heeled.")]
     [Range(0.5f, 1f)] public float waterplaneCoefficient = 0.73f;
+    [Tooltip("Off (default): Day's blend of front and side area by |sin β|, all along the apparent wind. On: the wind along " +
+             "the hull meets the front area and the wind across it the side area, each pushing its own way (cross-flow; " +
+             "a diagnostic to bracket the hull's share, not measured).")]
+    public bool hullCrossFlow;
 
     [Header("Mast")]
     [Min(0f)] public float bareCd = 0.8f;
@@ -159,7 +166,14 @@ public class Windage : MonoBehaviour
         Vector3 at = transform.TransformPoint(_midshipL);
         at.y = water + 0.66f * (hullFreeboard + lift);
         Apparent(weather, water, at, bow, out Vector3 v, out float beta, out float dry);
-        hullDrag = Push(at, v, dry, hullCd * Blend(hullBeam * hullFreeboard, hullLength * (hullFreeboard + lift), beta));
+        if (hullCrossFlow)
+        {
+            Vector3 side = Vector3.Cross(Vector3.up, bow);
+            float u = Vector3.Dot(v, bow), w = Vector3.Dot(v, side), q = 0.5f * airDensity * hullCd * dry;
+            hullDrag = PushForce(at, bow * (q * hullBeam * hullFreeboard * u * Mathf.Abs(u))
+                                   + side * (q * hullLength * (hullFreeboard + lift) * w * Mathf.Abs(w)));
+        }
+        else hullDrag = Push(at, v, dry, hullCd * Blend(hullBeam * hullFreeboard, hullLength * (hullFreeboard + lift), beta));
 
         // sailor
         if (_sailor != null)
@@ -199,8 +213,10 @@ public class Windage : MonoBehaviour
     }
 
     float Push(Vector3 at, Vector3 v, float share, float dragArea)
+        => PushForce(at, v * (0.5f * airDensity * v.magnitude * dragArea * share));
+
+    float PushForce(Vector3 at, Vector3 f)
     {
-        Vector3 f = v * (0.5f * airDensity * v.magnitude * dragArea * share);
         if (float.IsNaN(f.x + f.y + f.z) || float.IsInfinity(f.sqrMagnitude) || f == Vector3.zero) return 0f;
         _rb.AddForceAtPosition(f, at);
         Force += f;
