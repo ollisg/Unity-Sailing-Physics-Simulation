@@ -80,7 +80,9 @@ public class SailorPose : MonoBehaviour
         transform.localPosition = _home + forward.normalized * _foreAft;
     }
 
-    void Update()
+    // In the physics step, not once per drawn frame: the sailor's mass follows the bones, and bones that only moved when a
+    // frame was drawn moved the mass in jumps whose size depended on the frame rate.
+    void FixedUpdate()
     {
         MoveAlongBoat();
         if (anim.runtimeAnimatorController == null) return;

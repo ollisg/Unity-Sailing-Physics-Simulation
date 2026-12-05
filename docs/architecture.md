@@ -20,7 +20,7 @@ HullBuoyancy               buoyancy (and the water averaged under the hull) on t
    |-- RigWaterContact     buoyancy and drag when the sail/mast touch the water (capsize)
       ^
       |  centre of mass and inertia, every physics step
-BoatMassModel              fixed parts (hull, mast, foils) + moving MassSource parts:
+BoatMassModel              fixed parts (hull as a mesh shell; mast, foils as boxes) + moving MassSource parts:
    |-- SailorMassModel     body segments following the animated sailor bones
    |-- BoomRig             boom and sail swinging round the mast
          |-- SailWing      the sail force on the boat and the torque on the boom
@@ -33,7 +33,7 @@ PolarDiagramHUD            live polar diagram
 BoatTestSuite              runs BuoyancyTest, SailWindTest, HydroTest (SpeedTest, TackTest and CapsizeDrill have their own menu items)
 ```
 
-There is a **single Rigidbody** for the boat. The sailor and the boom with sail each track their own centre of mass and inertia, and `BoatMassModel` combines them with the fixed parts, so hiking or swinging the boom changes how the boat heels and rolls.
+There is a **single Rigidbody** for the boat. The sailor and the boom with sail each track their own centre of mass and inertia, and `BoatMassModel` combines them with the fixed parts, so hiking or swinging the boom changes how the boat heels and rolls. Switches there: **Hollow As Mesh Shell** (on; off = the hull as a box) and **Sailor Reaction** (off; on = a moving sailor also pushes the boat the other way, momentum conserved).
 
 ## Components
 

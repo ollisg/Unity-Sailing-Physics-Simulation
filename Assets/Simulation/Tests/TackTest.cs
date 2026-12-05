@@ -26,7 +26,7 @@ using UnityEngine;
 /// Output: BuoyancyTests/tack_report.txt, tack.csv (one line per case), tack_series.csv. The series also carries the
 /// running impulse (N·s) of every force along the velocity, read per physics step (HelmTap*), so any stretch of a tack can
 /// be split: change in speed x mass = I_all = the sum of the others, except the rudder and board columns, which together
-/// are the foils.
+/// are the foils. I_sailor_motion (last) is BoatMassModel's push when the sailor moves.
 ///
 /// Paper mode (Run Tack Comparison): the conditions of an on-water study of an elite ILCA 7 sailor (Semb et al. 2025,
 /// Appl. Sci. 15, 8629): wind 9.2 m/s taken as the 10 m wind with Wind Gradient on, rudder to the 42° their traces
@@ -113,7 +113,7 @@ public class TackTest : MonoBehaviour
     public int Passed => _within; public int Total => _gradeN; public float Grade => _gradeN > 0 ? _gradeSum / _gradeN : 0f;
 
     HullBuoyancy _hull; Rigidbody _rb; BoomRig _rig; SailCloth _cloth; SailorPose _sailor; FoilForces _foils;
-    WeatherController _weather; HullHydrodynamics _hydro;
+    WeatherController _weather; HullHydrodynamics _hydro; BoatMassModel _massModel;
     FoilForces.Foil _rudder, _board;
     HelmTap _tHull, _tFoils, _tWind, _tHydro, _tAll;     // the force on the boat, read between the force scripts
     T Tap<T>() where T : HelmTap { var t = GetComponent<T>(); return t != null ? t : gameObject.AddComponent<T>(); }
@@ -134,7 +134,7 @@ public class TackTest : MonoBehaviour
         _hull = GetComponent<HullBuoyancy>(); _rb = GetComponent<Rigidbody>();
         _rig = GetComponentInChildren<BoomRig>(true); _cloth = GetComponentInChildren<SailCloth>(true);
         _sailor = GetComponentInChildren<SailorPose>(true); _foils = GetComponent<FoilForces>();
-        _weather = WeatherController.Instance; _hydro = GetComponent<HullHydrodynamics>();
+        _weather = WeatherController.Instance; _hydro = GetComponent<HullHydrodynamics>(); _massModel = GetComponent<BoatMassModel>();
         _dir = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "BuoyancyTests"));
         Directory.CreateDirectory(_dir);
         _rep.Clear(); _table.Clear(); _series.Clear(); Summary = "";
@@ -167,7 +167,7 @@ public class TackTest : MonoBehaviour
                           "speed_after_kn,max_heel_to_head_wind_deg,max_heel_deg,peak_yaw_rate_deg_s,furthest_deg,rudder_attack_first2s_deg,window_s,lost_total_kn,lost_hull_kn,lost_rudder_kn,lost_board_kn,lost_sail_kn,lost_other_kn," +
                           "moment_rudder_Nm,moment_board_Nm,moment_sail_Nm");
         _series.AppendLine("case,t,twa_deg,speed_kn,forward_kn,yaw_rate_deg_s,rudder_deg,rudder_attack_deg,heel_deg,hike,sheet_deg,hull_N,rudder_N,board_N,sail_N,rudder_Nm,board_Nm,sail_Nm," +
-                           "mass_kg,board_attack_deg,I_sail,I_board_lift,I_board_drag,I_rudder_lift,I_rudder_drag,I_resist,I_hull_side,I_cross_flow,I_wind,I_added_mass,I_all");
+                           "mass_kg,board_attack_deg,I_sail,I_board_lift,I_board_drag,I_rudder_lift,I_rudder_drag,I_resist,I_hull_side,I_cross_flow,I_wind,I_added_mass,I_all,I_sailor_motion");
         return true;
     }
 
@@ -258,7 +258,7 @@ public class TackTest : MonoBehaviour
             float window = 0f, windowEndSpeed = float.NaN;
             Vector3 vPrev = Flat(_rb.linearVelocity);
             int step = 0;
-            var imp = new double[11];        // N·s along the velocity since 1 s before the rudder moves, in the columns' order
+            var imp = new double[12];        // N·s along the velocity since 1 s before the rudder moves, in the columns' order
             var track = new System.Collections.Generic.List<Vector3>();   // (time from the rudder moving, speed over ground m/s, course °)
             var before = new Mean(); float helmLow = float.MaxValue, helmHigh = float.MinValue;
 
@@ -303,14 +303,16 @@ public class TackTest : MonoBehaviour
                 {
                     float Along(Vector3 force) => Vector3.Dot(force, along);
                     float sail = Along(fSail);
+                    float shove = _massModel != null ? Along(_massModel.SailorReactionForce) : 0f;
                     float[] part =
                     {
                         sail, Along(_board.lift), Along(_board.drag), Along(_rudder.lift), Along(_rudder.drag), hullN,
                         Along(_tHydro.Force - _tWind.Force) - hullN,       // the hull's side force (in waves: heave forces leaning too)
-                        Along(_tHull.Force) - sail,                        // water crossing the hull sideways (in waves: wave slope too)
+                        Along(_tHull.Force) - sail - shove,                // water crossing the hull sideways (in waves: wave slope too)
                         Along(_tWind.Force - _tFoils.Force),               // wind on hull, mast and sailor
                         Along(_tAll.Force - _tHydro.Force),                // the added-mass correction (and the rig in the water)
-                        Along(_tAll.Force)                                 // everything: mass x change of speed
+                        Along(_tAll.Force),                                // everything: mass x change of speed
+                        shove                                              // the push of the sailor moving in the boat
                     };
                     for (int i = 0; i < part.Length; i++) imp[i] += part[i] * dt;
                 }
