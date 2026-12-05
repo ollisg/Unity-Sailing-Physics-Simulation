@@ -174,6 +174,36 @@ Two comparisons, worked out from the formulas with the same wind at every height
   Flay's scale-model tunnel test, quoted by Day, measured about 0.27; Day's own prediction for that condition is 0.20.
   Day's inputs for that figure are not all given, so the difference could not be traced.
 
+**Checked on 2026-12-05** (no model change). The code follows Day's section 2.5 term for term (topsides areas with the
+heel correction and the |sin β| blend, centre at 0.66 of the freeboard, mast 0.8 / 0.15, crew from DuBois and
+Penwarden with -10 % and -20 %), and a hand calculation from the speed test's upwind legs reproduces the logged drag
+(6 and 9 kn: 11.8 and 24.9 N against 11.8 and 25.1). Split along the boat, from that calculation (upright areas; the
+8° of heel at 12 and 15 kn adds about 30 % to the hull):
+
+| Wind | Apparent wind | Hull | Sailor | Mast | Logged total | Sail drive |
+| --- | --- | --- | --- | --- | --- | --- |
+| 9 kn | 27° | 13 N | 10 N | 2 N | 25 N | 88 N |
+| 15 kn | 30° | 30 N | 20 N | 4 N | 61 N | 141 N |
+
+What this means and where it is weak:
+- Day's prediction carries the same wind drag in the same uniform wind (his paper states no gradient; his apparent wind
+  upwind is 27 to 33°, the sim's 26 to 30°). So wind drag does **not** explain the gap to Day. It can explain part of
+  the gap to the measured 9 and 12 kn points (6 and 10 % slow), where no one's method has been checked.
+- The **hull topsides** are half of it. Their drag area grows with |sin β| and all of it acts along the apparent wind:
+  at 27° that is 1.6 times the frontal value. For a long, low body nearly in line with the wind, cross-flow theory
+  would make the sideways part grow with sin² β and push mostly sideways, leaving about 6 N along the boat at 9 kn and
+  13 N at 15 kn instead of 13 and 30 (calculated, not tried in the sim). The ORC formula it comes from was made for
+  yachts, where topsides are a small share of the drag. Untested either way; the hull mesh is also 3 to 4 % longer
+  and wider than an ILCA (4.34 x 1.45 m).
+- The **sailor** comes from people standing in a wind tunnel in everyday clothes (Day: no sailing data exist), with
+  the lowest drag coefficient measured. The area does not change with hiking, and the 20 % cockpit shelter is kept
+  when the sailor is hiked outside the boat.
+- With the wind the same at every height (chosen), hull and sailor at 0.2 to 0.8 m above the water get the same wind
+  as the sail at 2.8 m. A sea-surface profile would give them about 50 to 70 % of the sail-height force on the true
+  wind, and less of a reduction on the apparent wind (calculated).
+- Only one outside check exists: Flay's 1/6-scale tunnel model (sail, mast and topsides, no sailor), above. It agrees
+  with the sim, but Day's own prediction for it is 0.20, and the split between hull and sail is not measured.
+
 ## Where the sail's numbers come from
 
 | Value | Number | Basis |

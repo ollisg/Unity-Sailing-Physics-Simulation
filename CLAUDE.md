@@ -50,7 +50,7 @@ Details: `docs/` (`architecture`, `test-suite`, `hydrodynamics`, `sail-model`), 
   and stalls with full rudder; with the gradient 20° held. Carry-over off changes neither (`docs/test-suite.md`).
   The wing keeps its side force as the boat heads up with the sheet held (luffing range chosen).
 - Open: against Day (2017) every leg is 2 to 9 % slow (6 and 12 kn upwind 9 %); wind drag is a third to half of the
-  sail's drive upwind. Reaching 12 kn at 120° is 26 % below the measured 8.2 kn (waves there), slower than at 90°.
+  sail's drive upwind (Day's own method, so not the gap to Day; hull topsides are half of it, `docs/sail-model.md`). Reaching 12 kn at 120° is 26 % below the measured 8.2 kn (waves there), slower than at 90°.
   Planing legs (15, 18 kn) reach 9.5 to 10.1 kn with the bow up only 0.3 to 1.2° (`docs/test-suite.md`).
 - Assumed: hull-shape heel stiffness changes with speed; heel lowers friction only (its gain is an upper bound).
 - Open: weather helm (quote with its sweep range, 14 kn 13° heel: 3.6°, carry-over off 3.7°; sweep 1.3 to 4.6 with the gradient) has one weak on-water target (3.3° ± 1.1; sim 4.05° at 40° off the wind since the carry-over, 0.8° with the gradient). Downwind sail yaw moment is 2 to 4x the
