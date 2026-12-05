@@ -470,9 +470,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::WeatherController
   windSpeed: 4.08
   windDirection: 34
-  windGradient: 0
-  referenceHeight: 10
-  roughnessLength: 0.0002
 --- !u!4 &780220569
 Transform:
   m_ObjectHideFlags: 0
@@ -3209,7 +3206,9 @@ MonoBehaviour:
     useWingModel: 1
     aspectRatio: 4.5
     camberEffect: 0.65
-    fullAtDeg: 10
+    luffEmptyDeg: 0
+    luffFullDeg: 10
+    refillTime: 0.3
     maxLift: 1.47
     maxLiftLossPerDeg: 0.0082
     stallStartDeg: 14
@@ -3324,6 +3323,13 @@ MonoBehaviour:
   seatForwardKey: 63
   seatAftKey: 64
   moveSpeed: 0.5
+  autoSailor: 0
+  autoSailorKey: 22
+  autoHeel: 5
+  autoTrim: 0
+  autoTrimKey: 34
+  depowerHeel: 8
+  autoBoardUp: {x: 0.25, y: 0.5}
   easeSheetKey: 37
   pullSheetKey: 33
   sheetSpeed: 30
@@ -3475,6 +3481,7 @@ MonoBehaviour:
   depthDecay: 1
   downwash: 0.6
   foilAddedMass: 1
+  hullCarryOver: 1
   rudderInflow: 1
   drawForces: 1
   leewayDeg: 0
@@ -3741,8 +3748,8 @@ MonoBehaviour:
   spreadCalmWind: 2
   spreadStrongWind: 25
   choppiness: 1
-  randomness: 0.497
-  speedMultiplier: 0.65
+  randomness: 1
+  speedMultiplier: 1
   gravity: 9.81
   timeScale: 1
   foamTexture: {fileID: 2800000, guid: 8cca5fac49695c43ad58cba66588432a, type: 3}
@@ -3760,10 +3767,10 @@ MonoBehaviour:
   foamCamera: {fileID: 330585545}
   foamUpdateRate: 60
   hullWaves: 1
-  hullWaveSpeed: 0.57
+  hullWaveSpeed: 1
   hullWaveRestore: 1.8
   hullWaveLifetime: 0.15
-  hullWaveHeight: 0.17
+  hullWaveHeight: 0.2
   hullWaveFoamHeight: 0.51
   hullWaveFoamSlope: 0.89
   hullWaveFoamRate: 32.4

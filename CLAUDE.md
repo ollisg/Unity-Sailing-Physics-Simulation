@@ -40,15 +40,14 @@ Details: `docs/` (`architecture`, `test-suite`, `hydrodynamics`, `sail-model`), 
   7.5° leeway, 47.6 %); the hull carry-over of board lift (Day's method) took it out: 4.0 kn, 79.7 %, helm 4.05°.
   Open: mean speed and recovery time outside the limit; the approach state is sensitive (`docs/test-suite.md`).
 - Open: luffing range. 0 to 15 / 20° were tried (with the gradient): the tack comparison fell to 67 / 20 %.
-- Helm probe and weather helm figures below are from runs with the gradient; not rerun since.
-- Open: since the refill delay the helm probe's 45° / 20° heel case is slower with much more helm (`docs/test-suite.md`).
-- Open: at 14 kn, 30° heel and the sheet in the boat rounds up and stalls (20° holds since hull drag acts at the hull);
-  the wing keeps its side force as the boat heads up with the sheet held (luffing range chosen, `docs/test-suite.md`).
+- Open: helm probe (14 kn, uniform wind, 2026-12-05): at 20° heel (45° and 70° off the wind) and 30° the boat rounds up
+  and stalls with full rudder; with the gradient 20° held. Carry-over off changes neither (`docs/test-suite.md`).
+  The wing keeps its side force as the boat heads up with the sheet held (luffing range chosen).
 - Open: against Day (2017) every leg is 2 to 9 % slow (6 and 12 kn upwind 9 %); wind drag is a third to half of the
   sail's drive upwind. Reaching 12 kn at 120° is 26 % below the measured 8.2 kn (waves there), slower than at 90°.
   Planing legs (15, 18 kn) reach 9.5 to 10.1 kn with the bow up only 0.3 to 1.2° (`docs/test-suite.md`).
 - Assumed: hull-shape heel stiffness changes with speed; heel lowers friction only (its gain is an upper bound).
-- Open: weather helm (quote with its sweep range, 14 kn 13° heel: 3.4°, 1.3 to 4.6) has one weak on-water target (3.3° ± 1.1; sim 4.05° at 40° off the wind since the carry-over, 0.8° with the gradient). Downwind sail yaw moment is 2 to 4x the
+- Open: weather helm (quote with its sweep range, 14 kn 13° heel: 3.6°, carry-over off 3.7°; sweep 1.3 to 4.6 with the gradient) has one weak on-water target (3.3° ± 1.1; sim 4.05° at 40° off the wind since the carry-over, 0.8° with the gradient). Downwind sail yaw moment is 2 to 4x the
   tunnel's, whose yaw moment disagrees with its own roll and pitch: not a target. Hand calculation: `BuoyancyTests/reference/yaw_balance.py`.
 - Open: large speed swings in waves (wave slope, wave Height Scale = 1). Motions in waves are unvalidated.
 

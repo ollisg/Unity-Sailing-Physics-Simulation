@@ -50,6 +50,29 @@ Check, 25 s of Play each, frame times logged from `Time.unscaledDeltaTime` by a 
 - Not explained: the smaller 22 to 27 ms frames in the last two rows (uneven pacing under the cap is a guess), and single
   very long frames (one of 400 ms in the 34 s capture).
 
+## Laptop heat in the Editor: where the GPU time goes
+
+Measured 2026-12-05 in the Editor, in Play, Game view 1610 x 1157, PerfProbe Editor route (10 s per scenario, GPU time per
+frame). The ocean is most of it, and in the Editor it is not limited by pixels:
+
+| Scenario | GPU per frame |
+|---|---|
+| baseline, uncapped (Scene view tab also visible) | 12.2 to 12.7 ms |
+| baseline, uncapped, Scene view tab hidden | 11.0 ms |
+| capped at 60 fps, Scene view tab hidden | 10.1 ms (the GPU busy about 60 % of the time) |
+| water off | 4.0 to 4.5 ms (the ocean costs about 7 ms) |
+| foam map off | 11.6 ms (foam 0.6 to 1.2 ms) |
+| render scale 0.5 | 11.2 ms (only 1.3 ms less) |
+| 16 px triangles / 32 waves / clouds off | 11.9 / 12.5 / 12.7 ms (little or nothing) |
+
+Tried and dropped, no measurable gain: updating the foam and hull-wave maps only inside a box around the sources, and switching
+off the pipeline's camera depth texture (nothing in the project reads it; 11.1 ms against 11.0).
+
+What helps, without changing the look:
+- A lower frame cap. The GPU work is per frame, so 30 fps about halves the heat; the physics step is unchanged at 50 Hz.
+- Hide the Scene view tab during Play (about 1.5 ms per frame) and do not keep the Ocean object selected (its Inspector repaints every frame).
+- Fewer `WaterClipmap` rings or cells would cut the tessellated draws, but changes the far water (not measured).
+
 ## Result
 
 The player measurements of 2026-12-02. Same scene, same autopilot, development player (Mono, not IL2CPP). Before = the code

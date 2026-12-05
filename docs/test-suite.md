@@ -189,7 +189,26 @@ by execution order); for board and rudder it agrees with their own forces within
 Output: `helm_report.txt`, `helm.csv`, `helm_series.csv` (`helm2_*` for the variants). In the bear-away cases the sailor
 stays hiked, so the boat capsizes to windward once the sail depowers: that comes from the probe, not the model.
 
-Run of 2026-12-04 night, after a correction to the probe (below). Moments in N·m, + = bow towards the wind:
+**Run of 2026-12-05, uniform wind (gradient removed), hull carry-over on; carry-over off in brackets** (one extra run,
+outputs not kept). The committed outputs are the carry-over-on run.
+
+| Case | Speed kn | Leeway | Heel | Helm |
+| --- | --- | --- | --- | --- |
+| 45°, flat boat | 4.73 (4.81) | 3.3° (3.8) | 4° | 2.8° (2.2) |
+| 45°, heel 13° | 5.21 (5.24) | 4.0° (3.5) | 13° | 3.6° (3.7) |
+| 45°, heel 20° | 1.39 (1.38) | 105° (102) | 20° | 30°, rounded up and stalled |
+| 45°, heel 30° | 1.59 (1.59) | 118° (118) | 31° | 20°, rounded up and stalled |
+| 45°, Flat 0.6, Twist 0.3 | 4.84 (4.90) | 3.5° (4.2) | 11° | 2.5° (1.7) |
+| 70°, flat boat | 6.74 (6.76) | 1.2° (1.5) | 3° | 2.2° (1.8) |
+| 70°, heel 20° | 3.60 (4.47) | 6.8° (3.1) | 22° | 30° (30), rudder at its limit |
+
+- The weather helm at 13° heel is about the same as with the gradient (3.4°, table below) and inside the on-water
+  3.3° ± 1.1. The carry-over adds 0.4 to 0.8° of helm where the boat sails steadily and nothing at 13° heel.
+- **The 20° heel cases now round up and stall** (with the gradient: 3.9 kn, 24° of helm at 45°; 6.5 kn, 4.8° at 70°).
+  Carry-over off stalls too, so the cause is the uniform wind: the whole 14 kn now reaches the sail. How the sailor's
+  settling (sheet 8°, hike 0.4 while still heading up) contributes was not separated.
+
+Run of 2026-12-04 night, with the gradient, after a correction to the probe (below). Moments in N·m, + = bow towards the wind:
 
 | Case | Speed kn | Heel | Helm | Sail | Board | Hull | Resistance | Rudder | Rudder's moment at stall |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
