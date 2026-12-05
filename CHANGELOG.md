@@ -102,6 +102,12 @@ Modelling and benchmark changes, in the order they were made. Repository houseke
   the switch off as well; the second wave case went backwards in both runs with it on and in neither of two with it off.
   Speed 95.5 %, 17/17, every leg within 0.01 kn. Not repeated: hydrostatics, sail aerodynamics, hydrodynamics (held or
   steady boom, expected unchanged), tack test, speed variants, probes, capsize drill. No gybe test exists.
+- 2026-12-05 Wind drag on hull, mast and sailor checked against Day (2017) section 2.5 (`docs/sail-model.md` section 6;
+  no model change, no test run). The code matches Day term for term and a hand calculation reproduces the speed test's
+  logged drag. Day's prediction carries the same drag in uniform wind, so it is not the cause of the gap to Day; it may
+  be part of the gap to the measured upwind points. Weakest parts: the hull topsides (half the drag; ORC's |sin β| blend,
+  all of it along the wind, where a cross-flow estimate gives about half as much along the boat), and a sailor taken
+  from standing people with constant area when hiked.
 
 
 - 2026-12-04 Camera rewritten (`MainCamera`): it now swings round behind the bow (some course over ground, a lead into turns), so it no longer ends up beside or in front of the boat after a tack. The look-ahead is in metres from seconds of travel (2 to 10 m), the distance grows to keep every target on screen, and buoys, start pins and the goal near the boat and ahead are added and faded out automatically. Right mouse drag looks around, scroll zooms. No effect on the physics or tests.
