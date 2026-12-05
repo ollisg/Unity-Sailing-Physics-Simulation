@@ -1,82 +1,82 @@
-HELM PROBE  2026-12-05 12:41   (diagnostic, nothing is graded)
-   wind 14 kn at 10 m, weaker towards the water, flat water, boat 167 kg, board down, wind drag on, sail from the wing model
+HELM PROBE  2026-12-05 16:09   (diagnostic, nothing is graded)
+   wind 14 kn, the same at every height, flat water, boat 167 kg, board down, wind drag on, sail from the wing model
    steady: heading held (not the track), heel held by hiking, sheet eased only when full hiking is not enough; 10 s to settle, 4 s average
    moments about the centre of mass, N·m, + = bow towards the wind; 'helm' = rudder angle that bears away (+ = weather helm)
    manoeuvres: rudder at 60°/s to 30°, sheet at 30°/s, let go = rudder back at 45°/s; 10 s
 
 1. 45°, flat boat, then rudder let go
-   steady: speed 5.10 kn, leeway 3.2°, heel 3.1° (target 0°), hike 1.00, sheet 24°, flat 1.00, twist 0.00;  helm 2.0° (rudder meets the water at 3.3°)
-   sail force: side 264 N, drive 117 N;  centre of effort 0.10 m ahead of and 1.10 m to leeward of the centre of mass;  board's centre of pressure 0.40 m ahead, rudder's -1.73 m;  mast bend carries the force 28 cm aft
-   yaw moments: sail 102, hull cross-flow 0, board 73, rudder -143, wind drag -7, hull hydrodynamics -25 (its side force and Munk moment 14, resistance -38), other 0;  total 1   (taps against the foils' own forces: 0.0)
-   the rudder's moment at stall (14° to the water) at this speed: 589 N·m;  the turning moment the rudder holds now: 143 N·m
-   rudder let go: from 45° to the wind, never reached 90°, least 39°, most 45°, after 10 s 40° at 3.90 kn, largest heel 10°
+   steady: speed 4.73 kn, leeway 3.3°, heel 3.7° (target 0°), hike 0.99, sheet 27°, flat 1.00, twist 0.00;  helm 2.8° (rudder meets the water at 4.2°)
+   sail force: side 254 N, drive 121 N;  centre of effort 0.16 m ahead of and 1.16 m to leeward of the centre of mass;  board's centre of pressure 0.39 m ahead, rudder's -1.74 m;  mast bend carries the force 26 cm aft
+   yaw moments: sail 101, hull cross-flow 0, board 79, rudder -147, wind drag -15, hull hydrodynamics -17 (its side force and Munk moment 13, resistance -30), other 0;  total 1   (taps against the foils' own forces: 0.0)
+   the rudder's moment at stall (14° to the water) at this speed: 490 N·m;  the turning moment the rudder holds now: 147 N·m
+   rudder let go: from 45° to the wind, never reached 90°, least 38°, most 48°, after 10 s 38° at 3.69 kn, largest heel 24°
 
 2. 45°, heel 10°, then bear away: rudder 30°
-   steady: speed 5.47 kn, leeway 3.1°, heel 13.1° (target 10°), hike 1.00, sheet 22°, flat 1.00, twist 0.00;  helm 3.4° (rudder meets the water at 4.9°)
-   sail force: side 324 N, drive 144 N;  centre of effort 0.07 m ahead of and 1.46 m to leeward of the centre of mass;  board's centre of pressure 0.40 m ahead, rudder's -1.73 m;  mast bend carries the force 29 cm aft
-   yaw moments: sail 188, hull cross-flow -1, board 82, rudder -224, wind drag -9, hull hydrodynamics -35 (its side force and Munk moment 20, resistance -55), other 0;  total 1   (taps against the foils' own forces: 0.0)
-   the rudder's moment at stall (14° to the water) at this speed: 646 N·m;  the turning moment the rudder holds now: 224 N·m
-   rudder 30° to bear away, sheet and weight held: from 45° to the wind, 90° after 1.9 s, least 45°, most 180°, after 10 s 118° at 3.47 kn, largest heel 90°
+   steady: speed 5.21 kn, leeway 4.0°, heel 13.3° (target 10°), hike 0.95, sheet 26°, flat 1.00, twist 0.00;  helm 3.6° (rudder meets the water at 5.7°)
+   sail force: side 291 N, drive 150 N;  centre of effort 0.14 m ahead of and 1.53 m to leeward of the centre of mass;  board's centre of pressure 0.39 m ahead, rudder's -1.74 m;  mast bend carries the force 28 cm aft
+   yaw moments: sail 189, hull cross-flow -1, board 84, rudder -221, wind drag -20, hull hydrodynamics -24 (its side force and Munk moment 21, resistance -44), other -3;  total 6   (taps against the foils' own forces: 0.0)
+   the rudder's moment at stall (14° to the water) at this speed: 564 N·m;  the turning moment the rudder holds now: 221 N·m
+   rudder 30° to bear away, sheet and weight held: from 45° to the wind, 90° after 2.2 s, least 45°, most 180°, after 10 s 128° at 3.47 kn, largest heel 90°
 
 3. 45°, heel 10°, then bear away: rudder 30° and ease
-   steady: speed 5.48 kn, leeway 3.1°, heel 13.1° (target 10°), hike 1.00, sheet 22°, flat 1.00, twist 0.00;  helm 3.4° (rudder meets the water at 4.9°)
-   sail force: side 324 N, drive 144 N;  centre of effort 0.07 m ahead of and 1.46 m to leeward of the centre of mass;  board's centre of pressure 0.40 m ahead, rudder's -1.73 m;  mast bend carries the force 29 cm aft
-   yaw moments: sail 188, hull cross-flow -1, board 82, rudder -225, wind drag -9, hull hydrodynamics -35 (its side force and Munk moment 20, resistance -55), other 0;  total 1   (taps against the foils' own forces: 0.0)
-   the rudder's moment at stall (14° to the water) at this speed: 648 N·m;  the turning moment the rudder holds now: 225 N·m
-   rudder 30° to bear away and sheet eased to 60°, weight held: from 45° to the wind, 90° after 1.8 s, least 45°, most 128°, after 10 s 107° at 1.98 kn, largest heel 90°
+   steady: speed 5.20 kn, leeway 3.9°, heel 13.3° (target 10°), hike 0.95, sheet 26°, flat 1.00, twist 0.00;  helm 3.6° (rudder meets the water at 5.7°)
+   sail force: side 291 N, drive 148 N;  centre of effort 0.13 m ahead of and 1.53 m to leeward of the centre of mass;  board's centre of pressure 0.39 m ahead, rudder's -1.74 m;  mast bend carries the force 28 cm aft
+   yaw moments: sail 187, hull cross-flow -1, board 85, rudder -221, wind drag -20, hull hydrodynamics -24 (its side force and Munk moment 21, resistance -44), other -2;  total 5   (taps against the foils' own forces: 0.0)
+   the rudder's moment at stall (14° to the water) at this speed: 563 N·m;  the turning moment the rudder holds now: 221 N·m
+   rudder 30° to bear away and sheet eased to 60°, weight held: from 45° to the wind, 90° after 2.0 s, least 45°, most 111°, after 10 s 98° at 0.74 kn, largest heel 90°
 
 4. 45°, heel 20°, then bear away: rudder 30°
-   steady: speed 3.92 kn, leeway 5.3°, heel 21.7° (target 20°), hike 0.79, sheet 15°, flat 1.00, twist 0.00;  helm 24.3° (rudder meets the water at 23.8°)
-   sail force: side 278 N, drive 131 N;  centre of effort 0.09 m ahead of and 1.55 m to leeward of the centre of mass;  board's centre of pressure 0.37 m ahead, rudder's -1.75 m;  mast bend carries the force 29 cm aft
-   yaw moments: sail 180, hull cross-flow 0, board 51, rudder -225, wind drag -8, hull hydrodynamics 7 (its side force and Munk moment 23, resistance -16), other -2;  total 3   (taps against the foils' own forces: 0.0)
-   the rudder's moment at stall (14° to the water) at this speed: 237 N·m;  the turning moment the rudder holds now: 225 N·m
-   rudder 30° to bear away, sheet and weight held: from 44° to the wind, 90° after 4.4 s, least 43°, most 180°, after 10 s 128° at 3.54 kn, largest heel 90°
+   steady: speed 1.39 kn, leeway 105.4°, heel 20.1° (target 20°), hike 0.39, sheet 8°, flat 1.00, twist 0.00;  helm 30.0° (rudder meets the water at 142.5°)
+   sail force: side 167 N, drive 25 N;  centre of effort 0.14 m ahead of and 1.12 m to leeward of the centre of mass;  board's centre of pressure 0.38 m ahead, rudder's -1.74 m;  mast bend carries the force 17 cm aft
+   yaw moments: sail 6, hull cross-flow -3, board 38, rudder -29, wind drag -2, hull hydrodynamics -9 (its side force and Munk moment -9, resistance 0), other 1;  total 1   (taps against the foils' own forces: 0.0)
+   the rudder's moment at stall (14° to the water) at this speed: 3 N·m;  the turning moment the rudder holds now: 29 N·m
+   rudder 30° to bear away, sheet and weight held: from 22° to the wind, never reached 90°, least 21°, most 24°, after 10 s 24° at 1.55 kn, largest heel 23°
 
 5. 45°, heel 20°, then bear away: rudder 30° and ease
-   steady: speed 3.92 kn, leeway 5.3°, heel 21.7° (target 20°), hike 0.79, sheet 15°, flat 1.00, twist 0.00;  helm 24.3° (rudder meets the water at 23.9°)
-   sail force: side 278 N, drive 131 N;  centre of effort 0.09 m ahead of and 1.55 m to leeward of the centre of mass;  board's centre of pressure 0.37 m ahead, rudder's -1.75 m;  mast bend carries the force 29 cm aft
-   yaw moments: sail 179, hull cross-flow 0, board 51, rudder -225, wind drag -8, hull hydrodynamics 7 (its side force and Munk moment 23, resistance -16), other -2;  total 3   (taps against the foils' own forces: 0.0)
-   the rudder's moment at stall (14° to the water) at this speed: 237 N·m;  the turning moment the rudder holds now: 225 N·m
-   rudder 30° to bear away and sheet eased to 60°, weight held: from 44° to the wind, 90° after 5.2 s, least 43°, most 112°, after 10 s 112° at 1.11 kn, largest heel 90°
+   steady: speed 1.39 kn, leeway 105.1°, heel 20.1° (target 20°), hike 0.39, sheet 8°, flat 1.00, twist 0.00;  helm 30.0° (rudder meets the water at 142.2°)
+   sail force: side 167 N, drive 25 N;  centre of effort 0.14 m ahead of and 1.12 m to leeward of the centre of mass;  board's centre of pressure 0.38 m ahead, rudder's -1.74 m;  mast bend carries the force 17 cm aft
+   yaw moments: sail 6, hull cross-flow -3, board 38, rudder -29, wind drag -3, hull hydrodynamics -9 (its side force and Munk moment -9, resistance 0), other 1;  total 1   (taps against the foils' own forces: 0.0)
+   the rudder's moment at stall (14° to the water) at this speed: 3 N·m;  the turning moment the rudder holds now: 29 N·m
+   rudder 30° to bear away and sheet eased to 60°, weight held: from 22° to the wind, 90° after 8.3 s, least 21°, most 100°, after 10 s 100° at 1.04 kn, largest heel 90°
 
 6. 45°, heel 30°, then rudder let go
-   steady: speed 1.20 kn, leeway 83.8°, heel 32.6° (target 30°), hike 0.26, sheet 9°, flat 1.00, twist 0.00;  helm 30.0° (rudder meets the water at 109.1°)
-   sail force: side 101 N, drive 15 N;  centre of effort 0.21 m ahead of and 1.49 m to leeward of the centre of mass;  board's centre of pressure 0.36 m ahead, rudder's -1.75 m;  mast bend carries the force 11 cm aft
-   yaw moments: sail 1, hull cross-flow -2, board 21, rudder -19, wind drag -1, hull hydrodynamics 4 (its side force and Munk moment 4, resistance 0), other -1;  total 2   (taps against the foils' own forces: 0.0)
-   the rudder's moment at stall (14° to the water) at this speed: 0 N·m;  the turning moment the rudder holds now: 19 N·m
-   rudder let go: from 22° to the wind, never reached 90°, least 21°, most 40°, after 10 s 39° at 1.86 kn, largest heel 90°
+   steady: speed 1.59 kn, leeway 118.2°, heel 31.5° (target 30°), hike 0.49, sheet 10°, flat 1.00, twist 0.00;  helm 20.1° (rudder meets the water at 147.6°)
+   sail force: side 154 N, drive 33 N;  centre of effort 0.16 m ahead of and 1.60 m to leeward of the centre of mass;  board's centre of pressure 0.36 m ahead, rudder's -1.76 m;  mast bend carries the force 18 cm aft
+   yaw moments: sail 28, hull cross-flow -4, board 38, rudder -29, wind drag -3, hull hydrodynamics -25 (its side force and Munk moment -26, resistance 0), other -2;  total 3   (taps against the foils' own forces: 0.0)
+   the rudder's moment at stall (14° to the water) at this speed: 7 N·m;  the turning moment the rudder holds now: 29 N·m
+   rudder let go: from 21° to the wind, never reached 90°, least 21°, most 57°, after 10 s 56° at 2.83 kn, largest heel 90°
 
 7. 45°, heel 30°, then bear away: rudder 30° and ease
-   steady: speed 1.20 kn, leeway 83.0°, heel 32.5° (target 30°), hike 0.27, sheet 9°, flat 1.00, twist 0.00;  helm 30.0° (rudder meets the water at 108.2°)
-   sail force: side 102 N, drive 15 N;  centre of effort 0.21 m ahead of and 1.48 m to leeward of the centre of mass;  board's centre of pressure 0.36 m ahead, rudder's -1.75 m;  mast bend carries the force 12 cm aft
-   yaw moments: sail 1, hull cross-flow -2, board 21, rudder -20, wind drag -1, hull hydrodynamics 4 (its side force and Munk moment 4, resistance 0), other -1;  total 2   (taps against the foils' own forces: 0.0)
-   the rudder's moment at stall (14° to the water) at this speed: 0 N·m;  the turning moment the rudder holds now: 20 N·m
-   rudder 30° to bear away and sheet eased to 60°, weight held: from 21° to the wind, never reached 90°, least 21°, most 71°, after 10 s 71° at 1.21 kn, largest heel 30°
+   steady: speed 1.60 kn, leeway 119.1°, heel 31.3° (target 30°), hike 0.49, sheet 10°, flat 1.00, twist 0.00;  helm 20.6° (rudder meets the water at 149.1°)
+   sail force: side 155 N, drive 32 N;  centre of effort 0.16 m ahead of and 1.59 m to leeward of the centre of mass;  board's centre of pressure 0.36 m ahead, rudder's -1.76 m;  mast bend carries the force 18 cm aft
+   yaw moments: sail 27, hull cross-flow -4, board 38, rudder -29, wind drag -3, hull hydrodynamics -26 (its side force and Munk moment -26, resistance 0), other -2;  total 2   (taps against the foils' own forces: 0.0)
+   the rudder's moment at stall (14° to the water) at this speed: 7 N·m;  the turning moment the rudder holds now: 29 N·m
+   rudder 30° to bear away and sheet eased to 60°, weight held: from 21° to the wind, never reached 90°, least 21°, most 82°, after 10 s 82° at 3.40 kn, largest heel 39°
 
 8. 45°, heel 10°, Flat 0.6, Twist 0.3
-   steady: speed 4.67 kn, leeway 3.6°, heel 10.2° (target 10°), hike 0.46, sheet 8°, flat 0.60, twist 0.30;  helm 1.0° (rudder meets the water at 2.6°)
-   sail force: side 224 N, drive 92 N;  centre of effort 0.18 m ahead of and 0.70 m to leeward of the centre of mass;  board's centre of pressure 0.39 m ahead, rudder's -1.74 m;  mast bend carries the force 14 cm aft
-   yaw moments: sail 23, hull cross-flow 0, board 71, rudder -86, wind drag -6, hull hydrodynamics -3 (its side force and Munk moment 16, resistance -19), other 0;  total 0   (taps against the foils' own forces: 0.0)
-   the rudder's moment at stall (14° to the water) at this speed: 469 N·m;  the turning moment the rudder holds now: 86 N·m
+   steady: speed 4.84 kn, leeway 3.5°, heel 11.0° (target 10°), hike 0.66, sheet 8°, flat 0.60, twist 0.30;  helm 2.5° (rudder meets the water at 3.6°)
+   sail force: side 291 N, drive 126 N;  centre of effort 0.15 m ahead of and 0.84 m to leeward of the centre of mass;  board's centre of pressure 0.39 m ahead, rudder's -1.74 m;  mast bend carries the force 17 cm aft
+   yaw moments: sail 62, hull cross-flow 0, board 94, rudder -130, wind drag -15, hull hydrodynamics -11 (its side force and Munk moment 17, resistance -28), other 0;  total 0   (taps against the foils' own forces: 0.0)
+   the rudder's moment at stall (14° to the water) at this speed: 501 N·m;  the turning moment the rudder holds now: 130 N·m
 
 9. 70°, flat boat
-   steady: speed 6.78 kn, leeway 1.5°, heel 2.8° (target 0°), hike 0.99, sheet 37°, flat 1.00, twist 0.00;  helm 1.8° (rudder meets the water at 2.4°)
-   sail force: side 256 N, drive 213 N;  centre of effort 0.27 m ahead of and 1.29 m to leeward of the centre of mass;  board's centre of pressure 0.40 m ahead, rudder's -1.73 m;  mast bend carries the force 21 cm aft
-   yaw moments: sail 207, hull cross-flow 0, board 59, rudder -190, wind drag -10, hull hydrodynamics -65 (its side force and Munk moment 11, resistance -77), other 0;  total 0   (taps against the foils' own forces: 0.0)
-   the rudder's moment at stall (14° to the water) at this speed: 1080 N·m;  the turning moment the rudder holds now: 190 N·m
+   steady: speed 6.74 kn, leeway 1.2°, heel 3.1° (target 0°), hike 1.00, sheet 42°, flat 1.00, twist 0.00;  helm 2.2° (rudder meets the water at 2.6°)
+   sail force: side 251 N, drive 225 N;  centre of effort 0.34 m ahead of and 1.36 m to leeward of the centre of mass;  board's centre of pressure 0.40 m ahead, rudder's -1.73 m;  mast bend carries the force 18 cm aft
+   yaw moments: sail 219, hull cross-flow 0, board 66, rudder -198, wind drag -20, hull hydrodynamics -67 (its side force and Munk moment 10, resistance -76), other 0;  total -1   (taps against the foils' own forces: 0.0)
+   the rudder's moment at stall (14° to the water) at this speed: 1064 N·m;  the turning moment the rudder holds now: 198 N·m
 
 10. 70°, heel 20°, then bear away: rudder 30°
-   steady: speed 6.46 kn, leeway 0.6°, heel 21.1° (target 20°), hike 0.64, sheet 27°, flat 1.00, twist 0.00;  helm 4.8° (rudder meets the water at 5.2°)
-   sail force: side 236 N, drive 204 N;  centre of effort 0.11 m ahead of and 1.67 m to leeward of the centre of mass;  board's centre of pressure 0.40 m ahead, rudder's -1.73 m;  mast bend carries the force 28 cm aft
-   yaw moments: sail 315, hull cross-flow 0, board 40, rudder -288, wind drag -13, hull hydrodynamics -55 (its side force and Munk moment 7, resistance -62), other 0;  total -1   (taps against the foils' own forces: 0.0)
-   the rudder's moment at stall (14° to the water) at this speed: 826 N·m;  the turning moment the rudder holds now: 288 N·m
-   rudder 30° to bear away, sheet and weight held: from 70° to the wind, 90° after 0.9 s, least 70°, most 180°, after 10 s 145° at 2.86 kn, largest heel 90°
+   steady: speed 3.60 kn, leeway 6.8°, heel 21.8° (target 20°), hike 0.72, sheet 29°, flat 1.00, twist 0.00;  helm 30.0° (rudder meets the water at 33.1°)
+   sail force: side 231 N, drive 140 N;  centre of effort 0.24 m ahead of and 1.75 m to leeward of the centre of mass;  board's centre of pressure 0.36 m ahead, rudder's -1.76 m;  mast bend carries the force 25 cm aft
+   yaw moments: sail 192, hull cross-flow 0, board 54, rudder -220, wind drag -18, hull hydrodynamics 14 (its side force and Munk moment 25, resistance -11), other -6;  total 15   (taps against the foils' own forces: 0.0)
+   the rudder's moment at stall (14° to the water) at this speed: 189 N·m;  the turning moment the rudder holds now: 220 N·m
+   rudder 30° to bear away, sheet and weight held: from 47° to the wind, 90° after 5.1 s, least 33°, most 180°, after 10 s 127° at 4.22 kn, largest heel 89°
 
 11. nearly stopped at 20°, sheet 15°: rudder 30° to bear away
-   rudder over to bear away (reversed going backwards), sheet held, boat kept level: from 20° to the wind, never reached 90°, least 20°, most 59°, after 12 s 59° at 4.28 kn, largest heel 7°
+   rudder over to bear away (reversed going backwards), sheet held, boat kept level: from 20° to the wind, never reached 90°, least 20°, most 32°, after 12 s 31° at 1.79 kn, largest heel 8°
 
 12. nearly stopped at 20°, sheet let right out: rudder 30° to bear away
-   sheet let out, rudder over to bear away (reversed going backwards), boat kept level: from 20° to the wind, 90° after 9.0 s, least 20°, most 95°, after 12 s 94° at 0.57 kn, largest heel 5°
+   sheet let out, rudder over to bear away (reversed going backwards), boat kept level: from 20° to the wind, 90° after 7.4 s, least 20°, most 96°, after 12 s 96° at 0.95 kn, largest heel 5°
 
 13. nearly stopped at 50°, sheet 15°, rudder in the middle
-   rudder in the middle, sheet held, boat kept level: from 50° to the wind, never reached 90°, least 22°, most 50°, after 12 s 25° at 1.93 kn, largest heel 12°
+   rudder in the middle, sheet held, boat kept level: from 50° to the wind, never reached 90°, least 20°, most 50°, after 12 s 26° at 1.75 kn, largest heel 15°
