@@ -67,6 +67,9 @@ public class BoatControls : MonoBehaviour
 #endif
     [Tooltip("Heel to leeward the auto-sailor aims for (degrees). Chosen: a nearly flat boat.")]
     [Range(0f, 20f)] public float autoHeel = 5f;
+    [Tooltip("On: when the bow goes through the wind the auto-sailor moves straight to the new side (its built-up hike is " +
+             "mirrored). Off: it waits for the boat to heel on the new tack (before 2026-12-05).")]
+    public bool crossOnTack = true;
 
     [Header("Auto-trim")]
     [Tooltip("Flat, Twist and the centreboard set themselves (sheet and steering stay with you): the board goes up off the " +
@@ -146,6 +149,7 @@ public class BoatControls : MonoBehaviour
 
     float _hike, _hikeVelocity, _rudderRate, _rudderSide;
     float _autoHikeSum, _trimEffort;
+    float _windSide;   // which side the wind was last clearly on (+1 / -1, 0 = not known), for the auto-sailor's tack
     bool _autoWas, _trimWas;
     Rigidbody _rb;
     HullHydrodynamics _hydro;
@@ -162,7 +166,7 @@ public class BoatControls : MonoBehaviour
     }
 
     // a test run switches the controls off and moves the sailor itself: no leftover motion afterwards
-    void OnDisable() { _hikeVelocity = 0f; _rudderRate = 0f; _rudderSide = 0f; _autoWas = false; _trimWas = false; }
+    void OnDisable() { _hikeVelocity = 0f; _rudderRate = 0f; _rudderSide = 0f; _autoWas = false; _trimWas = false; _windSide = 0f; }
 
     // Flat and Twist from one depowering effort, built up while the boat heels past depowerHeel and let off below it
     // (SpeedTest.Depower: flatten to 0.6, then twist to 0.19; the sheet part is left to you). The board by the true wind angle.
@@ -211,7 +215,16 @@ public class BoatControls : MonoBehaviour
             {
                 Vector3 across = Vector3.Cross(Vector3.up, Vector3.ProjectOnPlane(_buoy.HullForward, Vector3.up).normalized);
                 float a = weather.windDirection * Mathf.Deg2Rad;
-                leeward = Mathf.Clamp(3f * Vector3.Dot(across, new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a))), -1f, 1f);
+                float side = Vector3.Dot(across, new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)));
+                leeward = Mathf.Clamp(3f * side, -1f, 1f);
+                // the bow has gone through the wind (tack or gybe): the sailor crosses to the new side now, as sailors do,
+                // instead of waiting for the slow part below to unwind while the boat lies over on the new tack
+                if (Mathf.Abs(side) > 0.1f)
+                {
+                    float now = Mathf.Sign(side);
+                    if (crossOnTack && _autoWas && _windSide != 0f && now != _windSide) _autoHikeSum = -_autoHikeSum;
+                    _windSide = now;
+                }
             }
             float error = _buoy.HeelDeg + leeward * autoHeel;
             float rollRate = Vector3.Dot(_rb.angularVelocity, _buoy.HullForward) * Mathf.Rad2Deg;

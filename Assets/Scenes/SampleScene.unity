@@ -3209,11 +3209,12 @@ MonoBehaviour:
     luffEmptyDeg: 0
     luffFullDeg: 10
     refillTime: 0.3
-    maxLift: 1.47
-    maxLiftLossPerDeg: 0.0082
-    stallStartDeg: 14
-    stallWidthDeg: 50
-    viscousDrag: 0.042
+    liftKnee: 2
+    maxLift: 1.67
+    maxLiftLossPerDeg: 0.0105
+    stallStartDeg: 20
+    stallWidthDeg: 45
+    viscousDrag: 0.032
     plateForce: 1.378
     mastPullAt4: 0.094
     mastPullAt7: 0.23

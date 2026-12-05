@@ -114,6 +114,24 @@ Modelling and benchmark changes, in the order they were made. Repository houseke
   was removed): cross flow +0.16 kn at 9 kn upwind (4.77; Day 4.90, measured 4.88), -0.04 at 9 kn 150°, +0.45 at 15 kn
   upwind (5.49; Day 5.25). No wind drag at all +0.60 / -0.08 / +1.20. Depowering with the sheet alone is now -0.28 kn
   at 15 kn (was 0.00). Default model unchanged; graded tests not rerun.
+- 2026-12-05 Sail lift bends over to its maximum instead of stopping dead at it (`SailWing.liftKnee` = 2, chosen; 0 =
+  the hard cap, with its old fitted values in the tooltip; `docs/sail-model.md` section 2). With the hard cap the side
+  force close-hauled hardly changed between sheet 0 and 20° and then collapsed in the last few degrees before the luff,
+  so the sheet barely depowered. Now, at 32° apparent wind, side force falls 1.35 -> 1.04 -> 0.94 at sheet 0 / 16 /
+  20° while drive stays 0.54 -> 0.50 -> 0.45. Refit to the ORC table (fitted): CLmax 1.67 (was 1.47), loss 0.0105 per
+  degree (0.0082), stall 20° (14°), width 45° (50°), CDv 0.032 (0.042); upwind fit error 0.14 (0.46), tunnel 22/22.
+  The refit range of the loss was widened to 0.016 (the best fits sat at the old limit 0.010). Results: sail
+  aerodynamics 96.0 %, 52/52, tunnel 93.4 % (was 95.9 %, 93.8 %); offline copy within 0.007 of Unity. Speed 95.4 %,
+  17/17 (95.5 %); legs within 0.12 kn, the automatic sailor now trims 1 to 2° tighter upwind. Tack comparison 65.1 %,
+  2/5 (65.2 %, 3/5), run together with the two test-sailor changes below: largest heel after the flat-water tack 11°
+  (32°), no flat-water or second wave case went backwards, weather helm before the tack 3.2° (4.1°), but exit / entry
+  speed 0.67 (0.70) and the course change 89° (96°; study 80°). The second flat-water case (rudder 30°, ungraded)
+  turned 109°. The sail-only change was not run on its own.
+- 2026-12-05 Test sailors: the automatic sailor (`BoatControls.crossOnTack`, on) moves its weight to the new windward
+  side when the wind crosses the bow instead of hiking out on the old side until the heel builds; the tack
+  comparison's sailor crosses at 1.8 per second (`TackTest.hikeRate`, was 0.7, chosen). Before, the boat lay over 25 to
+  32° after the tack while the sailor was still crossing. Results are in the entry above. Not repeated: hydrostatics,
+  hydrodynamics, tack test (7), speed variants (8), probes.
 
 
 - 2026-12-04 Camera rewritten (`MainCamera`): it now swings round behind the bow (some course over ground, a lead into turns), so it no longer ends up beside or in front of the boat after a tack. The look-ahead is in metres from seconds of travel (2 to 10 m), the distance grows to keep every target on screen, and buoys, start pins and the goal near the boat and ahead are added and faded out automatically. Right mouse drag looks around, scroll zooms. No effect on the physics or tests.

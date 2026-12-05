@@ -44,16 +44,22 @@ public class SailWing
              "behaviour before 2026-12-05). Assumed, not measured.")]
     [Range(0f, 2f)] public float refillTime = 0.3f;
 
+    [Tooltip("How gradually lift bends over to its maximum: lift = linear·max / (linear^n + max^n)^(1/n). 2 = a rounded " +
+             "curve, so easing the sheet takes power off step by step, as on a twisted soft sail (chosen 2026-12-05). " +
+             "0 = the hard cap used before, where lift stayed at its maximum down to the luff (then refit to maxLift 1.47, " +
+             "loss 0.0082, stall 14 / 50, viscous 0.042).")]
+    [Range(0f, 8f)] public float liftKnee = 2f;
+
     [Header("Fitted to the ORC mainsail table (Day 2017)")]
     [Tooltip("Largest lift coefficient with the boom on the centreline.")]
-    [Min(0.5f)] public float maxLift = 1.47f;
+    [Min(0.5f)] public float maxLift = 1.67f;
     [Tooltip("Maximum lift lost per degree the boom is eased (the sail twists open).")]
-    [Min(0f)] public float maxLiftLossPerDeg = 0.0082f;
+    [Min(0f)] public float maxLiftLossPerDeg = 0.0105f;
     [Tooltip("Angle of attack (degrees) where the flow starts to separate, and the width of the change to a plate.")]
-    [Min(0f)] public float stallStartDeg = 14f;
-    [Min(1f)] public float stallWidthDeg = 50f;
+    [Min(0f)] public float stallStartDeg = 20f;
+    [Min(1f)] public float stallWidthDeg = 45f;
     [Tooltip("Drag coefficient of the attached sail without induced drag.")]
-    [Min(0f)] public float viscousDrag = 0.042f;
+    [Min(0f)] public float viscousDrag = 0.032f;
 
     [Header("Fitted to the ILCA 7 wind tunnel")]
     [Tooltip("Force coefficient across the chord in separated flow.")]
@@ -143,7 +149,11 @@ public class SailWing
         filled = Blend(luffEmptyDeg, Mathf.Max(luffFullDeg, luffEmptyDeg + 0.5f), alphaDeg);
         if (filled > before) filled = Mathf.Lerp(before, filled, refillShare);
         float cap = Mathf.Max(0.5f, maxLift - maxLiftLossPerDeg * Mathf.Abs(boomDeg));
-        float lift = Mathf.Min(LiftSlope * (alpha + camberEffect * 2f * depth), cap) * filled * flat;
+        float linear = Mathf.Max(0f, LiftSlope * (alpha + camberEffect * 2f * depth));
+        float shaped = liftKnee > 0f
+            ? linear * cap / Mathf.Pow(Mathf.Pow(linear, liftKnee) + Mathf.Pow(cap, liftKnee), 1f / liftKnee)
+            : Mathf.Min(linear, cap);
+        float lift = shaped * filled * flat;
         float induced = (1f + twistDrag * twist * twist) / (Mathf.PI * aspectRatio) + 0.005f;
         float drag = viscousDrag + lift * lift * induced + 0.08f * (1f - filled);
         Vector3 attached = liftDir * lift + wind * drag;
