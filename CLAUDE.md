@@ -39,6 +39,7 @@ Details: `docs/` (`architecture`, `test-suite`, `hydrodynamics`, `sail-model`), 
 - Tack comparison at the study's 17.9 kn (author's choice). Uniform wind put the approach in a slow, high state (3.1 kn,
   7.5° leeway, 47.6 %); the hull carry-over of board lift (Day's method) took it out: 4.0 kn, 79.7 %, helm 4.05°.
   Open: mean speed and recovery time outside the limit; the approach state is sensitive (`docs/test-suite.md`).
+  Force split (2026-12-05): wind on hull, mast and sailor is the largest drag in the tack (`docs/test-suite.md`).
 - Open: luffing range. 0 to 15 / 20° were tried (with the gradient): the tack comparison fell to 67 / 20 %.
 - Open: helm probe (14 kn, uniform wind, 2026-12-05): at 20° heel (45° and 70° off the wind) and 30° the boat rounds up
   and stalls with full rudder; with the gradient 20° held. Carry-over off changes neither (`docs/test-suite.md`).

@@ -23,7 +23,10 @@ using UnityEngine;
 ///                              and the water's added mass in sway.
 ///   yaw moments                of rudder, centreboard and sail about the centre of mass, + = helping the turn.
 ///
-/// Output: BuoyancyTests/tack_report.txt, tack.csv (one line per case), tack_series.csv.
+/// Output: BuoyancyTests/tack_report.txt, tack.csv (one line per case), tack_series.csv. The series also carries the
+/// running impulse (N·s) of every force along the velocity, read per physics step (HelmTap*), so any stretch of a tack can
+/// be split: change in speed x mass = I_all = the sum of the others, except the rudder and board columns, which together
+/// are the foils.
 ///
 /// Paper mode (Run Tack Comparison): the conditions of an on-water study of an elite ILCA 7 sailor (Semb et al. 2025,
 /// Appl. Sci. 15, 8629): wind 9.2 m/s taken as the 10 m wind with Wind Gradient on, rudder to the 42° their traces
@@ -112,6 +115,8 @@ public class TackTest : MonoBehaviour
     HullBuoyancy _hull; Rigidbody _rb; BoomRig _rig; SailCloth _cloth; SailorPose _sailor; FoilForces _foils;
     WeatherController _weather; HullHydrodynamics _hydro;
     FoilForces.Foil _rudder, _board;
+    HelmTap _tHull, _tFoils, _tWind, _tHydro, _tAll;     // the force on the boat, read between the force scripts
+    T Tap<T>() where T : HelmTap { var t = GetComponent<T>(); return t != null ? t : gameObject.AddComponent<T>(); }
     readonly StringBuilder _rep = new StringBuilder(), _table = new StringBuilder(), _series = new StringBuilder();
     string _dir;
     float _oldRudder, _oldSheet, _oldHike, _oldBoard, _oldFlat, _oldTwist;
@@ -151,6 +156,8 @@ public class TackTest : MonoBehaviour
         _oldFlat = _rig.wing.flat; _oldTwist = _rig.wing.twist;
         _rig.wing.flat = sailFlat; _rig.wing.twist = sailTwist;
         _begun = true;
+        _tHull = Tap<HelmTapAfterHull>(); _tFoils = Tap<HelmTapAfterFoils>(); _tWind = Tap<HelmTapAfterWindage>();
+        _tHydro = Tap<HelmTapAfterHydro>(); _tAll = Tap<HelmTapAfterAll>();
         Line($"   wind {WindKnots:F1} kn, the same at every height, boat {_rb.mass:F0} kg, close-hauled {CloseHauled:F0}° off the wind over ground, board down");
         Line($"   sail held flat {sailFlat:F2}, twist {sailTwist:F2} (set before the tack; 1.00 and 0 = the sail as full as before)");
         Line($"   rudder to the case's angle at {rudderRate:F0}°/s and held; weight across at {hikeRate:F1}/s; rudder reversed if the boat goes backwards");
@@ -159,7 +166,8 @@ public class TackTest : MonoBehaviour
         _table.AppendLine("case,sea,rudder_deg,sheet,weight,clean,through_wind,new_course,knockdown,t_knockdown_s,went_backwards,t_head_to_wind_s,t_new_course_s,speed_start_kn,speed_head_to_wind_kn,speed_lowest_forward_kn," +
                           "speed_after_kn,max_heel_to_head_wind_deg,max_heel_deg,peak_yaw_rate_deg_s,furthest_deg,rudder_attack_first2s_deg,window_s,lost_total_kn,lost_hull_kn,lost_rudder_kn,lost_board_kn,lost_sail_kn,lost_other_kn," +
                           "moment_rudder_Nm,moment_board_Nm,moment_sail_Nm");
-        _series.AppendLine("case,t,twa_deg,speed_kn,forward_kn,yaw_rate_deg_s,rudder_deg,rudder_attack_deg,heel_deg,hike,sheet_deg,hull_N,rudder_N,board_N,sail_N,rudder_Nm,board_Nm,sail_Nm");
+        _series.AppendLine("case,t,twa_deg,speed_kn,forward_kn,yaw_rate_deg_s,rudder_deg,rudder_attack_deg,heel_deg,hike,sheet_deg,hull_N,rudder_N,board_N,sail_N,rudder_Nm,board_Nm,sail_Nm," +
+                           "mass_kg,board_attack_deg,I_sail,I_board_lift,I_board_drag,I_rudder_lift,I_rudder_drag,I_resist,I_hull_side,I_cross_flow,I_wind,I_added_mass,I_all");
         return true;
     }
 
@@ -250,6 +258,7 @@ public class TackTest : MonoBehaviour
             float window = 0f, windowEndSpeed = float.NaN;
             Vector3 vPrev = Flat(_rb.linearVelocity);
             int step = 0;
+            var imp = new double[11];        // N·s along the velocity since 1 s before the rudder moves, in the columns' order
             var track = new System.Collections.Generic.List<Vector3>();   // (time from the rudder moving, speed over ground m/s, course °)
             var before = new Mean(); float helmLow = float.MaxValue, helmHigh = float.MinValue;
 
@@ -290,6 +299,21 @@ public class TackTest : MonoBehaviour
                 float boardM = fBoard == Vector3.zero ? 0f : Vector3.Cross(_board.centreOfPressure - com, fBoard).y;
                 float sailM = Vector3.Cross(sailPoint - com, fSail).y;
                 vPrev = v;
+                if (t >= start - 1f)
+                {
+                    float Along(Vector3 force) => Vector3.Dot(force, along);
+                    float sail = Along(fSail);
+                    float[] part =
+                    {
+                        sail, Along(_board.lift), Along(_board.drag), Along(_rudder.lift), Along(_rudder.drag), hullN,
+                        Along(_tHydro.Force - _tWind.Force) - hullN,       // the hull's side force (in waves: heave forces leaning too)
+                        Along(_tHull.Force) - sail,                        // water crossing the hull sideways (in waves: wave slope too)
+                        Along(_tWind.Force - _tFoils.Force),               // wind on hull, mast and sailor
+                        Along(_tAll.Force - _tHydro.Force),                // the added-mass correction (and the rig in the water)
+                        Along(_tAll.Force)                                 // everything: mass x change of speed
+                    };
+                    for (int i = 0; i < part.Length; i++) imp[i] += part[i] * dt;
+                }
                 heelRate = Mathf.Lerp(heelRate, (_hull.HeelDeg - heelPrev) / dt, 0.2f);
                 heelPrev = _hull.HeelDeg;
 
@@ -359,7 +383,8 @@ public class TackTest : MonoBehaviour
                 if (step++ % 5 == 0 && t >= start - 1f)
                     _series.AppendLine(string.Join(",", id.ToString(Inv), F(t - start), F(twa, "F1"), F(kn), F(u / Knot), F(yaw, "F1"), F(_foils.rudderAngle, "F1"),
                                                    F(_rudder.angleOfAttackDeg, "F1"), F(heel, "F1"), F(_sailor.hike), F(_rig.sheetMaxAngle, "F1"),
-                                                   F(hullN, "F0"), F(rudderN, "F0"), F(boardN, "F0"), F(sailN, "F0"), F(rudderM, "F0"), F(boardM, "F0"), F(sailM, "F0")));
+                                                   F(hullN, "F0"), F(rudderN, "F0"), F(boardN, "F0"), F(sailN, "F0"), F(rudderM, "F0"), F(boardM, "F0"), F(sailM, "F0"),
+                                                   F(_rb.mass, "F1"), F(_board.angleOfAttackDeg, "F1"), string.Join(",", System.Array.ConvertAll(imp, x => F((float)x, "F1")))));
 
                 if (float.IsNaN(_rb.position.y)) break;
                 if (done && t - tEnd >= After) { speedAfter = kn; break; }

@@ -444,6 +444,29 @@ entry 0.76 (80 %), mean / entry 0.74 (outside), back to 80 % in 9.2 s (outside),
 lower) and a 13 % stronger board moved it from one to the other, so the helm jump (1.2 to 4.05°) is far larger than
 the 0.7 to 0.9° the same change gives in the speed test. Treat the helm agreement as a hint, not a match.
 
+**2026-12-05 17:05, every force logged through the tack** (the series now carries the running impulse of each force;
+no model change): 79.4 %, 3/5. Flat water, 42° of rudder, speed change in knots from the rudder moving to the slowest
+point (3.5 s) and from there to 12 s; steady force before the tack in newtons (negative = holds the boat back):
+
+| Force along the boat's velocity | Steady N | To slowest | Slowest to 12 s |
+| --- | --- | --- | --- |
+| Wind on hull, mast and sailor | -69 | -2.91 | -4.73 |
+| Sail | +140 | +0.22 | +10.66 |
+| Hull resistance | -33 | -0.43 | -1.16 |
+| Centreboard, drag / lift | -21 / -2 | -0.94 / +0.77 | -2.67 / +0.85 |
+| Rudder, drag / lift | -6 / -6 | -0.53 / +0.36 | -0.66 / +0.66 |
+| Hull side force and cross-flow | -1 | -0.35 | -0.49 |
+| Water's added mass | 0 | +0.56 | -0.71 |
+| Total | +1 | -3.25 | +1.75 |
+
+The measured change of speed is -3.16 and +1.85 (the forces are taken along the velocity at the start of each step).
+
+- Wind on hull, mast and sailor is the largest drag, before and during the tack: twice the hull resistance when steady.
+  It gets the full 17.9 kn at 0.2 to 1 m above the water.
+- In the recovery the automatic sailor also loses drive: it has eased the sheet to 56° and pulls it back in at 30°/s,
+  and from about 8 s it points near 30° off the wind instead of 40°, where the sail gives 54 to 89 N against 140 N.
+  These are the test's sailor, not the model; their share was not measured by changing them.
+
 Run of 2026-12-04: grade 93.1 % (86.6 %), 5/5 within limit both times. Course change 80° (88°; not graded, and now close by construction).
 The speed no longer drops below 80 % again after recovering (before: until about 12 s into the window). The 30° tack
 recovers in 7.9 s.
