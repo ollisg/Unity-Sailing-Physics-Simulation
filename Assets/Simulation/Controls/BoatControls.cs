@@ -61,7 +61,7 @@ public class BoatControls : MonoBehaviour
     [Header("Auto-sailor")]
     [Tooltip("The sailor hikes to hold the heel below and moves to the seat the towing tank found easiest for the speed. " +
              "Steering and sail trim stay with you.")]
-    public bool autoSailor = false;
+    public bool autoSailor = true;
 #if ENABLE_INPUT_SYSTEM
     public Key autoSailorKey = Key.H;
 #endif
@@ -72,7 +72,7 @@ public class BoatControls : MonoBehaviour
     [Tooltip("Flat, Twist and the centreboard set themselves (sheet and steering stay with you): the board goes up off the " +
              "wind, and once the boat heels past Depower Heel the sail is flattened, then twisted, in the order of the speed " +
              "test's sailor (after Day 2017). It fills again when the heel drops.")]
-    public bool autoTrim = false;
+    public bool autoTrim = true;
 #if ENABLE_INPUT_SYSTEM
     public Key autoTrimKey = Key.T;
 #endif
@@ -102,7 +102,8 @@ public class BoatControls : MonoBehaviour
     [Min(0f)] public float rudderMaxRate = 80f;
     [Tooltip("How quickly the rudder rate builds up while the key is held (degrees per second²).")]
     [Min(0f)] public float rudderAcceleration = 180f;
-    [Range(0f, 35f)] public float maxRudderAngle = 30f;
+    [Tooltip("Largest rudder angle to the hull, either side (degrees). Chosen: 60. Past about 14° to the water the blade stalls and turns mostly by braking.")]
+    [Range(0f, 90f)] public float maxRudderAngle = 60f;
     [Tooltip("Rudder centring with the keys let go (degrees per second). 0 = it stays put. Chosen, for feel: a real tiller " +
              "let go does not centre itself like this.")]
     [Min(0f)] public float rudderCentringRate = 15f;

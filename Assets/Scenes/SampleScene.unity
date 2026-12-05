@@ -3323,10 +3323,10 @@ MonoBehaviour:
   seatForwardKey: 63
   seatAftKey: 64
   moveSpeed: 0.5
-  autoSailor: 0
+  autoSailor: 1
   autoSailorKey: 22
   autoHeel: 5
-  autoTrim: 0
+  autoTrim: 1
   autoTrimKey: 34
   depowerHeel: 8
   autoBoardUp: {x: 0.25, y: 0.5}
@@ -3340,7 +3340,7 @@ MonoBehaviour:
   rudderStartRate: 18
   rudderMaxRate: 80
   rudderAcceleration: 180
-  maxRudderAngle: 30
+  maxRudderAngle: 60
   rudderCentringRate: 15
   boardRaiseKey: 32
   boardLowerKey: 20
@@ -3757,7 +3757,7 @@ MonoBehaviour:
   skyboxOverride: {fileID: 2100000, guid: 09dc111fa814b4eb69c287ee114de5a6, type: 2}
   samplingMinWavelength: 0.5
   persistentFoam: 1
-  foamMapResolution: 512
+  foamMapResolution: 128
   foamMapSize: 80
   foamLifetime: 2
   foamInjectRate: 2
@@ -3773,7 +3773,7 @@ MonoBehaviour:
   hullWaveHeight: 0.2
   hullWaveFoamHeight: 0.51
   hullWaveFoamSlope: 0.89
-  hullWaveFoamRate: 32.4
+  hullWaveFoamRate: 55
   liveSeaWindSpeed: 4.08
   livePeakWavelength: 13.816511
   liveWaveHeight: 0.43861628
