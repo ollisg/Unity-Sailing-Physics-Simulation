@@ -82,6 +82,15 @@ Why it scales with the load: with the full shift at any load, a boat that had ro
 could not bear away again, because the sail's force then acts about 0.33 m behind the centreboard's (helm probe,
 `docs/test-suite.md`). Before 2026-12-04 afternoon the shift was full at any load.
 
+### The picture: keeping a full sail full
+
+The drawn cloth is still pushed triangle by triangle with the flat-plate law. Its front curves about 20° away from the
+boom (10 % camber, deepest at 45 %), so below about 20° of attack that law pushes the front from the wrong side and it
+caves in, while the wing model already calls the sail full from 10°. With the wing model on, the picture is therefore
+pressed towards the leeward side in proportion to the wing's "filled" value, each part at least as if the air met it at
+a sine of 0.35 (`SailCloth.fullSailPress`, chosen for looks; 0 = off). Below 10° the sail still flaps. Forces on the boat
+are unaffected.
+
 ## 5. Flattening and twisting: depowering without easing the sheet
 
 When the wind is too much for the sailor's weight, a real ILCA sailor first changes the sail's shape. Two numbers stand

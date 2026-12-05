@@ -91,6 +91,11 @@ public class SailCloth : MonoBehaviour
              "smoothly, so stronger wind still fills the sail a bit more but never past this.")]
     [Min(0.1f)] public float maxClothWind = 8f;
 
+    [Tooltip("Picture only, with the wing model on: how firmly a sail the wing calls full is pressed into its leeward side, " +
+             "as the sine of the angle each part of the cloth is at least pushed at. Without it the curved front of the sail " +
+             "caves in and flaps below about 20° of attack, where the wing says it is full. 0 = the flat-plate push alone.")]
+    [Range(0f, 0.8f)] public float fullSailPress = 0.35f;
+
     [Header("Force on the boat")]
     [Tooltip("Push the boat with the sail force: from the wing model (Boom Rig > Wing), or with that off from the wind " +
              "on the cloth (real wind, not the softened visual wind). Switch off to look at the sail without it moving the boat.")]
@@ -642,6 +647,19 @@ public class SailCloth : MonoBehaviour
         float waterY = _hullB != null ? _hullB.WaterLevel : 0f;   // the wind weakens towards the water
         Vector3 wind = weather != null ? weather.WindVector : Vector3.zero;
         wind = invRot * SoftLimit(wind * clothWindGain, maxClothWind);
+        // picture only: with the wing model on, the share of the sail it calls full is held out on the leeward side.
+        // The designed shape's overall facing (the camber averages out of it) says which way that is for each part.
+        float full = _rig != null && _rig.WingActive && fullSailPress > 0f ? _rig.WingFill : 0f;
+        Vector3 facing = Vector3.zero;
+        if (full > 0f)
+        {
+            for (int t = 0; t < _tri.Length; t += 3)
+            {
+                Vector3 p0 = _restPivot[_tri[t]];
+                facing += Vector3.Cross(_restPivot[_tri[t + 1]] - p0, _restPivot[_tri[t + 2]] - p0);
+            }
+            facing = _pivotToRootNow.MultiplyVector(facing).normalized;
+        }
         Vector3 total = Vector3.zero, momentSum = Vector3.zero; float magSum = 0f;
         float halfRhoCn = 0.5f * airDensity * maxNormalCoefficient * pressureScale;
         // the real force on the boat: same flat-plate law, but with the real (not softened) wind
@@ -693,6 +711,14 @@ public class SailCloth : MonoBehaviour
             float speed = app.magnitude;
             if (speed < 1e-3f) continue;
             float vn = Vector3.Dot(app, nrm);
+            if (full > 0f)
+            {
+                Vector3 still = app + vCloth;                      // the air as a cloth at rest would meet it
+                float across = Vector3.Dot(still, facing), stillSpeed = still.magnitude;
+                float pressed = Mathf.Sign(across) * Mathf.Max(Mathf.Abs(across), fullSailPress * stillSpeed)
+                                * (Vector3.Dot(nrm, facing) >= 0f ? 1f : -1f);
+                vn = Mathf.Lerp(vn, pressed - Vector3.Dot(vCloth, nrm), full);   // the cloth's own motion still damps it
+            }
             // flat-plate normal force: q * A * Cn(α), Cn = Cmax * sin α, sin α = |vn| / speed
             Vector3 f = nrm * (halfRhoCn * 0.5f * twoA * speed * vn);
             Vector3 f3 = f / 3f;
