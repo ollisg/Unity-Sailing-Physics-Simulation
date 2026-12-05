@@ -1,10 +1,20 @@
-BOAT TEST SUITE  2026-12-04 19:47   (TackPaper, 121 s)
+BOAT TEST SUITE  2026-12-05 10:49   (All, 344 s)
    editor wind was 4.1 m/s towards 34°: replaced by each category's environment, now put back
 
-TACK   grade 93.1 %   5/5 checks within limit   grade 93.1 %, 5/5 within limit; 2/2 clean tacks on flat water, 2/2 in waves   environment 3/3
- 100 %                 environment set: sea flat (0 m waves), hull on flat water, boat free, automatic sailor, wind drag on hull, mast and sailor; the cases in waves follow   wind 0.00 m/s, wave height 0.00 cm
+HYDROSTATICS   grade 86.6 %   57/67 checks within limit   environment 3/3
+ 100 %                 environment set: wind 0 m/s, sea flat (0 m waves), hull on flat water, boat free, no sail force   wind 0.00 m/s, wave height 0.00 cm
+ 100 %                 sea stayed flat   wave height 0.00 cm
+ 100 %                 wind stayed 0 and the hull stayed on flat water   nothing was changed during the run
+
+SAIL AERODYNAMICS   grade 96.0 %   53/53 checks within limit   wind tunnel benchmark grade 93.8 % (22/22 within tolerance)   environment 3/3
+ 100 %                 environment set: sea flat (0 m waves), hull on flat water, boat held still, wind set by each test case, uniform over height   wind 0.00 m/s, wave height 0.00 cm
  100 %                 sea stayed flat   wave height 0.00 cm
  100 %                 hull stayed on flat water   nothing was changed during the run
+
+HYDRODYNAMICS   grade 97.1 %   11/11 checks within limit   (towing, decay and head-sea speed checks)   environment 3/3
+ 100 %                 environment set: wind 0 m/s, sea flat (0 m waves), hull on flat water, boat towed, foils and sail force off   wind 0.00 m/s, wave height 0.00 cm
+ 100 %                 sea stayed flat   wave height 0.00 cm
+ 100 %                 wind stayed 0 and the hull stayed on flat water   nothing was changed during the run
 
 Details: BuoyancyTests/report.txt (hydrostatics), sail_wind_report.txt (sail aerodynamics), hydro_report.txt (hydrodynamics), speed_report.txt (speed), tack_report.txt (tack), tack_paper_report.txt (tack comparison)
 Not part of Run All: the speed test (Tools > Boat > Tests > Run Speed Test), the tack test (Run Tack Test) and the capsize drill (video comparison, Tools > Boat > Run Capsize Drill).

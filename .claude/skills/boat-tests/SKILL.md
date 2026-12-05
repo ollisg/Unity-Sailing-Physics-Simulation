@@ -1,0 +1,74 @@
+---
+name: boat-tests
+description: Runs and checks the ILCA 7 boat simulation's Unity tests and probes in the visible Editor and compares the grades with the baseline. Use when asked to run tests, Run All, the suite, hydrostatics, sail aero, hydrodynamics, speed or tack tests, the helm probe or held-boat forces, to verify a physics change, or to compare results with the baseline.
+---
+
+# Run the boat tests
+
+Tests run in the foreground, in the Unity Editor, on screen where the author can watch. No headless, batch or
+background runs. Baseline grades and open issues are in `CLAUDE.md`; what each check means is in `docs/test-suite.md`.
+
+## Preflight
+
+1. `git status`: know what is already modified, because runs overwrite tracked files.
+2. `ls BuoyancyTests/*.flag`: there should be none. A leftover `hydro_waves_only.flag` is never deleted, is hidden from
+   git, and makes every later hydrodynamics run (including Run All) skip the calm-water checks.
+3. `Assets/Resources/SimulationSettings.asset` overrides the boat at Play. Baselines: `useWingSail: 1`, `mode: 1` (Plane).
+4. Wind Gradient. `SampleScene` has it off; baselines use it on.
+
+| Run | Wind Gradient |
+|---|---|
+| speed (6), tack (7), speed variants (8), helm probe, sailing probe | takes the scene: tick it on WeatherControl, do not save the scene, untick after |
+| 1 to 5, tack comparison (9), held-boat forces | set by the test or not used |
+
+5. Tell the author which run is starting and how long it takes.
+
+## Start (verified 2026-12-05 with flag 1)
+
+1. `request_access` for "Unity", full-screen control, `open_application` "Unity".
+2. Screenshot. Confirm the title shows `SampleScene` and the Editor is in edit mode (Play button not highlighted).
+   If scripts were just edited, wait for compilation to finish first.
+3. Write the flag: `echo 1 > BuoyancyTests/run_suite.flag`
+4. Click Play (top centre). The flag is read when the scene loads, so it does nothing if Play is already on.
+   The menu `Tools > Boat > Tests` starts the same runs.
+5. After about 15 s, screenshot: a banner "Test suite · <stage>" sits at the bottom of the Game view.
+
+Do not edit anything under `Assets/` while Unity is in Play.
+
+| Flag | Category | Time | Main output in `BuoyancyTests/` |
+|---|---|---|---|
+| 1 | All (2, 3, 5) | 344 s (2026-12-05) | `suite_report.txt` |
+| 2 | Hydrostatics | about 1.5 min | `report.txt` |
+| 3 | Sail aerodynamics | about 2.5 min | `sail_wind_report.txt` |
+| 4 | Both buoyancy modes | about 2.5 min | `mode_comparison.csv`; also overwrites `report.txt`, `scorecard.csv` |
+| 5 | Hydrodynamics | about 2 min | `hydro_report.txt` |
+| 6 | Speed | about 3.5 min | `speed_report.txt` |
+| 7 | Tack (ungraded) | about 5 min | `tack_report.txt` |
+| 8 | Speed variants (ungraded) | about 9 min | `speed_variants.txt` |
+| 9 | Tack comparison | 2 min | `tack_paper_report.txt` |
+
+Only flag 1 was run while writing this skill. Other times come from earlier logs and reports; 7 and 8 have not
+been run since later code changes on 2026-12-04. Probes: see [references/probes.md](references/probes.md).
+
+## Finish
+
+1. Wait in steps of up to 100 s, then screenshot. Done means the banner is gone and the Console shows
+   `BOAT TEST SUITE <date time> (<category>, <n> s)`.
+2. Confirm from the file: `head -1 BuoyancyTests/suite_report.txt` has the new time and the right category.
+3. Play stays on. Click Play again to stop, and check that `SampleScene` was not saved with changes.
+4. Release full-screen control if you have more work to do off screen.
+
+If you need the log, use the project's `Logs/Editor.log` and only anchored patterns such as
+`grep -E "^BOAT TEST SUITE" Logs/Editor.log`. The file contains an access token: never print it whole.
+
+## Compare
+
+- Read grades and "within limit" counts from `suite_report.txt` and compare with the baseline in `CLAUDE.md`.
+- History: `suite_history.csv`, `history.csv`, `sail_wind_history.csv`, `speed_history.csv`. Speed, tack and tack
+  comparison runs add near-empty rows to `suite_history.csv`; the tack comparison grade has no history file.
+- `git diff` always shows changes (timestamps and small numeric noise). On 2026-12-05 an unchanged Run All gave the
+  same grades, while the towed push into waves moved a little (lowest speed 2.20 to 2.14 kn). Judge values, not diffs.
+- Hydrostatics and tunnel grades compare only from 2026-12-03 19:04 on (grading rule changed).
+- Report: category, grade, checks within limit, what changed against the baseline, and what was not run.
+  A high grade is mostly calibration, not validation.
+- Outputs of a trial run: ask before committing or discarding them.
