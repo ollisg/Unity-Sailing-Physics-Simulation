@@ -33,12 +33,13 @@ Details: `docs/` (`architecture`, `test-suite`, `hydrodynamics`, `sail-model`), 
   (7 and 8 ungraded), 9 tack comparison with an ILCA 7 study. Probes and held-boat forces have their own menu items.
 - Do not edit files under `Assets/` while in Play. `Logs/Editor.log` holds an access token: do not print it.
 - Baseline grade (within limit). 2026-12-05: hydrostatics 86.5 % (57/67), sail aero 95.9 % (52/52; tunnel 93.8 %),
-  hydrodynamics 97.1 % (11/11), speed 95.5 % (17/17), tack comparison 79.7 % (3/5).
+  hydrodynamics 97.1 % (11/11), speed 95.5 % (17/17), tack comparison 83.8 % (5/5,
+  Rigidbody angular damping 0 since then; the other categories were not rerun with it).
 - Most checks are calibration (models were built or fitted from the same data). Do not call it validation.
 - Open: knockdowns in 16 kn and more and tacking, by hand (not retried since Flat and Twist were added).
 - Tack comparison at the study's 17.9 kn (author's choice). Uniform wind put the approach in a slow, high state (3.1 kn,
   7.5° leeway, 47.6 %); the hull carry-over of board lift (Day's method) took it out: 4.0 kn, 79.7 %, helm 4.05°.
-  Open: mean speed and recovery time outside the limit; the approach state is sensitive (`docs/test-suite.md`).
+  Rigidbody angular damping 0 (2026-12-05, was 0.05): 83.8 %, 5/5, mean speed only just inside; still sensitive.
   Force split (2026-12-05): wind on hull, mast and sailor is the largest drag in the tack (`docs/test-suite.md`).
 - Open: luffing range. 0 to 15 / 20° were tried (with the gradient): the tack comparison fell to 67 / 20 %.
 - Open: helm probe (14 kn, uniform wind, 2026-12-05): at 20° heel (45° and 70° off the wind) and 30° the boat rounds up

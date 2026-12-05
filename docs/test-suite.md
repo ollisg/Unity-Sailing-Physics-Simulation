@@ -378,6 +378,12 @@ run, with the full sail and without the fixes, also gave 4 of 5 clean on flat wa
 | 8 | other waves | 30° | sheet held | 1.6 s | 2.8 s | 4.8, 3.5, 5.3 | 19° | clean |
 | 9 | other waves | 15° | sheet held | 4.3 s | 13.8 s | 5.0, 1.3, 5.0 | 16° | went backwards (2.0 kn), got round |
 
+**Run of 2026-12-05 17:31** (uniform wind, angular damping 0): 4/5 clean on flat water, 4/4 in waves, as above, but
+slower. Entry 4.9 kn on flat water (5.3); flat cases 1 to 4 reach head to wind in 1.7, 2.6, 3.9, 2.4 s at 2.8, 1.8, 0.6,
+3.0 kn, and cases 2 to 4 now go backwards, as do 5, 7 and 9. Case 5 (weight left out) is still knocked down. Many things
+changed since 2026-12-04 (wind gradient removed, refill delay, hull carry-over, damping and more), so no difference here
+is the effect of any one of them. The tables above and below are of 2026-12-04.
+
 Speed lost between the rudder moving and head to wind, flat water (kn; negative = that force pushed the boat on;
 "other" now includes the wind drag):
 
@@ -467,7 +473,15 @@ The measured change of speed is -3.16 and +1.85 (the forces are taken along the 
   and from about 8 s it points near 30° off the wind instead of 40°, where the sail gives 54 to 89 N against 140 N.
   These are the test's sailor, not the model; their share was not measured by changing them.
 
-Run of 2026-12-04: grade 93.1 % (86.6 %), 5/5 within limit both times. Course change 80° (88°; not graded, and now close by construction).
+**2026-12-05 17:28, the boat's Rigidbody angular damping set to 0** (by the author; it was 0.05, Unity's default, on top
+of the modelled damping): **83.8 %, 5/5** (79.4 %, 3/5 the run before, 79.7 % the one before that). Entry 2.06 m/s as
+before, exit / entry 0.79 (0.75, 0.76), mean / entry 0.76 (0.74, 0.74; only just inside the limit of 0.75), back to 80 %
+in 8.4 s (9.2, 9.2), weather helm 4.06°. The two earlier runs agreed within 0.05 s and 0.01 on these, so the change is
+larger than their repeat scatter. At the tack's peak turn rate the damping was only about 7 N·m (rigid yaw inertia
+197 kg·m²); why it matters this much was not isolated, and it acted on roll and pitch too. The force split above is of
+the 0.05 run.
+
+, 5/5 within limit both times. Course change 80° (88°; not graded, and now close by construction).
 The speed no longer drops below 80 % again after recovering (before: until about 12 s into the window). The 30° tack
 recovers in 7.9 s.
 
