@@ -32,13 +32,13 @@ Details: `docs/` (`architecture`, `test-suite`, `hydrodynamics`, `sail-model`), 
   1 all, 2 hydrostatics, 3 sail aero, 4 both buoyancy modes, 5 hydrodynamics, 6 speed, 7 tack, 8 speed variants
   (7 and 8 ungraded), 9 tack comparison with an ILCA 7 study. Probes and held-boat forces have their own menu items.
 - Do not edit files under `Assets/` while in Play. `Logs/Editor.log` holds an access token: do not print it.
-- Baseline grade (within limit). 2026-12-05: hydrostatics 86.6 % (57/67), sail aero 95.9 % (52/52; tunnel 93.8 %),
-  hydrodynamics 97.1 % (11/11), speed 95.7 % (17/17), tack comparison 47.6 % (1/5).
+- Baseline grade (within limit). 2026-12-05: hydrostatics 86.5 % (57/67), sail aero 95.9 % (52/52; tunnel 93.8 %),
+  hydrodynamics 97.1 % (11/11), speed 95.5 % (17/17), tack comparison 79.7 % (3/5).
 - Most checks are calibration (models were built or fitted from the same data). Do not call it validation.
 - Open: knockdowns in 16 kn and more and tacking, by hand (not retried since Flat and Twist were added).
-- Open: tack comparison fell from 91.8 to 47.6 % with uniform wind (17.9 kn kept by the author: may share a cause with
-  weather helm). The approach is not overpowered (heel 0°, hike 0.88, sheet 20°) but slow and high: 3.1 kn, heading
-  32.5° off the wind with 7.5° leeway (4.3 kn and 4.5° before); entry 1.66 m/s against 2.43.
+- Tack comparison at the study's 17.9 kn (author's choice). Uniform wind put the approach in a slow, high state (3.1 kn,
+  7.5° leeway, 47.6 %); the hull carry-over of board lift (Day's method) took it out: 4.0 kn, 79.7 %, helm 4.05°.
+  Open: mean speed and recovery time outside the limit; the approach state is sensitive (`docs/test-suite.md`).
 - Open: luffing range. 0 to 15 / 20° were tried (with the gradient): the tack comparison fell to 67 / 20 %.
 - Helm probe and weather helm figures below are from runs with the gradient; not rerun since.
 - Open: since the refill delay the helm probe's 45° / 20° heel case is slower with much more helm (`docs/test-suite.md`).
@@ -48,7 +48,7 @@ Details: `docs/` (`architecture`, `test-suite`, `hydrodynamics`, `sail-model`), 
   sail's drive upwind. Reaching 12 kn at 120° is 26 % below the measured 8.2 kn (waves there), slower than at 90°.
   Planing legs (15, 18 kn) reach 9.5 to 10.1 kn with the bow up only 0.3 to 1.2° (`docs/test-suite.md`).
 - Assumed: hull-shape heel stiffness changes with speed; heel lowers friction only (its gain is an upper bound).
-- Open: weather helm (quote with its sweep range, 14 kn 13° heel: 3.4°, 1.3 to 4.6) has one weak on-water target (3.3° ± 1.1; sim 0.8° at 40° off the wind, 2.1° at 45°). Downwind sail yaw moment is 2 to 4x the
+- Open: weather helm (quote with its sweep range, 14 kn 13° heel: 3.4°, 1.3 to 4.6) has one weak on-water target (3.3° ± 1.1; sim 4.05° at 40° off the wind since the carry-over, 0.8° with the gradient). Downwind sail yaw moment is 2 to 4x the
   tunnel's, whose yaw moment disagrees with its own roll and pitch: not a target. Hand calculation: `BuoyancyTests/reference/yaw_balance.py`.
 - Open: large speed swings in waves (wave slope, wave Height Scale = 1). Motions in waves are unvalidated.
 
