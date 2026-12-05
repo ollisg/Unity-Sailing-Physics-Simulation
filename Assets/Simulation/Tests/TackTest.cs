@@ -58,9 +58,10 @@ public class TackTest : MonoBehaviour
     [Min(5f)] public float tackTimeout = 20f;
     [Tooltip("Time sailed after the turn before the exit speed is read (s).")]
     [Min(2f)] public float afterTime = 8f;
-    [Tooltip("Rudder and hiking rates (the keyboard's until 2026-12-04; Boat Controls is faster now).")]
+    [Tooltip("Rudder and hiking rates. Hiking at Boat Controls' fastest crossing, 1.8 a second (0.7 until 2026-12-05, the " +
+             "keyboard's until 2026-12-04: the sailor was not across until 3 to 5 s after head to wind and the boat lay over).")]
     [Min(1f)] public float rudderRate = 60f;
-    [Min(0.1f)] public float hikeRate = 0.7f;
+    [Min(0.1f)] public float hikeRate = 1.8f;
     [Tooltip("Sheet angle the automatic sailor starts from close-hauled; it eases further to hold the heel limit.")]
     [Range(5f, 40f)] public float closeHauledSheet = 20f;
     [Tooltip("Sheet angle pulled in to while turning up, in the cases that trim.")]

@@ -31,8 +31,11 @@ FLAT, TWIST, TWIST_DRAG = 1.0, 0.0, 8.0
 # fitted to the ILCA 7 wind tunnel
 PLATE = 1.378
 PULL_4, PULL_7 = 0.094, 0.23
-# fitted to the ORC mainsail table
-SIM = dict(max_lift=1.47, loss=0.0082, stall=14.0, width=50.0, viscous=0.042)
+# chosen 2026-12-05: lift bends over to its maximum as linear*cap / (linear^n + cap^n)^(1/n); 0 = hard cap (min),
+# which was fitted to max_lift 1.47, loss 0.0082, stall 14, width 50, viscous 0.042
+KNEE = 2.0
+# fitted to the ORC mainsail table (with KNEE = 2; --refit, best of four seeds, rounded)
+SIM = dict(max_lift=1.67, loss=0.0105, stall=20.0, width=45.0, viscous=0.032)
 
 # Day (2017) Table 1, ORC "low lift" mainsail: apparent wind angle -> (lift, viscous drag)
 ORC = {28: (1.347, 0.033), 60: (1.239, 0.113), 90: (1.125, 0.383), 120: (0.838, 0.969)}
@@ -62,7 +65,9 @@ def force(p, awa, sheet, speed=4.0):
 
     filled = smooth(LUFF_EMPTY_DEG, LUFF_FULL_DEG, alpha)
     cap = max(0.5, p["max_lift"] - p["loss"] * abs(sheet))
-    cl = min(SLOPE * (R(alpha) + CAMBER_EFFECT * 2 * DEPTH), cap) * filled * FLAT
+    linear = max(0.0, SLOPE * (R(alpha) + CAMBER_EFFECT * 2 * DEPTH))
+    shaped = linear * cap / (linear ** KNEE + cap ** KNEE) ** (1 / KNEE) if KNEE > 0 else min(linear, cap)
+    cl = shaped * filled * FLAT
     cd = p["viscous"] + cl * cl * ((1 + TWIST_DRAG * TWIST * TWIST) / (math.pi * AR) + 0.005) + 0.08 * (1 - filled)
 
     pull = PULL_4 + (PULL_7 - PULL_4) * max(0.0, min(1.0, (speed - 4) / 3))
@@ -118,7 +123,7 @@ def tunnel(p, rows):
 
 
 def refit(rows, seeds=4, steps=3000):
-    ranges = dict(max_lift=(1.2, 1.9), loss=(0.0, 0.010), stall=(14.0, 60.0), width=(8.0, 60.0), viscous=(0.02, 0.12))
+    ranges = dict(max_lift=(1.2, 1.9), loss=(0.0, 0.016), stall=(14.0, 60.0), width=(8.0, 60.0), viscous=(0.02, 0.12))
     cost = lambda q: upwind_error(q) + 0.3 * tunnel(q, rows)[1]
     results = []
     for seed in range(1, seeds + 1):

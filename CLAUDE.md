@@ -32,8 +32,8 @@ Details: `docs/` (`architecture`, `test-suite`, `hydrodynamics`, `sail-model`), 
   1 all, 2 hydrostatics, 3 sail aero, 4 both buoyancy modes, 5 hydrodynamics, 6 speed, 7 tack, 8 speed variants
   (7 and 8 ungraded), 9 tack comparison with an ILCA 7 study. Probes and held-boat forces have their own menu items.
 - Do not edit files under `Assets/` while in Play. `Logs/Editor.log` holds an access token: do not print it.
-- Baseline grade (within limit). 2026-12-05, hull inertia as a mesh shell: hydrostatics 86.5 % (57/67), sail aero 95.9 %
-  (52/52; tunnel 93.8 %), hydrodynamics 97.2 % (11/11), speed 95.5 % (17/17), tack comparison 65.2 % (3/5; 84.0 % with
+- Baseline grade (within limit). 2026-12-05, shell hull inertia, rounded sail lift: hydrostatics 86.5 % (57/67), sail aero 96.0 %
+  (52/52; tunnel 93.4 %), hydrodynamics 97.2 % (11/11), speed 95.4 % (17/17), tack comparison 65.1 % (2/5; 84.0 % with
   the hull as a box).
 - Open: hydrostatics sometimes reads 83.0 % (56/67, displaced volume +2.8 %), the latest runs included; cause not found.
 - Open: Sailor Reaction (`BoatMassModel`, off) conserves momentum but the test sailors, who move instantly, cannot sail

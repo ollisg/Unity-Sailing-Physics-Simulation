@@ -34,7 +34,8 @@ Forces follow from two coefficients: **lift** across the wind and **drag** along
 
 ## 2. Attached flow: the wing (small α)
 
-    CL = min( slope · (α + k · 2 · depth),  CLmax ) · filled
+    L  = slope · (α + k · 2 · depth)              the straight-line lift
+    CL = L · CLmax / (L² + CLmax²)^½ · filled     (n = 2, below; before 2026-12-05: min(L, CLmax) · filled)
     slope = 2π · AR / (AR + 2)                    = 4.35 per radian with AR = 4.5
     CD = CDv + CL² · (1/(π AR) + 0.005) + 0.08 · (1 − filled)
 
@@ -45,8 +46,23 @@ Ideas to learn:
 - **Camber, the curvature correction.** A curved sail lifts even at zero angle of attack. Thin-wing theory for a circular
   arc says its zero-lift angle moves by −2 x depth (depth / chord, here 0.10, taken from the cloth's `draftDepth`). The
   factor k = 0.65 keeps only part of that, because the mast disturbs the flow on a real sail.
-- **Maximum lift** falls as the boom is eased: `CLmax = 1.47 − 0.0082 · boom angle in degrees`. This stands in for twist,
+- **Maximum lift** falls as the boom is eased: `CLmax = 1.67 − 0.0105 · boom angle in degrees`. This stands in for twist,
   the top of the sail opening up and doing less.
+- **A rounded top** (2026-12-05, `liftKnee` n = 2, **chosen**; 0 = the hard cap used before). The lift bends over to its
+  maximum gradually, `CL = L · CLmax / (Lⁿ + CLmaxⁿ)^(1/n)`, instead of following the straight line and stopping dead at
+  CLmax. With the hard cap the line reached CLmax at about 11° of attack, so from there to 30° the side force hardly
+  changed, and below 10° the sail luffed: easing the sheet did almost nothing until the sail suddenly emptied. On a real
+  soft sail the top twists off and parts of the sail reach their best angle at different sheet settings, so the total
+  bends over gently. Held boat, apparent wind 32°, 8 m/s (offline copy), side / drive coefficient against sheet angle:
+
+  | Sheet | 0° | 8° | 16° | 20° | 24° | 28° |
+  | --- | --- | --- | --- | --- | --- | --- |
+  | hard cap (before) | 1.36 / 0.49 | 1.30 / 0.57 | 1.23 / 0.56 | 1.20 / 0.55 | 0.96 / 0.44 | 0.31 / 0.08 |
+  | rounded, n = 2 | 1.35 / 0.54 | 1.21 / 0.56 | 1.04 / 0.50 | 0.94 / 0.45 | 0.73 / 0.35 | 0.27 / 0.06 |
+
+  Now each degree of sheet takes off some heeling force while the drive stays near its best for the first 10°, as a
+  sailor expects. The shape of the curve below the best trim is not measured: the ORC table gives only the trimmed sail
+  and the tunnel only downwind cases. n = 3 was also tried offline (fit error 0.19, a sharper knee).
 - **Induced drag** (the CL² term) is the price of lift on a finite wing.
 - **Luffing.** At small angles the soft sail cannot hold its shape: `filled` goes smoothly from 1 at 10° of attack
   (`luffFullDeg`) to 0 at 0° (`luffEmptyDeg`). A wing would still lift there; a sail flaps. Lift goes with `filled`; some
@@ -82,7 +98,7 @@ smaller pull along the chord towards the mast.
     across the chord  CN = 1.378
     towards the mast  CT = 0.094 at 4 m/s apparent wind, 0.23 at 7 m/s (linear between)
 
-Beyond 130° of attack (wind coming in from the leech) the force fades with sin α. Between 14° and 64° of attack the two
+Beyond 130° of attack (wind coming in from the leech) the force fades with sin α. Between 20° and 65° of attack the two
 regimes are blended smoothly. This wide range is a fit, not a picture of where one real sail stalls.
 
 ## 4. Where it acts
@@ -216,7 +232,8 @@ What this means and where it is weak:
 | Camber factor k | 0.65 | Chosen: the data cannot determine it (fits gave 0.03 to 0.81 with the same quality) |
 | Luffing range (empty, full) | 0°, 10° | Chosen (15° and 20° tried, above) |
 | Refill time | 0.3 s | Assumed |
-| CLmax, its loss with the boom, stall start and width, CDv | 1.47, 0.0082, 14°, 50°, 0.042 | Fitted to the ORC "low lift" mainsail, Day (2017) Table 1 |
+| Rounding of the lift's top n | 2 | Chosen (2026-12-05; 0 = hard cap) |
+| CLmax, its loss with the boom, stall start and width, CDv | 1.67, 0.0105, 20°, 45°, 0.032 | Fitted to the ORC "low lift" mainsail, Day (2017) Table 1, with n = 2 (hard cap: 1.47, 0.0082, 14°, 50°, 0.042). Four fit seeds gave 1.59 to 1.67, 0.0089 to 0.0105, 20 to 26°, 37 to 45°, 0.032 to 0.050 |
 | Plate force CN, pull CT | 1.378, 0.094 / 0.23 | Fitted to the ILCA 7 wind tunnel, Magnander & Larsson (2023) |
 | Centre of effort | 0.364, 0.33 | Day (2017) |
 | Flat, twist and their limits; mast rake upwind | 0.6 to 1, 0 to 0.3; 10.6° | Day (2017) |
