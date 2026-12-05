@@ -122,6 +122,7 @@ public class BoomRig : MassSource
     float _luff, _ceFoot;           // luff at the force's height and the foot its share is measured on (pivot space)
     float _mastRake, _mastReach;    // the model's mast, deck to force height: distance aft and height (0 = not measured)
     float _bendLoad;               // sail force the mast is bent by (N, last steps, smoothed)
+    bool _sailSettled = true;      // the sail has just been placed: no refill delay on the next step
     SailCloth _cloth;
 
     Vector3 _prevV, _prevW;
@@ -566,6 +567,7 @@ public class BoomRig : MassSource
         _theta = Mathf.Clamp(theta, -limit, limit);
         _omega = 0f;
         _thetaStepPrev = _theta;
+        _sailSettled = true;
         ApplyAngle(_theta);
         angleDeg = _theta * Mathf.Rad2Deg;
         angularSpeedDeg = 0f;
@@ -620,6 +622,9 @@ public class BoomRig : MassSource
     {
         damping = 0f;
         Vector3 centre = _pivot.TransformPoint(CentreNow(Mathf.Abs(_theta) * Mathf.Rad2Deg));
+        // how full the sail was a step earlier, for the refill delay
+        float before = _sailSettled ? 1f : WingFill;
+        float share = _sailSettled ? 1f : wing.RefillShare(Time.fixedDeltaTime);
         WingPoint = centre; WingForce = Vector3.zero; WingFill = 0f;
         var weather = WeatherController.Instance;
         if (weather == null || sailArea <= 0f) return 0f;
@@ -631,25 +636,26 @@ public class BoomRig : MassSource
         Vector3 chord = Vector3.ProjectOnPlane(_pivot.forward, axis).normalized;
         float boomDeg = Mathf.Abs(_theta) * Mathf.Rad2Deg;
 
-        Vector3 force = WingForceAt(_omega, wind, arm, axis, chord, boomDeg, dry, true, out float fill);
+        Vector3 force = WingForceAt(_omega, wind, arm, axis, chord, boomDeg, dry, true, before, share, out float fill);
         float torque = Vector3.Dot(Vector3.Cross(arm, force), axis);
         const float step = 0.1f;   // rad/s
-        Vector3 faster = WingForceAt(_omega + step, wind, arm, axis, chord, boomDeg, dry, false, out _);
+        Vector3 faster = WingForceAt(_omega + step, wind, arm, axis, chord, boomDeg, dry, false, before, share, out _);
         damping = Mathf.Max(0f, -_sign * (Vector3.Dot(Vector3.Cross(arm, faster), axis) - torque) / step);
 
         WingForce = force; WingFill = fill;
+        _sailSettled = false;
         return torque;
     }
 
     Vector3 WingForceAt(float omega, Vector3 wind, Vector3 arm, Vector3 axis, Vector3 chord, float boomDeg, float dry,
-                        bool show, out float fill)
+                        bool show, float before, float share, out float fill)
     {
         // the wind met by the swinging sail, in the plane across the mast (this is where heel takes effect)
         Vector3 app = Vector3.ProjectOnPlane(wind - Vector3.Cross(axis * (_sign * omega), arm), axis);
         float speed = app.magnitude;
         fill = 0f;
         if (speed < 0.05f) return Vector3.zero;
-        Vector3 c = wing.Coefficient(app / speed, chord, boomDeg, CamberDepth, speed, out float alpha, out float cl, out float cd, out fill);
+        Vector3 c = wing.Coefficient(app / speed, chord, boomDeg, CamberDepth, speed, out float alpha, out float cl, out float cd, out fill, before, share);
         if (show) wing.Show(alpha, cl, cd, speed);
         return c * (0.5f * airDensity * sailArea * speed * speed * dry);
     }

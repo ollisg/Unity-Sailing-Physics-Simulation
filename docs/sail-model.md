@@ -49,8 +49,31 @@ Ideas to learn:
 - **Maximum lift** falls as the boom is eased: `CLmax = 1.47 − 0.0082 · boom angle in degrees`. This stands in for twist,
   the top of the sail opening up and doing less.
 - **Induced drag** (the CL² term) is the price of lift on a finite wing.
-- **Luffing.** Below 10° of attack the soft sail cannot hold its shape: `filled` goes smoothly from 1 to 0 at 0°. A wing
-  would still lift there; a sail flaps.
+- **Luffing.** At small angles the soft sail cannot hold its shape: `filled` goes smoothly from 1 at 10° of attack
+  (`luffFullDeg`) to 0 at 0° (`luffEmptyDeg`). A wing would still lift there; a sail flaps. Lift goes with `filled`; some
+  drag remains.
+- **Refilling takes a moment** (2026-12-05). A sail that has luffed empties at once but fills again with a time constant
+  of 0.3 s (`refillTime`, **assumed**; 0 = at once): each step it goes the share 1 − e^(−Δt/τ) of the way to what its
+  angle gives. A boat just placed by a test starts settled. The drawn sail follows the same value.
+
+### Luffing ranges tried (2026-12-05)
+
+The range is **chosen**; nothing measures it on this sail. A real cambered mainsail may well start to give way above
+10°, so wider ranges were tried (one-off runs, outputs not kept), each with the 0.3 s refill:
+
+| Range (empty to full) | Tack comparison | Speed test | Tunnel and ORC fit (offline) |
+| --- | --- | --- | --- |
+| 0 to 10°, no refill delay (before) | 93.1 %, 5/5 within limit | 91.6 %, 11/13 | 22/22, fit error 0.46 |
+| **0 to 10° (kept)** | 91.8 %, 5/5 | 91.6 %, 11/13 | the same |
+| 0 to 15° | 67.3 %, 1/5 | not run | not worked out |
+| 0 to 20° | 19.9 %, 0/5 | 91.5 %, 11/13 | 22/22, fit error 0.51 |
+
+The wider ranges fail the tack comparison because its automatic sailor is sheeted at 20° close-hauled (it eases from
+there, never pulls further in). With the sail then only part full the boat is slow before the tack starts (0.5 m/s at
+0 to 20° against 2.3) and goes backwards. The speed test chooses its own sheet and hardly notices. So this shows that a
+wider range and that fixed sheet do not go together; it does not show which is right for a real sail. In the helm probe
+0 to 20° let the boat hold on a little better when rounding up (rudder in the middle, sheet held: 29° to the wind after
+12 s against 25°; at 30° of heel with the rudder let go, largest heel 41° against 90°).
 
 ## 3. Separated flow: the curved plate (large α)
 
@@ -151,7 +174,8 @@ Two comparisons, worked out from the formulas with the same wind at every height
 | Aspect ratio AR | 4.5 | Chosen (effective value for a small mainsail) |
 | Lift slope | 4.35 /rad | Lifting-line theory from AR |
 | Camber factor k | 0.65 | Chosen: the data cannot determine it (fits gave 0.03 to 0.81 with the same quality) |
-| Luffing range | 0 to 10° | Chosen |
+| Luffing range (empty, full) | 0°, 10° | Chosen (15° and 20° tried, above) |
+| Refill time | 0.3 s | Assumed |
 | CLmax, its loss with the boom, stall start and width, CDv | 1.47, 0.0082, 14°, 50°, 0.042 | Fitted to the ORC "low lift" mainsail, Day (2017) Table 1 |
 | Plate force CN, pull CT | 1.378, 0.094 / 0.23 | Fitted to the ILCA 7 wind tunnel, Magnander & Larsson (2023) |
 | Centre of effort | 0.364, 0.33 | Day (2017) |

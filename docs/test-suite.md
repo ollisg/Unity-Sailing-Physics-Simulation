@@ -255,6 +255,16 @@ change from the unchanged case in brackets:
   drawing not to scale, not measured), so it may overstate that effect.
 - The 21° heel and depowered cases were not swept.
 
+#### With the refill delay (2026-12-05)
+
+Probe rerun with the sail's 0.3 s refill delay (`docs/sail-model.md`); the tables above were not redone. Most steady
+cases and manoeuvres are within 0.1 kn and 1° of 2026-12-04, with two exceptions:
+
+- **45° with 20° of heel got worse**: steady 3.9 kn (was 4.6) and 24° of helm (was 13°), 5.3° of leeway; bearing away to
+  90° takes 4.4 s (was 2.8), or 5.2 s with the sheet eased (was 2.4). The likely reason, not checked: the sail there works
+  near its luffing range, and emptying at once while filling slowly lowers its average fill when the angle wavers.
+- 45° / 13° heel, bearing away with the sheet eased: after 10 s the boat is at 2.0 kn (was 4.8); the time to 90° is the same.
+
 ### Sailing probe
 
 Diagnostic: menu or `BuoyancyTests/run_probe.flag`, then press Play:
