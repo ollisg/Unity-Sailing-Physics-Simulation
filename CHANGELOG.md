@@ -62,6 +62,10 @@ Modelling and benchmark changes, in the order they were made. Repository houseke
 - 2026-12-05 Helm probe rerun in uniform wind with the carry-over, and once with it off (`docs/test-suite.md`). 14 kn, 13° heel: helm 3.6° (off 3.7°; with the gradient 3.4°). The carry-over adds 0.4 to 0.8° elsewhere. The 20° heel cases (45° and 70° off the wind) now round up and stall with full rudder, with the carry-over on or off: an effect of the uniform wind. No model change.
 - 2026-12-05 Controls: auto-sailor and auto-trim are on at start, and the rudder goes to 60° either side (was 30°, chosen; past about 14° to the water the blade stalls and turns mostly by braking). Tests and probes switch the controls off and set the rudder themselves, so no benchmark changes.
 - 2026-12-05 Ocean GPU cost measured in the Editor (`docs/performance.md`): the ocean is about 7 of 11 ms per frame and not limited by pixels there. Two tries gave no measurable gain and were not kept (foam and hull-wave maps updated only near their sources; camera depth texture off). No change.
+- 2026-12-05 Tack test series: running impulse of every force along the velocity (read with the `HelmTap` scripts), and the
+  centreboard's angle. No physics change. Tack comparison rerun 79.4 %, 3/5 (79.7 % before). Flat 42° tack, rudder to
+  slowest point: wind on hull, mast and sailor takes 2.9 of the 3.2 kn lost (net), hull resistance 0.4 kn
+  (`docs/test-suite.md`). Tack test, other suites not repeated.
 
 ## Repository
 
