@@ -9,8 +9,8 @@ Details: `docs/` (`architecture`, `test-suite`, `hydrodynamics`, `sail-model`), 
 - All-up 167 kg (80 kg sailor, 5 kg clothing). Depowering: sheet, Flat (E / Q), Twist (C / Z). Windage is modelled.
 - The sail luffs between 10° and 0° of attack (chosen) and refills with a 0.3 s time constant (assumed).
 - `Assets/Resources/SimulationSettings.asset` (wing/cloth sail, buoyancy mode) overrides the components at Play.
-- Wind Speed is at 10 m, shown in knots (`[Knots]`, HUD), stored and used in m/s. Wind Gradient on: the sail gets less
-  (height profile); `SampleScene` keeps it off by the author's choice. Benchmarks are mostly in knots.
+- Wind Speed is the same at every height (gradient removed 2026-12-05 by the author's choice), shown in knots
+  (`[Knots]`, HUD), stored and used in m/s. Benchmarks are mostly in knots.
 - `SailWing.cs` and `BuoyancyTests/reference/fit_sail_wing.py` hold the same force law: change both.
 
 ## Skills
@@ -32,17 +32,20 @@ Details: `docs/` (`architecture`, `test-suite`, `hydrodynamics`, `sail-model`), 
   1 all, 2 hydrostatics, 3 sail aero, 4 both buoyancy modes, 5 hydrodynamics, 6 speed, 7 tack, 8 speed variants
   (7 and 8 ungraded), 9 tack comparison with an ILCA 7 study. Probes and held-boat forces have their own menu items.
 - Do not edit files under `Assets/` while in Play. `Logs/Editor.log` holds an access token: do not print it.
-- Baseline grade (within limit). 2026-12-05: hydrostatics 86.6 % (57/67), sail aero 96.0 % (53/53; tunnel 93.8 %),
-  hydrodynamics 97.1 % (11/11), speed 91.6 % (11/13), tack comparison 91.8 % (5/5).
-- Baselines use Wind Gradient on; speed, tack, speed variants and the helm and sailing probes take the scene's setting.
+- Baseline grade (within limit). 2026-12-05: hydrostatics 86.6 % (57/67), sail aero 95.9 % (52/52; tunnel 93.8 %),
+  hydrodynamics 97.1 % (11/11), speed 95.7 % (17/17), tack comparison 47.6 % (1/5).
 - Most checks are calibration (models were built or fitted from the same data). Do not call it validation.
 - Open: knockdowns in 16 kn and more and tacking, by hand (not retried since Flat and Twist were added).
-- Open: luffing range. 0 to 15 / 20° were tried: the tack comparison, whose sailor sheets at 20°, falls to 67 / 20 %.
+- Open: tack comparison fell from 91.8 to 47.6 % with uniform wind: its 17.9 kn (weather station) now reaches the sail
+  in full (the old profile gave it 0.88 of that), the approach is overpowered, entry 1.66 m/s against 2.43.
+- Open: luffing range. 0 to 15 / 20° were tried (with the gradient): the tack comparison fell to 67 / 20 %.
+- Helm probe and weather helm figures below are from runs with the gradient; not rerun since.
 - Open: since the refill delay the helm probe's 45° / 20° heel case is slower with much more helm (`docs/test-suite.md`).
 - Open: at 14 kn, 30° heel and the sheet in the boat rounds up and stalls (20° holds since hull drag acts at the hull);
   the wing keeps its side force as the boat heads up with the sheet held (luffing range chosen, `docs/test-suite.md`).
-- Open: against Day (2017) 6 and 9 kn upwind are 14 and 11 % slow (outside the limit), 150° 11 to 13 % slow. With the
-  same wind at every height (one-off) 13/13 are within limit, 2 to 9 % slow; Day does not state theirs (`docs/test-suite.md`).
+- Open: against Day (2017) every leg is 2 to 9 % slow (6 and 12 kn upwind 9 %); wind drag is a third to half of the
+  sail's drive upwind. Reaching 12 kn at 120° is 26 % below the measured 8.2 kn (waves there), slower than at 90°.
+  Planing legs (15, 18 kn) reach 9.5 to 10.1 kn with the bow up only 0.3 to 1.2° (`docs/test-suite.md`).
 - Assumed: hull-shape heel stiffness changes with speed; heel lowers friction only (its gain is an upper bound).
 - Open: weather helm (quote with its sweep range, 14 kn 13° heel: 3.4°, 1.3 to 4.6) has one weak on-water target (3.3° ± 1.1; sim 0.8° at 40° off the wind, 2.1° at 45°). Downwind sail yaw moment is 2 to 4x the
   tunnel's, whose yaw moment disagrees with its own roll and pitch: not a target. Hand calculation: `BuoyancyTests/reference/yaw_balance.py`.

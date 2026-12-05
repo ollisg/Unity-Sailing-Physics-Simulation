@@ -193,7 +193,7 @@ public class Windage : MonoBehaviour
     {
         float height = at.y - water;
         dry = Mathf.Clamp01(height / 0.15f);
-        v = weather.WindAt(height) - _rb.GetPointVelocity(at);
+        v = weather.WindVector - _rb.GetPointVelocity(at);
         v.y = 0f;
         beta = v.sqrMagnitude > 1e-4f ? Vector3.Angle(-v, bow) : 0f;
     }

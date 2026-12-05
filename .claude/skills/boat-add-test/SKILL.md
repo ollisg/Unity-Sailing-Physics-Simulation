@@ -26,7 +26,7 @@ Examples to copy: `HelmProbe.cs` with `Editor/HelmProbeMenu.cs`, and `HeldBoatTe
 1. `Assets/Simulation/Tests/<Name>.cs`, started by a `[RuntimeInitializeOnLoadMethod]` that reads and deletes
    `BuoyancyTests/run_<name>.flag` (or the menu's PlayerPrefs request).
 2. `Assets/Simulation/Tests/Editor/<Name>Menu.cs` under `Tools/Boat/Tests/`, with "(diagnostic)" in the label.
-3. Save every setting the run touches and restore it, including wind, Wind Gradient, sheet, Flat, Twist, hike,
+3. Save every setting the run touches and restore it, including wind, sheet, Flat, Twist, hike,
    centreboard and controls. Force the settings the result depends on instead of taking the scene's, and write them in
    the report header.
 4. Write `BuoyancyTests/<name>_report.txt` and `<name>.csv`.

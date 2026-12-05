@@ -26,8 +26,7 @@ whose coefficients are known from theory and measurements.
 
 The angle α between the apparent wind and the chord (the line of the boom), both taken in the plane across the mast.
 Because it is taken across the mast, heeling the boat reduces the wind the sail meets without any extra rule. The
-apparent wind includes the boat's motion at the centre of effort, the boom's own swing and the weaker wind near the
-water (see `WeatherController`, Wind Gradient).
+apparent wind includes the boat's motion at the centre of effort and the boom's own swing.
 
 Forces follow from two coefficients: **lift** across the wind and **drag** along it.
 

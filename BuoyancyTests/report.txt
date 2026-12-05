@@ -1,4 +1,4 @@
-BUOYANCY TEST  2026-12-05 12:35
+BUOYANCY TEST  2026-12-05 14:54
    buoyancy model: Plane (hull mesh cut by a plane fitted to 5x3 water points; mesh volume 1.072 m³)
 1. STATIC   mass 167.0 kg, water 1025 kg/m³
    displaced volume 0.1629 m³   expected m/ρ 0.1629 m³   error +0.0 %
@@ -45,14 +45,14 @@ BUOYANCY TEST  2026-12-05 12:35
       wetted area against level at 160 L: -10.2 % (paper -10.3 %)
    160 L stern-down trim        pitch 1.1° stern down (set so that Lwl = 3.603 m)   Bwl 1.109 (1.116)   Aw 2.945 (2.827)   draught 0.097 (0.094)   wetted 3.021 (2.910)   LCB 0.594 (0.592)   LCF 0.568 (0.582)   [Cp 0.582, Cm 0.711: not graded]
       wetted area against level at 160 L: -2.3 % (paper -1.7 %)
-2a. HEAVE   lift 2 cm   period 1.057 s   hydrostatic estimate 0.466 s (+126.8 %)   damping ratio ζ ≈ 0.30   (2 peaks)
+2a. HEAVE   lift 2 cm   period 1.057 s   hydrostatic estimate 0.466 s (+126.9 %)   damping ratio ζ ≈ 0.30   (2 peaks)
    With 660 kg of added mass and damping ratio 0.30 the expected period is 1.087 s (-2.7 %).
 3. HEEL     hike   G side shift   heel     predicted (small angle)   righting moment
             0 %       0.0 cm    -0.03°     0.00°                       0 N·m
-           25 %     -11.0 cm     8.86°     6.92°                      12 N·m
+           25 %     -11.0 cm     8.83°     6.92°                      13 N·m
            50 %     -27.5 cm   (static only: capsizes in flat water without sail force, see the righting curve)
-           75 %     -39.4 cm   (static only: capsizes in flat water without sail force, see the righting curve)
-           100 %     -47.8 cm   (static only: capsizes in flat water without sail force, see the righting curve)
+           75 %     -39.5 cm   (static only: capsizes in flat water without sail force, see the righting curve)
+           100 %     -48.1 cm   (static only: capsizes in flat water without sail force, see the righting curve)
    Small-angle prediction should match at low heel; at larger heel the real hull shape takes over.
    hiking moment at full hike 782 N·m with a 85 kg sailor, clothes included (Taylor: 712 ± 38 N·m at about 79.4 kg, so 762 N·m at ours)
    crew centre of mass at full hike 0.938 m from the centreline (Day 2017 upper limit for a 1.83 m sailor 0.956 m)
@@ -65,7 +65,7 @@ BUOYANCY TEST  2026-12-05 12:35
    hull restoring moment at 7.5° heel 175 N·m (Taylor 2021: about 200 N·m for a Laser)
    hike   static equilibrium heel   dynamic test heel
     0 %                   0.0°           0.0°
-   25 %                   8.8°           8.9°
+   25 %                   8.8°           8.8°
    50 %                 172.2°        not run
    75 %                 165.7°        not run
    100 %                 156.1°        not run
@@ -73,7 +73,7 @@ BUOYANCY TEST  2026-12-05 12:35
    the hull's static curve alone explains the result; if not, something dynamic (drag, settling) does.
 3b. SYMMETRY the model is mirrored for negative hike, so +h and -h must give opposite results
            hike ±h   G from centreline +h / -h    heel +h / -h        grade
-             25 %    -11.0 /   11.0 cm        8.86 /  -8.87°   100 %
+             25 %    -11.0 /   11.0 cm        8.83 /  -8.84°   100 %
    grade: the worse of centre of mass (limit 1 cm) and heel (limit 1°) against exactly opposite.
 4. GRID     skipped: plane mode has no column grid (the volume is exact for the hull mesh)
 
@@ -96,11 +96,11 @@ SCORECARD   each check: 100 % exactly on the reference, 75 % at the limit, 0 % a
    100 %                 Settled heel matches the static curve at 0 % hike
                 measured 0.028   reference 0.012 °   error 0.016 °   limit ≤ 1.5 °
    100 %                 Settled heel matches the static curve at 25 % hike
-                measured 8.86   reference 8.845 °   error 0.015 °   limit ≤ 1.5 °
+                measured 8.826   reference 8.845 °   error 0.019 °   limit ≤ 1.5 °
    100 %                 Mirror symmetry at ±25 % hike: centre of mass
                 measured 0.016   reference 0 cm   error 0.016 cm   limit ≤ 1 cm
    100 %                 Mirror symmetry at ±25 % hike: heel
-                measured 0.01   reference 0 °   error 0.01 °   limit ≤ 1 °
+                measured 0.019   reference 0 °   error 0.019 °   limit ≤ 1 °
     -> grade 94.8 %  (11/11 checks within limit)
   Real Laser (the model against published Laser data: Day & Nixon 2014, Day 2017, Taylor 2021)
     99 %                 Waterline length

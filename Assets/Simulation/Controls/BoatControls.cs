@@ -501,11 +501,8 @@ public class BoatControls : MonoBehaviour
         if (wx != null)
         {
             float windKn = wx.windSpeed / KnotsAttribute.MsPerKnot;
-            // the dial's wind is the one 10 m up (as in a forecast); lower down, at the sail, there is less
-            bool low = _cloth != null && _cloth.Ready && _buoy != null;
-            float sailKn = low ? windKn * wx.SpeedFactor(_cloth.CentreOfEffort.y - _buoy.WaterLevel) : windKn;
-            if (_tWind.Stale(Q(windKn, 10f), Q(sailKn, 10f)))
-                _tWind.Text = low ? $"Wind  {windKn:F1} kn   ({sailKn:F1} at the sail)" : $"Wind  {windKn:F1} kn";
+            if (_tWind.Stale(Q(windKn, 10f)))
+                _tWind.Text = $"Wind  {windKn:F1} kn";
             GUI.Label(new Rect(18, wy, 250, 20), _tWind.Text);
         }
         if (rig != null)

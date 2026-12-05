@@ -291,7 +291,7 @@ public class SailWindTest : MonoBehaviour
         _series.AppendLine("test,t,wind_ms,wind_from_deg,boom_deg_signed,sail_lateral_m,drive_N,side_N,force_N");
         Line("SAIL WIND TEST  " + System.DateTime.Now.ToString("yyyy-MM-dd HH:mm"));
         Line($"   boat held still (upright, kinematic, flat water), wind {windSpeed:F1} m/s, settle {settleTime:F1} s, average {averageTime:F0} s");
-        Line("   wind uniform over height, as in the wind tunnel and the theory used here (only test C switches the height profile on)");
+        Line("   wind the same at every height, as in the wind tunnel");
         Line($"   sail force and boom torque: {(_rig.WingActive ? "wing model (SailWing); the cloth is only the picture" : _rig.simpleWindTorque ? "cloth force; the boom is driven by BoomRig's flat-plate placeholder torque" : "cloth force; simple boom torque off")}");
         Line($"   sail: area {_rig.sailArea:F2} m², cloth wind gain {_cloth.clothWindGain:F2}, cloth wind ceiling {_cloth.maxClothWind:F1} m/s, force ceiling {_cloth.maxBoatForce:F0} N");
 
@@ -300,8 +300,6 @@ public class SailWindTest : MonoBehaviour
         bool oldFlatSea = sea != null && sea.forceFlatSea;
         float oldSheet = _rig.sheetMaxAngle, oldWindS = _weather.windSpeed, oldWindD = _weather.windDirection;
         float oldHike = _sailor != null ? _sailor.hike : 0f;
-        bool oldGradient = _weather.windGradient;
-        _weather.windGradient = false;
         bool ok = true;
         try
         {
@@ -474,22 +472,6 @@ public class SailWindTest : MonoBehaviour
             }
             yield return WindTunnelBenchmark();
 
-            // ---------------- TEST C ----------------
-            Line(""); Line("TEST C  Wind weaker towards the water (90°, compared with the same case in uniform wind)");
-            if (mA.ContainsKey(90f))
-            {
-                _weather.windGradient = true;
-                var mC = new Meas();
-                yield return Case("C", "90°, height profile", 90f, windSpeed, SheetFor(90f), mC);
-                float ceHeight = _cloth.CentreOfEffort.y - _b.WaterLevel;
-                float factor = _weather.SpeedFactor(ceHeight);
-                float ratio = mC.mag / Mathf.Max(mA[90f].mag, 1e-3f);
-                _weather.windGradient = false;
-                Check("C1 sail force falls as the wind at the centre of effort squared (±0.06)", Mathf.Abs(ratio - factor * factor) <= 0.06f,
-                      $"force ratio {ratio:F2}, expected {factor * factor:F2} (centre of effort {ceHeight:F2} m above the water, wind there {factor * 100f:F0} % of the 10 m value)",
-                      TestGrade.FromError(ratio - factor * factor, 0.06f));
-            }
-
             // ---------------- TEST D ----------------
             Line(""); Line("TEST D  Upwind and reaching against the ORC mainsail table (Day 2017, 'low lift'), each at the wing model's best sheet");
             Line("        drag = viscous (table) + CL² (1/(π 4.5) + 0.005). The wing model's upwind numbers are fitted to this table: a check of the sim, not an independent validation.");
@@ -521,7 +503,6 @@ public class SailWindTest : MonoBehaviour
             _weather.SetWind(oldWindS, oldWindD);
             if (sea != null) { sea.forceFlatSea = oldFlatSea; sea.SnapToWeather(); }
             if (_sailor != null) _sailor.hike = oldHike;
-            _weather.windGradient = oldGradient;
             stage = "done";
         }
 

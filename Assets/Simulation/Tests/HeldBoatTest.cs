@@ -240,7 +240,7 @@ public class HeldBoatTest : MonoBehaviour
 
         // keep what the editor had
         float oSpeed = _weather.windSpeed, oDir = _weather.windDirection;
-        bool oGradient = _weather.windGradient, oFlatHull = _hull.flatWater, oFlatSea = _sea.forceFlatSea;
+        bool oFlatHull = _hull.flatWater, oFlatSea = _sea.forceFlatSea;
         bool oCtl = _controls != null && _controls.enabled, oWindage = _windage != null && _windage.apply, oApply = _cloth.applyToBoat, oFoils = _foils.enabled;
         float oSheet = _rig.sheetMaxAngle, oHike = _sailor.hike, oFore = _sailor.foreAft, oBoard = _foils.boardUp, oRudder = _foils.rudderAngle;
         Vector3 oPos = _rb.position; Quaternion oRot = _rb.rotation;
@@ -249,7 +249,6 @@ public class HeldBoatTest : MonoBehaviour
         _hull.flatWater = true; _sea.forceFlatSea = true; _sea.SnapToWeather();
         if (_windage != null) _windage.apply = false;
         _cloth.applyToBoat = false;                 // the sail is read, never allowed to move the held boat
-        _weather.windGradient = true;               // as in the baselines; put back afterwards
         _rb.isKinematic = false;
 
         // the hull's own axes, level and at rest, and the middle of its waterline
@@ -388,7 +387,7 @@ public class HeldBoatTest : MonoBehaviour
         Debug.Log(_rep.ToString());
 
         // back to what the editor had
-        _weather.SetWind(oSpeed, oDir); _weather.windGradient = oGradient;
+        _weather.SetWind(oSpeed, oDir);
         _hull.flatWater = oFlatHull; _sea.forceFlatSea = oFlatSea; _sea.SnapToWeather();
         if (_windage != null) _windage.apply = oWindage;
         _cloth.applyToBoat = oApply; _foils.enabled = oFoils;
