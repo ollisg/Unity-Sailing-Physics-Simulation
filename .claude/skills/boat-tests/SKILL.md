@@ -71,4 +71,5 @@ If you need the log, use the project's `Logs/Editor.log` and only anchored patte
 - Hydrostatics and tunnel grades compare only from 2026-12-03 19:04 on (grading rule changed).
 - Report: category, grade, checks within limit, what changed against the baseline, and what was not run.
   A high grade is mostly calibration, not validation.
-- Outputs of a trial run: ask before committing or discarding them.
+- Commit the outputs of a valid run with the code that produced them (`boat-record-change`). Leave outputs of a run
+  with a wrong setup uncommitted and say so.

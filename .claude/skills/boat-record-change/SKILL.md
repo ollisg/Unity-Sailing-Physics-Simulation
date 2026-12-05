@@ -1,6 +1,6 @@
 ---
 name: boat-record-change
-description: Records finished work in the changelog, docs and CLAUDE.md and prepares a safe commit for this public repository. Use when wrapping up a modelling, benchmark or test change, updating documentation, or when asked to commit, branch, merge or push.
+description: Records finished work in the changelog, docs and CLAUDE.md and commits and pushes safely to this public repository. Use whenever finishing any change to the repository, updating documentation, or when asked to commit, merge or push.
 ---
 
 # Record and commit
@@ -18,9 +18,11 @@ description: Records finished work in the changelog, docs and CLAUDE.md and prep
    It has a length limit of its own; replace rather than append.
 4. A skill under `.claude/skills/` if one of its steps changed.
 
-## Commit or push: only when asked
+## Commit and push: always
 
-Check before staging:
+The author's standing instruction (2026-12-05): when work is finished, commit it on `main` and push, without asking and
+without making branches; it can be reverted later. This covers ordinary commits and pushes, not force-pushing or
+rewriting history. A revert does not remove anything from the public history, so check before staging:
 
 - `git status` and `git diff --stat`. Look for unintended changes to `SampleScene.unity`, materials or
   `ProjectSettings/`.
@@ -30,5 +32,6 @@ Check before staging:
 - Public repo: nothing from `ResearchMaterial/` beyond what `.gitignore` allows, no third-party papers or media, no
   tokens, no personal data, no home-directory paths in any file.
 
-History uses a short imperative summary line ("Add ...", "Fix ...") with a body that gives the graded results, on a
-descriptive kebab-case branch that is fast-forwarded into `main`. If you are on `main`, branch first.
+Use a short imperative summary line ("Add ...", "Fix ...") with a body that gives the graded results. Then
+`git push origin main`. If the push is rejected, fetch and look at what is new before combining; never force.
+If a check above fails, fix it before committing, or leave that file out and say so.
