@@ -409,9 +409,11 @@ Only the flat-water 42° tack is graded; limits are about two standard deviation
 **2026-12-05, wind the same at every height: grade 47.6 %, 1/5** (91.8 %, 5/5 the same morning with the gradient).
 Entry speed 1.66 m/s, exit / entry 0.49, mean / entry 0.64, no recovery to 80 % within the window, helm 1.2°. The
 study's 17.9 kn now reaches the sail in full; with the gradient the sail's centre of effort (about 2.8 m up) got 0.88 of
-it, about 15.8 kn. With flat 0.7, twist 0.19 and a 20° sheet the boat is overpowered: it eases the sheet, sails 3.1 kn
-before the tack and goes backwards in every tack. The speed test's sailor makes 5.1 kn at 15 kn upwind. Where the
-station measured, and so which wind the sail had, is not known. Not changed yet: the author decides.
+it, about 15.8 kn. The boat is not overpowered before the tack (heel 0°, hike 0.88, sheet 20°, flat 0.7, twist 0.19)
+but sails slow and high: 3.1 kn, heading 32.5° off the true wind with 7.5° of leeway to make good 40° (with the
+gradient 4.3 kn, 35.5° and 4.5°). Slower foils need more leeway for the same side force, which turns the bow higher
+still. The rudder meets the water at 5.6° while the tiller shows about 1°: leeway takes the rest, so high leeway also
+lowers the measured helm. It goes backwards in every tack. The study's 17.9 kn is kept (author's choice, 2026-12-05).
 
 Run of 2026-12-04: grade 93.1 % (86.6 %), 5/5 within limit both times. Course change 80° (88°; not graded, and now close by construction).
 The speed no longer drops below 80 % again after recovering (before: until about 12 s into the window). The 30° tack
