@@ -12,18 +12,28 @@ Details: `docs/` (`architecture`, `test-suite`, `hydrodynamics`, `sail-model`), 
   (height profile); `SampleScene` keeps it off by the author's choice. Benchmarks are mostly in knots.
 - `SailWing.cs` and `BuoyancyTests/reference/fit_sail_wing.py` hold the same force law: change both.
 
+## Skills
+- Procedures live in `.claude/skills/`: use `boat-tests` (run and compare), `boat-model-change` (change or investigate
+  physics), `boat-add-test` (new check or probe), `boat-record-change` (changelog, docs, commit) before such work.
+- When a multi-step task that is likely to recur has been confirmed to work (by its output or by the author), add it
+  to a skill in the same change, or create `.claude/skills/<name>/SKILL.md`, and say so in the reply. Do not write
+  skills for one-offs or unconfirmed work.
+- Record only steps that were run, with the date and the pitfalls met; label anything untried. If a skill step fails or
+  proves wrong, fix the skill.
+- Skill format: folder name = `name`; `description` in third person saying what it does and when to use it; short body,
+  detail in `references/`; link to `docs/` and this file instead of copying numbers. No `allowed-tools` or hooks without
+  asking. Public repo: relative paths only, nothing personal, no tokens.
+
 ## Testing
 - Always run tests in the foreground: Unity in front on screen where the author can watch (take full-screen control;
   no background app control, no headless or batch runs).
-- Start tests only through `Tools > Boat > Tests`, or write a number to `BuoyancyTests/run_suite.flag` and press Play:
+- Start tests only through `Tools > Boat > Tests`, or a number in `BuoyancyTests/run_suite.flag` and Play:
   1 all, 2 hydrostatics, 3 sail aero, 4 both buoyancy modes, 5 hydrodynamics, 6 speed, 7 tack, 8 speed variants
-  (7 and 8 ungraded), 9 tack comparison with an ILCA 7 study. Sailing and helm probes, held-boat forces (own menu items): `docs/test-suite.md`.
-- Do not edit files under `Assets/` while a run is in Play.
-- Outputs in `BuoyancyTests/` are tracked and overwritten; compare with `git diff` and the `*_history.csv` files.
-- Checks are graded in % (`Tests/TestGrade.cs`): 100 on target, 75 at the limit, 0 at 4x; requirements 100 or 0.
-- Baseline 2026-12-04, grade (within limit): hydrostatics 86.6 % (57/67), sail aero 96.0 % (53/53; tunnel 93.8 %),
-  hydrodynamics 97.1 % (11/11), speed 91.6 % (11/13), tack comparison 93.1 % (5/5, forces gradient on). Baselines use Wind Gradient on; the speed and helm tests
-  take the scene's setting, so tick it on WeatherControl for the run (do not save the scene) and untick it after.
+  (7 and 8 ungraded), 9 tack comparison with an ILCA 7 study. Probes and held-boat forces have their own menu items.
+- Do not edit files under `Assets/` while in Play. `Logs/Editor.log` holds an access token: do not print it.
+- Baseline grade (within limit). 2026-12-05: hydrostatics 86.6 % (57/67), sail aero 96.0 % (53/53; tunnel 93.8 %),
+  hydrodynamics 97.1 % (11/11). 2026-12-04: speed 91.6 % (11/13), tack comparison 93.1 % (5/5).
+- Baselines use Wind Gradient on; speed, tack, speed variants and the helm and sailing probes take the scene's setting.
 - Most checks are calibration (models were built or fitted from the same data). Do not call it validation.
 - Open: knockdowns in 16 kn and more and tacking, by hand (not retried since Flat and Twist were added).
 - Open: at 14 kn, 30° heel and the sheet in the boat rounds up and stalls (20° holds since hull drag acts at the hull);
@@ -47,5 +57,5 @@ Details: `docs/` (`architecture`, `test-suite`, `hydrodynamics`, `sail-model`), 
 - Update it as part of the same change when a line here turns out wrong or goes stale (versions, script order, test
   flags, baseline results with their date, open issues), or when a later session needs a new fact or the author states
   a lasting preference. Mention the edit in your reply.
-- Only write what was checked. Replace or delete old lines instead of appending; keep it under about 45 lines and put
-  detail in `docs/`.
+- Only write what was checked. Replace or delete old lines instead of appending; keep it under about 60 lines and put
+  detail in `docs/` and procedures in skills.

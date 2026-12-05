@@ -95,3 +95,10 @@ BuoyancyTests/*.flag
 /ResearchMaterial/_gif_analysis/*
 !/ResearchMaterial/_gif_analysis/capsize_*comparison.png
 !/ResearchMaterial/_gif_analysis/heel_video.csv
+
+# Claude Code: skills under .claude/ are tracked; local settings and scratch are not
+/.claude/settings.local.json
+/.claude/worktrees/
+/.claude/agent-memory-local/
+/CLAUDE.local.md
+__pycache__/
