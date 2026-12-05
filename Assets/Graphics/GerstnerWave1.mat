@@ -157,14 +157,14 @@ Material:
     - _SrcBlendAlpha: 1
     - _Surface: 0
     - _TessEdgeLength: 0.04
-    - _TessMax: 11
+    - _TessMax: 15
     - _TessMaxDist: 44.79
     - _TessMinDist: 12.33
-    - _TessPixels: 15
+    - _TessPixels: 10
     - _TotalAmplitude: 0.21930814
     - _UseSkyTex: 2
     - _WaveCount: 46
-    - _WaveTime: 3.3187666
+    - _WaveTime: 2.7372937
     - _WorkflowMode: 1
     - _XRMotionVectorsPass: 1
     - _ZWrite: 1
