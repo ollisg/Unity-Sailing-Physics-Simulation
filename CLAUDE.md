@@ -49,7 +49,8 @@ Details: `docs/` (`architecture`, `test-suite`, `hydrodynamics`, `sail-model`), 
 - The author is learning the physics: explain models plainly and say what is measured, fitted or assumed.
 - Speed up tests by cutting or reusing steps, keeping the boat visible in real time.
 - Modelling or benchmark changes: update `CHANGELOG.md` and the matching doc.
-- Commit or push only when asked. Keep `.meta` files with their assets.
+- Always commit and push finished work to `main` without asking; no branches (the author reverts if needed). Check
+  what goes in first (`boat-record-change`). Keep `.meta` files with their assets.
 - The repo is public: no third-party papers or media (`ResearchMaterial/` stays ignored), no personal data or tokens.
   Unity's process arguments contain an access token, so do not print them.
 
