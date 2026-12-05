@@ -114,8 +114,8 @@ Material:
     - _BumpScale: 1
     - _ClearCoatMask: 0
     - _ClearCoatSmoothness: 0
-    - _CloudReflection: 0.15
-    - _CloudShadowDarkening: 0.499
+    - _CloudReflection: 0.127
+    - _CloudShadowDarkening: 0.818
     - _Cull: 2
     - _CullMargin: 1.8587116
     - _Cutoff: 0.5
@@ -146,10 +146,10 @@ Material:
     - _QueueOffset: 0
     - _ReceiveShadows: 1
     - _ReflectionAmount: 0.499
-    - _ReflectionStrength: 0.88
+    - _ReflectionStrength: 0.75
     - _SkyExposure: 0.85
     - _SkyRotation: 0
-    - _Smoothness: 0.951
+    - _Smoothness: 0.798
     - _SmoothnessTextureChannel: 0
     - _SpecularHighlights: 1
     - _SpecularPower: 326
@@ -164,20 +164,20 @@ Material:
     - _TotalAmplitude: 0.21930814
     - _UseSkyTex: 2
     - _WaveCount: 46
-    - _WaveTime: 3.3415105
+    - _WaveTime: 0.48626447
     - _WorkflowMode: 1
     - _XRMotionVectorsPass: 1
     - _ZWrite: 1
     m_Colors:
     - _BaseColor: {r: 1, g: 1, b: 1, a: 1}
     - _Color: {r: 1, g: 1, b: 1, a: 1}
-    - _DeepColor: {r: 0.08851013, g: 0.1848598, b: 0.3679245, a: 1}
+    - _DeepColor: {r: 0.03991634, g: 0.09976925, b: 0.21698111, a: 1}
     - _EmissionColor: {r: 0, g: 0, b: 0, a: 1}
     - _FoamColor: {r: 1, g: 1, b: 1, a: 1}
     - _FoamMapParams: {r: 0, g: 0, b: 0, a: 0}
-    - _HullWaveInfo: {r: 0.15625, g: 0.2, b: 0, a: 0}
+    - _HullWaveInfo: {r: 0.625, g: 0.2, b: 0, a: 0}
     - _HullWaveParams: {r: 0, g: 0, b: 0, a: 0}
-    - _ShallowColor: {r: 0.2807049, g: 0.4327784, b: 0.7169812, a: 1}
+    - _ShallowColor: {r: 0.1514329, g: 0.23200646, b: 0.38679248, a: 1}
     - _SkyTint: {r: 0.5254902, g: 0.7333333, b: 0.8392157, a: 0.5}
     - _SpecColor: {r: 0.19999996, g: 0.19999996, b: 0.19999996, a: 1}
   m_BuildTextureStacks: []
