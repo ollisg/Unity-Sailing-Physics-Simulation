@@ -201,6 +201,9 @@ What this means and where it is weak:
 - With the wind the same at every height (chosen), hull and sailor at 0.2 to 0.8 m above the water get the same wind
   as the sail at 2.8 m. A sea-surface profile would give them about 50 to 70 % of the sail-height force on the true
   wind, and less of a reduction on the apparent wind (calculated).
+- Tried as a speed variant on 2026-12-05 (switch Windage > Hull Cross Flow, off by default): wind drag along the boat
+  25 -> 18 N at 9 kn and 61 -> 39 N at 15 kn upwind, speed +0.16 kn (4.77) and +0.45 kn (5.49). That brackets the
+  hull's share; neither law is measured for this hull ([test-suite.md](test-suite.md#speed-variants-diagnostic)).
 - Only one outside check exists: Flay's 1/6-scale tunnel model (sail, mast and topsides, no sailor), above. It agrees
   with the sim, but Day's own prediction for it is 0.20, and the split between hull and sail is not measured.
 

@@ -37,10 +37,10 @@ Do not edit anything under `Assets/` while Unity is in Play.
 | 5 | Hydrodynamics | about 2 min | `hydro_report.txt` |
 | 6 | Speed | 5 min (301 s, 11 legs, 2026-12-05) | `speed_report.txt` |
 | 7 | Tack (ungraded) | about 5 min | `tack_report.txt` |
-| 8 | Speed variants (ungraded) | about 9 min | `speed_variants.txt` |
+| 8 | Speed variants (ungraded) | 447 s (2026-12-05) | `speed_variants.txt` |
 | 9 | Tack comparison | 2 min | `tack_paper_report.txt` |
 
-Only flag 1 was run while writing this skill. Other times come from earlier logs and reports; 7 and 8 have not
+Only flag 1 was run while writing this skill. Other times come from earlier logs and reports; 7 has not
 been run since later code changes on 2026-12-04. Probes: see [references/probes.md](references/probes.md).
 
 ## Pitfalls met (2026-12-05)

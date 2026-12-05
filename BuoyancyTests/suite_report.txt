@@ -1,8 +1,8 @@
-BOAT TEST SUITE  2026-12-05 19:59   (TackPaper, 133 s)
+BOAT TEST SUITE  2026-12-05 20:24   (SpeedVariants, 447 s)
    editor wind was 4.1 m/s towards 34°: replaced by each category's environment, now put back
 
-TACK   grade 65.2 %   3/5 checks within limit   grade 65.2 %, 3/5 within limit; 2/2 clean tacks on flat water, 2/2 in waves   environment 3/3
- 100 %                 environment set: sea flat (0 m waves), hull on flat water, boat free, automatic sailor, wind drag on hull, mast and sailor; the cases in waves follow   wind 0.00 m/s, wave height 0.00 cm
+SPEED   diagnostic, not graded   speed variants (ungraded): speed_variants.txt   environment 3/3
+ 100 %                 environment set: sea flat (0 m waves), hull on flat water, boat free, automatic sailor, wind set by each leg, wind drag on hull, mast and sailor   wind 0.00 m/s, wave height 0.00 cm
  100 %                 sea stayed flat   wave height 0.00 cm
  100 %                 hull stayed on flat water   nothing was changed during the run
 
