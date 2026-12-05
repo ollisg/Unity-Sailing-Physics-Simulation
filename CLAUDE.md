@@ -36,8 +36,9 @@ Details: `docs/` (`architecture`, `test-suite`, `hydrodynamics`, `sail-model`), 
   hydrodynamics 97.1 % (11/11), speed 95.7 % (17/17), tack comparison 47.6 % (1/5).
 - Most checks are calibration (models were built or fitted from the same data). Do not call it validation.
 - Open: knockdowns in 16 kn and more and tacking, by hand (not retried since Flat and Twist were added).
-- Open: tack comparison fell from 91.8 to 47.6 % with uniform wind: its 17.9 kn (weather station) now reaches the sail
-  in full (the old profile gave it 0.88 of that), the approach is overpowered, entry 1.66 m/s against 2.43.
+- Open: tack comparison fell from 91.8 to 47.6 % with uniform wind (17.9 kn kept by the author: may share a cause with
+  weather helm). The approach is not overpowered (heel 0°, hike 0.88, sheet 20°) but slow and high: 3.1 kn, heading
+  32.5° off the wind with 7.5° leeway (4.3 kn and 4.5° before); entry 1.66 m/s against 2.43.
 - Open: luffing range. 0 to 15 / 20° were tried (with the gradient): the tack comparison fell to 67 / 20 %.
 - Helm probe and weather helm figures below are from runs with the gradient; not rerun since.
 - Open: since the refill delay the helm probe's 45° / 20° heel case is slower with much more helm (`docs/test-suite.md`).
