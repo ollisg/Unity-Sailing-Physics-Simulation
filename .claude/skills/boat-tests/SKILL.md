@@ -50,6 +50,17 @@ Do not edit anything under `Assets/` while Unity is in Play.
 Only flag 1 was run while writing this skill. Other times come from earlier logs and reports; 7 and 8 have not
 been run since later code changes on 2026-12-04. Probes: see [references/probes.md](references/probes.md).
 
+## Pitfalls met (2026-12-05)
+
+- **New serialized fields keep their first compiled default** in the open scene: changing the default in code and
+  recompiling does not change them. Reopen the scene (`File > Open Recent Scene`, Don't Save only if the unsaved changes
+  are your own) and check the values in the Inspector before running, or the run silently uses the old ones.
+- To try a value without editing code, type it in the Inspector in edit mode, run, then reopen the scene without saving.
+- The first hydrostatics run after reopening the scene read 83.4 % (56/67, displaced volume +1.7 %) twice; the next run
+  gave the baseline. Rerun flag 2 before reading it as a change.
+- The tack comparison took up to 158 s plus loading; wait for the Console line before stopping Play.
+- After a helm probe Play may already be off, so a "stop" click starts it again. Screenshot first.
+
 ## Finish
 
 1. Wait in steps of up to 100 s, then screenshot. Done means the banner is gone and the Console shows

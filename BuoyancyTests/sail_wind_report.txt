@@ -1,14 +1,14 @@
-SAIL WIND TEST  2026-12-05 10:44
+SAIL WIND TEST  2026-12-05 12:29
    boat held still (upright, kinematic, flat water), wind 6.0 m/s, settle 2.5 s, average 1 s
    wind uniform over height, as in the wind tunnel and the theory used here (only test C switches the height profile on)
    sail force and boom torque: wing model (SailWing); the cloth is only the picture
    sail: area 7.06 m², cloth wind gain 1.00, cloth wind ceiling 8.0 m/s, force ceiling 3000 N
-   boat placed: before 2° from upright at height -0.09 m, now 0.4° from upright, heel 0.0°, trim 0.4°
+   boat placed: before 2° from upright at height -0.09 m, now 0.4° from upright, heel 0.1°, trim 0.4°
 
 TEST A  Sail force against the wind (boat held still)
-   wind from 0°           drive   -18.9 N   side     0.0 N   |F|    18.9 N   efficiency 0.00   luff  100 %   boom   0.2° (sheet 8°)   signed   -0.2°
-   wind from 40°          drive   105.6 N   side  -187.5 N   |F|   215.2 N   efficiency 1.00   luff    0 %   boom  11.0° (sheet 11°)   signed   11.0°
-   wind from 60°          drive   135.4 N   side  -153.4 N   |F|   204.7 N   efficiency 1.00   luff    0 %   boom  22.0° (sheet 22°)   signed   22.0°
+   wind from 0°           drive   -18.9 N   side     0.0 N   |F|    18.9 N   efficiency 0.00   luff  100 %   boom   0.1° (sheet 8°)   signed   -0.1°
+   wind from 40°          drive   105.6 N   side  -187.4 N   |F|   215.2 N   efficiency 1.00   luff    0 %   boom  11.0° (sheet 11°)   signed   11.0°
+   wind from 60°          drive   135.4 N   side  -153.3 N   |F|   204.7 N   efficiency 1.00   luff    0 %   boom  22.0° (sheet 22°)   signed   22.0°
    wind from 90°          drive   159.7 N   side  -129.7 N   |F|   205.9 N   efficiency 1.00   luff    0 %   boom  38.5° (sheet 39°)   signed   38.5°
    wind from 120°         drive   191.9 N   side   -99.2 N   |F|   216.2 N   efficiency 1.00   luff    0 %   boom  55.0° (sheet 55°)   signed   55.0°
    wind from 150°         drive   211.8 N   side   -40.5 N   |F|   215.9 N   efficiency 1.00   luff    0 %   boom  71.5° (sheet 72°)   signed   71.5°
@@ -20,7 +20,7 @@ TEST A  Sail force against the wind (boat held still)
  100 %                 A1 force never pushes against the wind   lowest force along the wind 18.9 N (at 0°), limit -2 N
  100 %                 A2 sail is on the lee side (wind from 30°-150°)   boom swung away from the wind in every case
   98 %                 A3 force grows with wind speed squared   log-log slope 2.04 (2.00 expected, limit ±0.40) over 3-12 m/s
- 100 %                 A4 mirror symmetry at 60°   drive 135.4 vs 135.0 N (diff 0 %), side -153.4 vs 153.7 N (opposite, diff 0 %), limit 15 %
+ 100 %                 A4 mirror symmetry at 60°   drive 135.4 vs 135.0 N (diff 0 %), side -153.3 vs 153.7 N (opposite, diff 0 %), limit 15 %
  100 %                 A5 drive is forward at 60°   drive 135.4 N
  100 %                 A5 drive is forward at 90°   drive 159.7 N
  100 %                 A5 drive is forward at 120°   drive 191.9 N
@@ -94,7 +94,7 @@ TEST D  Upwind and reaching against the ORC mainsail table (Day 2017, 'low lift'
    AWA 28°, sheet 8.0°    drive    75.5 N   side  -206.5 N   |F|   219.9 N   efficiency 1.00   luff    0 %   boom   8.0° (sheet 8°)   signed    8.0°
   89 %                 D AWA 28° lift coefficient (±0.12)   sim 1.40, ORC 1.35  (drag sim 0.19, ORC 0.17)
   99 %                 D AWA 28° drive coefficient (±0.08)   sim 0.48, ORC 0.48  (side 1.33)
-   AWA 60°, sheet 32.5°   drive   148.3 N   side  -123.1 N   |F|   192.9 N   efficiency 1.00   luff    0 %   boom  32.5° (sheet 33°)   signed   32.5°
+   AWA 60°, sheet 32.5°   drive   148.3 N   side  -123.1 N   |F|   192.8 N   efficiency 1.00   luff    0 %   boom  32.5° (sheet 33°)   signed   32.5°
   96 %                 D AWA 60° lift coefficient (±0.12)   sim 1.22, ORC 1.24  (drag sim 0.21, ORC 0.23)
   98 %                 D AWA 60° drive coefficient (±0.08)   sim 0.95, ORC 0.96  (side 0.79)
    AWA 90°, sheet 49.5°   drive   174.3 N   side   -72.8 N   |F|   189.1 N   efficiency 1.00   luff    0 %   boom  49.5° (sheet 50°)   signed   49.5°
@@ -103,6 +103,6 @@ TEST D  Upwind and reaching against the ORC mainsail table (Day 2017, 'low lift'
    AWA 120°, sheet 63.5°  drive   200.2 N   side   -61.7 N   |F|   209.7 N   efficiency 1.00   luff    0 %   boom  63.5° (sheet 64°)   signed   63.5°
   84 %                 D AWA 120° lift coefficient (±0.12)   sim 0.92, ORC 0.84  (drag sim 0.99, ORC 1.02)
   85 %                 D AWA 120° drive coefficient (±0.08)   sim 1.29, ORC 1.24  (side 0.40)
- 100 %                 boat stayed upright and at its height while held   largest height change 9.3 cm, turn 0.00°; sideways creep 25 cm (not used)
+ 100 %                 boat stayed upright and at its height while held   largest height change 7.9 cm, turn 0.00°; sideways creep 21 cm (not used)
 
 RESULT  grade 96.0 %  (53 / 53 checks within limit)

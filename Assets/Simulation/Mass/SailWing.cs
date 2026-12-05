@@ -9,7 +9,8 @@ using UnityEngine;
 ///   moves the zero-lift angle to −camberEffect · 2 · depth (thin-wing theory for a circular arc, reduced for the mast).
 ///   Drag = viscous + induced, CL² (1/(π AR) + 0.005).
 /// - Separated flow (large α): a curved plate. A force across the chord, plus a smaller pull towards the mast.
-/// - The two are blended over the stall. Below a few degrees the soft sail cannot hold its shape: it luffs.
+/// - The two are blended over the stall. At small angles the soft sail cannot hold its shape: it luffs (luffEmptyDeg to
+///   luffFullDeg), and after luffing it takes a moment to fill again (refillTime).
 /// - Depowering (Day 2017): Flat keeps only that share of the attached lift; Twist lets the top of the sail fall off,
 ///   which lowers the centre of effort by that share and raises the induced drag by 1 + 8 t².
 /// - The unstayed mast bends under sheet load: close-hauled the force acts further aft than on the straight mast of the
@@ -17,7 +18,7 @@ using UnityEngine;
 ///
 /// Where the numbers come from (docs/sail-model.md): lift slope from lifting-line theory; maximum lift, its loss with
 /// the boom eased, the stall range and the viscous drag fitted to the ORC mainsail table quoted by Day (2017); the plate
-/// force fitted to the ILCA 7 wind tunnel (Magnander and Larsson 2023); camber effect, aspect ratio and luffing chosen.
+/// force fitted to the ILCA 7 wind tunnel (Magnander and Larsson 2023); camber effect, aspect ratio and luffing range chosen, refill time assumed.
 /// The mast axis, boat motion, boom swing and heel enter through the apparent wind. BoomRig drives it.
 /// </summary>
 [System.Serializable]
@@ -33,8 +34,15 @@ public class SailWing
     [Tooltip("How much of the thin-wing effect of the camber is kept (1 = ideal wing; the mast spoils some of it). " +
              "The available data cannot determine this.")]
     [Range(0f, 1f)] public float camberEffect = 0.65f;
-    [Tooltip("Below this angle of attack (degrees) the sail is not fully filled; at 0 it luffs completely.")]
-    [Range(2f, 25f)] public float fullAtDeg = 10f;
+    [Header("Luffing (chosen)")]
+    [Tooltip("At this angle of attack (degrees) and below, the sail luffs completely: no lift, only drag.")]
+    [Range(0f, 15f)] public float luffEmptyDeg = 0f;
+    [Tooltip("From this angle of attack (degrees) the sail is full. In between it fills smoothly. 15 and 20 were tried on 2026-12-05: " +
+             "the tack comparison's sailor, sheeted at 20°, then stalls.")]
+    [Range(2f, 40f)] public float luffFullDeg = 10f;
+    [Tooltip("Time constant (s) with which a sail that has luffed fills again; it empties at once. 0 = fills at once (the " +
+             "behaviour before 2026-12-05). Assumed, not measured.")]
+    [Range(0f, 2f)] public float refillTime = 0.3f;
 
     [Header("Fitted to the ORC mainsail table (Day 2017)")]
     [Tooltip("Largest lift coefficient with the boom on the centreline.")]
@@ -96,6 +104,9 @@ public class SailWing
 
     public float LiftSlope => 2f * Mathf.PI * aspectRatio / (aspectRatio + 2f);   // per radian
 
+    /// <summary>Share of the remaining way to full that a refilling sail covers in dt seconds.</summary>
+    public float RefillShare(float dt) => refillTime > 0f ? 1f - Mathf.Exp(-dt / refillTime) : 1f;
+
     static float Blend(float from, float to, float x)
     {
         float t = Mathf.Clamp01((x - from) / (to - from));
@@ -111,8 +122,11 @@ public class SailWing
     /// <param name="depth">Camber of the sail, depth / chord.</param>
     /// <param name="speed">Apparent wind speed (m/s).</param>
     /// <param name="filled">1 = full sail, 0 = luffing.</param>
+    /// <param name="before">How full the sail was a step earlier. A sail filling up goes only refillShare of the way
+    /// from there to what this angle gives; one emptying follows at once. Leave both at 1 for the settled sail.</param>
     public Vector3 Coefficient(Vector3 wind, Vector3 chord, float boomDeg, float depth, float speed,
-                               out float alphaDeg, out float cl, out float cd, out float filled)
+                               out float alphaDeg, out float cl, out float cd, out float filled,
+                               float before = 1f, float refillShare = 1f)
     {
         float cosA = Mathf.Clamp(Vector3.Dot(wind, chord), -1f, 1f);
         float alpha = Mathf.Acos(cosA);
@@ -126,7 +140,8 @@ public class SailWing
         liftDir = liftDir.sqrMagnitude > 1e-10f ? liftDir.normalized : Vector3.zero;
 
         // attached: a cambered wing
-        filled = Blend(0f, fullAtDeg, alphaDeg);
+        filled = Blend(luffEmptyDeg, Mathf.Max(luffFullDeg, luffEmptyDeg + 0.5f), alphaDeg);
+        if (filled > before) filled = Mathf.Lerp(before, filled, refillShare);
         float cap = Mathf.Max(0.5f, maxLift - maxLiftLossPerDeg * Mathf.Abs(boomDeg));
         float lift = Mathf.Min(LiftSlope * (alpha + camberEffect * 2f * depth), cap) * filled * flat;
         float induced = (1f + twistDrag * twist * twist) / (Mathf.PI * aspectRatio) + 0.005f;

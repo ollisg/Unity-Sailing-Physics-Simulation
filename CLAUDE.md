@@ -7,6 +7,7 @@ Details: `docs/` (`architecture`, `test-suite`, `hydrodynamics`, `sail-model`), 
 - One boat Rigidbody, 0.02 s step. Script order matters: BoomRig -200, SailCloth -150, BoatMassModel -100,
   HullBuoyancy -50, FoilForces -40, Windage -35, HullHydrodynamics -30, AddedMass 10000 (solves added mass last).
 - All-up 167 kg (80 kg sailor, 5 kg clothing). Depowering: sheet, Flat (E / Q), Twist (C / Z). Windage is modelled.
+- The sail luffs between 10° and 0° of attack (chosen) and refills with a 0.3 s time constant (assumed).
 - `Assets/Resources/SimulationSettings.asset` (wing/cloth sail, buoyancy mode) overrides the components at Play.
 - Wind Speed is at 10 m, shown in knots (`[Knots]`, HUD), stored and used in m/s. Wind Gradient on: the sail gets less
   (height profile); `SampleScene` keeps it off by the author's choice. Benchmarks are mostly in knots.
@@ -32,10 +33,12 @@ Details: `docs/` (`architecture`, `test-suite`, `hydrodynamics`, `sail-model`), 
   (7 and 8 ungraded), 9 tack comparison with an ILCA 7 study. Probes and held-boat forces have their own menu items.
 - Do not edit files under `Assets/` while in Play. `Logs/Editor.log` holds an access token: do not print it.
 - Baseline grade (within limit). 2026-12-05: hydrostatics 86.6 % (57/67), sail aero 96.0 % (53/53; tunnel 93.8 %),
-  hydrodynamics 97.1 % (11/11). 2026-12-04: speed 91.6 % (11/13), tack comparison 93.1 % (5/5).
+  hydrodynamics 97.1 % (11/11), speed 91.6 % (11/13), tack comparison 91.8 % (5/5).
 - Baselines use Wind Gradient on; speed, tack, speed variants and the helm and sailing probes take the scene's setting.
 - Most checks are calibration (models were built or fitted from the same data). Do not call it validation.
 - Open: knockdowns in 16 kn and more and tacking, by hand (not retried since Flat and Twist were added).
+- Open: luffing range. 0 to 15 / 20° were tried: the tack comparison, whose sailor sheets at 20°, falls to 67 / 20 %.
+- Open: since the refill delay the helm probe's 45° / 20° heel case is slower with much more helm (`docs/test-suite.md`).
 - Open: at 14 kn, 30° heel and the sheet in the boat rounds up and stalls (20° holds since hull drag acts at the hull);
   the wing keeps its side force as the boat heads up with the sheet held (luffing range chosen, `docs/test-suite.md`).
 - Open: against Day (2017) 6 and 9 kn upwind are 14 and 11 % slow (outside the limit), 150° 11 to 13 % slow. With the
@@ -46,7 +49,7 @@ Details: `docs/` (`architecture`, `test-suite`, `hydrodynamics`, `sail-model`), 
 - Open: large speed swings in waves (wave slope, wave Height Scale = 1). Motions in waves are unvalidated.
 
 ## Working rules
-- The author is learning the physics: explain models plainly and say what is measured, fitted or assumed.
+- The author is curious about the physics: explain models plainly and say what is measured, fitted or assumed.
 - Speed up tests by cutting or reusing steps, keeping the boat visible in real time.
 - Modelling or benchmark changes: update `CHANGELOG.md` and the matching doc.
 - Always commit and push finished work to `main` without asking; no branches (the author reverts if needed). Check

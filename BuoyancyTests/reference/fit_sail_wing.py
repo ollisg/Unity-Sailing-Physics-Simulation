@@ -24,7 +24,7 @@ BENCH = os.path.join(HERE, "..", "sail_wind_benchmark.csv")
 AR = 4.5
 SLOPE = 2 * math.pi * AR / (AR + 2)
 CAMBER_EFFECT = 0.65
-FULL_AT_DEG = 10.0
+LUFF_EMPTY_DEG, LUFF_FULL_DEG = 0.0, 10.0       # the refill delay (SailWing.refillTime) has no settled-flow effect
 DEPTH = 0.10                                    # camber of the sail, depth / chord
 # depowering, after Day (2017); 1 and 0 = full sail, which is what every fit and check here uses
 FLAT, TWIST, TWIST_DRAG = 1.0, 0.0, 8.0
@@ -60,7 +60,7 @@ def force(p, awa, sheet, speed=4.0):
     d = across[0] * w[0] + across[1] * w[1]
     lift_dir = unit(across[0] - d * w[0], across[1] - d * w[1])
 
-    filled = smooth(0.0, FULL_AT_DEG, alpha)
+    filled = smooth(LUFF_EMPTY_DEG, LUFF_FULL_DEG, alpha)
     cap = max(0.5, p["max_lift"] - p["loss"] * abs(sheet))
     cl = min(SLOPE * (R(alpha) + CAMBER_EFFECT * 2 * DEPTH), cap) * filled * FLAT
     cd = p["viscous"] + cl * cl * ((1 + TWIST_DRAG * TWIST * TWIST) / (math.pi * AR) + 0.005) + 0.08 * (1 - filled)
