@@ -14,6 +14,8 @@ using UnityEngine;
 /// - τ_aero       set from outside by the future sail script (aeroTorque)
 /// - damping      friction at the gooseneck (c) and air resistance of the swinging sail (k)
 /// The mainsheet limits |θ| to sheetMaxAngle; hitting it bounces with stopRestitution.
+/// The boat takes minus the change of the boom's swing momentum (Reaction With Wing), so a freely swinging boom does not
+/// turn the boat and a boom hitting the sheet kicks it.
 ///
 /// θ = 0 is the boom as modelled (on the centreline); positive θ swings it to the boat's +X side.
 /// At start the boom and sail are moved under a new "BoomPivot" object at the gooseneck,
@@ -75,8 +77,13 @@ public class BoomRig : MassSource
 
     [Header("Coupling")]
     [Tooltip("Push the boat back when the boom's swing speeds up or slows down (Newton's third law). " +
-             "Only used when simple wind is off, i.e. once the sail model applies the sail force to the hull.")]
+             "Without the wing model, only used when simple wind is off; with it, see Reaction With Wing.")]
     public bool applyReactionTorque = true;
+    [Tooltip("With the wing model, SailCloth puts the whole sail force on the boat at the centre of effort. On: the boom also " +
+             "pushes the boat back by the change of its own swing (angular and linear momentum relative to the boat), so " +
+             "while it swings freely the sail's turn goes into the boom, and hitting the sheet kicks the boat. " +
+             "Off: no push back (the behaviour before 2026-12-05).")]
+    public bool reactionWithWing = true;
 
     /// <summary>Torque about the mast from the sail model, N·m, positive = increases θ.</summary>
     [System.NonSerialized] public float aeroTorque;
@@ -86,6 +93,11 @@ public class BoomRig : MassSource
     [SerializeField] float angularSpeedDeg;
     [SerializeField] float inertiaAboutMast;
     [SerializeField] float windTorque;
+    [Tooltip("Push back on the boat from the boom's swing this step (wing model, Reaction With Wing): torque N·m, force N.")]
+    [SerializeField] float hullReactionTorque;
+    [SerializeField] float hullReactionForce;
+    /// <summary>Size of the boom's push back on the boat this step (N·m), wing model.</summary>
+    public float HullReactionTorque => hullReactionTorque;
 
     public float Angle => _theta;                 // rad
     /// <summary>Boom rotation about the mast axis in degrees, as applied to the pivot.</summary>
@@ -465,6 +477,25 @@ public class BoomRig : MassSource
         return c;
     }
 
+    // Momentum of the boom and sail swinging at omega relative to the boat (world): angular momentum about the gooseneck
+    // and linear momentum. Along the mast it is the inertia about the mast times the swing. Across it, mass swinging high
+    // up the mast also carries angular momentum about a horizontal axis: −ω Σ m h r⊥, h the height above the gooseneck and
+    // r⊥ the distance out from the mast. The sail is a triangle with its luff on the mast and its foot on the boom, for which
+    // the mean of h·r⊥ is smaller than at its centre of mass by foot · height / 36.
+    void SwingMomentum(float omega, out Vector3 angular, out Vector3 linear)
+    {
+        Vector3 axis = _pivot.up, p = _pivot.position;
+        float w = _sign * omega;
+        Vector3 wv = axis * w;
+        Vector3 rb = _pivot.TransformPoint(_boomCom) - p, rs = _pivot.TransformPoint(_sailCom) - p;
+        Vector3 chord = Vector3.ProjectOnPlane(_pivot.forward, axis).normalized;
+        Vector3 across = -w * (boomMass * Vector3.Dot(rb, axis) * Vector3.ProjectOnPlane(rb, axis)
+                             + sailMass * Vector3.Dot(rs, axis) * Vector3.ProjectOnPlane(rs, axis))
+                         + w * sailMass * _sailFoot * _sailHeight / 36f * chord;
+        angular = wv * _iAxis + across;
+        linear = Vector3.Cross(wv, rb) * boomMass + Vector3.Cross(wv, rs) * sailMass;
+    }
+
     float AxisInertia()
     {
         // boom: rod perpendicular to the axis; sail: triangle with its luff on the axis (E[r²] = b²/6)
@@ -524,6 +555,9 @@ public class BoomRig : MassSource
                            $"boomCom {_boomCom} sailCom {_sailCom} boomLen {_boomLength} sailFoot {_sailFoot} ready {_ready} time {Time.time}", this);
         }
         float omegaOld = _omega;
+        bool wingReaction = applyReactionTorque && onWing && reactionWithWing && !boat.isKinematic;
+        Vector3 lOld = Vector3.zero, pOld = Vector3.zero;
+        if (wingReaction) SwingMomentum(omegaOld, out lOld, out pOld);
         _omega += tauTheta / (_iAxis + airDampingImplicit * dt) * dt;
         _theta += _omega * dt;
 
@@ -552,6 +586,22 @@ public class BoomRig : MassSource
             // External torques (wind on the sail) are not reactions, so they are taken out again.
             float internalTau = _iAxis * (_omega - omegaOld) / dt - _sign * windTorque - aeroTorque;
             boat.AddTorque(-axis * (_sign * internalTau), ForceMode.Force);
+        }
+        hullReactionTorque = hullReactionForce = 0f;
+        if (wingReaction)
+        {
+            // The Rigidbody carries the boom's mass as if it were fixed to the boat, and SailCloth gives the boat the whole
+            // wind force on the sail. What the rigid body leaves out is the boom's swing relative to the boat: boat and boom
+            // together can only change their momentum from outside, so the boat takes minus the change of that swing's
+            // momentum. Torques on the boom from outside that the boat is not given elsewhere (air on the swinging sail,
+            // aeroTorque) are added back. Resting on the sheet the swing does not change and nothing is added.
+            SwingMomentum(_omega, out Vector3 lNew, out Vector3 pNew);
+            Vector3 torque = -(lNew - lOld) / dt + axis * (_sign * (aeroTorque - airDamping * _omega * Mathf.Abs(_omega)));
+            Vector3 force = -(pNew - pOld) / dt;
+            boat.AddTorque(torque, ForceMode.Force);
+            boat.AddForceAtPosition(force, p, ForceMode.Force);
+            hullReactionTorque = torque.magnitude;
+            hullReactionForce = force.magnitude;
         }
 
         angleDeg = _theta * Mathf.Rad2Deg;

@@ -91,6 +91,14 @@ regimes are blended smoothly. This wide range is a fit, not a picture of where o
 not move with the angle of attack. The force goes to the hull at that point, and its torque about the mast swings the
 boom; the boom's own swing changes the wind it meets, which damps it. Twist and mast bend move the point (below).
 
+**The boom's push back** (switch Boom Rig > Reaction With Wing, on since 2026-12-05). The boat is one Rigidbody that
+carries the boom's mass as if it were fixed, and it gets the whole sail force. What that leaves out is the boom swinging
+relative to the boat. Boat and boom together can only change their momentum from outside, so the boat takes minus the
+change of the swing's momentum each step: while the boom swings freely the sail's turn goes into the boom, not the boat,
+and when it hits the sheet the boat gets the kick. The sail part swinging high up the mast also gives a roll and pitch
+kick. Resting on the sheet nothing changes. The sheet is a hard stop with a small bounce (0.15, estimated), so the kick
+arrives in one physics step; a real sheet stretches and spreads it.
+
 **Mast bend.** The ILCA mast has no wires, so the sheet bends it and the sail's force sits further aft than on a straight
 mast. Day (2017) reads an equivalent rake of 11° at the height of the centre of effort from photographs. The model's mast
 rakes 3.9° there; the sim uses 10.6° (11° less the 0.4° the boat floats bow up), which carries the force 29 cm further
@@ -301,7 +309,6 @@ spread the luffing over height.
 - A centre of effort that moves with the angle of attack.
 - The force follows the wind instantly (no delay in building up lift, so pumping is not represented).
 - Wind drag of sheet, boom and rigging, and the hull, sailor and sail shading each other.
-- A boom that stops hard does not push back on the hull (as with the earlier boom torque).
 - Heel enters only through the wind across the mast.
 
 ## References

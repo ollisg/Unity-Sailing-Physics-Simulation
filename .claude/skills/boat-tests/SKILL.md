@@ -55,6 +55,9 @@ been run since later code changes on 2026-12-04. Probes: see [references/probes.
 - Scripts edited while Unity is already in front are not picked up by themselves: press cmd+R and wait about 45 s.
 - The tack comparison took up to 158 s plus loading; wait for the Console line before stopping Play.
 - After a helm probe Play may already be off, so a "stop" click starts it again. Screenshot first.
+- One screen-control batch times out at 300 s: split longer waits (the speed test) into several calls.
+- The tack comparison's flat-water cases repeat exactly between runs; its wave cases do not (they can change from a clean
+  tack to a knockdown with the same code). To judge a change on them, rerun with the switch off as well (2026-12-05).
 
 ## Finish
 

@@ -89,6 +89,19 @@ Modelling and benchmark changes, in the order they were made. Repository houseke
 - 2026-12-05 The sailor's pose is updated in the physics step instead of once per drawn frame (`SailorPose`), so the
   sailor's mass no longer moves in frame-rate-sized jumps (the reaction's peak force fell from about 900 to 500 N).
   Not repeated after these three changes: tack test, speed variants, probes, held-boat forces.
+- 2026-12-05 With the wing sail the boom now pushes back on the boat (`BoomRig`, switch **Reaction With Wing**, on; off =
+  as before). `SailCloth` gives the boat the whole sail force at the centre of effort, and the Rigidbody carries the
+  boom's mass as if fixed, so the boom's swing relative to the boat was missing: a freely swinging boom turned the boat
+  with the full sail moment, and a boom hitting the sheet did not kick it. The boat now takes minus the change of that
+  swing's angular momentum (about the mast, plus the part of the sail swinging high up the mast, as a triangle) and of
+  its linear momentum (force at the gooseneck); torques of the air on the swinging boom are added back. Resting on the
+  sheet nothing changes. Physics, nothing fitted; masses and sheet bounce as before (estimates). Before, the reaction
+  was skipped whenever the wing model was on. Tack comparison 65.2 %, 3/5, unchanged; graded flat-water tack exit /
+  entry speed 0.70 (0.71 with the switch off), course change 96° (98°), speed 10 s after the turn 3.35 kn (3.80);
+  two runs with it on gave the same flat-water numbers. In waves (ungraded) the runs differ a lot between repeats with
+  the switch off as well; the second wave case went backwards in both runs with it on and in neither of two with it off.
+  Speed 95.5 %, 17/17, every leg within 0.01 kn. Not repeated: hydrostatics, sail aerodynamics, hydrodynamics (held or
+  steady boom, expected unchanged), tack test, speed variants, probes, capsize drill. No gybe test exists.
 
 
 - 2026-12-04 Camera rewritten (`MainCamera`): it now swings round behind the bow (some course over ground, a lead into turns), so it no longer ends up beside or in front of the boat after a tack. The look-ahead is in metres from seconds of travel (2 to 10 m), the distance grows to keep every target on screen, and buoys, start pins and the goal near the boat and ahead are added and faded out automatically. Right mouse drag looks around, scroll zooms. No effect on the physics or tests.
