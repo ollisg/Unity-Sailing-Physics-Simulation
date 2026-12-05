@@ -38,7 +38,7 @@ There is a **single Rigidbody** for the boat. The sailor and the boom with sail 
 
 | Script | Folder | Role |
 | --- | --- | --- |
-| `WeatherController` | `Simulation/Environment` | Scene wind speed (at 10 m) and direction, and how it weakens towards the water |
+| `WeatherController` | `Simulation/Environment` | Scene wind speed and direction, the same at every height |
 | `GerstnerWaveController` | `Simulation/Environment` | Wind-driven sea state, wave sampling for physics and shader |
 | `WaterClipmap`, `WaterGridMesh` | `Simulation/Environment` | Ocean surface meshes |
 | `WaterFloater` | `Simulation/Environment` | Simple test floater: follows the surface or floats as a sphere with drag |
@@ -68,7 +68,7 @@ There is a **single Rigidbody** for the boat. The sailor and the boom with sail 
 - **Sea follows wind.** Wind speed sets peak wavelength and wave height (fitted to the WMO Beaufort table); short chop turns to a new wind direction quickly, long swell slowly, so a wind shift gives a natural cross-sea.
 - **Hull buoyancy** has two modes. In columns mode the hull mesh is cut into vertical columns and each submerged column pushes up at the middle of its wet part; in plane mode the hull is handled differently (see `HullBuoyancy`). Which one is active is set in `SimulationSettings`.
 - **Sail force from a wing, shape from the cloth.** Pressure on cloth triangles cannot make the lift of a curved sail upwind, so the force comes from lift and drag coefficients of the whole sail at its angle of attack ([`sail-model.md`](sail-model.md)). Switch: Use Wing Sail in `Resources/SimulationSettings`.
-- **Wind over height.** Wind Speed is the value at 10 m, as in a forecast (shown in knots, stored in m/s). The sail and boom use `WindAt(height above the water)`, a logarithmic profile over open sea (about 88 % at the sail's centre of effort). The sea, sky and wind dial use the 10 m value.
+- **Wind is the same at every height** (shown in knots, stored in m/s). A weaker wind near the water (logarithmic profile, "Wind Gradient") was modelled from 2026-12-03 and removed on 2026-12-05: it made benchmarks hard to compare and the set wind hard to read.
 - **Sail cloth** is simulated in the boat's own frame, so it cannot trail behind the hull; it feels the boat's accelerations as inertial forces and the apparent wind including boat speed.
 - **Hike variable**: 0 is ducked in the middle, up to 1 is maximum hike on one side; the sailor model is mirrored to continue to the other side.
 - **Fore-aft position** (`SailorPose.foreAft`, m, + towards the bow, 0 = where the sailor stands in the scene): moves the sailor object, so the mass and the trim follow; the hull's drag also changes (`hydrodynamics.md`).

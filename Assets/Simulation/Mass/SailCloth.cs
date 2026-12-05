@@ -677,7 +677,7 @@ public class SailCloth : MonoBehaviour
             Vector3 vCloth = ((_x[a] - _xPrev[a]) + (_x[b] - _xPrev[b]) + (_x[c] - _xPrev[c])) / (3f * h);   // relative to the boat
             Vector3 centreW = rootToWorld.MultiplyPoint3x4(centre);
             Vector3 vBoat = _rb != null ? invRot * _rb.GetPointVelocity(centreW) : Vector3.zero;
-            float atHeight = weather != null ? weather.SpeedFactor(centreW.y - waterY) : 1f;   // share of the wind at this height
+            const float atHeight = 1f;   // the wind is the same at every height
             // real force on the boat and the efficiency reference (the designed shape, same wind, cloth not moving)
             {
                 float areaT = 0.5f * twoA;

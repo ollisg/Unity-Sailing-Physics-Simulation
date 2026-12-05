@@ -231,7 +231,7 @@ public class HelmProbe : MonoBehaviour
 
         float tws = windKnots * Knot;
         Line("HELM PROBE  " + System.DateTime.Now.ToString("yyyy-MM-dd HH:mm") + "   (diagnostic, nothing is graded)");
-        Line($"   wind {windKnots:F0} kn at 10 m{(_weather.windGradient ? ", weaker towards the water" : ", same at every height")}, flat water, boat {_rb.mass:F0} kg, " +
+        Line($"   wind {windKnots:F0} kn, the same at every height, flat water, boat {_rb.mass:F0} kg, " +
              $"board down, wind drag {(_windage != null && _windage.apply ? "on" : "off")}, sail from the {(_rig.WingActive ? "wing model" : "cloth")}");
         Line($"   steady: heading held (not the track), heel held by hiking, sheet eased only when full hiking is not enough; {settle:F0} s to settle, {average:F0} s average");
         Line($"   moments about the centre of mass, N·m, + = bow towards the wind; 'helm' = rudder angle that bears away (+ = weather helm)");
@@ -484,7 +484,7 @@ public class HelmProbe : MonoBehaviour
         Vector3 com = _tAll.Com, fs = _cloth.SailForce * _cloth.boatForceScale;
         Vector3 ce = _rig.WingActive ? _rig.WingPoint : _cloth.CentreOfEffort;
         float height = ce.y - _hull.WaterLevel;
-        Vector3 apparent = Flat(_weather.WindAt(height) - _rb.GetPointVelocity(ce));   // where it blows to
+        Vector3 apparent = Flat(_weather.WindVector - _rb.GetPointVelocity(ce));   // where it blows to
         float rN = _hydro.ResistanceN;
         // + = to leeward of the centre of mass; resistance points aft, so its moment towards the wind is negative there
         float arm = rN > 1f ? -_hydro.ResistanceYawMoment * ws / rN : float.NaN;

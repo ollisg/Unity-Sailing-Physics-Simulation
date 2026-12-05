@@ -9,7 +9,7 @@ using UnityEngine;
 /// How fast the whole boat sails, against published ILCA 7 / Laser figures. Run by BoatTestSuite
 /// (Tools > Boat > Tests > Run Speed Test); not part of Run All, because it takes a few minutes of sailing.
 ///
-/// Flat water, boat free, the wind as the sim has it (set value at 10 m, weaker towards the water). An automatic sailor
+/// Flat water, boat free, the wind the same at every height. An automatic sailor
 /// steers the course over the ground, hikes against the heel, sets the sheet to the wing model's best drive for the
 /// apparent wind and eases it when full hiking is not enough to hold the boat down. Off the wind it raises the centreboard
 /// (half way downwind, as Day's prediction assumes; a quarter on a beam reach). Each leg: time to settle, then an average.
@@ -19,6 +19,8 @@ using UnityEngine;
 ///                       checked against the measurements below; the checks grade against it because it is flat water too.
 ///   Binns et al. (2002) on-water measurements, as re-plotted by Day. Shown, not graded: waves (and surfing downwind) were
 ///                       present and the sailor is not described.
+/// Reaches in 12 kn and more (90° and 120°) are where the boat planes. Day gives no reaching speeds, so these legs have only
+/// the course-held check; the report shows trim, planing lift and Froude number with them.
 /// The sail model's upwind coefficients were fitted to the ORC table that Day also uses, so agreement upwind is not a fully
 /// independent test of the sail. It does test the whole boat: hull resistance, foils, balance, hiking and sheeting.
 ///
@@ -65,22 +67,20 @@ public class SpeedTest : MonoBehaviour
     class Variant
     {
         public string name = "the model as it is";
-        public bool noWindage, uniformWind, noYawTopUp, noMastBend, sheetOnly;
+        public bool noWindage, noYawTopUp, noMastBend, sheetOnly;
         public float heel;          // the heel the sailor holds, degrees, + to leeward
         public int[] legs;          // which of Legs are sailed (null = all)
     }
 
-    // legs 1, 2 and 6: 9 kn upwind, 9 kn at 150 degrees, 15 kn upwind
+    // legs 1, 2 and 7: 9 kn upwind, 9 kn at 150 degrees, 15 kn upwind
     static readonly Variant[] Variants =
     {
-        new Variant { legs = new[] { 1, 2, 6 } },
-        new Variant { name = "no wind drag on hull, mast and sailor", noWindage = true, legs = new[] { 1, 2, 6 } },
-        new Variant { name = "the same wind at every height", uniformWind = true, legs = new[] { 1, 2, 6 } },
-        new Variant { name = "same wind at every height, no wind drag", uniformWind = true, noWindage = true, legs = new[] { 1, 2, 6 } },
+        new Variant { legs = new[] { 1, 2, 7 } },
+        new Variant { name = "no wind drag on hull, mast and sailor", noWindage = true, legs = new[] { 1, 2, 7 } },
         new Variant { name = "sailor holds 10° of heel to windward", heel = -10f, legs = new[] { 1, 2 } },
-        new Variant { name = "hull yaw moment not topped up to Day's", noYawTopUp = true, legs = new[] { 1, 6 } },
-        new Variant { name = "sail force not carried aft by mast bend", noMastBend = true, legs = new[] { 1, 6 } },
-        new Variant { name = "depowering with the sheet alone", sheetOnly = true, legs = new[] { 6 } },
+        new Variant { name = "hull yaw moment not topped up to Day's", noYawTopUp = true, legs = new[] { 1, 7 } },
+        new Variant { name = "sail force not carried aft by mast bend", noMastBend = true, legs = new[] { 1, 7 } },
+        new Variant { name = "depowering with the sheet alone", sheetOnly = true, legs = new[] { 7 } },
     };
 
     const float Knot = 0.514444f;
@@ -93,8 +93,12 @@ public class SpeedTest : MonoBehaviour
         new Leg { wind = 9f,  twa = 150f },
         new Leg { wind = 12f, twa = 45f,  newWind = true },
         new Leg { wind = 12f, twa = 90f },
+        new Leg { wind = 12f, twa = 120f },
         new Leg { wind = 12f, twa = 150f },
         new Leg { wind = 15f, twa = 45f,  newWind = true },
+        new Leg { wind = 15f, twa = 90f },
+        new Leg { wind = 15f, twa = 120f },
+        new Leg { wind = 18f, twa = 120f, newWind = true },
     };
 
     HullBuoyancy _hull; Rigidbody _rb; BoomRig _rig; SailCloth _cloth; SailorPose _sailor; FoilForces _foils; Windage _windage;
@@ -235,20 +239,20 @@ public class SpeedTest : MonoBehaviour
 
         float oldRudder = _foils.rudderAngle, oldSheet = _rig.sheetMaxAngle, oldHike = _sailor.hike, oldBoard = _foils.boardUp;
         float oldFlat = _rig.wing.flat, oldTwist = _rig.wing.twist, oldRake = _rig.wing.bentRakeDeg;
-        bool oldWindage = _windage != null && _windage.apply, oldGradient = _weather.windGradient, oldYaw = _hydro != null && _hydro.dayYawMoment;
+        bool oldWindage = _windage != null && _windage.apply, oldYaw = _hydro != null && _hydro.dayYawMoment;
         var alt = new StringBuilder();
         alt.AppendLine("SPEED VARIANTS  " + System.DateTime.Now.ToString("yyyy-MM-dd HH:mm") + "   (diagnostic, nothing is graded)");
         alt.AppendLine($"   flat water, all-up mass {_rb.mass:F0} kg; the speed test's automatic sailor, with one thing changed at a time");
         Line("SPEED TEST  " + System.DateTime.Now.ToString("yyyy-MM-dd HH:mm"));
-        Line($"   flat water, all-up mass {_rb.mass:F0} kg, wind drag on hull, mast and sailor {(_windage != null && _windage.apply ? "on" : "off")}, wind {(_weather.windGradient ? "set at 10 m, weaker towards the water" : "uniform over height")}, " +
+        Line($"   flat water, all-up mass {_rb.mass:F0} kg, wind drag on hull, mast and sailor {(_windage != null && _windage.apply ? "on" : "off")}, wind the same at every height, " +
              $"sail force from {(_rig.wing.useWingModel ? "the wing model" : "the cloth (earlier model)")}");
         Line($"   automatic sailor: holds the course over the ground, hikes, sheets for most drive; to hold {heelLimit:F0}° of heel flattens, twists, then eases the sheet; " +
              $"{firstSettle:F0} s to settle ({turnSettle:F0} s after a turn), then {averageTime:F0} s average");
         Line("");
         Line($"   centreboard: down upwind, {reachBoardUp * 100f:F0} % up on reaches, {runBoardUp * 100f:F0} % up downwind");
         Line("");
-        Line("   wind kn  course   speed kn   Day kn   diff     measured kn   made good kn   heel°  sheet°   hike   leeway°  speed sd   flat  twist  wind drag N  rudder°");
-        var table = new StringBuilder("wind_kn,twa_target_deg,twa_sailed_deg,speed_kn,day_vpp_kn,measured_kn,vmg_kn,day_best_vmg_kn,heel_lee_deg,sheet_deg,hike,leeway_deg,drive_N,resistance_N,speed_sd_kn,flat,twist,windage_drive_N,rudder_deg,mast_bend_aft_m\n");
+        Line("   wind kn  course   speed kn   Day kn   diff     measured kn   made good kn   heel°  sheet°   hike   leeway°  speed sd   flat  twist  wind drag N  rudder°   trim°  plane lift %   Fn");
+        var table = new StringBuilder("wind_kn,twa_target_deg,twa_sailed_deg,speed_kn,day_vpp_kn,measured_kn,vmg_kn,day_best_vmg_kn,heel_lee_deg,sheet_deg,hike,leeway_deg,drive_N,resistance_N,speed_sd_kn,flat,twist,windage_drive_N,rudder_deg,mast_bend_aft_m,trim_deg,planing_lift_share,froude\n");
         var series = new StringBuilder("wind_kn,twa_target_deg,t,twa_sailed_deg,speed_kn,heel_lee_deg,sheet_deg,hike,rudder_deg,awa_deg,drive_N,flat,twist,windage_drive_N\n");
         var checks = new List<(string name, bool ok, string detail, float? grade)>();
         var summary = new List<string>();
@@ -259,7 +263,6 @@ public class SpeedTest : MonoBehaviour
         foreach (var variant in variants ? Variants : new[] { new Variant() })
         {
         if (_windage != null) _windage.apply = oldWindage && !variant.noWindage;
-        _weather.windGradient = oldGradient && !variant.uniformWind;
         if (_hydro != null) _hydro.dayYawMoment = oldYaw && !variant.noYawTopUp;
         _rig.wing.bentRakeDeg = variant.noMastBend ? 0f : oldRake;
         if (variants)
@@ -296,6 +299,7 @@ public class SpeedTest : MonoBehaviour
             var speed = new Sum(); var sailed = new Sum(); var vmg = new Sum(); var heelS = new Sum(); var sheetS = new Sum();
             var hikeS = new Sum(); var leeway = new Sum(); var driveS = new Sum(); var resist = new Sum();
             var flatS = new Sum(); var twistS = new Sum(); var windS = new Sum(); var rudderS = new Sum(); var bendS = new Sum();
+            var trimS = new Sum(); var liftS = new Sum(); var froudeS = new Sum();
             float t0 = Time.fixedTime, best = _rig.sheetMaxAngle, awa = 0f;
             int step = 0;
             while (Time.fixedTime - t0 < settle + averageTime)
@@ -324,7 +328,7 @@ public class SpeedTest : MonoBehaviour
 
                 // sheet: most drive for the apparent wind at the sail, eased while the boat heels past the limit
                 float ceHeight = _cloth.CentreOfEffort.y - _hull.WaterLevel;
-                Vector3 apparent = Flat(_weather.WindAt(ceHeight) - v);
+                Vector3 apparent = Flat(_weather.WindVector - v);
                 awa = Mathf.Abs(Vector3.SignedAngle(f, -apparent, Vector3.up));
                 if (step % 5 == 0) best = BestSheet(awa, apparent.magnitude);
                 ease = Mathf.Clamp(ease + 1.2f * (heel - heelLimit) * dt, 0f, 70f + FlattenEffort + TwistEffort);
@@ -345,6 +349,11 @@ public class SpeedTest : MonoBehaviour
                 resist.Add(_hydro != null ? _hydro.ResistanceN : 0f);
                 flatS.Add(_rig.wing.flat); twistS.Add(_rig.wing.twist); windS.Add(_windage != null ? _windage.DriveForce : 0f);
                 rudderS.Add(_foils.rudderAngle); bendS.Add(_rig.BendAft);
+                if (_hydro != null)
+                {
+                    trimS.Add(_hydro.TrimFromRestDeg); froudeS.Add(_hydro.FroudeNumber);
+                    liftS.Add(_hydro.PlaningLiftN / (_rb.mass * Physics.gravity.magnitude));
+                }
             }
 
             float measured = Curve("Binns2002_measured", leg.wind, leg.twa);
@@ -353,11 +362,12 @@ public class SpeedTest : MonoBehaviour
             Line($"   {leg.wind,7:F0}  {leg.twa,5:F0}°   {speed.Mean,8:F2}   {(float.IsNaN(predicted) ? "-" : predicted.ToString("F2", Inv)),6}   " +
                  $"{(float.IsNaN(diff) ? "-" : (diff * 100f).ToString("+0;-0;0", Inv) + " %"),6}   {(float.IsNaN(measured) ? "-" : measured.ToString("F2", Inv)),11}   " +
                  $"{vmg.Mean,12:F2}   {heelS.Mean,5:F1}  {sheetS.Mean,6:F1}   {hikeS.Mean,4:F2}   {leeway.Mean,7:F1}  {speed.Sd,8:F2}   " +
-                 $"{flatS.Mean,4:F2}  {twistS.Mean,5:F2}  {windS.Mean,11:F1}  {rudderS.Mean,7:F1}" +
+                 $"{flatS.Mean,4:F2}  {twistS.Mean,5:F2}  {windS.Mean,11:F1}  {rudderS.Mean,7:F1}   {trimS.Mean,5:F1}  {liftS.Mean * 100f,12:F0}  {froudeS.Mean,4:F2}" +
                  (note.Length > 0 ? $"   (Day {note})" : "") + (float.IsNaN(bestVmg) ? "" : $"   (Day's best made good {bestVmg:F2})"));
             table.AppendLine(string.Join(",", F(leg.wind, "F0"), F(leg.twa, "F0"), F(sailed.Mean, "F1"), F(speed.Mean), F(predicted), F(measured), F(vmg.Mean), F(bestVmg),
                                          F(heelS.Mean, "F1"), F(sheetS.Mean, "F1"), F(hikeS.Mean), F(leeway.Mean, "F1"), F(driveS.Mean, "F0"), F(resist.Mean, "F0"), F(speed.Sd),
-                                         F(flatS.Mean), F(twistS.Mean), F(windS.Mean, "F1"), F(rudderS.Mean, "F1"), F(bendS.Mean)));
+                                         F(flatS.Mean), F(twistS.Mean), F(windS.Mean, "F1"), F(rudderS.Mean, "F1"), F(bendS.Mean),
+                                         F(trimS.Mean), F(liftS.Mean, "F3"), F(froudeS.Mean)));
 
             if (variants)
             {
@@ -383,7 +393,6 @@ public class SpeedTest : MonoBehaviour
 
         }
         if (_windage != null) _windage.apply = oldWindage;
-        _weather.windGradient = oldGradient;
         if (_hydro != null) _hydro.dayYawMoment = oldYaw;
         _rig.wing.bentRakeDeg = oldRake;
         if (variants)
@@ -403,6 +412,7 @@ public class SpeedTest : MonoBehaviour
         Line("");
         Line("   Day: flat-water prediction, 80 kg sailor plus 5 kg clothing (a calculation). measured: Binns et al. 2002 on the water (waves present, surfing likely downwind).");
         Line("   made good: speed towards the wind (negative downwind). heel + = to leeward.");
+        Line("   trim: bow up from the floating pose. plane lift: the hull's planing lift as a share of the boat's weight. Fn: Froude number on the waterline length.");
         Line("");
         foreach (var c in checks) Check(c.name, c.ok, c.detail, c.grade);
         Line("");

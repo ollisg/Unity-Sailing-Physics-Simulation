@@ -15,10 +15,8 @@ Evidence below is tracked output and code. None of these were run while writing 
 | Sailing probe | `run_probe.flag`, see below | 40 s run | `sailing_probe<tag>.csv`, report, `sailing_probe_modes.csv` | not run since the 2026-12-04 physics changes |
 | Capsize drill | menu only | not recorded | `capsize_sim_lerp.csv` | not run since later changes |
 
-- Helm and sailing probes take the scene's Wind Gradient. Held-boat forces forces it on.
 - Sailing probe flag: `<1 waves | 2 flat> [verticalDrag, -1 keep] [columns|plane] [wind m/s] [from deg] [sheet deg]
-  [old|new] [gradient|uniform] [wing|cloth] [hold|trim]`. Wind, direction and sheet apply only if all three are given.
-  `gradient` does not switch the gradient on; `uniform` switches it off. The file name leaves out the sheet angle, so
+  [old|new] [wing|cloth] [hold|trim]`. Wind, direction and sheet apply only if all three are given. The file name leaves out the sheet angle, so
   such runs overwrite each other. In the code, wind speed and hike are not restored afterwards.
 - `hydro_waves_only.flag` is a switch, not a start: delete it after use.
 - Performance probe: `docs/performance.md`. Not re-run since 2026-12-02.

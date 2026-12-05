@@ -60,7 +60,7 @@ part shares the sim's forces, so it checks arithmetic, not physics. Its tunnel p
 - Change one assumption at a time and report a range, as the speed variants and helm sweeps do.
 - Suspect the diagnostic too. Past errors: a sailing probe rudder controller with the wrong sign, a helm probe using
   the wrong centre of mass, reference points read off the wrong curve.
-- Check the setup before the physics: Wind Gradient on or off, which sail model, which buoyancy mode.
+- Check the setup before the physics: which sail model, which buoyancy mode.
 - If nothing in the model changed, say so in the changelog. Remove temporary code.
 - If a setting was chosen after seeing a result, say that, and report what got worse.
 - Reference data go in `BuoyancyTests/reference/` as CSV with the source and reading uncertainty. Paper files stay in

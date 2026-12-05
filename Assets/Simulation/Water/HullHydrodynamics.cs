@@ -114,6 +114,10 @@ public class HullHydrodynamics : MonoBehaviour
     /// <summary>Resistance multiplier from where the sailor sits along the boat (1 = the starting spot).</summary>
     public float TrimDragFactor => trimDrag;
     public float PlaningLiftN => planingLiftN;
+    /// <summary>Bow-up trim from the floating pose (degrees), against the horizon.</summary>
+    public float TrimFromRestDeg => _hull == null ? 0f : (Mathf.Asin(Mathf.Clamp(_hull.HullForward.y, -1f, 1f)) - _restPitch) * Mathf.Rad2Deg;
+    /// <summary>Speed through the water / √(g · waterline length), last step.</summary>
+    public float FroudeNumber => froudeNumber;
     public float HeaveAddedMass => addedMass ? heaveAddedKg : 0f;
     public float PitchAddedInertia => addedMass ? pitchAddedKgm2 : 0f;
     public float RollAddedInertia => addedMass ? rollAddedKgm2 : 0f;

@@ -630,7 +630,7 @@ public class BoomRig : MassSource
         if (weather == null || sailArea <= 0f) return 0f;
 
         float height = centre.y - WaterUnder;
-        Vector3 wind = weather.WindAt(height) - boat.GetPointVelocity(centre);
+        Vector3 wind = weather.WindVector - boat.GetPointVelocity(centre);
         float dry = Mathf.Clamp01((height - 0.3f) / 1.2f);       // a sail lying on the water (capsize) catches no wind
         Vector3 arm = centre - pivot;
         Vector3 chord = Vector3.ProjectOnPlane(_pivot.forward, axis).normalized;
@@ -668,7 +668,7 @@ public class BoomRig : MassSource
         Vector3 ce = _pivot.TransformPoint(_sailCom);
         Vector3 boomSwing = Vector3.Cross(axis * (_sign * _omega), ce - pivot);
         float height = ce.y - WaterUnder;
-        Vector3 app = weather.WindAt(height) - boat.GetPointVelocity(ce) - boomSwing;
+        Vector3 app = weather.WindVector - boat.GetPointVelocity(ce) - boomSwing;
         app = Vector3.ProjectOnPlane(app, axis);
         float speed = app.magnitude;
         if (speed < 0.05f) return 0f;

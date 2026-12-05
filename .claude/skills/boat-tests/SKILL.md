@@ -14,14 +14,7 @@ background runs. Baseline grades and open issues are in `CLAUDE.md`; what each c
 2. `ls BuoyancyTests/*.flag`: there should be none. A leftover `hydro_waves_only.flag` is never deleted, is hidden from
    git, and makes every later hydrodynamics run (including Run All) skip the calm-water checks.
 3. `Assets/Resources/SimulationSettings.asset` overrides the boat at Play. Baselines: `useWingSail: 1`, `mode: 1` (Plane).
-4. Wind Gradient. `SampleScene` has it off; baselines use it on.
-
-| Run | Wind Gradient |
-|---|---|
-| speed (6), tack (7), speed variants (8), helm probe, sailing probe | takes the scene: tick it on WeatherControl, do not save the scene, untick after |
-| 1 to 5, tack comparison (9), held-boat forces | set by the test or not used |
-
-5. Tell the author which run is starting and how long it takes.
+4. Tell the author which run is starting and how long it takes.
 
 ## Start (verified 2026-12-05 with flag 1)
 
@@ -42,7 +35,7 @@ Do not edit anything under `Assets/` while Unity is in Play.
 | 3 | Sail aerodynamics | about 2.5 min | `sail_wind_report.txt` |
 | 4 | Both buoyancy modes | about 2.5 min | `mode_comparison.csv`; also overwrites `report.txt`, `scorecard.csv` |
 | 5 | Hydrodynamics | about 2 min | `hydro_report.txt` |
-| 6 | Speed | about 3.5 min | `speed_report.txt` |
+| 6 | Speed | 5 min (301 s, 11 legs, 2026-12-05) | `speed_report.txt` |
 | 7 | Tack (ungraded) | about 5 min | `tack_report.txt` |
 | 8 | Speed variants (ungraded) | about 9 min | `speed_variants.txt` |
 | 9 | Tack comparison | 2 min | `tack_paper_report.txt` |

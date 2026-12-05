@@ -106,7 +106,6 @@ public class TackTest : MonoBehaviour
     float WindKnots => paper ? PaperWind : windKnots;
     float After => paper ? Mathf.Max(afterTime, 10f) : afterTime;
     string Stem => paper ? "tack_paper" : "tack";
-    bool _oldGradient;
     float _gradeSum; int _gradeN, _within;
     public int Passed => _within; public int Total => _gradeN; public float Grade => _gradeN > 0 ? _gradeSum / _gradeN : 0f;
 
@@ -151,10 +150,8 @@ public class TackTest : MonoBehaviour
         _oldRudder = _foils.rudderAngle; _oldSheet = _rig.sheetMaxAngle; _oldHike = _sailor.hike; _oldBoard = _foils.boardUp;
         _oldFlat = _rig.wing.flat; _oldTwist = _rig.wing.twist;
         _rig.wing.flat = sailFlat; _rig.wing.twist = sailTwist;
-        _oldGradient = _weather.windGradient;
-        if (paper) _weather.windGradient = true;
         _begun = true;
-        Line($"   wind {WindKnots:F1} kn at 10 m{(_weather.windGradient ? ", weaker towards the water" : "")}, boat {_rb.mass:F0} kg, close-hauled {CloseHauled:F0}° off the wind over ground, board down");
+        Line($"   wind {WindKnots:F1} kn, the same at every height, boat {_rb.mass:F0} kg, close-hauled {CloseHauled:F0}° off the wind over ground, board down");
         Line($"   sail held flat {sailFlat:F2}, twist {sailTwist:F2} (set before the tack; 1.00 and 0 = the sail as full as before)");
         Line($"   rudder to the case's angle at {rudderRate:F0}°/s and held; weight across at {hikeRate:F1}/s; rudder reversed if the boat goes backwards");
         Line($"   completed = bow reaches {CloseHauled - 10f:F0}° off the wind on the new tack within {tackTimeout:F0} s{(paper ? $" (seen {Lead:F2} s ahead by the turn rate)" : "")}");
@@ -170,7 +167,6 @@ public class TackTest : MonoBehaviour
     {
         if (!_begun) return;
         _begun = false;
-        if (paper && _weather != null) _weather.windGradient = _oldGradient;
         if (_foils != null) { _foils.rudderAngle = _oldRudder; _foils.boardUp = _oldBoard; }
         if (_rig != null) { _rig.sheetMaxAngle = _oldSheet; _rig.wing.flat = _oldFlat; _rig.wing.twist = _oldTwist; }
         if (_sailor != null) _sailor.hike = _oldHike;
