@@ -10,7 +10,10 @@ using UnityEngine;
 /// <see cref="afterSeconds"/> after it last leaves it (at most <see cref="maxSeconds"/>), and is appended to
 /// BuoyancyTests/hand_tacks.csv (every 0.1 s) with a one-line summary in hand_tacks.txt. Off while the tests run
 /// (they switch Boat Controls off). Reads only; applies no force.
-/// Yaw moments (N·m, + = bow to port, as Unity's y) are read from the force taps between the scripts, as the tack test does.
+/// Yaw moments (N·m, Unity's y) are read from the force taps between the scripts, as the tack test does: rig (BoomRig and
+/// SailCloth together), mass model, hull crossflow (HullBuoyancy: its upthrust is vertical and turns nothing, so this is its
+/// sideways water force), foils, wind drag, hull hydrodynamics, added mass. yaw_Nm_sail_force is the sail's force alone
+/// about the centre of mass. A file written with other columns is renamed hand_tacks_before_<time>.csv.
 /// </summary>
 [DefaultExecutionOrder(10002)] // after HelmTapAfterAll (10001)
 public class HandTackLogger : MonoBehaviour
@@ -25,12 +28,12 @@ public class HandTackLogger : MonoBehaviour
     static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
     const string Header = "tack,t_s,time,twa_deg,speed_kn,forward_kn,yaw_rate_deg_s,rudder_deg,rudder_attack_deg,board_attack_deg,heel_deg,hike," +
                           "sheet_deg,boom_deg,sail_fill,flat,twist,auto_sailor,auto_trim," +
-                          "yaw_Nm_rig_and_hull_buoyancy,yaw_Nm_rudder,yaw_Nm_board,yaw_Nm_wind_drag,yaw_Nm_hull_hydro,yaw_Nm_added_mass,yaw_Nm_all," +
+                          "yaw_Nm_rig,yaw_Nm_sail_force,yaw_Nm_mass_model,yaw_Nm_hull_crossflow,yaw_Nm_rudder,yaw_Nm_board,yaw_Nm_wind_drag,yaw_Nm_hull_hydro,yaw_Nm_added_mass,yaw_Nm_all," +
                           "drive_N_sail,drag_N_hull";
 
     Rigidbody _rb; HullBuoyancy _hull; HullHydrodynamics _hydro; FoilForces _foils; BoomRig _rig; SailCloth _cloth;
     SailorPose _sailor; BoatControls _controls;
-    HelmTap _tHull, _tFoils, _tWind, _tHydro, _tAll;
+    HelmTap _tRig, _tMass, _tHull, _tFoils, _tWind, _tHydro, _tAll;
     FoilForces.Foil _rudder, _board;
 
     readonly Queue<(float t, string row)> _before = new Queue<(float, string)>();
@@ -45,7 +48,7 @@ public class HandTackLogger : MonoBehaviour
         _rb = GetComponent<Rigidbody>(); _hull = GetComponent<HullBuoyancy>(); _hydro = GetComponent<HullHydrodynamics>();
         _foils = GetComponent<FoilForces>(); _controls = GetComponent<BoatControls>();
         _rig = GetComponentInChildren<BoomRig>(true); _cloth = GetComponentInChildren<SailCloth>(true); _sailor = GetComponentInChildren<SailorPose>(true);
-        _tHull = Tap<HelmTapAfterHull>(); _tFoils = Tap<HelmTapAfterFoils>(); _tWind = Tap<HelmTapAfterWindage>();
+        _tRig = Tap<HelmTapAfterRig>(); _tMass = Tap<HelmTapAfterMass>(); _tHull = Tap<HelmTapAfterHull>(); _tFoils = Tap<HelmTapAfterFoils>(); _tWind = Tap<HelmTapAfterWindage>();
         _tHydro = Tap<HelmTapAfterHydro>(); _tAll = Tap<HelmTapAfterAll>();
     }
 
@@ -104,13 +107,16 @@ public class HandTackLogger : MonoBehaviour
         Vector3 fwd = Vector3.ProjectOnPlane(_hull.HullForward, Vector3.up).normalized;
         float drive = _cloth != null ? Vector3.Dot(_cloth.SailForce * _cloth.boatForceScale, fwd) : 0f;
         var sw = _rig != null ? _rig.wing : null;
+        Vector3 fSail = _cloth != null ? _cloth.SailForce * _cloth.boatForceScale : Vector3.zero;
+        Vector3 sailPoint = _rig != null && _rig.WingActive ? _rig.WingPoint : _cloth != null ? _cloth.CentreOfEffort : com;
+        float sailYaw = Vector3.Cross(sailPoint - com, fSail).y;
         return string.Join(",",
             System.DateTime.Now.ToString("HH:mm:ss", Inv), F(twa, "F1"), F(kn), F(u), F(_rb.angularVelocity.y * Mathf.Rad2Deg, "F1"),
             F(_foils.rudderAngle, "F1"), F(_rudder != null ? _rudder.angleOfAttackDeg : 0f, "F1"), F(_board != null ? _board.angleOfAttackDeg : 0f, "F1"),
             F(_hull.HeelDeg, "F1"), F(_sailor != null ? _sailor.hike : 0f), F(_rig != null ? _rig.sheetMaxAngle : 0f, "F1"),
             F(_rig != null ? _rig.SignedAngleDeg : 0f, "F1"), F(_rig != null ? _rig.WingFill : 1f), F(sw != null ? sw.flat : 1f), F(sw != null ? sw.twist : 0f),
             _controls.autoSailor ? "1" : "0", _controls.autoTrim ? "1" : "0",
-            F(_tHull.Yaw, "F0"), F(Moment(_rudder), "F0"), F(Moment(_board), "F0"), F(_tWind.Yaw - _tFoils.Yaw, "F0"),
+            F(_tRig.Yaw, "F0"), F(sailYaw, "F0"), F(_tMass.Yaw - _tRig.Yaw, "F0"), F(_tHull.Yaw - _tMass.Yaw, "F0"), F(Moment(_rudder), "F0"), F(Moment(_board), "F0"), F(_tWind.Yaw - _tFoils.Yaw, "F0"),
             F(_tHydro.Yaw - _tWind.Yaw, "F0"), F(_tAll.Yaw - _tHydro.Yaw, "F0"), F(_tAll.Yaw, "F0"),
             F(drive, "F0"), F(_hydro != null ? _hydro.ResistanceN : 0f, "F0"));
     }
@@ -121,6 +127,10 @@ public class HandTackLogger : MonoBehaviour
         string dir = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "BuoyancyTests"));
         Directory.CreateDirectory(dir);
         string csv = Path.Combine(dir, "hand_tacks.csv"), txt = Path.Combine(dir, "hand_tacks.txt");
+        if (File.Exists(csv))
+        {
+            using (var r = new StreamReader(csv)) if (r.ReadLine() != Header) { r.Close(); File.Move(csv, Path.Combine(dir, $"hand_tacks_before_{System.DateTime.Now:yyyyMMdd_HHmmss}.csv")); }
+        }
         if (!File.Exists(csv)) File.WriteAllText(csv, Header + "\n");
         File.AppendAllText(csv, _event.ToString());
         float wind = WeatherController.Instance != null ? WeatherController.Instance.windSpeed / Knot : 0f;

@@ -144,6 +144,12 @@ Modelling and benchmark changes, in the order they were made. Repository houseke
   centreboard's 74 to 84 N·m, while braking; one tack at 16 kn stuck 8.7 s head to wind with the sail two-thirds full.
   Checked by hand once (7.9 kn): through the wind, no going backwards, rudder 35°. Tests and probes are unaffected
   (they drive the rudder themselves).
+- 2026-12-07 Diagnostic: `HandTackLogger` splits the yaw moment of rig and hull buoyancy into rig, the sail force alone,
+  mass model and hull buoyancy (its sideways water force), using two new force taps (`HelmTapAfterRig` -120,
+  `HelmTapAfterMass` -60). A log with other columns is renamed `hand_tacks_before_<time>.csv`. Four hand tacks at 16 kn
+  (sheet fully in): the rig's moment is the sail's; the turn is resisted at head to wind by the sail refilling with the
+  boom on the centreline and turning the bow back up while the boat has no speed, not by the hull. No model change; no
+  tests run (the logger is off during tests).
 - 2026-12-07 Benchmark change: the trim-at-rest check ("Floats level in flat water: pitch", target 0° of the hull mesh's
   axes) now targets Day and Nixon's (2014) level trim, the attitude where the transom just touches the water (their
   definition, chosen from sailing experience; no measured trim at rest exists), found on the hull at this boat's displaced
