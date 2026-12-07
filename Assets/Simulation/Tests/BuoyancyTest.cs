@@ -111,7 +111,7 @@ public class BuoyancyTest : MonoBehaviour
         // ---------- 1. static ----------
         stage = "1/4 static: settling";
         AddTaps();
-        yield return Settle(settleTime);
+        yield return Upright(settleTime);   // stopped first: a drift left from the scene start barely decays below 2 kn and brings the hull's low-speed squat force
         var st = Measure(2f);
         yield return st.wait;
         float m = _rb.mass, rho = _b.WaterDensity, g = Physics.gravity.magnitude;
@@ -120,7 +120,7 @@ public class BuoyancyTest : MonoBehaviour
         float draft = _b.waves.BaseHeight - hy.lowestBottom;
         Line($"1. STATIC   mass {m:F1} kg, water {rho:F0} kg/m³");
         Line($"   displaced volume {st.volume:F4} m³   expected m/ρ {vExpected:F4} m³   error {Pct(st.volume, vExpected)}");
-        Line($"   draft {draft * 100f:F1} cm   heel {st.heel:F2}°   pitch {st.pitch:F2}°   (Day & Nixon 2014: 8.9 cm at 150 kg, 9.4 cm at 160 kg)");
+        Line($"   draft {draft * 100f:F1} cm   heel {st.heel:F2}°   pitch {st.pitch:F2}°   drift {Vector3.ProjectOnPlane(_rb.linearVelocity, Vector3.up).magnitude / 0.514444f:F2} kn   (Day & Nixon 2014: 8.9 cm at 150 kg, 9.4 cm at 160 kg)");
         if (st.up != null)
         {
             // where the boat's weight is carried: each script's vertical force, averaged over the same window (gravity m g left out)

@@ -49,9 +49,9 @@ been run since later code changes on 2026-12-04. Probes: see [references/probes.
   recompiling does not change them. Reopen the scene (`File > Open Recent Scene`, Don't Save only if the unsaved changes
   are your own) and check the values in the Inspector before running, or the run silently uses the old ones.
 - To try a value without editing code, type it in the Inspector in edit mode, run, then reopen the scene without saving.
-- The first hydrostatics run after reopening the scene read 83.4 % (56/67, displaced volume +1.7 %) twice; the next run
-  gave the baseline. Rerun flag 2 before reading it as a change. Later that day it read 83.0 % (+2.8 %) four times in a
-  row without a reopen, with code that had also read 86.5 %: reruns do not always clear it (cause not found).
+- Hydrostatics used to read 83 to 85 % now and then (displaced volume +1.7 to +2.8 %). Cause found 2026-12-07: the boat
+  still drifted at rest. The static stage now stops the boat first, and its report line shows `drift`; if that is not
+  0.00 kn, the result is not a rest measurement.
 - Scripts edited while Unity is already in front are not picked up by themselves: press cmd+R and wait about 45 s.
 - The tack comparison took up to 158 s plus loading; wait for the Console line before stopping Play.
 - After a helm probe Play may already be off, so a "stop" click starts it again. Screenshot first.
