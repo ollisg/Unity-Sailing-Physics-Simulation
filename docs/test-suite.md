@@ -692,6 +692,26 @@ transom; the aftmost vertices are the deck's lip and are skipped) is at the wate
 2.5 cm of height, so the target is uncertain by about ±0.5°. First result: target +0.25° bow up, floating +0.78°, transom
 1.6 cm under, 0.54° off (limit 0.5°).
 
+**Acceleration probe** (ungraded; `Tests/AccelProbe.cs`, Tools > Boat > Tests > Run Acceleration Probe, or `run_accel.flag`;
+about 5.5 min, 2026-12-07). Getting going again close-hauled from nearly stopped, as after a slow tack: flat water, 17.9 kn
+(the tack study's wind), Flat 0.7 and Twist as the tack comparison; the sailor holds a heading 45° off the wind (rudder
+at most 20°), hikes for the heel and eases the sheet past 8° of heel. Cases change one thing at a time. First run:
+
+| Start | As it is | Sail holds its shape (luff 2°→0°, refill at once) | Foils stall at 18° | Sheet eased 10° for 5 s | Footing 55° for 5 s |
+|---|---|---|---|---|---|
+| 45°, 1 kn | 7.1 s to 80 % | 7.0 | 6.4 | 7.1 | 6.1 |
+| 25°, 0.5 kn | 10.3 s to 80 % | 10.6 | 10.0 | 10.6 | - |
+
+80 % is of the 5.3 kn the boat settles at from 5 kn (it stays there: the fast state is stable). From 25° and 0.5 kn the
+boat slides sideways while it bears away (7.2 s to 40°): leeway 49° over the first 8 s, the board meets the water at 49°
+(stalled, a flat plate), and board and rudder drag along the motion is 125 N against the sail's 100 N of drive. From 45°
+and 1 kn it is 16° and 81 N against 144 N. None of the three model assumptions tried (luffing, stall angle, the
+sheet) moves the time by more than 0.7 s: the slow state comes from how slow and how close to the wind the boat leaves the
+tack, not from them. The rudder limit case changed nothing because the sailor never asked for more than 20°. The tack
+study's elite sailor leaves the tack at 0.92 of entry speed, so never reaches this state; the sim's test tack leaves at
+0.50, losing most (1.0 kn of 1.9) to the centreboard in the first 1.5 s. Roll tacking (the sailor rolling the boat
+to fan the sail through the turn) is not modelled.
+
 Hand tacks: when the boat is sailed with Boat Controls, `HandTackLogger` records every time the bow comes within 15° of
 the wind, through the wind or stuck: 10 s before to 15 s after, every 0.1 s, with rudder, sheet, sail fill and the yaw
 moment of each force, into `BuoyancyTests/hand_tacks.csv` and a one-line summary in `hand_tacks.txt` (both not in git).

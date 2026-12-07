@@ -49,6 +49,8 @@ Details: `docs/` (`physics-overview` lists every model, `architecture`, `test-su
   are recorded in `BuoyancyTests/hand_tacks.csv` (`HandTackLogger`, not in git). From the first six: rudder at 50 to 60°
   barely turned the boat (limit now 35°). Split: the moment resisting at head to wind is the sail's (it refills with the
   sheet in and turns the bow back up at no speed), not the hull's. Backing the sail (J / L) turns it out of irons, going backwards fast (`docs/test-suite.md`).
+  Slow after the tack (`AccelProbe`, 2026-12-07): from 0.5 kn at 25° the boat slides sideways (leeway 49°, board stalled)
+  and needs 10.3 s to 80 % (7.1 s from 1 kn at 45°); luffing, foil stall angle and the sheet are not the cause.
 - Tack comparison at the study's 17.9 kn (author's choice). Uniform wind put the approach in a slow, high state (3.1 kn,
   7.5° leeway, 47.6 %); the hull carry-over of board lift (Day's method) took it out: 4.0 kn, 79.7 %, helm 4.05°.
   Rigidbody angular damping 0 (was 0.05): 83.8 %. With the shell hull (yaw 136, was 215 kg·m²) the test sailor
