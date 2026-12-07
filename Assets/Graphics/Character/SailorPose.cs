@@ -35,6 +35,9 @@ public class SailorPose : MonoBehaviour
     [Tooltip("Seconds used to smooth changes in hike (0 = instant)")]
     [Min(0f)] public float hikeDamp = 0.3f;
 
+    [Tooltip("Fastest the sailor's body moves, in hike per second (2 = a full crossing from one side to the other in 1 s; assumed: no measured crossing time found). 0 = no limit.")]
+    [Min(0f)] public float hikeMaxSpeed = 2.5f;
+
     /// <summary>The smoothed, signed hike that is actually shown (and used for the sailor's mass).</summary>
     public float Smoothed => _smooth;
     /// <summary>Size of the smoothed hike, 0..1: what the animator sees.</summary>
@@ -87,7 +90,7 @@ public class SailorPose : MonoBehaviour
         MoveAlongBoat();
         if (anim.runtimeAnimatorController == null) return;
 
-        _smooth = hikeDamp > 0f ? Mathf.SmoothDamp(_smooth, hike, ref _vel, hikeDamp) : hike;
+        _smooth = hikeDamp > 0f ? Mathf.SmoothDamp(_smooth, hike, ref _vel, hikeDamp, hikeMaxSpeed > 0f ? hikeMaxSpeed : Mathf.Infinity, Time.fixedDeltaTime) : hike;
 
         // mirror the model while the smoothed hike is passing through 0 (a ducked pose)
         if (_smooth > FlipEpsilon) SetSide(1);

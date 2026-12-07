@@ -208,6 +208,19 @@ Modelling and benchmark changes, in the order they were made. Repository houseke
   aerodynamics 96.0 %, 52/52, unchanged; tack comparison 57.5 %, 2/5 (57.7 %). Calibration, not validation: the checks
   are the data the shape was fitted to. Scripts, fit log and before / after pictures in
   `Blender/archive/hull_lines_2026-12-07b/`. Not repeated: speed variants, tack test, probes, held-boat forces.
+- 2026-12-07 The sailor's body has a top speed (`SailorPose.hikeMaxSpeed`, 2 = across in 1 s, assumed: no measured
+  crossing time found; 0 = no limit as before). Test sailors made gentler so they can sail with Sailor Reaction
+  (`BoatMassModel.sailorReaction`, still off by default). Speed test: hike 0.015 per degree of heel (was 0.04), against
+  the roll rate 0.005 per °/s (none before), at most 1.8 per second (unlimited before); tack tests after the turn the
+  same, balancing in the turn 0.03 / 0.01 (was 0.08 / 0.03), hike reset to 0.8 on the new side when the turn ends (0.2);
+  all chosen. Why: with the reaction on, the sailor throwing their weight out first rolls the boat the other way and
+  pushes it sideways, and the old sailors, whose weight was stiffer than the hull's own righting, pumped the roll (speed
+  test 78.6 %, death roll at 150°: 85° of heel). Results, reaction off (default): speed 95.3 % (17/17, unchanged), tack
+  comparison 56.0 %, 2/5 (57.5 %), 4/4 tacks clean. Reaction on: speed 95.4 % (17/17), tack comparison 51.0 %, 2/5,
+  3/4 clean, exit / entry 0.32 (off 0.51): the boat swings further past the new course (167°, off 113°). Two stiffer
+  tack sailors with the reaction on read 76.6 % and 84.8 % but knocked the boat down after the tack, so the tack
+  comparison grade depends on the test sailor as much as on the boat (`docs/test-suite.md`). Not repeated:
+  hydrostatics, sail aero, hydrodynamics (sailor held still), tack test, probes.
 - 2026-12-07 Tried, not kept: a roll tack for the tack comparison's test sailor (ungraded case). Best version
   (sheet eased for heel) exit / entry 0.59 (0.50) and lowest 0.53 m/s (0.28), but 40° of heel on the new side and slow
   afterwards; with the sheet held the boat rolled over to 86° and 54°. The test sailor crosses too slowly (hike rate 1.8

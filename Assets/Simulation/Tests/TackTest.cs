@@ -350,7 +350,7 @@ public class TackTest : MonoBehaviour
                         if ((!across && twa >= 0f) || u <= 0f) windowOpen = false;
                     }
                     if (!across && twa >= 0f) { across = true; tAcross = since; speedAcross = kn; }
-                    if (across && twa + Lead * Mathf.Max(0f, yaw) >= CloseHauled - 10f) { done = true; tDone = since; tEnd = t; comp = rudderTrim = 0f; hikeI = -0.2f * oldSide; }
+                    if (across && twa + Lead * Mathf.Max(0f, yaw) >= CloseHauled - 10f) { done = true; tDone = since; tEnd = t; comp = rudderTrim = 0f; hikeI = -0.8f * oldSide; }
                     else if (since >= tackTimeout) { done = true; tEnd = t; comp = rudderTrim = 0f; hikeI = 0f; }
                 }
 
@@ -363,7 +363,7 @@ public class TackTest : MonoBehaviour
                     float want = u < -0.15f ? -c.rudder : c.rudder;
                     _foils.rudderAngle = Mathf.MoveTowards(_foils.rudderAngle, want, rudderRate * dt);
                     // weight: balance the boat on the way up; once through the wind cross to the new side and hike as the heel asks
-                    float balance = -0.08f * _hull.HeelDeg - 0.03f * heelRate;
+                    float balance = -0.03f * _hull.HeelDeg - 0.01f * heelRate;   // 0.08 and 0.03 until 2026-12-07 (pumped the roll; chosen)
                     float hikeWant = across ? Mathf.Clamp(-oldSide * 0.15f + balance, -1f, 1f)
                                    : c.weightLeft ? oldHike : Mathf.Clamp(balance, -1f, 1f);
                     _sailor.hike = Mathf.MoveTowards(_sailor.hike, hikeWant, hikeRate * dt);
@@ -383,7 +383,10 @@ public class TackTest : MonoBehaviour
                     if (u < -0.15f) steer = -steer;
                     _foils.rudderAngle = Mathf.MoveTowards(_foils.rudderAngle, steer, rudderRate * dt);
                     hikeI = Mathf.Clamp(hikeI - 0.02f * _hull.HeelDeg * dt, -1f, 1f);
-                    float hikeWant = turning ? Mathf.Clamp(-0.08f * _hull.HeelDeg - 0.03f * heelRate + hikeI, -1f, 1f)
+                    // after the turn the speed test's sailor (gains chosen there, 2026-12-07): a stiffer one (0.08 per degree and
+                    // 0.03 per °/s until then) pumps the roll once the sailor's push on the boat is on, and knocked the boat down
+                    // a few seconds after the tack. Before the turn the boat is steady and the old sailor is kept.
+                    float hikeWant = turning ? Mathf.Clamp(-0.015f * _hull.HeelDeg - 0.005f * heelRate + hikeI, -1f, 1f)
                                              : Mathf.Clamp(-0.04f * _hull.HeelDeg + hikeI, -1f, 1f);
                     _sailor.hike = turning ? Mathf.MoveTowards(_sailor.hike, hikeWant, hikeRate * dt) : hikeWant;
                     ease = Mathf.Clamp(ease + 1.2f * (heel - heelLimit) * dt, 0f, 60f);

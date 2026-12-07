@@ -45,6 +45,12 @@ public class SpeedTest : MonoBehaviour
     [Min(5f)] public float averageTime = 10f;
     [Tooltip("Leeward heel (degrees) the sailor holds once hiking is not enough: flatten the sail, then twist it, then ease the sheet.")]
     [Range(0f, 25f)] public float heelLimit = 8f;
+    [Tooltip("Hike per degree per second of roll the automatic sailor moves against (0 = none, as before 2026-12-07; chosen).")]
+    [Min(0f)] public float rollDamping = 0.005f;
+    [Tooltip("Hike per degree of heel error (0.04 before 2026-12-07; chosen). Above about 0.03 the sailor's weight is stiffer than the hull's own righting and, with the body's lag, pumps the roll downwind.")]
+    [Min(0f)] public float hikeGain = 0.015f;
+    [Tooltip("Fastest change of the automatic sailor's hike, per second (Boat Controls' value; chosen).")]
+    [Min(0.1f)] public float hikeRate = 1.8f;
     [Tooltip("Share of the centreboard raised on courses from 60 up to 120 degrees to the wind.")]
     [Range(0f, 0.75f)] public float reachBoardUp = 0.25f;
     [Tooltip("Share of the centreboard raised from 120 degrees on (Day 2017: half).")]
@@ -301,7 +307,7 @@ public class SpeedTest : MonoBehaviour
             var hikeS = new Sum(); var leeway = new Sum(); var driveS = new Sum(); var resist = new Sum();
             var flatS = new Sum(); var twistS = new Sum(); var windS = new Sum(); var rudderS = new Sum(); var bendS = new Sum();
             var trimS = new Sum(); var liftS = new Sum(); var froudeS = new Sum();
-            float t0 = Time.fixedTime, best = _rig.sheetMaxAngle, awa = 0f;
+            float t0 = Time.fixedTime, best = _rig.sheetMaxAngle, awa = 0f, heelPrev = _hull.HeelDeg, heelRate = 0f;
             int step = 0;
             while (Time.fixedTime - t0 < settle + averageTime)
             {
@@ -325,7 +331,13 @@ public class SpeedTest : MonoBehaviour
                 float side = Vector3.Dot(lee, Vector3.Cross(Vector3.up, f)) > 0f ? 1f : -1f;      // HeelDeg = -side · heel
                 float heelError = _hull.HeelDeg + side * variant.heel;
                 hikeI = Mathf.Clamp(hikeI - 0.02f * heelError * dt, -1f, 1f);
-                _sailor.hike = Mathf.Clamp(-0.04f * heelError + hikeI, -1f, 1f);
+                // and against the roll rate, as Boat Controls' automatic sailor does (gain chosen): without it the sailor's
+                // weight lags the roll and pumps it (a death roll downwind once the sailor's push on the boat is on)
+                heelRate = Mathf.Lerp(heelRate, (_hull.HeelDeg - heelPrev) / dt, 0.2f); heelPrev = _hull.HeelDeg;
+                // moved no faster than Boat Controls' sailor (1.8 per second, chosen there): a sailor jumping across pushes the
+                // boat sideways and rolls it the other way first, which a quicker controller then chases
+                float hikeWant = Mathf.Clamp(-hikeGain * heelError - rollDamping * heelRate + hikeI, -1f, 1f);
+                _sailor.hike = Mathf.MoveTowards(_sailor.hike, hikeWant, hikeRate * dt);
 
                 // sheet: most drive for the apparent wind at the sail, eased while the boat heels past the limit
                 float ceHeight = _cloth.CentreOfEffort.y - _hull.WaterLevel;
