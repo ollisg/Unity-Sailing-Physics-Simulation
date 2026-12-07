@@ -73,6 +73,13 @@ public class BoatControls : MonoBehaviour
     [Tooltip("On: when the bow goes through the wind the auto-sailor moves straight to the new side (its built-up hike is " +
              "mirrored). Off: it waits for the boat to heel on the new tack (before 2026-12-05).")]
     public bool crossOnTack = true;
+    [Tooltip("On: the sailor hikes for the heel predicted Hike Look Ahead from now, so they start moving in as soon as the " +
+             "boat starts coming back up, and crosses at a tack only once the bow is 15° past the wind. Off: the controller " +
+             "before 2026-12-07 (heel now plus a smaller roll-rate term), which on a slow reach in 14 kn with the sheet eased " +
+             "pumped the boat into a roll of ±30 to 55° every 2.7 s, the sailor about 0.5 s behind the heel.")]
+    public bool predictiveHiking = true;
+    [Tooltip("How far ahead the sailor predicts the heel (s). Chosen: about the time the sailor needs to stop and go back.")]
+    [Range(0f, 1.5f)] public float hikeLookAhead = 0.6f;
 
     [Header("Auto-trim")]
     [Tooltip("Flat, Twist and the centreboard set themselves (sheet and steering stay with you): the board goes up off the " +
@@ -233,7 +240,7 @@ public class BoatControls : MonoBehaviour
                 leeward = Mathf.Clamp(3f * side, -1f, 1f);
                 // the bow has gone through the wind (tack or gybe): the sailor crosses to the new side now, as sailors do,
                 // instead of waiting for the slow part below to unwind while the boat lies over on the new tack
-                if (Mathf.Abs(side) > 0.1f)
+                if (Mathf.Abs(side) > (predictiveHiking ? 0.26f : 0.1f))   // 15° (6° before) past the wind
                 {
                     float now = Mathf.Sign(side);
                     if (crossOnTack && _autoWas && _windSide != 0f && now != _windSide) _autoHikeSum = -_autoHikeSum;
@@ -242,7 +249,13 @@ public class BoatControls : MonoBehaviour
             }
             float error = _buoy.HeelDeg + leeward * autoHeel;
             float rollRate = Vector3.Dot(_rb.angularVelocity, _buoy.HullForward) * Mathf.Rad2Deg;
-            float quick = -0.04f * error - 0.015f * rollRate;
+            float quick;
+            // The sailor needs up to 0.6 s to stop and go back (hike acceleration and braking), so at the boat's roll period
+            // (about 2.5 s) the old sailor's swing came late and pumped the roll. The predicting sailor aims for the heel the
+            // boat will have Hike Look Ahead from now (heel + roll rate × look-ahead): as soon as the boat starts coming back
+            // up they start moving in, instead of hanging out until the heel itself has gone.
+            if (predictiveHiking) error += rollRate * hikeLookAhead;
+            quick = predictiveHiking ? -0.03f * error : -0.04f * error - 0.015f * rollRate;
             if (!_autoWas) _autoHikeSum = Mathf.Clamp(sailor.hike - quick, -1f, 1f);   // starts from where the sailor is
             _autoHikeSum = Mathf.Clamp(_autoHikeSum - 0.02f * error * dt, -1f, 1f);
             float wanted = Mathf.Clamp(quick + _autoHikeSum, -1f, 1f);
