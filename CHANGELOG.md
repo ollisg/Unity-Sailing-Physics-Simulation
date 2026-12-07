@@ -208,6 +208,12 @@ Modelling and benchmark changes, in the order they were made. Repository houseke
   aerodynamics 96.0 %, 52/52, unchanged; tack comparison 57.5 %, 2/5 (57.7 %). Calibration, not validation: the checks
   are the data the shape was fitted to. Scripts, fit log and before / after pictures in
   `Blender/archive/hull_lines_2026-12-07b/`. Not repeated: speed variants, tack test, probes, held-boat forces.
+- 2026-12-07 Diagnostic, no model change: new acceleration probe (`AccelProbe`, menu or `run_accel.flag`,
+  `docs/test-suite.md`), prompted by hand tacks that stay slow after the turn. Close-hauled from 1 kn at 45° the boat
+  is back to 80 % of its 5.3 kn in 7.1 s; from 0.5 kn at 25° it takes 10.3 s, sliding sideways at 49° of leeway while it
+  bears away (board stalled; board and rudder drag 125 N against 100 N of sail drive). Sail luffing, foil stall angle
+  18° and easing the sheet each change it by at most 0.7 s, so none of them is the cause. Not repeated: graded tests (no
+  model change).
 - 2026-12-07 The gyroscopic term −ω×Iω of Euler's equations, which Unity's Rigidbody leaves out, is added in the
   AddedMass solve (`AddedMass.gyroscopic`, off = before; theory). Tack comparison 57.5 -> 57.7 % (2/5; the graded tack
   unchanged within 0.01), hydrodynamics 97.1 % (11/11, unchanged). Speed, hydrostatics and sail aerodynamics not rerun

@@ -13,6 +13,7 @@ Evidence below is tracked output and code. None of these were run while writing 
 | Helm slow-boat variants | `run_helm.flag`: `2` | about 2.5 min | `helm2_*` | last output predates a probe correction |
 | Held-boat forces | `run_captive.flag`: any | about 2.5 min | `captive_report.txt`, `captive.csv` | ran 2026-12-04 |
 | Sailing probe | `run_probe.flag`, see below | 40 s run | `sailing_probe<tag>.csv`, report, `sailing_probe_modes.csv` | not run since the 2026-12-04 physics changes |
+| Acceleration probe | `run_accel.flag`: any text | about 5.5 min (12 cases) | `accel_report.txt`, `accel.csv`, `accel_series.csv` | ran 2026-12-07 |
 | Capsize drill | menu only | not recorded | `capsize_sim_lerp.csv` | not run since later changes |
 
 - Sailing probe flag: `<1 waves | 2 flat> [verticalDrag, -1 keep] [columns|plane] [wind m/s] [from deg] [sheet deg]
