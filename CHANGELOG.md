@@ -167,6 +167,11 @@ Modelling and benchmark changes, in the order they were made. Repository houseke
   1.6 kn the two were alike (heel s.d. 1.5° against 1.6°). Also tried and dropped: averaging the heel over 0.8 s, and
   limiting the sailor's aim to 0.6 hike/s (both added lag; the boat capsized). Tests unaffected (they move the sailor
   themselves); none rerun.
+- 2026-12-07 Controls: the predicting auto-sailor follows its aim 2.5 times as fast (gain 15 per second, was 6; its
+  acceleration and braking limits are unchanged) and predicts that much further ahead (0.6 + 1/15 s), so it no longer
+  trails the heel (reported by the author as rocking worse). By hand at 14 kn close-hauled at 1.8 kn, same conditions:
+  hike 0 to 0.2 s ahead of the heel (was 0.2 s behind), heel s.d. 1.16° against 1.42° and roll rate r.m.s. 2.4 against
+  3.0°/s for the old sailor. One run each; not tried again on the over-eased reach.
 - 2026-12-07 Benchmark change: the trim-at-rest check ("Floats level in flat water: pitch", target 0° of the hull mesh's
   axes) now targets Day and Nixon's (2014) level trim, the attitude where the transom just touches the water (their
   definition, chosen from sailing experience; no measured trim at rest exists), found on the hull at this boat's displaced
