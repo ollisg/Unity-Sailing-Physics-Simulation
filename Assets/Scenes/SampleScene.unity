@@ -3341,7 +3341,7 @@ MonoBehaviour:
   rudderStartRate: 18
   rudderMaxRate: 80
   rudderAcceleration: 180
-  maxRudderAngle: 60
+  maxRudderAngle: 35
   rudderCentringRate: 15
   boardRaiseKey: 32
   boardLowerKey: 20

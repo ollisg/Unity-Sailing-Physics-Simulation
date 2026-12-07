@@ -138,6 +138,12 @@ Modelling and benchmark changes, in the order they were made. Repository houseke
   107° (89°) and exit / entry speed falls 0.67 -> 0.49. So the overshoot is not the sailor straightening too late. No
   code or model change. Prompted by a generic sailing-sim checklist; the rest of it was already covered
   (`docs/test-suite.md`, tack comparison).
+- 2026-12-07 Controls: the keyboard rudder goes to 35° either side (`BoatControls.maxRudderAngle`, was 60°, chosen;
+  35° is also `FoilForces.rudderAngle`'s own range). Six logged hand tacks (3 at 16 kn, 3 at 13 kn, 4 went backwards)
+  showed the rudder at 50 to 60° near head to wind giving 0 to 43 N·m of turning moment, often less than the
+  centreboard's 74 to 84 N·m, while braking; one tack at 16 kn stuck 8.7 s head to wind with the sail two-thirds full.
+  Checked by hand once (7.9 kn): through the wind, no going backwards, rudder 35°. Tests and probes are unaffected
+  (they drive the rudder themselves).
 - 2026-12-07 Benchmark change: the trim-at-rest check ("Floats level in flat water: pitch", target 0° of the hull mesh's
   axes) now targets Day and Nixon's (2014) level trim, the attitude where the transom just touches the water (their
   definition, chosen from sailing experience; no measured trim at rest exists), found on the hull at this boat's displaced

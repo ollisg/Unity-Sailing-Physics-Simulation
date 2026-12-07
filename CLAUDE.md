@@ -46,7 +46,8 @@ Details: `docs/` (`architecture`, `test-suite`, `hydrodynamics`, `sail-model`), 
   with it (speed 67 %, tack knockdown). Giving sailors a limited speed is untried.
 - Most checks are calibration (models were built or fitted from the same data). Do not call it validation.
 - Open: knockdowns in 16 kn and more and tacking, by hand. A hand tack at 16 kn stuck in irons (2026-12-07); hand tacks
-  are now recorded in `BuoyancyTests/hand_tacks.csv` (`HandTackLogger`, not in git): read it to find the cause.
+  are recorded in `BuoyancyTests/hand_tacks.csv` (`HandTackLogger`, not in git). From the first six: rudder at 50 to 60°
+  barely turned the boat (limit now 35°); a large resisting moment at head to wind is not yet split (`docs/test-suite.md`).
 - Tack comparison at the study's 17.9 kn (author's choice). Uniform wind put the approach in a slow, high state (3.1 kn,
   7.5° leeway, 47.6 %); the hull carry-over of board lift (Day's method) took it out: 4.0 kn, 79.7 %, helm 4.05°.
   Rigidbody angular damping 0 (was 0.05): 83.8 %. With the shell hull (yaw 136, was 215 kg·m²) the test sailor

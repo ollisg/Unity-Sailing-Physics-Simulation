@@ -512,8 +512,8 @@ course-holding steering or in the boat's own yaw.
 Stuck in irons by hand (16 kn, 2026-12-07): no hand tack has been logged, so the cause is not measured. Read from the
 code and the helm probe: with the sheet held in, the sail fills again from 0° of attack and its side force, acting to
 leeward of the centre of mass, turns a slow boat back up (helm probe case 11 stays at 31° off the wind with 30° of
-rudder; with the sheet out, case 12 bears away to 90°). The keyboard rudder goes to 60° (the blade stalls from 14°) and
-mostly brakes, and going astern it must be reversed as the test sailors do. Wind drag on hull, mast and sailor takes
+rudder; with the sheet out, case 12 bears away to 90°). The keyboard rudder went to 60° (the blade stalls from 14°) and
+mostly braked (35° since 2026-12-07, after the hand-tack logs below), and going astern it must be reversed as the test sailors do. Wind drag on hull, mast and sailor takes
 most of the way off. The sail cannot be held backed. The astern-flow correction (`FoilForces.asternFlow`) left the tack
 test's flat-water tacks unchanged (within 0.01 kn, on and off); all 9 tacks were clean both ways.
 
@@ -628,5 +628,10 @@ transom; the aftmost vertices are the deck's lip and are skipped) is at the wate
 Hand tacks: when the boat is sailed with Boat Controls, `HandTackLogger` records every time the bow comes within 15° of
 the wind, through the wind or stuck: 10 s before to 15 s after, every 0.1 s, with rudder, sheet, sail fill and the yaw
 moment of each force, into `BuoyancyTests/hand_tacks.csv` and a one-line summary in `hand_tacks.txt` (both not in git).
+First six hand tacks (2026-12-07, 16 and 13 kn, rudder 60°): within 20° of the wind the rudder at 50 to 60° gave 0 to
+43 N·m of turning moment and the centreboard 74 to 84 N·m; the sum of sail, mass model and hull buoyancy (which includes
+the hull's sideways water force) resisted the turn by 84 to 109 N·m in the quick tacks, with the sail almost empty, so
+that resistance is probably the hull's, not the sail's (not split yet). The slow tack at 16 kn stayed 8.7 s near head to
+wind with the sail two-thirds full (sheet 29°) and went backwards at up to 2.9 kn.
 
 Modelling and benchmark changes are logged in [`../CHANGELOG.md`](../CHANGELOG.md).
