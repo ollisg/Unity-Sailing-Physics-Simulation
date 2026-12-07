@@ -42,7 +42,11 @@ public class AddedMass : MonoBehaviour
     Vector3 turningTorque;
     bool _any;
 
-    void Awake() { _rb = GetComponent<Rigidbody>(); }
+    void Awake()
+    {
+        _rb = GetComponent<Rigidbody>();
+        if (GetComponent<RigidbodyCheck>() == null) gameObject.AddComponent<RigidbodyCheck>();   // diagnostic: is Unity only integrating F = m·a?
+    }
 
     /// <summary>Added mass (kg) felt only when the point is accelerated along 'direction'. bodyFixed: the direction turns
     /// with the boat (false for one held to the water surface, which the turning terms leave out).</summary>

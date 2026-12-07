@@ -556,6 +556,14 @@ in 2 of 5 (8 and 13 s). Most of the loss comes after head to wind. The sail back
 300 N) is more than the board can give at that speed before it stalls (about 130 N), so the boat crabs at 30 to 60° of
 board attack, and the sail's 60 to 200 N·m of weather helm needs the rudder at 35°, itself stalled at 50 to 88°. The
 same physics would hold for a real boat sheeted in before it has speed; easing for the first seconds was not tried.
+**Rigidbody check** (`Tests/RigidbodyCheck.cs`, on whenever the boat is dynamic, 2026-12-07): after all scripts have
+pushed the boat it reads the total force and torque, and at the start of the next step the new velocity and spin, and
+reports any force, torque or kinetic energy Unity adds beyond integrating them (`rigidbody_check.txt`, `.csv`). First
+run, the tack comparison (167 s, 11 s turning faster than 10°/s): **0.000 N, 0.000 N·m and 0.000 W** in every second
+except the two where the test placed the boat (filtered out since: a hidden force over 100 N counts as a placement).
+So Unity integrates exactly F = m·a and τ = I·α and takes no speed of its own, turning included. What it leaves out is
+the gyroscopic term −ω × Iω of Euler's equations (Unity does not apply it): 0.8 N·m on average in yaw, at most
+16.5 N·m, against 100 to 250 N·m from the rudder. Not added.
 Unity check: moving `Rigidbody.centerOfMass` keeps the centre of mass's velocity, so the hull's points change speed by
 ω × shift (0.36 m/s for 0.6 m at 0.6 rad/s, checked in Play). That is what momentum conservation gives, so it is not
 an error.
