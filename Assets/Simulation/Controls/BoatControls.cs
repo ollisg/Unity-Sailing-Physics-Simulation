@@ -78,7 +78,7 @@ public class BoatControls : MonoBehaviour
              "before 2026-12-07 (heel now plus a smaller roll-rate term), which on a slow reach in 14 kn with the sheet eased " +
              "pumped the boat into a roll of ±30 to 55° every 2.7 s, the sailor about 0.5 s behind the heel.")]
     public bool predictiveHiking = true;
-    [Tooltip("How far ahead the sailor predicts the heel (s). Chosen: about the time the sailor needs to stop and go back.")]
+    [Tooltip("How far ahead the sailor predicts the heel (s), on top of their own following time (1/15 s). Chosen: about the time the sailor needs to stop and go back.")]
     [Range(0f, 1.5f)] public float hikeLookAhead = 0.6f;
 
     [Header("Auto-trim")]
@@ -254,12 +254,14 @@ public class BoatControls : MonoBehaviour
             // (about 2.5 s) the old sailor's swing came late and pumped the roll. The predicting sailor aims for the heel the
             // boat will have Hike Look Ahead from now (heel + roll rate × look-ahead): as soon as the boat starts coming back
             // up they start moving in, instead of hanging out until the heel itself has gone.
-            if (predictiveHiking) error += rollRate * hikeLookAhead;
+            // plus the sailor's own following time (1 / gain below), so they arrive when the heel does, not 0.2 s after it
+            float follow = predictiveHiking ? 15f : 6f;
+            if (predictiveHiking) error += rollRate * (hikeLookAhead + 1f / follow);
             quick = predictiveHiking ? -0.03f * error : -0.04f * error - 0.015f * rollRate;
             if (!_autoWas) _autoHikeSum = Mathf.Clamp(sailor.hike - quick, -1f, 1f);   // starts from where the sailor is
             _autoHikeSum = Mathf.Clamp(_autoHikeSum - 0.02f * error * dt, -1f, 1f);
             float wanted = Mathf.Clamp(quick + _autoHikeSum, -1f, 1f);
-            if (Mathf.Abs(wanted - _hike) > 0.01f) input = Mathf.Clamp(6f * (wanted - _hike), -1f, 1f);
+            if (Mathf.Abs(wanted - _hike) > 0.01f) input = Mathf.Clamp(follow * (wanted - _hike), -1f, 1f);
         }
         _autoWas = true;
         MoveHike(input, dt);
