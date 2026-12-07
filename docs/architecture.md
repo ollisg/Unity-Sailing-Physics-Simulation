@@ -57,6 +57,7 @@ There is a **single Rigidbody** for the boat. The sailor and the boom with sail 
 | `SailCloth` | `Simulation/Mass` | Custom cloth replacing Unity's `Cloth`; with the wing model on it is the picture and passes that force to the boat |
 | `BoatControls`, `PolarDiagramHUD` | `Simulation/Controls` | Test controls and live polar diagram |
 | `BoatTestSuite`, `SailingProbe`, `TestGrade` | `Simulation/Tests` | Test runner, a diagnostic probe and the one grading rule of the checks |
+| `RigidbodyCheck` | `Simulation/Tests` | Checks every step that Unity's Rigidbody only integrates the scripts' forces (no hidden force, torque or energy) |
 | `MainCamera` | `Simulation` | Chase camera: swings behind the bow (with a lead into turns), looks ahead, widens the shot to keep the mast top, nearby marks and added targets in view; right-drag looks around, scroll zooms |
 | `FrameRateCap` | `Simulation/Utility` | Caps the frame rate at 60 when VSync is off, applied at start-up |
 | `BuoyancyTest`, `SailWindTest`, `HydroTest`, `SpeedTest`, `TackTest`, `CapsizeDrill` | `Simulation/Tests` | Test implementations; their menu items are in `Simulation/Tests/Editor` |
