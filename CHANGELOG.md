@@ -208,6 +208,12 @@ Modelling and benchmark changes, in the order they were made. Repository houseke
   aerodynamics 96.0 %, 52/52, unchanged; tack comparison 57.5 %, 2/5 (57.7 %). Calibration, not validation: the checks
   are the data the shape was fitted to. Scripts, fit log and before / after pictures in
   `Blender/archive/hull_lines_2026-12-07b/`. Not repeated: speed variants, tack test, probes, held-boat forces.
+- 2026-12-07 Diagnostic, no model change: where the graded tack loses speed (`docs/test-suite.md`). New `TackTest`
+  switches with neutral defaults: `exitEase` (sheet eased past the held angle after head to wind, 12°, chosen, as before)
+  and `windDragInTurn` (on, as before). One-off runs: sheet not eased: exit / entry 0.50 -> 0.52; no wind drag during
+  the turn (a bracket): 0.69, mean 0.66 -> 0.78, course change 106 -> 84° (study 80°). Wind drag (about 52 N head to
+  wind) and the centreboard each cost about 1 kn up to head to wind; the tack report's "other" holds the wind drag.
+  The test sailor does not roll tack. Outputs of the variant runs not kept; graded results unchanged (57.5 %).
 - 2026-12-07 Diagnostic, no model change: new acceleration probe (`AccelProbe`, menu or `run_accel.flag`,
   `docs/test-suite.md`), prompted by hand tacks that stay slow after the turn. Close-hauled from 1 kn at 45° the boat
   is back to 80 % of its 5.3 kn in 7.1 s; from 0.5 kn at 25° it takes 10.3 s, sliding sideways at 49° of leeway while it

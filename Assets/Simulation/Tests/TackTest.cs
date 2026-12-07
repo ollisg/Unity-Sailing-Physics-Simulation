@@ -72,6 +72,10 @@ public class TackTest : MonoBehaviour
     [Range(0f, SailWing.MaxTwist)] public float sailTwist = SpeedTest.AutoTwist;
     [Tooltip("Heel (either way) counted as a knockdown.")]
     [Range(30f, 90f)] public float knockdownDeg = 60f;
+    [Tooltip("Sheet eased past the held angle once through the wind, in the cases that trim (12°, chosen).")]
+    [Range(0f, 30f)] public float exitEase = 12f;
+    [Tooltip("Off: no wind drag on hull, mast and sailor from the rudder moving until the new course (a diagnostic bracket).")]
+    public bool windDragInTurn = true;
 
     public string Stage { get; private set; } = "";
     public string Summary { get; private set; } = "";
@@ -114,7 +118,7 @@ public class TackTest : MonoBehaviour
     public int Passed => _within; public int Total => _gradeN; public float Grade => _gradeN > 0 ? _gradeSum / _gradeN : 0f;
 
     HullBuoyancy _hull; Rigidbody _rb; BoomRig _rig; SailCloth _cloth; SailorPose _sailor; FoilForces _foils;
-    WeatherController _weather; HullHydrodynamics _hydro; BoatMassModel _massModel;
+    WeatherController _weather; HullHydrodynamics _hydro; BoatMassModel _massModel; Windage _windage; bool _oldWindage;
     FoilForces.Foil _rudder, _board;
     HelmTap _tHull, _tFoils, _tWind, _tHydro, _tAll;     // the force on the boat, read between the force scripts
     T Tap<T>() where T : HelmTap { var t = GetComponent<T>(); return t != null ? t : gameObject.AddComponent<T>(); }
@@ -136,6 +140,7 @@ public class TackTest : MonoBehaviour
         _rig = GetComponentInChildren<BoomRig>(true); _cloth = GetComponentInChildren<SailCloth>(true);
         _sailor = GetComponentInChildren<SailorPose>(true); _foils = GetComponent<FoilForces>();
         _weather = WeatherController.Instance; _hydro = GetComponent<HullHydrodynamics>(); _massModel = GetComponent<BoatMassModel>();
+        _windage = GetComponent<Windage>(); _oldWindage = _windage != null && _windage.apply;
         _dir = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "BuoyancyTests"));
         Directory.CreateDirectory(_dir);
         _rep.Clear(); _table.Clear(); _series.Clear(); Summary = "";
@@ -163,6 +168,7 @@ public class TackTest : MonoBehaviour
         Line($"   sail held flat {sailFlat:F2}, twist {sailTwist:F2} (set before the tack; 1.00 and 0 = the sail as full as before)");
         Line($"   rudder to the case's angle at {rudderRate:F0}°/s and held; weight across at {hikeRate:F1}/s; rudder reversed if the boat goes backwards");
         Line($"   completed = bow reaches {CloseHauled - 10f:F0}° off the wind on the new tack within {tackTimeout:F0} s{(paper ? $" (seen {Lead:F2} s ahead by the turn rate)" : "")}");
+        if (exitEase != 12f || !windDragInTurn) Line($"   VARIANT: sheet eased {exitEase:F0}° past the held angle after head to wind (12° normally){(windDragInTurn ? "" : "; no wind drag on hull, mast and sailor during the turn")}");
         Line($"   knockdown = heel past {knockdownDeg:F0}°; clean = new course reached and no knockdown up to {After:F0} s after the turn");
         _table.AppendLine("case,sea,rudder_deg,sheet,weight,clean,through_wind,new_course,knockdown,t_knockdown_s,went_backwards,t_head_to_wind_s,t_new_course_s,speed_start_kn,speed_head_to_wind_kn,speed_lowest_forward_kn," +
                           "speed_after_kn,max_heel_to_head_wind_deg,max_heel_deg,peak_yaw_rate_deg_s,furthest_deg,rudder_attack_first2s_deg,window_s,lost_total_kn,lost_hull_kn,lost_rudder_kn,lost_board_kn,lost_sail_kn,lost_other_kn," +
@@ -179,6 +185,7 @@ public class TackTest : MonoBehaviour
         if (_foils != null) { _foils.rudderAngle = _oldRudder; _foils.boardUp = _oldBoard; }
         if (_rig != null) { _rig.sheetMaxAngle = _oldSheet; _rig.wing.flat = _oldFlat; _rig.wing.twist = _oldTwist; }
         if (_sailor != null) _sailor.hike = _oldHike;
+        if (_windage != null) _windage.apply = _oldWindage;
     }
 
     public void Finish()
@@ -350,6 +357,7 @@ public class TackTest : MonoBehaviour
                 // ---------- the sailor ----------
                 Vector3 course = across || (done && !float.IsNaN(tDone)) ? newCourse : oldCourse;
                 bool inTurn = turning && !done;
+                if (_windage != null) _windage.apply = _oldWindage && (windDragInTurn || !inTurn);
                 if (inTurn)
                 {
                     float want = u < -0.15f ? -c.rudder : c.rudder;
@@ -359,7 +367,7 @@ public class TackTest : MonoBehaviour
                     float hikeWant = across ? Mathf.Clamp(-oldSide * 0.15f + balance, -1f, 1f)
                                    : c.weightLeft ? oldHike : Mathf.Clamp(balance, -1f, 1f);
                     _sailor.hike = Mathf.MoveTowards(_sailor.hike, hikeWant, hikeRate * dt);
-                    float sheetTurn = !c.trimSheet ? heldSheet : across ? heldSheet + 12f : turnSheet;
+                    float sheetTurn = !c.trimSheet ? heldSheet : across ? heldSheet + exitEase : turnSheet;
                     if (across) sheetTurn += 2f * Mathf.Max(0f, heel - heelLimit);      // ease if the new tack heels the boat
                     _rig.sheetMaxAngle = Mathf.MoveTowards(_rig.sheetMaxAngle, Mathf.Min(sheetTurn, 90f), 30f * dt);
                 }
