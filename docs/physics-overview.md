@@ -6,7 +6,8 @@ All the physics in the sim, one line each. Details: [`hydrodynamics.md`](hydrody
 - **One rigid body**: the whole boat moves as one Unity Rigidbody, stepped every 0.02 s.
 - **Unity checked**: Unity adds no force of its own (`RigidbodyCheck`).
 - **Gyroscopic term**: a spinning boat keeps its angular momentum, which Unity leaves out; added by us.
-- **Mass**: hull, rig and sailor added up; the centre of mass moves when the sailor or boom moves.
+- **Mass**: hull, rig and sailor added up; the centre of mass moves when the sailor or boom moves. The sailor's body
+  moves at most 2.5 hike per second (`SailorPose.hikeMaxSpeed`, assumed).
 - **Boom**: swings by itself, stopped by the mainsheet.
 - **Backing the sail**: the sailor pushes the boom out (J / L).
 

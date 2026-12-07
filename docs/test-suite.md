@@ -533,6 +533,27 @@ A longer look-ahead (0.7 s, 2026-12-07) made it worse (58.3 %, 2/5, course chang
 wind and the boat still swung past the new course, so the overshoot happens after the sailor's turn, in the
 course-holding steering or in the boat's own yaw.
 
+**2026-12-07, a sailor who can sail with the reaction on.** The body now has a top speed (`SailorPose.hikeMaxSpeed`,
+2.5 hike per second, assumed) and the test sailors move gently (gains chosen; `CHANGELOG.md`). Why the old ones
+failed: hiking out throws the sailor's upper body to windward, and the push back rolls the boat to leeward first, before
+the weight starts to right it; the boat is also pushed sideways (at 1.5 kn, a sailor crossing at 2 m/s moves the 167 kg
+boat about 1 m/s the other way). The old sailors answered heel with more righting moment than the hull itself has
+(0.04 per degree is about 31 N·m per degree; the hull gives about 23), so with the lag of the body they pumped the
+roll: a death roll at 150° in 9 and 12 kn. Damping against the roll rate alone made it worse upwind in 6 kn (the
+sailor chased the boat's first, wrong-way roll).
+
+| Sailor, reaction | Speed | Tack comparison | Clean tacks | Exit / entry | Course change |
+| --- | --- | --- | --- | --- | --- |
+| old, off (baseline) | 95.3 %, 17/17 | 57.5 %, 2/5 | 4/4 | 0.50 | 106° |
+| old, on | 78.6 %, 13/17 | 76.6 %, 3/5 | 0/4 | 0.56 | 154° |
+| stiff in the turn, gentle after, on | - | 84.8 %, 4/5 | 2/4 | 0.74 | 137° |
+| gentle (kept), off | 95.3 %, 17/17 | 56.0 %, 2/5 | 4/4 | 0.51 | 113° |
+| gentle (kept), on | 95.4 %, 17/17 | 51.0 %, 2/5 | 3/4 | 0.32 | 167° |
+
+The tack comparison moves by 30 points between reasonable test sailors, so its grade measures the test sailor as much
+as the boat. The reaction stays off. With it on the boat swings further past the new course; why is not separated (the
+crossing's push also turns the boat).
+
 **2026-12-07, keeping speed through the turn.** With the hull's turning resistance (Clarke) the graded tack fell to
 53.5 % (exit / entry 0.40). Split from the series, 0.6 to 3.0 s (N·s along the velocity): wind on hull, mast and
 sailor -141, board drag -58, sail -50, hull cross-flow -29, added mass -25, resistance -17. Two changes, run one after

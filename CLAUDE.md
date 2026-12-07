@@ -35,15 +35,16 @@ Details: `docs/` (`physics-overview` lists every model, `architecture`, `test-su
   (7 and 8 ungraded), 9 tack comparison with an ILCA 7 study. Probes and held-boat forces have their own menu items.
 - Do not edit files under `Assets/` while in Play. `Logs/Editor.log` holds an access token: do not print it.
 - Baseline grade (within limit). 2026-12-07, second hull-lines fit: hydrostatics 92.5 % (67/67), sail aero 96.0 %
-  (52/52; tunnel 93.3 %), hydrodynamics 97.3 % (11/11), speed 95.3 % (17/17), tack comparison 57.5 % (2/5; added-mass
-  turning terms, sailor facing across, gyroscopic term; 53.5 % before). Earlier hulls: `Blender/backup/`.
+  (52/52; tunnel 93.3 %), hydrodynamics 97.3 % (11/11), speed 95.3 % (17/17), tack comparison 56.0 % (2/5, gentler test
+  sailor; 57.5 % before). Earlier hulls: `Blender/backup/`.
 - Hull shape is fitted to every hydrostatics check (offline grader `Blender/archive/hull_lines_2026-12-07b/`); Cp, Cm,
   the 7.5° heel moment and the trim at rest (0.72° bow up, 0.47° from the transom-touching 0.25°, limit 0.5°) each sit
   near 0.95 of their limits. Masses checked against Day's swing test; the sailor's seat is assumed (`docs/test-suite.md`).
 - Fixed 2026-12-07: hydrostatics sometimes read 83 to 85 % (displaced volume +2.6 %): the boat still drifted at rest and
   the hull's low-speed squat pulled it down; the static stage now stops the boat first (report shows the drift).
-- Open: Sailor Reaction (`BoatMassModel`, off) conserves momentum but the test sailors, who move instantly, cannot sail
-  with it (speed 67 %, tack knockdown). Giving sailors a limited speed is untried.
+- Sailor Reaction (`BoatMassModel`, off) conserves momentum. With the body's top speed and gentler test sailors
+  (2026-12-07) speed holds 17/17 with it on, but the tack comparison falls (56.0 to 51.0 %; overshoot). The tack grade
+  swings 51 to 85 % with the test sailor's gains alone (`docs/test-suite.md`): it grades the test sailor too.
 - Most checks are calibration (models were built or fitted from the same data). Do not call it validation.
 - Open: knockdowns in 16 kn and more and tacking, by hand. A hand tack at 16 kn stuck in irons (2026-12-07); hand tacks
   are recorded in `BuoyancyTests/hand_tacks.csv` (`HandTackLogger`, not in git). From the first six: rudder at 50 to 60°
