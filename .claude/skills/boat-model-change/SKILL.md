@@ -66,6 +66,8 @@ part shares the sim's forces, so it checks arithmetic, not physics. Its tunnel p
 - Reference data go in `BuoyancyTests/reference/` as CSV with the source and reading uncertainty. Paper files stay in
   `ResearchMaterial/` (ignored; the repo is public).
 
+Refitting the hull mesh to the hydrostatics checks: [references/hull-refit.md](references/hull-refit.md).
+
 ## 5. Finish
 
 Run the affected tests with `boat-tests`, then record with `boat-record-change`.

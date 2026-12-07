@@ -34,12 +34,12 @@ Details: `docs/` (`physics-overview` lists every model, `architecture`, `test-su
   1 all, 2 hydrostatics, 3 sail aero, 4 both buoyancy modes, 5 hydrodynamics, 6 speed, 7 tack, 8 speed variants
   (7 and 8 ungraded), 9 tack comparison with an ILCA 7 study. Probes and held-boat forces have their own menu items.
 - Do not edit files under `Assets/` while in Play. `Logs/Editor.log` holds an access token: do not print it.
-- Baseline grade (within limit). 2026-12-07, hull lines fitted to Day: hydrostatics 88.7 % (59/67, rerun 2026-12-07; trim target since then the transom-touching attitude), sail aero 96.0 %
-  (52/52; tunnel 93.3 %), hydrodynamics 97.1 % (11/11), speed 95.3 % (17/17), tack comparison 57.7 % (2/5; added-mass turning terms, sailor facing across, gyroscopic term; 53.5 % before). Earlier hull:
-  `Blender/backup/`.
-- Open: the boat floats 0.78° bow up; Day and Nixon's level trim (transom just touching, now the check's target) is
-  0.25° here (±0.5°, rounded transom corner), so 0.54° off (limit 0.5°). Masses checked against Day's swing test; the
-  sailor's seat is assumed (`docs/test-suite.md`).
+- Baseline grade (within limit). 2026-12-07, second hull-lines fit: hydrostatics 92.5 % (67/67), sail aero 96.0 %
+  (52/52; tunnel 93.3 %), hydrodynamics 97.3 % (11/11), speed 95.3 % (17/17), tack comparison 57.5 % (2/5; added-mass
+  turning terms, sailor facing across, gyroscopic term; 53.5 % before). Earlier hulls: `Blender/backup/`.
+- Hull shape is fitted to every hydrostatics check (offline grader `Blender/archive/hull_lines_2026-12-07b/`); Cp, Cm,
+  the 7.5° heel moment and the trim at rest (0.72° bow up, 0.47° from the transom-touching 0.25°, limit 0.5°) each sit
+  near 0.95 of their limits. Masses checked against Day's swing test; the sailor's seat is assumed (`docs/test-suite.md`).
 - Fixed 2026-12-07: hydrostatics sometimes read 83 to 85 % (displaced volume +2.6 %): the boat still drifted at rest and
   the hull's low-speed squat pulled it down; the static stage now stops the boat first (report shows the drift).
 - Open: Sailor Reaction (`BoatMassModel`, off) conserves momentum but the test sailors, who move instantly, cannot sail

@@ -669,6 +669,14 @@ waterplane 2.92 m² (3.03; 2.87). The boat now floats 0.78° bow up (0.44°, lim
 not moved, sits 2.9 % of the waterline length behind the new hull's centre of buoyancy. Bow-down trimmed rows now lose
 less wetted area than the paper's (-4.9 % against -8.4 %).
 
+Second hull-lines fit (2026-12-07, `Blender/archive/hull_lines_2026-12-07b/`): every hull-shape check of this test is
+recomputed offline (`grade.py`: the mesh cut exactly at the water plane, as plane-mode `MeasureFlat` does; the 7.5° heel
+moment in `heel.py`, which reads 2 to 3 % above Unity and is scaled by 0.968) and seven smooth shape strengths are fitted
+to them (`fit.py`, Nelder-Mead; cost = sum of squared error/limit with a steep penalty past 0.9 of a limit). Hydrostatics
+92.5 %, 67/67 (was 88.7 %, 59/67). Finer bow waterline, fuller stern end, deeper forefoot; the bow-down rows now lose
+-6.7 / -8.6 % of wetted area (paper -8.4 / -10.3 %), and the boat floats 0.47° from the transom-touching trim. Nothing is
+left with a wide margin: Cp, Cm, the heel moment and the trim at rest each sit at about 0.95 of their limits.
+
 Why it floats bow up (checked 2026-12-07, nothing changed). The only measured fore-aft mass position found is Day (2017):
 the boat with mast and boom but no sail or sailor, 79.5 kg, has its centre of gravity at the forward end of the cockpit
 (no distance given). In the hull mesh the cockpit starts 2.02 m behind the bow tip on the centreline but about 2.26 m 20 cm

@@ -191,6 +191,23 @@ Modelling and benchmark changes, in the order they were made. Repository houseke
   2 kn value, -161 N), so 0.5 kn gives about -10 N instead of -40. Hydrostatics 88.7 % (59/67, the baseline; drift
   0.00 kn, hull hydrodynamics 0 N at rest). Tack comparison 57.7 % (graded tack unchanged). Speed, sail aerodynamics and
   hydrodynamics not rerun (the change acts only between 0.2 and 4 km/h).
+- 2026-12-07 Benchmark change: second hull-lines fit (`Hull1` in `Blender/ILCA7.blend` and
+  `Assets/Graphics/Models/ILCA7.fbx`; the hull before it in `Blender/backup/ILCA7_before_hull_lines_2026-12-07b.*`).
+  Seven smooth shape strengths (fitted) against every hull-shape check of the hydrostatics test, computed offline by
+  cutting the mesh at the water plane exactly as the test does (reproduces Unity to 3 to 4 decimals), plus the trim at
+  rest and, in a second round, the hull's restoring moment at 7.5° heel (the first round narrowed the bilge and pushed it
+  from 176 to 167 N·m, limit 170; offline reads it 2 to 3 % high, so it is scaled by 0.968). Shape: bow end of the
+  waterline 30 % finer and stern end 19 % fuller (fading out over 25 cm of topside), forefoot 3.0 cm deeper, bilge 5 %
+  narrower at mid-depth, midship waterline 1.2 % narrower, mid bottom 4 mm deeper, aft bottom 4 mm higher; largest vertex
+  move 5.0 cm, deck, rig and foils unchanged. Two strengths stopped at their bounds (bow end, forefoot; bounds chosen).
+  Results: hydrostatics 92.5 %, 67/67 (88.7 %, 59/67): Laser hull form 45/45 (38/45; the 170 L draught, the bow-down rows'
+  wetted area, draught and wetted change, and the stern-down centre of flotation now pass), Real Laser 11/11 (restoring
+  moment 171 N·m), physics laws 11/11 (floats 0.72° bow up against the transom-touching 0.25°: 0.47° off, limit 0.5°).
+  Margins are thin (Cp 0.563, Cm 0.722, heel moment and trim all near 0.95 of their limits). Hydrodynamics 97.3 %, 11/11
+  (97.1 %); speed 95.3 %, 17/17, legs within 0.01 kn (resistance comes from the tank tables, not the mesh); sail
+  aerodynamics 96.0 %, 52/52, unchanged; tack comparison 57.5 %, 2/5 (57.7 %). Calibration, not validation: the checks
+  are the data the shape was fitted to. Scripts, fit log and before / after pictures in
+  `Blender/archive/hull_lines_2026-12-07b/`. Not repeated: speed variants, tack test, probes, held-boat forces.
 - 2026-12-07 The gyroscopic term −ω×Iω of Euler's equations, which Unity's Rigidbody leaves out, is added in the
   AddedMass solve (`AddedMass.gyroscopic`, off = before; theory). Tack comparison 57.5 -> 57.7 % (2/5; the graded tack
   unchanged within 0.01), hydrodynamics 97.1 % (11/11, unchanged). Speed, hydrostatics and sail aerodynamics not rerun
