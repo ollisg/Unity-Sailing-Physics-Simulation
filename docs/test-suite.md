@@ -331,7 +331,9 @@ While a run is active the boat controls (keyboard, wind dial) are off.
 **Tools > Boat > Tests > Run Held-Boat Forces**, or create `BuoyancyTests/run_captive.flag` and press Play. About
 2½ min, not graded. The boat is held at a chosen speed, heel and leeway on flat water (height and pitch free, sailor in
 the middle, no wind drag on the boat, sail read but not applied) and the forces are read one part at a time. Output:
-`captive_report.txt`, `captive.csv`. Run of 2026-12-04; mirrored cases agree within 2 %.
+`captive_report.txt`, `captive.csv`. A to D below are the run of 2026-12-04; mirrored cases agree within 2 %. Rerun
+2026-12-07 (new hull lines, hull carry-over of board lift since 2026-12-05): rudder 4 % above the Finn figures, and in C
+the side force (322 N at 4°, 827 N at 10°) acts 0.10 m behind the middle of the waterline (-0.025 and -0.028 lengths).
 
 **A. Rudder**, upright, no leeway, 2.315 m/s, beside Finn rudders in a towing tank
 ([Persson et al. 2018](https://higherlogicdownload.s3.amazonaws.com/SNAME/1516f098-2760-4bff-86fa-9ca63a85f102/UploadedImages/2018-04__Persson_et_al___Performance_Evaluation_and_Ranking_of_7_rudders.pdf)):
@@ -361,6 +363,28 @@ further aft means *less* weather helm for the same sail force. Board position on
 waterline 169 / 244 / 292 / 309 N·m at 0 / 10 / 20 / 30° of heel. The rise is 0.90 / 0.81 / 0.73 of drive x height x
 sin(heel): the force point swings out as that geometry says, while the sail force itself falls with heel and moves
 down. The 470 tunnel tests also fall below the simple formula at 30°. This is geometry the sim should get right, and does.
+
+**E. Turning** (added 2026-12-07), upright, board down, rudder centred, no leeway at the centre of mass: the boat is held
+at a speed and turned at a steady rate, as on a rotating arm. Yaw inertia 139 kg·m² plus 20 kg·m² of hull added inertia.
+
+| Speed | Rate | Moment N·m | Rudder | Board | Hull | Rudder flow angle, sim / geometry | N_r N·m·s |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 2.5 m/s | 5°/s | -187 | -161 | -25 | 0 | 3.9° / 3.4° | 2148 |
+| 2.5 m/s | 15°/s | -575 | -498 | -73 | -4 | 11.5° / 10.2° | 2197 |
+| 2.5 m/s | 30°/s | -718 | -558 | -144 | -16 | 22.1° / 19.8° (rudder stalling) | 1371 |
+| 1.0 m/s | 15°/s | -147 | -114 | -29 | -4 | 26.0° / 24.4° | 562 |
+| 0.3 m/s | 15°/s | -76 | -61 | -11 | -4 | 53.5° / 56.5° | 289 |
+| 2.5 m/s, foils off | 15°/s | -4 | | | -4 | | 16 |
+
+- The turn's own sideways flow reaches the foils: the rudder's flow angle follows atan(rate × 1.72 m / speed), 10 to 15 %
+  larger at speed (the board's wake adds to it). Mirrored cases agree. This checks the code.
+- At speed the turn is damped hard, almost all by the rudder (85 %) and the board (13 %): with the rudder centred a turn
+  would die out in about 0.07 s at 2.5 m/s, 0.2 to 0.3 s at 1 m/s and 0.55 s at 0.3 m/s. The damping falls with speed,
+  since a foil's force goes with speed times the turn's sideways flow.
+- **The hull itself hardly resists turning**: 16 N·m·s, all from its cross-flow drag. Its Munk moment uses only the
+  leeway at the centre of mass, so a turn without leeway gets none, and nothing else in the hull model sees the rate.
+  Clarke's formula for ships' hulls (an estimate, outside its range for a dinghy this shallow) gives about 470 N·m·s at
+  2.5 m/s, a fifth of the foils'. It would matter most with the board up and at low speed.
 
 ## Tack test
 

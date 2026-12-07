@@ -37,6 +37,7 @@ public class HeldBoatTest : MonoBehaviour
     {
         public string set;
         public float speed, heel, leeway, helm;   // m/s; degrees to leeward; degrees; rudder + = bearing away
+        public float yawRate;                     // °/s held, + = bow turning towards the wind
         public int side = 1;                      // which side is leeward: +1 starboard, -1 port (mirrored)
         public bool foils, sail;
     }
@@ -47,6 +48,7 @@ public class HeldBoatTest : MonoBehaviour
         public float foilSide, foilM, rudderSide, rudderWet, rudderArea, rudderAttack, rudderFlow;
         public float totalSide, totalDrag, totalM, comAheadOfMid, pitch;
         public float drive, sailSide, ceAhead, ceLee, ceHeight, sailM;
+        public float rudderM, boardM, boardAttack, rudderX, boardX;
     }
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -65,7 +67,7 @@ public class HeldBoatTest : MonoBehaviour
 
     HullBuoyancy _hull; Rigidbody _rb; BoomRig _rig; SailCloth _cloth; SailorPose _sailor; FoilForces _foils;
     WeatherController _weather; GerstnerWaveController _sea; HullHydrodynamics _hydro; Windage _windage; BoatControls _controls;
-    FoilForces.Foil _rudder;
+    FoilForces.Foil _rudder, _board;
     HelmTap _tHull, _tFoils, _tWind, _tHydro;
     Vector3 _heading, _midL;
     Quaternion _axesInBody;
@@ -99,7 +101,7 @@ public class HeldBoatTest : MonoBehaviour
         Vector3 pitchAxis = Vector3.Cross(_heading, Vector3.up).normalized;
         float vy = _rb.linearVelocity.y;
         _rb.linearVelocity = (_heading * Mathf.Cos(b) + lee * Mathf.Sin(b)) * c.speed + Vector3.up * vy;
-        _rb.angularVelocity = pitchAxis * Vector3.Dot(_rb.angularVelocity, pitchAxis);
+        _rb.angularVelocity = pitchAxis * Vector3.Dot(_rb.angularVelocity, pitchAxis) + Vector3.up * (-c.side * c.yawRate * Mathf.Deg2Rad);
     }
 
     float PitchNow() => Mathf.Asin(Mathf.Clamp(_hull.HullForward.y, -1f, 1f)) * Mathf.Rad2Deg;
@@ -123,7 +125,7 @@ public class HeldBoatTest : MonoBehaviour
         _hull.PlaceAtWaterline();
 
         float wait = c.sail ? sailSettle : settle, t0 = Time.fixedTime;
-        var sum = new float[24]; int n = 0;
+        var sum = new float[29]; int n = 0;
         while (Time.fixedTime - t0 < wait + average)
         {
             yield return new WaitForFixedUpdate();
@@ -158,6 +160,11 @@ public class HeldBoatTest : MonoBehaviour
             r.rudderSide = Vector3.Dot(Flat(_rudder.lift + _rudder.drag), windward);
             r.rudderWet = _rudder.wetFraction; r.rudderArea = _rudder.AreaBelow(_rudder.wetFraction);
             r.rudderAttack = Mathf.Abs(Mathf.DeltaAngle(0f, _rudder.angleOfAttackDeg)); r.rudderFlow = _rudder.flowSpeed;
+            float FoilM(FoilForces.Foil f) => f == null ? 0f : Vector3.Cross(f.centreOfPressure - com, f.lift + f.drag).y * ws;
+            r.rudderM = FoilM(_rudder); r.boardM = FoilM(_board);
+            r.boardAttack = _board != null ? Mathf.Abs(Mathf.DeltaAngle(0f, _board.angleOfAttackDeg)) : 0f;
+            r.rudderX = Vector3.Dot(_rudder.centreOfPressure - com, _heading);
+            r.boardX = _board != null ? Vector3.Dot(_board.centreOfPressure - com, _heading) : 0f;
         }
         if (c.sail)
         {
@@ -177,7 +184,8 @@ public class HeldBoatTest : MonoBehaviour
         float[] v =
         {
             r.hullSide, r.hullDrag, r.hullM, r.crossM, r.munkM, r.resM, r.restM, r.foilSide, r.foilM, r.rudderSide, r.rudderWet, r.rudderArea,
-            r.rudderAttack, r.rudderFlow, r.totalSide, r.totalDrag, r.totalM, r.comAheadOfMid, r.pitch, r.drive, r.sailSide, r.ceAhead, r.ceLee, r.ceHeight
+            r.rudderAttack, r.rudderFlow, r.totalSide, r.totalDrag, r.totalM, r.comAheadOfMid, r.pitch, r.drive, r.sailSide, r.ceAhead, r.ceLee, r.ceHeight,
+            r.rudderM, r.boardM, r.boardAttack, r.rudderX, r.boardX
         };
         for (int i = 0; i < v.Length; i++) s[i] += v[i];
     }
@@ -190,7 +198,8 @@ public class HeldBoatTest : MonoBehaviour
             hullSide = s[0] * k, hullDrag = s[1] * k, hullM = s[2] * k, crossM = s[3] * k, munkM = s[4] * k, resM = s[5] * k, restM = s[6] * k,
             foilSide = s[7] * k, foilM = s[8] * k, rudderSide = s[9] * k, rudderWet = s[10] * k, rudderArea = s[11] * k, rudderAttack = s[12] * k,
             rudderFlow = s[13] * k, totalSide = s[14] * k, totalDrag = s[15] * k, totalM = s[16] * k, comAheadOfMid = s[17] * k, pitch = s[18] * k,
-            drive = s[19] * k, sailSide = s[20] * k, ceAhead = s[21] * k, ceLee = s[22] * k, ceHeight = s[23] * k
+            drive = s[19] * k, sailSide = s[20] * k, ceAhead = s[21] * k, ceLee = s[22] * k, ceHeight = s[23] * k,
+            rudderM = s[24] * k, boardM = s[25] * k, boardAttack = s[26] * k, rudderX = s[27] * k, boardX = s[28] * k
         };
         r.sailM = r.drive * r.ceLee - r.sailSide * r.ceAhead;
         return r;
@@ -228,7 +237,7 @@ public class HeldBoatTest : MonoBehaviour
         _weather = WeatherController.Instance; _sea = FindAnyObjectByType<GerstnerWaveController>();
         _hydro = GetComponent<HullHydrodynamics>(); _windage = GetComponent<Windage>(); _controls = GetComponent<BoatControls>();
         if (_foils != null && _foils.foils != null)
-            foreach (var f in _foils.foils) if (f != null && f.isRudder) _rudder = f;
+            foreach (var f in _foils.foils) if (f != null) { if (f.isRudder) _rudder = f; else _board = f; }
         _dir = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "BuoyancyTests"));
         Directory.CreateDirectory(_dir);
         if (_rig == null || _cloth == null || _sailor == null || _rudder == null || _hydro == null || _weather == null || _sea == null)
@@ -382,6 +391,46 @@ public class HeldBoatTest : MonoBehaviour
                  $"{(c.heel > 0f ? F(rise, "F0") : "-"),17}   {(c.heel > 0f ? F(simple, "F0") : "-"),34}   {(c.heel > 0f ? F(rise / simple, "F2") : "-"),6}");
         }
         Line("   the rise also holds what heel does to the side force's lever and to the force itself; a ratio near 1 means those are small");
+        Save();
+
+        // ---------- E: turning
+        Line("");
+        Line("E. TURNING, upright, board down, rudder centred, no leeway at the centre of mass: the boat is held at a speed and turned at a");
+        Line("   steady rate, as on a rotating arm.  Moments + = bow towards the wind, so a moment that resists the turn is negative.");
+        Line("   Check of the code: the rudder's flow angle should be atan(rate x its distance aft / speed), the turn's own sideways flow there.");
+        float iYaw = 0f;
+        {
+            Quaternion q = _rb.rotation * _rb.inertiaTensorRotation; Vector3 I = _rb.inertiaTensor;
+            for (int k = 0; k < 3; k++) { float d = Vector3.Dot(q * (k == 0 ? Vector3.right : k == 1 ? Vector3.up : Vector3.forward), Vector3.up); iYaw += I[k] * d * d; }
+        }
+        float iAdd = _hydro.YawAddedInertia;
+        Line($"   yaw inertia: boat {iYaw:F0} kg·m² + hull added {iAdd:F0} kg·m² (the foils' added mass not included)");
+        Line("   speed  rate   moment N·m = rudder + board + hull cross-flow + Munk + resistance + rest   rudder angle: sim / geometry   board   N_r N·m·s   time constant s");
+        var turns = new[]
+        {
+            new Cond { set = "turn", speed = 2.5f, yawRate = 5f, foils = true }, new Cond { set = "turn", speed = 2.5f, yawRate = 15f, foils = true },
+            new Cond { set = "turn", speed = 2.5f, yawRate = 30f, foils = true },
+            new Cond { set = "turn", speed = 1f, yawRate = 5f, foils = true }, new Cond { set = "turn", speed = 1f, yawRate = 15f, foils = true },
+            new Cond { set = "turn", speed = 0.3f, yawRate = 15f, foils = true },
+            new Cond { set = "turn", speed = 2.5f, yawRate = 15f },
+            new Cond { set = "turn", speed = 2.5f, yawRate = 15f, side = -1, foils = true }
+        };
+        float t15 = 0f;
+        foreach (var c in turns)
+        {
+            _stage = $"Held boat E: turning {c.yawRate:F0}°/s at {c.speed:F1} m/s{(c.foils ? "" : ", foils off")}";
+            yield return Hold(c); Row(c, _out);
+            if (c.side < 0) { Line(Mirror("2.5 m/s, 15°/s, moment", t15, _out.totalM, "N·m")); continue; }
+            if (c.foils && c.speed == 2.5f && c.yawRate == 15f) t15 = _out.totalM;
+            float r = c.yawRate * Mathf.Deg2Rad;
+            float geo = Mathf.Atan2(r * Mathf.Abs(_out.rudderX), c.speed) * Mathf.Rad2Deg;
+            float nr = -_out.totalM / r, tau = nr > 1e-3f ? (iYaw + iAdd) / nr : float.NaN;
+            Line($"   {c.speed,4:F1}  {c.yawRate,3:F0}°/s  {_out.totalM,8:F0} = {_out.rudderM,6:F0} + {_out.boardM,5:F0} + {_out.crossM,6:F0} + {_out.munkM,6:F0} + {_out.resM,5:F0} + " +
+                 $"{_out.totalM - _out.rudderM - _out.boardM - _out.crossM - _out.munkM - _out.resM,5:F0}{(c.foils ? "" : "  (foils off)")}" +
+                 $"   {(c.foils ? $"{_out.rudderAttack,5:F1}° / {geo,5:F1}°" : "      -      "),16}   {(c.foils ? F(_out.boardAttack) + "°" : "-"),6}   {nr,8:F0}   {F(tau, "F2"),6}");
+        }
+        Line($"   rudder centre of pressure {Mathf.Abs(_out.rudderX):F2} m behind the centre of mass, board {_out.boardX:+0.00;-0.00} m ahead (last case)");
+        Line("   time constant = (inertia + added inertia) / N_r: how fast a turn dies out with the rudder centred, if the moment grew in step with the rate");
 
         Save();
         Debug.Log(_rep.ToString());
