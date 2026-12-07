@@ -89,6 +89,13 @@ public class HullHydrodynamics : MonoBehaviour
     [Tooltip("Size the hull's turning moment at leeway after Day (2017) eq. 13-14, which grows with heel. Off: only what the " +
              "side force's lever gives (about half as much upright).")]
     public bool dayYawMoment = true;
+    [Tooltip("The hull resists turning: as it turns, the bow and stern slide sideways through the water in opposite " +
+             "directions. Moment = -N_r × yaw rate, N_r after Clarke, Gedling and Hine (1983), a fit to ships' hulls " +
+             "(assumed to carry over to this much shallower hull), from the floating draft, waterline beam and length, " +
+             "growing with speed through the water. Off: the hull's only resistance to turning is its cross-flow drag " +
+             "(before 2026-12-07).")]
+    public bool hullYawDamping = true;
+    [Range(0f, 3f)] public float hullYawDampingScale = 1f;
 
     [Header("Read-only")]
     [SerializeField] float speedThroughWater;   // m/s along the hull
@@ -101,6 +108,9 @@ public class HullHydrodynamics : MonoBehaviour
     [Tooltip("Wetted area of the hull at this heel over upright, and the hull's turning moment at leeway.")]
     [SerializeField] float heelWettedRatio = 1f;
     [SerializeField] float hullYawNm;
+    [Tooltip("The hull's resistance to turning this step (N·m) and its coefficient N_r (N·m·s per rad).")]
+    [SerializeField] float hullYawDampingNm, hullYawDampingCoeff;
+    float _waterlineBeam;
     [SerializeField] float resistanceYawNm;
     [SerializeField] float heaveAddedKg, pitchAddedKgm2, rollAddedKgm2, swayAddedKg, yawAddedKgm2;
     [SerializeField] float heaveDamping, pitchDamping, rollDamping;
@@ -109,6 +119,8 @@ public class HullHydrodynamics : MonoBehaviour
     /// <summary>Wetted area of the hull at the present heel as a share of upright (1 = upright, or not measured).</summary>
     public float HeelWettedRatio => heelWettedRatio;
     public float HullYawMoment => hullYawNm;
+    /// <summary>The hull's resistance to turning this step (N·m about the vertical).</summary>
+    public float HullYawDamping => hullYawDampingNm;
     /// <summary>Turning moment of the resistance about the centre of mass (N·m, about world up).</summary>
     public float ResistanceYawMoment => resistanceYawNm;
     /// <summary>Resistance multiplier from where the sailor sits along the boat (1 = the starting spot).</summary>
@@ -268,6 +280,8 @@ public class HullHydrodynamics : MonoBehaviour
         // strip theory: add up a two-dimensional result for each cross-section
         var st = _hull.Stations(waterY);
         float b2 = 0f, b2x2 = 0f, b4 = 0f, t2 = 0f, t2x2 = 0f, side = 0f;
+        _waterlineBeam = 0f;
+        for (int i = 0; i < st.Count; i++) _waterlineBeam = Mathf.Max(_waterlineBeam, st[i].beam);
         for (int i = 0; i < st.Count; i++)
         {
             float du = st.Count < 2 ? 0f : i == 0 ? st[1].u - st[0].u : i == st.Count - 1 ? st[i].u - st[i - 1].u : 0.5f * (st[i + 1].u - st[i - 1].u);
@@ -551,6 +565,17 @@ public class HullHydrodynamics : MonoBehaviour
                 moment *= 1f + more;
             }
             hullYawNm = Vector3.Dot(moment, up);
+        }
+
+        // ---- the hull resisting a turn (Clarke et al. 1983): N_r' = -π (T/L)² (1/4 + 0.039 B/T - 0.56 B/L), N_r = N_r' ½ρ L⁴ U
+        hullYawDampingNm = hullYawDampingCoeff = 0f;
+        if (hullYawDamping && hullYawDampingScale > 0f && _waterlineBeam > 0.05f)
+        {
+            float T = Mathf.Max(_hull.FloatingDraft, 0.02f), L = waterlineLength, B = _waterlineBeam;
+            float nr = Mathf.PI * (T / L) * (T / L) * Mathf.Max(0f, 0.25f + 0.039f * B / T - 0.56f * B / L);
+            hullYawDampingCoeff = nr * 0.5f * rho * L * L * L * L * Mathf.Abs(u) * hullYawDampingScale * wet;
+            hullYawDampingNm = -hullYawDampingCoeff * Vector3.Dot(omega, up);
+            _rb.AddTorque(up * hullYawDampingNm);
         }
 
         // ---- added mass

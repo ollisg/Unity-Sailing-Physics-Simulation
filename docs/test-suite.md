@@ -369,22 +369,22 @@ at a speed and turned at a steady rate, as on a rotating arm. Yaw inertia 139 kg
 
 | Speed | Rate | Moment N·m | Rudder | Board | Hull | Rudder flow angle, sim / geometry | N_r N·m·s |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 2.5 m/s | 5°/s | -187 | -161 | -25 | 0 | 3.9° / 3.4° | 2148 |
-| 2.5 m/s | 15°/s | -575 | -498 | -73 | -4 | 11.5° / 10.2° | 2197 |
-| 2.5 m/s | 30°/s | -718 | -558 | -144 | -16 | 22.1° / 19.8° (rudder stalling) | 1371 |
-| 1.0 m/s | 15°/s | -147 | -114 | -29 | -4 | 26.0° / 24.4° | 562 |
-| 0.3 m/s | 15°/s | -76 | -61 | -11 | -4 | 53.5° / 56.5° | 289 |
-| 2.5 m/s, foils off | 15°/s | -4 | | | -4 | | 16 |
+| 2.5 m/s | 5°/s | -210 | -162 | -24 | -24 | 4.0° / 3.4° | 2410 |
+| 2.5 m/s | 15°/s | -646 | -500 | -71 | -75 | 11.7° / 10.2° | 2469 |
+| 2.5 m/s | 30°/s | -858 | -557 | -142 | -158 | 22.4° / 19.8° (rudder stalling) | 1639 |
+| 1.0 m/s | 15°/s | -173 | -113 | -28 | -33 | 26.9° / 24.3° | 662 |
+| 0.3 m/s | 15°/s | -77 | -57 | -8 | -13 | 55.8° / 56.4° | 295 |
+| 2.5 m/s, foils off | 15°/s | -75 | | | -75 | | 287 |
 
+Run of 13:40, with the hull's resistance to turning (`HullHydrodynamics.hullYawDamping`); the hull column is its
+cross-flow drag plus that term.
 - The turn's own sideways flow reaches the foils: the rudder's flow angle follows atan(rate × 1.72 m / speed), 10 to 15 %
   larger at speed (the board's wake adds to it). Mirrored cases agree. This checks the code.
-- At speed the turn is damped hard, almost all by the rudder (85 %) and the board (13 %): with the rudder centred a turn
-  would die out in about 0.07 s at 2.5 m/s, 0.2 to 0.3 s at 1 m/s and 0.55 s at 0.3 m/s. The damping falls with speed,
-  since a foil's force goes with speed times the turn's sideways flow.
-- **The hull itself hardly resists turning**: 16 N·m·s, all from its cross-flow drag. Its Munk moment uses only the
-  leeway at the centre of mass, so a turn without leeway gets none, and nothing else in the hull model sees the rate.
-  Clarke's formula for ships' hulls (an estimate, outside its range for a dinghy this shallow) gives about 470 N·m·s at
-  2.5 m/s, a fifth of the foils'. It would matter most with the board up and at low speed.
+- At speed the turn is damped hard, mostly by the rudder (about 77 %), then board and hull (11 % each): with the rudder
+  centred a turn would die out in about 0.06 s at 2.5 m/s, 0.2 s at 1 m/s and 0.5 s at 0.3 m/s. The damping falls with
+  speed, since every part's force goes with speed times the turn's sideways flow.
+- Before the hull term (13:33 run) the bare hull gave 16 N·m·s, all from its cross-flow drag: its Munk moment uses only the
+  leeway at the centre of mass, so a turn without leeway got none. With foils off a turn now dies out in 0.55 s, not 10.
 
 ## Tack test
 

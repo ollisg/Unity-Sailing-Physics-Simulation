@@ -48,7 +48,7 @@ public class HeldBoatTest : MonoBehaviour
         public float foilSide, foilM, rudderSide, rudderWet, rudderArea, rudderAttack, rudderFlow;
         public float totalSide, totalDrag, totalM, comAheadOfMid, pitch;
         public float drive, sailSide, ceAhead, ceLee, ceHeight, sailM;
-        public float rudderM, boardM, boardAttack, rudderX, boardX;
+        public float rudderM, boardM, boardAttack, rudderX, boardX, yawDampM;
     }
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -125,7 +125,7 @@ public class HeldBoatTest : MonoBehaviour
         _hull.PlaceAtWaterline();
 
         float wait = c.sail ? sailSettle : settle, t0 = Time.fixedTime;
-        var sum = new float[29]; int n = 0;
+        var sum = new float[30]; int n = 0;
         while (Time.fixedTime - t0 < wait + average)
         {
             yield return new WaitForFixedUpdate();
@@ -152,7 +152,8 @@ public class HeldBoatTest : MonoBehaviour
             hullM = (_tHull.Yaw + _tHydro.Yaw - _tWind.Yaw) * ws,
             foilSide = Vector3.Dot(Flat(foils), windward), foilM = (_tFoils.Yaw - _tHull.Yaw) * ws,
             totalSide = Vector3.Dot(total, windward), totalDrag = -Vector3.Dot(total, course), totalM = _tHydro.Yaw * ws,
-            comAheadOfMid = Vector3.Dot(com - transform.TransformPoint(_midL), _heading), pitch = PitchNow()
+            comAheadOfMid = Vector3.Dot(com - transform.TransformPoint(_midL), _heading), pitch = PitchNow(),
+            yawDampM = _hydro.HullYawDamping * ws
         };
         r.restM = r.hullM - r.crossM - r.munkM - r.resM;
         if (c.foils)
@@ -185,7 +186,7 @@ public class HeldBoatTest : MonoBehaviour
         {
             r.hullSide, r.hullDrag, r.hullM, r.crossM, r.munkM, r.resM, r.restM, r.foilSide, r.foilM, r.rudderSide, r.rudderWet, r.rudderArea,
             r.rudderAttack, r.rudderFlow, r.totalSide, r.totalDrag, r.totalM, r.comAheadOfMid, r.pitch, r.drive, r.sailSide, r.ceAhead, r.ceLee, r.ceHeight,
-            r.rudderM, r.boardM, r.boardAttack, r.rudderX, r.boardX
+            r.rudderM, r.boardM, r.boardAttack, r.rudderX, r.boardX, r.yawDampM
         };
         for (int i = 0; i < v.Length; i++) s[i] += v[i];
     }
@@ -199,7 +200,7 @@ public class HeldBoatTest : MonoBehaviour
             foilSide = s[7] * k, foilM = s[8] * k, rudderSide = s[9] * k, rudderWet = s[10] * k, rudderArea = s[11] * k, rudderAttack = s[12] * k,
             rudderFlow = s[13] * k, totalSide = s[14] * k, totalDrag = s[15] * k, totalM = s[16] * k, comAheadOfMid = s[17] * k, pitch = s[18] * k,
             drive = s[19] * k, sailSide = s[20] * k, ceAhead = s[21] * k, ceLee = s[22] * k, ceHeight = s[23] * k,
-            rudderM = s[24] * k, boardM = s[25] * k, boardAttack = s[26] * k, rudderX = s[27] * k, boardX = s[28] * k
+            rudderM = s[24] * k, boardM = s[25] * k, boardAttack = s[26] * k, rudderX = s[27] * k, boardX = s[28] * k, yawDampM = s[29] * k
         };
         r.sailM = r.drive * r.ceLee - r.sailSide * r.ceAhead;
         return r;
@@ -405,7 +406,7 @@ public class HeldBoatTest : MonoBehaviour
         }
         float iAdd = _hydro.YawAddedInertia;
         Line($"   yaw inertia: boat {iYaw:F0} kg·m² + hull added {iAdd:F0} kg·m² (the foils' added mass not included)");
-        Line("   speed  rate   moment N·m = rudder + board + hull cross-flow + Munk + resistance + rest   rudder angle: sim / geometry   board   N_r N·m·s   time constant s");
+        Line("   speed  rate   moment N·m = rudder + board + hull cross-flow + Munk + resistance + hull turning + rest   rudder angle: sim / geometry   board   N_r N·m·s   time constant s");
         var turns = new[]
         {
             new Cond { set = "turn", speed = 2.5f, yawRate = 5f, foils = true }, new Cond { set = "turn", speed = 2.5f, yawRate = 15f, foils = true },
@@ -425,8 +426,8 @@ public class HeldBoatTest : MonoBehaviour
             float r = c.yawRate * Mathf.Deg2Rad;
             float geo = Mathf.Atan2(r * Mathf.Abs(_out.rudderX), c.speed) * Mathf.Rad2Deg;
             float nr = -_out.totalM / r, tau = nr > 1e-3f ? (iYaw + iAdd) / nr : float.NaN;
-            Line($"   {c.speed,4:F1}  {c.yawRate,3:F0}°/s  {_out.totalM,8:F0} = {_out.rudderM,6:F0} + {_out.boardM,5:F0} + {_out.crossM,6:F0} + {_out.munkM,6:F0} + {_out.resM,5:F0} + " +
-                 $"{_out.totalM - _out.rudderM - _out.boardM - _out.crossM - _out.munkM - _out.resM,5:F0}{(c.foils ? "" : "  (foils off)")}" +
+            Line($"   {c.speed,4:F1}  {c.yawRate,3:F0}°/s  {_out.totalM,8:F0} = {_out.rudderM,6:F0} + {_out.boardM,5:F0} + {_out.crossM,6:F0} + {_out.munkM,6:F0} + {_out.resM,5:F0} + {_out.yawDampM,6:F0} + " +
+                 $"{_out.totalM - _out.rudderM - _out.boardM - _out.crossM - _out.munkM - _out.resM - _out.yawDampM,5:F0}{(c.foils ? "" : "  (foils off)")}" +
                  $"   {(c.foils ? $"{_out.rudderAttack,5:F1}° / {geo,5:F1}°" : "      -      "),16}   {(c.foils ? F(_out.boardAttack) + "°" : "-"),6}   {nr,8:F0}   {F(tau, "F2"),6}");
         }
         Line($"   rudder centre of pressure {Mathf.Abs(_out.rudderX):F2} m behind the centre of mass, board {_out.boardX:+0.00;-0.00} m ahead (last case)");

@@ -195,6 +195,14 @@ grow below it). Without it, waves could pump the boat into a stern-standing atti
   pure couple tops it up: `N = (π/2) ρ U v N0`, `N0 = 0.0002164 · mass − 0.014572`, times
   `1 + 0.00966 φ + 0.00134 φ²` for heel φ in degrees (held at 35° beyond that). *From Day's regression, not measured
   here.* In the speed variants it changes the speed by 0.01 kn or less and the rudder angle by 0.1 to 0.2°.
+- **The hull resisting a turn** (switch Hull Yaw Damping, on since 2026-12-07). Turning, the bow and stern slide
+  sideways through the water in opposite directions; the Munk moment above sees only the leeway at the centre of mass,
+  so before this the hull's only resistance to turning was its cross-flow drag (16 N·m·s at 2.5 m/s). Now
+  `N = −N_r r`, `N_r = π (T/L)² (1/4 + 0.039 B/T − 0.56 B/L) · ½ ρ L⁴ U` (Clarke, Gedling and Hine 1983), with the
+  floating draft T 0.093 m, waterline beam B 1.11 m and length L 3.79 m: 271 N·m·s at 2.5 m/s, about a ninth of what
+  board and rudder give. *A regression of ships' hulls*, whose B/T is 2 to 4; this hull's is 12 and the B/T term makes
+  most of the value, so it is an extrapolation (the 1/4 term alone, plain slender-body theory, would give 124). Upright
+  value at every heel.
 - **Hull carry-over of the centreboard's lift** (switch Foil Forces > Hull Carry Over, on since 2026-12-05). The hull
   ahead of a keel or board turns the water too, so together they make more side force than the board alone. Day (2017)
   takes this from Keuning and Verwerft's regression of yacht-keel tank tests: lift × (1 + 1.8 T / b), T the hull's draft
@@ -294,6 +302,7 @@ above were not repeated.
 | Friction with heel | Wetted area measured on the mesh; wave-making change left out |
 | Where the resistance acts across the hull | Centre of the displaced water (geometry); friction assumed to act there too |
 | Hull yaw moment at leeway | Day's regression |
+| Hull resistance to turning | Clarke's regression of ships' hulls, extrapolated |
 | Hull carry-over of board lift | Keuning and Verwerft's yacht regression, as Day uses it |
 
 **Note on the sinkage data.** Until 2026-12-04 the sinkage rows in `BuoyancyTests/reference/day_nixon_2014_reference.csv`
