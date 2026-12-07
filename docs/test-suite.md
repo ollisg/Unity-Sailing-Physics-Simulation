@@ -569,6 +569,19 @@ pulling it flat drives the rig through the air. The model already has the physic
 includes the rig's own motion, `BoomRig`; the sailor's weight rolls the boat), but the test sailor keeps the boat level.
 The sailor's drag area does not change when crouching under the boom (assumed).
 
+Momentum check of the same tack (1 s before the rudder moves to 3.2 s after): the impulses of all forces add to
+-314 N·s and mass x change of speed is -308 N·s, so no speed is lost outside the named forces (see also
+`RigidbodyCheck`). Per force: wind -245, centreboard -94 (its steady upwind drag, 19 N, is about half of that), hull
+resistance -76, hull cross-flow -32, added mass -21, rudder -11, hull side force -5, sail +170 N·s.
+
+Roll tack, tried and not kept (2026-12-07): an ungraded case in which the test sailor leans out hard on the old side from
+25° before head to wind and then hard on the new side until flat. Three versions: sheet eased for heel as usual: exit /
+entry 0.59, lowest 0.53 m/s (0.28), course change 91°, but heel 40° on the new side and slow afterwards (2.5 kn 10 s
+on); sheet held through the roll: the boat rolled 20° to windward at head to wind (a real roll) and then on over to
+86°; crossing started 5° before head to wind: 54°, exit / entry 0.48. The sailor crosses at the keyboard's hike rate
+(1.8 per second plus 0.3 s smoothing), slower than a real crossing (about 0.5 s), so a scripted roll tack is limited by
+the test sailor's timing and was left out rather than tuned further.
+
 Hand tacks at 17 to 18 kn (2026-12-07 15:14 to 15:19, after the added-mass turning terms; five through the wind):
 entered from 60 to 95° off the wind at 6 to 8.3 kn, so the turns were larger than the study's 80°. Speed at head to
 wind 2.8 to 3.7 kn, lowest after it 0.2 to 2.4 kn (median 0.6), 1.1 to 3.8 kn 5 s later; back to 80 % of entry speed
