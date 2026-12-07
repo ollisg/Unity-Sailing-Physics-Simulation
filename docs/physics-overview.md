@@ -4,7 +4,8 @@ All the physics in the sim, one line each. Details: [`hydrodynamics.md`](hydrody
 
 ## Boat
 - **One rigid body**: the whole boat moves as one Unity Rigidbody, stepped every 0.02 s.
-- **Unity checked**: Unity adds no force of its own, but it leaves out the gyroscopic term (`RigidbodyCheck`).
+- **Unity checked**: Unity adds no force of its own (`RigidbodyCheck`).
+- **Gyroscopic term**: a spinning boat keeps its angular momentum, which Unity leaves out; added by us.
 - **Mass**: hull, rig and sailor added up; the centre of mass moves when the sailor or boom moves.
 - **Boom**: swings by itself, stopped by the mainsheet.
 - **Backing the sail**: the sailor pushes the boom out (J / L).
@@ -35,4 +36,4 @@ All the physics in the sim, one line each. Details: [`hydrodynamics.md`](hydrody
 - **Moving water**: the water inside a wave moves, and the hull and foils feel that motion.
 
 ## Not in the sim
-Gusts, a flogging sail's drag, the gyroscopic term, and the sailor's push on the boat (Sailor Reaction is off).
+Gusts, a flogging sail's drag, and the sailor's push on the boat (Sailor Reaction is off).

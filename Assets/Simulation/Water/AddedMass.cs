@@ -18,6 +18,7 @@ using UnityEngine;
 /// with the hull, so the true sideways term is only m_surge·u·r, and the water's sideways momentum is handed into surge
 /// instead (+m_sway·v·r: the "glide"). Turning Terms adds the difference, -ω×(M_A V) + M_A·(ω×v), before the solve.
 /// The Munk moment (-v×p) is left out here: the hull has Day's and the foils' lift at a quarter chord already contains it.
+/// Gyroscopic (switch): the boat's own −ω×Iω, which Unity leaves out, is added to the torque of the same solve.
 /// </summary>
 [DefaultExecutionOrder(10000)] // after everything that applies forces
 [RequireComponent(typeof(Rigidbody))]
@@ -27,6 +28,9 @@ public class AddedMass : MonoBehaviour
 {
     [Tooltip("Off: the water dragged along is swung round in a turn like part of the boat (the model before 2026-12-07).")]
     public bool turningTerms = true;
+    [Tooltip("Euler's gyroscopic term −ω×Iω of the boat's own rotation, which Unity's Rigidbody leaves out (RigidbodyCheck). " +
+             "Off: as Unity does it (the model before 2026-12-07).")]
+    public bool gyroscopic = true;
 
     [Header("Read-only")]
     [SerializeField] float correctionForce;   // N, size of the last correction
@@ -81,8 +85,8 @@ public class AddedMass : MonoBehaviour
 
     void FixedUpdate()
     {
-        if (!_any) return;
         if (_rb.isKinematic) { Clear(); return; }
+        if (!_any) { if (gyroscopic) _rb.AddTorque(Gyroscopic()); return; }
         if (!forceReadingChecked) CheckForceReading();
 
         Vector3 force = _rb.GetAccumulatedForce(), torque = _rb.GetAccumulatedTorque();
@@ -108,6 +112,7 @@ public class AddedMass : MonoBehaviour
             if (Finite(f) && Finite(m)) { turningForce = f; turningTorque = m; }
         }
 
+        Vector3 gyro = gyroscopic ? Gyroscopic() : Vector3.zero;
         for (int i = 0; i < 6; i++)
             for (int j = 0; j < 6; j++) _m[i, j] = _a[i, j];
         for (int i = 0; i < 3; i++)
@@ -115,7 +120,7 @@ public class AddedMass : MonoBehaviour
             _m[i, i] += mass;
             for (int j = 0; j < 3; j++) _m[3 + i, 3 + j] += I.x * ex[i] * ex[j] + I.y * ey[i] * ey[j] + I.z * ez[i] * ez[j];
             _m[i, 6] = force[i] + mass * gravity[i] + turningForce[i];
-            _m[3 + i, 6] = torque[i] + turningTorque[i];
+            _m[3 + i, 6] = torque[i] + turningTorque[i] + gyro[i];
         }
         Clear();
         if (!Solve(_m)) return;
@@ -144,6 +149,15 @@ public class AddedMass : MonoBehaviour
             enabled = false;
         }
         else Debug.Log($"AddedMass: force reading checked ({read:F1} N for 100 N).", this);
+    }
+
+    // −ω × (I ω) with the boat's own inertia (world): what keeps a spinning body's angular momentum, not its spin, constant
+    Vector3 Gyroscopic()
+    {
+        Quaternion q = _rb.rotation * _rb.inertiaTensorRotation;
+        Vector3 w = _rb.angularVelocity, b = Quaternion.Inverse(q) * w;
+        Vector3 g = -Vector3.Cross(w, q * Vector3.Scale(_rb.inertiaTensor, b));
+        return Finite(g) ? g : Vector3.zero;
     }
 
     void Clear() { System.Array.Clear(_a, 0, _a.Length); System.Array.Clear(_b, 0, _b.Length); _any = false; }

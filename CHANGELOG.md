@@ -184,6 +184,10 @@ Modelling and benchmark changes, in the order they were made. Repository houseke
   (was 0.30), the same at 30° off the bow. Tack comparison 56.1 -> 57.5 % (2/5): exit / entry 0.47 -> 0.50, lowest
   forward 0.59 -> 0.85 kn. With both changes: speed 95.2 -> 95.3 % (17/17, legs within 0.02 kn), hydrodynamics 97.1 %
   (11/11, unchanged). Hydrostatics and sail aerodynamics not rerun (the boat is at rest or held there).
+- 2026-12-07 The gyroscopic term −ω×Iω of Euler's equations, which Unity's Rigidbody leaves out, is added in the
+  AddedMass solve (`AddedMass.gyroscopic`, off = before; theory). Tack comparison 57.5 -> 57.7 % (2/5; the graded tack
+  unchanged within 0.01), hydrodynamics 97.1 % (11/11, unchanged). Speed, hydrostatics and sail aerodynamics not rerun
+  (steady or held; the term is at most 16.5 N·m in the tack).
 - 2026-12-07 Diagnostic, no model change: `RigidbodyCheck` (added by `AddedMass`) compares each step's change of
   velocity, spin and kinetic energy with the forces the scripts applied. Tack comparison run: Unity adds 0.000 N,
   0.000 N·m and 0.000 W of its own, turning included; it leaves out the gyroscopic term −ω×Iω (mean 0.8 N·m, at most

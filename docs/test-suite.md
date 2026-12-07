@@ -563,7 +563,7 @@ run, the tack comparison (167 s, 11 s turning faster than 10°/s): **0.000 N, 0.
 except the two where the test placed the boat (filtered out since: a hidden force over 100 N counts as a placement).
 So Unity integrates exactly F = m·a and τ = I·α and takes no speed of its own, turning included. What it leaves out is
 the gyroscopic term −ω × Iω of Euler's equations (Unity does not apply it): 0.8 N·m on average in yaw, at most
-16.5 N·m, against 100 to 250 N·m from the rudder. Not added.
+16.5 N·m, against 100 to 250 N·m from the rudder. Added the same day (`AddedMass.gyroscopic`, off = Unity's way): tack comparison 57.5 -> 57.7 % (2/5, flat-water tacks unchanged within 0.01), hydrodynamics 97.1 % (11/11). Over that hydrodynamics run the check (with the 100 N filter) read 0.000 N, 0.97 N·m at most, 0.000 W.
 Unity check: moving `Rigidbody.centerOfMass` keeps the centre of mass's velocity, so the hull's points change speed by
 ω × shift (0.36 m/s for 0.6 m at 0.6 rad/s, checked in Play). That is what momentum conservation gives, so it is not
 an error.
