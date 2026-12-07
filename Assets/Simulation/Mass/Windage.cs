@@ -14,7 +14,9 @@ using UnityEngine;
 ///   (Day 2017). Only upwind: off the wind the sail's wind tunnel data already contain the mast, so it fades out between
 ///   60 and 120° of apparent wind (the fade is assumed).
 /// - Sailor: body surface after DuBois, frontal and side areas and drag coefficients after Penwarden et al. (1978), less
-///   10 % for clothing and 20 % for sitting in the cockpit (Day 2017).
+///   10 % for clothing and 20 % for sitting in the cockpit (Day 2017). Day does not say which way the sailor faces; with
+///   Sailor Faces Across (default since 2026-12-07; assumed) the sailor sits on the side deck facing across the boat, so
+///   wind from ahead meets the side of the body and wind from abeam the front or back. Off: the front faces the bow.
 /// The sheet, boom, rigging lines and the wind shadows between the parts are left out.
 /// Hull Cross Flow (off; diagnostic): the topsides instead as a long body, each wind component on its own area,
 ///     F_along = ½ ρ Cd A_front u|u|,   F_across = ½ ρ Cd A_side w|w|,   u, w = apparent wind along and across the hull,
@@ -56,6 +58,9 @@ public class Windage : MonoBehaviour
     [Tooltip("Share of the drag left after allowing for clothing and for sitting in the cockpit.")]
     [Range(0f, 1f)] public float clothingFactor = 0.9f;
     [Range(0f, 1f)] public float shelterFactor = 0.8f;
+    [Tooltip("On: the sailor sits facing across the boat (hiking), so wind from ahead meets the side of the body. " +
+             "Off: the sailor faces the bow (the model before 2026-12-07).")]
+    public bool sailorFacesAcross = true;
 
     [Header("Read-only")]
     [SerializeField] float hullFreeboard;
@@ -143,7 +148,8 @@ public class Windage : MonoBehaviour
         float weight = (_sailor != null ? _sailor.bodyMass : 80f) * 9.81f;
         float skin = 0.0769f * Mathf.Pow(weight, 0.425f) * Mathf.Pow(sailorHeight, 0.725f);   // DuBois & DuBois
         float front = 0.326f * skin * frontalCd, abeam = 0.219f * skin * sideCd;
-        return Blend(front, abeam, betaDeg) * clothingFactor * shelterFactor;
+        float area = sailorFacesAcross ? Blend(abeam, front, betaDeg) : Blend(front, abeam, betaDeg);
+        return area * clothingFactor * shelterFactor;
     }
 
     static float Blend(float front, float abeam, float betaDeg)

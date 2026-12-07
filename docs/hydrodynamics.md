@@ -112,6 +112,17 @@ using last step's acceleration explodes when A is bigger than the mass. `AddedMa
 and solves `(M + A) · acceleration = forces + weight` (a 6×6 system), then adds the one correction force and torque that
 make PhysX produce that acceleration. Weight acts on the real mass only.
 
+**In a turn** (switch Added Mass > Turning Terms, on since 2026-12-07). The water's momentum is p = A · v, and the
+force on the boat is −dp/dt (Kirchhoff's equations). The solve above gives −A · (acceleration), which treats the
+water as extra boat: to bend its path through a turn the boat would need (m + A_sway) · u · r of side force, as if the
+water it drags sideways had to be swung round too. But A turns with the hull, so the true sideways term is only
+A_surge · u · r, and the water's sideways momentum is handed forward instead (+A_sway · v · r, where v is the
+sideways speed): the glide out of a turn. The solver now adds the difference, −ω × (A V) + A (ω × v), before solving.
+Sway added mass here is about 32 kg for the hull plus the board's and rudder's, so close to half the boat's mass is
+no longer swung round. Left out: the heave added mass held to the water surface (it does not turn with the hull), and
+the Munk moment (−v × p), which the hull has from Day and the foils' lift at a quarter chord already contains.
+*Theory, nothing fitted.* Graded tack: exit / entry speed 0.40 -> 0.47, lowest forward speed 0.40 -> 0.59 kn.
+
 ## 3. Wave radiation damping
 
 A bobbing hull sends waves away, and they carry energy off. This is what stops a real boat from bouncing. Set as a share

@@ -50,7 +50,7 @@ In the Unity Editor: **Tools > Boat > Tests > Run All Tests** (about 5½ minutes
 | `docs/` | Setup, architecture, hydrodynamics, test suite |
 | `ResearchMaterial/` | Local research files; see below |
 
-How the pieces fit together: [`docs/architecture.md`](docs/architecture.md).
+How the pieces fit together: [`docs/architecture.md`](docs/architecture.md). Every piece of physics in one list: [`docs/physics-overview.md`](docs/physics-overview.md).
 
 ## Research material
 

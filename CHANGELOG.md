@@ -174,6 +174,17 @@ Modelling and benchmark changes, in the order they were made. Repository houseke
   (3/5) → 53.5 % (2/5): the graded 42° tack turns at up to 39°/s (was 45), reaches the new course in 3.0 s (was 1.9)
   and leaves at 0.40 of its entry speed (was 0.68). Speed 95.3 → 95.2 % (17/17). Hydrostatics, sail aerodynamics and
   hydrodynamics not rerun (calm and held cases; the hydrodynamics test has no turning).
+- 2026-12-07 Benchmark change: turning terms of the added mass (`AddedMass.turningTerms`, off = before; Kirchhoff's
+  equations, theory): the water the hull and foils drag sideways turns with the boat instead of being swung round the
+  turn like extra boat, and its sideways momentum is handed into surge. Heave added mass held to the water surface and
+  the Munk moment are left out of it (`docs/hydrodynamics.md`). Tack comparison 53.5 % -> 56.1 % (2/5): exit / entry
+  0.40 -> 0.47, lowest forward speed 0.40 -> 0.59 kn, the board's share of the speed lost in the first 1.5 s 1.26 -> 1.00 kn.
+- 2026-12-07 Benchmark change: the sailor's wind drag takes the sailor as facing across the boat (`Windage.sailorFacesAcross`,
+  off = before; assumed, Day gives the areas but not the direction): 0.30 m² from ahead (was 0.51), 0.51 m² from abeam
+  (was 0.30), the same at 30° off the bow. Tack comparison 56.1 -> 57.5 % (2/5): exit / entry 0.47 -> 0.50, lowest
+  forward 0.59 -> 0.85 kn. With both changes: speed 95.2 -> 95.3 % (17/17, legs within 0.02 kn), hydrodynamics 97.1 %
+  (11/11, unchanged). Hydrostatics and sail aerodynamics not rerun (the boat is at rest or held there).
+- 2026-12-07 New `docs/physics-overview.md`: every implemented piece of physics in one or two lines, with its switch.
 - 2026-12-07 Benchmark change: the trim-at-rest check ("Floats level in flat water: pitch", target 0° of the hull mesh's
   axes) now targets Day and Nixon's (2014) level trim, the attitude where the transom just touches the water (their
   definition, chosen from sailing experience; no measured trim at rest exists), found on the hull at this boat's displaced

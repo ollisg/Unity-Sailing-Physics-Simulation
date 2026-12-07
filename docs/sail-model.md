@@ -180,9 +180,12 @@ Hull topsides, mast and sailor are in the wind too. Each is a drag area (drag co
 | Hull topsides | front: beam × freeboard; side: length × (freeboard + ½ beam × 0.73 × sin heel) | 0.816 | areas and blend Day (2017), Cd ORC VPP 2023 table 5.10; freeboard 25.6 cm, length 4.34 m, beam 1.45 m measured on the mesh |
 | Mast below the boom | 0.64 m × 63.5 mm | 0.8 | Day (2017) |
 | Mast in the sleeve | 5.17 m × 57 mm | 0.15 | Day (2017); fades out between 60 and 120° apparent (assumed), where the tunnel data already include it |
-| Sailor | skin area (DuBois) × 0.326 front, × 0.219 side | 1.075, 0.954, then −10 % clothing, −20 % cockpit | Penwarden et al. (1978) as used by Day; the blend is assumed |
+| Sailor | skin area (DuBois) × 0.326 front, × 0.219 side | 1.075, 0.954, then −10 % clothing, −20 % cockpit | Penwarden et al. (1978) as used by Day; the blend and the sailor facing across the boat are assumed |
 
-Sailor: 0.51 m² from ahead, 0.30 m² from abeam. Not included: sheet, boom, vang, rigging lines, and the way hull, sailor
+Sailor: 0.30 m² from ahead, 0.51 m² from abeam. Day gives the two areas but not which way the sailor faces. Since
+2026-12-07 (switch Windage > Sailor Faces Across, assumed) the sailor sits on the side deck facing across the boat,
+so wind from ahead meets the side of the body; before, it met the front (0.51 m² from ahead). At 30° off the bow the
+two give the same area, so steady upwind sailing hardly changes; head to wind in a tack it is 40 % less drag. Not included: sheet, boom, vang, rigging lines, and the way hull, sailor
 and sail shade each other. The sailor's area does not change with hiking.
 
 Close-hauled this holds the boat back by 7 N in 6 kn, 15 N in 9 kn and 35 N in 15 kn; downwind it gives 1 to 2 N of push.

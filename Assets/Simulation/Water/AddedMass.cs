@@ -11,6 +11,13 @@ using UnityEngine;
 ///     (rigid body mass + added mass) x acceleration = forces + weight
 /// and adds the one correction force and torque that make PhysX produce that acceleration. It is stable for any size of
 /// added mass. (Weight acts on the real mass only: added mass is inertia, not weight.)
+///
+/// Turning (Kirchhoff's equations; switch Turning Terms): the water's momentum is p = M_A·v, and the force on the boat is
+/// -dp/dt. The solve above gives -M_A·(world acceleration), which treats the water like extra boat: in a turn it asks for
+/// (m + m_sway)·u·r of sideways force to bend the path, as if the entrained water had to be swung round too. But M_A turns
+/// with the hull, so the true sideways term is only m_surge·u·r, and the water's sideways momentum is handed into surge
+/// instead (+m_sway·v·r: the "glide"). Turning Terms adds the difference, -ω×(M_A V) + M_A·(ω×v), before the solve.
+/// The Munk moment (-v×p) is left out here: the hull has Day's and the foils' lift at a quarter chord already contains it.
 /// </summary>
 [DefaultExecutionOrder(10000)] // after everything that applies forces
 [RequireComponent(typeof(Rigidbody))]
@@ -18,25 +25,33 @@ using UnityEngine;
 [AddComponentMenu("Sailing/Added Mass")]
 public class AddedMass : MonoBehaviour
 {
+    [Tooltip("Off: the water dragged along is swung round in a turn like part of the boat (the model before 2026-12-07).")]
+    public bool turningTerms = true;
+
     [Header("Read-only")]
     [SerializeField] float correctionForce;   // N, size of the last correction
+    [SerializeField] Vector3 turningForce;    // N, world: the turning terms of the last step
+    /// <summary>The turning terms' force this step (N, world); zero when off.</summary>
+    public Vector3 TurningForce => turningForce;
     [SerializeField] bool forceReadingChecked;
 
     Rigidbody _rb;
-    readonly double[,] _a = new double[6, 6];
+    readonly double[,] _a = new double[6, 6], _b = new double[6, 6];   // all added mass; the part that turns with the boat
     readonly double[,] _m = new double[6, 7];
-    readonly double[] _g = new double[6];
+    readonly double[] _g = new double[6], _p = new double[6], _q = new double[6];
+    Vector3 turningTorque;
     bool _any;
 
     void Awake() { _rb = GetComponent<Rigidbody>(); }
 
-    /// <summary>Added mass (kg) felt only when the point is accelerated along 'direction'.</summary>
-    public void AddAlong(Vector3 worldPoint, Vector3 direction, float mass)
+    /// <summary>Added mass (kg) felt only when the point is accelerated along 'direction'. bodyFixed: the direction turns
+    /// with the boat (false for one held to the water surface, which the turning terms leave out).</summary>
+    public void AddAlong(Vector3 worldPoint, Vector3 direction, float mass, bool bodyFixed = true)
     {
         if (!(mass > 0f)) return;
         Vector3 n = direction.normalized, t = Vector3.Cross(worldPoint - _rb.worldCenterOfMass, n);
         _g[0] = n.x; _g[1] = n.y; _g[2] = n.z; _g[3] = t.x; _g[4] = t.y; _g[5] = t.z;
-        Accumulate(mass);
+        Accumulate(mass, bodyFixed);
     }
 
     /// <summary>Added moment of inertia (kg·m²) about a world axis.</summary>
@@ -45,13 +60,18 @@ public class AddedMass : MonoBehaviour
         if (!(inertia > 0f)) return;
         Vector3 n = axis.normalized;
         _g[0] = 0; _g[1] = 0; _g[2] = 0; _g[3] = n.x; _g[4] = n.y; _g[5] = n.z;
-        Accumulate(inertia);
+        Accumulate(inertia, true);
     }
 
-    void Accumulate(float size)
+    void Accumulate(float size, bool bodyFixed)
     {
         for (int i = 0; i < 6; i++)
-            for (int j = 0; j < 6; j++) _a[i, j] += size * _g[i] * _g[j];
+            for (int j = 0; j < 6; j++)
+            {
+                double x = size * _g[i] * _g[j];
+                _a[i, j] += x;
+                if (bodyFixed) _b[i, j] += x;
+            }
         _any = true;
     }
 
@@ -67,14 +87,31 @@ public class AddedMass : MonoBehaviour
         Quaternion q = _rb.rotation * _rb.inertiaTensorRotation;
         Vector3 ex = q * Vector3.right, ey = q * Vector3.up, ez = q * Vector3.forward, I = _rb.inertiaTensor;
 
+        turningForce = turningTorque = Vector3.zero;
+        if (turningTerms)
+        {
+            Vector3 v = _rb.linearVelocity, w = _rb.angularVelocity, wv = Vector3.Cross(w, v);
+            for (int i = 0; i < 6; i++)
+            {
+                double p = 0, qq = 0;
+                for (int j = 0; j < 3; j++) { p += _b[i, j] * v[j] + _b[i, 3 + j] * w[j]; qq += _b[i, j] * wv[j]; }
+                _p[i] = p; _q[i] = qq;
+            }
+            var pLin = new Vector3((float)_p[0], (float)_p[1], (float)_p[2]);
+            var pAng = new Vector3((float)_p[3], (float)_p[4], (float)_p[5]);
+            Vector3 f = -Vector3.Cross(w, pLin) + new Vector3((float)_q[0], (float)_q[1], (float)_q[2]);
+            Vector3 m = -Vector3.Cross(w, pAng) + new Vector3((float)_q[3], (float)_q[4], (float)_q[5]);
+            if (Finite(f) && Finite(m)) { turningForce = f; turningTorque = m; }
+        }
+
         for (int i = 0; i < 6; i++)
             for (int j = 0; j < 6; j++) _m[i, j] = _a[i, j];
         for (int i = 0; i < 3; i++)
         {
             _m[i, i] += mass;
             for (int j = 0; j < 3; j++) _m[3 + i, 3 + j] += I.x * ex[i] * ex[j] + I.y * ey[i] * ey[j] + I.z * ez[i] * ez[j];
-            _m[i, 6] = force[i] + mass * gravity[i];
-            _m[3 + i, 6] = torque[i];
+            _m[i, 6] = force[i] + mass * gravity[i] + turningForce[i];
+            _m[3 + i, 6] = torque[i] + turningTorque[i];
         }
         Clear();
         if (!Solve(_m)) return;
@@ -105,7 +142,7 @@ public class AddedMass : MonoBehaviour
         else Debug.Log($"AddedMass: force reading checked ({read:F1} N for 100 N).", this);
     }
 
-    void Clear() { System.Array.Clear(_a, 0, _a.Length); _any = false; }
+    void Clear() { System.Array.Clear(_a, 0, _a.Length); System.Array.Clear(_b, 0, _b.Length); _any = false; }
 
     // Gauss-Jordan with partial pivoting; the solution ends up in column 6.
     static bool Solve(double[,] m)
