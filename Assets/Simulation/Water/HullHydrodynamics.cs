@@ -121,6 +121,7 @@ public class HullHydrodynamics : MonoBehaviour
     public float HeaveAddedMass => addedMass ? heaveAddedKg : 0f;
     public float PitchAddedInertia => addedMass ? pitchAddedKgm2 : 0f;
     public float RollAddedInertia => addedMass ? rollAddedKgm2 : 0f;
+    public float YawAddedInertia => addedMass ? yawAddedKgm2 : 0f;
     /// <summary>Restoring force per metre of heave and moments per radian of pitch and roll at the floating pose.</summary>
     public float HeaveStiffness => _heaveStiffness;
     public float PitchStiffness => _pitchStiffness;

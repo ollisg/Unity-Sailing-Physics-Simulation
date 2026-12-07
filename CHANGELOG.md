@@ -162,6 +162,11 @@ Modelling and benchmark changes, in the order they were made. Repository houseke
   (0.04 per degree of heel and 0.015 per °/s of roll rate, crossing at a tack 6° past the wind). Also tried: averaging
   the heel over 0.8 s and slowing the sailor's aim; both capsized the boat. On a slow reach with the sheet eased to 75°
   the sail empties and refills every 2.5 s and the boat rocks and capsizes even with the sailor held still.
+- 2026-12-07 Diagnostic: the held-boat forces gain E, turning: the boat held at 0.3 to 2.5 m/s and turned at 5 to
+  30°/s, its turning moment split by part. The turn's sideways flow reaches the foils as it should (rudder flow angle
+  within 15 % of the geometry); the rudder and board damp a turn hard at speed (2200 N·m·s at 2.5 m/s, 290 at 0.3 m/s);
+  the hull alone gives 16 N·m·s, against about 470 from Clarke's ship formula (an estimate). No model change.
+  `HullHydrodynamics.YawAddedInertia` is now public.
 - 2026-12-07 Benchmark change: the trim-at-rest check ("Floats level in flat water: pitch", target 0° of the hull mesh's
   axes) now targets Day and Nixon's (2014) level trim, the attitude where the transom just touches the water (their
   definition, chosen from sailing experience; no measured trim at rest exists), found on the hull at this boat's displaced
