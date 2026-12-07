@@ -56,6 +56,12 @@ hydrostatics and tunnel columns of `suite_history.csv` mix the two rules: compar
 Wind drag on hull, mast and sailor (`Windage`) is off in the hydrostatics, sail aerodynamics and hydrodynamics
 categories, which look at water or sail alone.
 
+Hydrostatics, static step: the report also splits the vertical force at rest by script (boom and sail, mass model,
+hull buoyancy, foils, wind drag, hull hydrodynamics, added mass; read by force taps between the scripts, as the helm
+probe does) and gives ρ g V of the measured displaced volume. On 2026-12-07 buoyancy carried all 1638 N, every other
+script 0, and the volume error was 0.0 % in two runs; if the +2.8 % failure comes back, this line shows whether a force
+or the volume measurement is at fault.
+
 ## Sail aerodynamics category
 
 The sail force comes from the wing model ([`sail-model.md`](sail-model.md)) unless **Use Wing Sail** in `Resources/SimulationSettings` is
@@ -499,6 +505,17 @@ the 0.05 run.
 Yaw inertia fell from 215 to 136 kg·m². The boat turns faster and gets through head to wind with more speed, but the
 test sailor's steering (look-ahead and gains chosen for the slower boat) overshoots the new course. With the reaction on,
 the sailor crossing the boat moves it too; the test sailor was not written for that. Nothing was retuned.
+A longer look-ahead (0.7 s, 2026-12-07) made it worse (58.3 %, 2/5, course change 107°): the turn ended at head to
+wind and the boat still swung past the new course, so the overshoot happens after the sailor's turn, in the
+course-holding steering or in the boat's own yaw.
+
+Stuck in irons by hand (16 kn, 2026-12-07): no hand tack has been logged, so the cause is not measured. Read from the
+code and the helm probe: with the sheet held in, the sail fills again from 0° of attack and its side force, acting to
+leeward of the centre of mass, turns a slow boat back up (helm probe case 11 stays at 31° off the wind with 30° of
+rudder; with the sheet out, case 12 bears away to 90°). The keyboard rudder goes to 60° (the blade stalls from 14°) and
+mostly brakes, and going astern it must be reversed as the test sailors do. Wind drag on hull, mast and sailor takes
+most of the way off. The sail cannot be held backed. The astern-flow correction (`FoilForces.asternFlow`) left the tack
+test's flat-water tacks unchanged (within 0.01 kn, on and off); all 9 tacks were clean both ways.
 
 , 5/5 within limit both times. Course change 80° (88°; not graded, and now close by construction).
 The speed no longer drops below 80 % again after recovering (before: until about 12 s into the window). The 30° tack

@@ -204,6 +204,11 @@ grow below it). Without it, waves could pump the boat into a stern-standing atti
   only the carry-over was added. *From a yacht regression applied to a dinghy, as Day does; not measured on a Laser.*
 - Foils: aspect ratio now follows the **wet** span (a half-raised rudder is a worse wing), the centreboard's **downwash**
   turns the flow reaching the rudder (60 % of the far-wake value), and both foils carry added mass.
+- **Going astern** (`FoilForces.asternFlow`, on since 2026-12-07): with the water coming from behind, the trailing edge
+  leads, so the centre of pressure moves from a quarter chord behind the leading edge to a quarter chord ahead of the
+  trailing edge (0.5 × the wet mean chord further aft, thin-aerofoil theory), and the centreboard's wake, which now
+  flows forward, no longer reaches the rudder. Lift and drag coefficients are unchanged (symmetric section). In irons a
+  backing boat's rudder force now acts at the right place on the blade.
 - **Raising the centreboard** (`FoilForces.boardUp`, R / F, up to 75 %): the span below the hull gets shorter from the
   bottom, and area, aspect ratio, drag, side force, added mass and roll damping shrink with it. Off the wind there is
   little side force to resist, so less board means less friction. It is not a free gain upwind: leeway and the drag that
