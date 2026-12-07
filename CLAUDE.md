@@ -34,15 +34,17 @@ Details: `docs/` (`architecture`, `test-suite`, `hydrodynamics`, `sail-model`), 
   1 all, 2 hydrostatics, 3 sail aero, 4 both buoyancy modes, 5 hydrodynamics, 6 speed, 7 tack, 8 speed variants
   (7 and 8 ungraded), 9 tack comparison with an ILCA 7 study. Probes and held-boat forces have their own menu items.
 - Do not edit files under `Assets/` while in Play. `Logs/Editor.log` holds an access token: do not print it.
-- Baseline grade (within limit). 2026-12-05, shell hull inertia, rounded sail lift: hydrostatics 86.5 % (57/67), sail aero 96.0 %
-  (52/52; tunnel 93.4 %), hydrodynamics 97.2 % (11/11), speed 95.4 % (17/17), tack comparison 65.1 % (2/5; 84.0 % with
-  the hull as a box).
+- Baseline grade (within limit). 2026-12-07, hull lines fitted to Day: hydrostatics 88.4 % (59/67), sail aero 96.0 %
+  (52/52; tunnel 93.3 %), hydrodynamics 97.1 % (11/11), speed 95.3 % (17/17), tack comparison 65.8 % (3/5). Earlier hull:
+  `Blender/backup/`.
+- Open: with the new hull the boat floats 0.78° bow up (limit 0.5°); the centre of mass was not moved.
 - Open: hydrostatics sometimes reads 83.0 % (56/67, displaced volume +2.8 %; last 2026-12-05). Its report now splits the
   vertical force at rest by script: on 2026-12-07 buoyancy carried all of it and two runs read 86.6 %.
 - Open: Sailor Reaction (`BoatMassModel`, off) conserves momentum but the test sailors, who move instantly, cannot sail
   with it (speed 67 %, tack knockdown). Giving sailors a limited speed is untried.
 - Most checks are calibration (models were built or fitted from the same data). Do not call it validation.
-- Open: knockdowns in 16 kn and more and tacking, by hand (not retried since Flat and Twist were added).
+- Open: knockdowns in 16 kn and more and tacking, by hand. A hand tack at 16 kn stuck in irons (2026-12-07); hand tacks
+  are now recorded in `BuoyancyTests/hand_tacks.csv` (`HandTackLogger`, not in git): read it to find the cause.
 - Tack comparison at the study's 17.9 kn (author's choice). Uniform wind put the approach in a slow, high state (3.1 kn,
   7.5° leeway, 47.6 %); the hull carry-over of board lift (Day's method) took it out: 4.0 kn, 79.7 %, helm 4.05°.
   Rigidbody angular damping 0 (was 0.05): 83.8 %. With the shell hull (yaw 136, was 215 kg·m²) the test sailor

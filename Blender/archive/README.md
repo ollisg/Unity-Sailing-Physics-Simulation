@@ -11,3 +11,4 @@ One-off and abandoned scripts, kept so the reasoning behind past modelling steps
 | `build_anime_sailor.py` | Generated a low-detail anime-style sailor | Abandoned design |
 
 The first three hard-code `/Users/ollituunanen/...` paths. If one is ever reused, derive the paths from `bpy.data.filepath` instead.
+| `hull_lines_2026-12-07/` | Reshaped `Hull1` below the waterline toward Day's Laser coefficients (`fit.py` fits, `apply_export.py` applies and exports the FBX, `compare.py` checks only the hull moved, `render.py` draws the pictures); run with Blender in background mode on `ILCA7.blend` | Applied 2026-12-07 (see `CHANGELOG.md`); the hull before it is in `Blender/backup/` |

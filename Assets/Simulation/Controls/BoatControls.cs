@@ -158,6 +158,7 @@ public class BoatControls : MonoBehaviour
 
     void Awake()
     {
+        if (GetComponent<HandTackLogger>() == null) gameObject.AddComponent<HandTackLogger>();   // records tacks sailed by hand
         if (rig == null) rig = GetComponentInChildren<BoomRig>(true);
         if (sailor == null) sailor = GetComponentInChildren<SailorPose>(true);
         if (sailor != null) _hike = sailor.hike;

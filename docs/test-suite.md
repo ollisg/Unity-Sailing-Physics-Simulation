@@ -600,4 +600,18 @@ Buoyancy model comparison: write 4 into run_suite.flag (or Tools > Boat > Tests 
 Laser form checks (waterline length and beam, centre of buoyancy, Cp, Cm, LCB/LCF, waterplane area, draft) are measured on the hull at LEVEL trim, like the published data (Day 2017). The line "at the boat's own floating trim" in report.txt shows the centre of buoyancy at the pose the boat floats in; it follows the centre of mass and is not a hull property.
 - Reference data for resistance, trim and sinkage: BuoyancyTests/reference/day_nixon_2014_reference.csv. Upright resistance, dynamic trim and sinkage are used; sinkage and the weight and trim effects are not graded yet. The sinkage rows were corrected on 2026-12-04 (`hydrodynamics.md`).
 
+Hull lines (2026-12-07): the hull below the waterline was reshaped toward Day's Laser coefficients (finer ends, harder
+bilges, bottom lifted aft; script and before / after pictures in `Blender/archive/hull_lines_2026-12-07/`, the earlier
+hull in `Blender/backup/`). Five smooth shape parameters were fitted to Day (2017) Table 2 at 162.9 L, level trim, with
+the hull's own geometry, by rays through the mesh in Blender (that calculation reproduced the Unity report to 0.3 %); a
+first fit with 40 % narrower ends matched better but left a crease at the waterline and was not kept. Results in Unity:
+Real Laser 11/11 (6/11), Cp 0.561 (0.595; Day 0.537), Cm 0.749 (0.706; 0.758), centre of buoyancy 53.1 % (55.0 %; 53.1 %),
+waterplane 2.92 m² (3.03; 2.87). The boat now floats 0.78° bow up (0.44°, limit 0.5°): its centre of mass, which was
+not moved, sits 2.9 % of the waterline length behind the new hull's centre of buoyancy. Bow-down trimmed rows now lose
+less wetted area than the paper's (-4.9 % against -8.4 %).
+
+Hand tacks: when the boat is sailed with Boat Controls, `HandTackLogger` records every time the bow comes within 15° of
+the wind, through the wind or stuck: 10 s before to 15 s after, every 0.1 s, with rudder, sheet, sail fill and the yaw
+moment of each force, into `BuoyancyTests/hand_tacks.csv` and a one-line summary in `hand_tacks.txt` (both not in git).
+
 Modelling and benchmark changes are logged in [`../CHANGELOG.md`](../CHANGELOG.md).

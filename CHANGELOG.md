@@ -138,6 +138,17 @@ Modelling and benchmark changes, in the order they were made. Repository houseke
   107° (89°) and exit / entry speed falls 0.67 -> 0.49. So the overshoot is not the sailor straightening too late. No
   code or model change. Prompted by a generic sailing-sim checklist; the rest of it was already covered
   (`docs/test-suite.md`, tack comparison).
+- 2026-12-07 Benchmark change: new hull lines below the waterline (`Hull1` in `Blender/ILCA7.blend` and
+  `Assets/Graphics/Models/ILCA7.fbx`; the earlier files in `Blender/backup/`). Ends finer at the waterline (bow 16 %, stern
+  30 % narrower at the very ends, fading out over 25 cm of topside), bilges fuller (up to 11 % wider at mid-depth), bottom
+  lifted up to 3 cm aft, midship waterline 2.7 % wider. Fitted to Day (2017) Table 2 at 162.9 L, level trim (five
+  parameters, script in `Blender/archive/hull_lines_2026-12-07/`); deck, rig and foils unchanged (checked vertex by
+  vertex). Results: hydrostatics 88.4 %, 59/67 (86.6 %, 57/67): Real Laser 11/11 (6/11), Laser hull form 38/45 (40/45),
+  physics laws 10/11 (11/11: floats 0.78° bow up, limit 0.5°; the centre of mass was not moved). Sail aerodynamics 96.0 %,
+  52/52, unchanged; hydrodynamics 97.1 %, 11/11 (97.2 %); speed 95.3 %, 17/17, every leg within 0.01 kn (the friction
+  does not follow the mesh's smaller wetted area); tack comparison 65.8 %, 3/5 (65.1 %, 2/5). Not repeated: speed
+  variants, tack test, probes, held-boat forces. New `HandTackLogger` (added by Boat Controls; records tacks sailed by
+  hand, `docs/test-suite.md`); checked once by hand.
 - 2026-12-07 Foils going astern (`FoilForces.asternFlow`, on; off = before): with water from behind the centre of
   pressure moves to a quarter chord from the trailing edge (0.5 wet mean chord aft; thin-aerofoil theory, not fitted) and
   the centreboard's wake no longer reaches the rudder. Tack comparison 65.1 %, 2/5, unchanged (flat cases identical).
