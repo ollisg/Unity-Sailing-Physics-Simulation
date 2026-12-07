@@ -105,8 +105,9 @@ public class BoatControls : MonoBehaviour
     [Min(0f)] public float rudderMaxRate = 80f;
     [Tooltip("How quickly the rudder rate builds up while the key is held (degrees per second²).")]
     [Min(0f)] public float rudderAcceleration = 180f;
-    [Tooltip("Largest rudder angle to the hull, either side (degrees). Chosen: 60. Past about 14° to the water the blade stalls and turns mostly by braking.")]
-    [Range(0f, 90f)] public float maxRudderAngle = 60f;
+    [Tooltip("Largest rudder angle to the hull, either side (degrees). Chosen: 35 (60 from 2026-12-05 to 12-07: hand tacks showed the " +
+             "blade stalled past about 14° and mostly braking, with almost no turning moment at 50 to 60°).")]
+    [Range(0f, 90f)] public float maxRudderAngle = 35f;
     [Tooltip("Rudder centring with the keys let go (degrees per second). 0 = it stays put. Chosen, for feel: a real tiller " +
              "let go does not centre itself like this.")]
     [Min(0f)] public float rudderCentringRate = 15f;
