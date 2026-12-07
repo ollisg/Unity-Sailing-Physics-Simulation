@@ -551,8 +551,17 @@ sailor chased the boat's first, wrong-way roll).
 | gentle (kept), on | 95.4 %, 17/17 | 51.0 %, 2/5 | 3/4 | 0.32 | 167° |
 
 The tack comparison moves by 30 points between reasonable test sailors, so its grade measures the test sailor as much
-as the boat. The reaction stays off. With it on the boat swings further past the new course; why is not separated (the
-crossing's push also turns the boat).
+as the boat. The reaction stays off.
+
+**It is not a steering overshoot (checked 2026-12-07).** "Course changed" is the study's measure: the direction of
+travel over the ground, 1 s at each end of the window, not where the bow points. In the graded tack the bow comes to
+at most 44 to 45° off the wind on the new tack (the sailor aims at 40°), with the reaction off and on. The rest of the
+113° (off) or 167° (on) is the boat moving sideways: it nearly stops head to wind (0.2 / 0.4 kn), the centreboard
+meets the water at 58 to 130° and is stalled, and at the end of the window the leeway is still 23 to 35° (off) and
+58 to 100° (on, partly going astern). With the reaction on the leeway is already 35 to 62° while the boat turns up
+(6 to 23° off): the sailor crossing the boat pushes the hull sideways. So the excess course change is the slow, sliding
+start after the tack (the acceleration probe's 49° of leeway from 0.5 kn), not the test sailor's steering. Earlier
+"overshoot" notes in this file (99°, 107°) were the same course-over-ground measure, and their headings were not checked.
 
 **2026-12-07, keeping speed through the turn.** With the hull's turning resistance (Clarke) the graded tack fell to
 53.5 % (exit / entry 0.40). Split from the series, 0.6 to 3.0 s (N·s along the velocity): wind on hull, mast and

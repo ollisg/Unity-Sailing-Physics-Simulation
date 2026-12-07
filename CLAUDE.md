@@ -43,7 +43,7 @@ Details: `docs/` (`physics-overview` lists every model, `architecture`, `test-su
 - Fixed 2026-12-07: hydrostatics sometimes read 83 to 85 % (displaced volume +2.6 %): the boat still drifted at rest and
   the hull's low-speed squat pulled it down; the static stage now stops the boat first (report shows the drift).
 - Sailor Reaction (`BoatMassModel`, off) conserves momentum. With the body's top speed and gentler test sailors
-  (2026-12-07) speed holds 17/17 with it on, but the tack comparison falls (56.0 to 51.0 %; overshoot). The tack grade
+  (2026-12-07) speed holds 17/17 with it on, but the tack comparison falls (56.0 to 51.0 %; more sideways slide). The tack grade
   swings 51 to 85 % with the test sailor's gains alone (`docs/test-suite.md`): it grades the test sailor too.
 - Most checks are calibration (models were built or fitted from the same data). Do not call it validation.
 - Open: knockdowns in 16 kn and more and tacking, by hand. A hand tack at 16 kn stuck in irons (2026-12-07); hand tacks
@@ -54,8 +54,9 @@ Details: `docs/` (`physics-overview` lists every model, `architecture`, `test-su
   and needs 10.3 s to 80 % (7.1 s from 1 kn at 45°); luffing, foil stall angle and the sheet are not the cause.
 - Tack comparison at the study's 17.9 kn (author's choice). Uniform wind put the approach in a slow, high state (3.1 kn,
   7.5° leeway, 47.6 %); the hull carry-over of board lift (Day's method) took it out: 4.0 kn, 79.7 %, helm 4.05°.
-  Rigidbody angular damping 0 (was 0.05): 83.8 %. With the shell hull (yaw 136, was 215 kg·m²) the test sailor
-  overshoots the new course (99°) and the grade is 65.2 %; a 0.7 s look-ahead (was 0.35) gave 58.3 % (2026-12-07).
+  Rigidbody angular damping 0 (was 0.05): 83.8 %. With the shell hull (yaw 136, was 215 kg·m²) the course over
+  ground changes 99° and the grade is 65.2 %. Not a steering overshoot (the bow peaks 4 to 5° past the new course): the
+  boat nearly stops and slides sideways with the board stalled (2026-12-07, `docs/test-suite.md`).
   Force split (2026-12-05, 2026-12-07): wind on hull, mast and sailor and the centreboard each cost about 1 kn up to head
   to wind; without wind drag in the turn the exit / entry ratio is 0.69 (0.50; study 0.92). Momentum balances within 2 %.
   A scripted roll tack was tried and not kept: the test sailor crosses too slowly (`docs/test-suite.md`).

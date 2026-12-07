@@ -208,6 +208,12 @@ Modelling and benchmark changes, in the order they were made. Repository houseke
   aerodynamics 96.0 %, 52/52, unchanged; tack comparison 57.5 %, 2/5 (57.7 %). Calibration, not validation: the checks
   are the data the shape was fitted to. Scripts, fit log and before / after pictures in
   `Blender/archive/hull_lines_2026-12-07b/`. Not repeated: speed variants, tack test, probes, held-boat forces.
+- 2026-12-07 Diagnostic, no model change: the tack comparison's large course change (113° reaction off, 167° on; study
+  80°) is not the test sailor overshooting. It is course over ground; the bow peaks at 44 to 45° off the wind (aim 40°).
+  The boat nearly stops head to wind and slides sideways with the centreboard stalled (leeway 23 to 35° off, 58 to 100°
+  on at the window's end); with the reaction on the sailor's crossing already pushes it 35 to 62° sideways in the turn.
+  The entry below that says "swings further past the new course" is wrong in that sense. One run with the reaction on
+  (51.0 %, same as before); outputs not kept (`docs/test-suite.md`).
 - 2026-12-07 The sailor's body has a top speed (`SailorPose.hikeMaxSpeed`, 2 = across in 1 s, assumed: no measured
   crossing time found; 0 = no limit as before). Test sailors made gentler so they can sail with Sailor Reaction
   (`BoatMassModel.sailorReaction`, still off by default). Speed test: hike 0.015 per degree of heel (was 0.04), against
