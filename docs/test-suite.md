@@ -548,6 +548,18 @@ Speed 95.3 % (17/17; legs within 0.02 kn), hydrodynamics 97.1 % (11/11; towed pu
 What is left: the test sailor turns 106° (study 80°), keeps the sail flattened (0.70) through the recovery and does not
 roll-tack; the board is still stalled (attack 45 to 70°) while the boat is nearly stopped near head to wind.
 
+Hand tacks at 17 to 18 kn (2026-12-07 15:14 to 15:19, after the added-mass turning terms; five through the wind):
+entered from 60 to 95° off the wind at 6 to 8.3 kn, so the turns were larger than the study's 80°. Speed at head to
+wind 2.8 to 3.7 kn, lowest after it 0.2 to 2.4 kn (median 0.6), 1.1 to 3.8 kn 5 s later; back to 80 % of entry speed
+in 2 of 5 (8 and 13 s). Most of the loss comes after head to wind. The sail backs from about 45° to -20° of the wind
+(drive -30 to -65 N for about 2 s). Then the sheet is already in (24°) at 1.5 to 2 kn. The sail's side force (about
+300 N) is more than the stalled-free board can give at that speed (about 130 N), so the boat crabs at 30 to 60° of
+board attack, and the sail's 60 to 200 N·m of weather helm needs the rudder at 35°, itself stalled at 50 to 88°. The
+same physics would hold for a real boat sheeted in before it has speed; easing for the first seconds was not tried.
+Unity check: moving `Rigidbody.centerOfMass` keeps the centre of mass's velocity, so the hull's points change speed by
+ω × shift (0.36 m/s for 0.6 m at 0.6 rad/s, checked in Play). That is what momentum conservation gives, so it is not
+an error.
+
 Stuck in irons by hand (16 kn, 2026-12-07): no hand tack has been logged, so the cause is not measured. Read from the
 code and the helm probe: with the sheet held in, the sail fills again from 0° of attack and its side force, acting to
 leeward of the centre of mass, turns a slow boat back up (helm probe case 11 stays at 31° off the wind with 30° of
