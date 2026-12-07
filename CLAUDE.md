@@ -1,7 +1,7 @@
 # AI context
 
 ILCA 7 dinghy sailing physics simulation. Unity 6000.6.10f1, URP, macOS. Code in `Assets/Simulation/`.
-Details: `docs/` (`architecture`, `test-suite`, `hydrodynamics`, `sail-model`), `CHANGELOG.md`.
+Details: `docs/` (`physics-overview` lists every model, `architecture`, `test-suite`, `hydrodynamics`, `sail-model`), `CHANGELOG.md`.
 
 ## Physics
 - One boat Rigidbody, 0.02 s step. Script order matters: BoomRig -200, SailCloth -150, BoatMassModel -100,
@@ -35,7 +35,7 @@ Details: `docs/` (`architecture`, `test-suite`, `hydrodynamics`, `sail-model`), 
   (7 and 8 ungraded), 9 tack comparison with an ILCA 7 study. Probes and held-boat forces have their own menu items.
 - Do not edit files under `Assets/` while in Play. `Logs/Editor.log` holds an access token: do not print it.
 - Baseline grade (within limit). 2026-12-07, hull lines fitted to Day: hydrostatics 88.6 % (59/67; trim target since then the transom-touching attitude), sail aero 96.0 %
-  (52/52; tunnel 93.3 %), hydrodynamics 97.1 % (11/11), speed 95.2 % (17/17), tack comparison 53.5 % (2/5; 65.8 % before the hull's turning resistance). Earlier hull:
+  (52/52; tunnel 93.3 %), hydrodynamics 97.1 % (11/11), speed 95.3 % (17/17), tack comparison 57.5 % (2/5; added-mass turning terms and sailor facing across; 53.5 % before). Earlier hull:
   `Blender/backup/`.
 - Open: the boat floats 0.78° bow up; Day and Nixon's level trim (transom just touching, now the check's target) is
   0.25° here (±0.5°, rounded transom corner), so 0.54° off (limit 0.5°). Masses checked against Day's swing test; the

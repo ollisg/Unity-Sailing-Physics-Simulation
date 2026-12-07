@@ -586,7 +586,7 @@ public class HullHydrodynamics : MonoBehaviour
             // heave: normal to the water surface while the boat is more or less upright; knocked far over, the broad bottom
             // drags water with it perpendicular to the deck instead
             float over = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(heaveAxisTiltDeg.x, heaveAxisTiltDeg.y, Vector3.Angle(hullUp, surfaceNormal)));
-            _solver.AddAlong(lift, surfaceNormal, heaveAddedKg * wet * (1f - over));
+            _solver.AddAlong(lift, surfaceNormal, heaveAddedKg * wet * (1f - over), false);
             _solver.AddAlong(lift, hullUp, heaveAddedKg * wet * over);
             _solver.AddAbout(hullSide, pitchAddedKgm2 * wet);
             _solver.AddAbout(hullFwd, rollAddedKgm2 * wet);

@@ -533,6 +533,21 @@ A longer look-ahead (0.7 s, 2026-12-07) made it worse (58.3 %, 2/5, course chang
 wind and the boat still swung past the new course, so the overshoot happens after the sailor's turn, in the
 course-holding steering or in the boat's own yaw.
 
+**2026-12-07, keeping speed through the turn.** With the hull's turning resistance (Clarke) the graded tack fell to
+53.5 % (exit / entry 0.40). Split from the series, 0.6 to 3.0 s (N·s along the velocity): wind on hull, mast and
+sailor -141, board drag -58, sail -50, hull cross-flow -29, added mass -25, resistance -17. Two changes, run one after
+the other:
+
+| Change | Grade | Exit / entry | Lowest forward | Board's share of the first 1.5 s |
+| --- | --- | --- | --- | --- |
+| Before | 53.5 %, 2/5 | 0.40 | 0.40 kn | 1.26 kn |
+| Turning terms of added mass (`AddedMass.turningTerms`) | 56.1 %, 2/5 | 0.47 | 0.59 kn | 1.00 kn |
+| and the sailor facing across (`Windage.sailorFacesAcross`) | 57.5 %, 2/5 | 0.50 | 0.85 kn | 0.99 kn |
+
+Speed 95.3 % (17/17; legs within 0.02 kn), hydrodynamics 97.1 % (11/11; towed push into waves lowest 3.22 -> 3.31 kn).
+What is left: the test sailor turns 106° (study 80°), keeps the sail flattened (0.70) through the recovery and does not
+roll-tack; the board is still stalled (attack 45 to 70°) while the boat is nearly stopped near head to wind.
+
 Stuck in irons by hand (16 kn, 2026-12-07): no hand tack has been logged, so the cause is not measured. Read from the
 code and the helm probe: with the sheet held in, the sail fills again from 0° of attack and its side force, acting to
 leeward of the centre of mass, turns a slow boat back up (helm probe case 11 stays at 31° off the wind with 30° of
