@@ -208,6 +208,11 @@ Modelling and benchmark changes, in the order they were made. Repository houseke
   aerodynamics 96.0 %, 52/52, unchanged; tack comparison 57.5 %, 2/5 (57.7 %). Calibration, not validation: the checks
   are the data the shape was fitted to. Scripts, fit log and before / after pictures in
   `Blender/archive/hull_lines_2026-12-07b/`. Not repeated: speed variants, tack test, probes, held-boat forces.
+- 2026-12-07 Tried, not kept: a roll tack for the tack comparison's test sailor (ungraded case). Best version
+  (sheet eased for heel) exit / entry 0.59 (0.50) and lowest 0.53 m/s (0.28), but 40° of heel on the new side and slow
+  afterwards; with the sheet held the boat rolled over to 86° and 54°. The test sailor crosses too slowly (hike rate 1.8
+  per second, chosen) for a roll tack (`docs/test-suite.md`). Also checked: all the tack's force impulses add to the
+  change of momentum within 2 %, so no speed is lost outside the named forces. Outputs not kept; code reverted.
 - 2026-12-07 Diagnostic, no model change: where the graded tack loses speed (`docs/test-suite.md`). New `TackTest`
   switches with neutral defaults: `exitEase` (sheet eased past the held angle after head to wind, 12°, chosen, as before)
   and `windDragInTurn` (on, as before). One-off runs: sheet not eased: exit / entry 0.50 -> 0.52; no wind drag during

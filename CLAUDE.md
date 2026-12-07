@@ -56,8 +56,8 @@ Details: `docs/` (`physics-overview` lists every model, `architecture`, `test-su
   Rigidbody angular damping 0 (was 0.05): 83.8 %. With the shell hull (yaw 136, was 215 kg·m²) the test sailor
   overshoots the new course (99°) and the grade is 65.2 %; a 0.7 s look-ahead (was 0.35) gave 58.3 % (2026-12-07).
   Force split (2026-12-05, 2026-12-07): wind on hull, mast and sailor and the centreboard each cost about 1 kn up to head
-  to wind; without wind drag in the turn the exit / entry ratio is 0.69 (0.50; study 0.92). The test sailor does not roll
-  tack, although the model has the physics for it (the sail sees the rig's motion) (`docs/test-suite.md`).
+  to wind; without wind drag in the turn the exit / entry ratio is 0.69 (0.50; study 0.92). Momentum balances within 2 %.
+  A scripted roll tack was tried and not kept: the test sailor crosses too slowly (`docs/test-suite.md`).
 - Open: luffing range. 0 to 15 / 20° were tried (with the gradient): the tack comparison fell to 67 / 20 %.
 - Open: helm probe (14 kn, uniform wind, 2026-12-05): at 20° heel (45° and 70° off the wind) and 30° the boat rounds up
   and stalls with full rudder; with the gradient 20° held. Carry-over off changes neither (`docs/test-suite.md`).
