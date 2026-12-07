@@ -13,7 +13,7 @@ using UnityEngine;
 /// Yaw moments (N·m, Unity's y) are read from the force taps between the scripts, as the tack test does: rig (BoomRig and
 /// SailCloth together), mass model, hull crossflow (HullBuoyancy: its upthrust is vertical and turns nothing, so this is its
 /// sideways water force), foils, wind drag, hull hydrodynamics, added mass. yaw_Nm_sail_force is the sail's force alone
-/// about the centre of mass. A file written with other columns is renamed hand_tacks_before_<time>.csv.
+/// about the centre of mass; boom_push_Nm the sailor's hand on the boom (backing the sail). A file written with other columns is renamed hand_tacks_before_<time>.csv.
 /// </summary>
 [DefaultExecutionOrder(10002)] // after HelmTapAfterAll (10001)
 public class HandTackLogger : MonoBehaviour
@@ -29,7 +29,7 @@ public class HandTackLogger : MonoBehaviour
     const string Header = "tack,t_s,time,twa_deg,speed_kn,forward_kn,yaw_rate_deg_s,rudder_deg,rudder_attack_deg,board_attack_deg,heel_deg,hike," +
                           "sheet_deg,boom_deg,sail_fill,flat,twist,auto_sailor,auto_trim," +
                           "yaw_Nm_rig,yaw_Nm_sail_force,yaw_Nm_mass_model,yaw_Nm_hull_crossflow,yaw_Nm_rudder,yaw_Nm_board,yaw_Nm_wind_drag,yaw_Nm_hull_hydro,yaw_Nm_added_mass,yaw_Nm_all," +
-                          "drive_N_sail,drag_N_hull";
+                          "drive_N_sail,drag_N_hull,boom_push_Nm";
 
     Rigidbody _rb; HullBuoyancy _hull; HullHydrodynamics _hydro; FoilForces _foils; BoomRig _rig; SailCloth _cloth;
     SailorPose _sailor; BoatControls _controls;
@@ -118,7 +118,7 @@ public class HandTackLogger : MonoBehaviour
             _controls.autoSailor ? "1" : "0", _controls.autoTrim ? "1" : "0",
             F(_tRig.Yaw, "F0"), F(sailYaw, "F0"), F(_tMass.Yaw - _tRig.Yaw, "F0"), F(_tHull.Yaw - _tMass.Yaw, "F0"), F(Moment(_rudder), "F0"), F(Moment(_board), "F0"), F(_tWind.Yaw - _tFoils.Yaw, "F0"),
             F(_tHydro.Yaw - _tWind.Yaw, "F0"), F(_tAll.Yaw - _tHydro.Yaw, "F0"), F(_tAll.Yaw, "F0"),
-            F(drive, "F0"), F(_hydro != null ? _hydro.ResistanceN : 0f, "F0"));
+            F(drive, "F0"), F(_hydro != null ? _hydro.ResistanceN : 0f, "F0"), F(_rig != null ? _rig.PushTorque : 0f, "F0"));
     }
 
     void Finish()

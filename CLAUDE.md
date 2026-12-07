@@ -48,7 +48,7 @@ Details: `docs/` (`architecture`, `test-suite`, `hydrodynamics`, `sail-model`), 
 - Open: knockdowns in 16 kn and more and tacking, by hand. A hand tack at 16 kn stuck in irons (2026-12-07); hand tacks
   are recorded in `BuoyancyTests/hand_tacks.csv` (`HandTackLogger`, not in git). From the first six: rudder at 50 to 60°
   barely turned the boat (limit now 35°). Split: the moment resisting at head to wind is the sail's (it refills with the
-  sheet in and turns the bow back up at no speed), not the hull's; backing the sail is not modelled (`docs/test-suite.md`).
+  sheet in and turns the bow back up at no speed), not the hull's. Backing the sail (J / L) turns it out of irons, going backwards fast (`docs/test-suite.md`).
 - Tack comparison at the study's 17.9 kn (author's choice). Uniform wind put the approach in a slow, high state (3.1 kn,
   7.5° leeway, 47.6 %); the hull carry-over of board lift (Day's method) took it out: 4.0 kn, 79.7 %, helm 4.05°.
   Rigidbody angular damping 0 (was 0.05): 83.8 %. With the shell hull (yaw 136, was 215 kg·m²) the test sailor

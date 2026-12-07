@@ -20,8 +20,9 @@ Details, including the Blender side, are in [`docs/setup.md`](docs/setup.md).
 
 | Input | Action |
 | --- | --- |
-| A / D (or triggers) | Rudder; tap for a small correction, hold to move it faster. Let go and it drifts back to the middle (15°/s); up to 60° either side |
+| A / D (or triggers) | Rudder; tap for a small correction, hold to move it faster. Let go and it drifts back to the middle (15°/s); up to 35° either side |
 | W / S (or right stick up/down) | Ease / pull in the mainsheet |
+| J / L (hold) | Push the boom out to the left / right by hand (backing the sail). Stuck head to wind, push it out on the side the wind comes from: the boat goes backwards and the bow turns towards the boom, onto the new tack. The sheet is eased to 60° and stays eased |
 | Left / Right arrow (or left stick left/right) | Hike to one side / the other; 0 is ducked in the middle. The sailor speeds up and brakes |
 | Up / Down arrow (or left stick up/down) | Sailor moves forward (towards the sail) / aft (towards the rudder); changes trim and hull drag |
 | H (or gamepad north button) | Auto-sailor on / off (on at start): hikes to about 5° of heel and moves fore and aft for the speed. Steering and sail trim stay with you; the arrows switch it off |

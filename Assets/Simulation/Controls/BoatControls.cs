@@ -9,6 +9,9 @@ using UnityEngine.InputSystem;
 ///   A / D (triggers)                     rudder. It starts slowly (for small corrections), speeds up while the
 ///                                        key is held, and drifts slowly back to the middle when let go
 ///   W / S (right stick)                  ease / pull in the mainsheet (boom line) -> BoomRig.sheetMaxAngle
+///   J / L (held)                         push the boom out to the left (-X) / right (+X) side by hand -> BoomRig.pushToDeg.
+///                                        In irons, push it out on the side the wind comes from (backing the sail): the
+///                                        boat goes backwards and its bow turns towards the boom. The sheet is eased to let it out
 ///   Left / Right arrow (left stick)      hike toward the + side / the - side -> SailorPose.hike (-1..1)
 ///                                        0 = ducked in the middle; holding Right past 0 carries the sailor
 ///                                        over (mirrored) to the other side. The sailor speeds up and brakes
@@ -94,6 +97,15 @@ public class BoatControls : MonoBehaviour
     [Range(0f, 90f)] public float minSheetAngle = 0f;
     [Range(0f, 90f)] public float maxSheetAngle = 90f;
 
+    [Header("Pushing the boom (backing the sail)")]
+#if ENABLE_INPUT_SYSTEM
+    public Key pushBoomLeftKey = Key.J;
+    public Key pushBoomRightKey = Key.L;
+#endif
+    [Tooltip("Boom angle the sailor pushes the boom out to while a push key is held (degrees). Chosen; how far it gets " +
+             "against the wind depends on BoomRig's Push Max Torque. The sheet is eased to at least this and stays eased.")]
+    [Range(10f, 90f)] public float pushBoomAngle = 60f;
+
     [Header("Rudder")]
 #if ENABLE_INPUT_SYSTEM
     public Key rudderLeftKey = Key.A;
@@ -168,7 +180,7 @@ public class BoatControls : MonoBehaviour
     }
 
     // a test run switches the controls off and moves the sailor itself: no leftover motion afterwards
-    void OnDisable() { _hikeVelocity = 0f; _rudderRate = 0f; _rudderSide = 0f; _autoWas = false; _trimWas = false; _windSide = 0f; }
+    void OnDisable() { if (rig != null) rig.pushToDeg = float.NaN; _hikeVelocity = 0f; _rudderRate = 0f; _rudderSide = 0f; _autoWas = false; _trimWas = false; _windSide = 0f; }
 
     // Flat and Twist from one depowering effort, built up while the boat heels past depowerHeel and let off below it
     // (SpeedTest.Depower: flatten to 0.6, then twist to 0.19; the sheet part is left to you). The board by the true wind angle.
@@ -328,7 +340,7 @@ public class BoatControls : MonoBehaviour
     void Update()
     {
         SampleSpeed();
-        float hikeIn = 0f, moveIn = 0f, sheetIn = 0f, steerIn = 0f, boardIn = 0f, flatIn = 0f, twistIn = 0f;
+        float hikeIn = 0f, moveIn = 0f, sheetIn = 0f, steerIn = 0f, boardIn = 0f, flatIn = 0f, twistIn = 0f, pushIn = 0f;
 #if ENABLE_INPUT_SYSTEM
         var kb = Keyboard.current;
         if (kb != null)
@@ -349,6 +361,8 @@ public class BoatControls : MonoBehaviour
             if (kb[fillKey].isPressed) flatIn -= 1f;
             if (kb[twistKey].isPressed) twistIn += 1f;
             if (kb[untwistKey].isPressed) twistIn -= 1f;
+            if (kb[pushBoomRightKey].isPressed) pushIn += 1f;
+            if (kb[pushBoomLeftKey].isPressed) pushIn -= 1f;
         }
         var pad = Gamepad.current;
         if (pad != null)
@@ -375,6 +389,7 @@ public class BoatControls : MonoBehaviour
         boardIn = Held(KeyCode.R, KeyCode.F);
         flatIn = Held(KeyCode.E, KeyCode.Q);
         twistIn = Held(KeyCode.C, KeyCode.Z);
+        pushIn = Held(KeyCode.L, KeyCode.J);
         if (Input.GetKeyDown(KeyCode.H)) autoSailor = !autoSailor;
         if (Input.GetKeyDown(KeyCode.T)) autoTrim = !autoTrim;
 #endif
@@ -399,6 +414,15 @@ public class BoatControls : MonoBehaviour
                     sailor.foreAft = Mathf.Clamp(sailor.foreAft + Mathf.Clamp(moveIn, -1f, 1f) * moveSpeed * dt,
                                                  sailor.foreAftRange.x, sailor.foreAftRange.y);
             }
+        }
+        if (rig != null)
+        {
+            if (pushIn != 0f)
+            {
+                rig.pushToDeg = Mathf.Sign(pushIn) * pushBoomAngle;
+                rig.sheetMaxAngle = Mathf.Max(rig.sheetMaxAngle, Mathf.Min(pushBoomAngle, maxSheetAngle));   // let the sheet run
+            }
+            else rig.pushToDeg = float.NaN;
         }
         if (rig != null && sheetIn != 0f)
             rig.sheetMaxAngle = Mathf.Clamp(rig.sheetMaxAngle + Mathf.Clamp(sheetIn, -1f, 1f) * sheetSpeed * dt,
@@ -532,7 +556,10 @@ public class BoatControls : MonoBehaviour
             _tSeat.Text = $"Seat  {Mathf.Abs(seat):F2} m {(seat < -0.005f ? "aft" : "fwd")}   hull drag {drag:+0;-0;0} %   (↑ / ↓)";
         GUI.Label(new Rect(18, 32, 250, 20), _tSeat.Text);
         float sheet = rig != null ? rig.sheetMaxAngle : 0f;
-        if (_tSheet.Stale(Q(sheet, 1f))) _tSheet.Text = $"Sheet {sheet:F0}°   (W ease / S pull in)";
+        bool pushing = rig != null && !float.IsNaN(rig.pushToDeg);
+        if (_tSheet.Stale(Q(sheet, 1f), pushing ? (rig.pushToDeg < 0f ? 1 : 2) : 0))
+            _tSheet.Text = pushing ? $"Sheet {sheet:F0}°   pushing boom {(rig.pushToDeg < 0f ? "left" : "right")}"
+                                   : $"Sheet {sheet:F0}°   (W / S,  J / L push boom)";
         GUI.Label(new Rect(18, 50, 250, 20), _tSheet.Text);
         if (_buoy == null) _buoy = GetComponent<HullBuoyancy>();
         if (_buoy != null)
