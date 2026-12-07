@@ -156,22 +156,12 @@ Modelling and benchmark changes, in the order they were made. Repository houseke
   and probes are unchanged; none were rerun. Tried once at 16 kn in irons: the bow went through the wind in about 4 s
   at up to 26°/s, the boat went backwards to 4.9 kn and capsized after letting go (`docs/test-suite.md`). The hand-tack
   log gains `boom_push_Nm`.
-- 2026-12-07 Controls: the auto-sailor hikes for the heel predicted 0.6 s ahead (heel + roll rate × 0.6 s, chosen: about
-  the time the sailor needs to stop and go back), gain 0.03 per degree (was 0.04 on the heel plus 0.015 per °/s of roll
-  rate), and crosses at a tack once the bow is 15° past the wind (was 6°). Switch `BoatControls.predictiveHiking` (off =
-  before). Traced by hand at 14 kn: on a slow reach with the sheet eased to 75° the old sailor pumped a roll of ±30 to
-  55° every 2.7 s, swinging full hike about 0.5 s behind the heel; the boom banged between 40° and 75° and the sail
-  emptied and refilled at the same period. The predicting sailor moves about 0.2 s behind the heel, but there the roll
-  stayed about as large (heel s.d. 28.5° against 27.8°) and the boat still capsized: with the sailor held still at hike
-  0.63 it capsized too, so that case is driven by the sail emptying and filling, not settled by hiking. Close-hauled at
-  1.6 kn the two were alike (heel s.d. 1.5° against 1.6°). Also tried and dropped: averaging the heel over 0.8 s, and
-  limiting the sailor's aim to 0.6 hike/s (both added lag; the boat capsized). Tests unaffected (they move the sailor
-  themselves); none rerun.
-- 2026-12-07 Controls: the predicting auto-sailor follows its aim 2.5 times as fast (gain 15 per second, was 6; its
-  acceleration and braking limits are unchanged) and predicts that much further ahead (0.6 + 1/15 s), so it no longer
-  trails the heel (reported by the author as rocking worse). By hand at 14 kn close-hauled at 1.8 kn, same conditions:
-  hike 0 to 0.2 s ahead of the heel (was 0.2 s behind), heel s.d. 1.16° against 1.42° and roll rate r.m.s. 2.4 against
-  3.0°/s for the old sailor. One run each; not tried again on the over-eased reach.
+- 2026-12-07 Controls, tried and reverted the same day: the auto-sailor hiking for the heel predicted 0.6 s ahead, then
+  also following its aim 2.5 times as fast. In short traces at 14 kn it moved with the heel instead of 0.2 to 0.5 s after
+  it, but the author found the rocking far worse when sailing, so the auto-sailor is back to its earlier controller
+  (0.04 per degree of heel and 0.015 per °/s of roll rate, crossing at a tack 6° past the wind). Also tried: averaging
+  the heel over 0.8 s and slowing the sailor's aim; both capsized the boat. On a slow reach with the sheet eased to 75°
+  the sail empties and refills every 2.5 s and the boat rocks and capsizes even with the sailor held still.
 - 2026-12-07 Benchmark change: the trim-at-rest check ("Floats level in flat water: pitch", target 0° of the hull mesh's
   axes) now targets Day and Nixon's (2014) level trim, the attitude where the transom just touches the water (their
   definition, chosen from sailing experience; no measured trim at rest exists), found on the hull at this boat's displaced
