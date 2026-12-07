@@ -548,6 +548,27 @@ Speed 95.3 % (17/17; legs within 0.02 kn), hydrodynamics 97.1 % (11/11; towed pu
 What is left: the test sailor turns 106° (study 80°), keeps the sail flattened (0.70) through the recovery and does not
 roll-tack; the board is still stalled (attack 45 to 70°) while the boat is nearly stopped near head to wind.
 
+**2026-12-07, where the graded tack loses its speed.** Impulse along the motion, read from `tack_paper_series.csv`
+(graded case, hull of the second refit). Rudder over to head to wind (1.5 s): centreboard about 1.0 kn (lift and drag as
+it turns the boat's momentum; it meets the water at up to 15°), wind on hull, mast and sailor about 1.0 kn (52 N head to
+wind: hull front 21 N, sailor 19 N, mast 5 N, estimated from the drag areas), hull resistance 0.4 kn, the sail still
+adds 1.1 kn. The tack report's "other" holds the wind drag, so its "centreboard largest" reading was wrong. Head to wind
+to 31° on the new tack (1.7 s): 2.2 to 0.6 kn, wind drag the largest loss again and the sail a drag (the test sailor
+eases to 32°, so it cannot fill before about 40°). Two one-off variants of the same run (switches on `TackTest`):
+
+| | exit / entry | mean / entry | lowest m/s | course change |
+|---|---|---|---|---|
+| as it is (57.5 %) | 0.50 | 0.66 | 0.28 | 106° |
+| sheet not eased after head to wind (`exitEase` 0, was 12°) | 0.52 | 0.67 | 0.35 | 104° |
+| no wind drag on hull, mast and sailor during the turn (`windDragInTurn` off; a bracket, not physics) | 0.69 | 0.78 | 0.75 | 84° |
+| study (Semb et al. 2025) | 0.92 ± 0.20 | 0.87 ± 0.12 | – | 80 ± 7° |
+
+Wind drag is real and a real tack has more (the flogging sail's drag is not modelled), so it cannot be what the study's
+sailor avoids. What the study's elite sailor has and the test sailor does not is a roll tack: heeling the boat and
+pulling it flat drives the rig through the air. The model already has the physics for it (the sail's apparent wind
+includes the rig's own motion, `BoomRig`; the sailor's weight rolls the boat), but the test sailor keeps the boat level.
+The sailor's drag area does not change when crouching under the boom (assumed).
+
 Hand tacks at 17 to 18 kn (2026-12-07 15:14 to 15:19, after the added-mass turning terms; five through the wind):
 entered from 60 to 95° off the wind at 6 to 8.3 kn, so the turns were larger than the study's 80°. Speed at head to
 wind 2.8 to 3.7 kn, lowest after it 0.2 to 2.4 kn (median 0.6), 1.1 to 3.8 kn 5 s later; back to 80 % of entry speed
