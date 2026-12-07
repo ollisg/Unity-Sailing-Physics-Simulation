@@ -612,8 +612,8 @@ less wetted area than the paper's (-4.9 % against -8.4 %).
 
 Why it floats bow up (checked 2026-12-07, nothing changed). The only measured fore-aft mass position found is Day (2017):
 the boat with mast and boom but no sail or sailor, 79.5 kg, has its centre of gravity at the forward end of the cockpit
-(no distance given). In the hull mesh the cockpit starts 1.98 m behind the bow tip on the centreline but 2.25 m 20 cm off
-it, and the sim's boat without sailor (82 kg) is at 2.24 m: within that landmark. The sailor (85 kg) sits 0.86 m behind
+(no distance given). In the hull mesh the cockpit starts 2.02 m behind the bow tip on the centreline but about 2.26 m 20 cm
+off it, and the sim's boat without sailor (82 kg) is at 2.26 m: within that landmark. The sailor (85 kg) sits 0.86 m behind
 the hull's mesh centre, a seat that is assumed (moved 10 cm forward on 2026-12-01 to pass this check). Floating level
 would need the sailor about 36 cm further forward. Day and Nixon's "level trim" is a chosen waterline (transom just
 touching), not a measured attitude, and no source gives the trim at rest with the sailor aboard, so the 0° target is
