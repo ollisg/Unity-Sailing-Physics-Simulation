@@ -150,6 +150,12 @@ Modelling and benchmark changes, in the order they were made. Repository houseke
   (sheet fully in): the rig's moment is the sail's; the turn is resisted at head to wind by the sail refilling with the
   boom on the centreline and turning the bow back up while the boat has no speed, not by the hull. No model change; no
   tests run (the logger is off during tests).
+- 2026-12-07 Backing the sail: the sailor can push the boom out by hand (keys J / L, `BoomRig.pushToDeg`, a torque on
+  the boom of at most 200 N·m, assumed; stiffness and damping chosen). Boat Controls eases the sheet to 60° (chosen) while
+  pushing. The push is internal (boat takes it back through the boom's swing). Hands off it adds exactly zero, so tests
+  and probes are unchanged; none were rerun. Tried once at 16 kn in irons: the bow went through the wind in about 4 s
+  at up to 26°/s, the boat went backwards to 4.9 kn and capsized after letting go (`docs/test-suite.md`). The hand-tack
+  log gains `boom_push_Nm`.
 - 2026-12-07 Benchmark change: the trim-at-rest check ("Floats level in flat water: pitch", target 0° of the hull mesh's
   axes) now targets Day and Nixon's (2014) level trim, the attitude where the transom just touches the water (their
   definition, chosen from sailing experience; no measured trim at rest exists), found on the hull at this boat's displaced

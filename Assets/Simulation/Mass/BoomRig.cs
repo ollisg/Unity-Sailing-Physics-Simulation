@@ -5,13 +5,14 @@ using UnityEngine;
 /// to BoatMassModel.
 ///
 /// The boom angle θ is one degree of freedom, integrated here every physics step:
-///     I θ̈ = τ_inertial + τ_wind + τ_aero − c θ̇ − k θ̇|θ̇|
+///     I θ̈ = τ_inertial + τ_wind + τ_aero + τ_push − c θ̇ − k θ̇|θ̇|
 /// - I            boom + sail inertia about the mast axis (from their mass and geometry)
 /// - τ_inertial   what the boat's motion does to the boom in the boat's frame: gravity when
 ///                heeled, the boat's acceleration, turning (centrifugal) and Coriolis forces.
 /// - τ_wind       the wind on the sail: from the wing model (SailWing, switch Use Wing Sail in Simulation Settings; it also gives
 ///                the force on the boat, which SailCloth applies), else an optional flat-plate placeholder
 /// - τ_aero       set from outside by the future sail script (aeroTorque)
+/// - τ_push       the sailor's hand holding the boom out (Push To, backing the sail), at most Push Max Torque
 /// - damping      friction at the gooseneck (c) and air resistance of the swinging sail (k)
 /// The mainsheet limits |θ| to sheetMaxAngle; hitting it bounces with stopRestitution.
 /// The boat takes minus the change of the boom's swing momentum (Reaction With Wing), so a freely swinging boom does not
@@ -87,6 +88,23 @@ public class BoomRig : MassSource
 
     /// <summary>Torque about the mast from the sail model, N·m, positive = increases θ.</summary>
     [System.NonSerialized] public float aeroTorque;
+
+    [Header("Sailor pushing the boom (backing the sail)")]
+    [Tooltip("Boom angle the sailor's hand is holding the boom at, degrees, + = towards the boat's +X side. NaN = hands off. " +
+             "Set by Boat Controls while a push key is held. Pushed out on the side the wind comes from, the sail is backed: " +
+             "the wind pushes on its other face, the boat goes backwards and its bow turns towards the boom's side, which " +
+             "gets a boat out of irons. The sheet still limits the angle (Boat Controls eases it).")]
+    [System.NonSerialized] public float pushToDeg = float.NaN;
+    [Tooltip("Largest torque the sailor's arm puts on the boom about the mast (N·m). Assumed: about 200 N pushed by one hand " +
+             "about 1 m behind the gooseneck. The push is a force between boat and boom, so the boat takes it back (through " +
+             "the change of the boom's swing, Reaction With Wing).")]
+    [Min(0f)] public float pushMaxTorque = 200f;
+    [Tooltip("How stiffly the hand holds the boom at Push To (N·m per radian) and its damping (N·m·s per radian). Chosen, " +
+             "so the boom gets there in about half a second without bouncing.")]
+    [Min(0f)] public float pushStiffness = 800f;
+    [Min(0f)] public float pushDamping = 150f;
+    /// <summary>Torque the sailor's hand put on the boom this step (N·m, + = increases the signed boom angle).</summary>
+    public float PushTorque { get; private set; }
 
     [Header("State (read-only)")]
     [SerializeField] float angleDeg;
@@ -546,6 +564,14 @@ public class BoomRig : MassSource
 
         float tauTheta = _sign * tau + aeroTorque
                        - pivotFriction * _omega - airDamping * _omega * Mathf.Abs(_omega);
+
+        // the sailor's hand on the boom (internal, like the sheet: no external torque to add back below)
+        float push = 0f;
+        if (!float.IsNaN(pushToDeg))
+            push = Mathf.Clamp(pushStiffness * (_sign * pushToDeg * Mathf.Deg2Rad - _theta) - pushDamping * _omega,
+                               -pushMaxTorque, pushMaxTorque);
+        tauTheta += push;
+        PushTorque = _sign * push;
 
         if (!_nanReported && (float.IsNaN(tauTheta) || float.IsNaN(_iAxis) || float.IsNaN(_omega) || float.IsNaN(_theta)))
         {

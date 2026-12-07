@@ -641,7 +641,12 @@ flow), and the turn was carried by the boat's own yaw momentum. In the two stuck
 at 1 to 2 kn, the sail refilled within about 0.6 s at 10 to 20° off the wind with the boom on the centreline, and its
 moment (40 to 200 N·m) turned the bow back up, a weathervane, while board and rudder near zero speed gave little; the boat
 then went backwards (to -1.6 kn), the rudder's flow reversed and the held helm turned it the wrong way. So the resisting
-moment at head to wind is the sail's, once it refills with the sheet in. Not modelled: a sailor pushing the boom out
-against the wind (backing the sail) to turn the bow.
+moment at head to wind is the sail's, once it refills with the sheet in.
+Backing the sail (2026-12-07): J / L push the boom out by hand (`BoomRig.pushToDeg`, at most 200 N·m about the mast,
+assumed). Tried once by hand at 16 kn, stuck 12 to 24° off the wind going backwards: with the boom pushed out on the
+windward side the hand held it at 40 to 48° (not the 60° asked for: the wind's torque took the rest), the sail's moment
+turned the bow at up to 26°/s (130 to 190 N·m) through the wind onto the other tack in about 4 s, and the boat went
+backwards to 4.9 kn. Let go while still going backwards with the sheet at 60°, it capsized (heel 100°). How fast a
+backed Laser goes astern has no reference here.
 
 Modelling and benchmark changes are logged in [`../CHANGELOG.md`](../CHANGELOG.md).

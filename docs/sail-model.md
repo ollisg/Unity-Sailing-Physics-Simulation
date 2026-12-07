@@ -153,6 +153,12 @@ for that, after Day (2017):
 
       Z* = Z (1 − t)          induced factor = (1 + 8 t²) / (π AR) + 0.005
 
+Backing the sail: `BoomRig.pushToDeg` (keys J / L) is the sailor's hand holding the boom at an angle, a spring and
+damper on the boom angle limited to Push Max Torque (200 N·m, assumed: about 200 N by one hand 1 m behind the
+gooseneck). It is a force between boat and boom, so the boat takes it back through the boom's swing, as with the sheet.
+Pushed out to windward, the wind meets the sail's other face; the force law is the same on both faces (the cloth turns
+inside out), so nothing else changes.
+
 Keys: E / Q flatten / fill, C / Z twist off / close (gamepad: d-pad right / left, shoulders). Neither acts on the
 separated flow downwind. Day's sailor uses a twist of 0.186 at 15 kn; the speed test's sailor flattens to 0.6 first,
 then twists to 0.19, then eases the sheet (the order is assumed).
