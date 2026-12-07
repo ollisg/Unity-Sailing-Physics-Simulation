@@ -102,5 +102,4 @@ BuoyancyTests/*.flag
 /.claude/agent-memory-local/
 /CLAUDE.local.md
 __pycache__/
-BuoyancyTests/hand_tacks.csv
-BuoyancyTests/hand_tacks.txt
+BuoyancyTests/hand_tacks*

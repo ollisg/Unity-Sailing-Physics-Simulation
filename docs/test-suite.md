@@ -630,8 +630,18 @@ the wind, through the wind or stuck: 10 s before to 15 s after, every 0.1 s, wit
 moment of each force, into `BuoyancyTests/hand_tacks.csv` and a one-line summary in `hand_tacks.txt` (both not in git).
 First six hand tacks (2026-12-07, 16 and 13 kn, rudder 60°): within 20° of the wind the rudder at 50 to 60° gave 0 to
 43 N·m of turning moment and the centreboard 74 to 84 N·m; the sum of sail, mass model and hull buoyancy (which includes
-the hull's sideways water force) resisted the turn by 84 to 109 N·m in the quick tacks, with the sail almost empty, so
-that resistance is probably the hull's, not the sail's (not split yet). The slow tack at 16 kn stayed 8.7 s near head to
-wind with the sail two-thirds full (sheet 29°) and went backwards at up to 2.9 kn.
+the hull's sideways water force) resisted the turn by 84 to 109 N·m in the quick tacks. The slow tack at 16 kn stayed
+8.7 s near head to wind with the sail two-thirds full (sheet 29°) and went backwards at up to 2.9 kn.
+Split (2026-12-07, four tacks by keyboard at 16 kn, rudder 35°, sheet left fully in at 0°, auto-trim on): the rig's yaw
+moment equals the sail force's moment about the centre of mass in every row, and the mass model adds none, so the rig
+part is the sail. Hull buoyancy's own part (its sideways water force; the upthrust is vertical) swings ±100 N·m and
+averages 16 to 27 N·m helping or 10 to 67 N·m resisting within 15° of the wind. In the quick tack (0.8 s) the sail
+resisted by 50 N·m, the hull's sideways force by 67 and the rudder by 155 (the stern swinging sideways at 36°/s turns its
+flow), and the turn was carried by the boat's own yaw momentum. In the two stuck tacks the bow crossed or reached the wind
+at 1 to 2 kn, the sail refilled within about 0.6 s at 10 to 20° off the wind with the boom on the centreline, and its
+moment (40 to 200 N·m) turned the bow back up, a weathervane, while board and rudder near zero speed gave little; the boat
+then went backwards (to -1.6 kn), the rudder's flow reversed and the held helm turned it the wrong way. So the resisting
+moment at head to wind is the sail's, once it refills with the sheet in. Not modelled: a sailor pushing the boom out
+against the wind (backing the sail) to turn the bow.
 
 Modelling and benchmark changes are logged in [`../CHANGELOG.md`](../CHANGELOG.md).
