@@ -184,6 +184,13 @@ Modelling and benchmark changes, in the order they were made. Repository houseke
   (was 0.30), the same at 30° off the bow. Tack comparison 56.1 -> 57.5 % (2/5): exit / entry 0.47 -> 0.50, lowest
   forward 0.59 -> 0.85 kn. With both changes: speed 95.2 -> 95.3 % (17/17, legs within 0.02 kn), hydrodynamics 97.1 %
   (11/11, unchanged). Hydrostatics and sail aerodynamics not rerun (the boat is at rest or held there).
+- 2026-12-07 Benchmark change: the intermittent hydrostatics failure (displaced volume +2.6 to +2.8 %, 83 to 85 %) found:
+  the static stage did not stop the boat, so a drift left from the scene start (about 0.5 kn, which barely decays below
+  2 kn) brought the hull's low-speed squat force (-43 N). The stage now starts with the boat stopped and the report shows
+  the drift. Model: below 2 kn the squat force grows with speed² (Bernoulli; was a straight line from 0 to the tank's
+  2 kn value, -161 N), so 0.5 kn gives about -10 N instead of -40. Hydrostatics 88.7 % (59/67, the baseline; drift
+  0.00 kn, hull hydrodynamics 0 N at rest). Tack comparison 57.7 % (graded tack unchanged). Speed, sail aerodynamics and
+  hydrodynamics not rerun (the change acts only between 0.2 and 4 km/h).
 - 2026-12-07 The gyroscopic term −ω×Iω of Euler's equations, which Unity's Rigidbody leaves out, is added in the
   AddedMass solve (`AddedMass.gyroscopic`, off = before; theory). Tack comparison 57.5 -> 57.7 % (2/5; the graded tack
   unchanged within 0.01), hydrodynamics 97.1 % (11/11, unchanged). Speed, hydrostatics and sail aerodynamics not rerun

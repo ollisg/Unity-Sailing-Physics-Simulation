@@ -171,7 +171,8 @@ The steady force for this boat (weight 1638 N), from the console printout of 202
 | 8 kn | +21 mm | +300 N |
 | 9 kn | +30 mm | +451 N |
 
-A negative force is the suction that pulls a hull down below planing speed.
+A negative force is the suction that pulls a hull down below planing speed. Below 2 kn it grows with the square of the speed (Bernoulli; since
+2026-12-07, before a straight line from zero), so a boat drifting at 0.5 kn feels about 10 N of it.
 
 **A side effect to know about (assumed, not measured).** The steady force acts on the hull's centre plane, while the
 upthrust moves to the low side when the boat heels. So the part of the righting moment that comes from the hull's shape

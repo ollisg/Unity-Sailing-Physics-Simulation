@@ -192,6 +192,12 @@ public class HullHydrodynamics : MonoBehaviour
     public float CrewTrimDegAt(float foreAft) => _sailorMass != null && _pitchStiffness > 0f
         ? -_sailorMass.TotalMass * Physics.gravity.magnitude * foreAft / _pitchStiffness * Mathf.Rad2Deg : 0f;
 
+    // The calibrated steady force at a speed. Below the first tank speed (2 kn) the hull's squat grows with the square of the
+    // speed (Bernoulli's pressure drop under the hull) instead of the straight line from zero (2026-12-07): a boat drifting at
+    // 0.5 kn gets 10 N of it, not 40.
+    static float Steady(float[] y, float kn)
+        => kn >= TrimKn[1] ? Lookup(TrimKn, y, kn) : y[0] + (y[1] - y[0]) * (kn / TrimKn[1]) * (kn / TrimKn[1]);
+
     static float Lookup(float[] x, float[] y, float at)
     {
         if (at <= x[0]) return y[0];
@@ -516,8 +522,8 @@ public class HullHydrodynamics : MonoBehaviour
         if (planing && u > 0.1f)
         {
             // steady: the force and moment that hold the hull at the rise and trim the tank measured (CalibrateAttitude)
-            float steady = Lookup(TrimKn, _steadyForce, u / Knot) * steadyLiftScale * wet;
-            float moment = Lookup(TrimKn, _steadyMoment, u / Knot) * steadyLiftScale * wet;
+            float steady = Steady(_steadyForce, u / Knot) * steadyLiftScale * wet;
+            float moment = Steady(_steadyMoment, u / Knot) * steadyLiftScale * wet;
             // trim away from the measured one, relative to the water surface (rad, + bow up)
             float trim = Mathf.Asin(Mathf.Clamp(_hull.HullForward.y, -1f, 1f)) - _restPitch;
             float excess = trim - Mathf.Atan(slopeF) - TankTrimDeg(u) * Mathf.Deg2Rad;
