@@ -26,6 +26,8 @@ Details: `docs/` (`architecture`, `test-suite`, `hydrodynamics`, `sail-model`), 
   asking. Public repo: relative paths only, nothing personal, no tokens.
 
 ## Testing
+- Ask for every permission a task needs at its start, in one go: Unity (and Unity Hub) access and full-screen control
+  before the first run, so the author is not interrupted mid-task (author's preference, 2026-12-07).
 - Always run tests in the foreground: Unity in front on screen where the author can watch (take full-screen control;
   no background app control, no headless or batch runs).
 - Start tests only through `Tools > Boat > Tests`, or a number in `BuoyancyTests/run_suite.flag` and Play:
@@ -35,7 +37,8 @@ Details: `docs/` (`architecture`, `test-suite`, `hydrodynamics`, `sail-model`), 
 - Baseline grade (within limit). 2026-12-05, shell hull inertia, rounded sail lift: hydrostatics 86.5 % (57/67), sail aero 96.0 %
   (52/52; tunnel 93.4 %), hydrodynamics 97.2 % (11/11), speed 95.4 % (17/17), tack comparison 65.1 % (2/5; 84.0 % with
   the hull as a box).
-- Open: hydrostatics sometimes reads 83.0 % (56/67, displaced volume +2.8 %), the latest runs included; cause not found.
+- Open: hydrostatics sometimes reads 83.0 % (56/67, displaced volume +2.8 %; last 2026-12-05). Its report now splits the
+  vertical force at rest by script: on 2026-12-07 buoyancy carried all of it and two runs read 86.6 %.
 - Open: Sailor Reaction (`BoatMassModel`, off) conserves momentum but the test sailors, who move instantly, cannot sail
   with it (speed 67 %, tack knockdown). Giving sailors a limited speed is untried.
 - Most checks are calibration (models were built or fitted from the same data). Do not call it validation.
@@ -43,7 +46,7 @@ Details: `docs/` (`architecture`, `test-suite`, `hydrodynamics`, `sail-model`), 
 - Tack comparison at the study's 17.9 kn (author's choice). Uniform wind put the approach in a slow, high state (3.1 kn,
   7.5° leeway, 47.6 %); the hull carry-over of board lift (Day's method) took it out: 4.0 kn, 79.7 %, helm 4.05°.
   Rigidbody angular damping 0 (was 0.05): 83.8 %. With the shell hull (yaw 136, was 215 kg·m²) the test sailor
-  overshoots the new course (99°) and the grade is 65.2 %; its steering was not retuned.
+  overshoots the new course (99°) and the grade is 65.2 %; a 0.7 s look-ahead (was 0.35) gave 58.3 % (2026-12-07).
   Force split (2026-12-05): wind on hull, mast and sailor is the largest drag in the tack (`docs/test-suite.md`).
 - Open: luffing range. 0 to 15 / 20° were tried (with the gradient): the tack comparison fell to 67 / 20 %.
 - Open: helm probe (14 kn, uniform wind, 2026-12-05): at 20° heel (45° and 70° off the wind) and 30° the boat rounds up

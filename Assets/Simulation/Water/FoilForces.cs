@@ -107,6 +107,9 @@ public class FoilForces : MonoBehaviour
     [Tooltip("The hull carries some of the centreboard's lift: C_L × (1 + 1.8 · hull draft / wet span), from tank tests of " +
              "yacht keels (Keuning and Verwerft), as Day (2017) uses it for the Laser. Off = the board alone (before 2026-12-05).")]
     public bool hullCarryOver = true;
+    [Tooltip("Water from behind (going astern): the centre of pressure moves to a quarter chord from the trailing edge, which " +
+             "now leads, and a centreboard met from behind sends no wake to the rudder. Off = both as for forward flow (before 2026-12-07).")]
+    public bool asternFlow = true;
     [Tooltip("Share of the boat's flow speed the rudder meets (1 = all of it; Day 2017 takes 0.9 for the hull's wake).")]
     [Range(0.7f, 1f)] public float rudderInflow = 1f;
     /// <summary>For tests: treat the whole rudder blade as under water, whatever the water's height.</summary>
@@ -400,6 +403,8 @@ public class FoilForces : MonoBehaviour
 
         float alpha = Mathf.Atan2(Vector3.Dot(fd, normal), Vector3.Dot(fd, chord)); // -π..π
         f.angleOfAttackDeg = alpha * Mathf.Rad2Deg;
+        bool astern = asternFlow && Mathf.Abs(alpha) > Mathf.PI * 0.5f;   // the trailing edge leads
+        if (astern) cp += chord * (0.5f * wetChord);                       // quarter chord from the front -> from the back
         float arWet = wetSpan * wetSpan / Mathf.Max(wetArea, 1e-5f) * f.endPlate;
         float arDown = span * span / Mathf.Max(f.AreaBelow(down), 1e-5f) * f.endPlate;
         float ar = Hydro ? Mathf.Max(arWet, 0.5f) : Mathf.Max(arDown, 0.1f);
@@ -424,7 +429,7 @@ public class FoilForces : MonoBehaviour
         }
         f.centreOfPressure = cp;
         _rb.AddForceAtPosition(force, cp);
-        if (Hydro && !f.isRudder && f.lift.sqrMagnitude > 1e-6f)
+        if (Hydro && !f.isRudder && !astern && f.lift.sqrMagnitude > 1e-6f)   // astern, the board's wake goes forward
             _wake = -f.lift.normalized * (U * downwash * 2f * Mathf.Abs(cl) / (Mathf.PI * spanEfficiency * ar));
 
         if (drawForces)

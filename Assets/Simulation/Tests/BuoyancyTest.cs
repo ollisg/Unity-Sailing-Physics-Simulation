@@ -110,6 +110,7 @@ public class BuoyancyTest : MonoBehaviour
 
         // ---------- 1. static ----------
         stage = "1/4 static: settling";
+        AddTaps();
         yield return Settle(settleTime);
         var st = Measure(2f);
         yield return st.wait;
@@ -120,6 +121,15 @@ public class BuoyancyTest : MonoBehaviour
         Line($"1. STATIC   mass {m:F1} kg, water {rho:F0} kg/m³");
         Line($"   displaced volume {st.volume:F4} m³   expected m/ρ {vExpected:F4} m³   error {Pct(st.volume, vExpected)}");
         Line($"   draft {draft * 100f:F1} cm   heel {st.heel:F2}°   pitch {st.pitch:F2}°   (Day & Nixon 2014: 8.9 cm at 150 kg, 9.4 cm at 160 kg)");
+        if (st.up != null)
+        {
+            // where the boat's weight is carried: each script's vertical force, averaged over the same window (gravity m g left out)
+            var sb = new StringBuilder("   vertical forces at rest (N, + up; weight m g = " + (m * g).ToString("F0", Inv) + "):");
+            float prev = 0f;
+            for (int i = 0; i < st.up.Length; i++) { sb.Append($"  {TapNames[i]} {st.up[i] - prev:+0.0;-0.0;0.0}"); prev = st.up[i]; }
+            sb.Append($"   sum {prev:+0.0;-0.0;0.0};   ρ g V of the displaced volume {rho * g * st.volume:F0}");
+            Line(sb.ToString());
+        }
         if (_mass != null)
         {
             float lat0 = _mass.LateralCentreOfMass;
@@ -895,7 +905,19 @@ public class BuoyancyTest : MonoBehaviour
         File.AppendAllText(hist, $"{System.DateTime.Now:yyyy-MM-dd HH:mm},{F(overall)},{F(lawPct)},{F(laserPct)},{pass},{count}\n");
     }
 
-    class Sample { public float volume, heel, pitch; public IEnumerator wait; }
+    class Sample { public float volume, heel, pitch; public float[] up; public IEnumerator wait; }
+
+    // Vertical force (N, + up, gravity not included) so far in the step after each force script, read by the taps below.
+    HelmTap[] _taps;
+    static readonly string[] TapNames = { "boom and sail", "mass model", "hull buoyancy", "centreboard and rudder", "wind drag",
+                                          "hull hydrodynamics", "added mass" };
+    T Tap<T>() where T : HelmTap { var t = GetComponent<T>(); return t != null ? t : gameObject.AddComponent<T>(); }
+    void AddTaps()
+    {
+        if (_taps == null)
+            _taps = new HelmTap[] { Tap<HelmTapAfterRig>(), Tap<HelmTapAfterMass>(), Tap<HelmTapAfterHull>(), Tap<HelmTapAfterFoils>(),
+                                    Tap<HelmTapAfterWindage>(), Tap<HelmTapAfterHydro>(), Tap<HelmTapAfterAll>() };
+    }
 
     // averages over a window
     Sample Measure(float seconds)
@@ -908,13 +930,16 @@ public class BuoyancyTest : MonoBehaviour
     IEnumerator Avg(float seconds, Sample s)
     {
         int n = 0; float v = 0, he = 0, pi = 0;
+        s.up = _taps != null ? new float[_taps.Length] : null;
         float t0 = Time.fixedTime;
         while (Time.fixedTime - t0 < seconds)
         {
             yield return new WaitForFixedUpdate();
             v += _b.MeasureFlat(_b.waves.BaseHeight, false).volume; he += _b.HeelDeg; pi += _b.PitchDeg; n++;
+            if (s.up != null) for (int i = 0; i < _taps.Length; i++) s.up[i] += _taps[i].Force.y;
         }
         n = Mathf.Max(n, 1);
+        if (s.up != null) for (int i = 0; i < s.up.Length; i++) s.up[i] /= n;
         s.volume = v / n; s.heel = he / n; s.pitch = pi / n;
     }
 

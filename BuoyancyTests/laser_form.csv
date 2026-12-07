@@ -1,46 +1,46 @@
 condition,quantity,measured,reference,error_pct
-150 L level,Lwl_m,3.76769,3.763,0.12452
-150 L level,Bwl_m,1.07269,1.095,-2.03774
-150 L level,Aw_m2,2.95416,2.813,5.01806
-150 L level,Tc_m,0.08923,0.089,0.25839
+150 L level,Lwl_m,3.76769,3.763,0.12453
+150 L level,Bwl_m,1.07269,1.095,-2.03775
+150 L level,Aw_m2,2.95416,2.813,5.01809
+150 L level,Tc_m,0.08923,0.089,0.25838
 150 L level,Sc_m2,3.02478,2.904,4.15897
 150 L level,LCB_over_Lwl,0.54905,0.535,2.62586
-150 L level,LCF_over_Lwl,0.5619,0.565,-0.54897
+150 L level,LCF_over_Lwl,0.5619,0.565,-0.54899
 160 L level,Lwl_m,3.79628,3.791,0.13938
-160 L level,Bwl_m,1.08554,1.103,-1.58273
-160 L level,Aw_m2,3.01491,2.859,5.45344
+160 L level,Bwl_m,1.08554,1.103,-1.58272
+160 L level,Aw_m2,3.01492,2.859,5.45348
 160 L level,Tc_m,0.09258,0.094,-1.5102
-160 L level,Sc_m2,3.09183,2.959,4.48902
-160 L level,LCB_over_Lwl,0.54948,0.532,3.28546
-160 L level,LCF_over_Lwl,0.56176,0.565,-0.57337
-170 L level,Lwl_m,3.82235,3.812,0.27154
-170 L level,Bwl_m,1.09815,1.111,-1.15681
-170 L level,Aw_m2,3.07257,2.901,5.9141
+160 L level,Sc_m2,3.09183,2.959,4.48903
+160 L level,LCB_over_Lwl,0.54948,0.532,3.28547
+160 L level,LCF_over_Lwl,0.56176,0.565,-0.57338
+170 L level,Lwl_m,3.82235,3.812,0.27155
+170 L level,Bwl_m,1.09815,1.111,-1.1568
+170 L level,Aw_m2,3.07257,2.901,5.91412
 170 L level,Tc_m,0.09587,0.099,-3.16614
-170 L level,Sc_m2,3.15594,3.012,4.77874
+170 L level,Sc_m2,3.15594,3.012,4.77876
 170 L level,LCB_over_Lwl,0.55009,0.529,3.98627
-170 L level,LCF_over_Lwl,0.56184,0.565,-0.55966
+170 L level,LCF_over_Lwl,0.56184,0.565,-0.55967
 160 L bow-down trim,Lwl_m,3.455,3.455,0.00012
-160 L bow-down trim,Bwl_m,1.03764,1.076,-3.56539
+160 L bow-down trim,Bwl_m,1.03764,1.076,-3.56541
 160 L bow-down trim,Aw_m2,2.72981,2.572,6.13586
-160 L bow-down trim,Tc_m,0.11325,0.117,-3.20636
-160 L bow-down trim,Sc_m2,2.84076,2.711,4.78651
+160 L bow-down trim,Tc_m,0.11325,0.117,-3.20635
+160 L bow-down trim,Sc_m2,2.84076,2.711,4.7865
 160 L bow-down trim,LCB_over_Lwl,0.49277,0.513,-3.94324
 160 L bow-down trim,LCF_over_Lwl,0.55507,0.57,-2.61906
 160 L bow-down trim,pitch_deg_found,2.05719,2.05719,0
-160 L extreme bow-down trim,Lwl_m,3.37902,3.379,0.00066
-160 L extreme bow-down trim,Bwl_m,1.03061,1.066,-3.31964
-160 L extreme bow-down trim,Aw_m2,2.66043,2.504,6.24725
+160 L extreme bow-down trim,Lwl_m,3.37902,3.379,0.00067
+160 L extreme bow-down trim,Bwl_m,1.03061,1.066,-3.31963
+160 L extreme bow-down trim,Aw_m2,2.66043,2.504,6.24727
 160 L extreme bow-down trim,Tc_m,0.11755,0.124,-5.20442
 160 L extreme bow-down trim,Sc_m2,2.7775,2.653,4.69286
-160 L extreme bow-down trim,LCB_over_Lwl,0.4901,0.509,-3.71273
+160 L extreme bow-down trim,LCB_over_Lwl,0.4901,0.509,-3.71271
 160 L extreme bow-down trim,LCF_over_Lwl,0.55514,0.571,-2.77755
 160 L extreme bow-down trim,pitch_deg_found,2.34869,2.34869,0
-160 L stern-down trim,Lwl_m,3.60302,3.603,0.00065
+160 L stern-down trim,Lwl_m,3.60302,3.603,0.00064
 160 L stern-down trim,Bwl_m,1.10921,1.116,-0.60842
-160 L stern-down trim,Aw_m2,2.94538,2.827,4.18753
-160 L stern-down trim,Tc_m,0.09675,0.094,2.92804
+160 L stern-down trim,Aw_m2,2.94538,2.827,4.18755
+160 L stern-down trim,Tc_m,0.09675,0.094,2.92805
 160 L stern-down trim,Sc_m2,3.02074,2.91,3.80551
-160 L stern-down trim,LCB_over_Lwl,0.59402,0.592,0.34134
-160 L stern-down trim,LCF_over_Lwl,0.56775,0.582,-2.44917
+160 L stern-down trim,LCB_over_Lwl,0.59402,0.592,0.34133
+160 L stern-down trim,LCF_over_Lwl,0.56775,0.582,-2.44918
 160 L stern-down trim,pitch_deg_found,1.1087,1.1087,0

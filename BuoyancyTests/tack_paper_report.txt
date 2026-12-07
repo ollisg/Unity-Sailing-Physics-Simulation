@@ -1,4 +1,4 @@
-TACK COMPARISON with Semb et al. 2025  2026-12-05 21:12   (flat water, rudder 42° graded; the rest shown)
+TACK COMPARISON with Semb et al. 2025  2026-12-07 09:41   (flat water, rudder 42° graded; the rest shown)
    wind 17.9 kn, the same at every height, boat 167 kg, close-hauled 40° off the wind over ground, board down
    sail held flat 0.70, twist 0.19 (set before the tack; 1.00 and 0 = the sail as full as before)
    rudder to the case's angle at 60°/s and held; weight across at 1.8/s; rudder reversed if the boat goes backwards
@@ -31,19 +31,19 @@ FLAT WATER
 IN THE WAVES OF THIS WIND
 
    3: rudder 42°, sheet trimmed:  CLEAN TACK, went backwards
-      head to wind after 1.5 s, new course after 2.4 s, furthest 23° (0 = head to wind), peak turn rate 42°/s
-      speed 2.99 kn at the start, 2.05 head to wind, lowest forward -0.57, 4.02 10 s after the turn;   largest heel 14° up to head to wind, 17° in all, rudder meets the water at 12° (first 2 s)
-      speed lost in the first 1.5 s: 0.94 kn = hull 0.17 + rudder -0.44 + centreboard 1.32 + sail -1.48 + other 1.37
-      mean yaw moment then (+ helps the turn): rudder -5, centreboard 70, sail -20 N·m
-      as the study measures it: entry 1.87 m/s, exit 0.69, mean 1.25, lowest 0.33;  course changed 110° (study 80 ± 7);  back to 80 % of entry speed - s into the window;  rudder before the tack 2.9° weather (0.3 to 5.0)
-      speed last below 80 % of entry 14.0 s into the window (not graded; the window ends at 10 s)
+      head to wind after 1.5 s, new course after 2.4 s, furthest 23° (0 = head to wind), peak turn rate 41°/s
+      speed 3.00 kn at the start, 2.00 head to wind, lowest forward -0.59, 4.17 10 s after the turn;   largest heel 14° up to head to wind, 17° in all, rudder meets the water at 12° (first 2 s)
+      speed lost in the first 1.6 s: 1.00 kn = hull 0.17 + rudder -0.45 + centreboard 1.32 + sail -1.48 + other 1.44
+      mean yaw moment then (+ helps the turn): rudder -8, centreboard 69, sail -20 N·m
+      as the study measures it: entry 1.87 m/s, exit 0.70, mean 1.25, lowest 0.32;  course changed 109° (study 80 ± 7);  back to 80 % of entry speed - s into the window;  rudder before the tack 2.8° weather (0.2 to 4.9)
+      speed last below 80 % of entry 13.9 s into the window (not graded; the window ends at 10 s)
 
    4: rudder 42°, sheet trimmed, other waves:  CLEAN TACK
-      head to wind after 1.6 s, new course after 2.3 s, furthest 21° (0 = head to wind), peak turn rate 39°/s
-      speed 3.52 kn at the start, 2.15 head to wind, lowest forward 0.95, 2.22 10 s after the turn;   largest heel 18° up to head to wind, 19° in all, rudder meets the water at 4° (first 2 s)
-      speed lost in the first 1.6 s: 1.37 kn = hull 0.30 + rudder -0.15 + centreboard 1.72 + sail -1.48 + other 0.98
-      mean yaw moment then (+ helps the turn): rudder 15, centreboard 100, sail -3 N·m
-      as the study measures it: entry 1.99 m/s, exit 0.96, mean 1.27, lowest 0.11;  course changed 102° (study 80 ± 7);  back to 80 % of entry speed - s into the window;  rudder before the tack 4.3° weather (0.4 to 6.4)
-      speed last below 80 % of entry 15.8 s into the window (not graded; the window ends at 10 s)
+      head to wind after 1.5 s, new course after 2.6 s, furthest 27° (0 = head to wind), peak turn rate 39°/s
+      speed 3.23 kn at the start, 2.37 head to wind, lowest forward 0.42, 3.00 10 s after the turn;   largest heel 16° up to head to wind, 16° in all, rudder meets the water at 6° (first 2 s)
+      speed lost in the first 1.5 s: 0.85 kn = hull 0.24 + rudder -0.22 + centreboard 1.85 + sail -1.72 + other 0.70
+      mean yaw moment then (+ helps the turn): rudder 28, centreboard 100, sail 2 N·m
+      as the study measures it: entry 2.06 m/s, exit 1.08, mean 1.32, lowest 0.14;  course changed 93° (study 80 ± 7);  back to 80 % of entry speed - s into the window;  rudder before the tack 3.2° weather (-1.4 to 5.7)
+      speed last below 80 % of entry 16.1 s into the window (not graded; the window ends at 10 s)
 
 RESULT  grade 65.1 %, 2/5 within limit; 2/2 clean tacks on flat water, 2/2 in waves

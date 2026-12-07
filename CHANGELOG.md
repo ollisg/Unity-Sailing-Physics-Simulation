@@ -132,6 +132,21 @@ Modelling and benchmark changes, in the order they were made. Repository houseke
   comparison's sailor crosses at 1.8 per second (`TackTest.hikeRate`, was 0.7, chosen). Before, the boat lay over 25 to
   32° after the tack while the sailor was still crossing. Results are in the entry above. Not repeated: hydrostatics,
   hydrodynamics, tack test (7), speed variants (8), probes.
+- 2026-12-07 Tried, not kept: the tack comparison's sailor looking 0.7 s ahead coming out of the turn (the whole time
+  the rudder takes to come back; 0.35 s kept), to stop the shell-inertia boat overshooting. Run once: 65.1 -> 58.3 %,
+  2/5; the graded 42° tack ends its turn at head to wind (furthest 2° past it, was 22°), yet the course still changes
+  107° (89°) and exit / entry speed falls 0.67 -> 0.49. So the overshoot is not the sailor straightening too late. No
+  code or model change. Prompted by a generic sailing-sim checklist; the rest of it was already covered
+  (`docs/test-suite.md`, tack comparison).
+- 2026-12-07 Foils going astern (`FoilForces.asternFlow`, on; off = before): with water from behind the centre of
+  pressure moves to a quarter chord from the trailing edge (0.5 wet mean chord aft; thin-aerofoil theory, not fitted) and
+  the centreboard's wake no longer reaches the rudder. Tack comparison 65.1 %, 2/5, unchanged (flat cases identical).
+  Tack test (16 kn, ungraded) on and off: 9/9 clean both times, flat tacks within 0.01 kn, wave cases differ as they do
+  between runs. Prompted by a hand tack at 16 kn stuck in irons; this is not its cause (likely the sheet held in and the
+  60° keyboard rudder, `docs/test-suite.md`, tack comparison). Hydrostatics now splits the vertical force at rest by
+  script (two new taps, `HelmTapAfterRig`, `HelmTapAfterMass`): buoyancy 1638 N, every other script 0; two runs 86.6 %,
+  57/67, displaced volume 0.0 % (the 83.0 % failure did not recur). Not repeated: sail aerodynamics, hydrodynamics,
+  speed, speed variants, probes.
 
 
 - 2026-12-04 Camera rewritten (`MainCamera`): it now swings round behind the bow (some course over ground, a lead into turns), so it no longer ends up beside or in front of the boat after a tack. The look-ahead is in metres from seconds of travel (2 to 10 m), the distance grows to keep every target on screen, and buoys, start pins and the goal near the boat and ahead are added and faded out automatically. Right mouse drag looks around, scroll zooms. No effect on the physics or tests.
