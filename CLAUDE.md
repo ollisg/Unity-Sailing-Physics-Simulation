@@ -37,7 +37,8 @@ Details: `docs/` (`architecture`, `test-suite`, `hydrodynamics`, `sail-model`), 
 - Baseline grade (within limit). 2026-12-07, hull lines fitted to Day: hydrostatics 88.4 % (59/67), sail aero 96.0 %
   (52/52; tunnel 93.3 %), hydrodynamics 97.1 % (11/11), speed 95.3 % (17/17), tack comparison 65.8 % (3/5). Earlier hull:
   `Blender/backup/`.
-- Open: with the new hull the boat floats 0.78° bow up (limit 0.5°); the centre of mass was not moved.
+- Open: with the new hull the boat floats 0.78° bow up (limit 0.5°). The boat without sailor agrees with Day's swing test
+  (centre of gravity at the cockpit's forward end); the sailor's seat and the 0° target are assumed (`docs/test-suite.md`).
 - Open: hydrostatics sometimes reads 83.0 % (56/67, displaced volume +2.8 %; last 2026-12-05). Its report now splits the
   vertical force at rest by script: on 2026-12-07 buoyancy carried all of it and two runs read 86.6 %.
 - Open: Sailor Reaction (`BoatMassModel`, off) conserves momentum but the test sailors, who move instantly, cannot sail
