@@ -167,6 +167,13 @@ Modelling and benchmark changes, in the order they were made. Repository houseke
   within 15 % of the geometry); the rudder and board damp a turn hard at speed (2200 N·m·s at 2.5 m/s, 290 at 0.3 m/s);
   the hull alone gives 16 N·m·s, against about 470 from Clarke's ship formula (an estimate). No model change.
   `HullHydrodynamics.YawAddedInertia` is now public.
+- 2026-12-07 Benchmark change: the hull resists turning (`HullHydrodynamics.hullYawDamping`, off = before):
+  N = −N_r × yaw rate, N_r after Clarke, Gedling and Hine (1983), a regression of ships' hulls extrapolated to this
+  hull's B/T of 12 (theirs 2 to 4), from the measured floating draft, waterline beam and length; 271 N·m·s at 2.5 m/s,
+  growing with speed. Held turning, 2.5 m/s, 15°/s: total 575 → 646 N·m; foils off 4 → 75 N·m. Tack comparison 65.8 %
+  (3/5) → 53.5 % (2/5): the graded 42° tack turns at up to 39°/s (was 45), reaches the new course in 3.0 s (was 1.9)
+  and leaves at 0.40 of its entry speed (was 0.68). Speed 95.3 → 95.2 % (17/17). Hydrostatics, sail aerodynamics and
+  hydrodynamics not rerun (calm and held cases; the hydrodynamics test has no turning).
 - 2026-12-07 Benchmark change: the trim-at-rest check ("Floats level in flat water: pitch", target 0° of the hull mesh's
   axes) now targets Day and Nixon's (2014) level trim, the attitude where the transom just touches the water (their
   definition, chosen from sailing experience; no measured trim at rest exists), found on the hull at this boat's displaced

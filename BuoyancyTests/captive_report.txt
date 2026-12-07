@@ -1,65 +1,65 @@
-HELD-BOAT FORCES  2026-12-07 13:33   (diagnostic, nothing is graded)
-   boat 167 kg, flat water, sailor in the middle, no wind drag on the boat, waterline length 3.79 m
+HELD-BOAT FORCES  2026-12-07 13:40   (diagnostic, nothing is graded)
+   boat 167 kg, flat water, sailor in the middle, no wind drag on the boat, waterline length 3.72 m
    held: heading, heel, speed, leeway; free: height and pitch.  side forces + = to windward;  moments + = bow towards the wind
    references are not this boat unless said: they show size and trend, they do not validate
 
 A. RUDDER, upright, no leeway, 2.315 m/s.  Finn rudders in a towing tank at the same speed (Persson et al. 2018, other class, larger blade)
    angle    sim side N    N per °    Finn N    sim / Finn    wet share of blade    wet area m²
-      0°         -0.2          -         -           -               66 %            0.106
-      1°         19.9       19.9      19.4        1.02               66 %            0.106
-      2°         40.0       20.0      38.8        1.03               66 %            0.106
-      5°        100.4       20.1      96.9        1.04               66 %            0.106
-     10°        200.8       20.1     194.0        1.04               66 %            0.106
-   mirrored (5°, other side): 100.4 and 100.9 N: same
+      0°          0.0          -         -           -               67 %            0.107
+      1°         19.9       19.9      19.4        1.02               67 %            0.107
+      2°         39.7       19.9      38.8        1.02               67 %            0.107
+      5°         99.3       19.9      96.9        1.03               67 %            0.107
+     10°        198.6       19.9     194.0        1.02               67 %            0.107
+   mirrored (5°, other side): 99.3 and 99.3 N: same
    heeled, rudder 5°:  heel    sim side N    wet share    wet area m²
-                          10°        112.8        63 %          0.102
-                          20°        105.6        55 %          0.090
-                          30°         81.1        44 %          0.073
+                          10°        101.6        64 %          0.104
+                          20°         89.3        57 %          0.093
+                          30°         67.2        47 %          0.077
 
 B. BARE HULL (foils off).  Day (2017): the hull's turning moment at leeway, a formula the sim also uses, so agreement checks the code only
    speed  heel  leeway   side N   drag N   moment N·m = cross-flow + side force & Munk + resistance + rest     Day N·m
-     2.5    0°      0°      0.0     69.0         -0.4 =      0.0 +       -0.3 +      0.0 +   0.0        0.0
-     2.5    0°      4°      9.6     69.0         14.5 =     -0.5 +       15.0 +      0.0 +   0.0       15.1
-     2.5   10°      0°      0.0     66.8         -8.5 =      0.0 +       -0.3 +     -8.2 +   0.0        0.0
-     2.5   10°      4°      9.9     66.9          9.7 =     -0.9 +       18.7 +     -8.1 +   0.0       18.6
-     2.5   20°      0°      0.0     63.5        -11.8 =     -0.1 +       -0.3 +    -11.4 +   0.0        0.0
-     2.5   20°      4°      9.7     63.6         13.7 =     -1.4 +       26.4 +    -11.4 +   0.0       26.1
-     2.5   30°      0°      0.1     62.4        -10.9 =     -0.3 +       -0.1 +    -10.6 +   0.0        0.0
-     2.5   30°      4°      9.1     62.4         26.3 =     -1.6 +       38.3 +    -10.5 +   0.0       37.7
-     2.0   20°      0°     -0.1     30.2         -5.6 =     -0.1 +       -0.2 +     -5.3 +   0.0        0.0
-     3.0   20°      0°      0.3    108.2        -21.0 =     -0.2 +       -0.4 +    -20.4 +   0.0        0.0
-   mirrored (heel 20°, leeway 4°, moment): 13.7 and 14.7 N·m: DIFFERENT
+     2.5    0°      0°      0.0     66.8         -0.1 =      0.0 +       -0.1 +      0.0 +   0.0        0.0
+     2.5    0°      4°      9.7     66.8         14.4 =     -0.6 +       15.1 +      0.0 +   0.0       15.1
+     2.5   10°      0°      0.0     64.6         -8.1 =      0.0 +       -0.1 +     -8.0 +   0.0        0.0
+     2.5   10°      4°     10.0     64.6          9.9 =     -0.8 +       18.6 +     -7.9 +   0.0       18.6
+     2.5   20°      0°      0.0     61.3        -11.4 =      0.0 +       -0.1 +    -11.2 +   0.0        0.0
+     2.5   20°      4°      9.8     61.4         14.0 =     -1.1 +       26.2 +    -11.1 +   0.0       26.1
+     2.5   30°      0°      0.1     60.3        -10.4 =     -0.1 +       -0.1 +    -10.3 +   0.0        0.0
+     2.5   30°      4°      9.2     60.3         26.6 =     -1.1 +       38.0 +    -10.2 +   0.0       37.7
+     2.0   20°      0°      0.0     29.2         -5.4 =      0.0 +       -0.1 +     -5.3 +   0.0        0.0
+     3.0   20°      0°      0.2    105.7        -20.3 =     -0.2 +       -0.2 +    -20.0 +   0.0        0.0
+   mirrored (heel 20°, leeway 4°, moment): 14.0 and 14.4 N·m: same
    at no leeway, whatever moment is left is the sim's whole moment from heel alone (measured keel yachts have one besides the resistance's)
 
 C. HULL + CENTREBOARD + RUDDER centred, 2.5 m/s.  Where the water's side force acts, ahead of the middle of the waterline
    470 dinghy in a towing tank, upright (Masuyama and Ogihara 2020, read from figures): 0.050 lengths at 4° leeway, 0.017 at 10°
    heel  leeway   side N    hull      foils    moment about CoM    ahead of mid-waterline: m    lengths    470
-     0°      4°      322      10        312               79.5                        -0.096     -0.025    0.050
-     0°     10°      827      38        789              196.3                        -0.105     -0.028    0.017
-    20°      4°      307      10        297                7.6                        -0.316     -0.083        -
-   mirrored (upright, leeway 4°, side force): 321.7 and 330.3 N: DIFFERENT
+     0°      4°      320      10        310               79.0                        -0.049     -0.013    0.050
+     0°     10°      817      38        779              192.7                        -0.059     -0.016    0.017
+    20°      4°      311      10        301               52.2                        -0.126     -0.034        -
+   mirrored (upright, leeway 4°, side force): 320.1 and 320.5 N: same
 
 D. SAIL against heel: 14 kn at 10 m, 45° off the bow, boat 2.5 m/s straight, sheet 15°.  About the middle of the waterline
    heel    drive N   side N   force acts: ahead m, leeward m, height m    moment N·m    rise from upright    drive x upright height x sin(heel)    ratio
-     0°        209      379                -0.32,     0.34,     2.78          193                   -                                    -        -
-    10°        202      366                -0.32,     0.82,     2.69          281                  88                                   98     0.90
-    20°        185      336                -0.30,     1.28,     2.55          337                 144                                  177     0.82
-    30°        160      291                -0.29,     1.69,     2.34          354                 161                                  222     0.72
-   mirrored (heel 20°, moment): 336.9 and 339.5 N·m: same
+     0°        209      388                -0.29,     0.34,     2.79          182                   -                                    -        -
+    10°        203      375                -0.28,     0.82,     2.70          271                  89                                   98     0.91
+    20°        186      344                -0.27,     1.28,     2.55          328                 147                                  177     0.83
+    30°        159      296                -0.26,     1.69,     2.34          346                 164                                  222     0.74
+   mirrored (heel 20°, moment): 328.3 and 328.7 N·m: same
    the rise also holds what heel does to the side force's lever and to the force itself; a ratio near 1 means those are small
 
 E. TURNING, upright, board down, rudder centred, no leeway at the centre of mass: the boat is held at a speed and turned at a
    steady rate, as on a rotating arm.  Moments + = bow towards the wind, so a moment that resists the turn is negative.
    Check of the code: the rudder's flow angle should be atan(rate x its distance aft / speed), the turn's own sideways flow there.
    yaw inertia: boat 139 kg·m² + hull added 20 kg·m² (the foils' added mass not included)
-   speed  rate   moment N·m = rudder + board + hull cross-flow + Munk + resistance + rest   rudder angle: sim / geometry   board   N_r N·m·s   time constant s
-    2.5    5°/s      -187 =   -161 +   -25 +      0 +      0 +     0 +     0      3.9° /   3.4°     0.8°       2148     0.07
-    2.5   15°/s      -575 =   -498 +   -73 +     -4 +      0 +     0 +     0     11.5° /  10.2°     2.4°       2197     0.07
-    2.5   30°/s      -718 =   -558 +  -144 +    -16 +      0 +     0 +     0     22.1° /  19.8°     4.7°       1371     0.12
-    1.0    5°/s       -74 =    -64 +   -10 +      0 +      0 +     0 +     0      9.3° /   8.6°     1.9°        846     0.19
-    1.0   15°/s      -147 =   -114 +   -29 +     -4 +      0 +     0 +     0     26.0° /  24.4°     5.5°        562     0.28
-    0.3   15°/s       -76 =    -61 +   -11 +     -4 +      0 +     0 +     0     53.5° /  56.5°    14.9°        289     0.55
-    2.5   15°/s        -4 =      0 +     0 +     -4 +      0 +     0 +     0  (foils off)            -              -         16     9.96
-   mirrored (2.5 m/s, 15°/s, moment): -575.1 and -573.0 N·m: same
+   speed  rate   moment N·m = rudder + board + hull cross-flow + Munk + resistance + hull turning + rest   rudder angle: sim / geometry   board   N_r N·m·s   time constant s
+    2.5    5°/s      -210 =   -162 +   -24 +      0 +      0 +     0 +    -24 +     0      4.0° /   3.4°     0.8°       2410     0.07
+    2.5   15°/s      -646 =   -500 +   -71 +     -4 +      0 +     0 +    -71 +     0     11.7° /  10.2°     2.4°       2469     0.06
+    2.5   30°/s      -858 =   -557 +  -142 +    -15 +      0 +     0 +   -143 +     0     22.4° /  19.8°     4.8°       1639     0.10
+    1.0    5°/s       -82 =    -63 +    -9 +      0 +      0 +     0 +    -10 +     0      9.6° /   8.6°     1.9°        941     0.17
+    1.0   15°/s      -173 =   -113 +   -28 +     -4 +      0 +     0 +    -29 +     0     26.9° /  24.3°     5.8°        662     0.24
+    0.3   15°/s       -77 =    -57 +    -8 +     -4 +      0 +     0 +     -9 +     0     55.8° /  56.4°    17.3°        295     0.54
+    2.5   15°/s       -75 =      0 +     0 +     -4 +      0 +     0 +    -71 +     0  (foils off)            -              -        287     0.55
+   mirrored (2.5 m/s, 15°/s, moment): -646.5 and -646.7 N·m: same
    rudder centre of pressure 1.72 m behind the centre of mass, board +0.41 m ahead (last case)
    time constant = (inertia + added inertia) / N_r: how fast a turn dies out with the rudder centred, if the moment grew in step with the rate
