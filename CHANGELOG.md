@@ -138,6 +138,14 @@ Modelling and benchmark changes, in the order they were made. Repository houseke
   107° (89°) and exit / entry speed falls 0.67 -> 0.49. So the overshoot is not the sailor straightening too late. No
   code or model change. Prompted by a generic sailing-sim checklist; the rest of it was already covered
   (`docs/test-suite.md`, tack comparison).
+- 2026-12-07 Benchmark change: the trim-at-rest check ("Floats level in flat water: pitch", target 0° of the hull mesh's
+  axes) now targets Day and Nixon's (2014) level trim, the attitude where the transom just touches the water (their
+  definition, chosen from sailing experience; no measured trim at rest exists), found on the hull at this boat's displaced
+  volume. The transom point is the lowest centreline vertex where the bottom turns up into the raked transom; that rounded
+  corner spans about 2.5 cm of height, so the target is uncertain by about ±0.5°. Result: target +0.25° bow up, the boat
+  floats at +0.78° (transom 1.6 cm under), error 0.54°, still outside the 0.5° limit (was 0.78° from 0°). Hydrostatics
+  88.6 %, 59/67 (88.4 %). The masses were checked first and not changed: the boat without sailor sits at Day's (2017)
+  swing-test landmark, the forward end of the cockpit (`docs/test-suite.md`). Only hydrostatics was rerun.
 - 2026-12-07 Benchmark change: new hull lines below the waterline (`Hull1` in `Blender/ILCA7.blend` and
   `Assets/Graphics/Models/ILCA7.fbx`; the earlier files in `Blender/backup/`). Ends finer at the waterline (bow 16 %, stern
   30 % narrower at the very ends, fading out over 25 cm of topside), bilges fuller (up to 11 % wider at mid-depth), bottom
