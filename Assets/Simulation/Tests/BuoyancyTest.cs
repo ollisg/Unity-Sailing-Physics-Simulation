@@ -193,7 +193,19 @@ public class BuoyancyTest : MonoBehaviour
         // ---- scorecard: static checks ----
         Add(GLaw, "Archimedes: displaced volume = mass / water density", st.volume, vExpected, 0.005f, true, "m³", 2f);
         Add(GLaw, "Floats level in flat water: heel at hike 0", Mathf.Abs(st.heel), 0f, 0.25f, false, "°");
-        Add(GLaw, "Floats level in flat water: pitch", Mathf.Abs(st.pitch), 0f, 0.5f, false, "°");
+        // Trim at rest: Day and Nixon (2014) define the Laser's level trim as the attitude where the transom just touches the
+        // water (chosen from sailing experience; no measured trim at rest exists). The target is that attitude at this boat's
+        // displaced volume, found on the hull alone (before 2026-12-07 the target was 0°, i.e. the hull mesh's own axes).
+        float touchPitch = TransomTouchPitch(vExpected, out float depthFloating);
+        if (float.IsNaN(touchPitch))
+            Add(GLaw, "Floats level in flat water: pitch", Mathf.Abs(st.pitch), 0f, 0.5f, false, "°");
+        else
+        {
+            Line($"   trim at rest {st.pitch:+0.00;-0.00}° bow up; the transom just touches the water at {touchPitch:+0.00;-0.00}° (Day & Nixon's level trim); " +
+                 $"transom {depthFloating * 100f:+0.0;-0.0} cm below the water as it floats (the rounded corner into the transom spans about 2.5 cm of height, " +
+                 "about ±0.5° of trim: the target is no sharper than that)");
+            Add(GLaw, "Floats at Day & Nixon's level trim (transom just touching): pitch", st.pitch, touchPitch, 0.5f, false, "°");
+        }
         if (_mass != null)
             Add(GLaw, "Whole-boat centre of mass on the centreline at hike 0", Mathf.Abs(_mass.LateralCentreOfMass) * 100f, 0f, 1f, false, "cm");
 
@@ -724,6 +736,80 @@ public class BuoyancyTest : MonoBehaviour
     }
 
     // pitch in degrees (positive = in the direction of `sign`) at which the waterline length at volume vol equals target; NaN if not reached within 15°
+    // Depth (m, + = under water) of the transom's bottom edge on the centreline when the hull, in its current pose, is sunk in
+    // flat water to vol (m³). The edge is found in the hull's own axes: of the vertices within 2 cm of the centreline and in
+    // the aft 30 cm, those in the lower half of that region's height range are the bottom and the face's lower part; the
+    // aftmost of them is on the face (the aftmost vertices of all are the deck's overhanging lip), and the lowest vertex
+    // within 2 cm forward of it is where the bottom turns up into the transom.
+    int _transomVertex = -1;
+    float TransomDepth(float vol)
+    {
+        if (_b.hull == null || _b.hull.sharedMesh == null || !_b.hull.sharedMesh.isReadable) return float.NaN;
+        var verts = _b.hull.sharedMesh.vertices;
+        Transform t = _b.hull.transform;
+        if (_transomVertex < 0)
+        {
+            Vector3 fwd = _b.HullForward.normalized, upH = _b.HullUp.normalized, side = _b.HullSide.normalized, o = transform.position;
+            float aft = float.MaxValue;
+            foreach (var v in verts) aft = Mathf.Min(aft, Vector3.Dot(t.TransformPoint(v) - o, fwd));
+            float hLo = float.MaxValue, hHi = float.MinValue, cLo = float.MaxValue, cHi = float.MinValue;
+            foreach (var v in verts)
+            {
+                Vector3 w = t.TransformPoint(v) - o;
+                if (Vector3.Dot(w, fwd) > aft + 0.3f) continue;
+                float hv = Vector3.Dot(w, upH); hLo = Mathf.Min(hLo, hv); hHi = Mathf.Max(hHi, hv);
+                float c = Vector3.Dot(w, side); cLo = Mathf.Min(cLo, c); cHi = Mathf.Max(cHi, c);
+            }
+            float mid = 0.5f * (hLo + hHi), centre = 0.5f * (cLo + cHi), best = float.MaxValue;
+            for (int i = 0; i < verts.Length; i++)
+            {
+                Vector3 w = t.TransformPoint(verts[i]) - o;
+                float along = Vector3.Dot(w, fwd);
+                if (along > aft + 0.3f || Mathf.Abs(Vector3.Dot(w, side) - centre) > 0.02f || Vector3.Dot(w, upH) > mid) continue;
+                if (along < best) { best = along; _transomVertex = i; }
+            }
+            if (_transomVertex < 0) return float.NaN;
+            // the face is raked and meets the bottom in a rounded corner about 2 cm long: the water first touches the transom at
+            // the lowest centreline vertex within 2 cm forward of the face
+            float lowest = float.MaxValue;
+            for (int i = 0; i < verts.Length; i++)
+            {
+                Vector3 w = t.TransformPoint(verts[i]) - o;
+                float along = Vector3.Dot(w, fwd), hv = Vector3.Dot(w, upH);
+                if (along > best + 0.02f || Mathf.Abs(Vector3.Dot(w, side) - centre) > 0.02f) continue;
+                if (hv < lowest) { lowest = hv; _transomVertex = i; }
+            }
+        }
+        float lo = _b.MeasureFlat(0f, false).lowestBottom, hi = lo + 0.6f;
+        for (int i = 0; i < 40; i++) { float m = 0.5f * (lo + hi); if (_b.MeasureFlat(m, false).volume < vol) lo = m; else hi = m; }
+        return 0.5f * (lo + hi) - t.TransformPoint(verts[_transomVertex]).y;
+    }
+
+    // Pitch (°, + bow up, as HullBuoyancy.PitchDeg) at which the transom's lowest point just touches the water at volume vol;
+    // also the transom's depth in the floating pose. The transform is turned for the calculation and put back at once.
+    float TransomTouchPitch(float vol, out float depthFloating)
+    {
+        Quaternion saved = transform.rotation;
+        depthFloating = TransomDepth(vol);
+        float result = float.NaN;
+        if (!float.IsNaN(depthFloating))
+        {
+            Quaternion level = Quaternion.FromToRotation(_b.HullUp, Vector3.up) * saved;
+            transform.rotation = level;
+            Vector3 axis = _b.HullSide.normalized;
+            float up = (Quaternion.AngleAxis(1f, axis) * _b.HullForward).y > 0f ? 1f : -1f;   // sign that lifts the bow
+            float Depth(float deg) { transform.rotation = Quaternion.AngleAxis(up * deg, axis) * level; return TransomDepth(vol); }
+            float lo = -5f, hi = 5f;                           // the depth grows as the bow lifts
+            if (Depth(lo) < 0f && Depth(hi) > 0f)
+            {
+                for (int i = 0; i < 20; i++) { float mid = 0.5f * (lo + hi); if (Depth(mid) < 0f) lo = mid; else hi = mid; }
+                result = 0.5f * (lo + hi);
+            }
+        }
+        transform.rotation = saved;
+        return result;
+    }
+
     float SolveTrim(Quaternion level, Vector3 axis, float sign, float vol, float target)
     {
         float Lw(float deg)

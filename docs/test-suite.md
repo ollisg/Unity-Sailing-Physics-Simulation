@@ -619,6 +619,12 @@ would need the sailor about 36 cm further forward. Day and Nixon's "level trim" 
 touching), not a measured attitude, and no source gives the trim at rest with the sailor aboard, so the 0° target is
 also an assumption.
 
+Since 2026-12-07 the check targets that definition instead of 0°: the hull alone is pitched, at this boat's displaced
+volume, until the lowest point of the transom (the lowest centreline vertex where the bottom turns up into the raked
+transom; the aftmost vertices are the deck's lip and are skipped) is at the water surface. The rounded corner spans about
+2.5 cm of height, so the target is uncertain by about ±0.5°. First result: target +0.25° bow up, floating +0.78°, transom
+1.6 cm under, 0.54° off (limit 0.5°).
+
 Hand tacks: when the boat is sailed with Boat Controls, `HandTackLogger` records every time the bow comes within 15° of
 the wind, through the wind or stuck: 10 s before to 15 s after, every 0.1 s, with rudder, sheet, sail fill and the yaw
 moment of each force, into `BuoyancyTests/hand_tacks.csv` and a one-line summary in `hand_tacks.txt` (both not in git).

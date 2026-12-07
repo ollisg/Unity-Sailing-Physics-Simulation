@@ -34,11 +34,12 @@ Details: `docs/` (`architecture`, `test-suite`, `hydrodynamics`, `sail-model`), 
   1 all, 2 hydrostatics, 3 sail aero, 4 both buoyancy modes, 5 hydrodynamics, 6 speed, 7 tack, 8 speed variants
   (7 and 8 ungraded), 9 tack comparison with an ILCA 7 study. Probes and held-boat forces have their own menu items.
 - Do not edit files under `Assets/` while in Play. `Logs/Editor.log` holds an access token: do not print it.
-- Baseline grade (within limit). 2026-12-07, hull lines fitted to Day: hydrostatics 88.4 % (59/67), sail aero 96.0 %
+- Baseline grade (within limit). 2026-12-07, hull lines fitted to Day: hydrostatics 88.6 % (59/67; trim target since then the transom-touching attitude), sail aero 96.0 %
   (52/52; tunnel 93.3 %), hydrodynamics 97.1 % (11/11), speed 95.3 % (17/17), tack comparison 65.8 % (3/5). Earlier hull:
   `Blender/backup/`.
-- Open: with the new hull the boat floats 0.78° bow up (limit 0.5°). The boat without sailor agrees with Day's swing test
-  (centre of gravity at the cockpit's forward end); the sailor's seat and the 0° target are assumed (`docs/test-suite.md`).
+- Open: the boat floats 0.78° bow up; Day and Nixon's level trim (transom just touching, now the check's target) is
+  0.25° here (±0.5°, rounded transom corner), so 0.54° off (limit 0.5°). Masses checked against Day's swing test; the
+  sailor's seat is assumed (`docs/test-suite.md`).
 - Open: hydrostatics sometimes reads 83.0 % (56/67, displaced volume +2.8 %; last 2026-12-05). Its report now splits the
   vertical force at rest by script: on 2026-12-07 buoyancy carried all of it and two runs read 86.6 %.
 - Open: Sailor Reaction (`BoatMassModel`, off) conserves momentum but the test sailors, who move instantly, cannot sail
