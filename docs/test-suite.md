@@ -553,7 +553,7 @@ entered from 60 to 95° off the wind at 6 to 8.3 kn, so the turns were larger th
 wind 2.8 to 3.7 kn, lowest after it 0.2 to 2.4 kn (median 0.6), 1.1 to 3.8 kn 5 s later; back to 80 % of entry speed
 in 2 of 5 (8 and 13 s). Most of the loss comes after head to wind. The sail backs from about 45° to -20° of the wind
 (drive -30 to -65 N for about 2 s). Then the sheet is already in (24°) at 1.5 to 2 kn. The sail's side force (about
-300 N) is more than the stalled-free board can give at that speed (about 130 N), so the boat crabs at 30 to 60° of
+300 N) is more than the board can give at that speed before it stalls (about 130 N), so the boat crabs at 30 to 60° of
 board attack, and the sail's 60 to 200 N·m of weather helm needs the rudder at 35°, itself stalled at 50 to 88°. The
 same physics would hold for a real boat sheeted in before it has speed; easing for the first seconds was not tried.
 Unity check: moving `Rigidbody.centerOfMass` keeps the centre of mass's velocity, so the hull's points change speed by
