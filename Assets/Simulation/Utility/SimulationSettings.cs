@@ -42,7 +42,7 @@ public class SimulationSettings : ScriptableObject
     [Header("Hull")]
     [Tooltip("Tank: the Laser's towing-tank data. General: forces from the hull mesh's faces (works for any hull; plane " +
              "buoyancy mode only). See HullModel.")]
-    public HullModel hullModel = HullModel.Tank;
+    public HullModel hullModel = HullModel.General;
 
     [Header("Columns mode")]
     [Range(2, 24)] public int lengthColumns = 20;

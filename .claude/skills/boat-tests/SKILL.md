@@ -13,7 +13,8 @@ background runs. Baseline grades and open issues are in `CLAUDE.md`; what each c
 1. `git status`: know what is already modified, because runs overwrite tracked files.
 2. `ls TestResults/*.flag`: there should be none. A leftover `hydro_waves_only.flag` is never deleted, is hidden from
    git, and makes every later hydrodynamics run (including Run All) skip the calm-water checks.
-3. `Assets/Resources/SimulationSettings.asset` overrides the boat at Play. Baselines: `useWingSail: 1`, `mode: 1` (Plane).
+3. `Assets/Resources/SimulationSettings.asset` overrides the boat at Play. Baselines: `useWingSail: 1`, `mode: 1` (Plane),
+   `hullModel: 1` (General, since 2026-12-08; 0 = Tank).
 4. Tell the author which run is starting and how long it takes.
 
 ## Start (verified 2026-12-05 with flag 1)

@@ -49,11 +49,11 @@ Code paths are under `Assets/Simulation/`.
 | Centreboard and rudder | Small wings with lift, drag and stall; area and chord from the meshes | `Water/FoilForces` | Theory; sizes measured on the meshes (rudder force within 2 to 4 % of Finn tank data) | Held-boat forces (rudder) |
 | Rig in the water | Sail and mast float and drag when capsized | `Water/RigWaterContact` | Assumed coefficients | Capsize drill (video, not graded) |
 
-### General hull model (switch, since 2026-12-08)
+### General hull model (the default since 2026-12-08)
 
 `SimulationSettings > Hull Model = General` replaces resistance, planing, the hull as a wing and turning resistance above
 with forces worked out from the hull mesh alone (`Water/HullFaceForces`, `Water/ThinShipHull`; details in
-[`hydrodynamics.md`](hydrodynamics.md), section 7). Default: Tank.
+[`hydrodynamics.md`](hydrodynamics.md), section 7). **Default since 2026-12-08**; Tank is kept for comparison.
 
 | Model | In one line | Basis | Checked by |
 | --- | --- | --- | --- |

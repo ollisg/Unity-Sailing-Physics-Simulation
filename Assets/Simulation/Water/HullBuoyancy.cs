@@ -44,7 +44,7 @@ public class HullBuoyancy : MonoBehaviour, GerstnerWaveController.IFoamEmitter, 
     public BuoyancyMode mode = BuoyancyMode.Columns;
     [Tooltip("Tank: HullHydrodynamics from the Laser's tank data. General: HullFaceForces from the hull mesh (plane mode). " +
              "Set from SimulationSettings at Play.")]
-    public HullModel hullModel = HullModel.Tank;
+    public HullModel hullModel = HullModel.General;
     /// <summary>The general hull model is in charge of the moving-water forces (needs plane mode and hydrodynamics).</summary>
     public bool GeneralHull => hullModel == HullModel.General && useHydrodynamics && mode == BuoyancyMode.Plane;
     [Tooltip("Optional. If empty, Resources/SimulationSettings is used when it exists. Its values (sail model, buoyancy mode and grid) replace the ones on the boat when Play starts.")]

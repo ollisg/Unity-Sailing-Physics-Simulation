@@ -17,8 +17,8 @@ Docs: `docs/physics-overview.md` (every model with its basis), `architecture.md`
 - One boat Rigidbody, 0.02 s step. Script order (attributes only): BoomRig -200, SailCloth -150, BoatMassModel -100,
   HullBuoyancy -50, FoilForces -40, Windage -35, HullHydrodynamics -30, HullFaceForces -28, RigWaterContact 0,
   AddedMass 10000 (last).
-- Hull Model (SimulationSettings): Tank (default, Laser tank data) or General (from the mesh and thin-ship theory, any
-  hull; 2026-12-08: hydrodynamics 84.2 %, speed 94.0 %, tack 65.7 %; bow up 1° early at 5 to 7 kn; `hydrodynamics.md` §7).
+- Hull Model (SimulationSettings): General (default since 2026-12-08, author's choice: from the mesh and thin-ship
+  theory, any hull; bow up 1° early at 5 to 7 kn; `hydrodynamics.md` §7) or Tank (Laser tank data, kept for comparison).
 - All-up 167 kg (80 kg sailor, 5 kg clothing). Depowering: sheet, Flat (E / Q), Twist (C / Z). Windage is modelled.
 - The sail luffs between 10° and 0° of attack (chosen) and refills with a 0.3 s time constant (assumed).
 - `Assets/Resources/SimulationSettings.asset` (wing/cloth sail, buoyancy mode) overrides the components at Play.
@@ -49,9 +49,9 @@ Docs: `docs/physics-overview.md` (every model with its basis), `architecture.md`
   1 all, 2 hydrostatics, 3 sail aero, 4 both buoyancy modes, 5 hydrodynamics, 6 speed, 7 tack, 8 speed variants
   (7 and 8 ungraded), 9 tack comparison with an ILCA 7 study. Probes and held-boat forces have their own menu items.
 - Do not edit files under `Assets/` while in Play. `Logs/Editor.log` holds an access token: do not print it.
-- Baseline grade (within limit), 2026-12-08 after the reorganisation: hydrostatics 92.5 % (67/67), sail aero 96.0 %
-  (52/52; tunnel 93.3 %), hydrodynamics 97.3 % (11/11), speed 95.3 % (17/17), tack comparison 56.0 % (2/5; stiff sailor
-  before the turn, `TackTest > Stiff Approach`, author's choice; 49.4 % with the gentle one). Acceleration probe: 8.7 s / 11.1 s to 80 %.
+- Baseline grade (within limit), 2026-12-08, General hull: hydrostatics 92.5 % (67/67), sail aero 96.0 % (52/52;
+  tunnel 93.3 %), hydrodynamics 84.2 % (9/11: tow at 6 and 7 kn, trim), speed 94.0 % (15/17), tack comparison 65.7 %
+  (2/5). Tank hull the same day: hydrodynamics 97.3 %, speed 95.3 %, tack 56.0 %. Acceleration probe (Tank): 8.7 / 11.1 s.
 - Most checks are calibration (models were built or fitted from the same data). Do not call it validation.
 - Hull shape is fitted to every hydrostatics check (`Blender/archive/hull_lines_2026-12-07b/`), each near 0.95 of its
   limit. Sailor Reaction (`BoatMassModel`, off): with it on the tack comparison falls (more sideways slide).

@@ -7,6 +7,11 @@ Code: `Simulation/Water/HullBuoyancy.cs` (floating), `HullHydrodynamics.cs` (mov
 water), `FoilForces.cs` (board and rudder), `Environment/GerstnerWaveController.cs` (the water under the hull).
 Switch: **Hull Buoyancy > Use Hydrodynamics**. Off gives the earlier model, for comparison.
 
+**Two hull models (since 2026-12-08).** Sections 1 to 6 describe the **Tank** model, built on the Laser's towing-tank
+data. The default is now the **General** model (section 7), which works the same forces out from the hull mesh with
+thin-ship theory, so it also works for other boats; buoyancy, added mass and radiation damping are shared. Switch:
+`SimulationSettings > Hull Model`.
+
 ## The earlier model, and why it was not enough
 
 Buoyancy plus a linear drag on each hull column. Three things were missing:
@@ -240,7 +245,8 @@ grow below it). Without it, waves could pump the boat into a stern-standing atti
 Everything above is built on the Laser's towing-tank data, so it works for the Laser only. The general hull model
 (`Water/HullFaceForces.cs`, `Water/ThinShipHull.cs`) works out the same forces from the hull mesh alone, so another
 boat needs only its mesh and mass. The Laser's tank data then **test** it instead of feeding it. Switch:
-`Assets/Resources/SimulationSettings.asset` > **Hull Model** = General (plane buoyancy mode). Default: Tank.
+`Assets/Resources/SimulationSettings.asset` > **Hull Model** = General (plane buoyancy mode). The default since 2026-12-08 (author's choice); Tank,
+sections 1 to 6, stays for comparison.
 
 Kept as they are: buoyancy (section 0 of `HullBuoyancy`), added mass (2), radiation damping (3), wave excitation (4).
 Replaced: resistance (1), planing (5), the hull as a wing and its turning resistance (6), the columns' cross-flow drag.
