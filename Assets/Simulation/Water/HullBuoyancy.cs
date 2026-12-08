@@ -214,6 +214,12 @@ public class HullBuoyancy : MonoBehaviour, GerstnerWaveController.IFoamEmitter, 
         foreach (var p in w) { float dx = p.x - mean.x, dz = p.z - mean.z; cxx += dx * dx; czz += dz * dz; cxz += dx * dz; }
         float ang = 0.5f * Mathf.Atan2(2f * cxz, cxx - czz);
         Vector3 fwd = new Vector3(Mathf.Cos(ang), 0f, Mathf.Sin(ang));
+        // The long axis has no direction of its own (which end the formula picks depends on the mesh's vertices). The bow is
+        // the boat object's own forward (+z), as the boat is modelled (2026-12-08: a simplified hull came out stern first).
+        Vector3 boatFwd = Vector3.ProjectOnPlane(transform.forward, Vector3.up);
+        if (boatFwd.sqrMagnitude > 1e-6f && Vector3.Dot(fwd, boatFwd) < 0f) fwd = -fwd;
+        if (boatFwd.sqrMagnitude > 1e-6f && Mathf.Abs(Vector3.Dot(fwd, boatFwd.normalized)) < 0.7f)
+            Debug.LogWarning("HullBuoyancy: the hull's long axis is far from the boat's forward (+z); check which end is the bow.", this);
         Vector3 up = Vector3.up;
         if (_cols != null) { fwd = HullForward; up = HullUp; } // rebuilding: keep the hull's own frame, even if heeled
         Vector3 side = Vector3.Cross(up, fwd);

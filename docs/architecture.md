@@ -42,6 +42,12 @@ parts, so hiking or swinging the boom changes how the boat heels and rolls. Swit
 
 `Assets/Resources/SimulationSettings.asset` (sail model, buoyancy mode, hull model, grid counts) overrides the components at Play.
 
+**Physics hull.** The water sees `Hull Buoyancy > Hull`. Since 2026-12-08 that is `PhysicsHull`, an invisible copy of
+`Graphics/Models/ILCA7simplifiedhull.fbx` (about 600 triangles) next to the visual `Hull1` (about 13,000), which stays
+for the picture and the mass model's hull shell. Switch with **Tools > Boat > Physics Hull** (simplified or Hull1; it
+saves the scene). A physics hull must be closed below the deck and sit where the visual hull is. The bow is the boat
+object's +z: the long axis of the mesh gives no direction (a mirrored mesh came out stern first until this was fixed).
+
 ## Folders and assemblies
 
 Code lives in `Assets/Simulation/`, grouped by what the physics is about. Three assemblies (since 2026-12-08), so an edit

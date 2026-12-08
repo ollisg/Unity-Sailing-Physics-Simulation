@@ -299,6 +299,15 @@ Modelling and benchmark changes, in the order they were made. Repository houseke
   133° (113°), helm 3.38° (3.20). Acceleration probe: 80 % of speed after 8.7 s from 1 kn at 45° (7.1) and 11.1 s from
   0.5 kn at 25° (10.3); settled speed unchanged. No model physics changed. Not repeated: tack test, speed variants,
   helm probe (its sailor is unchanged), held-boat forces, sailing probe.
+- 2026-12-08 Benchmark change: the author's simplified hull (`Graphics/Models/ILCA7simplifiedhull.fbx`, 604 triangles,
+  mirrored in its file) is the physics hull: buoyancy and the general hull model use it, the visual `Hull1` stays for
+  the picture and the mass model. New menu Tools > Boat > Physics Hull (`Boat/Editor/PhysicsHullSetup.cs`) switches
+  between the two and saves the scene; the FBX is imported readable. Fix found on the way: `HullBuoyancy` took the bow
+  from the sign of the mesh's long axis, which the formula does not fix; with the simplified mesh the boat was stern
+  first (sail aerodynamics 46.1 %, hydrostatics measured from the stern). The bow is now the boat object's +z. Results
+  with the simplified hull: hydrostatics 91.9 % (64/67; Cp 0.58, Cm 0.69, heel moment 170 N·m just outside), sail
+  aerodynamics 95.8 % (52/52), hydrodynamics 84.8 % (9/11), speed 94.5 % (16/17), tack comparison 66.0 % (3/5). Not
+  repeated: tack test, speed variants, probes, the visual hull after the bow fix (its axis already pointed forward).
 - 2026-12-08 Benchmark change: the General hull model is the default (`SimulationSettings > Hull Model`, author's
   choice); Tank stays for comparison. Run All with it: hydrostatics 92.5 % (67/67) and sail aerodynamics 96.0 % (52/52),
   as with Tank; hydrodynamics 84.2 % (9/11). Speed 94.0 % (15/17) and tack comparison 65.7 % (2/5) from the runs below
