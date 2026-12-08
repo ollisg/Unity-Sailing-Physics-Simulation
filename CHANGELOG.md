@@ -299,6 +299,13 @@ Modelling and benchmark changes, in the order they were made. Repository houseke
   133° (113°), helm 3.38° (3.20). Acceleration probe: 80 % of speed after 8.7 s from 1 kn at 45° (7.1) and 11.1 s from
   0.5 kn at 25° (10.3); settled speed unchanged. No model physics changed. Not repeated: tack test, speed variants,
   helm probe (its sailor is unchanged), held-boat forces, sailing probe.
+- 2026-12-08 General hull model: sinkage and trim from thin-ship theory (`HullFaceForces > Wave Trim`, on;
+  `Water/ThinShipHull.cs`, was `MichellResistance.cs`). The same centre-plane sources as Michell's integral give the
+  pressure on the wet hull, double-body part plus free-surface part, as a vertical force and bow-up moment against
+  speed (theory, nothing fitted). Check: its drag has Michell's sign and size. With the general hull: hydrodynamics
+  84.2 % (9/11; was 78.5 %; tow −12 to +3 %, bow up 1° early at 5 to 7 kn, sinks 1.9 cm at 5 kn), speed 94.0 % (15/17;
+  was 91.0 %; tank model 95.3 %), tack comparison 65.7 % (2/5; course change 88°). Default stays Tank, unchanged. Not
+  run with it: hydrostatics, sail aerodynamics, held-boat forces, helm probe, tack test, probes.
 - 2026-12-08 General hull model, a switch (`SimulationSettings > Hull Model`, default Tank = unchanged): the hull's
   moving-water forces from the hull mesh alone, for any hull (`Water/HullFaceForces.cs`, `Water/MichellResistance.cs`;
   `docs/hydrodynamics.md` section 7). Per-face friction (ITTC 1957), per-face cross-flow push and suction (push 1 theory,

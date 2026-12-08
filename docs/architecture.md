@@ -22,7 +22,7 @@ the boat: ONE Rigidbody, 0.02 s step; force scripts run in this order every step
     -40  FoilForces        centreboard and rudder as small wings
     -35  Windage           wind drag on hull topsides, mast and sailor
     -30  HullHydrodynamics resistance, trim, planing, damping, side force, Munk, turning resistance
-    -28  HullFaceForces    general hull model (switch): the same from the mesh's faces, Michell, slender body
+    -28  HullFaceForces    general hull model (switch): the same from the mesh's faces and thin-ship theory
       0  RigWaterContact   rig in the water (capsize)
   10000  AddedMass         last: the water's inertia, solved implicitly on the sum of the forces above
   10001  HelmTapAfterAll   diagnostics read what the step added up to (HelmTap*, RigidbodyCheck)
@@ -57,7 +57,7 @@ recompiles only its own part and the tests cannot creep into the simulation:
 | --- | --- | --- |
 | `Boat/` | `BoatMassModel`, `MassSource`, `MassMath`, `SailorMassModel` | Mass, centre of mass and inertia of the whole boat; sailor segments (Winter 2009 after Dempster 1955) |
 | `Air/` | `SailWing`, `BoomRig`, `SailCloth`, `SailClothNative`, `Windage` | Sail force (wing model, [notes](sail-model.md)), boom dynamics and sheet, cloth shape, wind drag on hull, mast and sailor |
-| `Water/` | `HullBuoyancy`, `HullHydrodynamics`, `HullFaceForces`, `MichellResistance`, `FoilForces`, `AddedMass`, `RigWaterContact` | Buoyancy, hull resistance and motions from tank data ([notes](hydrodynamics.md)) or from the mesh (general model, switch), foils, added mass, rig in the water |
+| `Water/` | `HullBuoyancy`, `HullHydrodynamics`, `HullFaceForces`, `ThinShipHull`, `FoilForces`, `AddedMass`, `RigWaterContact` | Buoyancy, hull resistance and motions from tank data ([notes](hydrodynamics.md)) or from the mesh (general model, switch), foils, added mass, rig in the water |
 | `Environment/` | `WeatherController`, `GerstnerWaveController`, `WaterClipmap`, `WaterGridMesh`, `WaterFloater`, `WindParticles` | Wind, sea state and its surface meshes, a test floater, wind streaks |
 | `Controls/` | `BoatControls`, `AutoSailor`, `PolarDiagramHUD`, `HandTackLogger` | Keyboard and gamepad, the automatic sailor, live polar diagram, hand-tack log |
 | `Diagnostics/` | `RigidbodyCheck`, `RigidbodyCheckStart`, `HelmTap`, `HelmTapAfter*` | Runtime instruments: Unity adds no force of its own; force and moment taps between the force scripts |

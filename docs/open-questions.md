@@ -58,12 +58,13 @@ Findings behind each item are in [`results-log.md`](results-log.md); model chang
 
 ## General hull model
 
-- Trim at speed: the hull's own wave system (stern in its trough) is not modelled, so the general model stays 1 to 3°
-  bow down at 15 to 18 kn where the tank shows 3° bow up at 9 kn.
+- Trim: with thin-ship sinkage and trim the bow comes up about 1° too early at 5 to 7 kn (right at 9 kn); resistance is
+  10 to 12 % low at 6 and 7 kn. Thin-hull assumption (a Laser is beamy) and no feedback of trim into the flow are the
+  likely causes; not separated.
 - Planing lift: the slender-body vertical term dives the bow (destabilising pitch moment with a rigid-wall surface);
   needs a free-surface version.
-- Michell over-predicts the 5 kn hump by about 60 % (+35 % of the total); upwind legs are 4 to 8 % slower than with the
-  tank model.
+- Michell alone over-predicts the 5 kn hump by about 60 % against the tank's residuary resistance; with the trim the
+  towed total is within −12 to +3 %.
 
 ## Assumed and not checked
 

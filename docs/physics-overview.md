@@ -52,14 +52,15 @@ Code paths are under `Assets/Simulation/`.
 ### General hull model (switch, since 2026-12-08)
 
 `SimulationSettings > Hull Model = General` replaces resistance, planing, the hull as a wing and turning resistance above
-with forces worked out from the hull mesh alone (`Water/HullFaceForces`, `Water/MichellResistance`; details in
+with forces worked out from the hull mesh alone (`Water/HullFaceForces`, `Water/ThinShipHull`; details in
 [`hydrodynamics.md`](hydrodynamics.md), section 7). Default: Tank.
 
 | Model | In one line | Basis | Checked by |
 | --- | --- | --- | --- |
 | Face friction | Water sliding along each wet face (ITTC 1957 line) | Theory | Tow test: within about 2 % of the tank's friction |
 | Face cross-flow | Push and suction from water crossing the hull | Theory (push), chosen (suction 0.5) | Tack comparison |
-| Michell wave-making | Wave energy from the hull's half-breadths | Theory | Tow test: +35 % at 5 kn, within 6 % from 7 kn |
+| Michell wave-making | Wave energy from the hull's half-breadths | Theory | Tow test with trim: −12 to +3 % from 2 to 9 kn |
+| Thin-ship sinkage and trim | The same flow's pressure on the hull: suction, and the stern in its own wave trough | Theory | Tow test: sinks 1.9 cm at 5 kn, bow up 1° early at 5 to 7 kn, right at 9 kn |
 | Slender-body side force | Water momentum along the hull | Theory | Not yet (held-boat forces) |
 | Slender-body vertical lift | The same, up and down | Theory; off (destabilising) | Speed test |
 
