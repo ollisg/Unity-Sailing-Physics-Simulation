@@ -8,7 +8,7 @@ using UnityEngine;
 /// Records the boat when sailed by hand each time its bow comes within <see cref="nearWindDeg"/> of the wind: a tack, or
 /// a boat stuck in irons. Each event runs from <see cref="beforeSeconds"/> before the bow enters that band to
 /// <see cref="afterSeconds"/> after it last leaves it (at most <see cref="maxSeconds"/>), and is appended to
-/// BuoyancyTests/hand_tacks.csv (every 0.1 s) with a one-line summary in hand_tacks.txt. Off while the tests run
+/// TestResults/hand_tacks.csv (every 0.1 s) with a one-line summary in hand_tacks.txt. Off while the tests run
 /// (they switch Boat Controls off). Reads only; applies no force.
 /// Yaw moments (N·m, Unity's y) are read from the force taps between the scripts, as the tack test does: rig (BoomRig and
 /// SailCloth together), mass model, hull crossflow (HullBuoyancy: its upthrust is vertical and turns nothing, so this is its
@@ -24,7 +24,7 @@ public class HandTackLogger : MonoBehaviour
     [Min(1f)] public float afterSeconds = 15f;
     [Min(10f)] public float maxSeconds = 90f;
 
-    const float Knot = 0.514444f, Every = 0.1f;
+    const float Knot = Physical.Knot, Every = 0.1f;
     static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
     const string Header = "tack,t_s,time,twa_deg,speed_kn,forward_kn,yaw_rate_deg_s,rudder_deg,rudder_attack_deg,board_attack_deg,heel_deg,hike," +
                           "sheet_deg,boom_deg,sail_fill,flat,twist,auto_sailor,auto_trim," +
@@ -124,7 +124,7 @@ public class HandTackLogger : MonoBehaviour
     void Finish()
     {
         _active = false;
-        string dir = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "BuoyancyTests"));
+        string dir = ProjectPaths.Results;
         Directory.CreateDirectory(dir);
         string csv = Path.Combine(dir, "hand_tacks.csv"), txt = Path.Combine(dir, "hand_tacks.txt");
         if (File.Exists(csv))

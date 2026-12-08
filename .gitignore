@@ -83,7 +83,7 @@ crashlytics-build.properties
 *.blend2
 /Claude outputs/
 Blender/_to_delete/
-BuoyancyTests/*.flag
+TestResults/*.flag
 
 # Research material: this repo is PUBLIC. Third-party papers, theses, videos and
 # the thesis plan stay on disk only (back them up elsewhere). Only own analysis
@@ -102,4 +102,4 @@ BuoyancyTests/*.flag
 /.claude/agent-memory-local/
 /CLAUDE.local.md
 __pycache__/
-BuoyancyTests/hand_tacks*
+TestResults/hand_tacks*

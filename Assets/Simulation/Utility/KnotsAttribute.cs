@@ -7,7 +7,7 @@ using UnityEngine;
 public class KnotsAttribute : PropertyAttribute
 {
     /// <summary>Metres per second in one knot.</summary>
-    public const float MsPerKnot = 0.514444f;
+    public const float MsPerKnot = Physical.Knot;
 
     /// <summary>Smallest allowed value (m/s).</summary>
     public readonly float min;

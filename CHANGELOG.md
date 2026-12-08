@@ -285,6 +285,20 @@ Modelling and benchmark changes, in the order they were made. Repository houseke
   script (two new taps, `HelmTapAfterRig`, `HelmTapAfterMass`): buoyancy 1638 N, every other script 0; two runs 86.6 %,
   57/67, displaced volume 0.0 % (the 83.0 % failure did not recur). Not repeated: sail aerodynamics, hydrodynamics,
   speed, speed variants, probes.
+- 2026-12-08 Benchmark change: one automatic sailor (`Controls/AutoSailor.cs`) replaces the five copies in `SpeedTest`,
+  `TackTest`, `AccelProbe`, `HelmProbe` and Boat Controls' auto-trim, whose gains had drifted apart (the acceleration
+  probe said "as the tack test after its turn" but still used that sailor's old 0.08 / 0.03 gains). Steering, hiking,
+  depowering (Day's order) and the leeward heel are shared; gains are chosen, named (`HikeGains.Gentle`: 0.015 per
+  degree, 0.005 per °/s, 0.02 built-up, 1.8 per s) and shown per test in `docs/test-suite.md`. The helm probe keeps its
+  stiff sailor (it only holds a set heel); Boat Controls keeps its own hiking. Switch `TackTest > Stiff Approach` (off)
+  restores the tack tests' earlier sailor before the turn. Runs: with the switch on every grade repeats the baseline
+  (hydrostatics 92.5 % 67/67, sail aerodynamics 96.0 % 52/52, hydrodynamics 97.3 % 11/11, speed 95.3 % 17/17 with the
+  same speeds, tack comparison 56.0 % 2/5, graded tack identical). With it off (now): **tack comparison 49.4 %, 1/5**:
+  the gentle sailor sits the boat flat (heel -0.5°, was +2.4°) and the approach falls into the slow, high state
+  (3.5 kn at 33.6° off the wind, was 4.1 kn at 35.3°); entry 1.82 m/s (2.15), exit / entry 0.43 (0.51), course change
+  133° (113°), helm 3.38° (3.20). Acceleration probe: 80 % of speed after 8.7 s from 1 kn at 45° (7.1) and 11.1 s from
+  0.5 kn at 25° (10.3); settled speed unchanged. No model physics changed. Not repeated: tack test, speed variants,
+  helm probe (its sailor is unchanged), held-boat forces, sailing probe.
 
 
 - 2026-12-04 Camera rewritten (`MainCamera`): it now swings round behind the bow (some course over ground, a lead into turns), so it no longer ends up beside or in front of the boat after a tack. The look-ahead is in metres from seconds of travel (2 to 10 m), the distance grows to keep every target on screen, and buoys, start pins and the goal near the boat and ahead are added and faded out automatically. Right mouse drag looks around, scroll zooms. No effect on the physics or tests.
@@ -293,5 +307,14 @@ Modelling and benchmark changes, in the order they were made. Repository houseke
 
 - 2026-12-02 Performance pass at 120 fps (details and numbers in `docs/performance.md`): `PerfProbe` / `PerfMarkers` / `Tools > Boat > Perf > Build Probe Player` for measuring in a fullscreen player; `RigWaterContact` skips water lookups above the highest wave; wave sampling on a packed wave list; sail cloth solver and drawn mesh on Burst (`SailCloth.useBurst`, `SailClothNative`); foam map advanced at `foamUpdateRate` (60 Hz) instead of every frame; HUD text and styles cached. Physics step 4.4 to 1.9 ms, cloth mesh 1.0 to 0.06 ms per frame, no more dropped frames at a 120 fps cap.
 
+- 2026-12-08 Reorganisation, no change to any result (Run All, speed and tack comparison repeated, see above):
+  scripts grouped by physics in `Assets/Simulation/` (`Mass/` split into `Boat/` and `Air/`; Rigidbody check and
+  helm taps to `Diagnostics/`); three assemblies (`Sailing.Simulation`, `Sailing.Tests`, `Sailing.Editor`); shared
+  constants in `Utility/Physical.cs` (water and air density, viscosity, gravity, knot: these were separate Inspector
+  fields in up to three scripts, all equal; the test floater used fresh water, now sea water) and folders in
+  `Utility/ProjectPaths.cs`. `BuoyancyTests/` became `TestResults/` (54 one-off outputs to `TestResults/archive/`),
+  `ReferenceData/` and `tools/`; `reports/` and `research_notes/` moved to `docs/research/`. Docs: `physics-overview.md`
+  gives every model its basis and check; `test-suite.md` now says how the tests work and its dated results moved
+  unchanged to `results-log.md`; open items from `CLAUDE.md` to `open-questions.md`; `architecture.md` rewritten.
 - 2026-12-02 Repository tidy-up: README, `docs/`, `CITATION.cff`; ignore rules for `.DS_Store`, `.idea/`, `*.blend1` and `ResearchMaterial/` (third-party papers stay out of the public repo); one-off Blender scripts moved to `Blender/archive/`; `TEST_SUITE.md` moved to `docs/test-suite.md`; seven loose scripts moved from `Assets/` into `Simulation/Environment` and `Simulation/Utility`, and the test implementations and menus into `Simulation/Tests` (GUIDs unchanged).
 - 2026-12-05 Claude Code project skills in `.claude/skills/` (`boat-tests`, `boat-model-change`, `boat-add-test`, `boat-record-change`), with rules in `CLAUDE.md` for using and extending them; background in `reports/Claude skills for sailing sim repo.md`. Run All repeated on the then current code while writing the test skill (344 s): hydrostatics 86.6 % (57/67), sail aerodynamics 96.0 % (53/53, tunnel 93.8 %), hydrodynamics 97.1 % (11/11), all as on 2026-12-04. No model change.

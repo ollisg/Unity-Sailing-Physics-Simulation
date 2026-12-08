@@ -3,7 +3,7 @@
 What the wind does to the sail, how it is modelled here, and how much to trust it. Written to learn from: each section
 gives the idea first, then the formula, then what is assumed.
 
-Code: `Simulation/Mass/SailWing.cs` (the force law), `BoomRig.cs` (where it acts, boom swing), `SailCloth.cs` (applies
+Code: `Simulation/Air/SailWing.cs` (the force law), `BoomRig.cs` (where it acts, boom swing), `SailCloth.cs` (applies
 it to the boat; the cloth itself is now only the picture).
 Switch: **Use Wing Sail** in `Assets/Resources/SimulationSettings`. Off gives the earlier model (pressure on each cloth triangle), for
 comparison.
@@ -168,7 +168,7 @@ depowering with flat and twist and depowering with the sheet alone gave the same
 heel). So in this sim they are another way to hold the boat down, with the sheet left in; they are not faster. Whether
 they widen the narrow sheet range below enough for the keyboard has not been tried by hand.
 
-## 6. Wind on everything else (`Mass/Windage.cs`)
+## 6. Wind on everything else (`Air/Windage.cs`)
 
 Hull topsides, mast and sailor are in the wind too. Each is a drag area (drag coefficient × projected area):
 
@@ -249,7 +249,7 @@ What this means and where it is weak:
 | Where the mast bend comes out | boom 25 to 70° | Assumed |
 | Sail force for the full bend | 300 N | Assumed |
 
-`BuoyancyTests/reference/fit_sail_wing.py` is a copy of the force law in Python: it prints the tables below without
+`tools/fit_sail_wing.py` is a copy of the force law in Python: it prints the tables below without
 Unity, and `--refit` repeats the fit of the upwind numbers. Keep it in step with `SailWing.cs`.
 
 ## How it is checked
@@ -341,7 +341,7 @@ Calculated from the force law and the righting curve (close-hauled, 5.3 kn boat 
 coefficient of about 1.3, and the sail goes from there to almost nothing within a narrow range of boom angles. In practice
 heel takes some load off, so the values the automatic sailor settled on are 2 to 3° less.
 
-Measured in the sim (`BuoyancyTests/strong_wind_report.txt`):
+Measured in the sim (`TestResults/archive/strong_wind_report.txt`):
 
 - Flat water, automatic sailor, close-hauled: no capsize at 16 / 20 / 25 / 30 kn with the sheet at 24 / 27 / 30 / 31°
   and full hike (5.6 / 5.6 / 5.2 / 4.6 kn, largest heel 16°). Broad reach at 16 and 25 kn: upright, 5.9 and 9.9 kn.

@@ -27,7 +27,7 @@ public enum TestCategory { All = 0, Hydrostatics = 1, SailAerodynamics = 2, Buoy
 /// boat controls (keyboard, wind dial) are switched off so nothing can disturb the environment.
 /// To add a category: write an IEnumerator like Hydrostatics(), start it from RunSuite, and give it an environment.
 /// Left out on purpose: the capsize drill (a comparison with a video, no pass/fail), which has its own menu item.
-/// Results: Console + BuoyancyTests/suite_report.txt and suite_history.csv (the individual test files are still written).
+/// Results: Console + TestResults/suite_report.txt and suite_history.csv (the individual test files are still written).
 /// </summary>
 [DisallowMultipleComponent]
 [AddComponentMenu("Sailing/Boat Test Suite")]
@@ -62,7 +62,7 @@ public class BoatTestSuite : MonoBehaviour
     static void Bootstrap()
     {
         int req = PlayerPrefs.GetInt(RequestKey, 0);
-        string flag = System.IO.Path.Combine(Application.dataPath, "..", "BuoyancyTests", "run_suite.flag");   // drop a file with 1 (all), 2 (hydrostatics), 3 (aerodynamics) 4 (hydrostatics in both buoyancy modes, columns vs plane) 5 (hydrodynamics), 6 (speed), 7 (tack), 8 (speed variants) or 9 (tack comparison with a study) to run on the next Play
+        string flag = System.IO.Path.Combine(ProjectPaths.Results, "run_suite.flag");   // drop a file with 1 (all), 2 (hydrostatics), 3 (aerodynamics) 4 (hydrostatics in both buoyancy modes, columns vs plane) 5 (hydrodynamics), 6 (speed), 7 (tack), 8 (speed variants) or 9 (tack comparison with a study) to run on the next Play
         if (req <= 0 && File.Exists(flag)) { int.TryParse(File.ReadAllText(flag).Trim(), out req); File.Delete(flag); }
         if (req <= 0) return;
         PlayerPrefs.DeleteKey(RequestKey); PlayerPrefs.Save();
@@ -153,7 +153,7 @@ public class BoatTestSuite : MonoBehaviour
     // Writes report_<mode>.txt and scorecard_<mode>.csv for each run and mode_comparison.csv with the two side by side.
     IEnumerator ModeComparison()
     {
-        string dir = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "BuoyancyTests"));
+        string dir = ProjectPaths.Results;
         var origMode = _hull.mode;
         var modes = new[] { BuoyancyMode.Columns, BuoyancyMode.Plane };
         var cards = new List<List<List<string>>>();
@@ -349,7 +349,7 @@ public class BoatTestSuite : MonoBehaviour
 
     void WriteReport(TestCategory which)
     {
-        string dir = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "BuoyancyTests"));
+        string dir = ProjectPaths.Results;
         Directory.CreateDirectory(dir);
         float secs = Time.realtimeSinceStartup - _t0;
 
@@ -374,7 +374,7 @@ public class BoatTestSuite : MonoBehaviour
             foreach (var l in r.envLines) Line(l);
         }
         Line("");
-        Line("Details: BuoyancyTests/report.txt (hydrostatics), sail_wind_report.txt (sail aerodynamics), hydro_report.txt (hydrodynamics), speed_report.txt (speed), tack_report.txt (tack), tack_paper_report.txt (tack comparison)");
+        Line("Details: TestResults/report.txt (hydrostatics), sail_wind_report.txt (sail aerodynamics), hydro_report.txt (hydrodynamics), speed_report.txt (speed), tack_report.txt (tack), tack_paper_report.txt (tack comparison)");
         if (hy != null && prev != null && prev.Length >= 4 && prev[1].Length > 0)
             Line($"   hydrostatics last time: grade {prev[3]} %, {prev[1]}/{prev[2]} checks within limit");
         if (ae != null && prev != null && prev.Length >= 6 && prev[4].Length > 0)

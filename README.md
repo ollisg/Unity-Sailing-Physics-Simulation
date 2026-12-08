@@ -6,7 +6,7 @@ The boat, sailor and sail are modelled from scratch: a Gerstner-wave ocean that 
 
 ## Status
 
-Work in progress. Hydrostatics, sail aerodynamics, hull hydrodynamics (resistance, added mass, damping, planing; [notes](docs/hydrodynamics.md)), the wing sail model ([notes](docs/sail-model.md)) and the capsize drill are in place. Motions in waves are not yet validated against measurements. See [`docs/test-suite.md`](docs/test-suite.md) for what is graded today and the known weak spots, and [`CHANGELOG.md`](CHANGELOG.md) for modelling changes.
+Work in progress. Hydrostatics, sail aerodynamics, hull hydrodynamics (resistance, added mass, damping, planing; [notes](docs/hydrodynamics.md)), the wing sail model ([notes](docs/sail-model.md)) and the capsize drill are in place. Motions in waves are not yet validated against measurements. See [`docs/test-suite.md`](docs/test-suite.md) for what is graded, [`docs/open-questions.md`](docs/open-questions.md) for the known weak spots, and [`CHANGELOG.md`](CHANGELOG.md) for modelling changes.
 
 ## Quick start
 
@@ -36,18 +36,19 @@ A live polar diagram (boat speed versus true wind angle) is drawn in the bottom-
 
 ## Running the tests
 
-In the Unity Editor: **Tools > Boat > Tests > Run All Tests** (about 5½ minutes). Use only the menu items to start tests: the suite sets and checks the wind and sea itself. Results are written to `BuoyancyTests/` (`suite_report.txt`, `suite_history.csv` and per-test detail files). Full description: [`docs/test-suite.md`](docs/test-suite.md).
+In the Unity Editor: **Tools > Boat > Tests > Run All Tests** (about 6 minutes). Use only the menu items to start tests: the suite sets and checks the wind and sea itself. Results are written to `TestResults/` (`suite_report.txt`, `suite_history.csv` and per-test detail files). Full description: [`docs/test-suite.md`](docs/test-suite.md).
 
 ## Repository layout
 
 | Path | Contents |
 | --- | --- |
-| `Assets/Simulation/` | Environment (ocean, weather, wind), water physics, mass models, controls, tests, utilities |
+| `Assets/Simulation/` | `Boat/` (mass), `Air/` (sail, wind drag), `Water/` (hull, foils), `Environment/` (wind, sea), `Controls/`, `Diagnostics/`, `Tests/` |
 | `Assets/Graphics/` | Models, materials, shaders, sky, wind effect, sailor character |
-| `Assets/GerstnerWater*` | Ocean surface shader and material (still at the root of `Assets/`) |
 | `Blender/` | Source `.blend` files, reference images, export scripts; `archive/` holds one-off scripts |
-| `BuoyancyTests/` | Test output, plus `reference/` with published data used as benchmarks |
-| `docs/` | Setup, architecture, hydrodynamics, test suite |
+| `TestResults/` | Test output and the `run_*.flag` files; `archive/` holds one-off runs |
+| `ReferenceData/` | Published and measured data used as benchmarks, as CSV with sources |
+| `tools/` | Offline Python checks (`fit_sail_wing.py`, `yaw_balance.py`) |
+| `docs/` | Physics overview, architecture, hydrodynamics, sail model, test suite, results log, open questions; `research/` holds literature reviews |
 | `ResearchMaterial/` | Local research files; see below |
 
 How the pieces fit together: [`docs/architecture.md`](docs/architecture.md). Every piece of physics in one list: [`docs/physics-overview.md`](docs/physics-overview.md).
@@ -58,7 +59,7 @@ How the pieces fit together: [`docs/architecture.md`](docs/architecture.md). Eve
 
 ## Reference data
 
-Benchmarks use published Laser data, mainly Day & Nixon (2014) on resistance measurement and prediction, and Day (2017) on performance prediction for sailing dinghies. The transcribed table is in `BuoyancyTests/reference/day_nixon_2014_reference.csv`. All rights to the original publications remain with their authors and publishers.
+Benchmarks use published Laser data, mainly Day & Nixon (2014) on resistance measurement and prediction, and Day (2017) on performance prediction for sailing dinghies. The transcribed table is in `ReferenceData/day_nixon_2014_reference.csv`. All rights to the original publications remain with their authors and publishers.
 
 ## License
 

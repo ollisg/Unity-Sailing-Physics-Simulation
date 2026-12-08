@@ -6,8 +6,8 @@ using UnityEngine;
 
 /// <summary>
 /// Diagnostic, not graded: what turns the boat, and can the rudder hold it, at 14 kn of wind on flat water.
-/// Run: Tools > Boat > Tests > Run Helm Probe (diagnostic), or put a line in BuoyancyTests/run_helm.flag and press Play.
-/// About 5 min. Output: BuoyancyTests/helm_report.txt, helm.csv (one line per steady case), helm_series.csv.
+/// Run: Tools > Boat > Tests > Run Helm Probe (diagnostic), or put a line in TestResults/run_helm.flag and press Play.
+/// About 5 min. Output: TestResults/helm_report.txt, helm.csv (one line per steady case), helm_series.csv.
 ///
 /// Steady cases: an automatic sailor holds a heading (not a track) to the true wind and, by hiking, a heel angle; it eases
 /// the sheet only if full hiking cannot hold that heel. After it settles, the yaw moment of each part about the centre of
@@ -31,7 +31,7 @@ using UnityEngine;
 public class HelmProbe : MonoBehaviour
 {
     public const string RequestKey = "HelmProbe.RunOnce";
-    const float Knot = 0.514444f;
+    const float Knot = Physical.Knot;
     static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
 
     [Min(3f)] public float windKnots = 14f;
@@ -40,6 +40,9 @@ public class HelmProbe : MonoBehaviour
     [Min(2f)] public float manoeuvreTime = 10f;
     [Tooltip("Keyboard rates (Boat Controls): rudder over, rudder back to the middle when let go, sheet.")]
     public float rudderRate = 60f, rudderReturn = 45f, sheetRate = 30f, maxRudder = 30f;
+    [Tooltip("The probe's sailor hikes stiffly and at once (0.04 per degree, no roll damping; chosen): it only has to hold a " +
+             "set heel steady for the helm reading, and Sailor Reaction is off here. The other tests use AutoSailor.HikeGains.Gentle.")]
+    public AutoSailor.HikeGains hiking = new AutoSailor.HikeGains { heel = 0.04f, rollRate = 0f, integral = 0.02f, rate = float.PositiveInfinity };
 
     enum Move { None, LetGo, BearAway, BearAwayEase, Irons, IronsEased, Weathercock, Recover }
 
@@ -120,7 +123,7 @@ public class HelmProbe : MonoBehaviour
     static void Bootstrap()
     {
         int req = PlayerPrefs.GetInt(RequestKey, 0);
-        string flag = Path.Combine(Application.dataPath, "..", "BuoyancyTests", "run_helm.flag");
+        string flag = Path.Combine(ProjectPaths.Results, "run_helm.flag");
         if (req <= 0 && File.Exists(flag)) { string s = File.ReadAllText(flag).Trim(); req = s == "3" ? 3 : s == "2" ? 2 : 1; File.Delete(flag); }
         if (req <= 0) return;
         PlayerPrefs.DeleteKey(RequestKey); PlayerPrefs.Save();
@@ -201,7 +204,7 @@ public class HelmProbe : MonoBehaviour
         _controls = GetComponent<BoatControls>(); _mass = GetComponent<BoatMassModel>();
         if (_foils != null && _foils.foils != null)
             foreach (var f in _foils.foils) if (f != null) { if (f.isRudder) _rudder = f; else _board = f; }
-        string dir = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "BuoyancyTests"));
+        string dir = ProjectPaths.Results;
         bool sweep = Cases.Length > 0 && Cases[0].variant != null;
         string tag = sweep ? "helm3" : Cases == Cases2 ? "helm2" : "helm";
         var summary = new System.Collections.Generic.List<(string name, string variant, float helm, float low, float high, float speed, float heel, float sail)>();
@@ -267,7 +270,7 @@ public class HelmProbe : MonoBehaviour
             _foils.rudderAllWet = c.allWet;
             PutOnCourse(course, (slowStart ? 0.4f : 4.5f) * Knot);
 
-            float trim = 0f, hikeI = 0f, ease = 0f;
+            var sailor = new AutoSailor(); sailor.Reset(_hull.HeelDeg);
             var sum = new Moments(); int n = 0;
             float sHeel = 0f, sHike = 0f, sSheet = 0f, sSpeed = 0f, sLee = 0f, sHelm = 0f, sAtt = 0f, sSide = 0f, sDrive = 0f;
             float sCeF = 0f, sCeL = 0f, sBoardF = 0f, sRudF = 0f, sStall = 0f, sBend = 0f;
@@ -301,14 +304,10 @@ public class HelmProbe : MonoBehaviour
                 // ---------- the sailor
                 if (!moving)
                 {
-                    float err = Vector3.SignedAngle(f, course, Vector3.up);
-                    if (Mathf.Abs(err) < 15f) trim = Mathf.Clamp(trim + 0.5f * err * dt, -maxRudder, maxRudder);
                     _foils.rudderAngle = Mathf.MoveTowards(_foils.rudderAngle,
-                        Mathf.Clamp(0.8f * err + trim - 0.05f * _rb.angularVelocity.y * Mathf.Rad2Deg, -maxRudder, maxRudder), rudderRate * dt);
-                    float heelError = _hull.HeelDeg + side * c.heel;
-                    hikeI = Mathf.Clamp(hikeI - 0.02f * heelError * dt, -1f, 1f);
-                    _sailor.hike = Mathf.Clamp(-0.04f * heelError + hikeI, -1f, 1f);
-                    ease = Mathf.Clamp(ease + 1.0f * (heel - c.heel - 3f) * dt, 0f, 60f);
+                        sailor.Steer(f, v, course, _rb.angularVelocity.y, dt, overGround: false, limit: maxRudder, trimLimit: maxRudder), rudderRate * dt);
+                    _sailor.hike = sailor.Hike(_sailor.hike, _hull.HeelDeg + side * c.heel, dt, hiking);
+                    float ease = sailor.EaseFor(heel, c.heel + 3f, dt, 60f, gain: 1.0f);
                     _rig.sheetMaxAngle = Mathf.MoveTowards(_rig.sheetMaxAngle, Mathf.Min(c.sheet + ease, 90f), sheetRate * dt);
                     holdHike = _sailor.hike;
                 }
@@ -346,9 +345,7 @@ public class HelmProbe : MonoBehaviour
                     // weight: held where it was while sailing, except from a standstill, where the sailor keeps the boat level
                     if (slowStart)
                     {
-                        float heelError = _hull.HeelDeg;
-                        hikeI = Mathf.Clamp(hikeI - 0.02f * heelError * dt, -1f, 1f);
-                        _sailor.hike = Mathf.Clamp(-0.04f * heelError + hikeI, -1f, 1f);
+                        _sailor.hike = sailor.Hike(_sailor.hike, _hull.HeelDeg, dt, hiking);
                     }
                     else _sailor.hike = holdHike;
 
@@ -377,7 +374,7 @@ public class HelmProbe : MonoBehaviour
                     _series.AppendLine(string.Join(",", id.ToString(Inv), F(t - steadyEnd, "F2"), F(twa), F(v.magnitude / Knot, "F2"), F(u / Knot, "F2"), F(yaw),
                         F(heel), F(_sailor.hike, "F2"), F(_rig.sheetMaxAngle), F(helm), F(_rudder.angleOfAttackDeg),
                         F(m.sail, "F0"), F(m.cross, "F0"), F(m.board, "F0"), F(m.rudder, "F0"), F(m.windage, "F0"), F(m.hydro, "F0"), F(m.other, "F0"), F(m.total, "F0"),
-                        SeriesDetail(f, lee, trim, hikeI, ease, ws)));
+                        SeriesDetail(f, lee, sailor.RudderTrim, sailor.HikeSum, sailor.Ease, ws)));
 
                 if (float.IsNaN(_rb.position.y) || t >= end) break;
             }
@@ -445,7 +442,7 @@ public class HelmProbe : MonoBehaviour
         _rig.wing.centreAft = oAft; _foils.downwash = oDownwash; _foils.rudderInflow = oInflow; _foils.rudderAllWet = false;
         if (_mass != null) _mass.inertiaScale = oInertia;
         if (_controls != null) _controls.enabled = oCtl;
-        _stage = "Helm probe done: BuoyancyTests/helm_report.txt";
+        _stage = "Helm probe done: TestResults/helm_report.txt";
     }
 
     static string MoveText(Move m) => m switch
@@ -468,7 +465,7 @@ public class HelmProbe : MonoBehaviour
         float area = _rudder.AreaBelow(_rudder.wetFraction);
         float ar = RudderWetAspect();
         float cl = 2f * Mathf.PI * ar / (ar + 2f) * _foils.stallAngle * Mathf.Deg2Rad;
-        return 0.5f * _foils.waterDensity * U * U * area * cl * Mathf.Abs(Vector3.Dot(_rudder.centreOfPressure - com, f));
+        return 0.5f * Physical.WaterDensity * U * U * area * cl * Mathf.Abs(Vector3.Dot(_rudder.centreOfPressure - com, f));
     }
 
     // effective aspect ratio of the part of the rudder in the water (as FoilForces)
@@ -515,22 +512,5 @@ public class HelmProbe : MonoBehaviour
     {
         if (string.IsNullOrEmpty(_stage)) return;
         GUI.Label(new Rect(10, Screen.height - 30, 900, 24), _stage);
-    }
-}
-
-/// <summary>Reads the Rigidbody's torque accumulated so far in this physics step (world, about the centre of mass); the
-/// HelmTap* subclasses sit between the force scripts by execution order. Used by HelmProbe only.</summary>
-public abstract class HelmTap : MonoBehaviour
-{
-    public float Yaw { get; private set; }   // N·m about world up
-    public Vector3 Force { get; private set; } // force so far in the step (N, world; gravity not included)
-    public Vector3 Com { get; private set; } // centre of mass the step's forces act about (world, before the step)
-    Rigidbody _rb;
-    protected void FixedUpdate()
-    {
-        if (_rb == null) _rb = GetComponent<Rigidbody>();
-        Yaw = _rb.GetAccumulatedTorque(Time.fixedDeltaTime).y;
-        Com = _rb.worldCenterOfMass;
-        Force = _rb.GetAccumulatedForce(Time.fixedDeltaTime);
     }
 }

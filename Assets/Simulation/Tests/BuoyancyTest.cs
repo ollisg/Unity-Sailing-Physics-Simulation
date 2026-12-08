@@ -15,10 +15,10 @@ using UnityEngine;
 ///   3c. Righting - static righting-arm curve of the hull, and the equilibrium heel it predicts for each hike step.
 ///   3b. Symmetry - hike +h and -h (model mirrored) must give opposite centre of mass and heel.
 ///   5. Scorecard - grades the results above against physics laws and against published Laser data (Day 2017);
-///                 the overall grade is written to the report and appended to BuoyancyTests/history.csv.
+///                 the overall grade is written to the report and appended to TestResults/history.csv.
 ///   4. Grid     - repeats the static and full-hike tests with twice as many columns each way, to
 ///                 show the result doesn't depend on the column grid.
-/// Results go to the Console and to CSV files in <project>/BuoyancyTests/.
+/// Results go to the Console and to CSV files in <project>/TestResults/.
 /// </summary>
 [DisallowMultipleComponent]
 [AddComponentMenu("Sailing/Buoyancy Test")]
@@ -85,7 +85,7 @@ public class BuoyancyTest : MonoBehaviour
 
     public IEnumerator Run()
     {
-        _dir = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "BuoyancyTests"));
+        _dir = ProjectPaths.Results;
         Directory.CreateDirectory(_dir);
         _report.Clear();
         _checks.Clear();   // each run scores only its own checks (a second run in the same Play session used to add to the first)
@@ -120,7 +120,7 @@ public class BuoyancyTest : MonoBehaviour
         float draft = _b.waves.BaseHeight - hy.lowestBottom;
         Line($"1. STATIC   mass {m:F1} kg, water {rho:F0} kg/m³");
         Line($"   displaced volume {st.volume:F4} m³   expected m/ρ {vExpected:F4} m³   error {Pct(st.volume, vExpected)}");
-        Line($"   draft {draft * 100f:F1} cm   heel {st.heel:F2}°   pitch {st.pitch:F2}°   drift {Vector3.ProjectOnPlane(_rb.linearVelocity, Vector3.up).magnitude / 0.514444f:F2} kn   (Day & Nixon 2014: 8.9 cm at 150 kg, 9.4 cm at 160 kg)");
+        Line($"   draft {draft * 100f:F1} cm   heel {st.heel:F2}°   pitch {st.pitch:F2}°   drift {Vector3.ProjectOnPlane(_rb.linearVelocity, Vector3.up).magnitude / Physical.Knot:F2} kn   (Day & Nixon 2014: 8.9 cm at 150 kg, 9.4 cm at 160 kg)");
         if (st.up != null)
         {
             // where the boat's weight is carried: each script's vertical force, averaged over the same window (gravity m g left out)
