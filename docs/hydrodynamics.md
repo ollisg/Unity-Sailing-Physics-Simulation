@@ -242,7 +242,9 @@ grow below it). Without it, waves could pump the boat into a stern-standing atti
 
 ## 7. The general hull model (2026-12-08)
 
-Everything above is built on the Laser's towing-tank data, so it works for the Laser only. The general hull model
+Why it exists: [`design-principles.md`](design-principles.md) (general physics that extrapolates to boats with no tank
+data, forces from the faces of a simple hull with one velocity per face). Everything above is built on the Laser's
+towing-tank data, so it works for the Laser only. The general hull model
 (`Water/HullFaceForces.cs`, `Water/ThinShipHull.cs`) works out the same forces from the hull mesh alone, so another
 boat needs only its mesh and mass. The Laser's tank data then **test** it instead of feeding it. Switch:
 `Assets/Resources/SimulationSettings.asset` > **Hull Model** = General (plane buoyancy mode). The default since 2026-12-08 (author's choice); Tank,

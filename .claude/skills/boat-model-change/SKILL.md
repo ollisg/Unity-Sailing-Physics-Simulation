@@ -12,6 +12,7 @@ The author is learning the physics. Explain a model in plain words and label eve
 
 | Topic | Document |
 |---|---|
+| The aims: general physics before a Laser match, forces per hull face | `docs/design-principles.md` |
 | Components, script order | `docs/architecture.md` |
 | Sail force | `docs/sail-model.md` |
 | Hull, water forces | `docs/hydrodynamics.md` |
@@ -19,6 +20,9 @@ The author is learning the physics. Explain a model in plain words and label eve
 
 Open issues are listed in `CLAUDE.md`. Search `CHANGELOG.md` for the part you are touching: several effects have
 already been investigated and ruled out.
+
+Prefer a change that follows from geometry and theory and would carry to another boat over one fitted to the Laser's
+data; if a fitted version is kept, keep it behind a switch for comparison (`docs/design-principles.md`).
 
 ## 2. Change
 

@@ -2,7 +2,7 @@
 
 How the simulation fits together. Descriptions are condensed from the header comment of each script; where this page
 and the code disagree, the code is right. What each model rests on (measured, fitted, theory, chosen, assumed):
-[`physics-overview.md`](physics-overview.md).
+[`physics-overview.md`](physics-overview.md); the aims behind them: [`design-principles.md`](design-principles.md).
 
 ## Data flow
 

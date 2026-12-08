@@ -1,7 +1,7 @@
 # AI context
 
 ILCA 7 dinghy sailing physics simulation. Unity 6000.6.10f1, URP, macOS.
-Docs: `docs/physics-overview.md` (every model with its basis), `architecture.md` (folders, assemblies, script order),
+Docs: `docs/design-principles.md` (the aims: general physics before a Laser match), `physics-overview.md` (every model with its basis), `architecture.md` (folders, assemblies, script order),
 `hydrodynamics.md`, `sail-model.md`, `test-suite.md` (how tests work), `results-log.md` (dated findings),
 `open-questions.md`; `CHANGELOG.md`.
 
@@ -16,12 +16,16 @@ Docs: `docs/physics-overview.md` (every model with its basis), `architecture.md`
 - `TestResults/` (outputs, `run_*.flag`; `archive/` one-off runs), `ReferenceData/` (CSV with sources), `tools/` (Python).
 
 ## Physics
+- Aim (author, 2026-12-08): physics that extrapolates to boats with no tank data; Laser data test it, not feed it.
+  Hull forces per face of a simple mesh, one velocity per face, no motion-split formulas. Keep fitted models as switches.
 - One boat Rigidbody, 0.02 s step. Script order (attributes only): BoomRig -200, SailCloth -150, BoatMassModel -100,
   HullBuoyancy -50, FoilForces -40, Windage -35, HullHydrodynamics -30, HullFaceForces -28, RigWaterContact 0,
   AddedMass 10000 (last).
 - Hull Model (SimulationSettings): General (default since 2026-12-08, author's choice: from the mesh and thin-ship
   theory, any hull; bow up 1° early at 5 to 7 kn; `hydrodynamics.md` §7) or Tank (Laser tank data, kept for comparison).
 - All-up 167 kg (80 kg sailor, 5 kg clothing). Depowering: sheet, Flat (E / Q), Twist (C / Z). Windage is modelled.
+- Hand steering keeps the rudder within its blade's stall (first lift peak) for the flow it meets (`FoilForces.RudderStallRange`,
+  10° always allowed); tests set the rudder themselves.
 - The sail luffs between 10° and 0° of attack (chosen) and refills with a 0.3 s time constant (assumed).
 - `Assets/Resources/SimulationSettings.asset` (wing/cloth sail, buoyancy mode) overrides the components at Play.
 - Wind Speed is the same at every height (gradient removed 2026-12-05 by the author's choice), shown in knots

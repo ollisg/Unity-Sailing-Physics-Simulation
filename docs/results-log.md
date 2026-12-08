@@ -651,6 +651,15 @@ to fan the sail through the turn) is not modelled.
 from 1 kn at 45° (7.1) and 11.1 s from 0.5 kn at 25° (10.3); the other cases move by the same 1 to 1.6 s. Settled
 speed unchanged (5.31 kn).
 
+**2026-12-08, rudder stall limit** (`FoilForces.RudderStallRange`, General hull, the probe's own cases 8 and 14). From
+1 kn at 45°: 80 % of the settled speed after 8.6 s (9.1 s with the rudder up to 35° and no limit), 5.41 kn at 10 s
+(5.01); rudder 8° on average in the first 8 s, meeting the water at 27° (10° and 30°). From 0.5 kn at 25°: 10.7 s
+(11.1), but bearing away to 40° took 9.4 s (7.4): the blade, sliding sideways at 60° of leeway, is past its stall at
+any rudder angle, so only the 10° always allowed is left on that side. By hand at 1.8 kn and 6° of leeway the HUD
+showed the limit at −18 / +13°; once the boat turns, the turning side opens to the tiller's end (the turn swings the
+flow at the stern). The blade's stall is the first peak of its lift curve, about 16° for its wet aspect ratio of about
+3; the highest point of that curve (flat plate, near 40°) gave no limit and was not kept.
+
 ## Hand tacks
 
 First six hand tacks (2026-12-07, 16 and 13 kn, rudder 60°): within 20° of the wind the rudder at 50 to 60° gave 0 to
