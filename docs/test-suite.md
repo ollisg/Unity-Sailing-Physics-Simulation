@@ -62,9 +62,9 @@ the water or the sail alone. The wind is the same at every height everywhere (si
 
 ## Which hull model
 
-`Assets/Resources/SimulationSettings.asset` > **Hull Model**: Tank (default; the baseline grades) or General (forces from
-the hull mesh; `hydrodynamics.md` section 7). Write `hullModel: 1` there, or set it in the Inspector, before Play; put it
-back afterwards. Reports do not yet say which model ran: name archived outputs after it.
+`Assets/Resources/SimulationSettings.asset` > **Hull Model**: General (default since 2026-12-08; forces from the hull mesh,
+`hydrodynamics.md` section 7) or Tank (the Laser's tank data, the baseline until then). Write `hullModel: 0` there, or set
+it in the Inspector, before Play to run the tank model; put it back afterwards. Reports do not yet say which model ran: name archived outputs after it.
 
 ## The automatic sailor
 
