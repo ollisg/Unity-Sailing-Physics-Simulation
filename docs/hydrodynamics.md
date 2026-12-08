@@ -308,6 +308,12 @@ by the wet area. Check: the same pressure along the hull gives 0.9 to 86 N of dr
 - Tack comparison **65.7 % (2/5)**: course change 88° (study 80°), exit / entry 0.70, lowest forward 1.5 kn.
 - Reports: `TestResults/archive/*_general_trim_2026-12-08.txt`.
 
+**Simplified physics hull (2026-12-08).** The author's 600-triangle `ILCA7simplifiedhull.fbx` as the physics hull,
+everything else the same: hydrostatics 91.9 % (64/67; outside: Cp 0.58 against 0.54, Cm 0.69 against 0.76, heel
+moment 170 against about 200 N·m), sail aerodynamics 95.8 % (52/52), hydrodynamics 84.8 % (9/11; tow −2 to −14 %,
+trim as with the visual hull), speed 94.5 % (16/17; every leg within 0.15 kn of the visual hull's), tack comparison
+66.0 % (3/5; course change 87°). The thin-ship tables agree with the visual hull's within a few per cent.
+
 Next physics for this model: why the bow comes up early at 5 to 7 kn (the theory's thin-hull assumption, or the trim
 not feeding back into the flow), a planing lift that accounts for the free surface, and wave-making and trim with heel. Held-boat forces and the helm probe have not
 been run with it.

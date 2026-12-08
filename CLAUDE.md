@@ -11,6 +11,8 @@ Docs: `docs/physics-overview.md` (every model with its basis), `architecture.md`
   Assemblies: `Sailing.Simulation`, `Sailing.Tests`, `Sailing.Editor` (asmrefs pull in `Graphics/Character`, `Graphics/Sky`
   and every `Editor/` folder). The simulation cannot call test code.
 - Shared constants (densities, viscosity, gravity, knot): `Utility/Physical.cs`. Folders: `Utility/ProjectPaths.cs`.
+- The water sees `PhysicsHull` (`Graphics/Models/ILCA7simplifiedhull.fbx`, ~600 triangles, invisible); `Hull1` is the
+  picture and the mass shell. Switch: Tools > Boat > Physics Hull. The bow is the boat object's +z.
 - `TestResults/` (outputs, `run_*.flag`; `archive/` one-off runs), `ReferenceData/` (CSV with sources), `tools/` (Python).
 
 ## Physics
@@ -49,9 +51,10 @@ Docs: `docs/physics-overview.md` (every model with its basis), `architecture.md`
   1 all, 2 hydrostatics, 3 sail aero, 4 both buoyancy modes, 5 hydrodynamics, 6 speed, 7 tack, 8 speed variants
   (7 and 8 ungraded), 9 tack comparison with an ILCA 7 study. Probes and held-boat forces have their own menu items.
 - Do not edit files under `Assets/` while in Play. `Logs/Editor.log` holds an access token: do not print it.
-- Baseline grade (within limit), 2026-12-08, General hull: hydrostatics 92.5 % (67/67), sail aero 96.0 % (52/52;
-  tunnel 93.3 %), hydrodynamics 84.2 % (9/11: tow at 6 and 7 kn, trim), speed 94.0 % (15/17), tack comparison 65.7 %
-  (2/5). Tank hull the same day: hydrodynamics 97.3 %, speed 95.3 %, tack 56.0 %. Acceleration probe (Tank): 8.7 / 11.1 s.
+- Baseline grade (within limit), 2026-12-08, General hull model on the simplified physics hull: hydrostatics 91.9 %
+  (64/67: Cp, Cm, heel moment), sail aero 95.8 % (52/52; tunnel 93.1 %), hydrodynamics 84.8 % (9/11), speed 94.5 %
+  (16/17), tack comparison 66.0 % (3/5). Visual hull as physics hull: 92.5 / 96.0 / 84.2 / 94.0 / 65.7 %. Tank model
+  (visual hull): hydrodynamics 97.3 %, speed 95.3 %, tack 56.0 %.
 - Most checks are calibration (models were built or fitted from the same data). Do not call it validation.
 - Hull shape is fitted to every hydrostatics check (`Blender/archive/hull_lines_2026-12-07b/`), each near 0.95 of its
   limit. Sailor Reaction (`BoatMassModel`, off): with it on the tack comparison falls (more sideways slide).
