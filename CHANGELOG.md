@@ -299,6 +299,10 @@ Modelling and benchmark changes, in the order they were made. Repository houseke
   133° (113°), helm 3.38° (3.20). Acceleration probe: 80 % of speed after 8.7 s from 1 kn at 45° (7.1) and 11.1 s from
   0.5 kn at 25° (10.3); settled speed unchanged. No model physics changed. Not repeated: tack test, speed variants,
   helm probe (its sailor is unchanged), held-boat forces, sailing probe.
+- 2026-12-08 Tried, not kept (switches off, results unchanged: hydrodynamics 84.8 %, rerun): thin-ship tables at
+  trims −1 to 4.5° read at the boat's own trim (`HullFaceForces > Trim Feedback`), with the source sheet closed at the
+  transom (`ThinShipHull` closeEnds). Hydrodynamics fell to 69.4 % (8/11; tow +40 to +190 %): the trimmed hull wets
+  its wide transom, which thin-ship theory overstates. Open transom: 2 kn tow 2.7 times the tank's.
 - 2026-12-08 Benchmark change: the author's simplified hull (`Graphics/Models/ILCA7simplifiedhull.fbx`, 604 triangles,
   mirrored in its file) is the physics hull: buoyancy and the general hull model use it, the visual `Hull1` stays for
   the picture and the mass model. New menu Tools > Boat > Physics Hull (`Boat/Editor/PhysicsHullSetup.cs`) switches

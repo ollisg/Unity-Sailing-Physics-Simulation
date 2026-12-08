@@ -38,7 +38,7 @@ public sealed class ThinShipHull
     readonly List<Vector3> _tNA = new List<Vector3>();   // Σ n A: (X, S, Z) components
 
     public ThinShipHull(Vector3[] verts, int[] tris, Vector3 fwd, Vector3 side, Vector3 up, float waterlineUp,
-                        int cellsAlong = 160, int cellsDown = 20)
+                        int cellsAlong = 160, int cellsDown = 20, bool closeEnds = false)
     {
         int nv = verts.Length;
         var X = new float[nv]; var S = new float[nv]; var Z = new float[nv];
@@ -94,8 +94,25 @@ public sealed class ThinShipHull
                 vol += 2.0 * y[i, j] * _dz * _dx;
             }
         }
+        // closeEnds: one more cell beyond each end where the half-breadth goes to zero, so a wet transom does not leave the
+        // source sheet with a net outflow (water leaving the hull for ever). Tried with the trimmed tables on 2026-12-08
+        // and not kept (docs/hydrodynamics.md, section 7). Off: the sheet ends at the transom (a dry transom).
+        if (!closeEnds)
+        {
+            _fx = new double[_nx, _nz];
+            for (int i = 0; i < _nx; i++) for (int j = 0; j < _nz; j++) _fx[i, j] = (y[i + 1, j] - y[i, j]) / _dx;
+        }
+        else
+        {
+        _nx += 2; _xmin -= _dx;
         _fx = new double[_nx, _nz];
-        for (int i = 0; i < _nx; i++) for (int j = 0; j < _nz; j++) _fx[i, j] = (y[i + 1, j] - y[i, j]) / _dx;
+        for (int j = 0; j < _nz; j++)
+        {
+            _fx[0, j] = (y[0, j] - 0.0) / _dx;                                    // stern closure
+            for (int i = 1; i < _nx - 1; i++) _fx[i, j] = (y[i, j] - y[i - 1, j]) / _dx;
+            _fx[_nx - 1, j] = (0.0 - y[_nx - 2, j]) / _dx;                        // bow closure
+        }
+        }
 
         // the wet faces at rest (below Z = 0), binned along and across the hull
         const int BX = 60, BS = 8;
@@ -140,6 +157,56 @@ public sealed class ThinShipHull
                   $"displaced volume {vol:F3} m³ (from the cut), {_tPos.Count} pressure panels";
     }
 
+    /// <summary>The hull's vertices turned bow up by 'deg' about the point 'pivotUp' along 'up' (hull-local; the axes stay
+    /// level, so the hull is trimmed against them).</summary>
+    public static Vector3[] Trimmed(Vector3[] verts, Vector3 fwd, Vector3 side, Vector3 up, float pivotUp, float deg)
+    {
+        float a = deg * Mathf.Deg2Rad, c = Mathf.Cos(a), s = Mathf.Sin(a);
+        var o = new Vector3[verts.Length];
+        for (int i = 0; i < verts.Length; i++)
+        {
+            float X = Vector3.Dot(verts[i], fwd), S = Vector3.Dot(verts[i], side), Z = Vector3.Dot(verts[i], up) - pivotUp;
+            o[i] = fwd * (X * c - Z * s) + side * S + up * (X * s + Z * c + pivotUp);
+        }
+        return o;
+    }
+
+    /// <summary>Volume (m³) of the closed mesh below the level plane at 'waterlineUp' along 'up'.</summary>
+    public static float VolumeBelow(Vector3[] verts, int[] tris, Vector3 up, float waterlineUp)
+    {
+        double vol = 0;
+        var poly = new Vector3[4]; var tp = new Vector3[3];
+        Vector3 r = up * waterlineUp;
+        for (int t = 0; t < tris.Length; t += 3)
+        {
+            tp[0] = verts[tris[t]]; tp[1] = verts[tris[t + 1]]; tp[2] = verts[tris[t + 2]];
+            int np = 0;
+            for (int k = 0; k < 3; k++)
+            {
+                Vector3 cur = tp[k], nxt = tp[(k + 1) % 3];
+                float dc = Vector3.Dot(cur, up) - waterlineUp, dn = Vector3.Dot(nxt, up) - waterlineUp;
+                if (dc <= 0f) poly[np++] = cur;
+                if ((dc <= 0f) != (dn <= 0f)) poly[np++] = cur + (nxt - cur) * (dc / (dc - dn));
+            }
+            for (int k = 1; k + 1 < np; k++)
+                vol += Vector3.Dot(poly[0] - r, Vector3.Cross(poly[k] - r, poly[k + 1] - r)) / 6.0;
+        }
+        return Mathf.Abs((float)vol);
+    }
+
+    /// <summary>The level waterline (along 'up') at which the mesh displaces 'volume'.</summary>
+    public static float WaterlineFor(Vector3[] verts, int[] tris, Vector3 up, float volume)
+    {
+        float lo = float.MaxValue, hi = float.MinValue;
+        foreach (var v in verts) { float h = Vector3.Dot(v, up); lo = Mathf.Min(lo, h); hi = Mathf.Max(hi, h); }
+        for (int i = 0; i < 40; i++)
+        {
+            float mid = 0.5f * (lo + hi);
+            if (VolumeBelow(verts, tris, up, mid) < volume) lo = mid; else hi = mid;
+        }
+        return 0.5f * (lo + hi);
+    }
+
     /// <summary>Michell's wave-making resistance (N) at each speed (m/s).</summary>
     public float[] Michell(float[] speeds, float density, float g)
     {
@@ -181,7 +248,7 @@ public sealed class ThinShipHull
     /// the hull's origin (N·m; X forward, Z up from the waterline), and the force along the hull (N, + forward; a check:
     /// minus Michell's resistance). Also the same three with the free surface as a rigid wall (double body).</summary>
     public void Pressure(float[] speeds, float density, float g, out float[] lift, out float[] pitch, out float[] along,
-                         out float[] liftRigid, out float[] pitchRigid)
+                         out float[] liftRigid, out float[] pitchRigid, float refX = 0f, float refZ = 0f)
     {
         int ns = speeds.Length;
         lift = new float[ns]; pitch = new float[ns]; along = new float[ns]; liftRigid = new float[ns]; pitchRigid = new float[ns];
@@ -211,7 +278,7 @@ public sealed class ThinShipHull
             Vector3 p = _tPos[t], na = _tNA[t];
             tx[t] = -p.x; ty[t] = p.y; tz[t] = Mathf.Min(p.z, 0f);
             wZ[t] = na.z; wX[t] = na.x;
-            wM[t] = p.x * na.z - p.z * na.x;            // bow-up moment about the origin: X f_Z − Z f_X
+            wM[t] = (p.x - refX) * na.z - (p.z - refZ) * na.x;   // bow-up moment about (refX, refZ): X f_Z − Z f_X
         }
 
         // ---- double body (rigid wall): direct sum of the sources and their images above the surface

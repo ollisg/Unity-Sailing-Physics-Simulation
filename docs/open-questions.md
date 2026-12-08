@@ -60,7 +60,8 @@ Findings behind each item are in [`results-log.md`](results-log.md); model chang
 
 - Trim: with thin-ship sinkage and trim the bow comes up about 1° too early at 5 to 7 kn (right at 9 kn); resistance is
   10 to 12 % low at 6 and 7 kn. Thin-hull assumption (a Laser is beamy) and no feedback of trim into the flow are the
-  likely causes; not separated.
+  likely causes; not separated. Feeding the trim back through thin-ship tables at several trims made it far worse
+  (2026-12-08; the wide transom), so a better hull-wave method is needed, not this one.
 - Planing lift: the slender-body vertical term dives the bow (destabilising pitch moment with a rigid-wall surface);
   needs a free-surface version.
 - Michell alone over-predicts the 5 kn hump by about 60 % against the tank's residuary resistance; with the trim the

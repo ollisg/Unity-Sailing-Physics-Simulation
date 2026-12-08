@@ -1,0 +1,32 @@
+HYDRODYNAMICS  2026-12-08 11:56
+
+1. TOWING, flat water   displaced 0.1629 m³, floating trim 0.72° bow up
+   reference: Day & Nixon (2014) hull-only resistance at this volume (scaled to the sim's water density) and dynamic trim.
+   The model is built from these data: a calibration check, not an independent validation.
+   kn    tow N    tank N    diff     trim°   tank°    rise cm   pitch sd°  heave sd mm
+     2     20.0      6.9   191.2 %    0.05   -0.01     -0.21      0.000         0.0
+     4     69.9     34.4   103.4 %    0.98    0.10     -1.02      0.008         0.0
+     5    202.9     71.2   184.8 %    2.55    0.74     -0.62      0.000         0.1
+     6    253.0    119.6   111.4 %    2.36    1.86      0.36      0.000         0.0
+     7    278.2    164.3    69.3 %    2.03    2.70      1.09      0.000         0.0
+     9    321.8    228.3    41.0 %    1.50    3.17      1.91      0.000         0.0
+   0 %  OUTSIDE LIMIT  tow force within 6 % of the tank resistance, 4 to 9 kn   worst 184.8 %
+   0 %  OUTSIDE LIMIT  dynamic trim within 0.35° of the tank, 2 to 9 kn   worst 1.81°
+  99 %                 no porpoising: pitch steady in flat water (sd below 0.15°)   worst sd 0.008°
+ 100 %                 no bouncing: heave steady in flat water (sd below 4 mm)   worst sd 0.1 mm
+
+2. FREE DECAY, flat water, at rest   expected from stiffness, mass + added mass and the damping ratio set on Hull Hydrodynamics
+   added mass: heave 637 kg (boat 167 kg), pitch 380 kg·m² (boat 209), roll 19 kg·m² (boat 104)
+  93 %                 heave: period within 7 % of expected   period 1.06 s (expected 1.09), damping ratio 0.33 (set 0.30)
+  89 %                 heave: damping ratio within 0.06 of the set value   period 1.06 s (expected 1.09), damping ratio 0.33 (set 0.30)
+  97 %                 pitch: period within 10 % of expected   period 1.04 s (expected 1.06), damping ratio 0.34 (set 0.30)
+  86 %                 pitch: damping ratio within 0.07 of the set value   period 1.04 s (expected 1.06), damping ratio 0.34 (set 0.30)
+ 100 %                 roll: period within 20 % of expected   period 1.86 s (expected 1.87), damping ratio 0.08 (set 0.08)
+
+3. STEADY PUSH into a head sea   71 N, which gives 5 kn in flat water; 40 s each, speed over the ground
+   wind m/s   Hs cm   mean kn   lowest kn   5 % below   highest kn   along the course, rms N: wave slope   other   pitch sd°   vert. accel rms m/s²
+          8     134      3.83        1.57        2.28         5.95                                    153      83        5.40                   1.85
+   0 %  OUTSIDE LIMIT  push, 8 m/s sea: the boat never nearly stops (lowest speed above 35 % of the flat-water speed)   lowest 1.57 kn of 5 kn
+ 100 %                 push, 8 m/s sea: mean speed at least 70 % of the flat-water speed   mean 3.83 kn
+
+RESULT  grade 69.4 %  (8/11 checks within limit)
