@@ -56,6 +56,10 @@ public class HullFaceForces : MonoBehaviour
     [Tooltip("Sinkage and trim from the same thin-ship flow: the suction under the hull at displacement speed and the hull's " +
              "own wave system (stern in its trough at speed), as a vertical force and a pitch moment (theory; since 2026-12-08).")]
     public bool waveTrim = true;
+    [Tooltip("Work the thin-ship flow out for the hull at several trims (-1 to 4.5° bow up, transom closed) and read it at " +
+             "the boat's own trim. Off (2026-12-08): tried, and it made the tow far worse (69 % against 85 %): a trimmed Laser " +
+             "wets its wide transom, which thin-ship theory handles badly. Off: the hull as it floats level.")]
+    public bool trimFeedback = false;
 
     [Header("Slender-body lift (theory)")]
     [Tooltip("Up and down: planing lift, and pitch and heave damping at speed. Off (2026-12-08): with the free surface " +
@@ -70,6 +74,8 @@ public class HullFaceForces : MonoBehaviour
     [SerializeField] int wetFaces;
     [SerializeField] float wettedArea, wetLength, speedAlong, frictionCoeff;
     [SerializeField] float frictionN, waveN, crossFlowN, verticalLiftN, sideLiftN, sideLiftYawNm, resistanceYawNm;
+    [Tooltip("Trim of the hull's long axis against the water, bow up (degrees), at which the tables are read this step.")]
+    [SerializeField] float trimDeg;
     [Tooltip("Thin-ship vertical force (N, + up) and bow-up moment (N·m) this step.")]
     [SerializeField] float waveLiftN, waveTrimNm;
 
@@ -88,7 +94,12 @@ public class HullFaceForces : MonoBehaviour
     Rigidbody _rb;
     HullBuoyancy _hull;
     readonly List<HullBuoyancy.WetFace> _faces = new List<HullBuoyancy.WetFace>(4096);
-    float[] _speeds, _wave, _lift, _pitch;
+    float[] _speeds;
+    float[][] _wave, _lift, _pitch;     // [trim][speed]
+    int _trimIndex0;
+    /// <summary>Trims of the hull's long axis against the water (degrees, bow up) at which the thin-ship tables are worked
+    /// out. At rest the Laser hull floats about 0.7° bow up.</summary>
+    static readonly float[] TrimsDeg = { -1f, 0f, 1f, 2f, 3f, 4.5f };
     float _waterline, _restWetted;
     float[] _sMin, _sMax, _dMax, _aSum;
     Vector3[] _cSum;
@@ -107,31 +118,74 @@ public class HullFaceForces : MonoBehaviour
         _speeds = new float[49];
         for (int i = 0; i < _speeds.Length; i++) _speeds[i] = 0.25f * i;
         var t0 = System.Diagnostics.Stopwatch.StartNew();
-        var thin = new ThinShipHull(_hull.LocalVertices, _hull.Triangles, _hull.LocalForward, _hull.LocalSide, up, waterline);
         float g = Physics.gravity.magnitude;
-        _wave = thin.Michell(_speeds, Physical.WaterDensity, g);
-        thin.Pressure(_speeds, Physical.WaterDensity, g, out _lift, out _pitch, out float[] along, out float[] liftRigid, out float[] pitchRigid);
-        var log = new StringBuilder($"HullFaceForces (general hull model): thin-ship flow from the hull mesh, {thin.Summary}, {t0.ElapsedMilliseconds} ms.\n");
+        Vector3[] verts = _hull.LocalVertices; int[] tris = _hull.Triangles;
+        Vector3 fwd = _hull.LocalForward, side = _hull.LocalSide;
+        float volume = ThinShipHull.VolumeBelow(verts, tris, up, waterline);
+        // The flow is worked out for the hull at several trims against the water (turned about the resting waterline at
+        // the hull's origin, then sunk or lifted to the same displacement), so that a bow-up hull meets the water with its
+        // stern deeper. At run time the tables are read at the boat's own trim (Trim Feedback).
+        int nTrim = trimFeedback ? TrimsDeg.Length : 1;
+        _wave = new float[nTrim][]; _lift = new float[nTrim][]; _pitch = new float[nTrim][];
+        var along = new float[nTrim][]; var rigidLift = new float[nTrim][]; var rigidPitch = new float[nTrim][];
+        var summary = new string[nTrim]; var wet = new float[nTrim];
+        System.Threading.Tasks.Parallel.For(0, nTrim, k =>
+        {
+            float deg = trimFeedback ? TrimsDeg[k] : 0f;
+            var v = deg == 0f ? verts : ThinShipHull.Trimmed(verts, fwd, side, up, waterline, deg);
+            float wl = deg == 0f ? waterline : ThinShipHull.WaterlineFor(v, tris, up, volume);
+            var thin = new ThinShipHull(v, tris, fwd, side, up, wl, closeEnds: trimFeedback);
+            _wave[k] = thin.Michell(_speeds, Physical.WaterDensity, g);
+            // moments about the hull's origin at its resting waterline, which sits at (0, waterline − wl) in this cut
+            thin.Pressure(_speeds, Physical.WaterDensity, g, out _lift[k], out _pitch[k], out along[k], out rigidLift[k], out rigidPitch[k],
+                          0f, waterline - wl);
+            summary[k] = thin.Summary; wet[k] = thin.WetArea;
+        });
+        _trimIndex0 = trimFeedback ? System.Array.IndexOf(TrimsDeg, 0f) : 0;
+        int k0 = _trimIndex0;
+        var log = new StringBuilder($"HullFaceForces (general hull model): thin-ship flow from the hull mesh, {summary[k0]}; " +
+                                    $"{nTrim} trim(s), {t0.ElapsedMilliseconds} ms.\n");
         var tank = GetComponent<HullHydrodynamics>();
-        log.Append("   kn   Michell N   pressure drag N (check)   lift N   bow-up moment N·m   (rigid wall: lift, moment)" +
+        log.Append("   at rest trim:   kn   Michell N   pressure drag N (check)   lift N   bow-up moment N·m   (rigid wall: lift, moment)" +
                    (tank != null ? "   tank residuary N, trim °" : ""));
         foreach (float kn in new[] { 2f, 3f, 4f, 5f, 6f, 7f, 8f, 9f, 12f })
         {
             float u = kn * Physical.Knot;
-            log.Append($"\n   {kn,3:F0}   {Table(_wave, u),8:F1}   {-Table(along, u),8:F1}   {Table(_lift, u),8:F1}   {Table(_pitch, u),8:F1}   " +
-                       $"({Table(liftRigid, u):F1}, {Table(pitchRigid, u):F1})");
+            log.Append($"\n   {kn,3:F0}   {Table(_wave[k0], u),8:F1}   {-Table(along[k0], u),8:F1}   {Table(_lift[k0], u),8:F1}   {Table(_pitch[k0], u),8:F1}   " +
+                       $"({Table(rigidLift[k0], u):F1}, {Table(rigidPitch[k0], u):F1})");
             if (tank != null)
             {
                 tank.Resistance(u, _rb.mass / Physical.WaterDensity, Physical.WaterDensity, out _, out float rr);
                 log.Append($"   {rr,8:F1}   {HullHydrodynamics.TankTrimDeg(u):F2}");
             }
         }
+        if (trimFeedback)
+        {
+            log.Append("\n   against trim (hull axis, bow up), at 5 / 7 / 9 kn:   wave-making N   lift N   bow-up moment N·m");
+            for (int k = 0; k < nTrim; k++)
+            {
+                log.Append($"\n   {TrimsDeg[k],5:F1}°");
+                foreach (float kn in new[] { 5f, 7f, 9f })
+                {
+                    float u = kn * Physical.Knot;
+                    log.Append($"   {Table(_wave[k], u),6:F1} {Table(_lift[k], u),7:F1} {Table(_pitch[k], u),7:F1}");
+                }
+            }
+        }
         Debug.Log(log.ToString(), this);
-        _restWetted = thin.WetArea;
+        _restWetted = wet[k0];
         Ready = true;
     }
 
-    float WaveAt(float speed) => Table(_wave, speed);
+    // a table read at this speed and trim (degrees bow up from rest; clamped to the trims worked out)
+    float At(float[][] t, float speed, float trimDeg)
+    {
+        if (t.Length == 1) return Table(t[0], speed);
+        float x = Mathf.Clamp(trimDeg, TrimsDeg[0], TrimsDeg[TrimsDeg.Length - 1]);
+        int i = 0; while (i < TrimsDeg.Length - 2 && x > TrimsDeg[i + 1]) i++;
+        float f = (x - TrimsDeg[i]) / (TrimsDeg[i + 1] - TrimsDeg[i]);
+        return Mathf.Lerp(Table(t[i], speed), Table(t[i + 1], speed), f);
+    }
 
     // a table over _speeds (0 to 12 m/s in steps of 0.25); beyond it, its last value
     static float Table(float[] t, float speed)
@@ -170,6 +224,9 @@ public class HullFaceForces : MonoBehaviour
         float re = Mathf.Max(Mathf.Abs(U) * wetLength / Physical.WaterViscosity, 1e5f), lg = Mathf.Log10(re) - 2f;
         frictionCoeff = 0.075f / (lg * lg) * (1f + formFactor);
         float sgn = U >= 0f ? 1f : -1f;
+        // trim of the hull's own long axis against the water surface, bow up (degrees): the tables' trim
+        float trimDeg = Mathf.Asin(Mathf.Clamp(Vector3.Dot(xa, _hull.WaterPlaneNormal), -1f, 1f)) * Mathf.Rad2Deg;
+        this.trimDeg = trimDeg;
 
         Vector3 F = Vector3.zero, T = Vector3.zero;
         Vector3 fFric = Vector3.zero, fCross = Vector3.zero;
@@ -204,7 +261,7 @@ public class HullFaceForces : MonoBehaviour
         // ---- wave-making, along the hull at the centre of the wet faces
         if (waveMaking && Mathf.Abs(U) > 0.05f)
         {
-            waveN = WaveAt(U) * waveMakingScale;
+            waveN = At(_wave, U, trimDeg) * waveMakingScale;
             Vector3 fw = -xa * (sgn * waveN);
             F += fw; T += Vector3.Cross(cw - com, fw);
         }
@@ -213,7 +270,7 @@ public class HullFaceForces : MonoBehaviour
         if (waveTrim && U > 0.1f)
         {
             float share = Mathf.Clamp01(wettedArea / Mathf.Max(_restWetted, 1e-3f));
-            waveLiftN = Table(_lift, U) * share; waveTrimNm = Table(_pitch, U) * share;
+            waveLiftN = At(_lift, U, trimDeg) * share; waveTrimNm = At(_pitch, U, trimDeg) * share;
             Vector3 at = transform.TransformPoint(_hull.LocalUp * _waterline);
             Vector3 fl = za * waveLiftN;
             F += fl; T += Vector3.Cross(at - com, fl) + Vector3.Cross(xa, za) * waveTrimNm;

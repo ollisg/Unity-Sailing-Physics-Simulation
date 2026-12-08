@@ -314,6 +314,16 @@ moment 170 against about 200 N·m), sail aerodynamics 95.8 % (52/52), hydrodynam
 trim as with the visual hull), speed 94.5 % (16/17; every leg within 0.15 kn of the visual hull's), tack comparison
 66.0 % (3/5; course change 87°). The thin-ship tables agree with the visual hull's within a few per cent.
 
+**Tried and not kept: trim fed back into the flow (2026-12-08, switch Trim Feedback, off).** The thin-ship tables were
+worked out for the hull turned −1 to 4.5° bow up (re-floated to the same displacement) and read at the boat's own trim,
+to see whether a bow-up hull's deeper stern would raise the resistance at 6 and 7 kn and hold the bow down at 5 and
+6 kn. It did the opposite of helping: with the sheet ending open at the transom the tow at 2 kn was 2.7 times the
+tank's; closing the sheet at the transom (the wet transom filled in behind) still gave 69.4 % (8/11), the tow 40 to
+190 % above the tank and the bow too low at 7 to 9 kn. Bow-up trim wets the Laser's wide, flat transom, and thin-ship
+theory, made for hulls that taper to a point, turns that into far too much wave-making. Report:
+`TestResults/archive/hydro_report_general_trimfeedback_2026-12-08.txt`. With both switches off the results are
+unchanged (84.8 %, rerun).
+
 Next physics for this model: why the bow comes up early at 5 to 7 kn (the theory's thin-hull assumption, or the trim
 not feeding back into the flow), a planing lift that accounts for the free surface, and wave-making and trim with heel. Held-boat forces and the helm probe have not
 been run with it.
