@@ -238,7 +238,7 @@ grow below it). Without it, waves could pump the boat into a stern-standing atti
 ## 7. The general hull model (2026-12-08)
 
 Everything above is built on the Laser's towing-tank data, so it works for the Laser only. The general hull model
-(`Water/HullFaceForces.cs`, `Water/MichellResistance.cs`) works out the same forces from the hull mesh alone, so another
+(`Water/HullFaceForces.cs`, `Water/ThinShipHull.cs`) works out the same forces from the hull mesh alone, so another
 boat needs only its mesh and mass. The Laser's tank data then **test** it instead of feeding it. Switch:
 `Assets/Resources/SimulationSettings.asset` > **Hull Model** = General (plane buoyancy mode). Default: Tank.
 
@@ -250,6 +250,7 @@ Replaced: resistance (1), planing (5), the hull as a wing and its turning resist
 | Friction | Water sliding along each wet face drags it | ½ ρ C_f A \|v_t\| v_t per face, C_f = 0.075 / (log₁₀Re − 2)² at the wet length | Theory (ITTC 1957) |
 | Cross-flow | Water crossing the hull pushes on the faces it meets, sucks on the ones it leaves | ½ ρ C (v_c·n)² A, push C = 1, suction C = 0.5; v_c = flow across the hull's long axis | Theory (push), chosen (suction) |
 | Wave-making | The energy carried off by the waves the hull makes | Michell's thin-ship integral over the half-breadths cut from the mesh (160 × 20 cells, computed once at start) | Theory |
+| Sinkage and trim | The same flow's pressure on the wet hull: suction at displacement speed, the stern in its own wave trough at speed | Thin-ship sources under a linear free surface; p = −ρUφ_x summed over the wet hull at rest; tables against speed at start | Theory |
 | Slender-body side force | Water near the hull moves with it; a slice passing bow to stern changes its momentum | f(x) = U d/dx (m(x) w(x)), m = ρπd²/2 per section | Theory |
 | Slender-body vertical lift | The same, up and down (planing lift), m = ρπb²/8 | **Off**: see below | Theory |
 
@@ -280,8 +281,29 @@ velocity (the boat's motion plus rotation, minus the water's); nothing switches 
   **91.0 % (13/17)**, 15 kn beam reach 8.6 kn (tank model 9.3), 18 kn at 120° 10.4 (10.1), upwind 4 to 8 % slower than
   the tank model, the bow 1 to 3° down at speed (tank model 0 to 1° up). Kept off.
 
-Next physics for this model: the vertical force and pitch moment of the wave system (thin-ship sinkage and trim), a
-planing lift that accounts for the free surface, and wave-making with heel. Held-boat forces and the helm probe have not
+**Sinkage and trim (added the same day, switch Wave Trim).** The thin-ship sources that give Michell's resistance
+also give the pressure the flow puts on the hull, p = −ρUφ_x. φ is split into the double-body flow (the free surface as
+a rigid wall: the suction that sinks a hull at displacement speed, summed directly) and the free-surface part (the hull's
+own waves, as a Fourier integral whose wave pole is taken so the waves form behind the hull). Summed over the wet hull
+at rest this gives a vertical force and a bow-up moment against speed, applied about the resting waterline and scaled
+by the wet area. Check: the same pressure along the hull gives 0.9 to 86 N of drag against Michell's 1.7 to 116 N
+(2 to 7 kn), the right sign and size; lower above 7 kn.
+
+| | 2 kn | 4 kn | 5 kn | 6 kn | 7 kn | 9 kn |
+| --- | --- | --- | --- | --- | --- | --- |
+| Towed / tank (N) | 7.1 / 6.9 | 34.1 / 34.4 | 70.7 / 71.2 | 105 / 120 | 148 / 164 | 227 / 228 |
+| Trim, bow up ° / tank | 0.0 / 0.0 | 0.26 / 0.10 | 1.80 / 0.74 | 3.09 / 1.86 | 3.52 / 2.70 | 3.29 / 3.17 |
+| Rise cm (tank: sinks up to 1.4 at 4.5 to 5 kn, +3 at 9 kn) | −0.2 | −1.0 | −1.9 | −1.2 | +0.1 | +1.6 |
+
+- Hydrodynamics **84.2 % (9/11)**: resistance within −12 to +3 % (graded 4 to 9 kn: outside 6 % at 6 and 7 kn), the bow
+  up about 1° too early at 5 to 7 kn, right at 9 kn.
+- Speed test **94.0 % (15/17)** (tank model 95.3 %, 17/17): the bow 0.3 to 1.8° up at speed; 15 kn beam reach 9.0 kn,
+  18 kn at 120° 10.2 kn; 12 kn upwind 4.99 kn (tank model 4.82, Day 5.25).
+- Tack comparison **65.7 % (2/5)**: course change 88° (study 80°), exit / entry 0.70, lowest forward 1.5 kn.
+- Reports: `TestResults/archive/*_general_trim_2026-12-08.txt`.
+
+Next physics for this model: why the bow comes up early at 5 to 7 kn (the theory's thin-hull assumption, or the trim
+not feeding back into the flow), a planing lift that accounts for the free surface, and wave-making and trim with heel. Held-boat forces and the helm probe have not
 been run with it.
 
 ## How it is checked

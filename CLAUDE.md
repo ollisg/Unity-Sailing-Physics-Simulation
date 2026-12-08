@@ -17,8 +17,8 @@ Docs: `docs/physics-overview.md` (every model with its basis), `architecture.md`
 - One boat Rigidbody, 0.02 s step. Script order (attributes only): BoomRig -200, SailCloth -150, BoatMassModel -100,
   HullBuoyancy -50, FoilForces -40, Windage -35, HullHydrodynamics -30, HullFaceForces -28, RigWaterContact 0,
   AddedMass 10000 (last).
-- Hull Model (SimulationSettings): Tank (default, Laser tank data) or General (from the mesh, any hull; 2026-12-08,
-  hydrodynamics 78.5 %, speed 91.0 %, tack 64.7 %; trim at speed and planing lift still missing; `hydrodynamics.md` §7).
+- Hull Model (SimulationSettings): Tank (default, Laser tank data) or General (from the mesh and thin-ship theory, any
+  hull; 2026-12-08: hydrodynamics 84.2 %, speed 94.0 %, tack 65.7 %; bow up 1° early at 5 to 7 kn; `hydrodynamics.md` §7).
 - All-up 167 kg (80 kg sailor, 5 kg clothing). Depowering: sheet, Flat (E / Q), Twist (C / Z). Windage is modelled.
 - The sail luffs between 10° and 0° of attack (chosen) and refills with a 0.3 s time constant (assumed).
 - `Assets/Resources/SimulationSettings.asset` (wing/cloth sail, buoyancy mode) overrides the components at Play.

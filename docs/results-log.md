@@ -680,3 +680,5 @@ backed Laser goes astern has no reference here.
 First runs of `SimulationSettings > Hull Model = General` (nothing fitted to the Laser): tables and discussion in
 `hydrodynamics.md`, section 7. Hydrodynamics 78.5 % (9/11), speed 79.2 % (11/17) with the slender-body vertical lift and
 91.0 % (13/17) without it, tack comparison 64.7 % (2/5). Reports: `TestResults/archive/*_general_2026-12-08.txt`.
+With thin-ship sinkage and trim (same day): hydrodynamics 84.2 % (9/11), speed 94.0 % (15/17), tack comparison 65.7 %
+(2/5). Reports: `TestResults/archive/*_general_trim_2026-12-08.txt`.
