@@ -235,6 +235,55 @@ grow below it). Without it, waves could pump the boat into a stern-standing atti
   comes with lift grow. Day (2017) assumes the board fully down upwind and half down downwind. The board's friction
   coefficient (0.012 on its planform area) is an estimate, and the 3 kg it moves is ignored.
 
+## 7. The general hull model (2026-12-08)
+
+Everything above is built on the Laser's towing-tank data, so it works for the Laser only. The general hull model
+(`Water/HullFaceForces.cs`, `Water/MichellResistance.cs`) works out the same forces from the hull mesh alone, so another
+boat needs only its mesh and mass. The Laser's tank data then **test** it instead of feeding it. Switch:
+`Assets/Resources/SimulationSettings.asset` > **Hull Model** = General (plane buoyancy mode). Default: Tank.
+
+Kept as they are: buoyancy (section 0 of `HullBuoyancy`), added mass (2), radiation damping (3), wave excitation (4).
+Replaced: resistance (1), planing (5), the hull as a wing and its turning resistance (6), the columns' cross-flow drag.
+
+| Term | Idea | Formula | Basis |
+| --- | --- | --- | --- |
+| Friction | Water sliding along each wet face drags it | ½ ρ C_f A \|v_t\| v_t per face, C_f = 0.075 / (log₁₀Re − 2)² at the wet length | Theory (ITTC 1957) |
+| Cross-flow | Water crossing the hull pushes on the faces it meets, sucks on the ones it leaves | ½ ρ C (v_c·n)² A, push C = 1, suction C = 0.5; v_c = flow across the hull's long axis | Theory (push), chosen (suction) |
+| Wave-making | The energy carried off by the waves the hull makes | Michell's thin-ship integral over the half-breadths cut from the mesh (160 × 20 cells, computed once at start) | Theory |
+| Slender-body side force | Water near the hull moves with it; a slice passing bow to stern changes its momentum | f(x) = U d/dx (m(x) w(x)), m = ρπd²/2 per section | Theory |
+| Slender-body vertical lift | The same, up and down (planing lift), m = ρπb²/8 | **Off**: see below | Theory |
+
+The cross-flow uses only the flow across the hull's long axis, the "cross-flow principle" of slender bodies: flow along a
+streamlined hull makes friction and waves, not the bluff-body pressure that flow across it makes. Each face still has one
+velocity (the boat's motion plus rotation, minus the water's); nothing switches at an angle.
+
+**First results** (Laser, nothing fitted; reports in `TestResults/archive/*_general_2026-12-08.txt`):
+
+| Speed through the water | 2 kn | 4 kn | 5 kn | 6 kn | 7 kn | 9 kn |
+| --- | --- | --- | --- | --- | --- | --- |
+| Michell wave-making / tank residuary (N) | 1.7 / 1.0 | 17 / 14 | 64 / 40 | 98 / 76 | 116 / 107 | 144 / 137 |
+| Towed total / tank (N) | 7.7 / 6.9 | 38 / 34 | 96 / 71 | 142 / 120 | 175 / 164 | 237 / 228 |
+| Trim, bow up ° / tank | 0.03 / 0.0 | 0.13 / 0.10 | 0.22 / 0.74 | 0.36 / 1.86 | 0.62 / 2.70 | 1.74 / 3.17 |
+
+- Friction alone agrees with the tank's within about 2 %. The excess is Michell's hump around 5 kn (+35 % in total),
+  which thin-ship theory is known to over-predict for a beamy hull; from 7 kn it is within 4 to 6 %.
+- The cut reproduces the displaced volume (0.163 m³) from the mesh.
+- Trim is too flat at speed: in the tank the stern settles into the hull's own wave trough. That vertical force and
+  moment of the wave system is not modelled yet.
+- Hydrodynamics 78.5 % (9/11; tank model 97.3 %, fitted). Free decay and the push into waves pass.
+- Tack comparison 64.7 % (2/5; tank model 56.0 %): the boat keeps more speed through the tack (exit / entry 0.70, was
+  0.51; lowest 1.4 kn, was 0.2) and changes course over the ground 93° (113°; study 80°). The faces resist turning and
+  sliding less than Clarke's ship formula did at low speed.
+- Speed test with the vertical slender-body lift on: 79.2 % (11/17). At 15 kn on a beam reach and 18 kn at 120° the bow
+  dived 4 to 5° and the boat slowed to 6 kn with 12° of rudder. With a rigid-wall free surface this term's pitch moment
+  is destabilising (a Munk moment in pitch: bow down makes more bow down), and at these speeds nothing opposes it. Off:
+  **91.0 % (13/17)**, 15 kn beam reach 8.6 kn (tank model 9.3), 18 kn at 120° 10.4 (10.1), upwind 4 to 8 % slower than
+  the tank model, the bow 1 to 3° down at speed (tank model 0 to 1° up). Kept off.
+
+Next physics for this model: the vertical force and pitch moment of the wave system (thin-ship sinkage and trim), a
+planing lift that accounts for the free surface, and wave-making with heel. Held-boat forces and the helm probe have not
+been run with it.
+
 ## How it is checked
 
 Hydrodynamics category on 2026-12-04 with the 167 kg boat: 97.1 %, 11/11; tow forces within 0.4 % of the tank at this

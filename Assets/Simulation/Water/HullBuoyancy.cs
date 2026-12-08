@@ -42,6 +42,11 @@ public class HullBuoyancy : MonoBehaviour, GerstnerWaveController.IFoamEmitter, 
              "(exact volume and centre of buoyancy, no grid; waves smaller than the hull are averaged out). " +
              "Drag, foam and the bow wave use the columns in both modes.")]
     public BuoyancyMode mode = BuoyancyMode.Columns;
+    [Tooltip("Tank: HullHydrodynamics from the Laser's tank data. General: HullFaceForces from the hull mesh (plane mode). " +
+             "Set from SimulationSettings at Play.")]
+    public HullModel hullModel = HullModel.Tank;
+    /// <summary>The general hull model is in charge of the moving-water forces (needs plane mode and hydrodynamics).</summary>
+    public bool GeneralHull => hullModel == HullModel.General && useHydrodynamics && mode == BuoyancyMode.Plane;
     [Tooltip("Optional. If empty, Resources/SimulationSettings is used when it exists. Its values (sail model, buoyancy mode and grid) replace the ones on the boat when Play starts.")]
     public SimulationSettings settings;
     [Tooltip("Plane mode: water sampling points along the hull.")]
@@ -160,6 +165,9 @@ public class HullBuoyancy : MonoBehaviour, GerstnerWaveController.IFoamEmitter, 
 
         BuildPlaneGeometry();
         if (useHydrodynamics && GetComponent<HullHydrodynamics>() == null) gameObject.AddComponent<HullHydrodynamics>();
+        if (GeneralHull && GetComponent<HullFaceForces>() == null) gameObject.AddComponent<HullFaceForces>();
+        if (hullModel == HullModel.General && !GeneralHull)
+            Debug.LogWarning("HullBuoyancy: the General hull model needs plane buoyancy mode and Use Hydrodynamics; using the tank model.", this);
         float weight = _rb.mass * Physics.gravity.magnitude;
         floatingDraft = FindDraft(_rb.mass);
         reserveBuoyancy = Physical.WaterDensity * Physics.gravity.magnitude * hullVolume / Mathf.Max(weight, 1e-3f);
@@ -441,6 +449,7 @@ public class HullBuoyancy : MonoBehaviour, GerstnerWaveController.IFoamEmitter, 
         Vector3 pc = default; float pbx = 0f, pbz = 0f;
         if (plane && hydro) { pc = _footCentre; pc.y = _water.height; pbx = _water.slopeX; pbz = _water.slopeZ; }
         else if (plane) FitWaterPlane(out pc, out pbx, out pbz);
+        _planePoint = pc; _planeNormal = new Vector3(-pbx, 1f, -pbz).normalized; _planeValid = plane;
         float shareSum = 0f;
         if (_alongHalf <= 0f)
         {
@@ -479,9 +488,11 @@ public class HullBuoyancy : MonoBehaviour, GerstnerWaveController.IFoamEmitter, 
             Vector3 drag;
             if (hydro)
             {
-                // only water crossing the hull sideways is left to the columns; along and up/down are HullHydrodynamics' job
+                // only water crossing the hull sideways is left to the columns; along and up/down are HullHydrodynamics' job.
+                // The general hull model does all of it on the mesh's faces.
                 float vs = Vector3.Dot(rel, side);
-                drag = side * (0.5f * Physical.WaterDensity * crossFlowDrag * LateralArea * Mathf.Abs(vs) * vs / Mathf.Max(_shareSum, 0.03f));
+                drag = GeneralHull ? Vector3.zero
+                     : side * (0.5f * Physical.WaterDensity * crossFlowDrag * LateralArea * Mathf.Abs(vs) * vs / Mathf.Max(_shareSum, 0.03f));
             }
             else
                 drag = fwd * (Vector3.Dot(rel, fwd) * forwardDrag)
@@ -674,6 +685,69 @@ public class HullBuoyancy : MonoBehaviour, GerstnerWaveController.IFoamEmitter, 
     }
 
     struct ClipResult { public float volume, capArea, capU, rollI, pitchI, wetArea; public Vector3 cb; }
+
+    // ---------- the wet faces, for the general hull model ----------
+
+    Vector3 _planePoint, _planeNormal = Vector3.up;
+    bool _planeValid;
+
+    /// <summary>The part of one hull-mesh triangle below the water plane (world): centre, outward normal, area (m²) and
+    /// depth of the centre below the plane (m).</summary>
+    public struct WetFace { public Vector3 centre, normal; public float area, depth; }
+
+    /// <summary>The water plane used for buoyancy this physics step (world point and upward normal).</summary>
+    public Vector3 WaterPlanePoint => _planePoint;
+    public Vector3 WaterPlaneNormal => _planeNormal;
+
+    /// <summary>Every hull-mesh triangle cut by this step's water plane: its wet part, as for the buoyancy (plane mode).</summary>
+    public void WetFaces(List<WetFace> dst)
+    {
+        dst.Clear();
+        if (_hv == null || !_planeValid) return;
+        Vector3 r = _planePoint, n = _planeNormal;
+        UpdateWorldVerts(r, n);
+        for (int t = 0; t < _htri.Length; t += 3)
+        {
+            int i0 = _htri[t], i1 = _htri[t + 1], i2 = _htri[t + 2];
+            float d0 = _sd[i0], d1 = _sd[i1], d2 = _sd[i2];
+            if (d0 > 0f && d1 > 0f && d2 > 0f) continue;
+            Vector3 a = _wv[i0], b = _wv[i1], c = _wv[i2];
+            int np;
+            if (d0 <= 0f && d1 <= 0f && d2 <= 0f) { _poly[0] = a; _poly[1] = b; _poly[2] = c; np = 3; }
+            else
+            {
+                _tp[0] = a; _tp[1] = b; _tp[2] = c; np = 0;
+                for (int k = 0; k < 3; k++)
+                {
+                    Vector3 cur = _tp[k], nxt = _tp[(k + 1) % 3];
+                    float dc = k == 0 ? d0 : (k == 1 ? d1 : d2);
+                    float dn = k == 0 ? d1 : (k == 1 ? d2 : d0);
+                    bool cin = dc <= 0f, nin = dn <= 0f;
+                    if (cin) _poly[np++] = cur;
+                    if (cin != nin) _poly[np++] = cur + (nxt - cur) * (dc / (dc - dn));
+                }
+            }
+            Vector3 av = Vector3.zero, cs = Vector3.zero; float wsum = 0f;
+            for (int k = 1; k + 1 < np; k++)
+            {
+                Vector3 cr = 0.5f * Vector3.Cross(_poly[k] - _poly[0], _poly[k + 1] - _poly[0]);
+                float w = cr.magnitude;
+                av += cr; cs += w * (_poly[0] + _poly[k] + _poly[k + 1]) / 3f; wsum += w;
+            }
+            float area = av.magnitude;
+            if (area < 1e-9f || wsum < 1e-9f) continue;
+            Vector3 centre = cs / wsum;
+            dst.Add(new WetFace { centre = centre, normal = av * (_hullSign / area), area = area, depth = -Vector3.Dot(centre - r, n) });
+        }
+    }
+
+    /// <summary>Hull-mesh vertices (root-local) and triangles, for set-up calculations on the shape (read only).</summary>
+    public Vector3[] LocalVertices => _hv;
+    public int[] Triangles => _htri;
+    /// <summary>Root-local hull axes: forward, side, up.</summary>
+    public Vector3 LocalForward => _fwdL.normalized;
+    public Vector3 LocalSide => _sideL.normalized;
+    public Vector3 LocalUp => _upL.normalized;
 
     static double TriArea(Vector3 a, Vector3 b, Vector3 c) => 0.5 * Vector3.Cross(b - a, c - a).magnitude;
 

@@ -113,17 +113,20 @@ public class HullHydrodynamics : MonoBehaviour
     [SerializeField] float heaveAddedKg, pitchAddedKgm2, rollAddedKgm2, swayAddedKg, yawAddedKgm2;
     [SerializeField] float heaveDamping, pitchDamping, rollDamping;
 
-    public float ResistanceN => frictionN + residuaryN;
+    // With the general hull model (SimulationSettings > Hull Model) the tank terms are off and these report HullFaceForces.
+    HullFaceForces _faces;
+    bool General => _hull != null && _hull.GeneralHull && _faces != null;
+    public float ResistanceN => General ? _faces.ResistanceN : frictionN + residuaryN;
     /// <summary>Wetted area of the hull at the present heel as a share of upright (1 = upright, or not measured).</summary>
     public float HeelWettedRatio => heelWettedRatio;
-    public float HullYawMoment => hullYawNm;
+    public float HullYawMoment => General ? _faces.SideLiftYawMoment : hullYawNm;
     /// <summary>The hull's resistance to turning this step (N·m about the vertical).</summary>
     public float HullYawDamping => hullYawDampingNm;
     /// <summary>Turning moment of the resistance about the centre of mass (N·m, about world up).</summary>
-    public float ResistanceYawMoment => resistanceYawNm;
+    public float ResistanceYawMoment => General ? _faces.ResistanceYawMoment : resistanceYawNm;
     /// <summary>Resistance multiplier from where the sailor sits along the boat (1 = the starting spot).</summary>
     public float TrimDragFactor => trimDrag;
-    public float PlaningLiftN => planingLiftN;
+    public float PlaningLiftN => General ? _faces.VerticalLiftN : planingLiftN;
     /// <summary>Bow-up trim from the floating pose (degrees), against the horizon.</summary>
     public float TrimFromRestDeg => _hull == null ? 0f : (Mathf.Asin(Mathf.Clamp(_hull.HullForward.y, -1f, 1f)) - _restPitch) * Mathf.Rad2Deg;
     /// <summary>Speed through the water / √(g · waterline length), last step.</summary>
@@ -454,6 +457,9 @@ public class HullHydrodynamics : MonoBehaviour
         float wet = Mathf.Clamp01(_hull.SubmergedVolume / (0.35f * _designVolume));
         if (wet <= 0f) { speedThroughWater = frictionN = residuaryN = planingLiftN = 0f; return; }
 
+        if (_faces == null) _faces = GetComponent<HullFaceForces>();
+        bool tank = !General;   // the general hull model replaces resistance, planing, the hull as a wing and turning resistance
+
         Vector3 up = Vector3.up;
         Vector3 fwd = Vector3.ProjectOnPlane(_hull.HullForward, up);
         if (fwd.sqrMagnitude < 1e-4f) return;           // standing on its end
@@ -502,7 +508,7 @@ public class HullHydrodynamics : MonoBehaviour
         // The sail's own bow-down push is not included here.
         crewTrimDeg = _sailor != null ? CrewTrimDegAt(_sailor.ForeAftShown) : 0f;
         trimDrag = trimResistance ? TrimDragAt(u, crewTrimDeg) : 1f;
-        if (resistance)
+        if (resistance && tank)
         {
             Resistance(u, _rb.mass / rho, rho, out float rf, out float rr);
             heelWettedRatio = heelResistance ? WettedRatioAt(_hull.HeelDeg) : 1f;
@@ -517,7 +523,7 @@ public class HullHydrodynamics : MonoBehaviour
 
         // ---- planing
         planingLiftN = 0f;
-        if (planing && u > 0.1f)
+        if (planing && tank && u > 0.1f)
         {
             // steady: the force and moment that hold the hull at the rise and trim the tank measured (CalibrateAttitude)
             float steady = Steady(_steadyForce, u / Knot) * steadyLiftScale * wet;
@@ -553,7 +559,7 @@ public class HullHydrodynamics : MonoBehaviour
 
         // ---- the bare hull as a very short wing
         hullYawNm = 0f;
-        if (hullLiftScale > 0f)
+        if (hullLiftScale > 0f && tank)
         {
             float t = _hull.FloatingDraft;
             float y = -0.5f * Mathf.PI * rho * t * t * Mathf.Abs(u) * v * hullLiftScale * wet;
@@ -573,7 +579,7 @@ public class HullHydrodynamics : MonoBehaviour
 
         // ---- the hull resisting a turn (Clarke et al. 1983): N_r' = -π (T/L)² (1/4 + 0.039 B/T - 0.56 B/L), N_r = N_r' ½ρ L⁴ U
         hullYawDampingNm = hullYawDampingCoeff = 0f;
-        if (hullYawDamping && hullYawDampingScale > 0f && _waterlineBeam > 0.05f)
+        if (hullYawDamping && tank && hullYawDampingScale > 0f && _waterlineBeam > 0.05f)
         {
             float T = Mathf.Max(_hull.FloatingDraft, 0.02f), L = waterlineLength, B = _waterlineBeam;
             float nr = Mathf.PI * (T / L) * (T / L) * Mathf.Max(0f, 0.25f + 0.039f * B / T - 0.56f * B / L);

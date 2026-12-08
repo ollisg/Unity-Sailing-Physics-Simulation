@@ -49,6 +49,20 @@ Code paths are under `Assets/Simulation/`.
 | Centreboard and rudder | Small wings with lift, drag and stall; area and chord from the meshes | `Water/FoilForces` | Theory; sizes measured on the meshes (rudder force within 2 to 4 % of Finn tank data) | Held-boat forces (rudder) |
 | Rig in the water | Sail and mast float and drag when capsized | `Water/RigWaterContact` | Assumed coefficients | Capsize drill (video, not graded) |
 
+### General hull model (switch, since 2026-12-08)
+
+`SimulationSettings > Hull Model = General` replaces resistance, planing, the hull as a wing and turning resistance above
+with forces worked out from the hull mesh alone (`Water/HullFaceForces`, `Water/MichellResistance`; details in
+[`hydrodynamics.md`](hydrodynamics.md), section 7). Default: Tank.
+
+| Model | In one line | Basis | Checked by |
+| --- | --- | --- | --- |
+| Face friction | Water sliding along each wet face (ITTC 1957 line) | Theory | Tow test: within about 2 % of the tank's friction |
+| Face cross-flow | Push and suction from water crossing the hull | Theory (push), chosen (suction 0.5) | Tack comparison |
+| Michell wave-making | Wave energy from the hull's half-breadths | Theory | Tow test: +35 % at 5 kn, within 6 % from 7 kn |
+| Slender-body side force | Water momentum along the hull | Theory | Not yet (held-boat forces) |
+| Slender-body vertical lift | The same, up and down | Theory; off (destabilising) | Speed test |
+
 ## Air
 
 | Model | In one line | Code | Basis | Checked by |

@@ -1,0 +1,42 @@
+SPEED TEST  2026-12-08 10:25
+   flat water, all-up mass 167 kg, wind drag on hull, mast and sailor on, wind the same at every height, sail force from the wing model
+   automatic sailor: holds the course over the ground, hikes, sheets for most drive; to hold 8° of heel flattens, twists, then eases the sheet; 18 s to settle (16 s after a turn), then 10 s average
+
+   centreboard: down upwind, 25 % up on reaches, 50 % up downwind
+
+   wind kn  course   speed kn   Day kn   diff     measured kn   made good kn   heel°  sheet°   hike   leeway°  speed sd   flat  twist  wind drag N  rudder°   trim°  plane lift %   Fn
+         6     45°       3.19     3.70    -14 %             -           2.26     0.0     1.4   0.42       3.3      0.01   1.00   0.00        -11.1     -0.7    -0.3             0  0.27   (Day at 43.6°)   (Day's best made good 2.68)
+         9     45°       4.30     4.90    -12 %          4.88           3.04     0.0     1.0   0.94       3.6      0.00   1.00   0.00        -23.4     -1.8    -0.6             0  0.36   (Day's best made good 3.50)
+         9    150°       4.18     4.42     -5 %          5.97          -3.61     0.0    68.4   0.17       0.2      0.00   1.00   0.00          4.2     -1.2    -0.5             0  0.35
+        12     45°       4.49     5.25    -14 %          5.31           3.12     6.9     2.1   0.98       5.4      0.04   0.79   0.02        -40.6     -3.7    -1.0             0  0.38   (Day's best made good 3.74)
+        12     90°       6.87        -        -          7.35          -0.01     0.0    26.6   0.74       1.5      0.01   1.00   0.00        -22.2     -2.0    -1.7             0  0.58
+        12    120°       5.63        -        -          8.20          -2.81     0.0    49.0   0.29       0.7      0.00   1.00   0.00          0.6     -2.0    -1.2             0  0.47
+        12    150°       5.01     5.44     -8 %          7.36          -4.34     0.0    71.0   0.21       0.1      0.00   1.00   0.00          8.5     -1.7    -0.9             0  0.42
+        15     45°       4.63     5.25    -12 %             -           3.27     8.1     2.4   1.00       4.6      0.01   0.60   0.18        -58.9     -3.2    -1.0             0  0.39   (Day at 43.6°)   (Day's best made good 3.80)
+        15     90°       8.58        -        -             -           0.04     7.2    24.3   1.00       1.3      0.16   0.81   0.00        -39.8     -2.9    -2.6             0  0.72
+        15    120°       7.74        -        -             -          -3.87     0.0    46.0   0.41       0.7      0.00   1.00   0.00         -1.2     -1.9    -1.8             0  0.65
+        18    120°      10.38        -        -             -          -5.19     0.0    44.0   0.57       0.6      0.00   1.00   0.00         -5.7     -1.7    -2.7             0  0.88
+
+   Day: flat-water prediction, 80 kg sailor plus 5 kg clothing (a calculation). measured: Binns et al. 2002 on the water (waves present, surfing likely downwind).
+   made good: speed towards the wind (negative downwind). heel + = to leeward.
+   trim: bow up from the floating pose. plane lift: the hull's planing lift as a share of the boat's weight. Fn: Froude number on the waterline length.
+
+ 100 %                 6 kn, 45°: course held and boat upright   sailed 45° to the wind, largest heel 0°
+  65 %  OUTSIDE LIMIT  6 kn, 45°: speed within 10 % of Day's flat-water prediction   3.19 kn against 3.70 kn (-14 %)
+ 100 %                 9 kn, 45°: course held and boat upright   sailed 45° to the wind, largest heel 0°
+  70 %  OUTSIDE LIMIT  9 kn, 45°: speed within 10 % of Day's flat-water prediction   4.30 kn against 4.90 kn (-12 %)
+ 100 %                 9 kn, 150°: course held and boat upright   sailed 150° to the wind, largest heel 0°
+  91 %                 9 kn, 150°: speed within 15 % of Day's flat-water prediction   4.18 kn against 4.42 kn (-5 %)
+ 100 %                 12 kn, 45°: course held and boat upright   sailed 46° to the wind, largest heel 16°
+  64 %  OUTSIDE LIMIT  12 kn, 45°: speed within 10 % of Day's flat-water prediction   4.49 kn against 5.25 kn (-14 %)
+ 100 %                 12 kn, 90°: course held and boat upright   sailed 90° to the wind, largest heel 0°
+ 100 %                 12 kn, 120°: course held and boat upright   sailed 120° to the wind, largest heel 0°
+ 100 %                 12 kn, 150°: course held and boat upright   sailed 150° to the wind, largest heel 0°
+  87 %                 12 kn, 150°: speed within 15 % of Day's flat-water prediction   5.01 kn against 5.44 kn (-8 %)
+ 100 %                 15 kn, 45°: course held and boat upright   sailed 45° to the wind, largest heel 9°
+  71 %  OUTSIDE LIMIT  15 kn, 45°: speed within 10 % of Day's flat-water prediction   4.63 kn against 5.25 kn (-12 %)
+ 100 %                 15 kn, 90°: course held and boat upright   sailed 90° to the wind, largest heel 12°
+ 100 %                 15 kn, 120°: course held and boat upright   sailed 120° to the wind, largest heel 0°
+ 100 %                 18 kn, 120°: course held and boat upright   sailed 120° to the wind, largest heel 0°
+
+RESULT  grade 91.0 %  (13/17 checks within limit)
