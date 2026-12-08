@@ -11,6 +11,16 @@ public enum BuoyancyMode
     Plane = 1,
 }
 
+/// <summary>Which model gives the hull's forces from moving through the water (buoyancy is the same in both).</summary>
+public enum HullModel
+{
+    /// <summary>Laser towing-tank data (Day and Nixon 2014) and regressions: HullHydrodynamics. Accurate for the Laser only.</summary>
+    Tank = 0,
+    /// <summary>From the hull mesh alone: forces on every wet face, wave-making from Michell's integral and slender-body
+    /// lift (HullFaceForces). Works for any hull; the Laser's tank data become its test. Since 2026-12-08.</summary>
+    General = 1,
+}
+
 /// <summary>
 /// The choices between simulation models, in one file. Put a copy at Assets/Resources/SimulationSettings.asset (this
 /// project has one) and HullBuoyancy picks it up when Play starts, or drag one into HullBuoyancy's Settings slot.
@@ -29,6 +39,11 @@ public class SimulationSettings : ScriptableObject
     [Tooltip("Columns or Plane (see BuoyancyMode).")]
     public BuoyancyMode mode = BuoyancyMode.Columns;
 
+    [Header("Hull")]
+    [Tooltip("Tank: the Laser's towing-tank data. General: forces from the hull mesh's faces (works for any hull; plane " +
+             "buoyancy mode only). See HullModel.")]
+    public HullModel hullModel = HullModel.Tank;
+
     [Header("Columns mode")]
     [Range(2, 24)] public int lengthColumns = 20;
     [Range(2, 12)] public int widthColumns = 8;
@@ -46,6 +61,7 @@ public class SimulationSettings : ScriptableObject
     {
         if (h == null) return;
         h.mode = mode;
+        h.hullModel = hullModel;
         h.lengthColumns = Mathf.Clamp(lengthColumns, 2, 24);
         h.widthColumns = Mathf.Clamp(widthColumns, 2, 12);
         h.planeSamplesAlong = Mathf.Clamp(planeSamplesAlong, 2, 6);

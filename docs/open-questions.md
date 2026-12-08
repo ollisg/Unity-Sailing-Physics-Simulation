@@ -56,6 +56,15 @@ Findings behind each item are in [`results-log.md`](results-log.md); model chang
 - Knockdowns in 16 kn and more, and tacking by hand there.
 - Large speed swings in waves (wave Height Scale = 1). Motions in waves are unvalidated.
 
+## General hull model
+
+- Trim at speed: the hull's own wave system (stern in its trough) is not modelled, so the general model stays 1 to 3°
+  bow down at 15 to 18 kn where the tank shows 3° bow up at 9 kn.
+- Planing lift: the slender-body vertical term dives the bow (destabilising pitch moment with a rigid-wall surface);
+  needs a free-surface version.
+- Michell over-predicts the 5 kn hump by about 60 % (+35 % of the total); upwind legs are 4 to 8 % slower than with the
+  tank model.
+
 ## Assumed and not checked
 
 - Hull-shape heel stiffness changes with speed; heel lowers friction only, so its gain is an upper bound.

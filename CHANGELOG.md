@@ -299,6 +299,16 @@ Modelling and benchmark changes, in the order they were made. Repository houseke
   133° (113°), helm 3.38° (3.20). Acceleration probe: 80 % of speed after 8.7 s from 1 kn at 45° (7.1) and 11.1 s from
   0.5 kn at 25° (10.3); settled speed unchanged. No model physics changed. Not repeated: tack test, speed variants,
   helm probe (its sailor is unchanged), held-boat forces, sailing probe.
+- 2026-12-08 General hull model, a switch (`SimulationSettings > Hull Model`, default Tank = unchanged): the hull's
+  moving-water forces from the hull mesh alone, for any hull (`Water/HullFaceForces.cs`, `Water/MichellResistance.cs`;
+  `docs/hydrodynamics.md` section 7). Per-face friction (ITTC 1957), per-face cross-flow push and suction (push 1 theory,
+  suction 0.5 chosen), Michell wave-making from the mesh, slender-body side force; slender-body vertical lift written
+  but off (destabilising in pitch). Replaces, when on: tank resistance, planing, hull as a wing with Day's Munk moment,
+  Clarke turning resistance, column cross-flow drag. Nothing fitted to the Laser; with it on: hydrodynamics 78.5 % (9/11;
+  tow +12 / +35 / +4 % at 2 / 5 / 9 kn, trim too flat at speed), speed 91.0 % (13/17; 79.2 % with the vertical lift on,
+  which dived the bow at 15 to 18 kn), tack comparison 64.7 % (2/5; exit / entry 0.70, course change 93°). Reports in
+  `TestResults/archive/*_general_2026-12-08.txt`. Not run with it: hydrostatics (unchanged forces at rest), sail
+  aerodynamics, held-boat forces, helm probe, tack test, probes.
 - 2026-12-08 `TackTest > Stiff Approach` on by default (author's choice, after the comparison above): the tack tests'
   sailor hikes stiffly before the turn and gently after it, as before today. Tack comparison back to 56.0 %, 2/5 (the run
   above with the switch on). Nothing rerun; the acceleration probe keeps the gentle sailor.

@@ -60,6 +60,12 @@ One rule for every check (`Assets/Simulation/Tests/TestGrade.cs`):
 Wind drag on hull, mast and sailor (`Windage`) is off in hydrostatics, sail aerodynamics and hydrodynamics, which look at
 the water or the sail alone. The wind is the same at every height everywhere (since 2026-12-05).
 
+## Which hull model
+
+`Assets/Resources/SimulationSettings.asset` > **Hull Model**: Tank (default; the baseline grades) or General (forces from
+the hull mesh; `hydrodynamics.md` section 7). Write `hullModel: 1` there, or set it in the Inspector, before Play; put it
+back afterwards. Reports do not yet say which model ran: name archived outputs after it.
+
 ## The automatic sailor
 
 The speed test, tack tests and probes sail with one automatic sailor, `Assets/Simulation/Controls/AutoSailor.cs`

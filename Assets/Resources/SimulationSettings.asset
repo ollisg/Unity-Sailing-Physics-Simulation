@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   useWingSail: 1
   mode: 1
+  hullModel: 0
   lengthColumns: 20
   widthColumns: 8
   planeSamplesAlong: 5
