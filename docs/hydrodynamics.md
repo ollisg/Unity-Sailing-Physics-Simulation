@@ -324,6 +324,22 @@ theory, made for hulls that taper to a point, turns that into far too much wave-
 `TestResults/archive/hydro_report_general_trimfeedback_2026-12-08.txt`. With both switches off the results are
 unchanged (84.8 %, rerun).
 
+**Dry transom (2026-12-08, switch Dry Transom, off).** At speed the flow leaves a transom's bottom edge and the stern
+runs dry, leaving a hollow in the water that the waves treat as part of the hull. Modelled as extra sources behind the
+transom: the hollow's bottom rises from the transom's depth back to the surface as T cos(k₀s) over a quarter wavelength,
+πU²/(2g) (linear waves behind a step, theory), at most one hull length long (chosen, for start-up time). Slowly the
+water fills in behind a wet transom instead: the sheet closes in one cell. Between the two, a smooth blend on the
+transom's depth Froude number U/√(gT) from 2.5 to 4.5 (chosen within the range quoted for transom ventilation).
+- On its own, on the level hull: 84.5 % (9/11), against 84.8 %. The Laser's transom is only 1.4 cm deep at rest, so
+  little changes; the tow at 2 kn rises to +58 % (the wet-transom closure; 2 kn is not graded).
+- With Trim Feedback: 69.6 % (8/11), the same failure as with the transom simply closed. At 4 to 5 kn the bow-up moment
+  grows with trim (5 kn: 919 N·m level, 1042 at 1°), so the hull trims itself up to about 2.5° (tank 0.7°) where its
+  wave-making is twice the tank's. The level table also sits below both neighbours (5 kn: 60 N against 72 at −1° and
+  80 at +1°): part of that may be the slicing grid meeting a tilted mesh, not physics.
+- Both off by default; rerun with them off gives 84.8 % again. Reports:
+  `TestResults/archive/hydro_report_general_drytransom*_2026-12-08.txt`. The start-up calculation was made about twice
+  as fast on the way (1.8 s).
+
 Next physics for this model: why the bow comes up early at 5 to 7 kn (the theory's thin-hull assumption, or the trim
 not feeding back into the flow), a planing lift that accounts for the free surface, and wave-making and trim with heel. Held-boat forces and the helm probe have not
 been run with it.
