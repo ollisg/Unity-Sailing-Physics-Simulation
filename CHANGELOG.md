@@ -299,6 +299,12 @@ Modelling and benchmark changes, in the order they were made. Repository houseke
   133° (113°), helm 3.38° (3.20). Acceleration probe: 80 % of speed after 8.7 s from 1 kn at 45° (7.1) and 11.1 s from
   0.5 kn at 25° (10.3); settled speed unchanged. No model physics changed. Not repeated: tack test, speed variants,
   helm probe (its sailor is unchanged), held-boat forces, sailing probe.
+- 2026-12-08 Tried, not kept (switch `HullFaceForces > Dry Transom`, off; rerun with it off: hydrodynamics 84.8 %): the
+  hollow behind a dry transom as sources behind it (bottom rising as T cos(k₀s) over πU²/(2g), theory; at most one
+  hull length, and dry from a depth Froude number of 2.5 to 4.5, chosen), a wet transom closing the sheet at low speed.
+  Alone 84.5 % (9/11); with Trim Feedback 69.6 % (8/11): the bow-up moment grows with trim at 4 to 5 kn and the hull
+  trims itself up. The start-up calculation is about twice as fast (phases turned step by step instead of sine and
+  cosine per cell). Not run: speed, tack comparison (default unchanged).
 - 2026-12-08 Tried, not kept (switches off, results unchanged: hydrodynamics 84.8 %, rerun): thin-ship tables at
   trims −1 to 4.5° read at the boat's own trim (`HullFaceForces > Trim Feedback`), with the source sheet closed at the
   transom (`ThinShipHull` closeEnds). Hydrodynamics fell to 69.4 % (8/11; tow +40 to +190 %): the trimmed hull wets

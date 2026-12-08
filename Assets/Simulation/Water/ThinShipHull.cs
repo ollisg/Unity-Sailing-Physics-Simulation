@@ -29,6 +29,20 @@ public sealed class ThinShipHull
     readonly double _dx, _dz, _xmin, _zmin;
     readonly double[,] _fx;            // ∂y/∂X per cell (X forward)
     public string Summary { get; }
+
+    // ---------- the transom ----------
+    double[] _yT;                    // transom half-breadth per depth row (fine grid)
+    double _tT;                      // transom immersion (m)
+    double _length;                  // hull length below the waterline (m)
+    /// <summary>Model the hollow behind a dry transom (and the wet transom filled in at low speed); set before Michell and
+    /// Pressure. Off: the source sheet simply ends at the transom (before 2026-12-08).</summary>
+    public bool DryTransom;
+    /// <summary>Longest hollow, in hull lengths (chosen, to bound the start-up time).</summary>
+    public const double HollowCap = 1.0;
+    /// <summary>Depth Froude number U/√(g T) of the transom at which it starts to run dry and is fully dry (chosen within
+    /// the range quoted for transom ventilation, about 2 to 5).</summary>
+    public const double DryFrom = 2.5, DryAt = 4.5;
+    public float TransomDepth => (float)_tT;
     /// <summary>Wetted area of the hull at rest (m²), from the cut.</summary>
     public float WetArea { get; }
     public bool Valid { get; }
@@ -50,7 +64,7 @@ public sealed class ThinShipHull
         }
         _nx = cellsAlong; _nz = cellsDown;
         if (xmax <= xmin || zmin >= 0f) { Summary = "no hull below the waterline"; _fx = new double[1, 1]; return; }
-        _xmin = xmin; _zmin = zmin;
+        _xmin = xmin; _zmin = zmin; _length = xmax - xmin;
         _dx = (xmax - xmin) / _nx; _dz = -zmin / _nz;
 
         // half-breadth y at node i (along X), cell-middle depth j: the mesh cut by the plane X = node
@@ -97,6 +111,12 @@ public sealed class ThinShipHull
         // closeEnds: one more cell beyond each end where the half-breadth goes to zero, so a wet transom does not leave the
         // source sheet with a net outflow (water leaving the hull for ever). Tried with the trimmed tables on 2026-12-08
         // and not kept (docs/hydrodynamics.md, section 7). Off: the sheet ends at the transom (a dry transom).
+        _yT = new double[_nz]; _tT = 0;
+        for (int j = 0; j < _nz; j++)
+        {
+            _yT[j] = y[0, j];
+            if (_yT[j] > 1e-3 && _tT == 0) _tT = -(zmin + j * _dz);    // the deepest row the transom reaches
+        }
         if (!closeEnds)
         {
             _fx = new double[_nx, _nz];
@@ -207,6 +227,41 @@ public sealed class ThinShipHull
         return 0.5f * (lo + hi);
     }
 
+    /// <summary>Share of the transom that runs dry at this speed: 0 = wet (the water fills in behind it), 1 = dry (the flow
+    /// leaves its bottom edge and leaves a hollow).</summary>
+    public double DryShare(double U, double g)
+    {
+        if (_tT <= 1e-3) return 1.0;
+        double t = System.Math.Max(0, System.Math.Min(1, (U / System.Math.Sqrt(g * _tT) - DryFrom) / (DryAt - DryFrom)));
+        return t * t * (3 - 2 * t);
+    }
+
+    // Source cells behind the transom at speed U, for cells of length dxc and rows at depths zMid with transom half-breadths
+    // yT (∂y/∂X per cell; cell m spans m to m + 1 cell lengths behind the transom). Dry share d: the hollow, whose bottom
+    // rises from the transom's depth back to the surface as T cos(k₀ s) over a quarter wavelength, π U² / (2 g) (linear
+    // waves behind a step, 2-D), carrying the transom's breadth. Wet share 1 − d: the breadth closes in the first cell.
+    double[,] Behind(double U, double g, double dxc, double[] zMid, double[] yT, out int cells)
+    {
+        int nz = zMid.Length;
+        if (!DryTransom || _tT <= 1e-3) { cells = 0; return null; }
+        double d = DryShare(U, g), k0 = g / (U * U);
+        double len = d > 0 ? System.Math.Min(System.Math.PI / (2 * k0), HollowCap * _length) : 0;
+        cells = System.Math.Max(1, (int)System.Math.Ceiling(len / dxc));
+        var f = new double[cells, nz];
+        for (int m = 0; m < cells; m++)
+        {
+            double sf = m * dxc, sa = (m + 1) * dxc;
+            for (int j = 0; j < nz; j++)
+            {
+                double depth = -zMid[j];
+                double yf = sf <= len && depth <= _tT * System.Math.Cos(k0 * sf) ? yT[j] : 0;
+                double ya = sa <= len && depth <= _tT * System.Math.Cos(k0 * sa) ? yT[j] : 0;
+                f[m, j] = d * (yf - ya) / dxc + (m == 0 ? (1 - d) * yT[j] / dxc : 0);
+            }
+        }
+        return f;
+    }
+
     /// <summary>Michell's wave-making resistance (N) at each speed (m/s).</summary>
     public float[] Michell(float[] speeds, float density, float g)
     {
@@ -218,11 +273,13 @@ public sealed class ThinShipHull
         const int Nt = 500; const double LambdaMax = 25.0;
         double tmax = System.Math.Log(LambdaMax + System.Math.Sqrt(LambdaMax * LambdaMax - 1.0)), ht = tmax / Nt;
         var ez = new double[nz];
+        var zMid = new double[nz]; for (int j = 0; j < nz; j++) zMid[j] = _zmin + (j + 0.5) * _dz;
         for (int s = 0; s < speeds.Length; s++)
         {
             double U = speeds[s];
             if (U < 0.05) continue;
             double k0 = g / (U * U), sum = 0;
+            var behind = Behind(U, g, _dx, zMid, _yT, out int nb);
             for (int it = 0; it <= Nt; it++)
             {
                 double lam = System.Math.Cosh(it * ht), a = lam * lam * k0, b = lam * k0;
@@ -236,6 +293,14 @@ public sealed class ThinShipHull
                     P += col * (sn - sinPrev) / b;           // ∫ e^{ibx} dx over the cell = (e^{ibx₂} − e^{ibx₁}) / (ib)
                     Q += col * -(cs - cosPrev) / b;
                     sinPrev = sn; cosPrev = cs;
+                }
+                for (int m = 0; m < nb; m++)          // behind the transom: x from −(m+1) dx to −m dx
+                {
+                    double col = 0;
+                    for (int j = 0; j < nz; j++) col += behind[m, j] * ez[j];
+                    double x1 = -(m + 1) * _dx, x2 = -m * _dx;
+                    P += col * (System.Math.Sin(b * x2) - System.Math.Sin(b * x1)) / b;
+                    Q += col * -(System.Math.Cos(b * x2) - System.Math.Cos(b * x1)) / b;
                 }
                 sum += (it == 0 || it == Nt ? 0.5 : 1.0) * lam * lam * (P * P + Q * Q);     // dλ / √(λ² − 1) = dt
             }
@@ -315,7 +380,15 @@ public sealed class ThinShipHull
             {
                 double th = -0.5 * System.Math.PI + (it + 0.5) * dth, c = System.Math.Cos(th), sn = System.Math.Sin(th);
                 double hr = 0, hi = 0;
-                for (int i = 0; i < mx; i++) { double a = -k * c * sx[i]; hr += col[i] * System.Math.Cos(a); hi += col[i] * System.Math.Sin(a); }
+                {
+                    double a0 = -k * c * sx[0], step = -k * c * (sx.Length > 1 ? sx[1] - sx[0] : 0);
+                    double cr = System.Math.Cos(a0), ci = System.Math.Sin(a0), sr = System.Math.Cos(step), si = System.Math.Sin(step);
+                    for (int i = 0; i < mx; i++)
+                    {
+                        hr += col[i] * cr; hi += col[i] * ci;
+                        double t2 = cr * sr - ci * si; ci = cr * si + ci * sr; cr = t2;
+                    }
+                }
                 Hre[ik, it] = hr; Him[ik, it] = hi;
                 // T = Σ w (iκc) e^{iκ(cx + sy)} e^{κz}
                 double zr = 0, zi = 0, mr = 0, mi = 0, xr = 0, xi = 0;
@@ -330,12 +403,64 @@ public sealed class ThinShipHull
         }
 
         var gr = new double[Nk + 1]; var gi = new double[Nk + 1];
+        var yTc = new double[mz];
+        for (int j = 0; j < mz; j++) { double a = 0; for (int b = 0; b < cz; b++) a += _yT[j * cz + b]; yTc[j] = a / cz; }
+        var HxR = new double[Nk + 1, Nth]; var HxI = new double[Nk + 1, Nth];
         for (int s = 0; s < ns; s++)
         {
             double U = speeds[s];
             if (U < 0.05) continue;
             double k0 = g / (U * U);
             double outZ = 0, outM = 0, outX = 0;
+
+            // the sources behind the transom at this speed (hollow or wet-transom closure): their double-body part and
+            // their transform, added to the hull's
+            var behind = Behind(U, g, ddx, sz, yTc, out int nb);
+            double dZ = dbZ, dM = dbM, dX = dbX;
+            System.Array.Clear(HxR, 0, HxR.Length); System.Array.Clear(HxI, 0, HxI.Length);
+            if (nb > 0)
+            {
+                var bq = new double[nb, mz]; var bx = new double[nb];
+                for (int m = 0; m < nb; m++)
+                {
+                    bx[m] = -(_xmin - (m + 0.5) * ddx);
+                    for (int j = 0; j < mz; j++) bq[m, j] = 2.0 * -behind[m, j] * ddx * ddz;
+                }
+                for (int t = 0; t < nt; t++)
+                {
+                    double phx = 0;
+                    for (int m = 0; m < nb; m++)
+                        for (int j = 0; j < mz; j++)
+                        {
+                            if (bq[m, j] == 0) continue;
+                            double rx = tx[t] - bx[m], ry = ty[t], rz1 = tz[t] - sz[j], rz2 = tz[t] + sz[j];
+                            double r1 = rx * rx + ry * ry + rz1 * rz1 + eps2, r2 = rx * rx + ry * ry + rz2 * rz2 + eps2;
+                            phx += bq[m, j] * rx * (1.0 / (r1 * System.Math.Sqrt(r1)) + 1.0 / (r2 * System.Math.Sqrt(r2)));
+                        }
+                    phx /= 4.0 * System.Math.PI;
+                    dZ += phx * wZ[t]; dM += phx * wM[t]; dX += phx * wX[t];
+                }
+                var colb = new double[nb]; var ekz = new double[mz];
+                for (int ik = 1; ik <= Nk; ik++)
+                {
+                    double k = ik * dk;
+                    for (int j = 0; j < mz; j++) ekz[j] = System.Math.Exp(k * sz[j]);
+                    for (int m = 0; m < nb; m++) { double a = 0; for (int j = 0; j < mz; j++) a += bq[m, j] * ekz[j]; colb[m] = a; }
+                    for (int it = 0; it < Nth; it++)
+                    {
+                        // e^{−iκc x} at equally spaced cells: start at the first and turn by the same angle each cell
+                        double c = System.Math.Cos(-0.5 * System.Math.PI + (it + 0.5) * dth), hr = 0, hi = 0;
+                        double a0 = -k * c * bx[0], step = k * c * ddx;      // bx[m + 1] = bx[m] + ddx
+                        double cr = System.Math.Cos(a0), ci = System.Math.Sin(a0), sr = System.Math.Cos(-step), si = System.Math.Sin(-step);
+                        for (int m = 0; m < nb; m++)
+                        {
+                            hr += colb[m] * cr; hi += colb[m] * ci;
+                            double t2 = cr * sr - ci * si; ci = cr * si + ci * sr; cr = t2;
+                        }
+                        HxR[ik, it] = hr; HxI[ik, it] = hi;
+                    }
+                }
+            }
             for (int w = 0; w < 3; w++)
             {
                 var Tr = w == 0 ? TZr : w == 1 ? TMr : TXr; var Ti = w == 0 ? TZi : w == 1 ? TMi : TXi;
@@ -348,8 +473,9 @@ public sealed class ThinShipHull
                     for (int ik = 0; ik <= Nk; ik++)
                     {
                         double k = ik * dk;
-                        gr[ik] = k * (Tr[ik, it] * Hre[ik, it] - Ti[ik, it] * Him[ik, it]);
-                        gi[ik] = k * (Tr[ik, it] * Him[ik, it] + Ti[ik, it] * Hre[ik, it]);
+                        double hR = Hre[ik, it] + HxR[ik, it], hI = Him[ik, it] + HxI[ik, it];
+                        gr[ik] = k * (Tr[ik, it] * hR - Ti[ik, it] * hI);
+                        gi[ik] = k * (Tr[ik, it] * hI + Ti[ik, it] * hR);
                     }
                     double re;
                     if (kp < kmax - dk)
@@ -378,8 +504,8 @@ public sealed class ThinShipHull
                 if (w == 0) outZ = phSum; else if (w == 1) outM = phSum; else outX = phSum;
             }
             double scale = density * U * U;
-            lift[s] = (float)(scale * (dbZ + outZ)); pitch[s] = (float)(scale * (dbM + outM)); along[s] = (float)(scale * (dbX + outX));
-            liftRigid[s] = (float)(scale * dbZ); pitchRigid[s] = (float)(scale * dbM);
+            lift[s] = (float)(scale * (dZ + outZ)); pitch[s] = (float)(scale * (dM + outM)); along[s] = (float)(scale * (dX + outX));
+            liftRigid[s] = (float)(scale * dZ); pitchRigid[s] = (float)(scale * dM);
         }
     }
 }

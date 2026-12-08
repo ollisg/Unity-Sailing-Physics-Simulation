@@ -56,10 +56,17 @@ public class HullFaceForces : MonoBehaviour
     [Tooltip("Sinkage and trim from the same thin-ship flow: the suction under the hull at displacement speed and the hull's " +
              "own wave system (stern in its trough at speed), as a vertical force and a pitch moment (theory; since 2026-12-08).")]
     public bool waveTrim = true;
-    [Tooltip("Work the thin-ship flow out for the hull at several trims (-1 to 4.5° bow up, transom closed) and read it at " +
-             "the boat's own trim. Off (2026-12-08): tried, and it made the tow far worse (69 % against 85 %): a trimmed Laser " +
-             "wets its wide transom, which thin-ship theory handles badly. Off: the hull as it floats level.")]
+    [Tooltip("Work the thin-ship flow out for the hull at several trims (-1 to 4.5° bow up) and read it at the boat's own " +
+             "trim. Off (2026-12-08): tried with the transom closed and with Dry Transom, 69 to 70 % against 85 %: at 4 to " +
+             "5 kn the bow-up moment grows with trim, the hull trims itself up and the trimmed hull's wave-making is far too " +
+             "high. Off: the hull as it floats level.")]
     public bool trimFeedback = false;
+    [Tooltip("The transom: at speed the flow leaves its bottom edge and the stern runs dry, leaving a hollow behind it that " +
+             "the waves see as part of the hull; slowly, the water fills in behind a wet transom (theory; the speed at which " +
+             "it runs dry, a depth Froude number of 2.5 to 4.5, chosen; 2026-12-08). Off: the hull simply ends there. Off by " +
+             "default: on its own it changes the level Laser hull little (84.5 against 84.8 %) and, with Trim Feedback, did " +
+             "not stop the trimmed tables running away (69.6 %).")]
+    public bool dryTransom = false;
 
     [Header("Slender-body lift (theory)")]
     [Tooltip("Up and down: planing lift, and pitch and heave damping at speed. Off (2026-12-08): with the free surface " +
@@ -134,12 +141,12 @@ public class HullFaceForces : MonoBehaviour
             float deg = trimFeedback ? TrimsDeg[k] : 0f;
             var v = deg == 0f ? verts : ThinShipHull.Trimmed(verts, fwd, side, up, waterline, deg);
             float wl = deg == 0f ? waterline : ThinShipHull.WaterlineFor(v, tris, up, volume);
-            var thin = new ThinShipHull(v, tris, fwd, side, up, wl, closeEnds: trimFeedback);
+            var thin = new ThinShipHull(v, tris, fwd, side, up, wl, closeEnds: trimFeedback && !dryTransom) { DryTransom = dryTransom };
             _wave[k] = thin.Michell(_speeds, Physical.WaterDensity, g);
             // moments about the hull's origin at its resting waterline, which sits at (0, waterline − wl) in this cut
             thin.Pressure(_speeds, Physical.WaterDensity, g, out _lift[k], out _pitch[k], out along[k], out rigidLift[k], out rigidPitch[k],
                           0f, waterline - wl);
-            summary[k] = thin.Summary; wet[k] = thin.WetArea;
+            summary[k] = thin.Summary + $", transom {thin.TransomDepth * 100f:F1} cm deep"; wet[k] = thin.WetArea;
         });
         _trimIndex0 = trimFeedback ? System.Array.IndexOf(TrimsDeg, 0f) : 0;
         int k0 = _trimIndex0;
