@@ -24,13 +24,18 @@ Speed up by cutting or reusing steps, never by hiding the boat: tests are watche
 Examples to copy: `HelmProbe.cs` with `Editor/HelmProbeMenu.cs`, and `HeldBoatTest.cs`.
 
 1. `Assets/Simulation/Tests/<Name>.cs`, started by a `[RuntimeInitializeOnLoadMethod]` that reads and deletes
-   `BuoyancyTests/run_<name>.flag` (or the menu's PlayerPrefs request).
+   `TestResults/run_<name>.flag` (or the menu's PlayerPrefs request).
 2. `Assets/Simulation/Tests/Editor/<Name>Menu.cs` under `Tools/Boat/Tests/`, with "(diagnostic)" in the label.
-3. Save every setting the run touches and restore it, including wind, sheet, Flat, Twist, hike,
+3. A test that sails the boat uses `Controls/AutoSailor.cs` (steering, hiking, depowering) with its default gains,
+   not a new copy of a controller. Physical constants and knots come from `Utility/Physical.cs`, folders from
+   `Utility/ProjectPaths.cs` (`Results`, `Reference`). Test code is in the `Sailing.Tests` assembly: the simulation
+   cannot call it, so anything the simulation needs at run time goes in `Diagnostics/` or `Utility/`.
+4. Save every setting the run touches and restore it, including wind, sheet, Flat, Twist, hike,
    centreboard and controls. Force the settings the result depends on instead of taking the scene's, and write them in
    the report header.
-4. Write `BuoyancyTests/<name>_report.txt` and `<name>.csv`.
-5. Add a section to `docs/test-suite.md` marked as ungraded, with how to start it and how long it took.
+5. Write `TestResults/<name>_report.txt` and `<name>.csv`.
+6. Add a row to the diagnostics table in `docs/test-suite.md`, with how to start it and how long it took; dated
+   results go in `docs/results-log.md`.
 
 ## B. New suite category (`BoatTestSuite.cs`)
 

@@ -36,8 +36,6 @@ public class HullHydrodynamics : MonoBehaviour
     [Min(0f)] public float resistanceScale = 1f;
     [Tooltip("Waterline length used for the Reynolds number (m).")]
     [Min(0.5f)] public float waterlineLength = 3.79f;
-    [Tooltip("Kinematic viscosity of the water (m²/s). Sea water at 15 °C: 1.19e-6.")]
-    [Min(1e-7f)] public float viscosity = 1.19e-6f;
 
     [Tooltip("Resistance changes when the sailor moves fore or aft (the trim tests of the same tank data).")]
     public bool trimResistance = true;
@@ -150,9 +148,9 @@ public class HullHydrodynamics : MonoBehaviour
     Vector3 _flotationL;     // centre of flotation, boat-local
     float _designVolume, _waterplane, _heaveStiffness, _pitchStiffness, _rollStiffness, _restPitch;
 
-    // ---------- tank data (Day & Nixon 2014, level trim; see BuoyancyTests/reference/day_nixon_2014_reference.csv) ----------
+    // ---------- tank data (Day & Nixon 2014, level trim; see ReferenceData/day_nixon_2014_reference.csv) ----------
 
-    const float Knot = 0.514444f;
+    const float Knot = Physical.Knot;
     const float TankDensity = 999.1f;
     static readonly float[] Kn = { 2f, 2.5f, 3f, 3.5f, 4f, 4.5f, 5f, 5.5f, 6f, 6.5f, 7f, 7.5f, 8f, 8.5f, 9f };
     static readonly float[] Volumes = { 0.15f, 0.16f, 0.17f };            // m³ displaced
@@ -223,7 +221,7 @@ public class HullHydrodynamics : MonoBehaviour
         float inside = Mathf.Clamp01(t), outside = v / Mathf.Clamp(v, Volumes[0], Volumes[2]); // beyond the tests: in proportion to volume
         float wetted = Mathf.Lerp(Wetted[i], Wetted[i + 1], inside) * Mathf.Pow(outside, 0.667f);
 
-        float re = Mathf.Max(u * waterlineLength / viscosity, 1e5f);
+        float re = Mathf.Max(u * waterlineLength / Physical.WaterViscosity, 1e5f);
         float lg = Mathf.Log10(re) - 2f;
         friction = 0.5f * density * u * u * wetted * 0.075f / (lg * lg);
 

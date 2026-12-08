@@ -23,7 +23,7 @@ using UnityEngine;
 ///     B2  tack: the wind swings from one side to the other; the boom must cross over, settle on the new lee side, within the limit
 ///     B3  gust: wind steps 3 -> 9 m/s; force rises about 9x (v squared), quickly and without a big overshoot
 ///
-/// Results: Console + BuoyancyTests/sail_wind_report.txt, sail_wind.csv (steady cases), sail_wind_series.csv (tack and gust
+/// Results: Console + TestResults/sail_wind_report.txt, sail_wind.csv (steady cases), sail_wind_series.csv (tack and gust
 /// time series), sail_wind_history.csv (one line per run). Angles: "wind from +a" means the wind comes from the right of the
 /// bow for a positive angle (0 = straight at the bow, 180 = from astern).
 /// The boat is restored (wind, sheet, flat-water flag, physics) afterwards.
@@ -229,7 +229,7 @@ public class SailWindTest : MonoBehaviour
         _benchCsv.AppendLine("check,model,tunnel,error,tolerance,score");
         foreach (var b in BenchData)
         {
-            float q = 0.5f * _rig.airDensity * b.speed * b.speed * _rig.sailArea;
+            float q = 0.5f * Physical.AirDensity * b.speed * b.speed * _rig.sailArea;
             for (int i = 0; i < b.sheet.Length; i++)
             {
                 var m = new Meas();
@@ -284,7 +284,7 @@ public class SailWindTest : MonoBehaviour
         while (!_cloth.Ready && wait < 5f) { wait += Time.deltaTime; yield return null; }
         if (!_cloth.Ready) { Debug.LogError("SailWindTest: the sail cloth never became ready."); yield break; }
 
-        _dir = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "BuoyancyTests"));
+        _dir = ProjectPaths.Results;
         Directory.CreateDirectory(_dir);
         _report.Clear(); _csv.Clear(); _series.Clear(); _pass = 0; _count = 0; _gradeSum = 0f; BenchPassed = 0; BenchTotal = 0; BenchScore = 0f;
         _csv.AppendLine("test,case,wind_from_deg,wind_ms,sheet_deg,drive_N,side_N,force_N,along_wind_N,efficiency,luff_fraction,boom_deg,sail_lateral_m,boom_signed_deg");
@@ -482,7 +482,7 @@ public class SailWindTest : MonoBehaviour
                 float sheet = BestSheet(awa);
                 var m = new Meas();
                 yield return Case("D", $"AWA {awa:F0}°, sheet {sheet:F1}°", awa, windSpeed, sheet, m);
-                float q = 0.5f * _rig.airDensity * windSpeed * windSpeed * _rig.sailArea;
+                float q = 0.5f * Physical.AirDensity * windSpeed * windSpeed * _rig.sailArea;
                 float drag = m.along, lift = Mathf.Sqrt(Mathf.Max(0f, m.drive * m.drive + m.side * m.side - drag * drag));
                 Check($"D AWA {awa:F0}° lift coefficient (±0.12)", Mathf.Abs(lift / q - refCl) <= 0.12f, $"sim {lift / q:F2}, ORC {refCl:F2}  (drag sim {drag / q:F2}, ORC {refCd:F2})",
                       TestGrade.FromError(lift / q - refCl, 0.12f));

@@ -90,7 +90,6 @@ public class FoilForces : MonoBehaviour
     public const float MaxBoardUp = 0.75f;
 
     [Header("Section")]
-    [Min(1f)] public float waterDensity = 1025f;
     [Tooltip("Angle of attack where the foil stalls (degrees).")]
     [Range(5f, 25f)] public float stallAngle = 14f;
     [Tooltip("Friction drag of the section at zero lift.")]
@@ -392,7 +391,7 @@ public class FoilForces : MonoBehaviour
             if (_added != null)
             {
                 float ratio = wetChord / Mathf.Max(wetSpan, 0.05f);
-                _added.AddAlong(cp, normal, waterDensity * Mathf.PI * 0.25f * wetChord * wetChord * wetSpan / Mathf.Sqrt(1f + ratio * ratio));
+                _added.AddAlong(cp, normal, Physical.WaterDensity * Mathf.PI * 0.25f * wetChord * wetChord * wetSpan / Mathf.Sqrt(1f + ratio * ratio));
             }
         }
         flow = Vector3.ProjectOnPlane(flow, spanDir);                  // spanwise flow makes no lift
@@ -411,7 +410,7 @@ public class FoilForces : MonoBehaviour
         float gain = Hydro && hullCarryOver && !f.isRudder ? 1f + 1.8f * _hull.FloatingDraft / Mathf.Max(wetSpan, 0.05f) : 1f;
         Coefficients(alpha, ar, gain, out float cl, out float cd);
 
-        float q = 0.5f * waterDensity * U * U * wetArea;
+        float q = 0.5f * Physical.WaterDensity * U * U * wetArea;
         Vector3 liftDir = Vector3.Cross(spanDir, fd).normalized;         // ⟂ flow, ≈ +normal at small α
         f.lift = liftDir * (q * cl);
         f.drag = fd * (q * cd);

@@ -11,7 +11,7 @@ background runs. Baseline grades and open issues are in `CLAUDE.md`; what each c
 ## Preflight
 
 1. `git status`: know what is already modified, because runs overwrite tracked files.
-2. `ls BuoyancyTests/*.flag`: there should be none. A leftover `hydro_waves_only.flag` is never deleted, is hidden from
+2. `ls TestResults/*.flag`: there should be none. A leftover `hydro_waves_only.flag` is never deleted, is hidden from
    git, and makes every later hydrodynamics run (including Run All) skip the calm-water checks.
 3. `Assets/Resources/SimulationSettings.asset` overrides the boat at Play. Baselines: `useWingSail: 1`, `mode: 1` (Plane).
 4. Tell the author which run is starting and how long it takes.
@@ -21,14 +21,14 @@ background runs. Baseline grades and open issues are in `CLAUDE.md`; what each c
 1. `request_access` for "Unity", full-screen control, `open_application` "Unity".
 2. Screenshot. Confirm the title shows `SampleScene` and the Editor is in edit mode (Play button not highlighted).
    If scripts were just edited, wait for compilation to finish first.
-3. Write the flag: `echo 1 > BuoyancyTests/run_suite.flag`
+3. Write the flag: `echo 1 > TestResults/run_suite.flag`
 4. Click Play (top centre). The flag is read when the scene loads, so it does nothing if Play is already on.
    The menu `Tools > Boat > Tests` starts the same runs.
 5. After about 15 s, screenshot: a banner "Test suite · <stage>" sits at the bottom of the Game view.
 
 Do not edit anything under `Assets/` while Unity is in Play.
 
-| Flag | Category | Time | Main output in `BuoyancyTests/` |
+| Flag | Category | Time | Main output in `TestResults/` |
 |---|---|---|---|
 | 1 | All (2, 3, 5) | 344 s (2026-12-05) | `suite_report.txt` |
 | 2 | Hydrostatics | about 1.5 min | `report.txt` |
@@ -53,6 +53,8 @@ been run since later code changes on 2026-12-04. Probes: see [references/probes.
   still drifted at rest. The static stage now stops the boat first, and its report line shows `drift`; if that is not
   0.00 kn, the result is not a rest measurement.
 - Scripts edited while Unity is already in front are not picked up by themselves: press cmd+R and wait about 45 s.
+- After moving scripts or editing an `.asmdef` (2026-12-08): cmd+R, wait about 45 s, then check that
+  `Library/ScriptAssemblies/Sailing.*.dll` have the new time and `grep -c "error CS" Logs/Editor.log` is 0 before Play.
 - The tack comparison took up to 158 s plus loading; wait for the Console line before stopping Play.
 - After a helm probe Play may already be off, so a "stop" click starts it again. Screenshot first.
 - One screen-control batch times out at 300 s: split longer waits (the speed test) into several calls.
@@ -63,7 +65,7 @@ been run since later code changes on 2026-12-04. Probes: see [references/probes.
 
 1. Wait in steps of up to 100 s, then screenshot. Done means the banner is gone and the Console shows
    `BOAT TEST SUITE <date time> (<category>, <n> s)`.
-2. Confirm from the file: `head -1 BuoyancyTests/suite_report.txt` has the new time and the right category.
+2. Confirm from the file: `head -1 TestResults/suite_report.txt` has the new time and the right category.
 3. Play stays on. Click Play again to stop, and check that `SampleScene` was not saved with changes.
 4. Release full-screen control if you have more work to do off screen.
 

@@ -14,7 +14,7 @@ using UnityEngine;
 /// apparent wind and eases it when full hiking is not enough to hold the boat down. Off the wind it raises the centreboard
 /// (half way downwind, as Day's prediction assumes; a quarter on a beam reach). Each leg: time to settle, then an average.
 ///
-/// Reference (BuoyancyTests/reference/ilca_speed_reference.csv):
+/// Reference (ReferenceData/ilca_speed_reference.csv):
 ///   Day (2017)          a velocity prediction program for a Laser with an 80 kg sailor in flat water. A calculation, itself
 ///                       checked against the measurements below; the checks grade against it because it is flat water too.
 ///   Binns et al. (2002) on-water measurements, as re-plotted by Day. Shown, not graded: waves (and surfing downwind) were
@@ -24,10 +24,10 @@ using UnityEngine;
 /// The sail model's upwind coefficients were fitted to the ORC table that Day also uses, so agreement upwind is not a fully
 /// independent test of the sail. It does test the whole boat: hull resistance, foils, balance, hiking and sheeting.
 ///
-/// Output: BuoyancyTests/speed_report.txt, speed.csv (one line per leg), speed_series.csv, speed_history.csv.
+/// Output: TestResults/speed_report.txt, speed.csv (one line per leg), speed_series.csv, speed_history.csv.
 ///
 /// Speed variants (ungraded, Run Speed Variants): a few of the legs sailed again with one thing changed at a time, to show
-/// what each part of the model costs or gives. Output: BuoyancyTests/speed_variants.txt only.
+/// what each part of the model costs or gives. Output: TestResults/speed_variants.txt only.
 /// </summary>
 [DisallowMultipleComponent]
 [AddComponentMenu("Sailing/Speed Test")]
@@ -45,12 +45,9 @@ public class SpeedTest : MonoBehaviour
     [Min(5f)] public float averageTime = 10f;
     [Tooltip("Leeward heel (degrees) the sailor holds once hiking is not enough: flatten the sail, then twist it, then ease the sheet.")]
     [Range(0f, 25f)] public float heelLimit = 8f;
-    [Tooltip("Hike per degree per second of roll the automatic sailor moves against (0 = none, as before 2026-12-07; chosen).")]
-    [Min(0f)] public float rollDamping = 0.005f;
-    [Tooltip("Hike per degree of heel error (0.04 before 2026-12-07; chosen). Above about 0.03 the sailor's weight is stiffer than the hull's own righting and, with the body's lag, pumps the roll downwind.")]
-    [Min(0f)] public float hikeGain = 0.015f;
-    [Tooltip("Fastest change of the automatic sailor's hike, per second (Boat Controls' value; chosen).")]
-    [Min(0.1f)] public float hikeRate = 1.8f;
+    [Tooltip("The automatic sailor's hiking (AutoSailor; chosen 2026-12-07). Heel gain 0.04 before then: above about 0.03 the " +
+             "sailor's weight is stiffer than the hull's own righting and, with the body's lag, pumps the roll downwind.")]
+    public AutoSailor.HikeGains hiking = AutoSailor.HikeGains.Gentle;
     [Tooltip("Share of the centreboard raised on courses from 60 up to 120 degrees to the wind.")]
     [Range(0f, 0.75f)] public float reachBoardUp = 0.25f;
     [Tooltip("Share of the centreboard raised from 120 degrees on (Day 2017: half).")]
@@ -90,7 +87,7 @@ public class SpeedTest : MonoBehaviour
         new Variant { name = "depowering with the sheet alone", sheetOnly = true, legs = new[] { 7 } },
     };
 
-    const float Knot = 0.514444f;
+    const float Knot = Physical.Knot;
     static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
 
     static readonly Leg[] Legs =
@@ -130,7 +127,7 @@ public class SpeedTest : MonoBehaviour
     void LoadReference()
     {
         _ref.Clear();
-        string path = Path.Combine(_dir, "reference", "ilca_speed_reference.csv");
+        string path = Path.Combine(ProjectPaths.Reference, "ilca_speed_reference.csv");
         if (!File.Exists(path)) return;
         foreach (var line in File.ReadAllLines(path))
         {
@@ -174,17 +171,6 @@ public class SpeedTest : MonoBehaviour
             if (r.kind == "best_upwind" && Mathf.Abs(r.wind - wind) < 0.1f) return r.speed * Mathf.Cos(r.twa * Mathf.Deg2Rad);
         return float.NaN;
     }
-
-    /// <summary>The automatic sailor's order of depowering as the heel builds (after Day 2017): flatten the sail to 0.6,
-    /// then let the top twist off to 0.19 (Day's sailor in 15 kn), then ease the sheet. 'effort' is 0 or more, in units of
-    /// about a degree of sheet; returns the sheet ease in degrees.</summary>
-    public static float Depower(SailWing wing, float effort)
-    {
-        wing.flat = Mathf.Lerp(1f, SailWing.MinFlat, effort / FlattenEffort);
-        wing.twist = Mathf.Lerp(0f, AutoTwist, (effort - FlattenEffort) / TwistEffort);
-        return Mathf.Max(0f, effort - FlattenEffort - TwistEffort);
-    }
-    public const float FlattenEffort = 6f, TwistEffort = 6f, AutoTwist = 0.19f;
 
     // the sheet angle at which the wing model drives hardest at this apparent wind angle
     float BestSheet(float awa, float speed)
@@ -233,7 +219,7 @@ public class SpeedTest : MonoBehaviour
         _sailor = GetComponentInChildren<SailorPose>(true); _foils = GetComponent<FoilForces>();
         _weather = WeatherController.Instance;
         _hydro = GetComponent<HullHydrodynamics>(); _windage = GetComponent<Windage>();
-        _dir = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "BuoyancyTests"));
+        _dir = ProjectPaths.Results;
         Directory.CreateDirectory(_dir);
         Passed = Total = 0; _gradeSum = 0f; Summary = ""; _rep.Clear();
         LoadReference();
@@ -265,7 +251,7 @@ public class SpeedTest : MonoBehaviour
         var summary = new List<string>();
 
         Vector3 from = Vector3.forward;
-        float comp = 0f, rudderTrim = 0f, hikeI = 0f, ease = 0f;
+        var sailor = new AutoSailor();
         var asItIs = new Dictionary<int, float>();
         foreach (var variant in variants ? Variants : new[] { new Variant() })
         {
@@ -297,7 +283,7 @@ public class SpeedTest : MonoBehaviour
                 _rig.wing.flat = 1f; _rig.wing.twist = 0f;
                 _rig.sheetMaxAngle = BestSheet(30f, tws) + 10f;
                 PutOnCourse(course, (float.IsNaN(predicted) ? 3f : 0.9f * predicted) * Knot);
-                comp = rudderTrim = hikeI = ease = 0f;
+                sailor.Reset(_hull.HeelDeg);
             }
             _foils.boardUp = leg.twa < 60f ? 0f : leg.twa < 120f ? reachBoardUp : runBoardUp;
             Stage = $"{leg.wind:F0} kn wind, course {leg.twa:F0}° to the wind" + (variants ? $": {variant.name}" : "");
@@ -307,7 +293,8 @@ public class SpeedTest : MonoBehaviour
             var hikeS = new Sum(); var leeway = new Sum(); var driveS = new Sum(); var resist = new Sum();
             var flatS = new Sum(); var twistS = new Sum(); var windS = new Sum(); var rudderS = new Sum(); var bendS = new Sum();
             var trimS = new Sum(); var liftS = new Sum(); var froudeS = new Sum();
-            float t0 = Time.fixedTime, best = _rig.sheetMaxAngle, awa = 0f, heelPrev = _hull.HeelDeg, heelRate = 0f;
+            float t0 = Time.fixedTime, best = _rig.sheetMaxAngle, awa = 0f;
+            sailor.ResetRoll(_hull.HeelDeg);
             int step = 0;
             while (Time.fixedTime - t0 < settle + averageTime)
             {
@@ -316,37 +303,25 @@ public class SpeedTest : MonoBehaviour
                 Vector3 f = Flat(_hull.HullForward).normalized, v = Flat(_rb.linearVelocity);
 
                 // steering: the heading is offset from the course by as much as it takes for the track to follow it (leeway)
-                float off = Vector3.SignedAngle(v, course, Vector3.up);
-                if (v.magnitude > 0.8f && Mathf.Abs(off) < 15f) comp = Mathf.Clamp(comp + 0.4f * off * dt, -20f, 20f);   // not during a turn
-                float err = Vector3.SignedAngle(f, Quaternion.AngleAxis(comp, Vector3.up) * course, Vector3.up);
-                if (Mathf.Abs(err) < 15f) rudderTrim = Mathf.Clamp(rudderTrim + 0.5f * err * dt, -12f, 12f);
-                _foils.rudderAngle = Mathf.Clamp(0.8f * err + rudderTrim - 0.05f * _rb.angularVelocity.y * Mathf.Rad2Deg, -20f, 20f);
+                _foils.rudderAngle = sailor.Steer(f, v, course, _rb.angularVelocity.y, dt, overGround: true);
+                float heel = AutoSailor.LeewardHeel(_hull.HullUp, f, from);      // + = mast towards leeward
 
-                // heel, + = mast towards leeward
+                // hiking against the heel (HeelDeg's sign is the one the sailor's hike works on), its roll rate and a
+                // slowly built-up part; moved no faster than a person
                 Vector3 lee = Vector3.Cross(Vector3.up, f).normalized;
                 if (Vector3.Dot(lee, -from) < 0f) lee = -lee;
-                float heel = Mathf.Asin(Mathf.Clamp(Vector3.Dot(_hull.HullUp, lee), -1f, 1f)) * Mathf.Rad2Deg;
-
-                // hiking against the heel (HeelDeg's sign is the one the sailor's hike works on)
                 float side = Vector3.Dot(lee, Vector3.Cross(Vector3.up, f)) > 0f ? 1f : -1f;      // HeelDeg = -side · heel
-                float heelError = _hull.HeelDeg + side * variant.heel;
-                hikeI = Mathf.Clamp(hikeI - 0.02f * heelError * dt, -1f, 1f);
-                // and against the roll rate, as Boat Controls' automatic sailor does (gain chosen): without it the sailor's
-                // weight lags the roll and pumps it (a death roll downwind once the sailor's push on the boat is on)
-                heelRate = Mathf.Lerp(heelRate, (_hull.HeelDeg - heelPrev) / dt, 0.2f); heelPrev = _hull.HeelDeg;
-                // moved no faster than Boat Controls' sailor (1.8 per second, chosen there): a sailor jumping across pushes the
-                // boat sideways and rolls it the other way first, which a quicker controller then chases
-                float hikeWant = Mathf.Clamp(-hikeGain * heelError - rollDamping * heelRate + hikeI, -1f, 1f);
-                _sailor.hike = Mathf.MoveTowards(_sailor.hike, hikeWant, hikeRate * dt);
+                sailor.TrackRoll(_hull.HeelDeg, dt);
+                _sailor.hike = sailor.Hike(_sailor.hike, _hull.HeelDeg + side * variant.heel, dt, hiking);
 
                 // sheet: most drive for the apparent wind at the sail, eased while the boat heels past the limit
                 float ceHeight = _cloth.CentreOfEffort.y - _hull.WaterLevel;
                 Vector3 apparent = Flat(_weather.WindVector - v);
                 awa = Mathf.Abs(Vector3.SignedAngle(f, -apparent, Vector3.up));
                 if (step % 5 == 0) best = BestSheet(awa, apparent.magnitude);
-                ease = Mathf.Clamp(ease + 1.2f * (heel - heelLimit) * dt, 0f, 70f + FlattenEffort + TwistEffort);
-                float extra = variant.sheetOnly ? ease : Depower(_rig.wing, ease);
-                float want = Mathf.Min(best + extra + Mathf.Max(0f, heel - heelLimit - 6f), 90f);
+                float ease = sailor.EaseFor(heel, heelLimit, dt, 70f + AutoSailor.FlattenEffort + AutoSailor.TwistEffort);
+                float extra = variant.sheetOnly ? ease : AutoSailor.Depower(_rig.wing, ease);
+                float want = Mathf.Min(best + extra + AutoSailor.Overshoot(heel, heelLimit), 90f);
                 _rig.sheetMaxAngle = Mathf.MoveTowards(_rig.sheetMaxAngle, want, 30f * dt);
 
                 float drive = Vector3.Dot(_cloth.SailForce, f), kn = v.magnitude / Knot;

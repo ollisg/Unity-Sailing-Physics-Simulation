@@ -29,27 +29,27 @@ already been investigated and ruled out.
   A new default that "does nothing" is usually one of these.
 - A new script that applies forces needs `[DefaultExecutionOrder]` in the code so that `AddedMass` (10000) still runs
   after it. Orders live only in attributes; do not set them in the Editor's Script Execution Order window. The helm
-  probe reads moments between scripts (`Tests/HelmTapAfter*.cs`), so check those taps too.
+  probe reads moments between scripts (`Diagnostics/HelmTapAfter*.cs`), so check those taps too.
 - A mass or mesh change spreads: added mass, planing-force calibration, the Laser hull references (interpolated at
   displaced volume), and foil area and chord (measured from the meshes).
 - Keep `.meta` files with their assets. Never edit under `Assets/` while Unity is in Play.
 
 ## 3. Sail force law and offline Python
 
-`Assets/Simulation/Mass/SailWing.cs` and `BuoyancyTests/reference/fit_sail_wing.py` hold the same law and constants,
+`Assets/Simulation/Air/SailWing.cs` and `tools/fit_sail_wing.py` hold the same law and constants,
 matched by hand. Nothing checks this automatically. Change both, then:
 
-1. Run the sail aerodynamics tests (skill `boat-tests`, flag 3). They write `BuoyancyTests/sail_wind_benchmark.csv`.
+1. Run the sail aerodynamics tests (skill `boat-tests`, flag 3). They write `TestResults/sail_wind_benchmark.csv`.
 2. Compare the offline copy against it:
 
 ```bash
-python3 -B BuoyancyTests/reference/fit_sail_wing.py
+python3 -B tools/fit_sail_wing.py
 ```
 
 `--refit` repeats the upwind fit and only prints. On 2026-12-05 the script reported 22 / 22 tunnel values within
 tolerance. Running it before step 1 compares against the previous Unity run.
 
-`BuoyancyTests/reference/yaw_balance.py` (same way to run) reads the last `helm.csv` and `helm_series.csv`. Its first
+`tools/yaw_balance.py` (same way to run) reads the last `helm.csv` and `helm_series.csv`. Its first
 part shares the sim's forces, so it checks arithmetic, not physics. Its tunnel part needs an untracked file in
 `ResearchMaterial/` and is skipped without it.
 
@@ -63,7 +63,7 @@ part shares the sim's forces, so it checks arithmetic, not physics. Its tunnel p
 - Check the setup before the physics: which sail model, which buoyancy mode.
 - If nothing in the model changed, say so in the changelog. Remove temporary code.
 - If a setting was chosen after seeing a result, say that, and report what got worse.
-- Reference data go in `BuoyancyTests/reference/` as CSV with the source and reading uncertainty. Paper files stay in
+- Reference data go in `ReferenceData/` as CSV with the source and reading uncertainty. Paper files stay in
   `ResearchMaterial/` (ignored; the repo is public).
 
 Refitting the hull mesh to the hydrostatics checks: [references/hull-refit.md](references/hull-refit.md).

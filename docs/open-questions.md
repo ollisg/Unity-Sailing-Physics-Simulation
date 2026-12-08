@@ -1,0 +1,62 @@
+# Open questions
+
+What is not yet understood or not yet checked, with what is known so far. Moved here from `CLAUDE.md` on 2026-12-08.
+Findings behind each item are in [`results-log.md`](results-log.md); model changes in [`../CHANGELOG.md`](../CHANGELOG.md).
+
+## Speed against Day (2017)
+
+- Every graded leg is 2 to 9 % slower than Day's prediction (6 and 12 kn upwind 9 %).
+- Wind drag on hull, mast and sailor is a third to half of the sail's drive upwind. It follows Day's own method, so it
+  is not the gap to Day by itself. Hull topsides are half of it. Hull wind drag by cross flow (a diagnostic variant)
+  gives +0.16 kn at 9 kn and +0.45 kn at 15 kn: the two laws bracket the hull's share.
+- Reaching in 12 kn at 120° the sim is 26 % below the measured 8.2 kn (the measurement had waves), and slower than at 90°.
+- Planing legs (15 and 18 kn of wind) reach 9.5 to 10.1 kn with the bow up only 0.3 to 1.2° (tank: 2.9 to 3.2° at 8 to
+  9 kn). The test sailor does not move aft as sailors do.
+- The author doubts the speeds in 14 kn of wind and more (10 kn and more of boat speed); the cause is not separated.
+
+## Tacking
+
+- The graded tack (Semb et al. 2025) is slow after head to wind: the boat nearly stops, slides sideways with the board
+  stalled, and changes course over the ground by 113° (study 80°; 133° with the shared gentle sailor, 2026-12-08). It is not a steering overshoot: the bow peaks
+  4 to 5° past the new course.
+- Wind drag and the centreboard each cost about 1 kn up to head to wind. With no wind drag in the turn the exit / entry
+  ratio is 0.69 (0.50 with it; study 0.92). Momentum balances within 2 %.
+- The study's sailor roll-tacks; the test sailor does not. A scripted roll tack was tried and not kept: the test
+  sailor crosses too slowly.
+- The tack grade swings by about 30 points with the test sailor's gains alone, so it grades the test sailor too
+  (2026-12-08: 56.0 % with the stiff sailor before the turn, 49.4 % with the gentle one now shared by all tests).
+- From 0.5 kn at 25° off the wind the boat slides sideways (leeway 49°, board stalled) and needs 10.3 s to reach 80 %
+  of its speed (7.1 s from 1 kn at 45°); with the shared gentle sailor 11.1 s and 8.7 s (2026-12-08). Luffing, foil
+  stall angle and the sheet are not the cause.
+- The test sailor's hiking gains choose between two approach states: stiff (0.04 per degree) keeps 2.4° of leeward heel
+  and 4.1 kn before the tack; gentle (0.015) sits flat and falls to 3.5 kn, pointing higher. Which a real sailor is
+  closer to is not known.
+- Hand tacks at 16 kn can stick in irons. The moment resisting at head to wind is the sail's (it refills with the sheet
+  in and turns the bow back up at no speed), not the hull's. Backing the sail (J / L) gets out, going backwards fast.
+  Rudder at 50 to 60° barely turned the boat (limit now 35°).
+
+## Helm
+
+- Weather helm at 14 kn and 13° of heel is 3.6° (sweep range 1.3 to 4.6°); the only on-water target is weak
+  (3.3° ± 1.1). Quote helm with its sweep range.
+- At 20° of heel (45° and 70° off the wind) and at 30° the helm probe's boat rounds up and stalls with full rudder.
+  With the wind gradient (removed) 20° held. Board carry-over changes neither.
+- The wing keeps its side force as the boat heads up with the sheet held, which follows from the chosen luffing range.
+- Downwind, the sail's yaw moment is 2 to 4 times the wind tunnel's, but the tunnel's yaw moment disagrees with its own
+  roll and pitch moments, so it is not a target.
+
+## Sail
+
+- Luffing range: 0 to 15° and 0 to 20° were tried (with the gradient) and the tack comparison fell to 67 % and 20 %.
+- Sailor Reaction (momentum of the moving sailor) is off: with it on, speed holds but the tack comparison falls
+  (more sideways slide).
+
+## Strong wind and waves
+
+- Knockdowns in 16 kn and more, and tacking by hand there.
+- Large speed swings in waves (wave Height Scale = 1). Motions in waves are unvalidated.
+
+## Assumed and not checked
+
+- Hull-shape heel stiffness changes with speed; heel lowers friction only, so its gain is an upper bound.
+- The sailor's seat position, the trim-at-rest target's definition, damping ratios, refill time, mast bend load.

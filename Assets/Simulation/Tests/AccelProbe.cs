@@ -7,7 +7,7 @@ using UnityEngine;
 /// <summary>
 /// Diagnostic, not graded: how the boat gets going again close-hauled from nearly stopped, as after a slow tack, and which
 /// assumption of the model holds it back. Run: Tools > Boat > Tests > Run Acceleration Probe (diagnostic), or put a line in
-/// BuoyancyTests/run_accel.flag and press Play. About 5 min. Output: BuoyancyTests/accel_report.txt, accel.csv (one line
+/// TestResults/run_accel.flag and press Play. About 5 min. Output: TestResults/accel_report.txt, accel.csv (one line
 /// per case), accel_series.csv.
 ///
 /// Flat water, wind 17.9 kn (9.2 m/s, the tack study's), the same at every height, wind drag on. The boat is put upright on
@@ -27,7 +27,7 @@ using UnityEngine;
 public class AccelProbe : MonoBehaviour
 {
     public const string RequestKey = "AccelProbe.RunOnce";
-    const float Knot = 0.514444f;
+    const float Knot = Physical.Knot;
     static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
 
     [Min(3f)] public float windKnots = 9.2f / Knot;
@@ -36,8 +36,11 @@ public class AccelProbe : MonoBehaviour
     [Range(5f, 40f)] public float sheet = 20f;
     [Range(0f, 25f)] public float heelLimit = 8f;
     [Range(SailWing.MinFlat, 1f)] public float sailFlat = 0.7f;
-    [Range(0f, SailWing.MaxTwist)] public float sailTwist = SpeedTest.AutoTwist;
-    public float maxRudder = 20f, rudderRate = 60f, hikeRate = 1.8f;
+    [Range(0f, SailWing.MaxTwist)] public float sailTwist = AutoSailor.AutoTwist;
+    public float maxRudder = 20f, rudderRate = 60f;
+    [Tooltip("The automatic sailor's hiking (AutoSailor, the speed test's; chosen). Until 2026-12-08 this probe hiked at 0.08 per " +
+             "degree and 0.03 per °/s, a stale copy of the tack test's earlier sailor.")]
+    public AutoSailor.HikeGains hiking = AutoSailor.HikeGains.Gentle;
 
     class Case
     {
@@ -72,7 +75,7 @@ public class AccelProbe : MonoBehaviour
     static void Bootstrap()
     {
         int req = PlayerPrefs.GetInt(RequestKey, 0);
-        string flag = Path.Combine(Application.dataPath, "..", "BuoyancyTests", "run_accel.flag");
+        string flag = Path.Combine(ProjectPaths.Results, "run_accel.flag");
         if (req <= 0 && File.Exists(flag)) { req = 1; File.Delete(flag); }
         if (req <= 0) return;
         PlayerPrefs.DeleteKey(RequestKey); PlayerPrefs.Save();
@@ -133,7 +136,7 @@ public class AccelProbe : MonoBehaviour
         _controls = GetComponent<BoatControls>(); _mass = GetComponent<BoatMassModel>();
         if (_foils != null && _foils.foils != null)
             foreach (var f in _foils.foils) if (f != null) { if (f.isRudder) _rudder = f; else _board = f; }
-        string dir = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "BuoyancyTests"));
+        string dir = ProjectPaths.Results;
         Directory.CreateDirectory(dir);
         if (_rig == null || _rig.wing == null || _cloth == null || _sailor == null || _rudder == null || _board == null || _hydro == null || _weather == null || _sea == null)
         {
@@ -161,7 +164,7 @@ public class AccelProbe : MonoBehaviour
         Line($"   wind {windKnots:F1} kn (the tack study's), the same at every height, flat water, boat {_rb.mass:F0} kg, board down, " +
              $"wind drag {(_windage != null && _windage.apply ? "on" : "off")}, sail from the {(_rig.WingActive ? "wing model" : "cloth")}");
         Line($"   start upright, heading {heading:F0}° off the wind, moving straight ahead; the sailor holds the heading (rudder at most {maxRudder:F0}° at {rudderRate:F0}°/s),");
-        Line($"   hikes at up to {hikeRate:F1}/s for the heel, sheet {sheet:F0}° eased past {heelLimit:F0}° of heel; Flat {sailFlat:F2}, Twist {sailTwist:F2}; {runTime:F0} s each");
+        Line($"   hikes at up to {hiking.rate:F1}/s for the heel, sheet {sheet:F0}° eased past {heelLimit:F0}° of heel; Flat {sailFlat:F2}, Twist {sailTwist:F2}; {runTime:F0} s each");
         Line($"   model as it is: luffing {oLuffE:F0}° to {oLuffF:F0}° of attack, refill {oRefill:F2} s, foils stall at {oStall:F0}°");
         Line($"   times are from the start, on forward speed; 80 % = of the speed the 'from 5 kn' case settles at. The tack study's sailors were back to 80 %");
         Line($"   of entry speed about 2.6 s after head to wind (7.6 ± 1.4 s into a window that starts 5 s before it): not the same start, a scale only.");
@@ -187,7 +190,8 @@ public class AccelProbe : MonoBehaviour
             _rig.sheetMaxAngle = sheet;
             PutOnCourse(Quaternion.AngleAxis(-(float.IsNaN(c.startTwa) ? heading : c.startTwa), Vector3.up) * from, c.startKn * Knot);
 
-            float t0 = Time.fixedTime, trim = 0f, hikeI = 0f, ease = 0f, heelPrev = _hull.HeelDeg, heelRate = 0f;
+            float t0 = Time.fixedTime;
+            var sailor = new AutoSailor(); sailor.Reset(_hull.HeelDeg);
             float tBore = float.IsNaN(c.startTwa) ? 0f : float.NaN, twaMin = 180f;
             float t2 = float.NaN, t3 = float.NaN, t4 = float.NaN, t80 = float.NaN, s5 = float.NaN, s10 = float.NaN;
             var fill = new Mean(); var bAtt = new Mean(); var rud = new Mean(); var rAtt = new Mean(); var lee = new Mean(); var drive = new Mean(); var fdrag = new Mean();
@@ -225,19 +229,14 @@ public class AccelProbe : MonoBehaviour
                 // ---------- the sailor (as TackTest after its turn) ----------
                 float aim = heading + (t < 5f ? c.footFirst : 0f);
                 Vector3 course = Quaternion.AngleAxis(-aim, Vector3.up) * from;
-                float err = Vector3.SignedAngle(f, course, Vector3.up);
-                if (Mathf.Abs(err) < 15f) trim = Mathf.Clamp(trim + 0.5f * err * dt, -12f, 12f);
-                float steer = Mathf.Clamp(0.8f * err + trim - 0.05f * yaw, -limit, limit);
+                float steer = sailor.Steer(f, v, course, _rb.angularVelocity.y, dt, overGround: false, limit: limit);
                 if (u < -0.3f) steer = -steer;
                 _foils.rudderAngle = Mathf.MoveTowards(_foils.rudderAngle, steer, rudderRate * dt);
-                heelRate = Mathf.Lerp(heelRate, (_hull.HeelDeg - heelPrev) / dt, 0.2f); heelPrev = _hull.HeelDeg;
-                hikeI = Mathf.Clamp(hikeI - 0.02f * _hull.HeelDeg * dt, -1f, 1f);
-                float hikeWant = Mathf.Clamp(-0.08f * _hull.HeelDeg - 0.03f * heelRate + hikeI, -1f, 1f);
-                _sailor.hike = Mathf.MoveTowards(_sailor.hike, hikeWant, hikeRate * dt);
-                Vector3 lw = Vector3.Cross(Vector3.up, f).normalized; if (Vector3.Dot(lw, -from) < 0f) lw = -lw;
-                float heel = Mathf.Asin(Mathf.Clamp(Vector3.Dot(_hull.HullUp, lw), -1f, 1f)) * Mathf.Rad2Deg;   // + to leeward
-                ease = Mathf.Clamp(ease + 1.2f * (heel - heelLimit) * dt, 0f, 60f);
-                float sheetWant = Mathf.Min(sheet + ease + Mathf.Max(0f, heel - heelLimit - 6f) + (t < 5f ? c.easeFirst : 0f), 90f);
+                sailor.TrackRoll(_hull.HeelDeg, dt);
+                _sailor.hike = sailor.Hike(_sailor.hike, _hull.HeelDeg, dt, hiking);
+                float heel = AutoSailor.LeewardHeel(_hull.HullUp, f, from);   // + to leeward
+                float ease = sailor.EaseFor(heel, heelLimit, dt, 60f);
+                float sheetWant = Mathf.Min(sheet + ease + AutoSailor.Overshoot(heel, heelLimit) + (t < 5f ? c.easeFirst : 0f), 90f);
                 _rig.sheetMaxAngle = Mathf.MoveTowards(_rig.sheetMaxAngle, sheetWant, 30f * dt);
 
                 if (step++ % 5 == 0)

@@ -42,7 +42,6 @@ public class WaterFloater : MonoBehaviour
     [Tooltip("Draws the sampled surface normal (cyan) and water velocity (yellow) in the Scene view.")]
     public bool drawDebug = true;
 
-    const float WaterDensity = 1000f;
 
     Rigidbody _rb;
     float _radius;
@@ -130,7 +129,7 @@ public class WaterFloater : MonoBehaviour
         float submerged = cap / full; // 0..1
 
         // Archimedes: the weight of the displaced water pushes up
-        _rb.AddForce(Vector3.up * (WaterDensity * Physics.gravity.magnitude * cap));
+        _rb.AddForce(Vector3.up * (Physical.WaterDensity * Physics.gravity.magnitude * cap));
 
         // Drag relative to the moving water
         Vector3 rel = waves.GetVelocity(pos) - _rb.GetPointVelocity(pos);

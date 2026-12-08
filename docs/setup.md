@@ -25,7 +25,7 @@ Developed on an Apple Silicon Mac (Metal). Other platforms are untested; the oce
 
 **Tools > Boat > Tests > Run All Tests**, or one category from the same menu. Start tests only from the menu: the suite sets the wind and sea and restores them afterwards. See [`test-suite.md`](test-suite.md).
 
-Results land in `BuoyancyTests/`. Each run overwrites the per-test files; `suite_history.csv` keeps one line per run.
+Results land in `TestResults/`. Each run overwrites the per-test files; `suite_history.csv` keeps one line per run.
 
 ## Simulation settings
 

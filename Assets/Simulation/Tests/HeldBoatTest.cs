@@ -8,8 +8,8 @@ using UnityEngine;
 /// <summary>
 /// Diagnostic, not graded: the boat is held at a chosen speed, heel and leeway and the forces are read one part at a
 /// time, to set beside published numbers. Flat water, sailor in the middle, no wind drag on the boat.
-/// Run: Tools > Boat > Tests > Run Held-Boat Forces (diagnostic), or create BuoyancyTests/run_captive.flag and press Play.
-/// About 2½ min. Output: BuoyancyTests/captive_report.txt, captive.csv (one line per condition).
+/// Run: Tools > Boat > Tests > Run Held-Boat Forces (diagnostic), or create TestResults/run_captive.flag and press Play.
+/// About 2½ min. Output: TestResults/captive_report.txt, captive.csv (one line per condition).
 ///
 /// Held: heading, heel, horizontal speed and its direction (leeway). Free: height and pitch, so the hull finds its own
 /// waterline. The state is set again after every physics step; the forces are the ones the force scripts put on the
@@ -24,7 +24,7 @@ using UnityEngine;
 public class HeldBoatTest : MonoBehaviour
 {
     public const string RequestKey = "HeldBoatTest.RunOnce";
-    const float Knot = 0.514444f;
+    const float Knot = Physical.Knot;
     static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
 
     [Min(1f)] public float settle = 3f;
@@ -55,7 +55,7 @@ public class HeldBoatTest : MonoBehaviour
     static void Bootstrap()
     {
         bool req = PlayerPrefs.GetInt(RequestKey, 0) > 0;
-        string flag = Path.Combine(Application.dataPath, "..", "BuoyancyTests", "run_captive.flag");
+        string flag = Path.Combine(ProjectPaths.Results, "run_captive.flag");
         if (File.Exists(flag)) { req = true; File.Delete(flag); }
         if (!req) return;
         PlayerPrefs.DeleteKey(RequestKey); PlayerPrefs.Save();
@@ -239,7 +239,7 @@ public class HeldBoatTest : MonoBehaviour
         _hydro = GetComponent<HullHydrodynamics>(); _windage = GetComponent<Windage>(); _controls = GetComponent<BoatControls>();
         if (_foils != null && _foils.foils != null)
             foreach (var f in _foils.foils) if (f != null) { if (f.isRudder) _rudder = f; else _board = f; }
-        _dir = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "BuoyancyTests"));
+        _dir = ProjectPaths.Results;
         Directory.CreateDirectory(_dir);
         if (_rig == null || _cloth == null || _sailor == null || _rudder == null || _hydro == null || _weather == null || _sea == null)
         {
@@ -446,7 +446,7 @@ public class HeldBoatTest : MonoBehaviour
         _rb.position = oPos; _rb.rotation = oRot; transform.SetPositionAndRotation(oPos, oRot); Physics.SyncTransforms();
         _hull.PlaceAtWaterline();
         if (_controls != null) _controls.enabled = oCtl;
-        _stage = "Held-boat forces done: BuoyancyTests/captive_report.txt";
+        _stage = "Held-boat forces done: TestResults/captive_report.txt";
     }
 
     void OnGUI()

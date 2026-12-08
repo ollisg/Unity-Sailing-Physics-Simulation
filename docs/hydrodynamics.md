@@ -240,7 +240,7 @@ grow below it). Without it, waves could pump the boat into a stern-standing atti
 Hydrodynamics category on 2026-12-04 with the 167 kg boat: 97.1 %, 11/11; tow forces within 0.4 % of the tank at this
 volume (6.9 to 229 N at 2 to 9 kn); head-sea push mean 4.83 kn, lowest 2.20. Details below are of earlier runs.
 
-`Tools > Boat > Tests` (see [test-suite.md](test-suite.md)), output `BuoyancyTests/hydro_report.txt`.
+`Tools > Boat > Tests` (see [test-suite.md](test-suite.md)), output `TestResults/hydro_report.txt`.
 
 - **Towing, flat water, 2 to 9 kn:** tow force within 0.6 % and trim within 0.05° of the tank; no porpoising.
   This is a **calibration check**: the model is built from the same data.
@@ -317,7 +317,7 @@ above were not repeated.
 | Hull resistance to turning | Clarke's regression of ships' hulls, extrapolated |
 | Hull carry-over of board lift | Keuning and Verwerft's yacht regression, as Day uses it |
 
-**Note on the sinkage data.** Until 2026-12-04 the sinkage rows in `BuoyancyTests/reference/day_nixon_2014_reference.csv`
+**Note on the sinkage data.** Until 2026-12-04 the sinkage rows in `ReferenceData/day_nixon_2014_reference.csv`
 were wrong: Figure 5 of the paper draws sinkage and trim in one plot with two axes, and the rows held the trim curve read
 off the sinkage axis. They now come from the marker positions in the paper's PDF (80 kg series, positive down), and the
 model uses them: the hull sinks up to 14 mm at 4.5 to 5 kn and rises 30 mm at 9 kn. The paper already shows 5 mm of

@@ -1,6 +1,6 @@
 # Probes (ungraded diagnostics)
 
-Same preflight, screen rules and log rule as in `../SKILL.md`. Start from edit mode: a flag file in `BuoyancyTests/`
+Same preflight, screen rules and log rule as in `../SKILL.md`. Start from edit mode: a flag file in `TestResults/`
 followed by Play, or the item under `Tools > Boat > Tests`. Keep only one flag file in place.
 Case definitions are in `docs/test-suite.md`.
 

@@ -7,7 +7,7 @@ using UnityEngine;
 /// <summary>
 /// Diagnostic, not a pass/fail test: sails the boat on its own (rudder holds heading, hike holds heel level) on a
 /// beam reach and logs trim, heel, speed, rudder and centreboard immersion and the vertical force on the rudder,
-/// to find out why the stern lifts. Output: BuoyancyTests/sailing_probe.csv and sailing_probe_report.txt.
+/// to find out why the stern lifts. Output: TestResults/sailing_probe.csv and sailing_probe_report.txt.
 /// Tools > Boat > Tests > Run Sailing Probe.
 /// </summary>
 [DisallowMultipleComponent]
@@ -20,7 +20,7 @@ public class SailingProbe : MonoBehaviour
     string _stage = "idle";
     static float _vdOverride = -1f;
     static string _modeOverride = null;   // third word of the flag: columns or plane
-    // BuoyancyTests/run_probe.flag: "<1 waves | 2 flat> [verticalDrag, -1 = keep] [columns|plane] [wind m/s] [from deg] [sheet deg] [old|new hydrodynamics] [wing|cloth sail] [hold|trim sheet]"
+    // TestResults/run_probe.flag: "<1 waves | 2 flat> [verticalDrag, -1 = keep] [columns|plane] [wind m/s] [from deg] [sheet deg] [old|new hydrodynamics] [wing|cloth sail] [hold|trim sheet]"
     static float[] _case = null;
     static bool _oldModel, _clothSail, _trimSheet;
 
@@ -28,7 +28,7 @@ public class SailingProbe : MonoBehaviour
     static void Bootstrap()
     {
         int req = PlayerPrefs.GetInt(RequestKey, 0);
-        string flag = Path.Combine(Application.dataPath, "..", "BuoyancyTests", "run_probe.flag");
+        string flag = Path.Combine(ProjectPaths.Results, "run_probe.flag");
         if (req <= 0 && File.Exists(flag)) { var parts = File.ReadAllText(flag).Trim().Split(' '); int.TryParse(parts[0], out req); if (parts.Length > 1) float.TryParse(parts[1], NumberStyles.Float, CultureInfo.InvariantCulture, out _vdOverride); if (parts.Length > 2) _modeOverride = parts[2].ToLowerInvariant();
             if (parts.Length > 5) _case = new[] { float.Parse(parts[3], CultureInfo.InvariantCulture), float.Parse(parts[4], CultureInfo.InvariantCulture), float.Parse(parts[5], CultureInfo.InvariantCulture) };
             _oldModel = parts.Length > 6 && parts[6].ToLowerInvariant() == "old";
@@ -131,7 +131,7 @@ public class SailingProbe : MonoBehaviour
                     sea != null ? sea.LiveWaveHeight * 100f : 0, err, awa, rig.SignedAngleDeg, drive, foils.LeewayDeg));
             }
         }
-        string dir = Path.Combine(Application.dataPath, "..", "BuoyancyTests");
+        string dir = ProjectPaths.Results;
         Directory.CreateDirectory(dir);
         string tag = (flatSea ? "_flat" : "") + (_modeOverride != null ? "_" + _modeOverride : "") + (_case != null ? "_wind" + windSpeed.ToString("0", Inv) : "") + (_oldModel ? "_old" : "") + (_clothSail ? "_cloth" : "") + (_trimSheet ? "_trim" : "") +
                      (_case != null ? "_from" + windFromDeg.ToString("0", Inv) : "");

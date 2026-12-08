@@ -183,7 +183,7 @@ public class BoatControls : MonoBehaviour
     void OnDisable() { if (rig != null) rig.pushToDeg = float.NaN; _hikeVelocity = 0f; _rudderRate = 0f; _rudderSide = 0f; _autoWas = false; _trimWas = false; _windSide = 0f; }
 
     // Flat and Twist from one depowering effort, built up while the boat heels past depowerHeel and let off below it
-    // (SpeedTest.Depower: flatten to 0.6, then twist to 0.19; the sheet part is left to you). The board by the true wind angle.
+    // (AutoSailor.Depower: flatten to 0.6, then twist to 0.19; the sheet part is left to you). The board by the true wind angle.
     void AutoTrim(float dt)
     {
         if (_buoy == null) _buoy = GetComponent<HullBuoyancy>();
@@ -192,16 +192,14 @@ public class BoatControls : MonoBehaviour
         Vector3 f = Vector3.ProjectOnPlane(_buoy.HullForward, Vector3.up).normalized;
         Vector3 windTo = Vector3.ProjectOnPlane(weather.WindVector, Vector3.up);
         if (!_trimWas)   // start from the trim as it is
-            _trimEffort = rig.wing.twist > 0.001f ? SpeedTest.FlattenEffort + rig.wing.twist / SpeedTest.AutoTwist * SpeedTest.TwistEffort
-                        : (1f - rig.wing.flat) / (1f - SailWing.MinFlat) * SpeedTest.FlattenEffort;
+            _trimEffort = rig.wing.twist > 0.001f ? AutoSailor.FlattenEffort + rig.wing.twist / AutoSailor.AutoTwist * AutoSailor.TwistEffort
+                        : (1f - rig.wing.flat) / (1f - SailWing.MinFlat) * AutoSailor.FlattenEffort;
         _trimWas = true;
         if (windTo.magnitude < 0.5f) return;
-        Vector3 lee = Vector3.Cross(Vector3.up, f).normalized;
-        if (Vector3.Dot(lee, windTo) < 0f) lee = -lee;
-        float heel = Mathf.Asin(Mathf.Clamp(Vector3.Dot(_buoy.HullUp, lee), -1f, 1f)) * Mathf.Rad2Deg;   // + to leeward
-        _trimEffort = Mathf.Clamp(_trimEffort + 1.2f * (heel - depowerHeel) * dt, 0f, SpeedTest.FlattenEffort + SpeedTest.TwistEffort);
+        float heel = AutoSailor.LeewardHeel(_buoy.HullUp, f, -windTo);   // + to leeward
+        _trimEffort = Mathf.Clamp(_trimEffort + 1.2f * (heel - depowerHeel) * dt, 0f, AutoSailor.FlattenEffort + AutoSailor.TwistEffort);
         float flat = rig.wing.flat, twist = rig.wing.twist;
-        SpeedTest.Depower(rig.wing, _trimEffort);
+        AutoSailor.Depower(rig.wing, _trimEffort);
         float wantFlat = rig.wing.flat, wantTwist = rig.wing.twist;   // move there at the keys' speed
         rig.wing.flat = Mathf.MoveTowards(flat, wantFlat, flattenSpeed * dt);
         rig.wing.twist = Mathf.MoveTowards(twist, wantTwist, twistSpeed * dt);
@@ -251,7 +249,7 @@ public class BoatControls : MonoBehaviour
         _autoWas = true;
         MoveHike(input, dt);
         if (_foils != null)
-            sailor.foreAft = Mathf.MoveTowards(sailor.foreAft, BestSeat(_foils.SpeedKnots * 0.514444f), moveSpeed * dt);
+            sailor.foreAft = Mathf.MoveTowards(sailor.foreAft, BestSeat(_foils.SpeedKnots * Physical.Knot), moveSpeed * dt);
     }
 
     // The seat (m from the starting spot) with the least hull drag at this speed, from the tank's trimmed tows; the

@@ -21,7 +21,7 @@ using UnityEngine;
 ///   With Compare Old Model on (off by default): the earlier linear-drag model is towed too, and both models are towed
 ///   through the same waves (reported, not graded: there are no measurements of an ILCA in waves to grade against).
 ///
-/// Output: BuoyancyTests/hydro_report.txt, hydro_tow.csv, hydro_push.csv (and hydro_waves.csv with Compare Old Model).
+/// Output: TestResults/hydro_report.txt, hydro_tow.csv, hydro_push.csv (and hydro_waves.csv with Compare Old Model).
 /// </summary>
 [DisallowMultipleComponent]
 [AddComponentMenu("Sailing/Hydrodynamics Test")]
@@ -50,7 +50,7 @@ public class HydroTest : MonoBehaviour
     float _gradeSum;
     public string Stage { get; private set; } = "";
 
-    const float Knot = 0.514444f;
+    const float Knot = Physical.Knot;
     static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
 
     HullBuoyancy _hull; HullHydrodynamics _hydro; Rigidbody _rb; FoilForces _foils; SailCloth _cloth;
@@ -68,7 +68,7 @@ public class HydroTest : MonoBehaviour
         _hull = GetComponent<HullBuoyancy>(); _hydro = GetComponent<HullHydrodynamics>(); _rb = GetComponent<Rigidbody>();
         _foils = GetComponent<FoilForces>(); _cloth = GetComponentInChildren<SailCloth>(true);
         _sea = _hull.waves; _weather = WeatherController.Instance;
-        _dir = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "BuoyancyTests"));
+        _dir = ProjectPaths.Results;
         Directory.CreateDirectory(_dir);
         Passed = Total = 0; _gradeSum = 0f; _rep.Clear();
         _origHydro = _hull.useHydrodynamics;
@@ -168,7 +168,7 @@ public class HydroTest : MonoBehaviour
         _pos0 = _rb.position; _rot0 = _rb.rotation;
         _fwd0 = Vector3.ProjectOnPlane(_hull.HullForward, Vector3.up).normalized;
         _pitch0 = _hull.PitchDeg; _y0 = _rb.worldCenterOfMass.y;
-        // while tuning: a file BuoyancyTests/hydro_waves_only.flag skips straight to the wave runs
+        // while tuning: a file TestResults/hydro_waves_only.flag skips straight to the wave runs
         if (File.Exists(Path.Combine(_dir, "hydro_waves_only.flag"))) { Line("   (calm-water checks skipped: hydro_waves_only.flag)"); yield break; }
         yield return Towing();
         yield return Decay();
@@ -236,7 +236,7 @@ public class HydroTest : MonoBehaviour
         if (_ref == null)
         {
             _ref = new List<(string, string, float, float)>();
-            string path = Path.Combine(_dir, "reference", "day_nixon_2014_reference.csv");
+            string path = Path.Combine(ProjectPaths.Reference, "day_nixon_2014_reference.csv");
             if (File.Exists(path))
                 foreach (var line in File.ReadAllLines(path))
                 {

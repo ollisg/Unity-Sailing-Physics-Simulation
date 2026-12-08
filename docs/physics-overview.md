@@ -1,40 +1,74 @@
 # Physics overview
 
-All the physics in the sim, one line each. Details: [`hydrodynamics.md`](hydrodynamics.md), [`sail-model.md`](sail-model.md).
+Every model in the sim, in one table: what it does, where it lives, what its numbers rest on, and what checks it.
+Details: [`hydrodynamics.md`](hydrodynamics.md) (hull and foils), [`sail-model.md`](sail-model.md) (sail and wind
+drag), [`architecture.md`](architecture.md) (how the scripts fit together), [`test-suite.md`](test-suite.md) (the checks).
 
-## Boat
-- **One rigid body**: the whole boat moves as one Unity Rigidbody, stepped every 0.02 s.
-- **Unity checked**: Unity adds no force of its own (`RigidbodyCheck`).
-- **Gyroscopic term**: a spinning boat keeps its angular momentum, which Unity leaves out; added by us.
-- **Mass**: hull, rig and sailor added up; the centre of mass moves when the sailor or boom moves. The sailor's body
-  moves at most 2.5 hike per second (`SailorPose.hikeMaxSpeed`, assumed).
-- **Boom**: swings by itself, stopped by the mainsheet.
-- **Backing the sail**: the sailor pushes the boom out (J / L).
+**Basis**, the words used throughout the docs and the Inspector headers:
+
+| Word | Meaning |
+| --- | --- |
+| **Measured** | Taken from a measurement of a real Laser / ILCA 7 or of our meshes |
+| **Fitted** | Tuned until the model matches a dataset; a check against that dataset is then calibration, not validation |
+| **Theory** | Follows from textbook physics or a published regression, with no tuning |
+| **Chosen** | Picked by judgement or by the author; the data cannot decide it |
+| **Assumed** | A plausible value with no source; a candidate for measurement |
+
+Code paths are under `Assets/Simulation/`.
+
+## Boat (rigid body and mass)
+
+| Model | In one line | Code | Basis | Checked by |
+| --- | --- | --- | --- | --- |
+| One rigid body | The whole boat is one Unity Rigidbody, stepped every 0.02 s | `Boat/BoatMassModel` | Chosen | `RigidbodyCheck`: Unity adds no force, torque or energy of its own |
+| Gyroscopic term | −ω × Iω, which Unity leaves out | `Water/AddedMass` (`gyroscopic`) | Theory | Rigidbody check |
+| Hull, mast, foils mass | Hull as a mesh shell, mast and foils as boxes; 167 kg all-up | `Boat/BoatMassModel` | Measured (masses, Day 2017; meshes), fitted to Day's swing test | Hydrostatics (trim at rest, heel moment) |
+| Sailor mass | Body segments following the animated bones | `Boat/SailorMassModel` | Measured (Winter 2009 after Dempster 1955); seat position assumed | Hydrostatics (hiking moment against Taylor) |
+| Sailor speed | The body moves at most 2.5 hike per second | `Graphics/Character/SailorPose` | Assumed | Tack comparison |
+| Sailor Reaction | A moving sailor pushes the boat the other way (off) | `Boat/BoatMassModel` | Theory (momentum) | Speed, tack comparison |
+| Boom | Swings by itself about the mast, stopped by the sheet | `Air/BoomRig` | Theory | Sail aerodynamics (boom checks) |
+| Backing the sail | The sailor pushes the boom out (J / L), at most 200 N·m | `Air/BoomRig` | Assumed | By hand only |
 
 ## Water
-- **Buoyancy**: the weight of the displaced water pushes up (Archimedes).
-- **Wave push**: the upthrust tilts with the wave slope, so the boat can surf.
-- **Bobbing damping**: the waves the boat makes carry its up-down and rolling energy away.
-- **Resistance**: skin friction plus wave-making drag from towing-tank data.
-- **Planing**: at speed the water under the hull lifts it.
-- **Hull side force**: the hull resists sliding sideways.
-- **Munk moment**: a hull sliding sideways is turned further off course.
-- **Turning resistance**: bow and stern pushing water sideways slow the turn.
-- **Centreboard and rudder**: small wings with lift, drag and stall.
-- **Added mass**: the boat drags some water along, so it acts heavier.
-- **Added mass in turns**: that water turns with the hull and gives the boat its glide.
-- **Rig in the water**: sail and mast float and drag when capsized.
+
+| Model | In one line | Code | Basis | Checked by |
+| --- | --- | --- | --- | --- |
+| Buoyancy | Weight of the displaced water pushes up (Archimedes), on columns or a plane cut of the hull mesh | `Water/HullBuoyancy` | Theory; hull lines fitted to Day's form coefficients | Hydrostatics |
+| Wave push | The upthrust tilts with the wave slope, so the boat can surf | `Water/HullBuoyancy` | Theory | Hydrodynamics (push into waves) |
+| Resistance | Skin friction plus wave-making drag, acting at the hull | `Water/HullHydrodynamics` | Fitted to towing-tank data (Day and Nixon 2014) | Hydrodynamics (towing): calibration |
+| Trim and rise with speed | Bow-up trim and squat / lift as in the tank | `Water/HullHydrodynamics` | Fitted to tank data + hull geometry | Hydrodynamics (trim) |
+| Planing lift | At speed the water under the hull lifts it | `Water/HullHydrodynamics` | Theory (flat plate) with a judgement factor | Not checked above 9 kn |
+| Heel and friction | Heel changes wetted area and so friction | `Water/HullHydrodynamics` | Measured on the mesh; wave-making change left out | – |
+| Bobbing damping | Waves the boat makes carry heave, pitch and roll energy away | `Water/HullHydrodynamics` | Assumed damping ratios | Hydrodynamics (free decay, consistency only) |
+| Added mass | The boat drags water along and acts heavier; solved last | `Water/AddedMass` | Theory (strip theory) with a judgement factor | Hydrodynamics (heave period) |
+| Added mass in turns | That water turns with the hull and carries the glide | `Water/AddedMass` (`turningTerms`) | Theory | Tack comparison |
+| Hull side force | The hull resists sliding sideways | `Water/HullHydrodynamics` | Theory (textbook approximations) | Held-boat forces |
+| Munk moment | A hull sliding sideways turns further off course | `Water/HullHydrodynamics` | Day's regression | Held-boat forces (code only) |
+| Turning resistance | Bow and stern pushing water sideways slow a turn | `Water/HullHydrodynamics` | Clarke's regression for ships, extrapolated | Held-boat forces (turning) |
+| Board lift carry-over | The hull near the board adds to its lift | `Water/FoilForces` | Keuning and Verwerft's regression, as Day uses it | Speed, tack comparison |
+| Centreboard and rudder | Small wings with lift, drag and stall; area and chord from the meshes | `Water/FoilForces` | Theory; sizes measured on the meshes (rudder force within 2 to 4 % of Finn tank data) | Held-boat forces (rudder) |
+| Rig in the water | Sail and mast float and drag when capsized | `Water/RigWaterContact` | Assumed coefficients | Capsize drill (video, not graded) |
 
 ## Air
-- **Sail**: one curved wing with lift and drag that change with the angle to the wind.
-- **Luffing**: the sail goes slack near the wind and refills in 0.3 s.
-- **Depowering**: the sheet, Flat and Twist lower the sail's force.
-- **Wind drag**: wind pushes on the hull, mast and sailor.
-- **Wind**: the same strength at every height, no gusts.
+
+| Model | In one line | Code | Basis | Checked by |
+| --- | --- | --- | --- | --- |
+| Sail force | One cambered wing: lift and drag with the angle of attack, blended to a curved plate past the stall | `Air/SailWing` | Fitted (ORC table via Day 2017; ILCA 7 wind tunnel); aspect ratio and camber effect chosen | Sail aerodynamics: calibration |
+| Luffing | The sail goes slack between 10° and 0° of attack and refills in 0.3 s | `Air/SailWing` | Chosen (range), assumed (time) | Tack comparison |
+| Depowering | Sheet, Flat and Twist lower the force (Day's model) | `Air/SailWing` | Theory (Day 2017) | Speed test |
+| Mast bend | Close-hauled the force acts further aft as the load bends the mast | `Air/SailWing`, `BoomRig` | Assumed (300 N for full bend) | Helm sweeps |
+| Sail shape | Position-based cloth; the picture, and the force when the wing is off | `Air/SailCloth` | Chosen | – |
+| Wind drag | Wind pushes on hull, mast and sailor | `Air/Windage` | Day (2017) areas and coefficients; sailor's facing assumed | Speed variants |
+| Wind | Same strength at every height, no gusts (author's choice) | `Environment/WeatherController` | Chosen | – |
 
 ## Sea
-- **Waves**: their height and length are set by the wind.
-- **Moving water**: the water inside a wave moves, and the hull and foils feel that motion.
+
+| Model | In one line | Code | Basis | Checked by |
+| --- | --- | --- | --- | --- |
+| Waves | Gerstner waves whose height and length follow the wind | `Environment/GerstnerWaveController` | Fitted to the WMO Beaufort table | – |
+| Moving water | The water inside a wave moves; hull and foils feel it | `Environment/GerstnerWaveController`, hull and foils | Theory | Motions in waves are unvalidated |
 
 ## Not in the sim
-Gusts, a flogging sail's drag, and the sailor's push on the boat (Sailor Reaction is off).
+
+Gusts, a flogging sail's drag, roll tacking by the test sailor, a heel-only hull yaw moment, and (by default) the
+sailor's push on the boat. Open questions with their status: [`open-questions.md`](open-questions.md).
