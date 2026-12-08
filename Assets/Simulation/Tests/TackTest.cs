@@ -73,9 +73,10 @@ public class TackTest : MonoBehaviour
     [Tooltip("The automatic sailor's hiking while sailing a course, before and after the turn (AutoSailor, the speed test's; " +
              "chosen). The turn's own weight moves are below in the code.")]
     public AutoSailor.HikeGains hiking = AutoSailor.HikeGains.Gentle;
-    [Tooltip("On: before the turn the sailor hikes as until 2026-12-08 (0.04 per degree of heel, no roll damping, moves at " +
-             "once), to reproduce earlier results. Off: the same gentle sailor before and after the turn.")]
-    public bool stiffApproach = false;
+    [Tooltip("On (author's choice, 2026-12-08): before the turn the sailor hikes stiffly (0.04 per degree of heel, no roll " +
+             "damping, moves at once) and keeps the boat a little heeled; 56.0 %. Off: the gentle sailor before and after the " +
+             "turn; the approach falls into the slow, high state, 49.4 %.")]
+    public bool stiffApproach = true;
     [Tooltip("Heel (either way) counted as a knockdown.")]
     [Range(30f, 90f)] public float knockdownDeg = 60f;
     [Tooltip("Sheet eased past the held angle once through the wind, in the cases that trim (12°, chosen).")]
