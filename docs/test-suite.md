@@ -71,8 +71,8 @@ test sailor as much as the boat. The tack itself (rudder, crossing, sheet throug
 
 | Who | Hiking gains (per degree, per °/s, built-up, top rate) |
 | --- | --- |
-| Speed test, tack tests before and after the turn, acceleration probe | Gentle: 0.015, 0.005, 0.02, 1.8 per s (`AutoSailor.HikeGains.Gentle`) |
-| Tack tests with `TackTest > Stiff Approach` on (until 2026-12-08) | before the turn 0.04, 0, 0.02, at once |
+| Speed test, tack tests after the turn, acceleration probe | Gentle: 0.015, 0.005, 0.02, 1.8 per s (`AutoSailor.HikeGains.Gentle`) |
+| Tack tests before the turn (`TackTest > Stiff Approach`, on by the author's choice; off = Gentle) | 0.04, 0, 0.02, at once |
 | Helm probe | 0.04, 0, 0.02, at once: holds a set heel for a steady reading (kept on purpose) |
 | Boat Controls' auto-sailor (H) | its own, through the keyboard's hike rate; shares the depowering (T) |
 

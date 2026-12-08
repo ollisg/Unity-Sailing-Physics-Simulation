@@ -23,7 +23,7 @@ Docs: `docs/physics-overview.md` (every model with its basis), `architecture.md`
   (`[Knots]`, HUD), stored and used in m/s. Benchmarks are mostly in knots.
 - `Air/SailWing.cs` and `tools/fit_sail_wing.py` hold the same force law: change both.
 - Tests sail with one `Controls/AutoSailor` (2026-12-08; was five drifting copies). Its gains are chosen; the tack grade
-  moves about 30 points with them, so it grades the test sailor too. Helm probe keeps a stiff sailor on purpose.
+  moves about 30 points with them, so it grades the test sailor too. Stiff hiking (chosen) before the tack and in the helm probe.
 
 ## Skills
 - Procedures live in `.claude/skills/`: use `boat-tests` (run and compare), `boat-model-change` (change or investigate
@@ -47,8 +47,8 @@ Docs: `docs/physics-overview.md` (every model with its basis), `architecture.md`
   (7 and 8 ungraded), 9 tack comparison with an ILCA 7 study. Probes and held-boat forces have their own menu items.
 - Do not edit files under `Assets/` while in Play. `Logs/Editor.log` holds an access token: do not print it.
 - Baseline grade (within limit), 2026-12-08 after the reorganisation: hydrostatics 92.5 % (67/67), sail aero 96.0 %
-  (52/52; tunnel 93.3 %), hydrodynamics 97.3 % (11/11), speed 95.3 % (17/17), tack comparison 49.4 % (1/5; 56.0 % with
-  `TackTest > Stiff Approach`, the earlier sailor before the turn). Acceleration probe: 8.7 s / 11.1 s to 80 %.
+  (52/52; tunnel 93.3 %), hydrodynamics 97.3 % (11/11), speed 95.3 % (17/17), tack comparison 56.0 % (2/5; stiff sailor
+  before the turn, `TackTest > Stiff Approach`, author's choice; 49.4 % with the gentle one). Acceleration probe: 8.7 s / 11.1 s to 80 %.
 - Most checks are calibration (models were built or fitted from the same data). Do not call it validation.
 - Hull shape is fitted to every hydrostatics check (`Blender/archive/hull_lines_2026-12-07b/`), each near 0.95 of its
   limit. Sailor Reaction (`BoatMassModel`, off): with it on the tack comparison falls (more sideways slide).

@@ -542,10 +542,10 @@ same physics would hold for a real boat sheeted in before it has speed; easing f
 
 **2026-12-08, one shared test sailor** (`Controls/AutoSailor.cs`, `CHANGELOG.md`). The tack tests' sailor before the
 turn used to hike stiffly (0.04 per degree of heel, no roll damping, moving at once); now it is the speed test's gentle
-sailor, as after the turn. Graded flat-water tack, stiff (`TackTest > Stiff Approach` on, repeats 56.0 % exactly) against
+sailor, as after the turn, unless `Stiff Approach` is on (the default, chosen by the author after this comparison). Graded flat-water tack, stiff (`TackTest > Stiff Approach` on, repeats 56.0 % exactly) against
 gentle:
 
-| | Stiff before the turn | Gentle (default now) | Study |
+| | Stiff before the turn (default, author's choice) | Gentle | Study |
 | --- | --- | --- | --- |
 | Before the tack | 4.1 kn, 35.3° off the wind, heel +2.4°, hike full | 3.5 kn, 33.6°, heel -0.5°, hike 0.92 | – |
 | Entry speed | 2.15 m/s (85 %) | 1.82 m/s (66 %) | 2.43 ± 0.45 |

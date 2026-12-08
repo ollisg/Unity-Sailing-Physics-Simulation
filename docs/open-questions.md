@@ -24,7 +24,7 @@ Findings behind each item are in [`results-log.md`](results-log.md); model chang
 - The study's sailor roll-tacks; the test sailor does not. A scripted roll tack was tried and not kept: the test
   sailor crosses too slowly.
 - The tack grade swings by about 30 points with the test sailor's gains alone, so it grades the test sailor too
-  (2026-12-08: 56.0 % with the stiff sailor before the turn, 49.4 % with the gentle one now shared by all tests).
+  (2026-12-08: 56.0 % with the stiff sailor before the turn, kept by the author's choice; 49.4 % with the gentle one).
 - From 0.5 kn at 25° off the wind the boat slides sideways (leeway 49°, board stalled) and needs 10.3 s to reach 80 %
   of its speed (7.1 s from 1 kn at 45°); with the shared gentle sailor 11.1 s and 8.7 s (2026-12-08). Luffing, foil
   stall angle and the sheet are not the cause.
