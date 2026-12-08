@@ -155,7 +155,7 @@ helm target is weak (standard error about 1.1°); and the grade depends strongly
 | Helm assumption sweeps | Three steady cases, each with one assumption changed (sail force position, mast bend and rake, downwash, rudder inflow, wetted rudder). Quote weather helm with its sweep range |
 | Held-boat forces (`HeldBoatTest`) | The boat held at a set speed, heel and leeway; forces read part by part: rudder, bare hull, hull with foils, sail against heel, steady turning (as on a rotating arm) |
 | Sailing probe (`SailingProbe`) | Free sailing with options from `run_probe.flag`: `<1 waves / 2 flat> [verticalDrag] [columns / plane] [wind m/s] [from deg] [sheet deg] [old / new] [wing / cloth] [hold / trim]`. File names carry the options but not the sheet |
-| Acceleration probe (`AccelProbe`) | Getting going close-hauled from nearly stopped, as after a slow tack, one assumption changed per case |
+| Acceleration probe (`AccelProbe`) | Getting going close-hauled from nearly stopped, as after a slow tack, one assumption changed per case (including the rudder stall limit) |
 | Capsize drill (`CapsizeDrill`) | Heel over time against a video of a capsize; not graded, nothing tuned to it |
 | Rigidbody check (`RigidbodyCheck`) | Always on when the boat is dynamic: reports any force, torque or energy Unity adds beyond integrating the scripts' forces (`rigidbody_check.txt`) |
 | Hand tacks (`HandTackLogger`) | Sailing by hand, every approach within 15° of the wind is logged (10 s before to 15 s after) into `hand_tacks.csv` (not in git) |

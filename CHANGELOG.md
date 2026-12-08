@@ -299,6 +299,15 @@ Modelling and benchmark changes, in the order they were made. Repository houseke
   133° (113°), helm 3.38° (3.20). Acceleration probe: 80 % of speed after 8.7 s from 1 kn at 45° (7.1) and 11.1 s from
   0.5 kn at 25° (10.3); settled speed unchanged. No model physics changed. Not repeated: tack test, speed variants,
   helm probe (its sailor is unchanged), held-boat forces, sailing probe.
+- 2026-12-08 Rudder stall limit for hand steering (`BoatControls > Rudder Stall Limit`, on; author's request): the
+  rudder is kept within its blade's stall, the first peak of its own lift curve at its wet aspect ratio (about 16°;
+  theory), for the flow it met last step (speed, leeway, yaw rate, the board's wake), so the limit moves with speed and
+  turn instead of being set per speed; 10° each side is always allowed (`Rudder Min Reach`, chosen). The HUD shows it.
+  New `FoilForces.RudderStallRange`, also used by two new acceleration probe cases (stall limit): from 1 kn 80 % of
+  the speed after 8.6 s (9.1 s without), from 0.5 kn at 25° 10.7 s (11.1). Graded tests set the rudder themselves and
+  are unchanged; not rerun. New `docs/design-principles.md`: the author's aims (general physics that extrapolates to
+  boats with no tank data, forces per face of a simple hull with one velocity per face, fitted models kept as
+  switches), linked from `CLAUDE.md`, the docs and the model-change skill.
 - 2026-12-08 Tried, not kept (switch `HullFaceForces > Dry Transom`, off; rerun with it off: hydrodynamics 84.8 %): the
   hollow behind a dry transom as sources behind it (bottom rising as T cos(k₀s) over πU²/(2g), theory; at most one
   hull length, and dry from a depth Froude number of 2.5 to 4.5, chosen), a wet transom closing the sheet at low speed.

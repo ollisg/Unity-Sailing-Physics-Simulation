@@ -1,6 +1,8 @@
 # Physics overview
 
 Every model in the sim, in one table: what it does, where it lives, what its numbers rest on, and what checks it.
+The aims behind them (general physics that extrapolates to other boats, forces from the hull's faces):
+[`design-principles.md`](design-principles.md).
 Details: [`hydrodynamics.md`](hydrodynamics.md) (hull and foils), [`sail-model.md`](sail-model.md) (sail and wind
 drag), [`architecture.md`](architecture.md) (how the scripts fit together), [`test-suite.md`](test-suite.md) (the checks).
 
@@ -47,6 +49,7 @@ Code paths are under `Assets/Simulation/`.
 | Turning resistance | Bow and stern pushing water sideways slow a turn | `Water/HullHydrodynamics` | Clarke's regression for ships, extrapolated | Held-boat forces (turning) |
 | Board lift carry-over | The hull near the board adds to its lift | `Water/FoilForces` | Keuning and Verwerft's regression, as Day uses it | Speed, tack comparison |
 | Centreboard and rudder | Small wings with lift, drag and stall; area and chord from the meshes | `Water/FoilForces` | Theory; sizes measured on the meshes (rudder force within 2 to 4 % of Finn tank data) | Held-boat forces (rudder) |
+| Rudder stall limit | Hand steering keeps the rudder within its blade's stall (first peak of its lift curve) for the flow it meets (speed, leeway, yaw rate, board wake); 10° always allowed | `Water/FoilForces` (`RudderStallRange`), `Controls/BoatControls` | Theory (the blade's own lift curve); 10° chosen | Acceleration probe (stall-limit cases) |
 | Rig in the water | Sail and mast float and drag when capsized | `Water/RigWaterContact` | Assumed coefficients | Capsize drill (video, not graded) |
 
 ### General hull model (the default since 2026-12-08)

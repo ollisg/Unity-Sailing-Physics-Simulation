@@ -133,6 +133,31 @@ public class FoilForces : MonoBehaviour
     /// <summary>The centreboard's downwash velocity added to the rudder's inflow (world, m/s), last step.</summary>
     public Vector3 Wake => _wake;
 
+    // the rudder's flow, last step, for the stall limit: angle of the flow to the blade at rudder 0 (degrees), whether the
+    // attack grows (+1) or falls (-1) with the rudder angle, the blade's stall attack, and whether it is valid
+    float _rudderFlowDeg, _rudderSign = 1f, _rudderBestAttack = 14f;
+    bool _rudderFlowValid;
+    /// <summary>Angle of attack at which the rudder stalls (degrees): the first peak of its own lift curve at its present
+    /// wet aspect ratio (last step). Past it more angle mostly brakes the boat for little more turning.</summary>
+    public float RudderBestAttackDeg => _rudderBestAttack;
+
+    /// <summary>
+    /// The rudder angles (degrees, + = trailing edge to starboard) that keep the blade's angle of attack within its stall
+    /// (RudderBestAttackDeg), for the flow it met last step: the boat's speed, leeway and yaw rate and the centreboard's wake all
+    /// change it. So at speed in a straight line the range is about ±16°, and in a fast turn the turning side opens
+    /// up (the turn itself swings the flow at the stern) while the other side closes. Each side is kept between
+    /// 'minReach' (so the helm can always start a correction) and 'stop' (the tiller's end). With almost no flow, or the
+    /// flow from behind, it gives ±stop: the blade has nothing to stall in. Hand steering uses it (Boat Controls).
+    /// </summary>
+    public void RudderStallRange(float stop, float minReach, out float lo, out float hi)
+    {
+        lo = -stop; hi = stop;
+        if (!_rudderFlowValid) return;
+        float a = (_rudderBestAttack - _rudderFlowDeg) * _rudderSign, b = (-_rudderBestAttack - _rudderFlowDeg) * _rudderSign;
+        hi = Mathf.Clamp(Mathf.Max(a, b), Mathf.Min(minReach, stop), stop);
+        lo = -Mathf.Clamp(-Mathf.Min(a, b), Mathf.Min(minReach, stop), stop);
+    }
+
     void Awake()
     {
         _rb = GetComponent<Rigidbody>();
@@ -362,6 +387,7 @@ public class FoilForces : MonoBehaviour
         float lo = Mathf.Min(top.y, bot.y), hi = Mathf.Max(top.y, bot.y);
         f.wetFraction = hi > lo ? Mathf.Clamp01((h - lo) / (hi - lo)) : 0f;
         if (f.isRudder && rudderAllWet) f.wetFraction = 1f;
+        if (f.isRudder) _rudderFlowValid = false;
         if (f.wetFraction <= 0f) { f.lift = f.drag = Vector3.zero; f.flowSpeed = 0f; return; }
 
         // the wet part of the blade, measured from its tip (a raised board is its lower part, moved up)
@@ -409,6 +435,7 @@ public class FoilForces : MonoBehaviour
         float ar = Hydro ? Mathf.Max(arWet, 0.5f) : Mathf.Max(arDown, 0.1f);
         float gain = Hydro && hullCarryOver && !f.isRudder ? 1f + 1.8f * _hull.FloatingDraft / Mathf.Max(wetSpan, 0.05f) : 1f;
         Coefficients(alpha, ar, gain, out float cl, out float cd);
+        if (f.isRudder) RudderFlow(f, parent, spanDir, fd, ar, U);
 
         float q = 0.5f * Physical.WaterDensity * U * U * wetArea;
         Vector3 liftDir = Vector3.Cross(spanDir, fd).normalized;         // ⟂ flow, ≈ +normal at small α
@@ -436,6 +463,32 @@ public class FoilForces : MonoBehaviour
             Debug.DrawRay(cp, f.lift * 0.002f, Color.green);
             Debug.DrawRay(cp, f.drag * 0.002f, Color.red);
         }
+    }
+
+    // The rudder's flow angle at rudder 0 and its stall attack, for RudderStallRange.
+    void RudderFlow(Foil f, Transform parent, Vector3 spanDir, Vector3 fd, float ar, float U)
+    {
+        Vector3 axis = (f.leTop - f.leBottom).normalized;
+        float Attack(float deg)
+        {
+            Vector3 c = Vector3.ProjectOnPlane(parent.TransformDirection(Quaternion.AngleAxis(-deg, axis) * f.chordDir), spanDir).normalized;
+            return Mathf.Atan2(Vector3.Dot(fd, Vector3.Cross(spanDir, c)), Vector3.Dot(fd, c)) * Mathf.Rad2Deg;
+        }
+        _rudderFlowDeg = Attack(0f);
+        _rudderSign = Mathf.DeltaAngle(_rudderFlowDeg, Attack(1f)) >= 0f ? 1f : -1f;
+        // the stall: the first peak of this blade's own lift curve (thin-wing slope, then the stall blend), 0.25° steps.
+        // Not the curve's highest point: a stubby blade (the rudder half out of the water, aspect ratio about 3) reaches
+        // a little more lift as a flat plate near 45°, but there it is mostly drag and brakes the boat.
+        float best = stallAngle, most = 0f;
+        for (float d = 1f; d <= 40f; d += 0.25f)
+        {
+            Coefficients(d * Mathf.Deg2Rad, ar, 1f, out float cl, out _);
+            if (cl < most) break;
+            most = cl; best = d;
+        }
+        _rudderBestAttack = best;
+        // below about 0.3 m/s (0.6 kn) or with the flow from behind, the blade has nothing to stall in
+        _rudderFlowValid = U > 0.3f && Mathf.Abs(_rudderFlowDeg) < 90f;
     }
 
     // Lift and drag coefficients of a symmetric foil, for any angle (flow from behind included).

@@ -21,6 +21,7 @@ using UnityEngine;
 ///   sheet eased 10°         for the first 5 s, then back as it was
 ///   footing                 heading 55° off the wind for the first 5 s, then 45°
 ///   rudder up to 35°        the keyboard's limit, instead of 20°
+///   ..., stall limit        and kept within the blade's stall as hand steering is (FoilForces.RudderStallRange)
 /// then the same from pointing 25° off the wind at 0.5 kn, as out of a slow tack: the sailor has to bear away to 45° first.
 /// </summary>
 [DisallowMultipleComponent]
@@ -52,6 +53,7 @@ public class AccelProbe : MonoBehaviour
         public float easeFirst;      // degrees of sheet eased for the first 5 s
         public float footFirst;      // degrees further off the wind for the first 5 s
         public float rudderLimit = float.NaN;
+        public bool stallLimit;      // the rudder kept within its stall, as Boat Controls does (10° always allowed)
     }
 
     static readonly Case[] Cases =
@@ -63,12 +65,14 @@ public class AccelProbe : MonoBehaviour
         new Case { name = "sheet eased 10° for 5 s", easeFirst = 10f },
         new Case { name = "footing: 55° for 5 s", footFirst = 10f },
         new Case { name = "rudder up to 35°", rudderLimit = 35f },
+        new Case { name = "rudder up to 35°, stall limit", rudderLimit = 35f, stallLimit = true },
         // out of a slow tack: pointing 25° off the wind at 0.5 kn, so the sailor must bear away to 45° first
         new Case { name = "from 25°, 0.5 kn", startTwa = 25f, startKn = 0.5f },
         new Case { name = "from 25°, 0.5 kn, sail holds its shape", startTwa = 25f, startKn = 0.5f, fullSail = true },
         new Case { name = "from 25°, 0.5 kn, foils stall at 18°", startTwa = 25f, startKn = 0.5f, stall = 18f },
         new Case { name = "from 25°, 0.5 kn, sheet eased 10° for 5 s", startTwa = 25f, startKn = 0.5f, easeFirst = 10f },
         new Case { name = "from 25°, 0.5 kn, rudder up to 35°", startTwa = 25f, startKn = 0.5f, rudderLimit = 35f },
+        new Case { name = "from 25°, 0.5 kn, rudder up to 35°, stall limit", startTwa = 25f, startKn = 0.5f, rudderLimit = 35f, stallLimit = true },
     };
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -231,6 +235,7 @@ public class AccelProbe : MonoBehaviour
                 Vector3 course = Quaternion.AngleAxis(-aim, Vector3.up) * from;
                 float steer = sailor.Steer(f, v, course, _rb.angularVelocity.y, dt, overGround: false, limit: limit);
                 if (u < -0.3f) steer = -steer;
+                if (c.stallLimit) { _foils.RudderStallRange(limit, 10f, out float lo, out float hi); steer = Mathf.Clamp(steer, lo, hi); }
                 _foils.rudderAngle = Mathf.MoveTowards(_foils.rudderAngle, steer, rudderRate * dt);
                 sailor.TrackRoll(_hull.HeelDeg, dt);
                 _sailor.hike = sailor.Hike(_sailor.hike, _hull.HeelDeg, dt, hiking);

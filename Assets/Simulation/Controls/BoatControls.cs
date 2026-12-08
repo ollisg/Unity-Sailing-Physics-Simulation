@@ -120,6 +120,14 @@ public class BoatControls : MonoBehaviour
     [Tooltip("Largest rudder angle to the hull, either side (degrees). Chosen: 35 (60 from 2026-12-05 to 12-07: hand tacks showed the " +
              "blade stalled past about 14° and mostly braking, with almost no turning moment at 50 to 60°).")]
     [Range(0f, 90f)] public float maxRudderAngle = 35f;
+    [Tooltip("Keep the rudder within its blade's stall (the first peak of its lift curve), for the flow it meets now (speed, leeway, " +
+             "yaw rate, the centreboard's wake: FoilForces.RudderStallRange). Past it the blade stalls and mostly brakes. The " +
+             "limit follows the flow, so in a fast turn more rudder is allowed on the turning side. Off = only Max Rudder Angle. " +
+             "On by default since 2026-12-08 (author's request).")]
+    public bool rudderStallLimit = true;
+    [Tooltip("Rudder angle always allowed each side, even when the blade would already be past its stall (degrees), so the helm " +
+             "can start any correction, for example against a fast turn. Chosen.")]
+    [Range(0f, 35f)] public float rudderMinReach = 10f;
     [Tooltip("Rudder centring with the keys let go (degrees per second). 0 = it stays put. Chosen, for feel: a real tiller " +
              "let go does not centre itself like this.")]
     [Min(0f)] public float rudderCentringRate = 15f;
@@ -277,7 +285,9 @@ public class BoatControls : MonoBehaviour
             _rudderRate = Mathf.MoveTowards(_rudderRate, rudderMaxRate, rudderAcceleration * dt);
         }
         else r = Mathf.MoveTowards(r, 0f, rudderCentringRate * dt);
-        _foils.rudderAngle = Mathf.Clamp(r, -maxRudderAngle, maxRudderAngle);
+        float lo = -maxRudderAngle, hi = maxRudderAngle;
+        if (rudderStallLimit) _foils.RudderStallRange(maxRudderAngle, rudderMinReach, out lo, out hi);
+        _foils.rudderAngle = Mathf.Clamp(r, lo, hi);
     }
 
     void MoveHike(float input, float dt)
@@ -568,8 +578,11 @@ public class BoatControls : MonoBehaviour
         }
         if (_foils != null)
         {
-            if (_tRudder.Stale(Q(_foils.rudderAngle, 1f))) _tRudder.Text = $"Rudder {_foils.rudderAngle:F0}°   (A / D)";
-            GUI.Label(new Rect(18, 86, 250, 20), _tRudder.Text);
+            float lo = -maxRudderAngle, hi = maxRudderAngle;
+            if (rudderStallLimit) _foils.RudderStallRange(maxRudderAngle, rudderMinReach, out lo, out hi);
+            if (_tRudder.Stale(Q(_foils.rudderAngle, 1f), Q(lo, 1f), Q(hi, 1f)))
+                _tRudder.Text = rudderStallLimit ? $"Rudder {_foils.rudderAngle:F0}°  (stall at {lo:F0} / +{hi:F0})   (A / D)" : $"Rudder {_foils.rudderAngle:F0}°   (A / D)";
+            GUI.Label(new Rect(18, 86, 360, 20), _tRudder.Text);
             if (_tSpeed.Stale(Q(_foils.SpeedKnots, 10f), Q(_foils.LeewayDeg, 1f))) _tSpeed.Text = $"Speed {_foils.SpeedKnots:F1} kn   Leeway {_foils.LeewayDeg:F0}°";
             GUI.Label(new Rect(18, 104, 250, 20), _tSpeed.Text);
             if (_tBoard.Stale(Q(_foils.boardUp, 100f)))
