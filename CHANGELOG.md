@@ -413,6 +413,11 @@ Modelling and benchmark changes, in the order they were made. Repository houseke
   and the hull's sampling. Checked by eye in 1 m of water at 7.9 kn. Tests not rerun: the suite runs with the Seabed off,
   where nothing changes.
 - 2026-12-09 Shallow-water tint darker: `Seabed > Shallow Color` (0.25, 0.62, 0.58) → (0.10, 0.36, 0.38) (chosen, look only).
+- 2026-12-09 Shallow-water waves removed (author's choice: odd waves ran back off the shoreline). Taken out: shoaling,
+  breaking on the depth, refraction (`WaveRefraction`), shore chop and surf foam; `GerstnerWaveController` and the foam
+  map shader are back to their state before the seabed, and the water shader keeps only the shallow tint. Kept: the
+  Seabed (depth, HUD), grounding (`SeabedContact`), the tint and the sample island. Code in the history. Tests not
+  rerun: the wave code is the version the baseline was measured with, and the suite runs with the Seabed off.
 
 
 - 2026-12-04 Camera rewritten (`MainCamera`): it now swings round behind the bow (some course over ground, a lead into turns), so it no longer ends up beside or in front of the boat after a tack. The look-ahead is in metres from seconds of travel (2 to 10 m), the distance grows to keep every target on screen, and buoys, start pins and the goal near the boat and ahead are added and faded out automatically. Right mouse drag looks around, scroll zooms. No effect on the physics or tests.

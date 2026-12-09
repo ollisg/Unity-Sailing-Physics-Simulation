@@ -12,7 +12,7 @@ WeatherController          the wind, set in the Inspector, the wind dial or by a
       v
 GerstnerWaveController     sea state from wind; GPU surface via the GerstnerWater shader,
       |                    CPU-side GetHeight() so floating objects match the GPU surface;
-      |                    over a Seabed (-300, from a Terrain) the waves shoal and break (docs/seabed.md)
+      |                    a Seabed (-300, from a Terrain) gives the depth (grounding, tint; docs/seabed.md)
       v
 the boat: ONE Rigidbody, 0.02 s step; force scripts run in this order every step
    -200  BoomRig           boom and sail swinging round the mast; SailWing gives the sail force

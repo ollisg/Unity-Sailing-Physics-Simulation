@@ -4,15 +4,14 @@ using UnityEngine;
 /// The sea bottom: a height grid read from a Unity Terrain, so the water depth is known anywhere on it.
 ///
 /// Used by:
-///  - GerstnerWaveController: waves grow as they reach shallow water (shoaling) and break where the water is too shallow for
-///    them (depth-limited breaking); on dry land they are gone. Same numbers on the GPU (the water surface) and the CPU (what
-///    the hull feels).
 ///  - SeabedContact: the hull and foils touch the bottom (grounding).
-///  - The water shader: shallow water is tinted and the surf zone foams.
+///  - The water shader: shallow water is tinted (sand showing through).
+///  - The HUD: depth under the boat.
+/// The waves do not change with depth (shoaling, breaking and refraction were tried on 2026-12-09 and removed by the
+/// author's choice: they made odd waves running back off the shore; docs/seabed.md).
 ///
-/// Outside the terrain the sea is deep (the waves are the open-sea waves, unchanged). The outer Edge Fade band of the terrain
-/// is blended to deep water, so a terrain that ends at a moderate depth does not make a step in the long swell at its edge.
-/// Switch the component off and every wave and force is as without a seabed (the test suite does this while it runs).
+/// Outside the terrain the sea is deep. The outer Edge Fade band of the terrain is blended to deep water. Switch the
+/// component off and everything is as without a seabed (the test suite does this while it runs).
 ///
 /// Edit the terrain with Unity's terrain tools; the grid is read again whenever the heightmap changes.
 /// </summary>
@@ -32,11 +31,6 @@ public class Seabed : MonoBehaviour
     public Color shallowColor = new Color(0.10f, 0.36f, 0.38f, 1f);
     [Tooltip("Depth (m) at which the shallow colour has faded to about a third.")]
     [Min(0.1f)] public float shallowColorDepth = 1.5f;
-    [Tooltip("Draw surf foam where the waves break on the depth. Off for now (2026-12-09, the author's choice: the look " +
-             "is not right yet). The breaking itself (lower waves in the shallows) is unaffected.")]
-    public bool drawSurf = false;
-    [Tooltip("How white the surf zone gets where waves break on the depth (0 = no surf foam).")]
-    [Range(0f, 2f)] public float surfFoam = 1f;
 
     [Header("Read-only")]
     [SerializeField] int gridResolution;
@@ -44,23 +38,6 @@ public class Seabed : MonoBehaviour
 
     /// <summary>The seabed in use (enabled, with a baked grid), or null: deep water everywhere.</summary>
     public static Seabed Active { get; private set; }
-
-    /// <summary>Goes up every time the grid is read again (wave refraction is worked out again then).</summary>
-    public int Version { get; private set; }
-    /// <summary>World XZ of the terrain's corner and its extent (m).</summary>
-    public float OriginX => _x0;
-    public float OriginZ => _z0;
-    public float SizeX => _sizeX;
-    public float SizeZ => _sizeZ;
-
-    /// <summary>0 at the terrain's edge rising smoothly to 1 at Edge Fade inside it (1 everywhere without a band).</summary>
-    public float EdgeBlend(float x, float z)
-    {
-        if (edgeFade <= 0f) return 1f;
-        float e = Mathf.Min(Mathf.Min(x - _x0, _x0 + _sizeX - x), Mathf.Min(z - _z0, _z0 + _sizeZ - z));
-        float t = Mathf.Clamp01(e / edgeFade);
-        return t * t * (3f - 2f * t);
-    }
 
     /// <summary>Bottom height used where there is no bottom (outside the terrain): far below any wave's reach.</summary>
     public const float DeepBottom = -10000f;
@@ -152,7 +129,6 @@ public class Seabed : MonoBehaviour
         }
         _tex.SetPixelData(_h, 0);
         _tex.Apply(false, false);
-        Version++;
         Active = this;
         PushGlobals();
     }
@@ -163,7 +139,7 @@ public class Seabed : MonoBehaviour
         // xy = world XZ of the first sample, zw = 1 / extent between first and last sample. The texel centres sit at the samples,
         // so the shader maps to uv = 0.5/n + (p - origin) / extent * (n - 1) / n.
         Shader.SetGlobalVector(ParamsId, new Vector4(_x0, _z0, 1f / Mathf.Max(_sizeX, 1e-3f), 1f / Mathf.Max(_sizeZ, 1e-3f)));
-        Shader.SetGlobalVector(LookId, new Vector4(1f / Mathf.Max(shallowColorDepth, 0.1f), drawSurf ? surfFoam : 0f, _n, 1f));
+        Shader.SetGlobalVector(LookId, new Vector4(1f / Mathf.Max(shallowColorDepth, 0.1f), WaterLevel(), _n, 1f));
         Shader.SetGlobalColor(ShallowColorId, shallowColor);
     }
 
@@ -174,10 +150,12 @@ public class Seabed : MonoBehaviour
         if (Active == this && _tex != null) PushGlobals();
     }
 
-    static float WaterLevel()
+    GerstnerWaveController _sea;
+
+    float WaterLevel()
     {
-        var sea = FindAnyObjectByType<GerstnerWaveController>();
-        return sea != null ? sea.BaseHeight : 0f;
+        if (_sea == null) _sea = FindAnyObjectByType<GerstnerWaveController>();
+        return _sea != null ? _sea.BaseHeight : 0f;
     }
 
     /// <summary>World Y of the bottom at world (x, z): bilinear between the grid samples; DeepBottom outside the terrain.</summary>
