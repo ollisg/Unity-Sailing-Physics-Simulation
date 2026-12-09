@@ -25,6 +25,15 @@ float4 _SeabedShallowColor;
 float4 _ShoalInfo;
 float4 _RefrParams;
 float4 _RefrInfo;
+float4 _ShoreChop;   // x = chop wavelength (m), y = share of their open-sea height the short waves keep (0 = off)
+
+// Least height factor a wave keeps in the shallows: the wind raises chop again within a few metres, so the short waves do
+// not break away or stay in an island's shadow (must match ChopFloor in GerstnerWaveController). k = open-sea wavenumber.
+float ChopFloor(float k)
+{
+    float lc = max(_ShoreChop.x, 0.5);
+    return _ShoreChop.y * saturate((lc - 6.2831853 / max(k, 1e-6)) / (0.5 * lc));
+}
 
 struct ShallowPoint
 {
@@ -70,10 +79,13 @@ ShallowPoint ShallowAt(float2 p)
 void ShallowWave(ShallowPoint sp, int i, float4 b, inout float phase, inout float2 d, inout float k, inout float amp,
                  out float ampH)
 {
+    float a0 = amp, k0 = k;
+    float ks = 1.0, hv = 1.0;
     ampH = amp;
     if (sp.shoalU >= 0.0)
     {
         float2 f = SAMPLE_TEXTURE2D_LOD(_ShoalTable, sampler_seabed_linear_clamp, float2(sp.shoalU, (i + 0.5) / MAX_WAVES), 0).rg;
+        ks = f.x; hv = f.x > 1e-6 ? min(f.y / f.x, 2.0) : 0.0;
         ampH = amp * f.y * sp.cap;
         amp *= f.x * sp.cap;
     }
@@ -84,6 +96,11 @@ void ShallowWave(ShallowPoint sp, int i, float4 b, inout float phase, inout floa
         k = max(length(r.gb), 1e-6);
         d = r.gb / k;
         amp *= r.a; ampH *= r.a;
+    }
+    if (sp.shoalU >= 0.0 || sp.refrUV.x >= 0.0)
+    {
+        float fl = ChopFloor(k0) * min(ks, 1.0);
+        if (fl * a0 > amp) { amp = fl * a0; ampH = amp * hv; }
     }
 }
 

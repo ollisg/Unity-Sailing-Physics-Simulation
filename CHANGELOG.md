@@ -406,6 +406,12 @@ Modelling and benchmark changes, in the order they were made. Repository houseke
   beach. Tests not rerun (shader and look settings only; the suite runs with the Seabed off).
 - 2026-12-09 Surf foam switched off for now (author's choice, the look is not right yet): new `Seabed > Draw Surf`, off.
   The waves still shoal, refract and lose height to breaking; only the white surf is not drawn. Look only.
+- 2026-12-09 Shore chop: in the shallows the short waves (under 1.5 m long fully, fading out at 3 m; chosen) keep
+  their open-sea height whatever breaking, the depth cap and an island's shadow do to the swell, so the sea is never
+  flat up to the waterline (basis: the wind regrows chop within a few metres; used as a rule, not modelled).
+  `GerstnerWaveController > Shore Chop` (1; 0 = as before) and `Shore Chop Wavelength`. Same rule for the drawn water
+  and the hull's sampling. Checked by eye in 1 m of water at 7.9 kn. Tests not rerun: the suite runs with the Seabed off,
+  where nothing changes.
 
 
 - 2026-12-04 Camera rewritten (`MainCamera`): it now swings round behind the bow (some course over ground, a lead into turns), so it no longer ends up beside or in front of the boat after a tack. The look-ahead is in metres from seconds of travel (2 to 10 m), the distance grows to keep every target on screen, and buoys, start pins and the goal near the boat and ahead are added and faded out automatically. Right mouse drag looks around, scroll zooms. No effect on the physics or tests.

@@ -70,6 +70,13 @@ Checks (offline, the solver alone, 2026-12-09):
   heading), the lee 20 m off the north shore gets waves running south at Kr 0.28, and 180 m off they are back to the
   open-sea heading and height.
 
+**Shore chop** (`GerstnerWaveController > Shore Chop` 1, `Shore Chop Wavelength` 3 m; both chosen, 2026-12-09): the
+short waves keep their open-sea height in the shallows whatever breaking, the depth cap or an island's shadow does to
+the swell (still shoaled, never above Ks = 1, and gone where the bottom is dry). Basis: the wind raises chop again within
+a few metres of fetch, so real water is never flat up to the waterline; this is that idea used as a rule, not a model
+of wind-wave growth. Waves shorter than 1.5 m count fully, fading out to none at 3 m. The drawn water and the sampling
+the hull feels use the same rule.
+
 **How the surf is drawn** (look only, no effect on the physics; 2026-12-09). Switched off for now by the author's choice
 (`Seabed > Draw Surf`, off: the look is not right yet); the waves still shoal, refract and break, only the foam is gone: the shallow tint fades to a third at
 1.5 m deep (`Seabed > Shallow Color Depth`, chosen; it was 3 m and washed the whole shelf pale). Where the sea is
