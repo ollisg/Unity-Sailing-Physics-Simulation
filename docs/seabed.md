@@ -79,7 +79,8 @@ the hull feels use the same rule.
 
 **How the surf is drawn** (look only, no effect on the physics; 2026-12-09). Switched off for now by the author's choice
 (`Seabed > Draw Surf`, off: the look is not right yet); the waves still shoal, refract and break, only the foam is gone: the shallow tint fades to a third at
-1.5 m deep (`Seabed > Shallow Color Depth`, chosen; it was 3 m and washed the whole shelf pale). Where the sea is
+1.5 m deep (`Seabed > Shallow Color Depth`, chosen; it was 3 m and washed the whole shelf pale), colour (0.10, 0.36, 0.38)
+(chosen; was (0.25, 0.62, 0.58), too light against the water's own colour). Where the sea is
 breaking on the depth, the tops of the larger waves turn white: a point is a roller where the surface stands more than
 about half the local significant amplitude above calm water, so the rollers follow the refracted crests along the
 shore. The foam map (the foam that trails behind crests and fades over 3 s) injects foam at the same rollers and uses

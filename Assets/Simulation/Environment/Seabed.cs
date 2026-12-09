@@ -29,7 +29,7 @@ public class Seabed : MonoBehaviour
 
     [Header("Look of shallow water (water shader)")]
     [Tooltip("Colour the water takes on where it is shallow (sand showing through).")]
-    public Color shallowColor = new Color(0.25f, 0.62f, 0.58f, 1f);
+    public Color shallowColor = new Color(0.10f, 0.36f, 0.38f, 1f);
     [Tooltip("Depth (m) at which the shallow colour has faded to about a third.")]
     [Min(0.1f)] public float shallowColorDepth = 1.5f;
     [Tooltip("Draw surf foam where the waves break on the depth. Off for now (2026-12-09, the author's choice: the look " +

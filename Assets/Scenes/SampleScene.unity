@@ -3134,7 +3134,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Sailing.Simulation::Seabed
   terrain: {fileID: 0}
   edgeFade: 100
-  shallowColor: {r: 0.25, g: 0.62, b: 0.58, a: 1}
+  shallowColor: {r: 0.1, g: 0.36, b: 0.38, a: 1}
   shallowColorDepth: 1.5
   surfFoam: 1
   gridResolution: 513
