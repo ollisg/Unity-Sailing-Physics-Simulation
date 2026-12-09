@@ -38,7 +38,7 @@ Do not edit anything under `Assets/` while Unity is in Play.
 | 5 | Hydrodynamics | about 2 min | `hydro_report.txt` |
 | 6 | Speed | 5 min (301 s, 11 legs, 2026-12-05) | `speed_report.txt` |
 | 7 | Tack (ungraded) | about 5 min | `tack_report.txt` |
-| 8 | Speed variants (ungraded) | 447 s (2026-12-05) | `speed_variants.txt` |
+| 8 | Speed variants (ungraded) | 748 s (2026-12-09) | `speed_variants.txt` |
 | 9 | Tack comparison | 2 min | `tack_paper_report.txt` |
 
 Only flag 1 was run while writing this skill. Other times come from earlier logs and reports; 7 has not
@@ -67,7 +67,8 @@ been run since later code changes on 2026-12-04. Probes: see [references/probes.
 
 ## Finish
 
-1. Wait in steps of up to 100 s, then screenshot. Done means the banner is gone and the Console shows
+1. Wait with screen-control waits in steps of up to 100 s, then screenshot. Do not wait with a background shell loop
+   on the output file: the author wants the whole run watched in the foreground (2026-12-09). Done means the banner is gone and the Console shows
    `BOAT TEST SUITE <date time> (<category>, <n> s)`.
 2. Confirm from the file: `head -1 TestResults/suite_report.txt` has the new time and the right category.
 3. Play stays on. Click Play again to stop, and check that `SampleScene` was not saved with changes.

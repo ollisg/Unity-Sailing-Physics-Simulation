@@ -1,10 +1,10 @@
-BOAT TEST SUITE  2026-12-09 18:55   (Hydrodynamics, 131 s)
+BOAT TEST SUITE  2026-12-09 19:37   (SpeedVariants, 748 s)
    editor wind was 4.1 m/s towards 34°: replaced by each category's environment, now put back
 
-HYDRODYNAMICS   grade 84.8 %   9/11 checks within limit   (towing, decay and head-sea speed checks)   environment 3/3
- 100 %                 environment set: wind 0 m/s, sea flat (0 m waves), hull on flat water, boat towed, foils and sail force off   wind 0.00 m/s, wave height 0.00 cm
+SPEED   diagnostic, not graded   speed variants (ungraded): speed_variants.txt   environment 3/3
+ 100 %                 environment set: sea flat (0 m waves), hull on flat water, boat free, automatic sailor, wind set by each leg, wind drag on hull, mast and sailor   wind 0.00 m/s, wave height 0.00 cm
  100 %                 sea stayed flat   wave height 0.00 cm
- 100 %                 wind stayed 0 and the hull stayed on flat water   nothing was changed during the run
+ 100 %                 hull stayed on flat water   nothing was changed during the run
 
 Details: TestResults/report.txt (hydrostatics), sail_wind_report.txt (sail aerodynamics), hydro_report.txt (hydrodynamics), speed_report.txt (speed), tack_report.txt (tack), tack_paper_report.txt (tack comparison)
 Not part of Run All: the speed test (Tools > Boat > Tests > Run Speed Test), the tack test (Run Tack Test) and the capsize drill (video comparison, Tools > Boat > Run Capsize Drill).

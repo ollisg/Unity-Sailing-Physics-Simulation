@@ -797,3 +797,31 @@ Where the two wrapped fronts meet in the lee, the phase slope gave 0.63 k₀ ins
 is now taken from the dispersion relation and only the direction from the phase. 6 ms per wave at 128 × 128.
 In Play (7.9 kn of wind) the boat sailed in 3.6 m of water south of the island with no errors. Run All unchanged
 (hydrostatics 91.9 %, sail aerodynamics 95.8 %, tunnel 93.0 %, hydrodynamics 84.8 %); the suite switches the Seabed off.
+
+## 2026-12-09 Where the sailor sits (speed variants)
+
+Two speed variants (flag 8, ungraded) move the test sailor along the boat with everything else as in the speed test
+(General hull model, simplified physics hull). Distances are chosen, not measured: 0.3 m forward upwind in light air
+and 0.45 m aft on the planing reaches, about where dinghy sailors sit then (Sailor Pose allows 0.35 forward, 0.55 aft).
+The baseline rows of the run match the graded speed test of 12:28 the same day to 0.01 kn.
+
+| Wind | Course | Sailor | Speed kn | Change | Trim° (bow up) | Hull drag N |
+| --- | --- | --- | --- | --- | --- | --- |
+| 6 kn | 45° | 0.3 m forward | 3.18 | −0.05 | −0.2 → −0.8 | 24 → 22 |
+| 9 kn | 45° | 0.3 m forward | 4.31 | −0.10 | 0.2 → −0.5 | 59 → 54 |
+| 12 kn | 90° | 0.45 m aft | 7.36 | +0.14 | 1.4 → 2.4 | 177 → 176 |
+| 12 kn | 120° | 0.45 m aft | 6.34 | +0.22 | 1.7 → 2.9 | 144 → 147 |
+| 15 kn | 90° | 0.45 m aft | 9.20 | +0.08 | 0.2 → 1.2 | 228 → 227 |
+| 18 kn | 120° | 0.45 m aft | 10.24 | −0.06 | 0.1 → 1.1 | 267 → 262 |
+
+- Sitting forward does not close the 6 kn upwind gap to Day (−13 %): the boat is slightly slower, with 0.2° more
+  leeway. Why it is slower (wetted surface, the bow's wave, the yaw balance) is not separated.
+- Sitting aft raises the bow by 1.0 to 1.2° on every reach, but on the planing legs (9 to 10 kn) the bow stays at
+  1.1 to 1.2°, still well under the tank's 2.9 to 3.2° at 8 to 9 kn. So the sailor's seat is not the main reason the
+  bow stays down; the remaining candidates are the hull model's planing lift (no free-surface version) and the sail's
+  bow-down moment.
+- Speed changes by −0.06 to +0.22 kn: the seat does not explain the 12 kn 120° gap to the measured 8.2 kn (6.34 kn with
+  the sailor aft), nor do the speeds above 9 kn depend on it.
+- A first run of these variants was wrong: a variant that skipped the leg setting a new wind sailed in the previous
+  wind (the "12 kn" reaches were sailed in 9 kn). The test now sets the wind whenever a leg's wind differs from the
+  last one; the graded speed test is unaffected (its legs run in order).
