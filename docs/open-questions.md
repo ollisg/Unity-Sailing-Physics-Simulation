@@ -42,6 +42,9 @@ Findings behind each item are in [`results-log.md`](results-log.md); model chang
 - At 20° of heel (45° and 70° off the wind) and at 30° the helm probe's boat rounds up and stalls with full rudder.
   With the wind gradient (removed) 20° held. Board carry-over changes neither.
 - The wing keeps its side force as the boat heads up with the sheet held, which follows from the chosen luffing range.
+- Low-speed helm feels too strong (author, 2026-12-09). Two foil suspects, not yet changed: the board's downwash
+  reaches the rudder at any leeway and even when the board is stalled, and the 14° stall angle is applied to the
+  geometric attack of aspect-ratio-3 foils (`results-log.md`, "Weather helm at low speed").
 - Downwind, the sail's yaw moment is 2 to 4 times the wind tunnel's, but the tunnel's yaw moment disagrees with its own
   roll and pitch moments, so it is not a target.
 
