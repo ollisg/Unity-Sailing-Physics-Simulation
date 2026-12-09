@@ -155,7 +155,7 @@ public class AccelProbe : MonoBehaviour
         bool oWindage = _windage != null && _windage.apply;
         float oSheet = _rig.sheetMaxAngle, oHike = _sailor.hike, oFore = _sailor.foreAft, oBoard = _foils.boardUp, oRudder = _foils.rudderAngle;
         float oFlat = w.flat, oTwist = w.twist, oInertia = _mass != null ? _mass.inertiaScale : 1f;
-        float oLuffE = w.luffEmptyDeg, oLuffF = w.luffFullDeg, oRefill = w.refillTime, oStall = _foils.stallAngle;
+        float oLuffE = w.luffEmptyDeg, oLuffF = w.luffFullDeg, oRefill = w.refillTime, oStall = _foils.stallAngle; bool oSection = _foils.sectionStall;
 
         if (_controls != null) _controls.enabled = false;
         _hull.flatWater = true; _sea.forceFlatSea = true; _sea.SnapToWeather();
@@ -169,7 +169,8 @@ public class AccelProbe : MonoBehaviour
              $"wind drag {(_windage != null && _windage.apply ? "on" : "off")}, sail from the {(_rig.WingActive ? "wing model" : "cloth")}");
         Line($"   start upright, heading {heading:F0}° off the wind, moving straight ahead; the sailor holds the heading (rudder at most {maxRudder:F0}° at {rudderRate:F0}°/s),");
         Line($"   hikes at up to {hiking.rate:F1}/s for the heel, sheet {sheet:F0}° eased past {heelLimit:F0}° of heel; Flat {sailFlat:F2}, Twist {sailTwist:F2}; {runTime:F0} s each");
-        Line($"   model as it is: luffing {oLuffE:F0}° to {oLuffF:F0}° of attack, refill {oRefill:F2} s, foils stall at {oStall:F0}°");
+        Line($"   model as it is: luffing {oLuffE:F0}° to {oLuffF:F0}° of attack, refill {oRefill:F2} s, foils stall at " +
+             (oSection ? $"the section's lift {_foils.sectionMaxLift:F1} (about 17° for the blades)" : $"{oStall:F0}°"));
         Line($"   times are from the start, on forward speed; 80 % = of the speed the 'from 5 kn' case settles at. The tack study's sailors were back to 80 %");
         Line($"   of entry speed about 2.6 s after head to wind (7.6 ± 1.4 s into a window that starts 5 s before it): not the same start, a scale only.");
         _table.AppendLine("case,name,start_kn,start_twa_deg,t_bore_away_s,t2_s,t3_s,t4_s,t80_s,speed_5s_kn,speed_10s_kn,speed_end_kn,fill_mean_8s,board_attack_mean_8s_deg,rudder_mean_8s_deg,rudder_attack_mean_8s_deg,leeway_mean_8s_deg,sail_drive_mean_8s_N,foil_drag_mean_8s_N");
@@ -189,6 +190,7 @@ public class AccelProbe : MonoBehaviour
             w.flat = sailFlat; w.twist = sailTwist;
             w.luffEmptyDeg = c.fullSail ? 0f : oLuffE; w.luffFullDeg = c.fullSail ? 2f : oLuffF; w.refillTime = c.fullSail ? 0f : oRefill;
             _foils.stallAngle = float.IsNaN(c.stall) ? oStall : c.stall;
+            _foils.sectionStall = float.IsNaN(c.stall) && oSection;   // a fixed stall angle replaces the section stall
             float limit = float.IsNaN(c.rudderLimit) ? maxRudder : c.rudderLimit;
             _rig.ResetState(0f);
             _rig.sheetMaxAngle = sheet;
@@ -268,7 +270,7 @@ public class AccelProbe : MonoBehaviour
         if (_windage != null) _windage.apply = oWindage;
         if (_mass != null) _mass.inertiaScale = oInertia;
         _rig.sheetMaxAngle = oSheet; _sailor.hike = oHike; _sailor.foreAft = oFore; _foils.boardUp = oBoard; _foils.rudderAngle = oRudder;
-        w.flat = oFlat; w.twist = oTwist; w.luffEmptyDeg = oLuffE; w.luffFullDeg = oLuffF; w.refillTime = oRefill; _foils.stallAngle = oStall;
+        w.flat = oFlat; w.twist = oTwist; w.luffEmptyDeg = oLuffE; w.luffFullDeg = oLuffF; w.refillTime = oRefill; _foils.stallAngle = oStall; _foils.sectionStall = oSection;
         _rb.linearVelocity = Vector3.zero; _rb.angularVelocity = Vector3.zero;
         if (_controls != null) _controls.enabled = oCtl;
 

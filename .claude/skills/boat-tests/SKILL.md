@@ -50,6 +50,9 @@ been run since later code changes on 2026-12-04. Probes: see [references/probes.
   recompiling does not change them. Reopen the scene (`File > Open Recent Scene`, Don't Save only if the unsaved changes
   are your own) and check the values in the Inspector before running, or the run silently uses the old ones.
 - To try a value without editing code, type it in the Inspector in edit mode, run, then reopen the scene without saving.
+- Worked 2026-12-09 for one switch at a time: select `ILCA7` in the Hierarchy, scroll the Inspector far down (scroll
+  amount 100, three times) to Foil Forces, untick, run, tick back. The scene shows as changed (`SampleScene*`): do not save.
+  Copy the outputs you will commit to the scratchpad first; the variant run overwrites them.
 - Hydrostatics used to read 83 to 85 % now and then (displaced volume +1.7 to +2.8 %). Cause found 2026-12-07: the boat
   still drifted at rest. The static stage now stops the boat first, and its report line shows `drift`; if that is not
   0.00 kn, the result is not a rest measurement.

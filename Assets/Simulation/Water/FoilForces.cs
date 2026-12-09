@@ -14,7 +14,8 @@ using UnityEngine;
 /// quarter-chord line are measured from the outline of the blade's mesh seen from the side (strip by strip), and the
 /// centreboard counts only below the hull's bottom (the rest sits inside its case).
 ///
-/// C_L: thin-wing slope 2π·AR/(AR+2) up to stall (~14°), then blends into flat-plate
+/// C_L: thin-wing slope 2π·AR/(AR+2) up to stall (where C_L reaches the section's highest lift, 1.1: about 17° for the
+/// stubby blades, 14° for a long one; or a fixed Stall Angle), then blends into flat-plate
 /// behaviour (C_L = sin 2α); C_D = C_D0 + C_L²/(π·e·AR) before stall, 2·sin²α after.
 /// AR is the effective aspect ratio: the hull above a centreboard acts like a mirror and roughly
 /// doubles it.
@@ -92,6 +93,14 @@ public class FoilForces : MonoBehaviour
     [Header("Section")]
     [Tooltip("Angle of attack where the foil stalls (degrees).")]
     [Range(5f, 25f)] public float stallAngle = 14f;
+    [Tooltip("Stall where the section itself runs out of lift: a foil's sections meet the flow at its angle less the angle " +
+             "its own trailing vortices turn the flow by, so a stubby foil stalls at a larger angle than a long one. The stall " +
+             "starts where the 3-D lift reaches Section Max Lift: at 1.1 / (2π AR/(AR+2)), about 17° for aspect ratio 3, 14° for " +
+             "4.8 (lifting-line theory; since 2026-12-09). Off: every foil stalls at Stall Angle (before 2026-12-09).")]
+    public bool sectionStall = true;
+    [Tooltip("Highest lift coefficient of the foils' section (assumed: about 1.0 to 1.2 for a NACA 0012-like section at the " +
+             "blades' Reynolds number, 1 to 5 × 10⁵).")]
+    [Range(0.6f, 1.6f)] public float sectionMaxLift = 1.1f;
     [Tooltip("Friction drag of the section at zero lift.")]
     [Min(0f)] public float zeroLiftDrag = 0.012f;
     [Tooltip("Span efficiency for induced drag.")]
@@ -102,6 +111,12 @@ public class FoilForces : MonoBehaviour
     [Header("Interaction and added mass (hull's Use Hydrodynamics on)")]
     [Tooltip("Strength of the centreboard's downwash at the rudder, as a share of the far-wake value 2 C_L / (π e AR). 0 = off.")]
     [Range(0f, 1f)] public float downwash = 0.6f;
+    [Tooltip("The board's wake trails along the flow, so at leeway it passes to one side of the rudder. Its trailing " +
+             "vortices (the board's tip vortex and its mirror image in the hull) turn the flow less away from the wake: the " +
+             "downwash is scaled by s² / (s² + z²), s = the board's wet span, z = how far the rudder sits from the wake in the " +
+             "direction of the board's lift (theory, a vortex pair seen from far behind; since 2026-12-09). Off: the rudder " +
+             "always meets the full downwash (before 2026-12-09).")]
+    public bool downwashGeometry = true;
     public bool foilAddedMass = true;
     [Tooltip("The hull carries some of the centreboard's lift: C_L × (1 + 1.8 · hull draft / wet span), from tank tests of " +
              "yacht keels (Keuning and Verwerft), as Day (2017) uses it for the Laser. Off = the board alone (before 2026-12-05).")]
@@ -127,11 +142,16 @@ public class FoilForces : MonoBehaviour
     Vector3 _bowL; // bow direction, boat-root local
     AddedMass _added;
     Vector3 _wake;  // change of the water velocity behind the centreboard this step
+    Vector3 _boardCp, _boardLiftDir; // where the board's force acted this step and which way it lifted
+    float _boardSpan;                // the board's wet span this step (m)
+    float _wakeShare = 1f;           // share of the board's downwash the rudder met, last step
 
     public float SpeedKnots => speedKnots;
     public float LeewayDeg => leewayDeg;
     /// <summary>The centreboard's downwash velocity added to the rudder's inflow (world, m/s), last step.</summary>
     public Vector3 Wake => _wake;
+    /// <summary>Share of the board's downwash that reached the rudder last step (1 = all; Downwash Geometry).</summary>
+    public float WakeShare => _wakeShare;
 
     // the rudder's flow, last step, for the stall limit: angle of the flow to the blade at rudder 0 (degrees), whether the
     // attack grows (+1) or falls (-1) with the rudder angle, the blade's stall attack, and whether it is valid
@@ -407,7 +427,16 @@ public class FoilForces : MonoBehaviour
 
         Vector3 flow = waterVel - _rb.GetPointVelocity(cp);           // water velocity past the foil
         if (f.isRudder) flow *= rudderInflow;
-        if (Hydro && f.isRudder) flow += _wake;
+        if (Hydro && f.isRudder)
+        {
+            _wakeShare = 1f;
+            if (downwashGeometry && _wake.sqrMagnitude > 0f && _boardSpan > 0.01f)
+            {
+                float z = Vector3.Dot(cp - _boardCp, _boardLiftDir), s2 = _boardSpan * _boardSpan;
+                _wakeShare = s2 / (s2 + z * z);
+            }
+            flow += _wake * _wakeShare;
+        }
 
         // the water the foil would have to push aside when accelerated across itself: a flat strip, ρπc²/4 per metre,
         // less for a short span
@@ -455,6 +484,7 @@ public class FoilForces : MonoBehaviour
         }
         f.centreOfPressure = cp;
         _rb.AddForceAtPosition(force, cp);
+        if (!f.isRudder) { _boardCp = cp; _boardLiftDir = liftDir; _boardSpan = wetSpan; }
         if (Hydro && !f.isRudder && !astern && f.lift.sqrMagnitude > 1e-6f)   // astern, the board's wake goes forward
             _wake = -f.lift.normalized * (U * downwash * 2f * Mathf.Abs(cl) / (Mathf.PI * spanEfficiency * ar));
 
@@ -491,6 +521,11 @@ public class FoilForces : MonoBehaviour
         _rudderFlowValid = U > 0.3f && Mathf.Abs(_rudderFlowDeg) < 90f;
     }
 
+    /// <summary>Angle of attack (degrees) where a foil of effective aspect ratio 'ar' starts to stall: Stall Angle, or with
+    /// Section Stall where its attached lift reaches Section Max Lift.</summary>
+    public float StallStartDeg(float ar) =>
+        sectionStall ? sectionMaxLift / (2f * Mathf.PI * ar / (ar + 2f)) * Mathf.Rad2Deg : stallAngle;
+
     // Lift and drag coefficients of a symmetric foil, for any angle (flow from behind included).
     void Coefficients(float alpha, float ar, float gain, out float cl, out float cd)
     {
@@ -507,7 +542,8 @@ public class FoilForces : MonoBehaviour
         float clSt = Mathf.Sin(2f * a);
         float cdSt = zeroLiftDrag + 2f * s * s;
 
-        float t = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(stallAngle, stallAngle + 8f, absDeg));
+        float stallDeg = StallStartDeg(ar);
+        float t = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(stallDeg, stallDeg + 8f, absDeg));
         cl = Mathf.Lerp(clAtt, clSt, t);
         cd = Mathf.Lerp(cdAtt, cdSt, t);
     }
