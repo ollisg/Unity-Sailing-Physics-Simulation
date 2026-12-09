@@ -72,27 +72,8 @@ float4 _SkyCube_HDR;
 float4 _GerstnerWaveA[MAX_WAVES];
 float4 _GerstnerWaveB[MAX_WAVES];
 
-// Shallow water (globals, set by Seabed and GerstnerWaveController; all zero without a seabed = open sea everywhere)
-// _SeabedTex: bottom world Y per terrain sample. _SeabedParams: xy = world XZ of the first sample, zw = 1 / extent.
-// _SeabedLook: x = 1 / shallow colour depth, y = surf foam, z = samples per side, w = 1 when on.
-// _ShoalTable: x = depth bin (sqrt-spaced up to _ShoalInfo.y), y = wave; r = factor on the height, g = on the horizontal
-// motion (both before breaking), b = breakingRatio x depth / significant height of the shoaled sea (breaking cap =
-// min(1, b / refraction rms)). _ShoalInfo: x = calm water Y, y = deepest bin (m), z = bins, w = 1 when on.
-// Refraction (WaveRefraction): _RefrTex slice i = wave i over the refraction grid: r = phase offset from the open-sea
-// plane wave (rad), gb = local wavevector (rad/m), a = refraction height factor Kr. _RefrKr: energy-weighted rms of Kr.
-// _RefrParams: xy = world XZ of node (0, 0), zw = 1 / grid extent. _RefrInfo: x = 1 when on, y = nodes per side.
-// A wave uses its slice only when _GerstnerWaveB[i].w = 1 (its field is ready).
-TEXTURE2D(_SeabedTex);
-TEXTURE2D(_ShoalTable);
-TEXTURE2D_ARRAY(_RefrTex);
-TEXTURE2D(_RefrKr);
-float4 _RefrParams;
-float4 _RefrInfo;
-SAMPLER(sampler_seabed_linear_clamp);
-float4 _SeabedParams;
-float4 _SeabedLook;
-float4 _SeabedShallowColor;
-float4 _ShoalInfo;
+// Shallow water and refraction (globals, all zero without a seabed): see GerstnerShallow.hlsl
+#include "Assets/Graphics/GerstnerShallow.hlsl"
 
 struct Varyings
 {
@@ -102,28 +83,9 @@ struct Varyings
     float  height     : TEXCOORD2; // -1..1, relative to total amplitude
     float  crest      : TEXCOORD3; // local surface compression (0 = flat, ~1 = sharpest possible crest)
     float2 flatXZ     : TEXCOORD4; // undisplaced position, the foam map is keyed to it
-    float2 shallow    : TEXCOORD5; // x = shallow-water tint 0..1, y = share of the sea breaking on the depth (surf)
+    float3 shallow    : TEXCOORD5; // x = shallow-water tint 0..1, y = surf strength (breaking on the depth, 0..1),
+                                   // z = height / local significant amplitude (rollers ride the big crests)
 };
-
-// Where the seabed shapes the waves: returns the table column (0..1) for this point, or -1 in open water.
-// Also gives the tint and the breaking share at this depth.
-float ShoalColumn(float2 p, out float2 shallow)
-{
-    shallow = 0;
-    if (_ShoalInfo.w < 0.5 || _SeabedLook.w < 0.5) return -1.0;
-    float2 rel = (p - _SeabedParams.xy) * _SeabedParams.zw;
-    if (any(rel < 0.0) || any(rel > 1.0)) return -1.0;
-    float n = _SeabedLook.z;
-    float bottom = SAMPLE_TEXTURE2D_LOD(_SeabedTex, sampler_seabed_linear_clamp, (rel * (n - 1.0) + 0.5) / n, 0).r;
-    float depth = _ShoalInfo.x - bottom;
-    shallow.x = exp(-max(depth, 0.0) * _SeabedLook.x);
-    if (depth >= _ShoalInfo.y) return -1.0;
-    float bins = _ShoalInfo.z;
-    float u = (sqrt(max(depth, 0.0) / _ShoalInfo.y) * (bins - 1.0) + 0.5) / bins;
-    float r = SAMPLE_TEXTURE2D_LOD(_ShoalTable, sampler_seabed_linear_clamp, float2(u, 0.5 / MAX_WAVES), 0).b;
-    shallow.y = r;   // turned into the breaking share by GerstnerWaves (needs the refraction rms)
-    return u;
-}
 
 // Sums all Gerstner waves at world XZ position p.
 // Returns displacement (xyz), outputs the analytic normal and the local crest factor.
@@ -133,26 +95,11 @@ float ShoalColumn(float2 p, out float2 shallow)
 // at a point (J = 1 flat, J -> 0 at a perfectly sharp crest). 1 - J is high on every
 // crest regardless of its absolute height, so foam follows each individual wave top
 // instead of a global height level.
-float3 GerstnerWaves(float2 p, float t, out float3 normal, out float crest, out float2 shallow)
+float3 GerstnerWaves(float2 p, float t, out float3 normal, out float crest, out float3 shallow)
 {
-    float shoalU = ShoalColumn(p, shallow);
-
-    // refraction grid coordinate (or -1 outside it / off)
-    float2 refrUV = -1.0;
-    float cap = 1.0;
-    if (_RefrInfo.x > 0.5)
-    {
-        float2 rel = (p - _RefrParams.xy) * _RefrParams.zw;
-        if (all(rel >= 0.0) && all(rel <= 1.0))
-            refrUV = (rel * (_RefrInfo.y - 1.0) + 0.5) / _RefrInfo.y;
-    }
-    if (shoalU >= 0.0)
-    {
-        float krRms = refrUV.x >= 0.0 ? SAMPLE_TEXTURE2D_LOD(_RefrKr, sampler_seabed_linear_clamp, refrUV, 0).r : 1.0;
-        cap = min(1.0, shallow.y / max(krRms, 1e-3));
-        shallow.y = 1.0 - cap;
-    }
-    else shallow.y = 0.0;
+    ShallowPoint sp = ShallowAt(p);
+    shallow = float3(sp.tint, SurfStrength(sp), 0.0);
+    float a2 = 0;                    // sum of the local amplitudes squared (for the surf rollers)
 
     float3 offset = 0;
     float2 nxz = 0;
@@ -180,29 +127,15 @@ float3 GerstnerWaves(float2 p, float t, out float3 normal, out float crest, out 
 
         float phase = k * dot(d, p) - w * t + b.z;
 
-        // shallow water: height and horizontal swing of this wave at this depth (linear theory, see GerstnerWaveController)
-        float ampH = amp;
-        if (shoalU >= 0.0)
-        {
-            float2 f = SAMPLE_TEXTURE2D_LOD(_ShoalTable, sampler_seabed_linear_clamp, float2(shoalU, (i + 0.5) / MAX_WAVES), 0).rg;
-            ampH = amp * f.y * cap;
-            amp *= f.x * cap;
-        }
-        // refraction: bent crests (phase offset), local wavevector and the ray-tube height factor
-        if (refrUV.x >= 0.0 && b.w > 0.5)
-        {
-            float4 r = SAMPLE_TEXTURE2D_ARRAY_LOD(_RefrTex, sampler_seabed_linear_clamp, refrUV, i, 0);
-            phase += r.r;
-            float2 kv = r.gb;
-            k = max(length(kv), 1e-6);
-            d = kv / k;
-            amp *= r.a; ampH *= r.a;
-        }
+        // shallow water and refraction: height, horizontal swing, bent crests (GerstnerShallow.hlsl)
+        float ampH;
+        ShallowWave(sp, i, b, phase, d, k, amp, ampH);
         float s, c;
         sincos(phase, s, c);
 
         offset.xz += Q * ampH * d * c;
         offset.y  += amp * s;
+        a2 += amp * amp;
 
         nxz += d * (k * amp * c);
         ny  += Q * k * ampH * s;
@@ -216,6 +149,7 @@ float3 GerstnerWaves(float2 p, float t, out float3 normal, out float crest, out 
     }
 
     normal = normalize(float3(-nxz.x, 1.0 - ny, -nxz.y));
+    shallow.z = RollerHeight(offset.y, a2);
 
     float jacobian = (1.0 - jxx) * (1.0 - jzz) - jxz * jxz;
     // Normalize so the foam threshold behaves the same whatever the choppiness / wave count.
@@ -229,7 +163,7 @@ Varyings BuildWaterVertex(float3 flatPosWS)
 {
     float3 normal;
     float  crest;
-    float2 shallow;
+    float3 shallow;
     // Time is 0: the controller bakes the motion into each wave's phase (b.z), so waves can change
     // wavelength and direction over time without jumping. _WaveTime only drives the foam/detail scrolling.
     float3 offset = GerstnerWaves(flatPosWS.xz, 0.0, normal, crest, shallow);
@@ -468,9 +402,11 @@ half4 ShadeWater(Varyings IN)
     float fn   = FoamNoise(IN.positionWS.xz);
     float foam = smoothstep(_FoamThreshold, _FoamThreshold + _FoamSoftness, IN.crest + (fn - 0.5) * _FoamNoiseStrength);
 
-    // Surf: where the waves break on the depth, the crests are white and foam lingers between them
-    float surf = IN.shallow.y * _SeabedLook.y;
-    foam = max(foam, smoothstep(0.15, 0.6, surf * (0.35 + 1.5 * saturate(IN.crest)) + (fn - 0.5) * 0.5));
+    // Surf: where the waves break on the depth, each crest turns into a white roller (the foam it leaves behind comes
+    // from the foam map, which injects it at the same rollers); between the rollers only a thin lace of old foam.
+    float surf = IN.shallow.y;
+    float roller = smoothstep(0.35, 0.85, IN.shallow.z + (fn - 0.5) * 0.6);
+    foam = max(foam, surf * roller);
 
     // Persistent foam: what the foam map remembers from earlier crests. As it fades it breaks up
     // into patches (the noise threshold rises through it) instead of just getting more transparent.

@@ -399,6 +399,11 @@ Modelling and benchmark changes, in the order they were made. Repository houseke
   reflection, crossing seas in the lee. Run All (Seabed switched off by the suite): hydrostatics 91.9 % (64/67), sail
   aerodynamics 95.8 % (52/52, tunnel 93.1 → 93.0 %), hydrodynamics 84.8 % (9/11), unchanged. Not run: speed, tack, tack
   comparison, speed variants, probes.
+- 2026-12-09 Surf drawing (look only, no physics change): surf foam now forms white rollers on the tops of the larger
+  breaking waves (surface above about half the local significant amplitude) instead of covering the whole surf zone;
+  the trail-foam map uses the same shoaled, refracted waves as the drawn water and injects foam at the rollers (shared
+  `Graphics/GerstnerShallow.hlsl`). Shallow tint depth 3 → 1.5 m (chosen). Checked by eye at 17 kn off the sample
+  beach. Tests not rerun (shader and look settings only; the suite runs with the Seabed off).
 
 
 - 2026-12-04 Camera rewritten (`MainCamera`): it now swings round behind the bow (some course over ground, a lead into turns), so it no longer ends up beside or in front of the boat after a tack. The look-ahead is in metres from seconds of travel (2 to 10 m), the distance grows to keep every target on screen, and buoys, start pins and the goal near the boat and ahead are added and faded out automatically. Right mouse drag looks around, scroll zooms. No effect on the physics or tests.

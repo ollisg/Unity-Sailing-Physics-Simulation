@@ -70,6 +70,15 @@ Checks (offline, the solver alone, 2026-12-09):
   heading), the lee 20 m off the north shore gets waves running south at Kr 0.28, and 180 m off they are back to the
   open-sea heading and height.
 
+**How the surf is drawn** (look only, no effect on the physics; 2026-12-09): the shallow tint fades to a third at
+1.5 m deep (`Seabed > Shallow Color Depth`, chosen; it was 3 m and washed the whole shelf pale). Where the sea is
+breaking on the depth, the tops of the larger waves turn white: a point is a roller where the surface stands more than
+about half the local significant amplitude above calm water, so the rollers follow the refracted crests along the
+shore. The foam map (the foam that trails behind crests and fades over 3 s) injects foam at the same rollers and uses
+the same shoaled, refracted waves as the drawn surface (shared code in `Graphics/GerstnerShallow.hlsl`). Before this,
+every point in the surf zone was foamed whatever its place on the wave, which drew a white blanket, and the trail foam
+came from the open-sea crests, which are not there over the bottom.
+
 **Not modelled:** diffraction (the shadow edges are sharper than real, softened only by the grid and the smoothing),
 reflection off the shore, wave–wave crossing in the lee (only the first arrival), bottom friction, set-up of the mean
 level in the surf, currents, and the hull's own wave-making in shallow water (the thin-ship model assumes deep water).
