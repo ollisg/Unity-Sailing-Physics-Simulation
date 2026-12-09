@@ -418,6 +418,12 @@ Modelling and benchmark changes, in the order they were made. Repository houseke
   map shader are back to their state before the seabed, and the water shader keeps only the shallow tint. Kept: the
   Seabed (depth, HUD), grounding (`SeabedContact`), the tint and the sample island. Code in the history. Tests not
   rerun: the wave code is the version the baseline was measured with, and the suite runs with the Seabed off.
+- 2026-12-09 Speed-up, no model change (`docs/performance.md`): in Plane mode `HullBuoyancy` no longer samples the
+  waves for columns that are out of the water, nor for wet columns whose water velocity nothing uses. It also no longer
+  applies the zero column drag force under the General hull model. The forces are the same as before, not just close.
+  Hydrodynamics rerun: 84.8 %, 9/11 (same as the baseline); every flat-water value unchanged, the push into an 8 m/s sea
+  within its usual run-to-run spread (lowest speed 3.42 → 3.41 kn). Not rerun: hydrostatics, sail aero, speed, tack
+  comparison. Time saved not measured.
 
 
 - 2026-12-04 Camera rewritten (`MainCamera`): it now swings round behind the bow (some course over ground, a lead into turns), so it no longer ends up beside or in front of the boat after a tack. The look-ahead is in metres from seconds of travel (2 to 10 m), the distance grows to keep every target on screen, and buoys, start pins and the goal near the boat and ahead are added and faded out automatically. Right mouse drag looks around, scroll zooms. No effect on the physics or tests.

@@ -115,6 +115,10 @@ bloom and cloth nothing measurable.
 
 ### Not done, with the estimate
 
+- 2026-12-09, partly done: in Plane mode the columns' wave lookups were only used for their water velocity (the fitted
+  plane gives the height). Dry columns are now skipped, and under the General hull model so are wet columns that need no
+  velocity. With 138 columns and up to 128 bow-wave sources, almost every wet column still needs one, so the saving is
+  mostly the dry columns (not measured). The forces are the same as before.
 - Batch the hull column water samples on one Burst job (`HullBuoyancy` plane mode samples 160 points for drag): about 0.9 ms off
   each physics step.
 - Replace the IMGUI HUD with UI Toolkit, or draw its static layers once: about 0.5 ms per frame and no per frame garbage.

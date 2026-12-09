@@ -476,12 +476,20 @@ public class HullBuoyancy : MonoBehaviour, GerstnerWaveController.IFoamEmitter, 
             Vector3 b = transform.TransformPoint(c.bottom), t = transform.TransformPoint(c.top);
             Vector3 lowP = b.y <= t.y ? b : t, highP = b.y <= t.y ? t : b;
             Vector3 waterVel = Vector3.zero;
-            float h = flatWater ? waves.BaseHeight : waves.SampleWater(lowP, out waterVel);
-            if (plane) h = pc.y + pbx * (lowP.x - pc.x) + pbz * (lowP.z - pc.z);   // plane mode: the fitted plane replaces the local water height
+            // plane mode: the fitted plane replaces the local water height, so the wave lookup (only its water velocity is
+            // used then) waits until the column is known to be wet and something below needs that velocity
+            float h = plane ? pc.y + pbx * (lowP.x - pc.x) + pbz * (lowP.z - pc.z)
+                    : flatWater ? waves.BaseHeight : waves.SampleWater(lowP, out waterVel);
             float span = highP.y - lowP.y;
             float f = span > 1e-4f ? Mathf.Clamp01((h - lowP.y) / span) : (h > lowP.y ? 1f : 0f);
             _frac[i] = f;
             if (f <= 0f) continue;
+
+            bool columnDrag = !GeneralHull;   // the general hull model does all the drag on the mesh's faces
+            bool foamTurn = f < 1f && foamAmount > 0f && _foamCount < _foam.Length;
+            bool waveTurn = waveAmount > 0f && _waveCount < _wave.Length && (waveIdx++ % waveStride) == 0;
+            bool needRel = columnDrag || foamTurn || waveTurn;
+            if (plane && !flatWater && needRel) waves.SampleWater(lowP, out waterVel);
 
             // Archimedes, at the middle of the submerged part
             float vol = c.volume * f;
@@ -490,26 +498,27 @@ public class HullBuoyancy : MonoBehaviour, GerstnerWaveController.IFoamEmitter, 
             if (!plane) _rb.AddForceAtPosition(Vector3.up * fb, p);
 
             // drag against the moving water, per hull axis
-            Vector3 rel = waterVel - _rb.GetPointVelocity(p);
+            Vector3 rel = needRel ? waterVel - _rb.GetPointVelocity(p) : Vector3.zero;
             float share = f * c.area / _totalArea;
             shareSum += share;
-            Vector3 drag;
-            if (hydro)
+            if (columnDrag)
             {
-                // only water crossing the hull sideways is left to the columns; along and up/down are HullHydrodynamics' job.
-                // The general hull model does all of it on the mesh's faces.
-                float vs = Vector3.Dot(rel, side);
-                drag = GeneralHull ? Vector3.zero
-                     : side * (0.5f * Physical.WaterDensity * crossFlowDrag * LateralArea * Mathf.Abs(vs) * vs / Mathf.Max(_shareSum, 0.03f));
+                Vector3 drag;
+                if (hydro)
+                {
+                    // only water crossing the hull sideways is left to the columns; along and up/down are HullHydrodynamics' job
+                    float vs = Vector3.Dot(rel, side);
+                    drag = side * (0.5f * Physical.WaterDensity * crossFlowDrag * LateralArea * Mathf.Abs(vs) * vs / Mathf.Max(_shareSum, 0.03f));
+                }
+                else
+                    drag = fwd * (Vector3.Dot(rel, fwd) * forwardDrag)
+                         + side * (Vector3.Dot(rel, side) * sideDrag)
+                         + up * (Vector3.Dot(rel, up) * verticalDrag);
+                _rb.AddForceAtPosition(drag * share, p);
             }
-            else
-                drag = fwd * (Vector3.Dot(rel, fwd) * forwardDrag)
-                     + side * (Vector3.Dot(rel, side) * sideDrag)
-                     + up * (Vector3.Dot(rel, up) * verticalDrag);
-            _rb.AddForceAtPosition(drag * share, p);
 
             // foam where the column cuts the surface (the waterline): from speed through the water, and from splashing
-            if (f < 1f && foamAmount > 0f && _foamCount < _foam.Length)
+            if (foamTurn)
             {
                 float flat = new Vector2(rel.x, rel.z).magnitude;
                 float run = Mathf.Clamp01((flat - foamMinSpeed) / Mathf.Max(foamFullSpeed - foamMinSpeed, 0.1f));
@@ -519,7 +528,7 @@ public class HullBuoyancy : MonoBehaviour, GerstnerWaveController.IFoamEmitter, 
             }
 
             // waves: push the water up at the bow and down at the stern, in proportion to the speed through it
-            if (waveAmount > 0f && _waveCount < _wave.Length && (waveIdx++ % waveStride) == 0)
+            if (waveTurn)
             {
                 float flatW = new Vector2(rel.x, rel.z).magnitude;
                 if (flatW > waveMinSpeed)
