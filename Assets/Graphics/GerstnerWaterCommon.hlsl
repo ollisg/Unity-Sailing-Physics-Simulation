@@ -72,8 +72,25 @@ float4 _SkyCube_HDR;
 float4 _GerstnerWaveA[MAX_WAVES];
 float4 _GerstnerWaveB[MAX_WAVES];
 
-// Shallow water and refraction (globals, all zero without a seabed): see GerstnerShallow.hlsl
-#include "Assets/Graphics/GerstnerShallow.hlsl"
+// Seabed (globals set by Seabed; all zero without one): only tints shallow water, the waves do not change with depth.
+// _SeabedTex: bottom world Y per terrain sample. _SeabedParams: xy = world XZ of the first sample, zw = 1 / extent.
+// _SeabedLook: x = 1 / shallow colour depth, y = calm water Y, z = samples per side, w = 1 when on.
+TEXTURE2D(_SeabedTex);
+SAMPLER(sampler_seabed_linear_clamp);
+float4 _SeabedParams;
+float4 _SeabedLook;
+float4 _SeabedShallowColor;
+
+// 0..1: how much of the bottom shows through the water at world XZ p (0 in deep water and off the terrain).
+float SeabedTint(float2 p)
+{
+    if (_SeabedLook.w < 0.5) return 0.0;
+    float2 rel = (p - _SeabedParams.xy) * _SeabedParams.zw;
+    if (any(rel < 0.0) || any(rel > 1.0)) return 0.0;
+    float n = _SeabedLook.z;
+    float bottom = SAMPLE_TEXTURE2D_LOD(_SeabedTex, sampler_seabed_linear_clamp, (rel * (n - 1.0) + 0.5) / n, 0).r;
+    return exp(-max(_SeabedLook.y - bottom, 0.0) * _SeabedLook.x);
+}
 
 struct Varyings
 {
@@ -83,8 +100,6 @@ struct Varyings
     float  height     : TEXCOORD2; // -1..1, relative to total amplitude
     float  crest      : TEXCOORD3; // local surface compression (0 = flat, ~1 = sharpest possible crest)
     float2 flatXZ     : TEXCOORD4; // undisplaced position, the foam map is keyed to it
-    float3 shallow    : TEXCOORD5; // x = shallow-water tint 0..1, y = surf strength (breaking on the depth, 0..1),
-                                   // z = height / local significant amplitude (rollers ride the big crests)
 };
 
 // Sums all Gerstner waves at world XZ position p.
@@ -95,12 +110,8 @@ struct Varyings
 // at a point (J = 1 flat, J -> 0 at a perfectly sharp crest). 1 - J is high on every
 // crest regardless of its absolute height, so foam follows each individual wave top
 // instead of a global height level.
-float3 GerstnerWaves(float2 p, float t, out float3 normal, out float crest, out float3 shallow)
+float3 GerstnerWaves(float2 p, float t, out float3 normal, out float crest)
 {
-    ShallowPoint sp = ShallowAt(p);
-    shallow = float3(sp.tint, SurfStrength(sp), 0.0);
-    float a2 = 0;                    // sum of the local amplitudes squared (for the surf rollers)
-
     float3 offset = 0;
     float2 nxz = 0;
     float  ny  = 0;
@@ -126,21 +137,16 @@ float3 GerstnerWaves(float2 p, float t, out float3 normal, out float crest, out 
         if (amp * k < 5e-4) continue;
 
         float phase = k * dot(d, p) - w * t + b.z;
-
-        // shallow water and refraction: height, horizontal swing, bent crests (GerstnerShallow.hlsl)
-        float ampH;
-        ShallowWave(sp, i, b, phase, d, k, amp, ampH);
         float s, c;
         sincos(phase, s, c);
 
-        offset.xz += Q * ampH * d * c;
+        offset.xz += Q * amp * d * c;
         offset.y  += amp * s;
-        a2 += amp * amp;
 
         nxz += d * (k * amp * c);
-        ny  += Q * k * ampH * s;
+        ny  += Q * k * amp * s;
 
-        float qka = Q * k * ampH;
+        float qka = Q * k * amp;
         float qks = qka * s;
         jxx += qks * d.x * d.x;
         jzz += qks * d.y * d.y;
@@ -149,7 +155,6 @@ float3 GerstnerWaves(float2 p, float t, out float3 normal, out float crest, out 
     }
 
     normal = normalize(float3(-nxz.x, 1.0 - ny, -nxz.y));
-    shallow.z = RollerHeight(offset.y, a2);
 
     float jacobian = (1.0 - jxx) * (1.0 - jzz) - jxz * jxz;
     // Normalize so the foam threshold behaves the same whatever the choppiness / wave count.
@@ -163,10 +168,9 @@ Varyings BuildWaterVertex(float3 flatPosWS)
 {
     float3 normal;
     float  crest;
-    float3 shallow;
     // Time is 0: the controller bakes the motion into each wave's phase (b.z), so waves can change
     // wavelength and direction over time without jumping. _WaveTime only drives the foam/detail scrolling.
-    float3 offset = GerstnerWaves(flatPosWS.xz, 0.0, normal, crest, shallow);
+    float3 offset = GerstnerWaves(flatPosWS.xz, 0.0, normal, crest);
     // Waves made by the hull (height-field simulation, see HullWaveUpdate.shader)
     if (_HullWaveParams.w > 0.5)
     {
@@ -193,7 +197,6 @@ Varyings BuildWaterVertex(float3 flatPosWS)
     OUT.height     = offset.y / max(_TotalAmplitude, 1e-4);
     OUT.crest      = crest;
     OUT.flatXZ     = flatPosWS.xz;
-    OUT.shallow    = shallow;
     return OUT;
 }
 
@@ -381,7 +384,7 @@ half4 ShadeWater(Varyings IN)
     // Base (body) color: deep in troughs, shallow on crests
     float  t01     = saturate(IN.height * 0.5 + 0.5);
     float3 baseCol = lerp(_DeepColor.rgb, _ShallowColor.rgb, t01);
-    baseCol = lerp(baseCol, _SeabedShallowColor.rgb, IN.shallow.x);   // sand showing through shallow water
+    baseCol = lerp(baseCol, _SeabedShallowColor.rgb, SeabedTint(IN.positionWS.xz));   // sand showing through shallow water
     float3 diffuse = baseCol * (mainLight.color * ndl + SampleSH(N));
 
     // Fresnel (water F0 ~= 0.02) blended with the sky reflection.
@@ -401,12 +404,6 @@ half4 ShadeWater(Varyings IN)
     // Crest foam: local surface compression, broken up with noise
     float fn   = FoamNoise(IN.positionWS.xz);
     float foam = smoothstep(_FoamThreshold, _FoamThreshold + _FoamSoftness, IN.crest + (fn - 0.5) * _FoamNoiseStrength);
-
-    // Surf: where the waves break on the depth, each crest turns into a white roller (the foam it leaves behind comes
-    // from the foam map, which injects it at the same rollers); between the rollers only a thin lace of old foam.
-    float surf = IN.shallow.y;
-    float roller = smoothstep(0.35, 0.85, IN.shallow.z + (fn - 0.5) * 0.6);
-    foam = max(foam, surf * roller);
 
     // Persistent foam: what the foam map remembers from earlier crests. As it fades it breaks up
     // into patches (the noise threshold rises through it) instead of just getting more transparent.

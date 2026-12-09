@@ -28,8 +28,8 @@ Docs: `docs/design-principles.md` (the aims: general physics before a Laser matc
   10° always allowed); tests set the rudder themselves.
 - The sail luffs between 10° and 0° of attack (chosen) and refills with a 0.3 s time constant (assumed).
 - `Assets/Resources/SimulationSettings.asset` (wing/cloth sail, buoyancy mode) overrides the components at Play.
-- Seabed (2026-12-09, `seabed.md`): a Terrain read as depth; waves shoal, refract and break over it, the boat can
-  ground. Sample island north of the start (z ≥ 150 m); the test suite switches the Seabed off.
+- Seabed (2026-12-09, `seabed.md`): a Terrain read as depth; the boat can ground, shallow water is tinted, the waves
+  ignore the depth (shoaling, breaking, refraction removed 2026-12-09). Sample island north of the start (z ≥ 150 m); the test suite switches the Seabed off.
 - Wind Speed is the same at every height (gradient removed 2026-12-05 by the author's choice), shown in knots
   (`[Knots]`, HUD), stored and used in m/s. Benchmarks are mostly in knots.
 - `Air/SailWing.cs` and `tools/fit_sail_wing.py` hold the same force law: change both.

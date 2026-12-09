@@ -29,7 +29,6 @@ Shader "Hidden/GerstnerFoamUpdate"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
 
             #define MAX_WAVES 128
-            #include "Assets/Graphics/GerstnerShallow.hlsl"
 
             TEXTURE2D(_MainTex);
             TEXTURE2D(_WaveTex);       // hull wave map (same texel grid): R = height, G = vertical speed
@@ -71,10 +70,9 @@ Shader "Hidden/GerstnerFoamUpdate"
             // Same crest measure as the water shader (1 - Jacobian, normalised), but waves finer than
             // the map can show are left out of the Jacobian (they would only alias). They still count
             // in the normalisation so the threshold keeps its meaning.
-            float Crest(float2 p, ShallowPoint sp, out float roller)
+            float Crest(float2 p)
             {
                 float jxx = 0, jzz = 0, jxz = 0;
-                float h = 0, a2 = 0;   // surface height and sum of amplitudes squared (surf rollers)
                 float maxCompression = 0;
 
                 int count = (int)_WaveCount;
@@ -88,25 +86,17 @@ Shader "Hidden/GerstnerFoamUpdate"
                     float k = a.w;
                     if (amp * k < 5e-4) continue;
 
-                    // the same shoaled, capped and refracted wave as the water shader draws
-                    float phase = k * dot(d, p) + b.z;
-                    float ampH;
-                    ShallowWave(sp, i, b, phase, d, k, amp, ampH);
-
-                    float s = sin(phase);
-                    h += amp * s; a2 += amp * amp;
-
-                    float qka = b.x * k * ampH;
+                    float qka = b.x * k * amp;
                     maxCompression += qka;
                     if (k > _KCut) continue;
 
+                    float s = sin(k * dot(d, p) + b.z);
                     float qks = qka * s;
                     jxx += qks * d.x * d.x;
                     jzz += qks * d.y * d.y;
                     jxz += qks * d.x * d.y;
                 }
 
-                roller = RollerHeight(h, a2);
                 float jacobian = (1.0 - jxx) * (1.0 - jzz) - jxz * jxz;
                 return (1.0 - jacobian) / max(maxCompression, 1e-4);
             }
@@ -123,12 +113,8 @@ Shader "Hidden/GerstnerFoamUpdate"
                 if (all(src >= 0) && all(src < (int)_MapRes))
                     prev = LOAD_TEXTURE2D(_MainTex, src).r;
 
-                ShallowPoint sp = ShallowAt(wxz);
-                float roller;
-                float crest = Crest(wxz, sp, roller);
+                float crest = Crest(wxz);
                 float inject = smoothstep(_Threshold, _Threshold + _Softness, crest) * _Inject;
-                // surf: every breaking crest (roller) lays down foam, which then trails and fades like crest foam
-                inject += SurfStrength(sp) * smoothstep(0.5, 0.9, roller) * _Inject * 1.5;
 
                 float stamped = 0;
                 int sc = (int)_SourceCount;
