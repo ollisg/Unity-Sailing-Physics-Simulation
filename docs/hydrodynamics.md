@@ -325,6 +325,33 @@ by the wet area. Check: the same pressure along the hull gives 0.9 to 86 N of dr
 - Tack comparison **65.7 % (2/5)**: course change 88° (study 80°), exit / entry 0.70, lowest forward 1.5 kn.
 - Reports: `TestResults/archive/*_general_trim_2026-12-08.txt`.
 
+**Heel does not tip the sinkage and trim (2026-12-09, switch Wave Trim Level, on).** The tables are worked out for the
+upright hull. Until now the force acted along the hull's own up and the moment about its own cross axis, so with heel φ
+the bow-up moment M (about 1100 N·m at 5.5 kn) gained a part M sin φ about the vertical: a false turning moment, bow
+away from the wind, −230 N·m at 12° of heel and −480 at 22°. Heel does not tip these forces, while trim does. Seen slice
+by slice along the hull, a pressure that changes only fore and aft pushes each cross-section along the water surface's
+normal, because the section's wet girth projects onto its waterline beam whatever the heel. Trimming the hull instead
+changes how the section areas grow along it, and that adds lift × tan(trim) along the hull: exactly what the hull's own
+up gives, so it stays. The force now acts along the hull's up with the heel taken out (the water surface's normal
+projected across the hull), and the moment about the level cross axis. Upright nothing changes (the flat-water tows
+repeat exactly).
+
+A first version made the force fully vertical (trim taken out as well). It was wrong and was not kept: towed at the
+tank's trim (2.5° from the hull's axis at 5 kn) the hull lost the suction's 27.6 N of forward component and its
+resistance rose to +35 % at 5 kn (was −4 %), and the upright legs of the speed test slowed by 0.3 to 0.5 kn. That
+component is the trimmed hull's pressure drag, which the level tables leave out.
+
+| Helm probe, 14 kn | hull-water turning moment, N·m | helm | speed kn |
+| --- | --- | --- | --- |
+| 45°, heel 12° | −255 → −42 | −0.3° → 4.3° | 5.52 → 5.31 |
+| 45°, flat (3°) | −64 → −28 | 2.1° → 3.1° | 4.87 → 4.81 |
+| 45°, Flat 0.6 / Twist 0.3 | −88 → −6 | −0.4° → 2.3° | 4.56 → 4.54 |
+| 70°, heel 22° | −436 → −58 | −0.4° → 5.9° | 6.76 → 6.59 |
+
+On-water target at about 13° of heel: 3.3° ± 1.1 (weak; `results-log.md`). Hydrodynamics 84.8 % (same); speed test
+93.8 % (16/17; was 94.5 %): upright legs unchanged, heeled upwind legs carry 3.1 to 3.2° of helm (0.6 to 1.0) and are
+0.07 to 0.19 kn slower; tack comparison 85.4 % (85.6 %), helm before the tack 2.93° (2.70).
+
 **Simplified physics hull (2026-12-08).** The author's 600-triangle `ILCA7simplifiedhull.fbx` as the physics hull,
 everything else the same: hydrostatics 91.9 % (64/67; outside: Cp 0.58 against 0.54, Cm 0.69 against 0.76, heel
 moment 170 against about 200 N·m), sail aerodynamics 95.8 % (52/52), hydrodynamics 84.8 % (9/11; tow −2 to −14 %,

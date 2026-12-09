@@ -366,6 +366,14 @@ Modelling and benchmark changes, in the order they were made. Repository houseke
   94.5 % (16/17, same, legs within 0.01 kn); hydrodynamics 84.8 % (9/11, same); acceleration probe from 1 kn 80 % after
   8.2 s (9.1). `HelmProbe`'s rudder stall moment and `AccelProbe`'s fixed-stall cases follow the switch. Not run:
   hydrostatics, sail aerodynamics, helm probe, held-boat forces, tack test, speed variants.
+- 2026-12-09 General hull: heel no longer tips the thin-ship sinkage force and trim moment (`HullFaceForces > Wave Trim
+  Level`, on; theory: each cross-section's pressure acts along the water's normal whatever the heel, while trim adds
+  lift × tan(trim) along the hull, so trim still tips them). Before, the bow-up moment's part M sin(heel) turned a
+  heeled boat's bow away from the wind (−230 N·m at 12° of heel). Helm probe (14 kn): helm at 12° of heel −0.3° →
+  4.3°, flat 2.1° → 3.1°, 70° at 22° of heel −0.4° → 5.9°. Hydrodynamics 84.8 % (9/11, flat tows exact repeats);
+  speed 94.5 → 93.8 % (16/17; heeled upwind legs 0.07 to 0.19 kn slower, upright legs unchanged); tack comparison
+  85.6 → 85.4 % (5/5). A fully level version (trim removed too) was tried and dropped: tow +35 % at 5 kn. Not run:
+  hydrostatics, sail aerodynamics, helm sweeps, acceleration probe, held-boat forces, tack test, speed variants.
 
 
 - 2026-12-04 Camera rewritten (`MainCamera`): it now swings round behind the bow (some course over ground, a lead into turns), so it no longer ends up beside or in front of the boat after a tack. The look-ahead is in metres from seconds of travel (2 to 10 m), the distance grows to keep every target on screen, and buoys, start pins and the goal near the boat and ahead are added and faded out automatically. Right mouse drag looks around, scroll zooms. No effect on the physics or tests.

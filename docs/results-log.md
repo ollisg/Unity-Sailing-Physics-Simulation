@@ -766,3 +766,14 @@ Steady sailing hardly moves: speed test 94.5 %, 16/17 (same), every leg within 0
 hydrodynamics 84.8 %, 9/11 (same). Not run: hydrostatics and sail aerodynamics (no foil flow), helm probe and its
 sweeps, held-boat forces (rudder upright at 1 to 10° stays below both stall angles), tack test, speed variants. The
 section-stall and downwash-only tack runs were made with the switches set in the Inspector, not saved.
+
+## Heeled hull: the thin-ship trim moment (2026-12-09)
+
+Helm probe after the foil changes, General hull: the hull's water forces turned a heeled boat's bow away from the wind
+(−255 N·m at 12° of heel, −436 at 22°; Tank model about −55), so the boat carried lee helm (−0.3° and −0.4°), against
+sailing practice and the on-water 3.3°. The leftover after the hull's own side force, Munk moment and resistance
+(−200 and −380 N·m) matched the thin-ship bow-up moment tipped by the heel, M sin φ (predicted −230 and −480 from the
+start-up table: about 1100 N·m at 5.5 kn, 1290 at 6.8 kn). Predicted before the fix: helm about +3° at 12° of heel.
+Found: 4.3° (the speed also fell, 5.52 → 5.31 kn, so the rudder makes less force per degree). A first, fully level
+version broke the upright tows (+35 % at 5 kn); the kept version removes heel only (`hydrodynamics.md`, section 7).
+Not run: hydrostatics, sail aerodynamics, helm sweeps, acceleration probe, held-boat forces, tack test, speed variants.
