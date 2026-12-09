@@ -352,6 +352,12 @@ Modelling and benchmark changes, in the order they were made. Repository houseke
 - 2026-12-08 `TackTest > Stiff Approach` on by default (author's choice, after the comparison above): the tack tests'
   sailor hikes stiffly before the turn and gently after it, as before today. Tack comparison back to 56.0 %, 2/5 (the run
   above with the switch on). Nothing rerun; the acceleration probe keeps the gentle sailor.
+- 2026-12-09 Weather helm at low speed, investigation only (no model or test change; `results-log.md`, "Weather
+  helm at low speed"). Steady helm in the speed test is small at every wind (0.6 to 1.7°). The excess is in slow,
+  sliding states: from the acceleration probe's series, the centreboard's downwash still turns the rudder's flow by 6 to
+  7° at 1 to 3 kn, where the board is stalled (28 to 54°) and its wake passes 1 to 4 m to leeward of the rudder; and the
+  foils stall at 14° of geometric attack (chosen), which lifting-line theory puts near 20 to 27° for aspect ratio 3.
+  Nothing rerun.
 
 
 - 2026-12-04 Camera rewritten (`MainCamera`): it now swings round behind the bow (some course over ground, a lead into turns), so it no longer ends up beside or in front of the boat after a tack. The look-ahead is in metres from seconds of travel (2 to 10 m), the distance grows to keep every target on screen, and buoys, start pins and the goal near the boat and ahead are added and faded out automatically. Right mouse drag looks around, scroll zooms. No effect on the physics or tests.

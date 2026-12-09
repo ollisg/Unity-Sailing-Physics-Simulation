@@ -691,3 +691,50 @@ First runs of `SimulationSettings > Hull Model = General` (nothing fitted to the
 91.0 % (13/17) without it, tack comparison 64.7 % (2/5). Reports: `TestResults/archive/*_general_2026-12-08.txt`.
 With thin-ship sinkage and trim (same day): hydrodynamics 84.2 % (9/11), speed 94.0 % (15/17), tack comparison 65.7 %
 (2/5). Reports: `TestResults/archive/*_general_trim_2026-12-08.txt`.
+
+## Weather helm at low speed (2026-12-09)
+
+Question from the author: the helm feels too strong at low speed. Investigation only; no model change, nothing rerun.
+Read from the code (`Water/FoilForces.cs`) and the outputs already committed.
+
+**Steady sailing is not the problem.** The speed test (2026-12-08) holds 0.6° of rudder at 6 kn of wind, 1.7° at 9,
+0.6° at 12 and 1.0° at 15 upwind, about 1° off the wind. A real Laser in light air is usually described as nearly
+neutral, heeled to leeward for feel (sailing practice, not measured), so these are not too large.
+
+**The excess is in slow states** (after a tack, accelerating, rounded up). Acceleration probe series
+(`accel_series.csv`, all 14 cases, 3 510 rows, binned by boat speed). Downwash is the model's own formula
+evaluated at the logged board attack (aspect ratio 3.0, carry-over gain with an assumed 0.16 m draft); the wake's
+sideways offset at the rudder is 2.1 m (estimated board-to-rudder distance) × tan(leeway):
+
+| Boat speed kn | Rows | Leeway | Board attack | Downwash at the rudder | Wake offset at the rudder | Rudder (abs.) |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 to 2 | 480 | 55° | 54° | 6.4° | 4.2 m | 9.6° |
+| 2 to 3 | 403 | 28° | 28° | 7.4° | 1.1 m | 13.4° |
+| 3 to 4 | 288 | 7.8° | 7.7° | 5.9° | 0.29 m | 14.0° |
+| 4 to 5 | 210 | 3.2° | 3.7° | 3.0° | 0.12 m | 8.1° |
+| 5 to 6 | 2 034 | 2.7° | 3.0° | 2.4° | 0.10 m | 0.9° |
+
+Two things in the foil model make a slow boat need more rudder than the physics they stand for would give:
+
+1. **Downwash with no geometry.** The board's downwash, 0.6 × 2 C_L / (π e AR) (share 0.6 chosen), is added to the
+   rudder's flow whatever the leeway and whatever the board's state. Its C_L includes the stalled branch (sin 2α), so
+   a board sliding at 45° still sends about 8° of organised downwash. Two pieces of theory say otherwise: a stalled
+   board sheds a broad separated wake, not a clean trailing-vortex sheet; and the wake trails along the flow, so at
+   leeway β it passes about L tan β to leeward of the rudder. With the board's half span about 0.35 m, the rudder is
+   in the wake up to about 9° of leeway and outside it beyond (where a trailing vortex gives upwash, not downwash).
+   At 3 to 4 kn (7.8° of leeway) the offset is already near the edge. Downwash takes attack off the rudder that
+   leeway gave it, so the tiller must make it up: about 4 to 7° of extra helm in these states (estimate).
+2. **Stall at the geometric attack.** Both foils stall at 14° of attack (chosen) measured from the flow far ahead,
+   with the 3-D lift slope. A section stalls at its own effective attack, the geometric attack less the induced
+   angle C_L / (π e AR). For aspect ratio 3 and e = 0.85 that is 0.53 of the geometric attack, so a 14° section stall
+   is near 27° geometric; with a lower section stall at the blades' Reynolds number (about 2 × 10⁵ at 1.5 kn, often
+   10 to 12° for a NACA 0012-like section, textbook value, not checked here) 19 to 23°. The early stall makes the board
+   let go sooner (the boat slides into the rows above), caps the rudder's lift about a quarter low, and narrows the
+   hand-steering limit (`RudderStallRange`, first peak about 16°).
+
+Not suspects at low speed: the sail's moment, Munk moment and resistance moment all scale like the rudder's at a given
+leeway; the sheeted sail turning a slow boat up is real (`Hand tacks`, `Stuck in irons by hand`).
+
+Possible changes, general (theory, any boat), each behind a switch: fade the downwash as the wake's offset passes the
+board's half span and as the board stalls; stall the foils at the section's effective attack. Neither is tried yet.
+Tests to compare: acceleration probe, tack comparison, helm probe (with a low-wind case), speed test.
