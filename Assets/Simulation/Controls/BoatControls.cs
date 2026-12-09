@@ -540,6 +540,7 @@ public class BoatControls : MonoBehaviour
     readonly HudText _tDial = new HudText(), _tHike = new HudText(), _tSheet = new HudText(), _tHeel = new HudText(), _tRudder = new HudText(),
                      _tSpeed = new HudText(), _tSailPush = new HudText(), _tSailEff = new HudText(), _tWind = new HudText(),
                      _tMeterNow = new HudText(), _tMeterAvg = new HudText(), _tMeterBest = new HudText(), _tSeat = new HudText(), _tBoard = new HudText(), _tTrim = new HudText();
+    SeabedContact _contact;
     GUIStyle _label10, _bold22;
     GUIStyle Label10() => _label10 ?? (_label10 = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontSize = 10 });
     static int Q(float v, float scale) => Mathf.RoundToInt(v * scale);
@@ -606,8 +607,15 @@ public class BoatControls : MonoBehaviour
         if (wx != null)
         {
             float windKn = wx.windSpeed / KnotsAttribute.MsPerKnot;
-            if (_tWind.Stale(Q(windKn, 10f)))
-                _tWind.Text = $"Wind  {windKn:F1} kn";
+            // with a seabed: the depth under the boat, and whether it touches the bottom
+            var sb = Seabed.Active;
+            if (_contact == null) _contact = GetComponent<SeabedContact>();
+            float depth = sb != null ? (_buoy != null && _buoy.waves != null ? _buoy.waves.BaseHeight : 0f) - sb.BottomY(transform.position.x, transform.position.z) : -1f;
+            bool open = sb == null || depth > 100f;
+            bool ground = _contact != null && _contact.aground;
+            if (_tWind.Stale(Q(windKn, 10f), open ? -1 : Q(depth, 10f), ground ? 1 : 0))
+                _tWind.Text = open ? $"Wind  {windKn:F1} kn"
+                                   : $"Wind  {windKn:F1} kn   depth {Mathf.Max(depth, 0f):F1} m{(ground ? "  AGROUND" : "")}";
             GUI.Label(new Rect(18, wy, 250, 20), _tWind.Text);
         }
         if (rig != null)

@@ -60,6 +60,11 @@ Findings behind each item are in [`results-log.md`](results-log.md); model chang
 - Knockdowns in 16 kn and more, and tacking by hand there.
 - Large speed swings in waves (wave Height Scale = 1). Motions in waves are unvalidated.
 
+## Shallow water (2026-12-09, `seabed.md`)
+
+- Waves keep their open-sea wavelength and direction over the seabed: no refraction, diffraction or reflection.
+- The hull's own wave-making and the foils assume deep water; grounding stiffness and friction are chosen, not measured.
+
 ## General hull model
 
 - Trim: with thin-ship sinkage and trim the bow comes up about 1° too early at 5 to 7 kn (right at 9 kn); resistance is

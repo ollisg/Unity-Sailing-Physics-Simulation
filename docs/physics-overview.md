@@ -85,6 +85,8 @@ with forces worked out from the hull mesh alone (`Water/HullFaceForces`, `Water/
 | --- | --- | --- | --- | --- |
 | Waves | Gerstner waves whose height and length follow the wind | `Environment/GerstnerWaveController` | Fitted to the WMO Beaufort table | – |
 | Moving water | The water inside a wave moves; hull and foils feel it | `Environment/GerstnerWaveController`, hull and foils | Theory | Motions in waves are unvalidated |
+| Shallow water | Over a seabed the waves grow (shoaling), swing further to and fro and break where too high for the depth; no refraction | `Environment/Seabed`, `GerstnerWaveController` | Linear wave theory; breaking cap from surf-zone measurements (Thornton and Guza 1983) | – ([`seabed.md`](seabed.md)) |
+| Grounding | Hull and foil faces pushed out of the bottom, with friction | `Water/SeabedContact` | Chosen stiffness and damping, assumed friction | By eye only |
 
 ## Not in the sim
 

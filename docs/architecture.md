@@ -11,7 +11,8 @@ WeatherController          the wind, set in the Inspector, the wind dial or by a
       |  (the sea chases it, never jumps)
       v
 GerstnerWaveController     sea state from wind; GPU surface via the GerstnerWater shader,
-      |                    CPU-side GetHeight() so floating objects match the GPU surface
+      |                    CPU-side GetHeight() so floating objects match the GPU surface;
+      |                    over a Seabed (-300, from a Terrain) the waves shoal and break (docs/seabed.md)
       v
 the boat: ONE Rigidbody, 0.02 s step; force scripts run in this order every step
    -200  BoomRig           boom and sail swinging round the mast; SailWing gives the sail force
@@ -23,6 +24,7 @@ the boat: ONE Rigidbody, 0.02 s step; force scripts run in this order every step
     -35  Windage           wind drag on hull topsides, mast and sailor
     -30  HullHydrodynamics resistance, trim, planing, damping, side force, Munk, turning resistance
     -28  HullFaceForces    general hull model (switch): the same from the mesh's faces and thin-ship theory
+    -20  SeabedContact     hull and foils touching the bottom (only near a Seabed)
       0  RigWaterContact   rig in the water (capsize)
   10000  AddedMass         last: the water's inertia, solved implicitly on the sum of the forces above
   10001  HelmTapAfterAll   diagnostics read what the step added up to (HelmTap*, RigidbodyCheck)

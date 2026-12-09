@@ -374,6 +374,20 @@ Modelling and benchmark changes, in the order they were made. Repository houseke
   speed 94.5 → 93.8 % (16/17; heeled upwind legs 0.07 to 0.19 kn slower, upright legs unchanged); tack comparison
   85.6 → 85.4 % (5/5). A fully level version (trim removed too) was tried and dropped: tow +35 % at 5 kn. Not run:
   hydrostatics, sail aerodynamics, helm sweeps, acceleration probe, held-boat forces, tack test, speed variants.
+- 2026-12-09 Seabed and shallow water (`docs/seabed.md`). New `Seabed` reads a Unity Terrain into a depth grid
+  (switch: the component; off or absent = open sea, bit for bit as before). Over it each wave keeps its open-sea
+  wavelength and direction but, from linear wave theory, grows by the shoaling factor √(cg₀/cg), swings coth(kh) times
+  further to and fro, and the sea's significant height is capped at 0.6 × depth (Thornton and Guza's surf-zone value,
+  measured on real beaches, used as a cap; `GerstnerWaveController > Depth Effects`, `Breaking Ratio`). One table of
+  factors (64 depths) drives both the drawn water and the sampling the hull and foils feel. The shader tints shallow
+  water and foams the surf. No refraction, diffraction or reflection. New `SeabedContact` (order −20, added by
+  `HullBuoyancy`): hull and foil faces pushed out of the bottom, stiffness 10⁵ N/m² per m and damping 3000 N/m² per
+  m/s (chosen, about 100 × softer than sand so the step stays stable), friction 0.4 (assumed). HUD shows the depth and
+  AGROUND near a seabed. `Tools > Boat > Seabed > Create Sample Seabed`: a made-up island and sand bank north of the
+  start (z ≥ 150 m), now in `SampleScene`. The test suite switches the Seabed off while it runs. Run All unchanged:
+  hydrostatics 91.9 % (64/67), sail aerodynamics 95.8 % (52/52, tunnel 93.1 %), hydrodynamics 84.8 % (9/11; head-sea
+  push lowest 3.38 → 3.42 kn, run-to-run noise of that case). Grounding checked by eye only (0.75 m of water, board
+  down: 2 → 0.3 kn in about 5 s, steady). Not run: speed, tack, tack comparison, speed variants, probes.
 
 
 - 2026-12-04 Camera rewritten (`MainCamera`): it now swings round behind the bow (some course over ground, a lead into turns), so it no longer ends up beside or in front of the boat after a tack. The look-ahead is in metres from seconds of travel (2 to 10 m), the distance grows to keep every target on screen, and buoys, start pins and the goal near the boat and ahead are added and faded out automatically. Right mouse drag looks around, scroll zooms. No effect on the physics or tests.
