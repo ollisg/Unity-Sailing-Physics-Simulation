@@ -432,6 +432,10 @@ Modelling and benchmark changes, in the order they were made. Repository houseke
   differs from the last one (the graded speed test runs its legs in order and is unchanged). Results
   (`docs/results-log.md`): forward 0.05 and 0.10 kn slower; aft bow up 1.0 to 1.2° more (planing legs 1.1 to 1.2°
   against the tank's 3°), speed −0.06 to +0.22 kn. No model physics changed; graded tests not rerun (no model change).
+- 2026-12-09 New ungraded reference: race leg VMG by wind band from 63 Laser races (Pan and Sun 2022, Heliyon,
+  `ReferenceData/pan_sun_2022_race_vmg.csv`, measured GPS, race wind bands only). Compared by hand with the speed test
+  of 12:28 (`docs/results-log.md`): upwind −8 % (below 8 kn), −3 to +6 % (8 to 12), −7 % (above 12); downwind 8 to 12 kn
+  −22 to −2 %; the strong-wind downwind band (7.8 kn) needs waves and pumping. No model change; no tests rerun.
 
 - 2026-12-04 Camera rewritten (`MainCamera`): it now swings round behind the bow (some course over ground, a lead into turns), so it no longer ends up beside or in front of the boat after a tack. The look-ahead is in metres from seconds of travel (2 to 10 m), the distance grows to keep every target on screen, and buoys, start pins and the goal near the boat and ahead are added and faded out automatically. Right mouse drag looks around, scroll zooms. No effect on the physics or tests.
 

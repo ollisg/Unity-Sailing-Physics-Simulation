@@ -1,0 +1,27 @@
+# Laser (ILCA 7) race leg averages from GPS tracking, used as a coarse reference (not graded).
+# Pan D., Sun K., "Analysis of sailing variables and performance of laser sailors with different rankings under the
+#   condition of certain wind speed", Heliyon 8 (2022) e11682, doi 10.1016/j.heliyon.2022.e11682 (open access). Table 2.
+# 63 races: Hempel World Cup Series 2019 Miami and Genoa, 2020 rounds 1 and 2, Tokyo 2020 Olympic Games; GPS from
+#   sapsailing.com and tokyo2020.sailing.org. Wind band = the race's stated wind range (race wind, not measured at the boat).
+# vmg_kn: leg average of velocity made good, so it includes tacks, gybes, mark roundings, shifts, waves and pumping.
+# group: avg = whole fleet, top10 = the race's top ten (G1). sd = standard deviation across sailors and races.
+# maneuvers: tacks (upwind) or gybes and other turns (downwind) per race, whole fleet.
+wind_band_kn,leg,group,vmg_kn,vmg_sd_kn,leg_time_share_pct,maneuvers
+<8,upwind,avg,2.5,0.4,50.7,17.9
+<8,downwind,avg,3.3,0.6,35.3,28.6
+<8,reaching,avg,4.2,0.9,14.0,
+8-12,upwind,avg,3.2,0.4,53.9,15.0
+8-12,downwind,avg,4.7,0.6,35.4,51.1
+8-12,reaching,avg,5.8,1.1,10.6,
+>12,upwind,avg,3.7,0.6,65.2,14.1
+>12,downwind,avg,7.8,1.1,27.9,53.1
+>12,reaching,avg,9.1,1.4,11.0,
+<8,upwind,top10,2.7,0.4,,17.7
+<8,downwind,top10,3.4,0.6,,27.6
+<8,reaching,top10,4.4,0.9,,
+8-12,upwind,top10,3.3,0.3,,14.1
+8-12,downwind,top10,4.7,0.6,,54.0
+8-12,reaching,top10,6.1,1.2,,
+>12,upwind,top10,3.8,0.5,,14.3
+>12,downwind,top10,7.9,1.1,,54.4
+>12,reaching,top10,9.5,1.4,,
