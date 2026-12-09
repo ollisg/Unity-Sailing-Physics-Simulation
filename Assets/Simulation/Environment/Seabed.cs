@@ -31,7 +31,7 @@ public class Seabed : MonoBehaviour
     [Tooltip("Colour the water takes on where it is shallow (sand showing through).")]
     public Color shallowColor = new Color(0.25f, 0.62f, 0.58f, 1f);
     [Tooltip("Depth (m) at which the shallow colour has faded to about a third.")]
-    [Min(0.1f)] public float shallowColorDepth = 3f;
+    [Min(0.1f)] public float shallowColorDepth = 1.5f;
     [Tooltip("How white the surf zone gets where waves break on the depth (0 = no surf foam).")]
     [Range(0f, 2f)] public float surfFoam = 1f;
 
