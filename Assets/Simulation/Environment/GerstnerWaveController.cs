@@ -180,6 +180,12 @@ public class GerstnerWaveController : MonoBehaviour
     [Tooltip("Largest significant wave height as a share of the water depth (depth-limited breaking). 0.6 = Thornton and Guza's " +
              "surf-zone value (rms height 0.42 x depth) for the significant height.")]
     [Range(0.3f, 1f)] public float breakingRatio = 0.6f;
+    [Tooltip("Share of their open-sea height that the short waves (chop) keep in shallow water, whatever breaking, the " +
+             "depth and an island's shadow do to the swell: the wind raises chop again within a few metres, so the sea " +
+             "is never flat up to the waterline. 0 = the short waves break and shade like the rest.")]
+    [Range(0f, 1f)] public float shoreChop = 1f;
+    [Tooltip("Waves shorter than half this wavelength (m) count fully as chop, fading out to none at this wavelength.")]
+    [Min(0.5f)] public float shoreChopWavelength = 3f;
     [Tooltip("Bend the crests over the seabed (refraction): waves slow down and shorten in shallow water, turn to face the " +
              "shallows, wrap round an island and grow where they converge. Worked out per wave on a grid over the terrain " +
              "(eikonal equation, on a worker thread). Off: each wave keeps its open-sea direction and wavelength.")]
@@ -778,6 +784,15 @@ public class GerstnerWaveController : MonoBehaviour
     public const int ShoalBins = 64;
     static readonly int ShoalTableId = Shader.PropertyToID("_ShoalTable");
     static readonly int ShoalInfoId = Shader.PropertyToID("_ShoalInfo");
+    static readonly int ShoreChopId = Shader.PropertyToID("_ShoreChop");
+
+    /// <summary>Least height factor wave i keeps in the shallows (chop the wind keeps raising; must match ChopFloor in
+    /// GerstnerShallow.hlsl). k = its open-sea wavenumber.</summary>
+    float ChopFloor(float k)
+    {
+        float lc = Mathf.Max(shoreChopWavelength, 0.5f);
+        return shoreChop * Mathf.Clamp01((lc - 2f * Mathf.PI / Mathf.Max(k, 1e-6f)) / (0.5f * lc));
+    }
 
     // linear-theory factors, index j * MaxWaves + i (depth bin j, wave i); rebuilt only when the wavenumbers change
     readonly float[] _ksT = new float[ShoalBins * MaxWaves];    // shoaling coefficient Ks
@@ -901,10 +916,12 @@ public class GerstnerWaveController : MonoBehaviour
         _shoalTex.Apply(false, false);
         Shader.SetGlobalTexture(ShoalTableId, _shoalTex);
         Shader.SetGlobalVector(ShoalInfoId, new Vector4(BaseY, _shoalDmax, ShoalBins, 1f));
+        Shader.SetGlobalVector(ShoreChopId, new Vector4(Mathf.Max(shoreChopWavelength, 0.5f), shoreChop, 0f, 0f));
     }
 
     // Factors for the packed sampling waves at one place (1 = open sea).
     readonly float[] _fA = new float[MaxWaves], _fH = new float[MaxWaves];
+    readonly float[] _fKs = new float[MaxWaves], _fHv = new float[MaxWaves];   // shoaling and horizontal/vertical swing ratio
     readonly int[] _sIdx = new int[MaxWaves];
     bool _fOnes;
     // Refracted waves at that place (used when _rHere): phase offset + clock, local wavevector and direction, amplitudes.
@@ -942,12 +959,23 @@ public class GerstnerWaveController : MonoBehaviour
             for (int n = 0; n < _sCount; n++)
             {
                 int a = j * MaxWaves + _sIdx[n], b = a + MaxWaves;
-                _fA[n] = (_fa[a] + (_fa[b] - _fa[a]) * t) * cap;
-                _fH[n] = (_fh[a] + (_fh[b] - _fh[a]) * t) * cap;
+                float ks = _fa[a] + (_fa[b] - _fa[a]) * t, g = _fh[a] + (_fh[b] - _fh[a]) * t;
+                _fKs[n] = ks; _fHv[n] = ks > 1e-6f ? Mathf.Min(g / ks, 2f) : 0f;
+                _fA[n] = ks * cap;
+                _fH[n] = g * cap;
             }
         }
-        else for (int n = 0; n < _sCount; n++) { _fA[n] = 1f; _fH[n] = 1f; }
-        if (!inGrid) return;
+        else for (int n = 0; n < _sCount; n++) { _fA[n] = 1f; _fH[n] = 1f; _fKs[n] = 1f; _fHv[n] = 1f; }
+        if (!inGrid)
+        {
+            // the chop the wind keeps raising never breaks away (see shoreChop)
+            for (int n = 0; n < _sCount; n++)
+            {
+                float fl = ChopFloor(_sK[n]) * Mathf.Min(_fKs[n], 1f);
+                if (fl > _fA[n]) { _fA[n] = fl; _fH[n] = fl * _fHv[n]; }
+            }
+            return;
+        }
 
         RefrCell(x, z, out int c, out float tx, out float tz, out int nN);
         for (int n = 0; n < _sCount; n++)
@@ -967,6 +995,8 @@ public class GerstnerWaveController : MonoBehaviour
             float kl = Mathf.Sqrt(kx * kx + kz * kz);
             float nx = kl > 1e-6f ? kx / kl : _sDx[n], nz = kl > 1e-6f ? kz / kl : _sDz[n];
             float A = _sAmp[n] * _fA[n] * kr, H = _sQ[n] * _sAmp[n] * _fH[n] * kr;
+            float fl = ChopFloor(_sK[n]) * Mathf.Min(_fKs[n], 1f);
+            if (fl > _fA[n] * kr) { A = _sAmp[n] * fl; H = _sQ[n] * _sAmp[n] * fl * _fHv[n]; }
             _rPh[n] = psi + _sNow[n];
             _rKx[n] = kx; _rKz[n] = kz; _rKl[n] = kl;
             _rA[n] = A; _rH[n] = H; _rHx[n] = H * nx; _rHz[n] = H * nz;
