@@ -130,6 +130,8 @@ Graded against Day's (2017) flat-water prediction for a Laser with an 80 kg sail
 upwind, 15 % downwind), plus "course held" requirements. On-water measurements (Binns et al. 2002) are shown, not graded:
 they are in waves and far above both Day and the sim downwind. Reaching legs have no graded reference. Reference rows:
 `ReferenceData/ilca_speed_reference.csv` (read from figures, about ±0.1 kn).
+Race leg VMG by wind band (Pan and Sun 2022, 63 Laser races, ungraded; compared by hand in `results-log.md`):
+`ReferenceData/pan_sun_2022_race_vmg.csv`.
 
 **Speed variants** (flag 8, ungraded): some legs again with one assumption changed at a time (no wind drag, hull
 cross-flow wind drag, more heel, no yaw top-up, no mast bend, depowering with the sheet alone, the sailor 0.3 m forward

@@ -825,3 +825,28 @@ The baseline rows of the run match the graded speed test of 12:28 the same day t
 - A first run of these variants was wrong: a variant that skipped the leg setting a new wind sailed in the previous
   wind (the "12 kn" reaches were sailed in 9 kn). The test now sets the wind whenever a leg's wind differs from the
   last one; the graded speed test is unaffected (its legs run in order).
+
+## 2026-12-09 Speed test against race VMG (Pan and Sun 2022)
+
+The speed test of 2026-12-09 12:28 (flat water, the current baseline) compared by hand with the leg averages of 63
+Laser races (World Cup 2019 to 2020, Tokyo 2020; Pan and Sun 2022, Table 2; `ReferenceData/pan_sun_2022_race_vmg.csv`).
+Nothing was rerun and nothing is graded. The race wind is only a band (below 8, 8 to 12, above 12 kn) given per race,
+not measured at the boat, and race VMG includes tacks, gybes, roundings, shifts, waves and pumping, so read it to about
+±10 to 20 %.
+
+| Leg | Wind band | Race VMG kn (fleet / top ten) | Sim VMG kn (wind, course) | Sim against fleet |
+| --- | --- | --- | --- | --- |
+| Upwind | below 8 kn | 2.5 / 2.7 | 2.29 (6 kn, 45°) | −8 % |
+| Upwind | 8 to 12 kn | 3.2 / 3.3 | 3.12 to 3.40 (9 to 12 kn, 45°) | −3 to +6 % |
+| Upwind | above 12 kn | 3.7 / 3.8 | 3.43 (15 kn, 45°) | −7 % |
+| Downwind | 8 to 12 kn | 4.7 / 4.7 | 3.67 to 4.59 (9 to 12 kn, 150°) | −22 to −2 % |
+| Downwind | above 12 kn | 7.8 / 7.9 | no leg (Day's flat-water best: 6.3 at 15 kn) | - |
+| Reaching | 8 to 12 kn | 5.8 / 6.1 | 6.12 to 7.22 speed (12 kn, 120° to 90°) | above |
+| Reaching | above 12 kn | 9.1 / 9.5 | 7.89 to 9.12 speed (15 kn, 120° to 90°) | −13 to 0 % |
+
+- Upwind the sim is near the fleet in 8 to 12 kn and 7 to 8 % below it in light and strong wind, although the race
+  figure includes 14 to 18 tacks per race and the sim sails straight. Against steady sailing the gap is larger (the
+  tack losses are not known here; a few per cent is a guess). This agrees with the gap to Day's VPP (−8 to −13 %).
+- Downwind above 12 kn the races average 7.8 kn of VMG, more than Day's flat-water best (6.3 kn at 15 kn): surfing on
+  waves and pumping (usually allowed in strong wind) are what flat water lacks, so this band cannot test the sim.
+- Reaching legs: the course angle to the wind is not given, so they are only a rough check.
