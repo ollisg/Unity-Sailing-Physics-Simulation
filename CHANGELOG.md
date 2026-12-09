@@ -423,7 +423,8 @@ Modelling and benchmark changes, in the order they were made. Repository houseke
   applies the zero column drag force under the General hull model. The forces are the same as before, not just close.
   Hydrodynamics rerun: 84.8 %, 9/11 (same as the baseline); every flat-water value unchanged, the push into an 8 m/s sea
   within its usual run-to-run spread (lowest speed 3.42 → 3.41 kn). Not rerun: hydrostatics, sail aero, speed, tack
-  comparison. Time saved not measured.
+  comparison. Time saved (Editor PerfProbe, old against new code): hull step 1.44 → 0.63 ms, main thread 4.05 → 3.50 ms
+  per frame; measured with the probe's boat knocked down, so an upright boat saves less.
 
 
 - 2026-12-04 Camera rewritten (`MainCamera`): it now swings round behind the bow (some course over ground, a lead into turns), so it no longer ends up beside or in front of the boat after a tack. The look-ahead is in metres from seconds of travel (2 to 10 m), the distance grows to keep every target on screen, and buoys, start pins and the goal near the boat and ahead are added and faded out automatically. Right mouse drag looks around, scroll zooms. No effect on the physics or tests.
