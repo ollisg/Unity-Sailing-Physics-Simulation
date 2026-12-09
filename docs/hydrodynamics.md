@@ -228,7 +228,22 @@ grow below it). Without it, waves could pump the boat into a stern-standing atti
   AR = 2 b / c = 3.8, is 3.56 per radian, close to the sim's 3.79 (aspect ratio 3.0 with the hull as a 1.6 end plate), so
   only the carry-over was added. *From a yacht regression applied to a dinghy, as Day does; not measured on a Laser.*
 - Foils: aspect ratio now follows the **wet** span (a half-raised rudder is a worse wing), the centreboard's **downwash**
-  turns the flow reaching the rudder (60 % of the far-wake value), and both foils carry added mass.
+  turns the flow reaching the rudder (60 % of the far-wake value, chosen), and both foils carry added mass.
+- **Where the board's wake goes** (`FoilForces.downwashGeometry`, on since 2026-12-09). The wake trails along the
+  water's flow, so at leeway β it passes about L tan β to one side of the rudder (L about 2 m). The downwash comes from
+  the board's trailing vortices, its tip vortex and that vortex's mirror image in the hull, a pair about two wet spans
+  apart; seen from far behind, the sideways flow they make falls off away from the wake as s² / (s² + z²), s = the
+  board's wet span, z = the rudder's distance from the wake in the direction of the board's lift. Steady upwind (3° of
+  leeway, z about 0.1 m) the rudder keeps 98 % of the downwash; sliding at 30° (z about 1.2 m) about a quarter. *Theory
+  (a vortex pair), simplified: one point per foil, the wake taken straight.*
+- **Stall at the section's lift** (`FoilForces.sectionStall`, on since 2026-12-09; `sectionMaxLift` 1.1, assumed).
+  The sections of a short foil meet the water at less than its geometric angle, because its own trailing vortices turn
+  the flow (lifting-line theory). So the stall is set where the foil's lift reaches the section's highest lift,
+  C_L,max = 1.1 (a NACA 0012-like section at 1 to 5 × 10⁵ Reynolds number, about 1.0 to 1.2): at
+  1.1 / (2π AR / (AR + 2)), 16.7° for the board (aspect ratio 3.0), 17.2° for the rudder two-thirds wet (2.8), 14.2° for
+  the whole rudder (4.8). Before, every foil stalled at 14° whatever its shape, so the stubby blades topped out at
+  C_L 0.9. The flat-plate blend above the stall is unchanged; the carry-over gain does not move the stall (it is the
+  hull's lift, not the board section's).
 - **Going astern** (`FoilForces.asternFlow`, on since 2026-12-07): with the water coming from behind, the trailing edge
   leads, so the centre of pressure moves from a quarter chord behind the leading edge to a quarter chord ahead of the
   trailing edge (0.5 × the wet mean chord further aft, thin-aerofoil theory), and the centreboard's wake, which now

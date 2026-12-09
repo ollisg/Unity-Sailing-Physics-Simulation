@@ -1,69 +1,69 @@
-ACCELERATION PROBE  2026-12-08 14:11   (diagnostic, nothing is graded)
+ACCELERATION PROBE  2026-12-09 11:15   (diagnostic, nothing is graded)
    wind 17.9 kn (the tack study's), the same at every height, flat water, boat 167 kg, board down, wind drag on, sail from the wing model
    start upright, heading 45° off the wind, moving straight ahead; the sailor holds the heading (rudder at most 20° at 60°/s),
    hikes at up to 1.8/s for the heel, sheet 20° eased past 8° of heel; Flat 0.70, Twist 0.19; 25 s each
-   model as it is: luffing 0° to 10° of attack, refill 0.30 s, foils stall at 14°
+   model as it is: luffing 0° to 10° of attack, refill 0.30 s, foils stall at the section's lift 1.1 (about 17° for the blades)
    times are from the start, on forward speed; 80 % = of the speed the 'from 5 kn' case settles at. The tack study's sailors were back to 80 %
    of entry speed about 2.6 s after head to wind (7.6 ± 1.4 s into a window that starts 5 s before it): not the same start, a scale only.
 
    1: from 5 kn   (start 5.0 kn, 45° off the wind)
-      forward speed 2 / 3 / 4 kn after 0.0 / 0.0 / 0.0 s, 80 % (4.34 kn) after - s;  at 5 s 4.34, 10 s 5.56, last 5 s 5.43 kn
+      forward speed 2 / 3 / 4 kn after 0.0 / 0.0 / 0.0 s, 80 % (4.34 kn) after - s;  at 5 s 4.36, 10 s 5.55, last 5 s 5.43 kn
       first 8 s on average: sail fill 0.86, drive 140 N, leeway 4°, board meets the water at 4°, rudder 3° (meets the water at 4°), board and rudder drag 22 N
 
    2: as it is   (start 1.0 kn, 45° off the wind)
-      forward speed 2 / 3 / 4 kn after 4.2 / 6.5 / 8.7 s, 80 % (4.34 kn) after 9.1 s;  at 5 s 2.30, 10 s 5.03, last 5 s 5.43 kn
-      first 8 s on average: sail fill 0.90, drive 116 N, leeway 27°, board meets the water at 26°, rudder 10° (meets the water at 30°), board and rudder drag 113 N
+      forward speed 2 / 3 / 4 kn after 3.7 / 5.7 / 7.8 s, 80 % (4.34 kn) after 8.2 s;  at 5 s 2.70, 10 s 5.62, last 5 s 5.43 kn
+      first 8 s on average: sail fill 0.90, drive 123 N, leeway 23°, board meets the water at 21°, rudder 9° (meets the water at 27°), board and rudder drag 91 N
 
    3: sail holds its shape   (start 1.0 kn, 45° off the wind)
-      forward speed 2 / 3 / 4 kn after 4.0 / 6.1 / 8.3 s, 80 % (4.34 kn) after 8.7 s;  at 5 s 2.44, 10 s 5.29, last 5 s 5.43 kn
-      first 8 s on average: sail fill 0.99, drive 123 N, leeway 25°, board meets the water at 24°, rudder 11° (meets the water at 29°), board and rudder drag 105 N
+      forward speed 2 / 3 / 4 kn after 3.5 / 5.4 / 7.5 s, 80 % (4.34 kn) after 7.9 s;  at 5 s 2.89, 10 s 5.73, last 5 s 5.43 kn
+      first 8 s on average: sail fill 0.99, drive 129 N, leeway 21°, board meets the water at 20°, rudder 10° (meets the water at 26°), board and rudder drag 85 N
 
    4: foils stall at 18°   (start 1.0 kn, 45° off the wind)
-      forward speed 2 / 3 / 4 kn after 4.2 / 7.0 / 8.6 s, 80 % (4.34 kn) after 9.1 s;  at 5 s 2.29, 10 s 5.08, last 5 s 5.43 kn
-      first 8 s on average: sail fill 0.90, drive 114 N, leeway 26°, board meets the water at 25°, rudder 11° (meets the water at 29°), board and rudder drag 105 N
+      forward speed 2 / 3 / 4 kn after 3.7 / 6.1 / 7.8 s, 80 % (4.34 kn) after 8.2 s;  at 5 s 2.76, 10 s 5.62, last 5 s 5.43 kn
+      first 8 s on average: sail fill 0.90, drive 122 N, leeway 23°, board meets the water at 21°, rudder 9° (meets the water at 27°), board and rudder drag 88 N
 
    5: sheet eased 10° for 5 s   (start 1.0 kn, 45° off the wind)
-      forward speed 2 / 3 / 4 kn after 4.8 / 8.7 / 10.0 s, 80 % (4.34 kn) after 10.4 s;  at 5 s 2.04, 10 s 4.04, last 5 s 5.42 kn
-      first 8 s on average: sail fill 0.78, drive 92 N, leeway 27°, board meets the water at 26°, rudder 5° (meets the water at 25°), board and rudder drag 83 N
+      forward speed 2 / 3 / 4 kn after 4.0 / 5.7 / 7.4 s, 80 % (4.34 kn) after 8.1 s;  at 5 s 2.52, 10 s 5.25, last 5 s 5.43 kn
+      first 8 s on average: sail fill 0.83, drive 113 N, leeway 23°, board meets the water at 21°, rudder 3° (meets the water at 21°), board and rudder drag 68 N
 
    6: footing: 55° for 5 s   (start 1.0 kn, 45° off the wind)
-      forward speed 2 / 3 / 4 kn after 4.1 / 5.8 / 8.1 s, 80 % (4.34 kn) after 8.6 s;  at 5 s 2.44, 10 s 5.40, last 5 s 5.43 kn
-      first 8 s on average: sail fill 0.92, drive 131 N, leeway 26°, board meets the water at 24°, rudder 17° (meets the water at 34°), board and rudder drag 115 N
+      forward speed 2 / 3 / 4 kn after 3.8 / 5.3 / 7.0 s, 80 % (4.34 kn) after 7.4 s;  at 5 s 2.80, 10 s 5.84, last 5 s 5.43 kn
+      first 8 s on average: sail fill 0.92, drive 144 N, leeway 23°, board meets the water at 21°, rudder 15° (meets the water at 33°), board and rudder drag 99 N
 
    7: rudder up to 35°   (start 1.0 kn, 45° off the wind)
-      forward speed 2 / 3 / 4 kn after 4.2 / 6.5 / 8.7 s, 80 % (4.34 kn) after 9.1 s;  at 5 s 2.29, 10 s 5.01, last 5 s 5.43 kn
-      first 8 s on average: sail fill 0.90, drive 116 N, leeway 27°, board meets the water at 26°, rudder 10° (meets the water at 30°), board and rudder drag 113 N
+      forward speed 2 / 3 / 4 kn after 3.7 / 5.7 / 7.8 s, 80 % (4.34 kn) after 8.2 s;  at 5 s 2.68, 10 s 5.61, last 5 s 5.43 kn
+      first 8 s on average: sail fill 0.90, drive 123 N, leeway 23°, board meets the water at 21°, rudder 9° (meets the water at 27°), board and rudder drag 91 N
 
    8: rudder up to 35°, stall limit   (start 1.0 kn, 45° off the wind)
-      forward speed 2 / 3 / 4 kn after 4.2 / 6.6 / 8.1 s, 80 % (4.34 kn) after 8.6 s;  at 5 s 2.31, 10 s 5.41, last 5 s 5.43 kn
-      first 8 s on average: sail fill 0.90, drive 116 N, leeway 27°, board meets the water at 25°, rudder 8° (meets the water at 27°), board and rudder drag 106 N
+      forward speed 2 / 3 / 4 kn after 3.7 / 5.5 / 7.1 s, 80 % (4.34 kn) after 7.5 s;  at 5 s 2.69, 10 s 5.82, last 5 s 5.43 kn
+      first 8 s on average: sail fill 0.90, drive 131 N, leeway 22°, board meets the water at 21°, rudder 8° (meets the water at 25°), board and rudder drag 87 N
 
    9: from 25°, 0.5 kn   (start 0.5 kn, 25° off the wind)
-      bore away to 40° after 7.4 s; closest to the wind after the first second 28°
-      forward speed 2 / 3 / 4 kn after 7.0 / 8.7 / 10.7 s, 80 % (4.34 kn) after 11.1 s;  at 5 s 1.12, 10 s 3.54, last 5 s 5.41 kn
-      first 8 s on average: sail fill 0.86, drive 93 N, leeway 62°, board meets the water at 61°, rudder 15° (meets the water at 74°), board and rudder drag 154 N
+      bore away to 40° after 6.5 s; closest to the wind after the first second 28°
+      forward speed 2 / 3 / 4 kn after 6.7 / 8.2 / 9.7 s, 80 % (4.34 kn) after 10.1 s;  at 5 s 1.15, 10 s 4.26, last 5 s 5.42 kn
+      first 8 s on average: sail fill 0.86, drive 96 N, leeway 61°, board meets the water at 60°, rudder 15° (meets the water at 76°), board and rudder drag 152 N
 
    10: from 25°, 0.5 kn, sail holds its shape   (start 0.5 kn, 25° off the wind)
-      bore away to 40° after 7.6 s; closest to the wind after the first second 27°
-      forward speed 2 / 3 / 4 kn after 7.3 / 9.1 / 11.0 s, 80 % (4.34 kn) after 11.5 s;  at 5 s 0.99, 10 s 3.41, last 5 s 5.41 kn
-      first 8 s on average: sail fill 0.96, drive 89 N, leeway 59°, board meets the water at 58°, rudder 16° (meets the water at 66°), board and rudder drag 156 N
+      bore away to 40° after 7.0 s; closest to the wind after the first second 27°
+      forward speed 2 / 3 / 4 kn after 7.1 / 8.5 / 10.0 s, 80 % (4.34 kn) after 10.5 s;  at 5 s 1.00, 10 s 4.00, last 5 s 5.42 kn
+      first 8 s on average: sail fill 0.96, drive 91 N, leeway 59°, board meets the water at 57°, rudder 16° (meets the water at 69°), board and rudder drag 155 N
 
    11: from 25°, 0.5 kn, foils stall at 18°   (start 0.5 kn, 25° off the wind)
-      bore away to 40° after 7.4 s; closest to the wind after the first second 28°
-      forward speed 2 / 3 / 4 kn after 7.0 / 8.6 / 9.9 s, 80 % (4.34 kn) after 10.4 s;  at 5 s 1.12, 10 s 4.09, last 5 s 5.42 kn
-      first 8 s on average: sail fill 0.86, drive 93 N, leeway 61°, board meets the water at 61°, rudder 15° (meets the water at 74°), board and rudder drag 154 N
+      bore away to 40° after 6.5 s; closest to the wind after the first second 28°
+      forward speed 2 / 3 / 4 kn after 6.7 / 8.2 / 9.9 s, 80 % (4.34 kn) after 10.4 s;  at 5 s 1.15, 10 s 4.09, last 5 s 5.42 kn
+      first 8 s on average: sail fill 0.86, drive 96 N, leeway 60°, board meets the water at 59°, rudder 15° (meets the water at 76°), board and rudder drag 151 N
 
    12: from 25°, 0.5 kn, sheet eased 10° for 5 s   (start 0.5 kn, 25° off the wind)
       bore away to 40° after 2.3 s; closest to the wind after the first second 28°
-      forward speed 2 / 3 / 4 kn after 6.8 / 9.0 / 10.7 s, 80 % (4.34 kn) after 11.1 s;  at 5 s 1.06, 10 s 3.50, last 5 s 5.41 kn
-      first 8 s on average: sail fill 0.74, drive 86 N, leeway 77°, board meets the water at 77°, rudder 9° (meets the water at 85°), board and rudder drag 122 N
+      forward speed 2 / 3 / 4 kn after 6.5 / 8.3 / 10.1 s, 80 % (4.34 kn) after 10.6 s;  at 5 s 1.09, 10 s 3.91, last 5 s 5.42 kn
+      first 8 s on average: sail fill 0.74, drive 89 N, leeway 76°, board meets the water at 76°, rudder 8° (meets the water at 86°), board and rudder drag 118 N
 
    13: from 25°, 0.5 kn, rudder up to 35°   (start 0.5 kn, 25° off the wind)
-      bore away to 40° after 7.4 s; closest to the wind after the first second 28°
-      forward speed 2 / 3 / 4 kn after 7.0 / 8.7 / 10.7 s, 80 % (4.34 kn) after 11.1 s;  at 5 s 1.12, 10 s 3.54, last 5 s 5.41 kn
-      first 8 s on average: sail fill 0.86, drive 93 N, leeway 62°, board meets the water at 61°, rudder 15° (meets the water at 74°), board and rudder drag 154 N
+      bore away to 40° after 6.5 s; closest to the wind after the first second 28°
+      forward speed 2 / 3 / 4 kn after 6.7 / 8.2 / 9.7 s, 80 % (4.34 kn) after 10.1 s;  at 5 s 1.15, 10 s 4.26, last 5 s 5.42 kn
+      first 8 s on average: sail fill 0.86, drive 96 N, leeway 61°, board meets the water at 60°, rudder 15° (meets the water at 76°), board and rudder drag 152 N
 
    14: from 25°, 0.5 kn, rudder up to 35°, stall limit   (start 0.5 kn, 25° off the wind)
-      bore away to 40° after 9.4 s; closest to the wind after the first second 28°
-      forward speed 2 / 3 / 4 kn after 6.7 / 8.8 / 10.3 s, 80 % (4.34 kn) after 10.7 s;  at 5 s 1.26, 10 s 3.76, last 5 s 5.42 kn
-      first 8 s on average: sail fill 0.86, drive 89 N, leeway 60°, board meets the water at 59°, rudder 11° (meets the water at 68°), board and rudder drag 145 N
+      bore away to 40° after 7.5 s; closest to the wind after the first second 28°
+      forward speed 2 / 3 / 4 kn after 6.4 / 7.9 / 9.2 s, 80 % (4.34 kn) after 9.7 s;  at 5 s 1.30, 10 s 4.62, last 5 s 5.43 kn
+      first 8 s on average: sail fill 0.86, drive 93 N, leeway 58°, board meets the water at 57°, rudder 11° (meets the water at 70°), board and rudder drag 142 N

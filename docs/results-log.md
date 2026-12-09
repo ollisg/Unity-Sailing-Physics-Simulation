@@ -738,3 +738,31 @@ leeway; the sheeted sail turning a slow boat up is real (`Hand tacks`, `Stuck in
 Possible changes, general (theory, any boat), each behind a switch: fade the downwash as the wake's offset passes the
 board's half span and as the board stalls; stall the foils at the section's effective attack. Neither is tried yet.
 Tests to compare: acceleration probe, tack comparison, helm probe (with a low-wind case), speed test.
+
+### Both fixes tried (2026-12-09, later)
+
+Switches `FoilForces.downwashGeometry` and `sectionStall` (`hydrodynamics.md`, section 6), both on. **Correction to
+the estimate above:** "near 20 to 27° geometric" took the thin-wing slope up to a 14° section angle, which would give
+the section C_L 1.5, more than such a section makes. Stalling where the lift reaches a section maximum of 1.1 (assumed)
+gives 16.7° for the board and 17.2° for the part-wet rudder: a smaller change than estimated, C_L,max 0.9 -> 1.1.
+The downwash fade is also milder near the boat than the table above suggests: at 3 to 4 kn (z about 0.3 m) the rudder
+still meets about 85 % of it.
+
+| Run | Neither (2026-12-08) | Both | Section stall only | Downwash geometry only |
+| --- | --- | --- | --- | --- |
+| Tack comparison | 66.0 %, 3/5 | **85.6 %, 5/5** | 84.4 %, 5/5 | 66.5 %, 4/5 |
+| exit / entry (study 0.92) | 0.73 | 0.83 | 0.81 | 0.75 |
+| back to 80 % (study 7.6 s) | not within window | 8.6 s | 8.8 s | not within window |
+| weather helm before (study 3.3°) | 2.89° | 2.70° | 2.89° | 2.70° |
+
+Acceleration probe (both on; 17.9 kn): from 1 kn at 45°, 80 % of the settled 5.43 kn after 8.2 s (9.1), leeway over
+the first 8 s 23° (27), board and rudder drag 91 N (113). Case 4, stall fixed at 18° (section stall off), shows the
+downwash change alone: 9.1 -> 8.2 s. From 0.5 kn at 25°: bore away to 40° in 6.5 s (7.4), with the stall limit 7.5 s
+(9.4); 80 % after 10.1 s (11.1). Settled speed unchanged. Rudder held by the probe's sailor, binned by boat speed:
+2 to 3 kn 13.1° -> 11.1°, 3 to 4 kn 13.8° -> 13.0°, 5 to 6 kn 0.9° -> 0.8°; the boat also spends less time slow
+(2 to 3 kn rows 339 -> 256).
+
+Steady sailing hardly moves: speed test 94.5 %, 16/17 (same), every leg within 0.01 kn and its rudder within 0.1°;
+hydrodynamics 84.8 %, 9/11 (same). Not run: hydrostatics and sail aerodynamics (no foil flow), helm probe and its
+sweeps, held-boat forces (rudder upright at 1 to 10° stays below both stall angles), tack test, speed variants. The
+section-stall and downwash-only tack runs were made with the switches set in the Inspector, not saved.

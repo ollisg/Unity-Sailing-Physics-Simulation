@@ -358,6 +358,14 @@ Modelling and benchmark changes, in the order they were made. Repository houseke
   7° at 1 to 3 kn, where the board is stalled (28 to 54°) and its wake passes 1 to 4 m to leeward of the rudder; and the
   foils stall at 14° of geometric attack (chosen), which lifting-line theory puts near 20 to 27° for aspect ratio 3.
   Nothing rerun.
+- 2026-12-09 Foils, two switches in `FoilForces` (both on; `hydrodynamics.md` section 6): **Downwash Geometry**, the
+  board's downwash on the rudder × s² / (s² + z²), z = the rudder's distance from the board's wake along the board's
+  lift, s = the board's wet span (theory, a vortex pair); **Section Stall**, the foils stall where their lift reaches
+  the section's maximum, `sectionMaxLift` 1.1 (assumed): 16.7° board, 17.2° part-wet rudder, 14.2° whole rudder (was 14°
+  for all). Tack comparison 66.0 % (3/5) -> **85.6 % (5/5)** (stall only 84.4 %, downwash only 66.5 %); speed test
+  94.5 % (16/17, same, legs within 0.01 kn); hydrodynamics 84.8 % (9/11, same); acceleration probe from 1 kn 80 % after
+  8.2 s (9.1). `HelmProbe`'s rudder stall moment and `AccelProbe`'s fixed-stall cases follow the switch. Not run:
+  hydrostatics, sail aerodynamics, helm probe, held-boat forces, tack test, speed variants.
 
 
 - 2026-12-04 Camera rewritten (`MainCamera`): it now swings round behind the bow (some course over ground, a lead into turns), so it no longer ends up beside or in front of the boat after a tack. The look-ahead is in metres from seconds of travel (2 to 10 m), the distance grows to keep every target on screen, and buoys, start pins and the goal near the boat and ahead are added and faded out automatically. Right mouse drag looks around, scroll zooms. No effect on the physics or tests.

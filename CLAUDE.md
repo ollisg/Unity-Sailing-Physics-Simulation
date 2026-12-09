@@ -55,16 +55,17 @@ Docs: `docs/design-principles.md` (the aims: general physics before a Laser matc
   1 all, 2 hydrostatics, 3 sail aero, 4 both buoyancy modes, 5 hydrodynamics, 6 speed, 7 tack, 8 speed variants
   (7 and 8 ungraded), 9 tack comparison with an ILCA 7 study. Probes and held-boat forces have their own menu items.
 - Do not edit files under `Assets/` while in Play. `Logs/Editor.log` holds an access token: do not print it.
-- Baseline grade (within limit), 2026-12-08, General hull model on the simplified physics hull: hydrostatics 91.9 %
-  (64/67: Cp, Cm, heel moment), sail aero 95.8 % (52/52; tunnel 93.1 %), hydrodynamics 84.8 % (9/11), speed 94.5 %
-  (16/17), tack comparison 66.0 % (3/5). Visual hull as physics hull: 92.5 / 96.0 / 84.2 / 94.0 / 65.7 %. Tank model
-  (visual hull): hydrodynamics 97.3 %, speed 95.3 %, tack 56.0 %.
+- Baseline grade (within limit), 2026-12-09, General hull model on the simplified physics hull, foil section stall and
+  wake geometry on: hydrostatics 91.9 % (64/67: Cp, Cm, heel moment), sail aero 95.8 % (52/52; tunnel 93.1 %),
+  hydrodynamics 84.8 % (9/11), speed 94.5 % (16/17), tack comparison 85.6 % (5/5; 66.0 % before the foil change).
+  2026-12-08, before it: visual hull as physics hull 92.5 / 96.0 / 84.2 / 94.0 / 65.7 %; Tank model (visual hull)
+  hydrodynamics 97.3 %, speed 95.3 %, tack 56.0 %.
 - Most checks are calibration (models were built or fitted from the same data). Do not call it validation.
 - Hull shape is fitted to every hydrostatics check (`Blender/archive/hull_lines_2026-12-07b/`), each near 0.95 of its
   limit. Sailor Reaction (`BoatMassModel`, off): with it on the tack comparison falls (more sideways slide).
 
 ## Open (detail: `docs/open-questions.md`)
-- Speed 2 to 9 % below Day; the graded tack nearly stops and slides sideways; weather helm 3.6° (1.3 to 4.6) against a
+- Speed 2 to 9 % below Day; one ungraded flat tack still nearly stops and slides sideways; weather helm 3.6° (1.3 to 4.6) against a
   weak target; irons and knockdowns by hand; motions in waves unvalidated; the author doubts the 14 kn+ wind results.
 
 ## Working rules

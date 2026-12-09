@@ -457,14 +457,14 @@ public class HelmProbe : MonoBehaviour
         _ => ""
     };
 
-    // The yaw moment the rudder would give at the stall angle at this speed: ½ ρ U² A C_L(14°) x its distance from the
+    // The yaw moment the rudder would give at the stall angle at this speed: ½ ρ U² A C_L(stall start) x its distance from the
     // centre of mass along the hull (U = boat speed along the hull, A = wet area, C_L from the foil's own lift slope).
     float RudderStallMoment(Vector3 com, Vector3 f)
     {
         float U = Mathf.Abs(Vector3.Dot(_rb.GetPointVelocity(_rudder.centreOfPressure), f));
         float area = _rudder.AreaBelow(_rudder.wetFraction);
         float ar = RudderWetAspect();
-        float cl = 2f * Mathf.PI * ar / (ar + 2f) * _foils.stallAngle * Mathf.Deg2Rad;
+        float cl = 2f * Mathf.PI * ar / (ar + 2f) * _foils.StallStartDeg(ar) * Mathf.Deg2Rad;
         return 0.5f * Physical.WaterDensity * U * U * area * cl * Mathf.Abs(Vector3.Dot(_rudder.centreOfPressure - com, f));
     }
 
