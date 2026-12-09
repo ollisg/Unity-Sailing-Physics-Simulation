@@ -42,6 +42,23 @@ public class Seabed : MonoBehaviour
     /// <summary>The seabed in use (enabled, with a baked grid), or null: deep water everywhere.</summary>
     public static Seabed Active { get; private set; }
 
+    /// <summary>Goes up every time the grid is read again (wave refraction is worked out again then).</summary>
+    public int Version { get; private set; }
+    /// <summary>World XZ of the terrain's corner and its extent (m).</summary>
+    public float OriginX => _x0;
+    public float OriginZ => _z0;
+    public float SizeX => _sizeX;
+    public float SizeZ => _sizeZ;
+
+    /// <summary>0 at the terrain's edge rising smoothly to 1 at Edge Fade inside it (1 everywhere without a band).</summary>
+    public float EdgeBlend(float x, float z)
+    {
+        if (edgeFade <= 0f) return 1f;
+        float e = Mathf.Min(Mathf.Min(x - _x0, _x0 + _sizeX - x), Mathf.Min(z - _z0, _z0 + _sizeZ - z));
+        float t = Mathf.Clamp01(e / edgeFade);
+        return t * t * (3f - 2f * t);
+    }
+
     /// <summary>Bottom height used where there is no bottom (outside the terrain): far below any wave's reach.</summary>
     public const float DeepBottom = -10000f;
 
@@ -132,6 +149,7 @@ public class Seabed : MonoBehaviour
         }
         _tex.SetPixelData(_h, 0);
         _tex.Apply(false, false);
+        Version++;
         Active = this;
         PushGlobals();
     }

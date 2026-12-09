@@ -388,6 +388,17 @@ Modelling and benchmark changes, in the order they were made. Repository houseke
   hydrostatics 91.9 % (64/67), sail aerodynamics 95.8 % (52/52, tunnel 93.1 %), hydrodynamics 84.8 % (9/11; head-sea
   push lowest 3.38 → 3.42 kn, run-to-run noise of that case). Grounding checked by eye only (0.75 m of water, board
   down: 2 → 0.3 kn in about 5 s, steady). Not run: speed, tack, tack comparison, speed variants, probes.
+- 2026-12-09 Wave refraction over the seabed (`docs/seabed.md`, switch `GerstnerWaveController > Refraction`, on). New
+  `WaveRefraction` solves each wave's phase over a grid on the terrain (eikonal |∇S| = k(h), fast marching, worker
+  thread): in shallow water the crests close up to the dispersion-relation wavelength, turn to face the shallows and
+  wrap round the island; ray spreading and focusing scale the height by Kr = √(b₀/b) (theory), cut at 2.5 at a focus and
+  smoothed over two cells (both chosen). The shader and the hull's sampling read the same fields (texture array). The
+  breaking cap now sees the sea's energy-weighted Kr. Checked offline against a straight beach (theory): wavenumber
+  within 0.5 % (2.6 % at 1.4 m), direction within 0.5° of Snell's law, Kr within 2 %. In Play the boat sailed in 3.6 m
+  off the island with no errors; wave heights are not compared with any measurement. Not modelled: diffraction,
+  reflection, crossing seas in the lee. Run All (Seabed switched off by the suite): hydrostatics 91.9 % (64/67), sail
+  aerodynamics 95.8 % (52/52, tunnel 93.1 → 93.0 %), hydrodynamics 84.8 % (9/11), unchanged. Not run: speed, tack, tack
+  comparison, speed variants, probes.
 
 
 - 2026-12-04 Camera rewritten (`MainCamera`): it now swings round behind the bow (some course over ground, a lead into turns), so it no longer ends up beside or in front of the boat after a tack. The look-ahead is in metres from seconds of travel (2 to 10 m), the distance grows to keep every target on screen, and buoys, start pins and the goal near the boat and ahead are added and faded out automatically. Right mouse drag looks around, scroll zooms. No effect on the physics or tests.

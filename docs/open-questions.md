@@ -62,7 +62,8 @@ Findings behind each item are in [`results-log.md`](results-log.md); model chang
 
 ## Shallow water (2026-12-09, `seabed.md`)
 
-- Waves keep their open-sea wavelength and direction over the seabed: no refraction, diffraction or reflection.
+- Refraction is geometric optics (first arrival, Kr cut at 2.5 at a focus): no diffraction, reflection or crossing seas in
+  an island's lee. Wave heights over the bottom are not compared with any measurement.
 - The hull's own wave-making and the foils assume deep water; grounding stiffness and friction are chosen, not measured.
 
 ## General hull model
