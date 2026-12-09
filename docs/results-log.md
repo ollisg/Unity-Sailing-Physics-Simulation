@@ -777,3 +777,12 @@ start-up table: about 1100 N·m at 5.5 kn, 1290 at 6.8 kn). Predicted before the
 Found: 4.3° (the speed also fell, 5.52 → 5.31 kn, so the rudder makes less force per degree). A first, fully level
 version broke the upright tows (+35 % at 5 kn); the kept version removes heel only (`hydrodynamics.md`, section 7).
 Not run: hydrostatics, sail aerodynamics, helm sweeps, acceleration probe, held-boat forces, tack test, speed variants.
+
+## 2026-12-09 Seabed and shallow water
+
+Run All with the sample seabed in the scene (the suite switches it off): hydrostatics 91.9 % (64/67), sail aerodynamics
+95.8 % (52/52), hydrodynamics 84.8 % (9/11), the same as the baseline; the head-sea push moved within its usual noise.
+In Play, 7.9 kn of wind, boat placed off the sample beach: shallow tint and a narrow surf band at the waterline, HUD
+depth 1.7 m at 30 m from the shore. Put in 0.75 m with the board down it ran aground (AGROUND), slowed from 2 to 0.3 kn
+in about 5 s and sat steady. Wave heights over the bottom were not measured against data.
+

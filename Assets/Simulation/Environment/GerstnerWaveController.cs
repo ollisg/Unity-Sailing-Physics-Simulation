@@ -172,6 +172,15 @@ public class GerstnerWaveController : MonoBehaviour
     [Tooltip("How quickly breaking hull waves lay down foam.")]
     [Min(0f)] public float hullWaveFoamRate = 8f;
 
+    [Header("Shallow Water (needs an enabled Seabed in the scene)")]
+    [Tooltip("Let the water depth change the waves: they grow as they run into shallow water (shoaling, linear wave theory), " +
+             "the water moves more to and fro than up and down there, and they break where the water is too shallow for them. " +
+             "Off, or no Seabed: open-sea waves everywhere.")]
+    public bool depthEffects = true;
+    [Tooltip("Largest significant wave height as a share of the water depth (depth-limited breaking). 0.6 = Thornton and Guza's " +
+             "surf-zone value (rms height 0.42 x depth) for the significant height.")]
+    [Range(0.3f, 1f)] public float breakingRatio = 0.6f;
+
     [Header("Live Sea State (read-only, overwritten every frame)")]
     [SerializeField, Knots] float liveSeaWindSpeed;
     [SerializeField] float livePeakWavelength;
@@ -708,7 +717,10 @@ public class GerstnerWaveController : MonoBehaviour
         // The shader uses it to skip tessellating patches that are outside the camera view.
         float sumAmp = 0f;
         for (int i = 0; i < _count; i++) sumAmp += _waveA[i].z;
-        float cullMargin = sumAmp * (1f + q) + 0.5f;
+
+        // Shallow water: per wave and depth, how much higher and how much longer-swinging the waves are (see BuildShoalTable)
+        BuildShoalTable();
+        float cullMargin = Mathf.Max(sumAmp, _shoalMaxAmpSum) + Mathf.Max(sumAmp * q, _shoalMaxHorSum) + 0.5f;
 
         liveSeaWindSpeed = _seaSpeed;
         livePeakWavelength = peak;
@@ -729,6 +741,182 @@ public class GerstnerWaveController : MonoBehaviour
         }
 
         RebuildSampling();
+    }
+
+    // ------------------------------------------------------------------
+    // Shallow water (needs a Seabed)
+    //
+    // Each wave keeps its open-sea wavelength, direction and speed (its phase is shared by the whole sea), but its height and
+    // the shape of its orbits change with the local depth h, from linear (Airy) wave theory:
+    //  - shoaling: a wave carries its energy forward at the group velocity cg. In shallow water cg drops, so the energy piles
+    //    up and the wave grows: height factor Ks = sqrt(cg0 / cg) (energy flux kept, waves meeting the depth contours head on,
+    //    no friction). Ks first dips to 0.91 at kh ~ 1.3, then rises without limit as h -> 0,
+    //  - the water near the surface moves coth(kh) times further to and fro than up and down (flat ellipses, not circles),
+    //  - depth-limited breaking: the sea's significant height cannot exceed breakingRatio x h; where it would, every wave is
+    //    scaled down by the same factor (the energy goes into the surf). That share is also handed to the shader as surf foam.
+    // k h comes from the dispersion relation w^2 = g k tanh(k h) with w^2 = g k0 (the open-sea wavenumber k0).
+    // Not modelled (yet): the shorter wavelength and slower speed in shallow water and the turning of the crests towards
+    // the shore (refraction), which need the phase to be integrated over the seabed; friction on the bottom; reflection.
+    //
+    // The factors depend only on the wave and the depth, so they are worked out for 64 depths (closer together in shallow
+    // water) and looked up. The same table drives the water surface on the GPU and the sampling the hull uses.
+    // ------------------------------------------------------------------
+
+    /// <summary>Depths in the shallow-water table (must match SHOAL_BINS in the water shader).</summary>
+    public const int ShoalBins = 64;
+    static readonly int ShoalTableId = Shader.PropertyToID("_ShoalTable");
+    static readonly int ShoalInfoId = Shader.PropertyToID("_ShoalInfo");
+
+    // linear-theory factors, index j * MaxWaves + i (depth bin j, wave i); rebuilt only when the wavenumbers change
+    readonly float[] _ksT = new float[ShoalBins * MaxWaves];    // shoaling coefficient Ks
+    readonly float[] _cothT = new float[ShoalBins * MaxWaves];  // coth(k h)
+    readonly float[] _tableK = new float[MaxWaves];
+    int _tableCount = -1;
+    float _tableDmax = -1f, _tableG = -1f;
+    // final factors with breaking, same index: on the height (and vertical motion) and on the horizontal motion
+    readonly float[] _fa = new float[ShoalBins * MaxWaves], _fh = new float[ShoalBins * MaxWaves];
+    Color[] _shoalPixels;
+    Texture2D _shoalTex;
+    bool _shoalOn;
+    float _shoalDmax, _shoalMaxAmpSum, _shoalMaxHorSum;
+
+    /// <summary>True while a seabed shapes the waves.</summary>
+    public bool ShallowWaterActive => _shoalOn && Seabed.Active != null;
+
+    /// <summary>Water depth (m) under world (x, z) at calm level; +infinity where there is no seabed.</summary>
+    public float DepthAt(float x, float z)
+    {
+        var sb = Seabed.Active;
+        return sb == null ? float.PositiveInfinity : BaseY - sb.BottomY(x, z);
+    }
+
+    /// <summary>Depth of table bin j (m): bins are spaced evenly in sqrt(depth), so the shallow end, where the
+    /// factors change fastest, gets most of them.</summary>
+    float BinDepth(int j, float dmax) { float s = j / (float)(ShoalBins - 1); return dmax * s * s; }
+
+    /// <summary>Linear-theory shoaling coefficient and coth(k h) for a wave whose open-sea k0 h is x0.</summary>
+    static void LinearShoal(double x0, out float ks, out float coth)
+    {
+        if (x0 <= 1e-9) { ks = 0f; coth = 0f; return; }          // dry
+        if (x0 > 12.0) { ks = 1f; coth = 1f; return; }           // deep: tanh(12) = 1 - 8e-11
+        double x = x0 / System.Math.Sqrt(System.Math.Tanh(x0));  // Eckart's estimate of k h, then Newton on x tanh x = x0
+        for (int it = 0; it < 6; it++)
+        {
+            double t = System.Math.Tanh(x);
+            x -= (x * t - x0) / (t + x * (1.0 - t * t));
+        }
+        double th = System.Math.Tanh(x);
+        double n = 0.5 * (1.0 + 2.0 * x / System.Math.Sinh(2.0 * x));   // cg / c
+        ks = (float)(1.0 / System.Math.Sqrt(2.0 * n * th));              // sqrt(cg0 / cg), cg0 = c0 / 2, c / c0 = tanh(kh)
+        coth = (float)System.Math.Min(1.0 / th, 1000.0);
+    }
+
+    void BuildShoalTable()
+    {
+        _shoalOn = depthEffects && Seabed.Active != null;
+        if (!_shoalOn)
+        {
+            Shader.SetGlobalVector(ShoalInfoId, Vector4.zero);
+            _shoalMaxAmpSum = _shoalMaxHorSum = 0f;
+            return;
+        }
+
+        // Deeper than one longest wavelength every wave is a deep-water wave (k h > 2 pi: Ks within 0.01 % of 1).
+        float kMin = float.MaxValue;
+        for (int i = 0; i < _count; i++) if (_waveA[i].w > 0f) kMin = Mathf.Min(kMin, _waveA[i].w);
+        float dmax = Mathf.Clamp(2f * Mathf.PI / kMin, 1f, 1000f);
+
+        bool rebuild = _tableCount != _count || _tableG != gravity || Mathf.Abs(_tableDmax - dmax) > 0.002f * dmax;
+        for (int i = 0; i < _count && !rebuild; i++)
+            if (Mathf.Abs(_tableK[i] - _waveA[i].w) > 0.002f * _waveA[i].w) rebuild = true;
+        if (rebuild)
+        {
+            for (int i = 0; i < _count; i++) _tableK[i] = _waveA[i].w;
+            _tableCount = _count; _tableDmax = dmax; _tableG = gravity;
+            for (int j = 0; j < ShoalBins; j++)
+            {
+                float h = BinDepth(j, dmax);
+                for (int i = 0; i < _count; i++)
+                {
+                    LinearShoal((double)_tableK[i] * h, out float ks, out float coth);
+                    _ksT[j * MaxWaves + i] = ks; _cothT[j * MaxWaves + i] = coth;
+                }
+            }
+        }
+        _shoalDmax = _tableDmax;
+
+        if (_shoalPixels == null) _shoalPixels = new Color[ShoalBins * MaxWaves];
+        float maxAmp = 0f, maxHor = 0f;
+        float gamma = breakingRatio;
+        for (int j = 0; j < ShoalBins; j++)
+        {
+            float h = BinDepth(j, _shoalDmax);
+            int row = j * MaxWaves;
+            // significant height the shoaled sea would have here: 4 x sqrt(sum a^2 / 2)
+            float s2 = 0f;
+            for (int i = 0; i < _count; i++) { float a = _waveA[i].z * _ksT[row + i]; s2 += a * a; }
+            float hs = 4f * Mathf.Sqrt(0.5f * s2);
+            float cap = h <= 0f ? 0f : hs > gamma * h ? gamma * h / hs : 1f;
+            // keep the crests from looping over: the horizontal squeeze sum(Q k a_h) stays within the choppiness
+            float comp = 0f;
+            for (int i = 0; i < _count; i++)
+                comp += _waveB[i].x * _waveA[i].w * _waveA[i].z * _ksT[row + i] * cap * _cothT[row + i];
+            float hq = comp > choppiness && comp > 0f ? choppiness / comp : 1f;
+            float ampSum = 0f, horSum = 0f;
+            for (int i = 0; i < _count; i++)
+            {
+                float fa = _ksT[row + i] * cap, fh = fa * _cothT[row + i] * hq;
+                _fa[row + i] = fa; _fh[row + i] = fh;
+                ampSum += _waveA[i].z * fa; horSum += _waveB[i].x * _waveA[i].z * fh;
+                _shoalPixels[i * ShoalBins + j] = new Color(fa, fh, 1f - cap, 0f);
+            }
+            maxAmp = Mathf.Max(maxAmp, ampSum); maxHor = Mathf.Max(maxHor, horSum);
+        }
+        _shoalMaxAmpSum = maxAmp; _shoalMaxHorSum = maxHor;
+
+        if (_shoalTex == null)
+            _shoalTex = new Texture2D(ShoalBins, MaxWaves, TextureFormat.RGBAFloat, false, true)
+            {
+                name = "ShoalTable", wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear,
+                hideFlags = HideFlags.HideAndDontSave
+            };
+        _shoalTex.SetPixels(_shoalPixels);
+        _shoalTex.Apply(false, false);
+        Shader.SetGlobalTexture(ShoalTableId, _shoalTex);
+        Shader.SetGlobalVector(ShoalInfoId, new Vector4(BaseY, _shoalDmax, ShoalBins, 1f));
+    }
+
+    // Factors for the packed sampling waves at one place (1 = open sea).
+    readonly float[] _fA = new float[MaxWaves], _fH = new float[MaxWaves];
+    readonly int[] _sIdx = new int[MaxWaves];
+    bool _fOnes;
+
+    void LocalFactors(float x, float z)
+    {
+        float u = -1f;
+        if (_shoalOn)
+        {
+            var sb = Seabed.Active;
+            if (sb != null)
+            {
+                float h = BaseY - sb.BottomY(x, z);
+                if (h < _shoalDmax) u = Mathf.Sqrt(Mathf.Max(h, 0f) / _shoalDmax) * (ShoalBins - 1);
+            }
+        }
+        if (u < 0f)
+        {
+            if (!_fOnes) { for (int n = 0; n < _sCount; n++) { _fA[n] = 1f; _fH[n] = 1f; } _fOnes = true; }
+            return;
+        }
+        int j = Mathf.Min((int)u, ShoalBins - 2);
+        float t = u - j;
+        for (int n = 0; n < _sCount; n++)
+        {
+            int a = j * MaxWaves + _sIdx[n], b = a + MaxWaves;
+            _fA[n] = _fa[a] + (_fa[b] - _fa[a]) * t;
+            _fH[n] = _fh[a] + (_fh[b] - _fh[a]) * t;
+        }
+        _fOnes = false;
     }
 
 
@@ -1002,11 +1190,13 @@ public class GerstnerWaveController : MonoBehaviour
             _sDx[n] = a.x; _sDz[n] = a.y; _sK[n] = a.w; _sPh[n] = b.z; _sAmp[n] = a.z;
             _sQ[n] = b.x; _sQax[n] = qa * a.x; _sQaz[n] = qa * a.y;
             _sW[n] = b.y * timeScale;   // d(phase)/dt = -omega * timeScale
+            _sIdx[n] = i; _fA[n] = 1f; _fH[n] = 1f;
             sum += Mathf.Abs(a.z);
             n++;
         }
         _sCount = n;
         _sSumAmp = sum;
+        _fOnes = true;
         System.Array.Copy(_sPh, _sNow, n);
         _phaseTime = Time.time;
         _physStamp = float.NaN;
@@ -1060,6 +1250,7 @@ public class GerstnerWaveController : MonoBehaviour
         float fx = forward.x, fz = forward.z, len = Mathf.Sqrt(fx * fx + fz * fz);
         if (len < 1e-5f) { fx = 1f; fz = 0f; } else { fx /= len; fz /= len; }
         float sx = -fz, sz = fx;
+        LocalFactors(centre.x, centre.z);
         Vector2 p = FindSourcePoint(new Vector2(centre.x, centre.z));
         float su = 0f, sv = 0f, suR = 0f, svR = 0f, suA = 0f, svA = 0f;
         for (int i = 0; i < _sCount; i++)
@@ -1071,7 +1262,7 @@ public class GerstnerWaveController : MonoBehaviour
             if (mean < 1e-4f) continue;
             float phase = kx * p.x + kz * p.y + _sNow[i];
             float s = Mathf.Sin(phase), c = Mathf.Cos(phase);
-            float A = _sAmp[i], w = _sW[i];
+            float A = _sAmp[i] * _fA[i], w = _sW[i];
             float rate = kx * moving.x + kz * moving.z - w;      // phase rate met while moving
             r.height += A * s * mean;
             r.rise += A * c * rate * mean;
@@ -1080,8 +1271,8 @@ public class GerstnerWaveController : MonoBehaviour
             su += au * c; sv += av * c;
             suR -= au * s * rate; svR -= av * s * rate;
             suA -= au * c * rate * rate; svA -= av * c * rate * rate;
-            r.velocity.x += _sQax[i] * s * w * mean;
-            r.velocity.z += _sQaz[i] * s * w * mean;
+            r.velocity.x += _sQax[i] * _fH[i] * s * w * mean;
+            r.velocity.z += _sQaz[i] * _fH[i] * s * w * mean;
             r.velocity.y -= A * c * w * mean;
         }
         r.slopeX = su * fx + sv * sx; r.slopeZ = su * fz + sv * sz;
@@ -1092,12 +1283,13 @@ public class GerstnerWaveController : MonoBehaviour
 
     /// <summary>The highest world Y the sampled surface can reach anywhere: calm level plus the sum of all wave amplitudes (plus 1 mm).
     /// Anything above it is dry, so callers can skip sampling there.</summary>
-    public float SampleCeiling => BaseY + _sSumAmp + 0.001f;
+    public float SampleCeiling => BaseY + (ShallowWaterActive ? Mathf.Max(_sSumAmp, _shoalMaxAmpSum) : _sSumAmp) + 0.001f;
 
     /// <summary>Total displacement of the surface point whose undisplaced XZ position is p.</summary>
     public Vector3 GetDisplacement(Vector2 p)
     {
         SyncClock();
+        LocalFactors(p.x, p.y);
         Vector3 offset = Vector3.zero;
         for (int i = 0; i < _sCount; i++)
         {
@@ -1105,9 +1297,9 @@ public class GerstnerWaveController : MonoBehaviour
             float s = Mathf.Sin(phase);
             float c = Mathf.Cos(phase);
 
-            offset.x += _sQax[i] * c;
-            offset.z += _sQaz[i] * c;
-            offset.y += _sAmp[i] * s;
+            offset.x += _sQax[i] * _fH[i] * c;
+            offset.z += _sQaz[i] * _fH[i] * c;
+            offset.y += _sAmp[i] * _fA[i] * s;
         }
         return offset;
     }
@@ -1126,8 +1318,8 @@ public class GerstnerWaveController : MonoBehaviour
             for (int i = 0; i < _sCount; i++)
             {
                 float c = Mathf.Cos(_sK[i] * (_sDx[i] * gx + _sDz[i] * gz) + _sNow[i]);
-                ox += _sQax[i] * c;
-                oz += _sQaz[i] * c;
+                ox += _sQax[i] * _fH[i] * c;
+                oz += _sQaz[i] * _fH[i] * c;
             }
             gx = target.x - ox;
             gz = target.y - oz;
@@ -1143,12 +1335,13 @@ public class GerstnerWaveController : MonoBehaviour
     public float GetHeight(Vector3 worldPos)
     {
         SyncClock();
+        LocalFactors(worldPos.x, worldPos.z);
         Vector2 p = FindSourcePoint(new Vector2(worldPos.x, worldPos.z));
         float height = 0f;
         for (int i = 0; i < _sCount; i++)
         {
             float phase = _sK[i] * (_sDx[i] * p.x + _sDz[i] * p.y) + _sNow[i];
-            height += _sAmp[i] * Mathf.Sin(phase);
+            height += _sAmp[i] * _fA[i] * Mathf.Sin(phase);
         }
         return BaseY + height;
     }
@@ -1160,6 +1353,7 @@ public class GerstnerWaveController : MonoBehaviour
     public float GetHeightAndNormal(Vector3 worldPos, out Vector3 normal)
     {
         SyncClock();
+        LocalFactors(worldPos.x, worldPos.z);
         Vector2 p = FindSourcePoint(new Vector2(worldPos.x, worldPos.z));
 
         float height = 0f;
@@ -1170,11 +1364,12 @@ public class GerstnerWaveController : MonoBehaviour
             float s = Mathf.Sin(phase);
             float c = Mathf.Cos(phase);
 
-            float ka = _sK[i] * _sAmp[i];
-            height += _sAmp[i] * s;
+            float a = _sAmp[i] * _fA[i];
+            float ka = _sK[i] * a;
+            height += a * s;
             nx += _sDx[i] * ka * c;
             nz += _sDz[i] * ka * c;
-            ny += _sQ[i] * ka * s;
+            ny += _sQ[i] * (_sK[i] * _sAmp[i] * _fH[i]) * s;
         }
 
         normal = new Vector3(-nx, 1f - ny, -nz).normalized;
@@ -1188,6 +1383,7 @@ public class GerstnerWaveController : MonoBehaviour
     public float SampleWater(Vector3 worldPos, out Vector3 velocity)
     {
         SyncClock();
+        LocalFactors(worldPos.x, worldPos.z);
         Vector2 p = FindSourcePoint(new Vector2(worldPos.x, worldPos.z));
         float height = 0f;
         Vector3 v = Vector3.zero;
@@ -1197,10 +1393,11 @@ public class GerstnerWaveController : MonoBehaviour
             float s = Mathf.Sin(phase);
             float c = Mathf.Cos(phase);
             float w = _sW[i];
-            height += _sAmp[i] * s;
-            v.x += _sQax[i] * s * w;
-            v.z += _sQaz[i] * s * w;
-            v.y += -_sAmp[i] * c * w;
+            float a = _sAmp[i] * _fA[i], fh = _fH[i];
+            height += a * s;
+            v.x += _sQax[i] * fh * s * w;
+            v.z += _sQaz[i] * fh * s * w;
+            v.y += -a * c * w;
         }
         velocity = v;
         return BaseY + height;

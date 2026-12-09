@@ -47,6 +47,7 @@ public class BoatTestSuite : MonoBehaviour
     }
 
     HullBuoyancy _hull; Rigidbody _rb; BoomRig _rig; SailorPose _sailor; BoatMassModel _mass;
+    Seabed _seabed;
     WeatherController _weather; GerstnerWaveController _sea; BoatControls _controls; FoilForces _foils; Windage _windage;
     BuoyancyTest _buoy; SailWindTest _aero; HydroTest _hydro; SpeedTest _speed; TackTest _tack;
     Env _env; Result _cur; int _violations;
@@ -108,6 +109,8 @@ public class BoatTestSuite : MonoBehaviour
         _origFlat = _rig != null ? _rig.wing.flat : 1f; _origTwist = _rig != null ? _rig.wing.twist : 0f;
         _foils = GetComponent<FoilForces>(); _origBoardUp = _foils != null ? _foils.boardUp : 0f;
         _origInertia = _mass != null ? _mass.inertiaScale : 1f;
+        // the tests are for open water: a seabed would change the waves and could put the boat aground
+        _seabed = Seabed.Active; if (_seabed != null) _seabed.enabled = false;
         _windage = GetComponent<Windage>(); _origWindage = _windage != null && _windage.apply;
         _origControls = _controls != null && _controls.enabled;
         if (_controls != null) _controls.enabled = false;   // no keyboard / wind-dial input while the tests run
@@ -332,6 +335,7 @@ public class BoatTestSuite : MonoBehaviour
         if (_hydro != null) _hydro.Restore();
         if (_tack != null) _tack.Restore();
         if (_weather != null) _weather.SetWind(_origSpeed, _origDir);
+        if (_seabed != null) { _seabed.enabled = true; _seabed = null; }
         if (_sea != null) { _sea.forceFlatSea = _origFlatSea; _sea.SnapToWeather(); }   // the editor's sea is back at once
         if (_hull != null) _hull.flatWater = _origFlatHull;
         if (_rb != null) _rb.isKinematic = _origKin;
