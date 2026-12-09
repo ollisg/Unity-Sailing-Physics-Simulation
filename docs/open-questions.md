@@ -9,9 +9,13 @@ Findings behind each item are in [`results-log.md`](results-log.md); model chang
 - Wind drag on hull, mast and sailor is a third to half of the sail's drive upwind. It follows Day's own method, so it
   is not the gap to Day by itself. Hull topsides are half of it. Hull wind drag by cross flow (a diagnostic variant)
   gives +0.16 kn at 9 kn and +0.45 kn at 15 kn: the two laws bracket the hull's share.
-- Reaching in 12 kn at 120° the sim is 26 % below the measured 8.2 kn (the measurement had waves), and slower than at 90°.
-- Planing legs (15 and 18 kn of wind) reach 9.5 to 10.1 kn with the bow up only 0.3 to 1.2° (tank: 2.9 to 3.2° at 8 to
-  9 kn). The test sailor does not move aft as sailors do.
+- Reaching in 12 kn at 120° the sim is 25 % below the measured 8.2 kn (the measurement had waves), and slower than at 90°.
+  The sailor sitting aft gives +0.22 kn (2026-12-09), not the gap.
+- Planing legs (15 and 18 kn of wind) reach 9.1 to 10.3 kn with the bow up only 0.1 to 0.2° (tank: 2.9 to 3.2° at 8 to
+  9 kn). Moving the test sailor 0.45 m aft (speed variant, 2026-12-09) raises it to 1.1 to 1.2° and changes the speed by
+  less than 0.1 kn, so the seat is not the main cause; planing lift and the sail's bow-down moment are left.
+- Sitting 0.3 m forward in 6 and 9 kn upwind makes the boat 0.05 and 0.10 kn slower (2026-12-09), so it does not
+  explain the 6 kn gap (−13 %).
 - The author doubts the speeds in 14 kn of wind and more (10 kn and more of boat speed); the cause is not separated.
 
 ## Tacking

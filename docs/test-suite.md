@@ -131,8 +131,10 @@ upwind, 15 % downwind), plus "course held" requirements. On-water measurements (
 they are in waves and far above both Day and the sim downwind. Reaching legs have no graded reference. Reference rows:
 `ReferenceData/ilca_speed_reference.csv` (read from figures, about ±0.1 kn).
 
-**Speed variants** (flag 8, ungraded): three legs again with one assumption changed at a time (no wind drag, hull
-cross-flow wind drag, more heel, no yaw top-up, no mast bend, depowering with the sheet alone).
+**Speed variants** (flag 8, ungraded): some legs again with one assumption changed at a time (no wind drag, hull
+cross-flow wind drag, more heel, no yaw top-up, no mast bend, depowering with the sheet alone, the sailor 0.3 m forward
+upwind in 6 and 9 kn, the sailor 0.45 m aft on the four reaches in 12 kn and more). A leg whose wind differs from the
+last one sailed starts afresh in its own wind. About 12.5 min (748 s, 2026-12-09).
 
 ### Tack comparison (`TackTest`, flag 9)
 

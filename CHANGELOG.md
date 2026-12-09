@@ -426,6 +426,12 @@ Modelling and benchmark changes, in the order they were made. Repository houseke
   comparison. Time saved (Editor PerfProbe, old against new code): hull step 1.44 → 0.63 ms, main thread 4.05 → 3.50 ms
   per frame; measured with the probe's boat knocked down, so an upright boat saves less.
 
+- 2026-12-09 Speed variants: two new ones move the test sailor along the boat (0.3 m forward upwind in 6 and 9 kn,
+  0.45 m aft on the reaches in 12, 15 and 18 kn; chosen distances), and the variants table shows the trim. Fixed: a
+  variant that skipped the leg setting a new wind sailed in the previous wind; a leg now sets its wind whenever it
+  differs from the last one (the graded speed test runs its legs in order and is unchanged). Results
+  (`docs/results-log.md`): forward 0.05 and 0.10 kn slower; aft bow up 1.0 to 1.2° more (planing legs 1.1 to 1.2°
+  against the tank's 3°), speed −0.06 to +0.22 kn. No model physics changed; graded tests not rerun (no model change).
 
 - 2026-12-04 Camera rewritten (`MainCamera`): it now swings round behind the bow (some course over ground, a lead into turns), so it no longer ends up beside or in front of the boat after a tack. The look-ahead is in metres from seconds of travel (2 to 10 m), the distance grows to keep every target on screen, and buoys, start pins and the goal near the boat and ahead are added and faded out automatically. Right mouse drag looks around, scroll zooms. No effect on the physics or tests.
 
