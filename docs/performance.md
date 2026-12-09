@@ -118,7 +118,12 @@ bloom and cloth nothing measurable.
 - 2026-12-09, partly done: in Plane mode the columns' wave lookups were only used for their water velocity (the fitted
   plane gives the height). Dry columns are now skipped, and under the General hull model so are wet columns that need no
   velocity. With 138 columns and up to 128 bow-wave sources, almost every wet column still needs one, so the saving is
-  mostly the dry columns (not measured). The forces are the same as before.
+  mostly the dry columns. The forces are the same as before. Measured in the Editor (PerfProbe `baseline`, 20 s, 1000
+  physics steps, old code then new): `Sailing.Hull.Fixed` 1.44 → 0.63 ms per physics step, all FixedUpdate scripts
+  4.0 → 2.7 ms, main thread 4.05 → 3.50 ms per frame, 134 → 145 fps. Caveat: in both runs the probe's boat was knocked
+  down (heel rms 68° and 53°, 1.8 kn), so many columns were dry. An upright boat saves less, not measured.
+- The probe's autopilot no longer holds the boat upright (2026-12-09: heel rms 53 to 68° at 6 m/s on a beam reach). Its
+  numbers are still comparable between code versions, but not with an upright boat. Not investigated.
 - Batch the hull column water samples on one Burst job (`HullBuoyancy` plane mode samples 160 points for drag): about 0.9 ms off
   each physics step.
 - Replace the IMGUI HUD with UI Toolkit, or draw its static layers once: about 0.5 ms per frame and no per frame garbage.
