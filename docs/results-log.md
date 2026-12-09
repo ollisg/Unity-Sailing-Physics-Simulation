@@ -786,3 +786,14 @@ In Play, 7.9 kn of wind, boat placed off the sample beach: shallow tint and a na
 depth 1.7 m at 30 m from the shore. Put in 0.75 m with the board down it ran aground (AGROUND), slowed from 2 to 0.3 kn
 in about 5 s and sat steady. Wave heights over the bottom were not measured against data.
 
+## 2026-12-09 Wave refraction
+
+The solver (`WaveRefraction`) was checked outside Unity. Straight beach, depth 20 → 1 m over 640 m, 6 s wave at 45°,
+129 × 129 grid: wavenumber within 0.5 % of the dispersion relation (2.6 % at 1.4 m), crest direction within 0.5° of
+Snell's law, refraction factor within 2 % of √(cos θ₀ / cos θ) (it was 10 % high until the ray integration stopped
+reading the node's own unset value). Sample island, 13.7 m wave from the south: crests turn to face each shore, the lee
+20 m off the north shore gets waves running south at Kr 0.28, 180 m off the open-sea heading and height are back.
+Where the two wrapped fronts meet in the lee, the phase slope gave 0.63 k₀ instead of about 2.3 k₀, so the wavenumber
+is now taken from the dispersion relation and only the direction from the phase. 6 ms per wave at 128 × 128.
+In Play (7.9 kn of wind) the boat sailed in 3.6 m of water south of the island with no errors. Run All unchanged
+(hydrostatics 91.9 %, sail aerodynamics 95.8 %, tunnel 93.0 %, hydrodynamics 84.8 %); the suite switches the Seabed off.

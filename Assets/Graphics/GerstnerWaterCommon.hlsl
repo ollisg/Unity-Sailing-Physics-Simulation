@@ -76,9 +76,18 @@ float4 _GerstnerWaveB[MAX_WAVES];
 // _SeabedTex: bottom world Y per terrain sample. _SeabedParams: xy = world XZ of the first sample, zw = 1 / extent.
 // _SeabedLook: x = 1 / shallow colour depth, y = surf foam, z = samples per side, w = 1 when on.
 // _ShoalTable: x = depth bin (sqrt-spaced up to _ShoalInfo.y), y = wave; r = factor on the height, g = on the horizontal
-// motion, b = share of the sea broken on the depth. _ShoalInfo: x = calm water Y, y = deepest bin (m), z = bins, w = 1 when on.
+// motion (both before breaking), b = breakingRatio x depth / significant height of the shoaled sea (breaking cap =
+// min(1, b / refraction rms)). _ShoalInfo: x = calm water Y, y = deepest bin (m), z = bins, w = 1 when on.
+// Refraction (WaveRefraction): _RefrTex slice i = wave i over the refraction grid: r = phase offset from the open-sea
+// plane wave (rad), gb = local wavevector (rad/m), a = refraction height factor Kr. _RefrKr: energy-weighted rms of Kr.
+// _RefrParams: xy = world XZ of node (0, 0), zw = 1 / grid extent. _RefrInfo: x = 1 when on, y = nodes per side.
+// A wave uses its slice only when _GerstnerWaveB[i].w = 1 (its field is ready).
 TEXTURE2D(_SeabedTex);
 TEXTURE2D(_ShoalTable);
+TEXTURE2D_ARRAY(_RefrTex);
+TEXTURE2D(_RefrKr);
+float4 _RefrParams;
+float4 _RefrInfo;
 SAMPLER(sampler_seabed_linear_clamp);
 float4 _SeabedParams;
 float4 _SeabedLook;
@@ -111,7 +120,8 @@ float ShoalColumn(float2 p, out float2 shallow)
     if (depth >= _ShoalInfo.y) return -1.0;
     float bins = _ShoalInfo.z;
     float u = (sqrt(max(depth, 0.0) / _ShoalInfo.y) * (bins - 1.0) + 0.5) / bins;
-    shallow.y = SAMPLE_TEXTURE2D_LOD(_ShoalTable, sampler_seabed_linear_clamp, float2(u, 0.5 / MAX_WAVES), 0).b;
+    float r = SAMPLE_TEXTURE2D_LOD(_ShoalTable, sampler_seabed_linear_clamp, float2(u, 0.5 / MAX_WAVES), 0).b;
+    shallow.y = r;   // turned into the breaking share by GerstnerWaves (needs the refraction rms)
     return u;
 }
 
@@ -126,6 +136,23 @@ float ShoalColumn(float2 p, out float2 shallow)
 float3 GerstnerWaves(float2 p, float t, out float3 normal, out float crest, out float2 shallow)
 {
     float shoalU = ShoalColumn(p, shallow);
+
+    // refraction grid coordinate (or -1 outside it / off)
+    float2 refrUV = -1.0;
+    float cap = 1.0;
+    if (_RefrInfo.x > 0.5)
+    {
+        float2 rel = (p - _RefrParams.xy) * _RefrParams.zw;
+        if (all(rel >= 0.0) && all(rel <= 1.0))
+            refrUV = (rel * (_RefrInfo.y - 1.0) + 0.5) / _RefrInfo.y;
+    }
+    if (shoalU >= 0.0)
+    {
+        float krRms = refrUV.x >= 0.0 ? SAMPLE_TEXTURE2D_LOD(_RefrKr, sampler_seabed_linear_clamp, refrUV, 0).r : 1.0;
+        cap = min(1.0, shallow.y / max(krRms, 1e-3));
+        shallow.y = 1.0 - cap;
+    }
+    else shallow.y = 0.0;
 
     float3 offset = 0;
     float2 nxz = 0;
@@ -152,17 +179,27 @@ float3 GerstnerWaves(float2 p, float t, out float3 normal, out float crest, out 
         if (amp * k < 5e-4) continue;
 
         float phase = k * dot(d, p) - w * t + b.z;
-        float s, c;
-        sincos(phase, s, c);
 
         // shallow water: height and horizontal swing of this wave at this depth (linear theory, see GerstnerWaveController)
         float ampH = amp;
         if (shoalU >= 0.0)
         {
             float2 f = SAMPLE_TEXTURE2D_LOD(_ShoalTable, sampler_seabed_linear_clamp, float2(shoalU, (i + 0.5) / MAX_WAVES), 0).rg;
-            ampH = amp * f.y;
-            amp *= f.x;
+            ampH = amp * f.y * cap;
+            amp *= f.x * cap;
         }
+        // refraction: bent crests (phase offset), local wavevector and the ray-tube height factor
+        if (refrUV.x >= 0.0 && b.w > 0.5)
+        {
+            float4 r = SAMPLE_TEXTURE2D_ARRAY_LOD(_RefrTex, sampler_seabed_linear_clamp, refrUV, i, 0);
+            phase += r.r;
+            float2 kv = r.gb;
+            k = max(length(kv), 1e-6);
+            d = kv / k;
+            amp *= r.a; ampH *= r.a;
+        }
+        float s, c;
+        sincos(phase, s, c);
 
         offset.xz += Q * ampH * d * c;
         offset.y  += amp * s;

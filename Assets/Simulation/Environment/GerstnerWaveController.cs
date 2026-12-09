@@ -180,6 +180,12 @@ public class GerstnerWaveController : MonoBehaviour
     [Tooltip("Largest significant wave height as a share of the water depth (depth-limited breaking). 0.6 = Thornton and Guza's " +
              "surf-zone value (rms height 0.42 x depth) for the significant height.")]
     [Range(0.3f, 1f)] public float breakingRatio = 0.6f;
+    [Tooltip("Bend the crests over the seabed (refraction): waves slow down and shorten in shallow water, turn to face the " +
+             "shallows, wrap round an island and grow where they converge. Worked out per wave on a grid over the terrain " +
+             "(eikonal equation, on a worker thread). Off: each wave keeps its open-sea direction and wavelength.")]
+    public bool refraction = true;
+    [Tooltip("Refraction grid nodes per side over the terrain.")]
+    [Range(32, 256)] public int refractionResolution = 128;
 
     [Header("Live Sea State (read-only, overwritten every frame)")]
     [SerializeField, Knots] float liveSeaWindSpeed;
@@ -399,6 +405,11 @@ public class GerstnerWaveController : MonoBehaviour
     {
         DisableFoamMap();
         DisableHullWaves();
+        Shader.SetGlobalVector(RefrInfoId, Vector4.zero);
+        if (_rfTex != null) { DestroyImmediate(_rfTex); _rfTex = null; }
+        if (_rfKrTex != null) { DestroyImmediate(_rfKrTex); _rfKrTex = null; }
+        _refr = null; _refrJob = null; _rfDirty = false;
+        for (int i = 0; i < MaxWaves; i++) { _rf[i] = null; _rfValid[i] = false; }
     }
 
     /// <summary>
@@ -684,7 +695,7 @@ public class GerstnerWaveController : MonoBehaviour
             _phase[i] = Mathf.Repeat(_phase[i] - omega * simDt, 2f * Mathf.PI);
 
             _waveA[i] = new Vector4(Mathf.Cos(rad), Mathf.Sin(rad), amp, k);
-            _waveB[i] = new Vector4(0f, omega, _phase[i], 0f);
+            _waveB[i] = new Vector4(0f, omega, _phase[i], _rfValid[i] && refraction ? 1f : 0f);   // w: refraction field ready
             sumA2 += amp * amp;
         }
         _anglesReady = true;
@@ -720,6 +731,7 @@ public class GerstnerWaveController : MonoBehaviour
 
         // Shallow water: per wave and depth, how much higher and how much longer-swinging the waves are (see BuildShoalTable)
         BuildShoalTable();
+        UpdateRefraction();
         float cullMargin = Mathf.Max(sumAmp, _shoalMaxAmpSum) + Mathf.Max(sumAmp * q, _shoalMaxHorSum) + 0.5f;
 
         liveSeaWindSpeed = _seaSpeed;
@@ -755,8 +767,8 @@ public class GerstnerWaveController : MonoBehaviour
     //  - depth-limited breaking: the sea's significant height cannot exceed breakingRatio x h; where it would, every wave is
     //    scaled down by the same factor (the energy goes into the surf). That share is also handed to the shader as surf foam.
     // k h comes from the dispersion relation w^2 = g k tanh(k h) with w^2 = g k0 (the open-sea wavenumber k0).
-    // Not modelled (yet): the shorter wavelength and slower speed in shallow water and the turning of the crests towards
-    // the shore (refraction), which need the phase to be integrated over the seabed; friction on the bottom; reflection.
+    // Refraction (the crests turning, shortening and slowing) is worked out separately per wave (WaveRefraction) and
+    // multiplies in its own height factor Kr. Not modelled: diffraction, reflection, friction on the bottom.
     //
     // The factors depend only on the wave and the depth, so they are worked out for 64 depths (closer together in shallow
     // water) and looked up. The same table drives the water surface on the GPU and the sampling the hull uses.
@@ -773,8 +785,10 @@ public class GerstnerWaveController : MonoBehaviour
     readonly float[] _tableK = new float[MaxWaves];
     int _tableCount = -1;
     float _tableDmax = -1f, _tableG = -1f;
-    // final factors with breaking, same index: on the height (and vertical motion) and on the horizontal motion
+    // same index: on the height (Ks) and on the horizontal motion (Ks coth hq); breaking is applied per point from _tr
     readonly float[] _fa = new float[ShoalBins * MaxWaves], _fh = new float[ShoalBins * MaxWaves];
+    // per depth bin: breakingRatio x h / (significant height of the shoaled sea), the cap is min(1, _tr / KrRms)
+    readonly float[] _tr = new float[ShoalBins];
     Color[] _shoalPixels;
     Texture2D _shoalTex;
     bool _shoalOn;
@@ -856,7 +870,9 @@ public class GerstnerWaveController : MonoBehaviour
             float s2 = 0f;
             for (int i = 0; i < _count; i++) { float a = _waveA[i].z * _ksT[row + i]; s2 += a * a; }
             float hs = 4f * Mathf.Sqrt(0.5f * s2);
-            float cap = h <= 0f ? 0f : hs > gamma * h ? gamma * h / hs : 1f;
+            float r = h <= 0f ? 0f : hs > 1e-6f ? Mathf.Min(gamma * h / hs, 1000f) : 1000f;
+            _tr[j] = r;
+            float cap = Mathf.Min(1f, r);
             // keep the crests from looping over: the horizontal squeeze sum(Q k a_h) stays within the choppiness
             float comp = 0f;
             for (int i = 0; i < _count; i++)
@@ -865,14 +881,15 @@ public class GerstnerWaveController : MonoBehaviour
             float ampSum = 0f, horSum = 0f;
             for (int i = 0; i < _count; i++)
             {
-                float fa = _ksT[row + i] * cap, fh = fa * _cothT[row + i] * hq;
-                _fa[row + i] = fa; _fh[row + i] = fh;
-                ampSum += _waveA[i].z * fa; horSum += _waveB[i].x * _waveA[i].z * fh;
-                _shoalPixels[i * ShoalBins + j] = new Color(fa, fh, 1f - cap, 0f);
+                float ks = _ksT[row + i], g = ks * _cothT[row + i] * hq;
+                _fa[row + i] = ks; _fh[row + i] = g;
+                ampSum += _waveA[i].z * ks * cap; horSum += _waveB[i].x * _waveA[i].z * g * cap;
+                _shoalPixels[i * ShoalBins + j] = new Color(ks, g, r, 0f);
             }
             maxAmp = Mathf.Max(maxAmp, ampSum); maxHor = Mathf.Max(maxHor, horSum);
         }
-        _shoalMaxAmpSum = maxAmp; _shoalMaxHorSum = maxHor;
+        float krMax = RefractionActive ? WaveRefraction.MaxKr : 1f;   // focusing can lift a wave this much more
+        _shoalMaxAmpSum = maxAmp * krMax; _shoalMaxHorSum = maxHor * krMax;
 
         if (_shoalTex == null)
             _shoalTex = new Texture2D(ShoalBins, MaxWaves, TextureFormat.RGBAFloat, false, true)
@@ -890,9 +907,14 @@ public class GerstnerWaveController : MonoBehaviour
     readonly float[] _fA = new float[MaxWaves], _fH = new float[MaxWaves];
     readonly int[] _sIdx = new int[MaxWaves];
     bool _fOnes;
+    // Refracted waves at that place (used when _rHere): phase offset + clock, local wavevector and direction, amplitudes.
+    readonly float[] _rPh = new float[MaxWaves], _rKx = new float[MaxWaves], _rKz = new float[MaxWaves], _rKl = new float[MaxWaves];
+    readonly float[] _rA = new float[MaxWaves], _rHx = new float[MaxWaves], _rHz = new float[MaxWaves], _rH = new float[MaxWaves];
+    bool _rHere;
 
     void LocalFactors(float x, float z)
     {
+        _rHere = false;
         float u = -1f;
         if (_shoalOn)
         {
@@ -903,22 +925,290 @@ public class GerstnerWaveController : MonoBehaviour
                 if (h < _shoalDmax) u = Mathf.Sqrt(Mathf.Max(h, 0f) / _shoalDmax) * (ShoalBins - 1);
             }
         }
-        if (u < 0f)
+        bool inGrid = RefractionActive && RefrCell(x, z, out _, out _, out _, out _);
+        if (u < 0f && !inGrid)
         {
             if (!_fOnes) { for (int n = 0; n < _sCount; n++) { _fA[n] = 1f; _fH[n] = 1f; } _fOnes = true; }
             return;
         }
-        int j = Mathf.Min((int)u, ShoalBins - 2);
-        float t = u - j;
+        _fOnes = false;
+        float krRms = inGrid ? RefrKrRms(x, z) : 1f;
+        if (u >= 0f)
+        {
+            int j = Mathf.Min((int)u, ShoalBins - 2);
+            float t = u - j;
+            float r = _tr[j] + (_tr[j + 1] - _tr[j]) * t;
+            float cap = Mathf.Min(1f, r / Mathf.Max(krRms, 1e-3f));
+            for (int n = 0; n < _sCount; n++)
+            {
+                int a = j * MaxWaves + _sIdx[n], b = a + MaxWaves;
+                _fA[n] = (_fa[a] + (_fa[b] - _fa[a]) * t) * cap;
+                _fH[n] = (_fh[a] + (_fh[b] - _fh[a]) * t) * cap;
+            }
+        }
+        else for (int n = 0; n < _sCount; n++) { _fA[n] = 1f; _fH[n] = 1f; }
+        if (!inGrid) return;
+
+        RefrCell(x, z, out int c, out float tx, out float tz, out int nN);
         for (int n = 0; n < _sCount; n++)
         {
-            int a = j * MaxWaves + _sIdx[n], b = a + MaxWaves;
-            _fA[n] = _fa[a] + (_fa[b] - _fa[a]) * t;
-            _fH[n] = _fh[a] + (_fh[b] - _fh[a]) * t;
+            int i = _sIdx[n];
+            float psi = 0f, kx = _sK[n] * _sDx[n], kz = _sK[n] * _sDz[n], kr = 1f;
+            float[] f = _rfValid[i] ? _rf[i] : null;
+            if (f != null)
+            {
+                int c00 = c * 4, c10 = c00 + 4, c01 = c00 + nN * 4, c11 = c01 + 4;
+                float w00 = (1f - tx) * (1f - tz), w10 = tx * (1f - tz), w01 = (1f - tx) * tz, w11 = tx * tz;
+                psi = f[c00] * w00 + f[c10] * w10 + f[c01] * w01 + f[c11] * w11;
+                kx = f[c00 + 1] * w00 + f[c10 + 1] * w10 + f[c01 + 1] * w01 + f[c11 + 1] * w11;
+                kz = f[c00 + 2] * w00 + f[c10 + 2] * w10 + f[c01 + 2] * w01 + f[c11 + 2] * w11;
+                kr = f[c00 + 3] * w00 + f[c10 + 3] * w10 + f[c01 + 3] * w01 + f[c11 + 3] * w11;
+            }
+            float kl = Mathf.Sqrt(kx * kx + kz * kz);
+            float nx = kl > 1e-6f ? kx / kl : _sDx[n], nz = kl > 1e-6f ? kz / kl : _sDz[n];
+            float A = _sAmp[n] * _fA[n] * kr, H = _sQ[n] * _sAmp[n] * _fH[n] * kr;
+            _rPh[n] = psi + _sNow[n];
+            _rKx[n] = kx; _rKz[n] = kz; _rKl[n] = kl;
+            _rA[n] = A; _rH[n] = H; _rHx[n] = H * nx; _rHz[n] = H * nz;
         }
-        _fOnes = false;
+        _rHere = true;
     }
 
+    // ------------------------------------------------------------------
+    // Refraction (WaveRefraction): one phase field per wave over the terrain, solved on a worker thread whenever a wave's
+    // wavenumber or heading has moved on, and used by the shader and the sampling below.
+    // ------------------------------------------------------------------
+
+    static readonly int RefrTexId = Shader.PropertyToID("_RefrTex");
+    static readonly int RefrKrId = Shader.PropertyToID("_RefrKr");
+    static readonly int RefrParamsId = Shader.PropertyToID("_RefrParams");
+    static readonly int RefrInfoId = Shader.PropertyToID("_RefrInfo");
+
+    WaveRefraction _refr;
+    int _refrVersion = -1, _refrGen;
+    readonly float[][] _rf = new float[MaxWaves][];
+    readonly bool[] _rfValid = new bool[MaxWaves];
+    readonly float[] _rfK = new float[MaxWaves], _rfHead = new float[MaxWaves];
+    float[] _krRms;
+    System.Threading.Tasks.Task<(int gen, int[] waves, float[] k, float[] head, float[][] fields)> _refrJob;
+    Texture2DArray _rfTex;
+    Texture2D _rfKrTex;
+    bool _rfDirty;
+
+    /// <summary>True while wave refraction over a seabed is on and its grid is built.</summary>
+    public bool RefractionActive => refraction && _shoalOn && _refr != null && Seabed.Active != null && Seabed.Active.Version == _refrVersion;
+
+    /// <summary>Cell (lower-left node index) and position inside it for world (x, z); false outside the grid.</summary>
+    bool RefrCell(float x, float z, out int c, out float tx, out float tz, out int n)
+    {
+        var g = _refr; n = g.N;
+        float fx = (x - g.X0) / g.Dx, fz = (z - g.Z0) / g.Dz;
+        c = 0; tx = tz = 0f;
+        if (fx < 0f || fz < 0f || fx >= n - 1 || fz >= n - 1) return false;
+        int i = (int)fx, j = (int)fz;
+        tx = fx - i; tz = fz - j; c = j * n + i;
+        return true;
+    }
+
+    float RefrKrRms(float x, float z)
+    {
+        if (_krRms == null || !RefrCell(x, z, out int c, out float tx, out float tz, out int n)) return 1f;
+        return (_krRms[c] * (1f - tx) + _krRms[c + 1] * tx) * (1f - tz) + (_krRms[c + n] * (1f - tx) + _krRms[c + n + 1] * tx) * tz;
+    }
+
+    void UpdateRefraction()
+    {
+        var sb = Seabed.Active;
+        if (!refraction || !_shoalOn || sb == null)
+        {
+            Shader.SetGlobalVector(RefrInfoId, Vector4.zero);
+            return;
+        }
+        int res = Mathf.Clamp(refractionResolution, 32, 256);
+        if (_refr == null || _refrVersion != sb.Version || _refr.N != res) BuildRefractionGrid(sb, res);
+
+        // collect a finished job
+        if (_refrJob != null && _refrJob.IsCompleted)
+        {
+            if (_refrJob.Status == System.Threading.Tasks.TaskStatus.RanToCompletion)
+            {
+                var r = _refrJob.Result;
+                if (r.gen == _refrGen)
+                {
+                    for (int q = 0; q < r.waves.Length; q++)
+                    {
+                        int i = r.waves[q];
+                        _rf[i] = r.fields[q]; _rfK[i] = r.k[q]; _rfHead[i] = r.head[q];
+                        // still the same wave (its heading has not moved on while the job ran)?
+                        _rfValid[i] = Mathf.Abs(Mathf.DeltaAngle(_heading[i], r.head[q])) < 0.5f;
+                    }
+                    _rfDirty = true;
+                }
+            }
+            else if (_refrJob.Exception != null) Debug.LogException(_refrJob.Exception);
+            _refrJob = null;
+        }
+
+        // a wave born on a new heading must not use its old field
+        for (int i = 0; i < _count; i++)
+            if (_rfValid[i] && Mathf.Abs(Mathf.DeltaAngle(_heading[i], _rfHead[i])) >= 0.5f) { _rfValid[i] = false; _rfDirty = true; }
+
+        // start a job for every wave whose field is missing or was made for a wavenumber more than 1 % away
+        if (_refrJob == null)
+        {
+            var list = new List<int>();
+            for (int i = 0; i < _count; i++)
+                if (_rf[i] == null || !_rfValid[i] || Mathf.Abs(_rfK[i] - _waveA[i].w) > 0.01f * _waveA[i].w) list.Add(i);
+            if (list.Count > 0)
+            {
+                int m = list.Count, gen = _refrGen;
+                var waves = list.ToArray(); var ks = new float[m]; var heads = new float[m];
+                var dx = new float[m]; var dz = new float[m];
+                for (int q = 0; q < m; q++)
+                {
+                    int i = waves[q];
+                    ks[q] = _waveA[i].w; heads[q] = _heading[i]; dx[q] = _waveA[i].x; dz[q] = _waveA[i].y;
+                }
+                var grid = _refr;
+                _refrJob = System.Threading.Tasks.Task.Run(() =>
+                {
+                    var fields = new float[m][];
+                    for (int q = 0; q < m; q++) fields[q] = grid.Solve(ks[q], dx[q], dz[q]);
+                    return (gen, waves, ks, heads, fields);
+                });
+            }
+        }
+
+        if (_rfDirty) UploadRefraction();
+        var g2 = _refr;
+        Shader.SetGlobalVector(RefrParamsId, new Vector4(g2.X0, g2.Z0, 1f / (g2.Dx * (g2.N - 1)), 1f / (g2.Dz * (g2.N - 1))));
+        Shader.SetGlobalVector(RefrInfoId, new Vector4(_rfTex != null ? 1f : 0f, g2.N, 0f, 0f));
+    }
+
+    void BuildRefractionGrid(Seabed sb, int n)
+    {
+        float dx = sb.SizeX / (n - 1), dz = sb.SizeZ / (n - 1);
+        var depth = new float[n * n]; var edge = new float[n * n];
+        for (int j = 0; j < n; j++)
+        for (int i = 0; i < n; i++)
+        {
+            float x = sb.OriginX + i * dx, z = sb.OriginZ + j * dz;
+            depth[j * n + i] = BaseY - sb.BottomY(x, z);
+            edge[j * n + i] = sb.EdgeBlend(x, z);
+        }
+        _refr = new WaveRefraction(n, sb.OriginX, sb.OriginZ, dx, dz, depth, edge);
+        _refrVersion = sb.Version;
+        _refrGen++;   // results of a job on the old grid are dropped
+        for (int i = 0; i < MaxWaves; i++) { _rf[i] = null; _rfValid[i] = false; }
+        _krRms = null;
+        _rfDirty = true;
+    }
+
+    // Uploads the fields and the energy-weighted refraction factor sqrt(sum a^2 Kr^2 / sum a^2), which the breaking cap uses.
+    void UploadRefraction()
+    {
+        _rfDirty = false;
+        int n = _refr.N, nn = n * n, slices = Mathf.Max(_count, 1);
+        var rms = new float[nn];
+        float sa = 0f;
+        for (int i = 0; i < _count; i++)
+        {
+            float a2 = _waveA[i].z * _waveA[i].z; sa += a2;
+            float[] f = _rfValid[i] ? _rf[i] : null;
+            if (f == null) { for (int c = 0; c < nn; c++) rms[c] += a2; continue; }
+            for (int c = 0; c < nn; c++) { float kr = f[c * 4 + 3]; rms[c] += a2 * kr * kr; }
+        }
+        for (int c = 0; c < nn; c++) rms[c] = sa > 0f ? Mathf.Sqrt(rms[c] / sa) : 1f;
+        _krRms = rms;
+
+        if (_rfTex == null || _rfTex.width != n || _rfTex.depth < slices)
+        {
+            if (_rfTex != null) { if (Application.isPlaying) Destroy(_rfTex); else DestroyImmediate(_rfTex); }
+            _rfTex = new Texture2DArray(n, n, Mathf.Max(slices, 64), TextureFormat.RGBAFloat, false, true)
+            { name = "WaveRefraction", wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear, hideFlags = HideFlags.HideAndDontSave };
+        }
+        if (_rfKrTex == null || _rfKrTex.width != n)
+        {
+            if (_rfKrTex != null) { if (Application.isPlaying) Destroy(_rfKrTex); else DestroyImmediate(_rfKrTex); }
+            _rfKrTex = new Texture2D(n, n, TextureFormat.RFloat, false, true)
+            { name = "WaveRefractionKr", wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear, hideFlags = HideFlags.HideAndDontSave };
+        }
+        for (int i = 0; i < _count; i++)
+            if (_rfValid[i] && _rf[i] != null) _rfTex.SetPixelData(_rf[i], 0, i);
+        _rfTex.Apply(false, false);
+        _rfKrTex.SetPixelData(rms, 0);
+        _rfKrTex.Apply(false, false);
+        Shader.SetGlobalTexture(RefrTexId, _rfTex);
+        Shader.SetGlobalTexture(RefrKrId, _rfKrTex);
+    }
+
+    // ---------- sampling with refracted waves (used when LocalFactors found refraction at the point) ----------
+
+    Vector2 RFindSourcePoint(Vector2 target)
+    {
+        float gx = target.x, gz = target.y;
+        for (int it = 0; it < 4; it++)
+        {
+            float ox = 0f, oz = 0f;
+            for (int i = 0; i < _sCount; i++)
+            {
+                float c = Mathf.Cos(_sK[i] * (_sDx[i] * gx + _sDz[i] * gz) + _rPh[i]);
+                ox += _rHx[i] * c; oz += _rHz[i] * c;
+            }
+            gx = target.x - ox; gz = target.y - oz;
+        }
+        return new Vector2(gx, gz);
+    }
+
+    float RSample(Vector2 p, out Vector3 vel, out Vector3 normal, out Vector3 offset)
+    {
+        float height = 0f, nx = 0f, nz = 0f, ny = 0f;
+        Vector3 v = Vector3.zero, o = Vector3.zero;
+        for (int i = 0; i < _sCount; i++)
+        {
+            float phase = _sK[i] * (_sDx[i] * p.x + _sDz[i] * p.y) + _rPh[i];
+            float s = Mathf.Sin(phase), c = Mathf.Cos(phase), w = _sW[i], A = _rA[i];
+            height += A * s;
+            o.x += _rHx[i] * c; o.z += _rHz[i] * c;
+            v.x += _rHx[i] * s * w; v.z += _rHz[i] * s * w; v.y -= A * c * w;
+            nx += _rKx[i] * A * c; nz += _rKz[i] * A * c; ny += _rH[i] * _rKl[i] * s;
+        }
+        o.y = height;
+        vel = v; offset = o;
+        normal = new Vector3(-nx, 1f - ny, -nz).normalized;
+        return height;
+    }
+
+    Footprint RSampleFootprint(Footprint r, Vector2 p, float fx, float fz, float sx, float sz, float halfLength, float halfBeam, Vector3 moving)
+    {
+        float su = 0f, sv = 0f, suR = 0f, svR = 0f, suA = 0f, svA = 0f;
+        for (int i = 0; i < _sCount; i++)
+        {
+            float kx = _rKx[i], kz = _rKz[i];
+            float ku = kx * fx + kz * fz, kv = kx * sx + kz * sz;
+            float au2 = ku * halfLength, av2 = kv * halfBeam;
+            float mean = Mathf.Exp(-(au2 * au2 + av2 * av2) / 6f);
+            if (mean < 1e-4f) continue;
+            float phase = _sK[i] * (_sDx[i] * p.x + _sDz[i] * p.y) + _rPh[i];
+            float s = Mathf.Sin(phase), c = Mathf.Cos(phase);
+            float A = _rA[i], w = _sW[i];
+            float rate = kx * moving.x + kz * moving.z - w;
+            r.height += A * s * mean;
+            r.rise += A * c * rate * mean;
+            r.riseAccel -= A * s * rate * rate * mean;
+            float au = A * ku * mean, av = A * kv * mean;
+            su += au * c; sv += av * c;
+            suR -= au * s * rate; svR -= av * s * rate;
+            suA -= au * c * rate * rate; svA -= av * c * rate * rate;
+            r.velocity.x += _rHx[i] * s * w * mean;
+            r.velocity.z += _rHz[i] * s * w * mean;
+            r.velocity.y -= A * c * w * mean;
+        }
+        r.slopeX = su * fx + sv * sx; r.slopeZ = su * fz + sv * sz;
+        r.slopeXRate = suR * fx + svR * sx; r.slopeZRate = suR * fz + svR * sz;
+        r.slopeXAccel = suA * fx + svA * sx; r.slopeZAccel = suA * fz + svA * sz;
+        return r;
+    }
 
     // ------------------------------------------------------------------
     // Persistent foam map
@@ -1251,6 +1541,7 @@ public class GerstnerWaveController : MonoBehaviour
         if (len < 1e-5f) { fx = 1f; fz = 0f; } else { fx /= len; fz /= len; }
         float sx = -fz, sz = fx;
         LocalFactors(centre.x, centre.z);
+        if (_rHere) return RSampleFootprint(r, RFindSourcePoint(new Vector2(centre.x, centre.z)), fx, fz, sx, sz, halfLength, halfBeam, moving);
         Vector2 p = FindSourcePoint(new Vector2(centre.x, centre.z));
         float su = 0f, sv = 0f, suR = 0f, svR = 0f, suA = 0f, svA = 0f;
         for (int i = 0; i < _sCount; i++)
@@ -1290,6 +1581,7 @@ public class GerstnerWaveController : MonoBehaviour
     {
         SyncClock();
         LocalFactors(p.x, p.y);
+        if (_rHere) { RSample(p, out _, out _, out Vector3 ro); return ro; }
         Vector3 offset = Vector3.zero;
         for (int i = 0; i < _sCount; i++)
         {
@@ -1336,6 +1628,7 @@ public class GerstnerWaveController : MonoBehaviour
     {
         SyncClock();
         LocalFactors(worldPos.x, worldPos.z);
+        if (_rHere) return BaseY + RSample(RFindSourcePoint(new Vector2(worldPos.x, worldPos.z)), out _, out _, out _);
         Vector2 p = FindSourcePoint(new Vector2(worldPos.x, worldPos.z));
         float height = 0f;
         for (int i = 0; i < _sCount; i++)
@@ -1354,6 +1647,7 @@ public class GerstnerWaveController : MonoBehaviour
     {
         SyncClock();
         LocalFactors(worldPos.x, worldPos.z);
+        if (_rHere) return BaseY + RSample(RFindSourcePoint(new Vector2(worldPos.x, worldPos.z)), out _, out normal, out _);
         Vector2 p = FindSourcePoint(new Vector2(worldPos.x, worldPos.z));
 
         float height = 0f;
@@ -1384,6 +1678,11 @@ public class GerstnerWaveController : MonoBehaviour
     {
         SyncClock();
         LocalFactors(worldPos.x, worldPos.z);
+        if (_rHere)
+        {
+            float rh = RSample(RFindSourcePoint(new Vector2(worldPos.x, worldPos.z)), out velocity, out _, out _);
+            return BaseY + rh;
+        }
         Vector2 p = FindSourcePoint(new Vector2(worldPos.x, worldPos.z));
         float height = 0f;
         Vector3 v = Vector3.zero;
