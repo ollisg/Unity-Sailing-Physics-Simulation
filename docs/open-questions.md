@@ -37,10 +37,12 @@ Findings behind each item are in [`results-log.md`](results-log.md); model chang
 
 ## Helm
 
-- Weather helm at 14 kn and 13° of heel is 3.6° (sweep range 1.3 to 4.6°); the only on-water target is weak
-  (3.3° ± 1.1). Quote helm with its sweep range.
-- At 20° of heel (45° and 70° off the wind) and at 30° the helm probe's boat rounds up and stalls with full rudder.
-  With the wind gradient (removed) 20° held. Board carry-over changes neither.
+- Weather helm at 14 kn and 12° of heel is 4.3° with the General hull (2026-12-09, after heel stopped tipping the
+  thin-ship trim moment; it was −0.3°, lee helm, before). The sweep range (1.3 to 4.6°, Tank model, 2026-12-04) was not
+  repeated. The only on-water target is weak (3.3° ± 1.1).
+- At 20° and 30° of heel close-hauled (45°) the helm probe's boat rounds up and stalls with full rudder; at 70° and 22°
+  it holds with 5.9° of helm (2026-12-09). The probe's sailor settles there with the sheet at 10 to 11° and
+  hike 0.6 while still heading up; whether a real sailor would ease first is not separated.
 - The wing keeps its side force as the boat heads up with the sheet held, which follows from the chosen luffing range.
 - Low-speed helm felt too strong (author, 2026-12-09). Two foil fixes since (wake geometry, section stall): the slow
   boat slides less and recovers sooner. Not yet judged by hand; no low-wind helm probe exists.

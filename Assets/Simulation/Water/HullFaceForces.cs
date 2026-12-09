@@ -56,6 +56,13 @@ public class HullFaceForces : MonoBehaviour
     [Tooltip("Sinkage and trim from the same thin-ship flow: the suction under the hull at displacement speed and the hull's " +
              "own wave system (stern in its trough at speed), as a vertical force and a pitch moment (theory; since 2026-12-08).")]
     public bool waveTrim = true;
+    [Tooltip("Heel does not tip the sinkage force and trim moment; trim still does. A pressure that varies along the hull " +
+             "pushes each cross-section along the water surface's normal (its wet girth projects onto its waterline beam), " +
+             "whatever the heel; trimming the hull changes its section areas, which adds lift × tan(trim) along the hull, so " +
+             "there the hull's own up is right (theory; since 2026-12-09). Off: both tilt with the hull, and heeled the bow-up " +
+             "moment gets a part about the vertical, M sin(heel), that turns the bow away from the wind (-230 N·m at 12° of " +
+             "heel and 5.5 kn; before 2026-12-09).")]
+    public bool waveTrimLevel = true;
     [Tooltip("Work the thin-ship flow out for the hull at several trims (-1 to 4.5° bow up) and read it at the boat's own " +
              "trim. Off (2026-12-08): tried with the transom closed and with Dry Transom, 69 to 70 % against 85 %: at 4 to " +
              "5 kn the bow-up moment grows with trim, the hull trims itself up and the trimmed hull's wave-making is far too " +
@@ -279,8 +286,14 @@ public class HullFaceForces : MonoBehaviour
             float share = Mathf.Clamp01(wettedArea / Mathf.Max(_restWetted, 1e-3f));
             waveLiftN = At(_lift, U, trimDeg) * share; waveTrimNm = At(_pitch, U, trimDeg) * share;
             Vector3 at = transform.TransformPoint(_hull.LocalUp * _waterline);
-            Vector3 fl = za * waveLiftN;
-            F += fl; T += Vector3.Cross(at - com, fl) + Vector3.Cross(xa, za) * waveTrimNm;
+            Vector3 zl = za;   // the hull's up with its heel taken out (trim kept): across the hull, in the upright plane
+            if (waveTrimLevel)
+            {
+                Vector3 z = Vector3.ProjectOnPlane(_hull.WaterPlaneNormal, xa);
+                if (z.sqrMagnitude > 1e-6f) zl = z.normalized;
+            }
+            Vector3 fl = zl * waveLiftN;
+            F += fl; T += Vector3.Cross(at - com, fl) + Vector3.Cross(xa, zl) * waveTrimNm;
         }
         Vector3 resistanceForce = -xa * (sgn * (frictionN + waveN));
         resistanceYawNm = Vector3.Dot(Vector3.Cross(cw - com, resistanceForce), Vector3.up);
