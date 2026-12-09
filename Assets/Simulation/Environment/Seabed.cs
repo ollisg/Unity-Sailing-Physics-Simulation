@@ -32,6 +32,9 @@ public class Seabed : MonoBehaviour
     public Color shallowColor = new Color(0.25f, 0.62f, 0.58f, 1f);
     [Tooltip("Depth (m) at which the shallow colour has faded to about a third.")]
     [Min(0.1f)] public float shallowColorDepth = 1.5f;
+    [Tooltip("Draw surf foam where the waves break on the depth. Off for now (2026-12-09, the author's choice: the look " +
+             "is not right yet). The breaking itself (lower waves in the shallows) is unaffected.")]
+    public bool drawSurf = false;
     [Tooltip("How white the surf zone gets where waves break on the depth (0 = no surf foam).")]
     [Range(0f, 2f)] public float surfFoam = 1f;
 
@@ -160,7 +163,7 @@ public class Seabed : MonoBehaviour
         // xy = world XZ of the first sample, zw = 1 / extent between first and last sample. The texel centres sit at the samples,
         // so the shader maps to uv = 0.5/n + (p - origin) / extent * (n - 1) / n.
         Shader.SetGlobalVector(ParamsId, new Vector4(_x0, _z0, 1f / Mathf.Max(_sizeX, 1e-3f), 1f / Mathf.Max(_sizeZ, 1e-3f)));
-        Shader.SetGlobalVector(LookId, new Vector4(1f / Mathf.Max(shallowColorDepth, 0.1f), surfFoam, _n, 1f));
+        Shader.SetGlobalVector(LookId, new Vector4(1f / Mathf.Max(shallowColorDepth, 0.1f), drawSurf ? surfFoam : 0f, _n, 1f));
         Shader.SetGlobalColor(ShallowColorId, shallowColor);
     }
 

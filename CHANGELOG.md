@@ -404,6 +404,8 @@ Modelling and benchmark changes, in the order they were made. Repository houseke
   the trail-foam map uses the same shoaled, refracted waves as the drawn water and injects foam at the rollers (shared
   `Graphics/GerstnerShallow.hlsl`). Shallow tint depth 3 → 1.5 m (chosen). Checked by eye at 17 kn off the sample
   beach. Tests not rerun (shader and look settings only; the suite runs with the Seabed off).
+- 2026-12-09 Surf foam switched off for now (author's choice, the look is not right yet): new `Seabed > Draw Surf`, off.
+  The waves still shoal, refract and lose height to breaking; only the white surf is not drawn. Look only.
 
 
 - 2026-12-04 Camera rewritten (`MainCamera`): it now swings round behind the bow (some course over ground, a lead into turns), so it no longer ends up beside or in front of the boat after a tack. The look-ahead is in metres from seconds of travel (2 to 10 m), the distance grows to keep every target on screen, and buoys, start pins and the goal near the boat and ahead are added and faded out automatically. Right mouse drag looks around, scroll zooms. No effect on the physics or tests.
