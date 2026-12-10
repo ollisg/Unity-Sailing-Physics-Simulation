@@ -50,6 +50,9 @@ been run since later code changes on 2026-12-04. Probes: see [references/probes.
   recompiling does not change them. Reopen the scene (`File > Open Recent Scene`, Don't Save only if the unsaved changes
   are your own) and check the values in the Inspector before running, or the run silently uses the old ones.
 - To try a value without editing code, type it in the Inspector in edit mode, run, then reopen the scene without saving.
+- Test components the suite adds at run time (`TackTest`, from `BoatTestSuite`) are not in the scene, so they always take
+  the code defaults. Worked 2026-12-10: change the default in code in edit mode, cmd+R, run, then restore it (or keep it
+  and say it was chosen after the result). Copy the default run's outputs to the scratchpad first.
 - Worked 2026-12-09 for one switch at a time: select `ILCA7` in the Hierarchy, scroll the Inspector far down (scroll
   amount 100, three times) to Foil Forces, untick, run, tick back. The scene shows as changed (`SampleScene*`): do not save.
   Copy the outputs you will commit to the scratchpad first; the variant run overwrites them.

@@ -215,7 +215,7 @@ public class SailWindTest : MonoBehaviour
         for (float s = 0f; s <= Mathf.Min(awa, 90f); s += 0.5f)
         {
             Vector3 chord = new Vector3(-Mathf.Cos(s * Mathf.Deg2Rad), 0f, Mathf.Sin(s * Mathf.Deg2Rad));
-            float drive = _rig.wing.Coefficient(wind, chord, s, _rig.CamberDepth, windSpeed, out _, out _, out _, out _).x;
+            float drive = _rig.wing.Coefficient(wind, chord, s, _rig.CamberDepth, windSpeed, _rig.sailArea, out _, out _, out _, out _).x;
             if (drive > best) { best = drive; sheet = s; }
         }
         return sheet;
@@ -224,12 +224,12 @@ public class SailWindTest : MonoBehaviour
     IEnumerator WindTunnelBenchmark()
     {
         Line(""); Line("TEST W  Real ILCA 7 sail against wind tunnel data (Magnander & Larsson 2023), boat held upright");
-        Line("        CFx = drive / (0.5 rho V² S), CFy = side force (negative = to leeward), tunnel values are the mean of three kicker trims");
+        Line($"        CFx = drive / (0.5 rho V² S), S = {_rig.wing.tunnelArea:F2} m² (the tunnel's area), CFy = side force (negative = to leeward), tunnel values are the mean of three kicker trims");
         int p0 = _pass, c0 = _count; _benchScoreSum = 0f; _benchN = 0; _benchCsv.Clear();
         _benchCsv.AppendLine("check,model,tunnel,error,tolerance,score");
         foreach (var b in BenchData)
         {
-            float q = 0.5f * Physical.AirDensity * b.speed * b.speed * _rig.sailArea;
+            float q = 0.5f * Physical.AirDensity * b.speed * b.speed * _rig.wing.tunnelArea;   // on the tunnel's area, not the sim's
             for (int i = 0; i < b.sheet.Length; i++)
             {
                 var m = new Meas();
@@ -293,7 +293,7 @@ public class SailWindTest : MonoBehaviour
         Line($"   boat held still (upright, kinematic, flat water), wind {windSpeed:F1} m/s, settle {settleTime:F1} s, average {averageTime:F0} s");
         Line("   wind the same at every height, as in the wind tunnel");
         Line($"   sail force and boom torque: {(_rig.WingActive ? "wing model (SailWing); the cloth is only the picture" : _rig.simpleWindTorque ? "cloth force; the boom is driven by BoomRig's flat-plate placeholder torque" : "cloth force; simple boom torque off")}");
-        Line($"   sail: area {_rig.sailArea:F2} m², cloth wind gain {_cloth.clothWindGain:F2}, cloth wind ceiling {_cloth.maxClothWind:F1} m/s, force ceiling {_cloth.maxBoatForce:F0} N");
+        Line($"   sail: area {_rig.sailArea:F2} m² (force coefficients on it; tunnel's {_rig.wing.tunnelArea:F2} m²), cloth wind gain {_cloth.clothWindGain:F2}, cloth wind ceiling {_cloth.maxClothWind:F1} m/s, force ceiling {_cloth.maxBoatForce:F0} N");
 
         bool oldFlat = _b.flatWater, oldKin = _rb.isKinematic;
         var sea = _b.waves != null ? _b.waves : FindAnyObjectByType<GerstnerWaveController>();

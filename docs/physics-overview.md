@@ -71,7 +71,7 @@ with forces worked out from the hull mesh alone (`Water/HullFaceForces`, `Water/
 
 | Model | In one line | Code | Basis | Checked by |
 | --- | --- | --- | --- | --- |
-| Sail force | One cambered wing: lift and drag with the angle of attack, blended to a curved plate past the stall | `Air/SailWing` | Fitted (ORC table via Day 2017; ILCA 7 wind tunnel); aspect ratio and camber effect chosen | Sail aerodynamics: calibration |
+| Sail force | One cambered wing: lift and drag with the angle of attack, blended to a curved plate past the stall, on the cloth area 8.35 m² (since 2026-12-10; the plate keeps the tunnel's newtons) | `Air/SailWing`, `BoomRig` | Fitted (ORC table via Day 2017; ILCA 7 wind tunnel); area measured from the sail plan; aspect ratio and camber effect chosen | Sail aerodynamics: calibration |
 | Luffing | The sail goes slack between 10° and 0° of attack and refills in 0.3 s | `Air/SailWing` | Chosen (range), assumed (time) | Tack comparison |
 | Depowering | Sheet, Flat and Twist lower the force (Day's model) | `Air/SailWing` | Theory (Day 2017) | Speed test |
 | Mast bend | Close-hauled the force acts further aft as the load bends the mast | `Air/SailWing`, `BoomRig` | Assumed (300 N for full bend) | Helm sweeps |

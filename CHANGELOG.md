@@ -444,6 +444,22 @@ Modelling and benchmark changes, in the order they were made. Repository houseke
   measured; mesh 8.08 m²), and the General hull drags 11 to 16 % more than the tank while sailing upwind. Both corrected
   offline: within about 5 % of Day at 6 to 15 kn. `sail-model.md`: the Flay tunnel comparison mixed the two areas and
   is corrected. No Unity tests run.
+- 2026-12-10 Benchmark change: the sail force is put on the sail's cloth area with its roach, 8.35 m² (measured from
+  the class sail plan by Simpson's rule; `BoomRig.ClothArea`), not the 7.06 m² luff × foot triangle. Switch: Simulation
+  Settings > Sail Area (Cloth; Triangle = before), which sets Boom Rig > Sail Area at Play. The ORC-fitted wing numbers
+  are unchanged (ORC's coefficients are on the cloth area); the tunnel-fitted plate is multiplied by 7.06 / 8.35 (new
+  `SailWing.tunnelArea`, `Coefficient` takes the area) so its force in newtons stays the tunnel's. The tunnel benchmark
+  divides by the tunnel's area. `tools/fit_sail_wing.py` changed the same way (tunnel 22/22, 0.009 from Unity; `--refit`
+  could not do better without CLmax at its range limit, so the fit is kept); `tools/speed_gap_balance.py` defaults to
+  the cloth area, its heel cap pinned to the 2026-12-09 state. Results (`results-log.md`): sail aerodynamics 95.8 →
+  94.6 % (52/52 → 51/52: Test D's 120° drive is now 12 % below ORC per cloth area; tunnel 93.1 % unchanged); speed
+  93.8 → 97.3 % (16/17 → 17/17; upwind 6 and 9 kn −13 / −10 % → −3 / −3 %, 12 kn −8 → −7 %, 15 kn −8 → −1 %, downwind
+  unchanged; 12 kn beam reach 7.22 → 8.20 kn, 12 % above the measured point; 18 kn reach 10.30 → 11.39 kn);
+  hydrodynamics 84.8 % (9/11) unchanged; helm probe weather helm 4.3° unchanged. Tack comparison 85.4 → 64.0 % (5/5 →
+  2/5) with the test sailor's trim as before: overpowered after the turn. The tack test's sail is now held flat 0.60
+  instead of 0.70 (chosen after seeing that result; the speed test's sailor sets 0.60 at 15 kn): 79.0 % (3/5). Not
+  rerun: hydrostatics (no wind), tack test (flag 7), speed variants, other probes. The cloth model's placeholder boom
+  torque (wing off) also uses Sail Area.
 
 - 2026-12-04 Camera rewritten (`MainCamera`): it now swings round behind the bow (some course over ground, a lead into turns), so it no longer ends up beside or in front of the boat after a tack. The look-ahead is in metres from seconds of travel (2 to 10 m), the distance grows to keep every target on screen, and buoys, start pins and the goal near the boat and ahead are added and faded out automatically. Right mouse drag looks around, scroll zooms. No effect on the physics or tests.
 

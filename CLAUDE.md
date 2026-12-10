@@ -32,7 +32,8 @@ Docs: `docs/design-principles.md` (the aims: general physics before a Laser matc
   ignore the depth (shoaling, breaking, refraction removed 2026-12-09). Sample island north of the start (z ≥ 150 m); the test suite switches the Seabed off.
 - Wind Speed is the same at every height (gradient removed 2026-12-05 by the author's choice), shown in knots
   (`[Knots]`, HUD), stored and used in m/s. Benchmarks are mostly in knots.
-- `Air/SailWing.cs` and `tools/fit_sail_wing.py` hold the same force law: change both.
+- `Air/SailWing.cs` and `tools/fit_sail_wing.py` hold the same force law: change both. The force is on the 8.35 m² cloth
+  area (Simulation Settings > Sail Area, since 2026-12-10); the tunnel-fitted plate keeps its 7.06 m² newtons.
 - Tests sail with one `Controls/AutoSailor` (2026-12-08; was five drifting copies). Its gains are chosen; the tack grade
   moves about 30 points with them, so it grades the test sailor too. Stiff hiking (chosen) before the tack and in the helm probe.
 
@@ -57,19 +58,19 @@ Docs: `docs/design-principles.md` (the aims: general physics before a Laser matc
   1 all, 2 hydrostatics, 3 sail aero, 4 both buoyancy modes, 5 hydrodynamics, 6 speed, 7 tack, 8 speed variants
   (7 and 8 ungraded), 9 tack comparison with an ILCA 7 study. Probes and held-boat forces have their own menu items.
 - Do not edit files under `Assets/` while in Play. `Logs/Editor.log` holds an access token: do not print it.
-- Baseline grade (within limit), 2026-12-09, General hull model on the simplified physics hull, foil section stall and
-  wake geometry on, heel not tipping the thin-ship trim: hydrostatics 91.9 % (64/67: Cp, Cm, heel moment), sail aero
-  95.8 % (52/52; tunnel 93.1 %), hydrodynamics 84.8 % (9/11), speed 93.8 % (16/17), tack comparison 85.4 % (5/5).
-  2026-12-08, before it: visual hull as physics hull 92.5 / 96.0 / 84.2 / 94.0 / 65.7 %; Tank model (visual hull)
-  hydrodynamics 97.3 %, speed 95.3 %, tack 56.0 %.
+- Baseline grade (within limit), 2026-12-10, General hull model on the simplified physics hull, sail force on its cloth
+  area: hydrostatics 91.9 % (64/67: Cp, Cm, heel moment; 2026-12-09, no sail), sail aero 94.6 % (51/52; tunnel 93.1 %),
+  hydrodynamics 84.8 % (9/11), speed 97.3 % (17/17), tack comparison 79.0 % (3/5, tack sail flat 0.60). 2026-12-09,
+  sail on 7.06 m²: sail aero 95.8 %, speed 93.8 %, tack comparison 85.4 % (flat 0.70).
 - Most checks are calibration (models were built or fitted from the same data). Do not call it validation.
 - Hull shape is fitted to every hydrostatics check (`Blender/archive/hull_lines_2026-12-07b/`), each near 0.95 of its
   limit. Sailor Reaction (`BoatMassModel`, off): with it on the tack comparison falls (more sideways slide).
 
 ## Open (detail: `docs/open-questions.md`)
-- Speed 3 to 13 % below Day (offline 2026-12-10: sail force on the 7.06 m² triangle, not its ~8.35 m² cloth area; General
-  hull +11 to 16 % drag at the hump while sailing); one ungraded flat tack still nearly stops and slides sideways; weather helm 4.3° at 12° heel against a
-  weak 3.3°; irons and knockdowns by hand; motions in waves unvalidated; the author doubts the 14 kn+ wind results.
+- Speed 1 to 7 % below Day (2026-12-10; left: General hull +11 to 16 % drag at the hump while sailing); 12 kn beam reach
+  12 % above its measured point; the tack grade moves with the test sailor's sail trim; one ungraded flat tack still nearly
+  stops and slides sideways; weather helm 4.3° at 12° heel against a weak 3.3°; irons and knockdowns by hand; motions in
+  waves unvalidated; the author doubts the 14 kn+ wind results.
 
 ## Working rules
 - The author is curious about the physics: explain models plainly and say what is measured, fitted or assumed.

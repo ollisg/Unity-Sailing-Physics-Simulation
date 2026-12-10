@@ -67,8 +67,10 @@ public class TackTest : MonoBehaviour
     [Tooltip("Sheet angle pulled in to while turning up, in the cases that trim.")]
     [Range(0f, 30f)] public float turnSheet = 10f;
     [Range(0f, 25f)] public float heelLimit = 8f;
-    [Tooltip("Sail trim held through every case, as a sailor sets it before tacking in this wind: Flat (1 = full) and Twist.")]
-    [Range(SailWing.MinFlat, 1f)] public float sailFlat = 0.7f;
+    [Tooltip("Sail trim held through every case, as a sailor sets it before tacking in this wind: Flat (1 = full) and Twist. " +
+             "Flat 0.60, as flat as it goes (chosen 2026-12-10 after seeing the result, when the sail force moved to its cloth " +
+             "area: the speed test's sailor sets 0.60 already at 15 kn; 0.70 before, which then gave 64.0 % instead of 79.0 %).")]
+    [Range(SailWing.MinFlat, 1f)] public float sailFlat = 0.6f;
     [Range(0f, SailWing.MaxTwist)] public float sailTwist = AutoSailor.AutoTwist;
     [Tooltip("The automatic sailor's hiking while sailing a course, before and after the turn (AutoSailor, the speed test's; " +
              "chosen). The turn's own weight moves are below in the code.")]

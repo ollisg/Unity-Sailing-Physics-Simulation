@@ -186,7 +186,7 @@ public class SpeedTest : MonoBehaviour
         for (float s = 0f; s <= Mathf.Min(awa, 90f); s += 1f)
         {
             Vector3 chord = new Vector3(-Mathf.Cos(s * Mathf.Deg2Rad), 0f, Mathf.Sin(s * Mathf.Deg2Rad));
-            float drive = _rig.wing.Coefficient(wind, chord, s, _rig.CamberDepth, speed, out _, out _, out _, out _).x;
+            float drive = _rig.wing.Coefficient(wind, chord, s, _rig.CamberDepth, speed, _rig.sailArea, out _, out _, out _, out _).x;
             if (drive > best) { best = drive; sheet = s; }
         }
         return sheet;

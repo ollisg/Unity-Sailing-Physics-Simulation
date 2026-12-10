@@ -41,7 +41,8 @@ data; if a fitted version is kept, keep it behind a switch for comparison (`docs
 ## 3. Sail force law and offline Python
 
 `Assets/Simulation/Air/SailWing.cs` and `tools/fit_sail_wing.py` hold the same law and constants,
-matched by hand. Nothing checks this automatically. Change both, then:
+matched by hand. Nothing checks this automatically. That includes the areas: the Python's `SAIL_AREA` and `TUNNEL_AREA`
+are `BoomRig.ClothArea` and `SailWing.tunnelArea` (since 2026-12-10), and `tools/speed_gap_balance.py` imports the law. Change both, then:
 
 1. Run the sail aerodynamics tests (skill `boat-tests`, flag 3). They write `TestResults/sail_wind_benchmark.csv`.
 2. Compare the offline copy against it:

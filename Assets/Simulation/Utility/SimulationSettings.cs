@@ -21,6 +21,16 @@ public enum HullModel
     General = 1,
 }
 
+/// <summary>Which area the sail's force coefficients multiply (BoomRig.sailArea).</summary>
+public enum SailAreaBasis
+{
+    /// <summary>The 7.06 m² triangle, luff × foot / 2: the class's nominal area. Used before 2026-12-10; with it the
+    /// ORC-fitted upwind force is about 15 % too small, as ORC's coefficients are on the cloth area.</summary>
+    Triangle = 0,
+    /// <summary>The cloth area with its roach from the class sail plan, 8.35 m² (BoomRig.ClothArea). Since 2026-12-10.</summary>
+    Cloth = 1,
+}
+
 /// <summary>
 /// The choices between simulation models, in one file. Put a copy at Assets/Resources/SimulationSettings.asset (this
 /// project has one) and HullBuoyancy picks it up when Play starts, or drag one into HullBuoyancy's Settings slot.
@@ -34,6 +44,10 @@ public class SimulationSettings : ScriptableObject
     [Tooltip("On: the sail force comes from the wing model (docs/sail-model.md). Off: from the wind pressure on the cloth " +
              "(the earlier model, much too weak upwind). Replaces Boom Rig > Wing > Use Wing Model when Play starts.")]
     public bool useWingSail = true;
+    [Tooltip("Area the wing model's force coefficients multiply: Cloth (the sail plan's area with its roach, on which ORC's " +
+             "coefficients are given; the tunnel-fitted downwind force is kept in newtons) or Triangle (7.06 m², before " +
+             "2026-12-10). Replaces Boom Rig > Sail Area when Play starts.")]
+    public SailAreaBasis sailArea = SailAreaBasis.Cloth;
 
     [Header("Buoyancy")]
     [Tooltip("Columns or Plane (see BuoyancyMode).")]
@@ -68,6 +82,10 @@ public class SimulationSettings : ScriptableObject
         h.planeSamplesAcross = Mathf.Clamp(planeSamplesAcross, 2, 5);
         h.stationCount = Mathf.Clamp(stationCount, 10, 120);
         var rig = h.GetComponentInChildren<BoomRig>(true);
-        if (rig != null) rig.wing.useWingModel = useWingSail;
+        if (rig != null)
+        {
+            rig.wing.useWingModel = useWingSail;
+            rig.sailArea = sailArea == SailAreaBasis.Cloth ? BoomRig.ClothArea : BoomRig.TriangleArea;
+        }
     }
 }
