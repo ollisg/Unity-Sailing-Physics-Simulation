@@ -52,5 +52,8 @@ Examples to copy: `HelmProbe.cs` with `Editor/HelmProbeMenu.cs`, and `HeldBoatTe
 - Let Unity create the `.meta` files and keep them with the scripts.
 - Run it twice if cases can influence each other (an earlier sail test depended on case order; the fix was resetting
   with `BoomRig.ResetState` / `SailCloth.ResetShape` before each steady case).
+- A second hull built at run time (`DsyhsTowTest`, 2026-12-10): set `HullBuoyancy.flatWater` as well as the sea's
+  `forceFlatSea` (without it the hull still read the waves), and hold yaw and sway stiffly when towing (a bare hull is
+  unstable in yaw; with a weak hold it turned across the flow and stalled).
 - Confirm the settings were restored and `SampleScene` was not saved: `git status`.
 - Record with `boat-record-change`.

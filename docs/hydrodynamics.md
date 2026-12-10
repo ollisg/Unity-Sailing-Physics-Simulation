@@ -410,6 +410,9 @@ volume (6.9 to 229 N at 2 to 9 kn); head-sea push mean 4.83 kn, lowest 2.20. Det
   This checks the implementation, not nature.
 - **Steady push into a head sea** (8 m/s wind, Hs 1.34 m): speed must not collapse. See below.
 - **Whole-boat speed:** the [speed test](test-suite.md#speed-test).
+- **A hull nothing was fitted to (2026-12-10):** the Delft series parent hull (DSYHS Sysser 1, CC0 data from TU
+  Delft) towed by `DsyhsTowTest`. Friction and sinkage up to Fn 0.4 agree; Michell's wave-making is 1.3 to 5 times the
+  tank's and peaks early, so the tow force is 17 to 170 % high and the bow rises early. Table in `results-log.md`.
 - **Waves, old against new (off by default):** both models towed at 8 kn through the same sea (6 m/s wind, Hs 83 cm).
 
 Results of 2026-12-03 (repeat runs differ by a few tenths, the wave timing depends slightly on the frame timing):
