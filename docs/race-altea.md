@@ -14,7 +14,23 @@ Copa de España ILCA 7 2025, Altea, 19 to 21 September, 9 races. Choose with `To
 | Depth | EMODnet Bathymetry, EMODnet Bathymetry Consortium, CC BY 4.0 | ~115 m grid |
 | Depth within 150 m of shore | 0.3 m rising as (d/150)^(2/3) | assumed |
 
-Not included: current, measured waves, the other boats. Do not use the wind speed to validate boat speed.
+Not included: current, measured waves. Do not use the wind speed to validate boat speed.
+
+## The race in Play
+
+- The clock starts 60 s before the gun (chosen); your boat starts 30 m below the middle of the line on starboard.
+- Marks: the windward mark 1, the wing mark 2 (2a/2b when it was moved), the leeward gate Gl/Gr, the two start
+  pins and the finish (red, 20 m radius). They are buoys of real size, so far ones are hard to see; the HUD gives the
+  nearest mark and its distance.
+- The fleet (`Levels/FleetReplay.cs`): all 49 boats sail their GPS tracks, with no physics. Each has your boat's hull
+  and a flat sail; the boom is set from the true wind angle (TWA / 2 - 8 deg, 4 to 85 deg, chosen) to leeward. Position
+  is a smooth curve through the 2 s samples, heading is the course over ground, and the boats ride the waves. No
+  collisions with them.
+- The tracks are third-party data with the sailors' positions, so they stay on this machine in
+  `ResearchMaterial/altea2025/fleet` (ignored by git). Without them the race runs alone.
+- Check at the gun (Console, `RaceDay: at the gun`): race 1, 2026-12-10: 49 boats, their middle 32 m from the middle of
+  the 272 m line; median closest pass 2 m to marks 1 and 2, 43 to 45 m to each gate mark (each boat rounds one of
+  the two, so this is about half the gate's width).
 
 ## Rebuild
 
@@ -23,4 +39,4 @@ Clone the tracks into `ResearchMaterial/altea2025/repo`, download both grids to 
     curl "https://servicios.idee.es/wcs-inspire/mdt?service=WCS&version=2.0.1&request=GetCoverage&coverageId=Elevacion4258_25&subset=Lat(38.53,38.66)&subset=Long(-0.10,0.06)&format=application/asc" -o mdt.asc
     curl "https://ows.emodnet-bathymetry.eu/wcs?service=WCS&version=2.0.1&request=GetCoverage&coverageId=emodnet__mean&subset=Lat(38.53,38.66)&subset=Long(-0.10,0.06)&format=text/plain" -o emod.txt
     python3 -I tools/altea_terrain.py mdt.asc emod.txt Assets/Resources/Race/altea_height.bytes
-    python3 -I tools/race_conditions.py ResearchMaterial/altea2025/repo results.json Assets/Resources/Race/altea_races.json
+    python3 -I tools/race_conditions.py ResearchMaterial/altea2025/repo results.json Assets/Resources/Race/altea_races.json ResearchMaterial/altea2025/fleet

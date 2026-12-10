@@ -2,6 +2,13 @@
 
 Modelling and benchmark changes, in the order they were made. Repository housekeeping is listed at the end.
 
+## 2026-12-10 Altea 2025 races: the fleet
+
+- The other 48 boats replay their GPS tracks with a hull and a flat sail (no physics); 60 s countdown to the gun.
+  Tracks stay local (`ResearchMaterial/altea2025/fleet`, not committed). A log at the gun checks fleet, line and
+  marks: race 1 fleet 32 m from the line's middle, marks 1 and 2 passed within 2 m (median).
+- Not tried: races 2 to 9, the test suite (RaceDay stays off when a test flag is waiting).
+
 ## 2026-12-10 Altea 2025 races
 
 - `Tools > Race`: nine real races (course, wind direction and shifts from the fleet tracks; wind speed chosen),

@@ -11,7 +11,8 @@ using UnityEngine;
 ///  - Wind direction and its shifts: inferred from the fleet's tacks. Wind speed: chosen (no measurement).
 ///  - Marks and start line: where the fleet rounded and started. Finish: estimated.
 ///  - Seabed and shores: EMODnet depths and IGN elevations; replaces the sample seabed while a race is on.
-///  - The boat starts below the middle of the start line on starboard tack, with the gun at Play.
+///  - The boat starts below the middle of the start line on starboard tack, 60 s before the gun.
+///  - The rest of the fleet sails its real tracks (FleetReplay), if the track files are on this machine.
 /// Does nothing when a test flag is waiting (TestResults/run_*.flag), and holds the wind while the tests run.
 /// </summary>
 [AddComponentMenu("")]
@@ -25,6 +26,7 @@ public class RaceDay : MonoBehaviour
     const float Half = 5000f, Low = -100f, High = 900f;
     const int Samples = 1025;
     const float StartBelowLine = 30f;   // m downwind of the line (chosen)
+    const float PreStart = 60f;         // s from Play to the gun (chosen)
 
     [Serializable] class Races { public Race[] races; }
     [Serializable] class Race
@@ -44,6 +46,11 @@ public class RaceDay : MonoBehaviour
     BoatControls _controls;
     Vector2 _shift;             // world (x, z) = race position (east, north) + _shift
     float _start, _lastFrom;
+    FleetReplay _fleet;
+    bool _gunChecked;
+
+    /// <summary>Seconds since the gun (negative before it).</summary>
+    float Clock() => Time.time - _start - PreStart;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Boot()
@@ -85,14 +92,18 @@ public class RaceDay : MonoBehaviour
         if (body != null) body.rotation = heading;
         Physics.SyncTransforms();
 
-        _weather.SetWind(_race.windKnots * Physical.Knot, SimDirection(_race.windFrom));
-        _lastFrom = _race.windFrom;
         _start = Time.time;
+        _lastFrom = WindFromAt(Clock());
+        _weather.SetWind(_race.windKnots * Physical.Knot, SimDirection(_lastFrom));
     }
 
     void Start()
     {
         BuildCourse();
+        _fleet = new GameObject("Fleet").AddComponent<FleetReplay>();
+        _fleet.transform.SetParent(transform, false);
+        if (!_fleet.Load(_race.number, _shift, Clock, WindFromAt, _controls.transform))
+            Debug.Log($"RaceDay: no fleet tracks in {FleetReplay.Folder}; sailing alone (docs/race-altea.md says how to make them).");
         // the shores are kilometres away: see that far, and draw water that far
         var cam = Camera.main;
         if (cam != null) cam.farClipPlane = Mathf.Max(cam.farClipPlane, 15000f);
@@ -109,7 +120,19 @@ public class RaceDay : MonoBehaviour
     {
         // the test suite switches the boat's controls off while it runs
         if (_controls == null || !_controls.enabled) return;
-        float from = WindFromAt(Time.time - _start);
+        float now = Clock();
+        if (!_gunChecked && now >= 0f && _fleet != null && _fleet.Count > 0)
+        {
+            // where the replayed fleet is against the course: a check that tracks, marks and line agree
+            _gunChecked = true;
+            Vector2 mid = _fleet.Middle(now, out int n);
+            Vector2 line = 0.5f * (V(_race.pin) + V(_race.committee)) + _shift;
+            string marks = "";
+            foreach (var m in _race.marks) marks += $" {m.name} {_fleet.ClosestPass(V(m) + _shift):F0} m,";
+            Debug.Log($"RaceDay: at the gun {n} boats sail, their middle {Vector2.Distance(mid, line):F0} m from the start line's " +
+                      $"middle (line {Vector2.Distance(V(_race.pin), V(_race.committee)):F0} m long). Median closest pass to each mark:{marks.TrimEnd(',')}.");
+        }
+        float from = WindFromAt(now);
         // only the change is applied, so a wind change made by hand stays
         _weather.windDirection = Mathf.Repeat(_weather.windDirection - Mathf.DeltaAngle(_lastFrom, from), 360f);
         _lastFrom = from;
@@ -214,7 +237,8 @@ public class RaceDay : MonoBehaviour
     {
         if (_race == null) return;
         if (_style == null) _style = new GUIStyle(GUI.skin.box) { fontSize = 14 };
-        float t = Time.time - _start;
+        float t = Clock();
+        string clock = t < 0f ? $"start in {Mathf.CeilToInt(-t)} s" : $"{(int)t / 60}:{(int)t % 60:00}";
         // nearest mark, by the names of the course
         Vector3 boat = _controls.transform.position;
         string near = "";
@@ -225,7 +249,7 @@ public class RaceDay : MonoBehaviour
             if (d < best) { best = d; near = m.name; }
         }
         GUI.Box(new Rect(Screen.width / 2 - 260, 8, 520, 44),
-            $"Altea 2025, race {_race.number}   {(int)t / 60}:{(int)t % 60:00}   wind {WindFromAt(t):F0}°, about {_race.windKnots:F0} kn\n" +
+            $"Altea 2025, race {_race.number}   {clock}   {(_fleet != null ? _fleet.Count : 0)} boats   wind {WindFromAt(t):F0}°, about {_race.windKnots:F0} kn\n" +
             $"{_race.course}   nearest mark {near} {best:F0} m", _style);
     }
 }
