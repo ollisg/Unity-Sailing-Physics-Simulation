@@ -8,7 +8,7 @@ Evidence below is tracked output and code. None of these were run while writing 
 
 | Probe | Flag file and content | Time | Output | State |
 |---|---|---|---|---|
-| Helm probe | `run_helm.flag`: any text | about 5 min | `helm_report.txt`, `helm.csv`, `helm_series.csv` | ran 2026-12-04 |
+| Helm probe | `run_helm.flag`: any text | about 5 min | `helm_report.txt`, `helm.csv`, `helm_series.csv` | ran 2026-12-10 (4.5 min; Play stays on, stop it) |
 | Helm assumption sweeps | `run_helm.flag`: `3` | about 7 min | `helm3_report.txt`, `helm3.csv` | ran 2026-12-04 |
 | Helm slow-boat variants | `run_helm.flag`: `2` | about 2.5 min | `helm2_*` | last output predates a probe correction |
 | Held-boat forces | `run_captive.flag`: any | about 2.5 min | `captive_report.txt`, `captive.csv` | ran 2026-12-04 |

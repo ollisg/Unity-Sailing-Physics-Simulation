@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: SimulationSettings
   m_EditorClassIdentifier: 
   useWingSail: 1
+  sailArea: 1
   mode: 1
   hullModel: 1
   lengthColumns: 20

@@ -19,6 +19,8 @@ using UnityEngine;
 /// Where the numbers come from (docs/sail-model.md): lift slope from lifting-line theory; maximum lift, its loss with
 /// the boom eased, the stall range and the viscous drag fitted to the ORC mainsail table quoted by Day (2017); the plate
 /// force fitted to the ILCA 7 wind tunnel (Magnander and Larsson 2023); camber effect, aspect ratio and luffing range chosen, refill time assumed.
+/// Area: ORC's coefficients are on the sail's cloth area with its roach, the tunnel's on the 7.06 m² triangle; BoomRig
+/// multiplies by its Sail Area (the cloth area since 2026-12-10) and the plate is rescaled to keep the tunnel's newtons.
 /// The mast axis, boat motion, boom swing and heel enter through the apparent wind. BoomRig drives it.
 /// </summary>
 [System.Serializable]
@@ -62,8 +64,12 @@ public class SailWing
     [Min(0f)] public float viscousDrag = 0.032f;
 
     [Header("Fitted to the ILCA 7 wind tunnel")]
-    [Tooltip("Force coefficient across the chord in separated flow.")]
+    [Tooltip("Force coefficient across the chord in separated flow, on the tunnel's area.")]
     [Min(0f)] public float plateForce = 1.378f;
+    [Tooltip("Area the tunnel's coefficients are based on (m²): the triangle luff × foot / 2 (Magnander and Larsson 2023). " +
+             "The separated-flow force is scaled by this over the area the force is worked out on (Boom Rig > Sail Area), " +
+             "so it stays the tunnel's force in newtons whichever area that is.")]
+    [Min(0.1f)] public float tunnelArea = 7.06f;
     [Tooltip("Pull along the chord towards the mast in separated flow, at 4 m/s and at 7 m/s apparent wind.")]
     public float mastPullAt4 = 0.094f;
     public float mastPullAt7 = 0.23f;
@@ -127,10 +133,12 @@ public class SailWing
     /// <param name="boomDeg">How far the boom is out from the centreline (degrees).</param>
     /// <param name="depth">Camber of the sail, depth / chord.</param>
     /// <param name="speed">Apparent wind speed (m/s).</param>
+    /// <param name="area">The area the result is a coefficient on (m², BoomRig.sailArea). The wing's numbers are per this
+    /// area (ORC coefficients are on the cloth area); the separated-flow plate is rescaled from the tunnel's area to it.</param>
     /// <param name="filled">1 = full sail, 0 = luffing.</param>
     /// <param name="before">How full the sail was a step earlier. A sail filling up goes only refillShare of the way
     /// from there to what this angle gives; one emptying follows at once. Leave both at 1 for the settled sail.</param>
-    public Vector3 Coefficient(Vector3 wind, Vector3 chord, float boomDeg, float depth, float speed,
+    public Vector3 Coefficient(Vector3 wind, Vector3 chord, float boomDeg, float depth, float speed, float area,
                                out float alphaDeg, out float cl, out float cd, out float filled,
                                float before = 1f, float refillShare = 1f)
     {
@@ -158,10 +166,12 @@ public class SailWing
         float drag = viscousDrag + lift * lift * induced + 0.08f * (1f - filled);
         Vector3 attached = liftDir * lift + wind * drag;
 
-        // separated: a curved plate; fades out as the wind comes from the leech along the sail
+        // separated: a curved plate; fades out as the wind comes from the leech along the sail. Its coefficients are on the
+        // tunnel's area: rescaled to 'area' so the force in newtons stays the tunnel's
         float pull = Mathf.Lerp(mastPullAt4, mastPullAt7, Mathf.InverseLerp(4f, 7f, speed));
         float along = alphaDeg <= 130f ? 1f : sinA / Mathf.Sin(130f * Mathf.Deg2Rad);
-        Vector3 separated = (across * plateForce - chord * pull) * along;
+        float toArea = area > 0f ? tunnelArea / area : 1f;
+        Vector3 separated = (across * plateForce - chord * pull) * (along * toArea);
 
         Vector3 f = Vector3.Lerp(attached, separated, Blend(stallStartDeg, stallStartDeg + stallWidthDeg, alphaDeg));
         cl = Vector3.Dot(f, liftDir);

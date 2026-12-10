@@ -66,8 +66,15 @@ public class BoomRig : MassSource
 
     [Header("Simple wind (placeholder until the sail force model)")]
     public bool simpleWindTorque = true;
-    [Tooltip("ILCA 7 sail area is 7.06 m².")]
-    [Min(0f)] public float sailArea = 7.06f;
+    [Tooltip("Area the sail force coefficients multiply (m²). Simulation Settings > Sail Area sets it when Play starts: the " +
+             "cloth area from the class sail plan (8.35) or the 7.06 m² triangle used before 2026-12-10.")]
+    [Min(0f)] public float sailArea = ClothArea;
+    /// <summary>The class's nominal sail area: the triangle luff 5.12 m × foot 2.75 m / 2 (m²). The wind tunnel's reference area.</summary>
+    public const float TriangleArea = 7.06f;
+    /// <summary>The sail's cloth area with its roach (m²), by Simpson's rule over the class sail plan's widths at a quarter,
+    /// half and three quarters of the leech (2.345, 1.76, 0.99 m; ILCA class rules). Measured from the plan; the sim's sail
+    /// mesh is 8.08 m², Day (2017) uses 7.06 / 0.85 = 8.31.</summary>
+    public const float ClothArea = 8.35f;
     [Tooltip("Normal force coefficient of the sail when side-on to the wind (flat plate ≈ 1.2).")]
     [Min(0f)] public float maxNormalCoefficient = 1.2f;
 
@@ -730,7 +737,7 @@ public class BoomRig : MassSource
         float speed = app.magnitude;
         fill = 0f;
         if (speed < 0.05f) return Vector3.zero;
-        Vector3 c = wing.Coefficient(app / speed, chord, boomDeg, CamberDepth, speed, out float alpha, out float cl, out float cd, out fill, before, share);
+        Vector3 c = wing.Coefficient(app / speed, chord, boomDeg, CamberDepth, speed, sailArea, out float alpha, out float cl, out float cd, out fill, before, share);
         if (show) wing.Show(alpha, cl, cd, speed);
         return c * (0.5f * Physical.AirDensity * sailArea * speed * speed * dry);
     }

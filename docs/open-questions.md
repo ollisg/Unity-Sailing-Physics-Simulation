@@ -5,23 +5,27 @@ Findings behind each item are in [`results-log.md`](results-log.md); model chang
 
 ## Speed against Day (2017)
 
-- Every graded leg is slower than Day's prediction: upwind 8 to 13 % (6 kn 13 %), downwind 3 to 4 % (2026-12-09).
-- Likely causes, from an offline force balance (2026-12-10, `results-log.md`; not yet tried in the sim): at Day's own
-  speeds the sim's water drag matches Day's but its sail pushes about a quarter less. The ORC-fitted sail force is put
-  on 7.06 m² (luff × foot / 2) instead of the cloth area with its roach, about 8.35 m² (Day's area; the sail mesh is
-  8.08 m²); and the General hull drags 11 to 16 % more than the tank while sailing upwind (Michell's hump, no longer
-  offset by trim as in the tow). Both corrected offline: within about 5 % of Day at 6 to 15 kn.
+- Every graded leg is still slower than Day's prediction, by 1 to 7 % since the sail force moved to its cloth area
+  (2026-12-10: upwind 6 and 9 kn −3 %, 12 kn −7 %, 15 kn −1 %; downwind −3 to −4 %). Before: upwind 8 to 13 %.
+- Left from the offline force balance (2026-12-10, `results-log.md`): the General hull drags 11 to 16 % more than the
+  tank while sailing upwind (Michell's hump, no longer offset by trim as in the tow); with tank drag the balance reaches
+  Day at 6 and 9 kn. 12 kn upwind is held by its heel (8.6°, flattened to 0.72), so the hull and the test sailor's 8°
+  heel limit are what is left there. Downwind the ILCA tunnel gives 9 to 13 % less sail force than the ORC table Day
+  used, on the same area.
 - Wind drag on hull, mast and sailor is a third to half of the sail's drive upwind. It follows Day's own method, so it
   is not the gap to Day by itself. Hull topsides are half of it. Hull wind drag by cross flow (a diagnostic variant)
   gives +0.16 kn at 9 kn and +0.45 kn at 15 kn: the two laws bracket the hull's share.
-- Reaching in 12 kn at 120° the sim is 25 % below the measured 8.2 kn (the measurement had waves), and slower than at 90°.
-  The sailor sitting aft gives +0.22 kn (2026-12-09), not the gap.
-- Planing legs (15 and 18 kn of wind) reach 9.1 to 10.3 kn with the bow up only 0.1 to 0.2° (tank: 2.9 to 3.2° at 8 to
-  9 kn). Moving the test sailor 0.45 m aft (speed variant, 2026-12-09) raises it to 1.1 to 1.2° and changes the speed by
+- Reaching in 12 kn (2026-12-10): at 90° the sim is 12 % above the measured 7.35 kn, at 120° 22 % below the measured
+  8.2 kn (the measurement had waves, which make reaches faster), and it is faster at 90° than at 120°. At 90° the sail
+  is an attached wing (+18 % with the cloth area), at 120° mostly the tunnel's plate. Before the area change: 90° −2 %,
+  120° −25 %. The sailor sitting aft gives +0.22 kn (2026-12-09), not the gap.
+- Planing legs (15 and 18 kn of wind) reach 8.4 to 11.4 kn with the bow up −0.5 to 1.0° (2026-12-10; tank: 2.9 to 3.2°
+  at 8 to 9 kn; 7.9 to 10.3 kn before the sail area change). Moving the test sailor 0.45 m aft (speed variant, 2026-12-09) raises it to 1.1 to 1.2° and changes the speed by
   less than 0.1 kn, so the seat is not the main cause; planing lift and the sail's bow-down moment are left.
 - Sitting 0.3 m forward in 6 and 9 kn upwind makes the boat 0.05 and 0.10 kn slower (2026-12-09), so it does not
-  explain the 6 kn gap (−13 %).
+  explain the 6 kn gap (then −13 %, −3 % since the sail area change).
 - The author doubts the speeds in 14 kn of wind and more (10 kn and more of boat speed); the cause is not separated.
+  The sail area change made the 18 kn reach faster still (10.30 to 11.39 kn).
 
 ## Tacking
 
@@ -34,6 +38,8 @@ Findings behind each item are in [`results-log.md`](results-log.md); model chang
   sailor crosses too slowly.
 - The tack grade swings by about 30 points with the test sailor's gains alone, so it grades the test sailor too
   (2026-12-08: 56.0 % with the stiff sailor before the turn, kept by the author's choice; 49.4 % with the gentle one).
+  And with its sail trim: after the sail force moved to its cloth area (2026-12-10) the trim of before (flat 0.70)
+  gave 64.0 % (overpowered after the turn), flat 0.60 79.0 % (kept, chosen after seeing it; 85.4 % before the change).
 - From 0.5 kn at 25° off the wind the boat slides sideways (leeway 49°, board stalled) and needs 10.3 s to reach 80 %
   of its speed (7.1 s from 1 kn at 45°); with the shared gentle sailor 11.1 s and 8.7 s (2026-12-08). Luffing, foil
   stall angle and the sheet are not the cause.

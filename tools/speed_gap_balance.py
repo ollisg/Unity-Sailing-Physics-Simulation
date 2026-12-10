@@ -10,8 +10,9 @@ at a time without running Unity:
   foils       Water/FoilForces.cs: lift slope 2 pi AR/(AR+2), C_D0 0.012, span efficiency 0.85, carry-over, downwash
   hull        Day & Nixon (2014) tank resistance at the sim's displaced volume, or the General hull model as it sails
               (the tank value times 1.11 to 1.16, read off the speed test of 2026-12-09, see below)
-It reproduces the speed test of 2026-12-09 to 0.03 kn at 6 and 9 kn (3.22 / 4.45 against 3.24 / 4.42) and is about
-0.15 kn fast at 12 and 15 kn (heel left out). Read its changes, not its absolute speeds, there.
+With the sail on the 7.06 m2 triangle it reproduced the speed test of 2026-12-09 to 0.03 kn at 6 and 9 kn (3.22 / 4.45
+against 3.24 / 4.42) and was about 0.15 kn fast at 12 and 15 kn (heel left out). Read its changes, not its absolute
+speeds, there. Since 2026-12-10 the sim puts the sail force on the cloth area (SAIL_AREA), the default here too.
 
 Findings of 2026-12-10: docs/results-log.md. Needs only the standard library.
 """
@@ -26,8 +27,8 @@ import fit_sail_wing as sw  # noqa: E402
 
 KN = 0.514444
 RHO_W, RHO_A = 1025.0, 1.225
-SAIL_AREA = 7.06            # what the sim uses: luff 5.12 m x foot 2.75 m / 2, the triangle without the roach
-CLOTH_AREA = 8.35           # the ILCA 7 MKII sail plan with its roach (class rules' widths at 1/4, 1/2, 3/4 leech)
+TRIANGLE_AREA = 7.06        # luff 5.12 m x foot 2.75 m / 2, without the roach: the sim's sail area before 2026-12-10
+SAIL_AREA = 8.35            # the ILCA 7 MKII sail plan with its roach (class rules' widths at 1/4, 1/2, 3/4 leech), the sim's
 VOLUME_SHARE = 0.29         # the sim's 0.1629 m3 between the tank's 80 kg (0.16) and 90 kg (0.17) crews
 REF = os.path.join(HERE, "..", "ReferenceData", "day_nixon_2014_reference.csv")
 
@@ -117,12 +118,14 @@ def aero(tws, twa, v, lee, opt, flat=1.0, ease=0.0):
     """Force along the track (N), across it (N, to windward) and the sail's own side force (N); the sheet at its best
     drive, eased by 'ease' degrees past it."""
     aws, awa, _ = _apparent(tws, twa, v, lee, Z["sail"], opt)
+    area = opt.get("area", SAIL_AREA)
+    sw.PLATE_SCALE = sw.TUNNEL_AREA / area      # the tunnel-fitted plate keeps its newtons, as in the sim
     sw.FLAT = flat
     p = dict(sw.SIM)
     best = max(((sw.force(p, awa, 0.5 * s, aws)[0], 0.5 * s) for s in range(int(2 * min(awa, 90)) + 1)))[1]
     fx, fy = sw.force(p, awa, min(best + ease, 90.0), aws)[:2]
     sw.FLAT = 1.0
-    q = 0.5 * RHO_A * aws * aws * opt.get("area", SAIL_AREA)
+    q = 0.5 * RHO_A * aws * aws * area
     along = q * (fx * math.cos(lee) + fy * math.sin(lee))
     across = q * (fx * math.sin(lee) - fy * math.cos(lee))
     hull_wind = opt.get("hull_wind", True)
@@ -178,9 +181,11 @@ def solve(tws_kn, twa, opt, side_cap):
 
 
 def main():
-    # the heel limit: the sail's side force on the sim's own 15 kn upwind leg (4.85 kn, flat 0.60, heel 8°)
-    lee = _leeway(15 * KN, 45, 4.85 * KN, {}, 0.60, general)
-    cap = aero(15 * KN, 45, 4.85 * KN, lee, {}, 0.60)[2]
+    # the heel limit: the sail's side force on the sim's own 15 kn upwind leg of 2026-12-09 (sail on the triangle,
+    # 4.85 kn, flat 0.60, heel 8°); a property of the boat's righting moment, so it does not move with the sail area
+    old = dict(area=TRIANGLE_AREA)
+    lee = _leeway(15 * KN, 45, 4.85 * KN, old, 0.60, general)
+    cap = aero(15 * KN, 45, 4.85 * KN, lee, old, 0.60)[2]
 
     print("1. At Day's (2017) own states, with the sim's laws (flat, tank hull):")
     for tws, twa, kn, share in ((6, 43.6, 3.70, 0.67), (9, 45.0, 4.90, 0.66)):
@@ -192,13 +197,12 @@ def main():
 
     print(f"\n2. Course 45°, the sail's side force held under {cap:.0f} N (the sim's 15 kn heel limit). Speed, kn:")
     cases = [
-        ("the sim as it is (speed test: 3.24 4.42 4.83 4.85)", {}),
-        ("sail force on its cloth area, 8.35 m2", dict(area=CLOTH_AREA)),
+        ("the sim as it is (speed test 2026-12-10: 3.57 4.76 4.86 5.22)", {}),
+        ("sail on the 7.06 m2 triangle (before; test 3.24 4.42 4.83 4.85)", dict(area=TRIANGLE_AREA)),
         ("tank hull instead of the General hull", dict(hull=tank)),
         ("wind drag in a sea-surface profile, stated wind at the sail", dict(zref=Z["sail"])),
         ("sail effective aspect ratio 6 (chosen 4.5)", dict(ar=6.0)),
-        ("cloth area + tank hull", dict(area=CLOTH_AREA, hull=tank)),
-        ("cloth area + tank hull + wind profile", dict(area=CLOTH_AREA, hull=tank, zref=Z["sail"])),
+        ("tank hull + wind profile", dict(hull=tank, zref=Z["sail"])),
         ("ORC wind profile on everything, stated wind at 10 m, z0 0.005", dict(zref=10.0, z0=0.005)),
         ("no wind drag", dict(wind_drag=False)),
     ]

@@ -144,7 +144,8 @@ The conditions of Semb et al. (2025, *Appl. Sci.* 15, 8629, CC BY 4.0): an elite
 weather station, taken as 17.9 kn at 10 m (author's choice). Rudder to 42°, close-hauled 40° over the ground, measures
 in a 10 s window centred on head to wind, as the study defines them. Only the flat-water 42° tack is graded: entry
 speed, exit / entry speed, mean speed / entry, time back to 80 %, steady weather helm before the tack. Limits are about
-two standard deviations of the study's tacks. Course change over the ground is reported, not graded. The study's rows
+two standard deviations of the study's tacks. The test sailor holds the sail flat 0.60, twist 0.19 through every case
+(flat 0.70 before 2026-12-10, when the sail force moved to its cloth area). Course change over the ground is reported, not graded. The study's rows
 and Clark's (2014) summary figures: `ReferenceData/ilca_manoeuvre_reference.csv`.
 
 Read it with care: one sailor on one day; the study's wind height, waves, sail trim and rudder zero are not given; the

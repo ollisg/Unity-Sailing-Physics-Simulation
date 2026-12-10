@@ -30,7 +30,16 @@ apparent wind includes the boat's motion at the centre of effort and the boom's 
 
 Forces follow from two coefficients: **lift** across the wind and **drag** along it.
 
-    force = ½ ρ V² A · (CL · lift direction + CD · wind direction)          A = 7.06 m²
+    force = ½ ρ V² A · (CL · lift direction + CD · wind direction)          A = 8.35 m²
+
+**The area A (since 2026-12-10).** The sail's cloth area with its roach, 8.35 m², by Simpson's rule over the class
+sail plan (luff 5.12 m, foot 2.75 m, widths 2.345 / 1.76 / 0.99 m at a quarter, half and three quarters of the leech;
+measured from the plan; the sim's sail mesh is 8.08 m², Day uses 7.06 / 0.85 = 8.31 m²). The ORC coefficients the wing
+is fitted to are on this area: ORC measures a mainsail with its roach. The ILCA 7 tunnel's coefficients are on the
+7.06 m² triangle (luff × foot / 2), so the plate of section 3 is multiplied by 7.06 / 8.35 and keeps the tunnel's
+force in newtons. Before 2026-12-10 A was 7.06 m² for both, which left the upwind force about 15 % low
+([`results-log.md`](results-log.md), "Sail force on its cloth area"). Switch: Simulation Settings > Sail Area
+(Cloth, or Triangle for the earlier model).
 
 ## 2. Attached flow: the wing (small α)
 
@@ -201,7 +210,8 @@ Two comparisons, worked out from the formulas with the same wind at every height
   **Corrected 2026-12-10:** Flay's 0.27 is on the sail's cloth area with its roach (about 8.35 m²), the sim's 0.28 on
   7.06 m² (luff × foot / 2). On 7.06 m² Flay's figures are drag 0.32 and lift 1.53 to 1.61, against the sim's 0.28 and
   1.37 to 1.40: the sim's sail force is about 15 % low upwind, because the ORC coefficients it was fitted to are per
-  cloth area too ([`results-log.md`](results-log.md), "Speed gap to Day"). Not yet changed in the model.
+  cloth area too ([`results-log.md`](results-log.md), "Speed gap to Day"). Changed the same day (section 1): on the
+  cloth area the sim's lift at 28° is 1.36 against Flay's 1.30 to 1.36, and the drag about 0.26 against 0.27.
 
 **Checked on 2026-12-05** (no model change). The code follows Day's section 2.5 term for term (topsides areas with the
 heel correction and the |sin β| blend, centre at 0.66 of the freeboard, mast 0.8 / 0.15, crew from DuBois and
@@ -234,8 +244,9 @@ What this means and where it is weak:
   25 -> 18 N at 9 kn and 61 -> 39 N at 15 kn upwind, speed +0.16 kn (4.77) and +0.45 kn (5.49). That brackets the
   hull's share; neither law is measured for this hull ([test-suite.md](test-suite.md#speed-variants-diagnostic)).
 - Only one outside check exists: Flay's 1/6-scale tunnel model (sail, mast and topsides, no sailor), above. On the
-  same area it is about 15 % above the sim in both lift and drag (corrected 2026-12-10; it seemed to agree before), and
-  the split between hull and sail is not measured.
+  same area it was about 15 % above the sim in both lift and drag (corrected 2026-12-10; it seemed to agree before).
+  With the sail force on its cloth area since then, both agree within about 5 %. The split between hull and sail is
+  not measured.
 
 ## Where the sail's numbers come from
 
@@ -248,7 +259,8 @@ What this means and where it is weak:
 | Refill time | 0.3 s | Assumed |
 | Rounding of the lift's top n | 2 | Chosen (2026-12-05; 0 = hard cap) |
 | CLmax, its loss with the boom, stall start and width, CDv | 1.67, 0.0105, 20°, 45°, 0.032 | Fitted to the ORC "low lift" mainsail, Day (2017) Table 1, with n = 2 (hard cap: 1.47, 0.0082, 14°, 50°, 0.042). Four fit seeds gave 1.59 to 1.67, 0.0089 to 0.0105, 20 to 26°, 37 to 45°, 0.032 to 0.050 |
-| Plate force CN, pull CT | 1.378, 0.094 / 0.23 | Fitted to the ILCA 7 wind tunnel, Magnander & Larsson (2023) |
+| Plate force CN, pull CT | 1.378, 0.094 / 0.23 on 7.06 m², times 7.06 / A | Fitted to the ILCA 7 wind tunnel, Magnander & Larsson (2023), on its area |
+| Sail area A | 8.35 m² (7.06 before 2026-12-10) | Measured from the class sail plan (cloth area with the roach) |
 | Centre of effort | 0.364, 0.33 | Day (2017) |
 | Flat, twist and their limits; mast rake upwind | 0.6 to 1, 0 to 0.3; 10.6° | Day (2017) |
 | Where the mast bend comes out | boom 25 to 70° | Assumed |
@@ -260,14 +272,21 @@ Unity, and `--refit` repeats the fit of the upwind numbers. Keep it in step with
 ## How it is checked
 
 `Tools > Boat > Tests > Run Sail Aerodynamics Only` (see [test-suite.md](test-suite.md)).
-Results of 2026-12-04, boat held still (flat 1, twist 0, no windage), each case at the sheet angle that gives most drive:
+Results of 2026-12-10, boat held still (flat 1, twist 0, no windage), each case at the sheet angle that gives most
+drive, coefficients on the cloth area:
 
 | Apparent wind angle | Sheet | Lift sim / ORC | Drag sim / ORC | Drive sim / ORC | Side |
 | --- | --- | --- | --- | --- | --- |
-| 28° | 8° | 1.40 / 1.35 | 0.19 / 0.17 | 0.48 / 0.48 | 1.33 |
-| 60° | 32.5° | 1.22 / 1.24 | 0.21 / 0.23 | 0.95 / 0.96 | 0.79 |
-| 90° | 49.5° | 1.12 / 1.13 | 0.47 / 0.48 | 1.12 / 1.13 | 0.47 |
-| 120° | 63.5° | 0.92 / 0.84 | 0.99 / 1.02 | 1.29 / 1.24 | 0.40 |
+| 28° | 2.5° | 1.36 / 1.35 | 0.18 / 0.17 | 0.48 / 0.48 | 1.28 |
+| 60° | 29.5° | 1.21 / 1.24 | 0.19 / 0.23 | 0.95 / 0.96 | 0.77 |
+| 90° | 51° | 1.05 / 1.13 | 0.30 / 0.48 | 1.05 / 1.13 | 0.30 |
+| 120° | 64° | 0.80 / 0.84 | 0.79 / 1.02 | 1.09 / 1.24 | 0.28 |
+
+At 90 and 120° most of the force is the separated-flow plate, which keeps the tunnel's newtons, so per cloth area it
+drives 7 and 12 % less than the ORC table (the 120° drive is outside its limit). On 2026-12-04, with both on 7.06 m²,
+the four rows matched within 0.05. Refitting the upwind numbers on the cloth area (`--refit`, 2026-12-10) pushed CLmax
+to the end of its range (1.9) and still left 120° 10 % low, so the fitted values were kept: on the same area the ORC
+table and the ILCA tunnel disagree by about this much, here and at 150 and 180° below.
 
 ILCA 7 wind tunnel: all 22 values the suite now runs are within tolerance. Before the suite was shortened it ran 26
 (apparent wind 150 to 190°): wing model 26 of 26, earlier model 16 of 26.
@@ -277,9 +296,10 @@ the tunnel (the final upwind fit also looked at the tunnel values). A match show
 not that it predicts something independent of them. The ORC table is itself a rating-rule model of a typical mainsail,
 not a measurement of an ILCA sail.
 
-Where it does not match: at 150° the ORC table gives much less lift (0.30) than the model has at its best sheet (0.69),
-and at 180° it gives a little negative lift (−0.11) where the model has none. At 150° the tunnel and the ORC table
-disagree; the model follows the tunnel.
+Where it does not match: at 150° the ORC table gives much less lift (0.30) than the model has at its best sheet (0.56
+on the cloth area), and at 180° it gives a little negative lift (−0.11) where the model has none. On the same area the
+tunnel's force at 150 and 180° is 9 to 13 % below the ORC table's (drive 1.17 against 1.29 and 1.35, offline copy);
+the model follows the tunnel.
 
 ## Sailing with it
 

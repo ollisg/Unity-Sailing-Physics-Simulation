@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Offline copy of the wing sail model (Assets/Simulation/Mass/SailWing.cs), for checking and refitting its numbers.
+"""Offline copy of the wing sail model (Assets/Simulation/Air/SailWing.cs), for checking and refitting its numbers.
 
 2-D, boat upright, uniform wind. See docs/sail-model.md.
 
@@ -28,9 +28,14 @@ LUFF_EMPTY_DEG, LUFF_FULL_DEG = 0.0, 10.0       # the refill delay (SailWing.ref
 DEPTH = 0.10                                    # camber of the sail, depth / chord
 # depowering, after Day (2017); 1 and 0 = full sail, which is what every fit and check here uses
 FLAT, TWIST, TWIST_DRAG = 1.0, 0.0, 8.0
-# fitted to the ILCA 7 wind tunnel
+# fitted to the ILCA 7 wind tunnel, whose coefficients are on the 7.06 m2 triangle (luff x foot / 2)
 PLATE = 1.378
 PULL_4, PULL_7 = 0.094, 0.23
+# areas (m2): the force coefficients here are on SAIL_AREA, the sail's cloth area with its roach from the class sail plan
+# (BoomRig.ClothArea, since 2026-12-10); the plate force is scaled to it so that it stays as measured in newtons.
+# SAIL_AREA = TUNNEL_AREA gives the model used before 2026-12-10.
+TUNNEL_AREA, SAIL_AREA = 7.06, 8.35
+PLATE_SCALE = TUNNEL_AREA / SAIL_AREA
 # chosen 2026-12-05: lift bends over to its maximum as linear*cap / (linear^n + cap^n)^(1/n); 0 = hard cap (min),
 # which was fitted to max_lift 1.47, loss 0.0082, stall 14, width 50, viscous 0.042
 KNEE = 2.0
@@ -53,7 +58,7 @@ def unit(x, y):
 
 
 def force(p, awa, sheet, speed=4.0):
-    """Returns drive and side coefficients (side positive to leeward), lift, drag, angle of attack."""
+    """Returns drive and side coefficients on SAIL_AREA (side positive to leeward), lift, drag, angle of attack."""
     w = (-math.cos(R(awa)), math.sin(R(awa)))        # the wind blows towards (x forward, y to the boom side)
     c = (-math.cos(R(sheet)), math.sin(R(sheet)))    # chord, mast -> leech
     cos_a = max(-1.0, min(1.0, w[0] * c[0] + w[1] * c[1]))
@@ -73,7 +78,7 @@ def force(p, awa, sheet, speed=4.0):
     pull = PULL_4 + (PULL_7 - PULL_4) * max(0.0, min(1.0, (speed - 4) / 3))
     along = 1.0 if alpha <= 130 else sin_a / math.sin(R(130))
     s = smooth(p["stall"], p["stall"] + p["width"], alpha)
-    f = [(1 - s) * (cl * lift_dir[i] + cd * w[i]) + s * along * (PLATE * across[i] - pull * c[i]) for i in (0, 1)]
+    f = [(1 - s) * (cl * lift_dir[i] + cd * w[i]) + s * along * PLATE_SCALE * (PLATE * across[i] - pull * c[i]) for i in (0, 1)]
     return f[0], f[1], f[0] * lift_dir[0] + f[1] * lift_dir[1], f[0] * w[0] + f[1] * w[1], alpha
 
 
@@ -115,7 +120,7 @@ def tunnel(p, rows):
     passed, error, apart = 0, 0.0, 0.0
     for speed, awa, sheet, axis, ref, tol, sim in rows:
         fx, fy, *_ = force(p, awa, sheet, speed)
-        value = fx if axis == "CFx" else -fy
+        value = (fx if axis == "CFx" else -fy) * SAIL_AREA / TUNNEL_AREA    # on the tunnel's area
         passed += abs(value - ref) <= tol
         error += ((value - ref) / tol) ** 2
         apart = max(apart, abs(value - sim))
