@@ -103,3 +103,4 @@ TestResults/*.flag
 /CLAUDE.local.md
 __pycache__/
 TestResults/hand_tacks*
+TestResults/race_tracks/

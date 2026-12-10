@@ -2,6 +2,12 @@
 
 Modelling and benchmark changes, in the order they were made. Repository housekeeping is listed at the end.
 
+## 2026-12-10 Race track log and comparison
+
+- `RaceDay` writes your track (one row a second) to `TestResults/race_tracks/` when Play stops; `tools/race_compare.py`
+  compares it with the fleet leg by leg (time, speed, angle to the wind, made good, tacks and their cost, place at the
+  mark). First comparison and a gate-position error in race 7 recorded in `docs/race-altea.md`.
+
 ## 2026-12-10 Minimap grid
 
 - The minimap is larger (radius 150 px at UI scale 1, was 105) and has a north-aligned grid at fixed world places

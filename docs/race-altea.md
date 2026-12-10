@@ -38,6 +38,19 @@ Not included: current, measured waves. Do not use the wind speed to validate boa
 - Check at the gun (Console, `RaceDay: at the gun`): race 1, 2026-12-10: 49 boats, their middle 32 m from the middle of
   the 272 m line; median closest pass 2 m to marks 1 and 2, 43 to 45 m to each gate mark (each boat rounds one of
   the two, so this is about half the gate's width).
+- **Your track** is written when Play stops to `TestResults/race_tracks/race<N>_leg<L>_<time>.csv` (git-ignored): one
+  row a second of race time with your position in race metres, speed, heading, wind, angle to the wind, sheet, heel,
+  next mark and the auto switches. `python3 tools/race_compare.py` (newest track, or give a file) prints for each leg
+  you sailed your time, speed, angle to the wind, speed made good, tacks or gybes with what each cost (metres made good
+  lost over -10 to +30 s against the 30 s before, in seconds), your place at the mark, and the fleet's numbers for the
+  same leg. Angles and speeds are over the ground every 10 s, for both. Tried 2026-12-10 on a 90 s test.
+- First comparison, 2026-12-10 (race 7 leg 4, the second beat, by hand; from the tack log and speed series, before
+  the track log existed): the fleet sailed 4.96 kn at 40 deg to the wind, 3.8 kn made good, 3 tacks, 10.4 min. The
+  sim's speed test at 9 to 12 kn gives 4.8 kn at 45 deg, 3.4 kn made good, about 12 min for the leg; Day's
+  prediction for 12 kn matches the fleet, so race 7's chosen 10 kn may be low. The sailor pointed 20 to 35 deg off
+  the wind with the sheet 12 deg out and tacked 11 times (most to under 0.5 kn): about 17 min.
+- Known error: in race 7 the fleet's first leeward rounding was 140 to 250 m from the inferred gate marks (which fit
+  the second rounding), so a start at leg 4 is about 160 m from where the fleet rounded.
 
 ## Rebuild
 

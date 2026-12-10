@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using UnityEngine;
 
@@ -59,6 +60,13 @@ public class RaceDay : MonoBehaviour
     int _leg;                   // 1-based
     string[] _legNames;         // "U:1", "R:2", ...
     float _clockAtPlay;         // race time when Play started
+
+    // your track, one row a second of race time, written to TestResults/race_tracks/ when Play stops
+    readonly System.Text.StringBuilder _track = new System.Text.StringBuilder();
+    float _nextSample = float.NegativeInfinity;
+    Rigidbody _body;
+    BoomRig _rig;
+    HullBuoyancy _hull;
 
     /// <summary>Seconds since the gun (negative before it).</summary>
     float Clock() => Time.time - _start + _clockAtPlay;
@@ -174,10 +182,53 @@ public class RaceDay : MonoBehaviour
             Debug.Log($"RaceDay: at the gun {n} boats sail, their middle {Vector2.Distance(mid, line):F0} m from the start line's " +
                       $"middle (line {Vector2.Distance(V(_race.pin), V(_race.committee)):F0} m long). Median closest pass to each mark:{marks.TrimEnd(',')}.");
         }
+        if (now >= _nextSample)
+        {
+            _nextSample = now + 1f;
+            Sample(now);
+        }
         float from = WindFromAt(now);
         // only the change is applied, so a wind change made by hand stays
         _weather.windDirection = Mathf.Repeat(_weather.windDirection - Mathf.DeltaAngle(_lastFrom, from), 360f);
         _lastFrom = from;
+    }
+
+    void Sample(float now)
+    {
+        Transform boat = _controls.transform;
+        if (_body == null) _body = boat.GetComponent<Rigidbody>();
+        if (_rig == null) _rig = boat.GetComponentInChildren<BoomRig>();
+        if (_hull == null) _hull = boat.GetComponent<HullBuoyancy>();
+        if (_track.Length == 0)
+            _track.AppendLine("clock_s,east_m,north_m,speed_kn,heading_deg,wind_from_deg,wind_kn,angle_to_wind_deg," +
+                              "sheet_deg,heel_deg,next_mark,auto_sailor,auto_trim");
+        Vector2 p = new Vector2(boat.position.x, boat.position.z) - _shift;
+        Vector3 v = _body != null ? _body.linearVelocity : Vector3.zero;
+        v.y = 0f;
+        float heading = Mathf.Repeat(boat.eulerAngles.y, 360f);
+        float from = Mathf.Repeat(270f - _weather.windDirection, 360f);   // as set, a change by hand included
+        var course = CourseProgress.Instance;
+        string F(float x, string f = "0.0") => x.ToString(f, CultureInfo.InvariantCulture);
+        _track.AppendLine(string.Join(",", F(now), F(p.x), F(p.y), F(v.magnitude / Physical.Knot, "0.00"), F(heading),
+            F(from), F(_weather.windSpeed / Physical.Knot), F(Mathf.DeltaAngle(from, heading)),
+            F(_rig != null ? _rig.sheetMaxAngle : 0f), F(_hull != null ? _hull.HeelDeg : 0f),
+            course != null ? course.NextIndex.ToString(CultureInfo.InvariantCulture) : "-1",
+            _controls.autoSailor ? "1" : "0", _controls.autoTrim ? "1" : "0"));
+    }
+
+    void OnDisable()
+    {
+        if (_race == null || _track.Length == 0) return;
+        try
+        {
+            string dir = Path.Combine(ProjectPaths.Results, "race_tracks");
+            Directory.CreateDirectory(dir);
+            string file = Path.Combine(dir, $"race{_race.number}_leg{_leg}_{DateTime.Now:yyyyMMdd_HHmmss}.csv");
+            File.WriteAllText(file, _track.ToString());
+            Debug.Log($"RaceDay: your track written to {file}. Compare it with the fleet: python3 tools/race_compare.py \"{file}\"");
+        }
+        catch (Exception e) { Debug.LogWarning("RaceDay: could not write your track: " + e.Message); }
+        _track.Clear();
     }
 
     float WindFromAt(float t)
