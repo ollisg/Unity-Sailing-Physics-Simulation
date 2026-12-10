@@ -2,6 +2,14 @@
 
 Modelling and benchmark changes, in the order they were made. Repository housekeeping is listed at the end.
 
+## 2026-12-10 Next mark
+
+- `Levels/CourseProgress`: your own next mark (a race's course from the chosen leg, else the level's buoys then its
+  goal), rounded when you come within 30 m (gate: half width + 10 m; level buoy 15 m; chosen, the side is not judged).
+  Its lamp turns green, a green marker with name and distance stands over it (at the screen's edge when out of view,
+  pointing by its bearing from the camera), and the minimap rings it. N hides the marker. Map start pins now pale.
+  Tried in Play: sample scene and race 7 leg 4, on and off screen; a rounding itself was not sailed in Play.
+
 ## 2026-12-10 Minimap
 
 - `Controls/Minimap`: a round map in the bottom-left corner, turned with the camera, showing the boat, course marks,

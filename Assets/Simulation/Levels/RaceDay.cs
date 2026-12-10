@@ -300,6 +300,27 @@ public class RaceDay : MonoBehaviour
             buoys = buoys.ToArray(),
             goal = new LevelData.Goal { position = Local(_race.finish), radius = 20f },
         });
+
+        // your own way round: the course's marks in order, from the leg you start at
+        Transform Buoy(string name)
+        {
+            int i = Array.FindIndex(_race.marks, k => k.name == name);
+            return i >= 0 && i < loader.Buoys.Count ? loader.Buoys[i] : loader.Goal;
+        }
+        var course = new List<CourseProgress.Mark>();
+        foreach (var token in _legNames)
+        {
+            string name = token.Split(':')[1];
+            if (name == "F") course.Add(new CourseProgress.Mark { name = "finish", a = loader.Goal, radius = 30f });
+            else if (name == "G")
+            {
+                Transform l = Buoy("Gl"), r = Buoy("Gr");
+                course.Add(new CourseProgress.Mark { name = "gate", a = l, b = r,
+                    radius = 0.5f * Vector3.Distance(l.position, r.position) + 10f });
+            }
+            else course.Add(new CourseProgress.Mark { name = "mark " + name, a = Buoy(name), radius = 30f });
+        }
+        CourseProgress.Get().SetCourse(course, _leg - 1);
     }
 
     GUIStyle _style;
