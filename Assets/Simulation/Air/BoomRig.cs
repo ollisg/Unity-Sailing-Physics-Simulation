@@ -486,7 +486,7 @@ public class BoomRig : MassSource
     Vector3 CentreNow(float boomDeg)
     {
         Vector3 c = _windCentre;
-        c.z = _luff + wing.centreAft * _ceFoot;
+        c.z = _luff + wing.CentreAftAt(wing.AttackDeg) * _ceFoot;   // the attack of the step before
         float full = c.y - _sailBottom;
         c.y = _sailBottom + full * (1f - Mathf.Clamp(wing.twist, 0f, SailWing.MaxTwist));
         float aboveDeck = full + _sailBottom + wing.deckBelowBoom, now = c.y + wing.deckBelowBoom;

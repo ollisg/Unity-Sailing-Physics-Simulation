@@ -486,6 +486,19 @@ Modelling and benchmark changes, in the order they were made. Repository houseke
   (outside), course change 76 -> 79°; the boat is a little slower 4.5 to 6 s after the rudder moves, where the exit
   speed is read. Speed 97.3 % (17/17) unchanged, every leg within 0.01 kn. Not rerun: hydrostatics (no flow), sail aero
   (sail only), hydrodynamics (towed in waves; board within its stall), tack test (flag 7), probes.
+- 2026-12-10 The sail's force moves aft as its flow separates (`SailWing > Centre Moves Aft`, on; off = before): with the
+  same weight that blends the wing into the plate (20° to 65° of attack), the point goes from Centre Aft (33 % of the
+  foot, Day) to a flat plate's centre, 0.25 + 0.25 sin α of the chord (0.75 − 0.25 sin α past 90°; a fit to Fage and
+  Johansen's 1927 measurements), never forward. Upwind the sail stays attached, so nothing changes there: the graded
+  tack is identical to the step before (the sail's attack stays under 20° after the turn). Running (60 to 70° of attack)
+  the force sits at about 48 % of the foot: speed test 97.3 % (17/17), every leg within 0.02 kn, rudder within 0.4°.
+  And the tack comparison's test sailor foots after the tack (`TackTest > Foot Deg`, 10°, chosen; 0 = before): steering
+  by the wind it bears away by up to 10° below its heading while slower than the entry speed. Why: with dynamic stall
+  the rudder no longer lets the boat swing to 46° off the wind after the tack, so at 3 to 4.5 s it sails at 37 to 40°
+  with 45 N·s less drive (board drag 28 N·s less, wind 14 N·s more). Tack comparison 77.3 % (3/5) -> 79.0 % (3/5): exit /
+  entry 0.73 -> 0.75, mean / entry 0.74 (outside), back to 80 % 9.78 -> 9.48 s (outside), course change 81°, speed 10 s
+  after the turn 3.73 -> 4.22 kn. Not rerun: hydrostatics, sail aero (force unchanged, its point not graded there),
+  hydrodynamics, helm probe (upwind attack under 20°), tack test (flag 7), probes.
 
 - 2026-12-04 Camera rewritten (`MainCamera`): it now swings round behind the bow (some course over ground, a lead into turns), so it no longer ends up beside or in front of the boat after a tack. The look-ahead is in metres from seconds of travel (2 to 10 m), the distance grows to keep every target on screen, and buoys, start pins and the goal near the boat and ahead are added and faded out automatically. Right mouse drag looks around, scroll zooms. No effect on the physics or tests.
 

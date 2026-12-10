@@ -1,4 +1,4 @@
-BOAT TEST SUITE  2026-12-10 12:36   (Speed, 300 s)
+BOAT TEST SUITE  2026-12-10 13:00   (Speed, 300 s)
    editor wind was 4.1 m/s towards 34°: replaced by each category's environment, now put back
 
 SPEED   grade 97.3 %   17/17 checks within limit   6 kn, 45°: 3.6/3.7 kn; 9 kn, 45°: 4.8/4.9 kn; 9 kn, 150°: 4.3/4.4 kn; 12 kn, 45°: 4.9/5.3 kn; 12 kn, 150°: 5.3/5.4 kn; 15 kn, 45°: 5.2/5.3 kn (sim / Day 2017)   environment 3/3

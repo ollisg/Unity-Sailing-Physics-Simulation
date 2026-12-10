@@ -79,6 +79,11 @@ public class SailWing
     [Range(0.2f, 0.6f)] public float centreHeight = 0.364f;
     [Tooltip("Distance aft of the mast, as a share of the foot length (Day 2017).")]
     [Range(0.1f, 0.6f)] public float centreAft = 0.33f;
+    [Tooltip("As the flow separates (the force blends from the wing into the plate, Stall Start to Stall Start + Stall Width), " +
+             "the force moves aft to where a flat plate's acts: 0.25 + 0.25 sin α of the chord before 90° of attack, " +
+             "0.75 - 0.25 sin α beyond (a fit to Fage and Johansen's 1927 flat-plate measurements: about 0.40 at 45°, " +
+             "0.5 at 90°), never ahead of Centre Aft. Since 2026-12-10. Off: it stays at Centre Aft (before).")]
+    public bool centreMovesAft = true;
 
     [Header("Depowering (Day 2017)")]
     [Tooltip("Share of the attached-flow lift the sail makes: 1 = full, 0.6 = as flat as it goes (outhaul, cunningham). " +
@@ -177,6 +182,16 @@ public class SailWing
         cl = Vector3.Dot(f, liftDir);
         cd = Vector3.Dot(f, wind);
         return f;
+    }
+
+    /// <summary>Distance of the force aft of the mast as a share of the foot, at this angle of attack (degrees).</summary>
+    public float CentreAftAt(float alphaDeg)
+    {
+        if (!centreMovesAft) return centreAft;
+        float a = Mathf.Clamp(alphaDeg, 0f, 180f);
+        float s = Mathf.Sin(a * Mathf.Deg2Rad);
+        float plate = a <= 90f ? 0.25f + 0.25f * s : 0.75f - 0.25f * s;
+        return Mathf.Lerp(centreAft, Mathf.Max(centreAft, plate), Blend(stallStartDeg, stallStartDeg + stallWidthDeg, a));
     }
 
     internal void Show(float alpha, float cl, float cd, float speed)
