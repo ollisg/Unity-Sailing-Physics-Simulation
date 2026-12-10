@@ -5,7 +5,12 @@ Findings behind each item are in [`results-log.md`](results-log.md); model chang
 
 ## Speed against Day (2017)
 
-- Every graded leg is 2 to 9 % slower than Day's prediction (6 and 12 kn upwind 9 %).
+- Every graded leg is slower than Day's prediction: upwind 8 to 13 % (6 kn 13 %), downwind 3 to 4 % (2026-12-09).
+- Likely causes, from an offline force balance (2026-12-10, `results-log.md`; not yet tried in the sim): at Day's own
+  speeds the sim's water drag matches Day's but its sail pushes about a quarter less. The ORC-fitted sail force is put
+  on 7.06 m² (luff × foot / 2) instead of the cloth area with its roach, about 8.35 m² (Day's area; the sail mesh is
+  8.08 m²); and the General hull drags 11 to 16 % more than the tank while sailing upwind (Michell's hump, no longer
+  offset by trim as in the tow). Both corrected offline: within about 5 % of Day at 6 to 15 kn.
 - Wind drag on hull, mast and sailor is a third to half of the sail's drive upwind. It follows Day's own method, so it
   is not the gap to Day by itself. Hull topsides are half of it. Hull wind drag by cross flow (a diagnostic variant)
   gives +0.16 kn at 9 kn and +0.45 kn at 15 kn: the two laws bracket the hull's share.
