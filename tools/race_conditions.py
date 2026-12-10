@@ -6,7 +6,10 @@ see docs/race-altea.md for the source). The tracks hold position and time only, 
 wind direction from the headings of the boats while beating, marks from where the fleet rounds. No wind speed.
 Pure Python, no packages.
 
-    python3 -I tools/race_conditions.py <tracks root> <full results.json> <game.json>
+    python3 -I tools/race_conditions.py <tracks root> <full results.json> <game.json> [fleet folder]
+
+The fleet folder gets race_<n>.json with every boat's track (sail number, positions, headings) for RaceDay to replay.
+The tracks are third-party data with sailors' positions: keep that folder under ResearchMaterial/ (not committed).
 """
 
 import datetime as dt
@@ -187,7 +190,22 @@ def roundings(boats, gun, wind, course):
 REACH_SIDE = [-1]  # -1: marks to port, the reach goes left looking upwind
 
 
-def analyse(folder, race, origin):
+def fleet_file(boats, gun, path):
+    """Each boat every 2 s from its first fix: time from the gun (s), east and north (dm), heading (deg)."""
+    out = []
+    for b in boats:
+        heading, h = [], None
+        for k in range(len(b.x)):
+            if b.sog[k] > 0.6 or h is None:
+                h = b.cog[k]
+            heading.append(int(round(h)) % 360)
+        out.append({"sail": b.name.split("-")[0], "t0": round(b.t0 - gun), "dt": STEP,
+                    "x": [int(round(v * 10)) for v in b.x], "y": [int(round(v * 10)) for v in b.y], "h": heading})
+    with open(path, "w") as f:
+        json.dump({"boats": out}, f, separators=(",", ":"))
+
+
+def analyse(folder, race, origin, fleet_dir=None):
     files = sorted(glob.glob(os.path.join(folder, "*.kml")))
     boats = []
     for f in files:
@@ -197,6 +215,8 @@ def analyse(folder, race, origin):
     t0 = min(b.t0 for b in boats)
     t1 = max(b.t0 + len(b.x) * STEP for b in boats)
     gun = find_gun(boats, t0, t1)
+    if fleet_dir:
+        fleet_file(boats, gun, os.path.join(fleet_dir, "race_%d.json" % race))
     wind, beat_angle = wind_axis(boats, gun + 20, gun + 600)
 
     course = COURSES.get(race, OUTER)
@@ -335,11 +355,13 @@ def game_file(origin, races):
     return {"originLat": origin[1], "originLon": origin[0], "races": out}
 
 
-def main(root, out, game):
+def main(root, out, game, fleet_dir=None):
     folders = sorted(glob.glob(os.path.join(root, "0*")))
     # One origin for the whole event, in the middle of the race area; tools/altea_terrain.py uses the same one.
     origin = (-0.03, 38.59)
-    races = [analyse(f, i + 1, origin) for i, f in enumerate(folders)]
+    if fleet_dir:
+        os.makedirs(fleet_dir, exist_ok=True)
+    races = [analyse(f, i + 1, origin, fleet_dir) for i, f in enumerate(folders)]
     finish_offsets(races)
     json.dump({"origin_lat_lon": [origin[1], origin[0]], "races": races}, open(out, "w"), indent=1)
     json.dump(game_file(origin, races), open(game, "w"), indent=1)
@@ -356,4 +378,4 @@ def main(root, out, game):
 
 
 if __name__ == "__main__":
-    main(sys.argv[1], sys.argv[2], sys.argv[3])
+    main(*sys.argv[1:5])
