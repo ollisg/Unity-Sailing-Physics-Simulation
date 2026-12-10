@@ -476,6 +476,16 @@ Modelling and benchmark changes, in the order they were made. Repository houseke
   off. Research notes behind it (measured tacks, water and air forces in a tack) are summarised in `results-log.md`.
   Not rerun: tack test (flag 7), hydrostatics, sail aero, hydrodynamics, speed variants, probes (none uses Tack Test;
   the lift lag is off).
+- 2026-12-10 Dynamic stall on the centreboard and rudder (`FoilForces > Dynamic Stall`, on; off = before): the share of
+  separated flow that blends attached lift into the flat plate's lags its steady value by 4 chords travelled (Øye 1991;
+  theory), so the stall comes late while the angle grows fast; lift is capped at 2 × the section's 1.1 (assumed). Steady
+  lift unchanged. Asked for by the author after the low-speed weather helm. Graded tack, 4.5 to 5.5 s after the rudder
+  moves (2.4 to 3.0 kn): rudder −2 to +2° instead of 5 to 11° (the study's sailor stays within about ±5° after the
+  turn, measured), board attack 23° instead of 29°, speed 10 s after the turn 2.95 -> 3.73 kn. Tack comparison 84.3 %
+  (5/5) -> 77.3 % (3/5): exit / entry 0.81 -> 0.73, mean / entry 0.76 -> 0.74 (outside), back to 80 % 8.58 -> 9.78 s
+  (outside), course change 76 -> 79°; the boat is a little slower 4.5 to 6 s after the rudder moves, where the exit
+  speed is read. Speed 97.3 % (17/17) unchanged, every leg within 0.01 kn. Not rerun: hydrostatics (no flow), sail aero
+  (sail only), hydrodynamics (towed in waves; board within its stall), tack test (flag 7), probes.
 
 - 2026-12-04 Camera rewritten (`MainCamera`): it now swings round behind the bow (some course over ground, a lead into turns), so it no longer ends up beside or in front of the boat after a tack. The look-ahead is in metres from seconds of travel (2 to 10 m), the distance grows to keep every target on screen, and buoys, start pins and the goal near the boat and ahead are added and faded out automatically. Right mouse drag looks around, scroll zooms. No effect on the physics or tests.
 

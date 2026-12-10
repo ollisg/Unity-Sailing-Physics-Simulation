@@ -43,6 +43,9 @@ Findings behind each item are in [`results-log.md`](results-log.md); model chang
 - From 0.5 kn at 25° off the wind the boat slides sideways (leeway 49°, board stalled) and needs 10.3 s to reach 80 %
   of its speed (7.1 s from 1 kn at 45°); with the shared gentle sailor 11.1 s and 8.7 s (2026-12-08). Luffing, foil
   stall angle and the sheet are not the cause.
+- Dynamic stall on the foils (2026-12-10) took the low-speed weather helm after the tack from 5 to 11° of rudder to
+  about 0, but the boat is 0.2 to 0.3 kn slower 4.5 to 6 s after the turn and the grade fell 84.3 -> 77.3 %. The
+  2 × peak lift cap is assumed; no dinghy data check it.
 - After the tack the test sailor lets the boat roll 5 to 7° to windward and point about 6° above its heading 6 to 8 s
   after the rudder moves; with the foils' lift lag on, that holds the speed under 80 % of entry (2026-12-10). The lift
   lag stays off until the sailor's swing is fixed. Steering by the wind (2026-12-10) removed the approach's slide into

@@ -60,7 +60,7 @@ Docs: `docs/design-principles.md` (the aims: general physics before a Laser matc
 - Do not edit files under `Assets/` while in Play. `Logs/Editor.log` holds an access token: do not print it.
 - Baseline grade (within limit), 2026-12-10, General hull model on the simplified physics hull, sail force on its cloth
   area: hydrostatics 91.9 % (64/67: Cp, Cm, heel moment; 2026-12-09, no sail), sail aero 94.6 % (51/52; tunnel 93.1 %),
-  hydrodynamics 84.8 % (9/11), speed 97.3 % (17/17), tack comparison 84.3 % (5/5, tack sail flat 0.60, sailor steering by the wind). 2026-12-09,
+  hydrodynamics 84.8 % (9/11), speed 97.3 % (17/17), tack comparison 77.3 % (3/5, tack sail flat 0.60, sailor steering by the wind, foil dynamic stall). 2026-12-09,
   sail on 7.06 m²: sail aero 95.8 %, speed 93.8 %, tack comparison 85.4 % (flat 0.70).
 - Most checks are calibration (models were built or fitted from the same data). Do not call it validation.
 - Hull shape is fitted to every hydrostatics check (`Blender/archive/hull_lines_2026-12-07b/`), each near 0.95 of its

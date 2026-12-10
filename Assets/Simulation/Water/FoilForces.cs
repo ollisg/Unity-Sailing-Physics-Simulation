@@ -70,6 +70,9 @@ public class FoilForces : MonoBehaviour
         // Lift Lag: the two lag states of the attack (radians) and the attack last step
         [System.NonSerialized] public float lagFast, lagSlow, lastAttack;
         [System.NonSerialized] public bool lagValid;
+        // Dynamic Stall: how far the flow has separated (0 attached, 1 separated), lagging its steady value
+        [System.NonSerialized] public float separation;
+        [System.NonSerialized] public bool separationValid;
 
         /// <summary>Area of the lower part of the blade, from the tip up to the share s of its span (m²).</summary>
         public float AreaBelow(float s)
@@ -134,6 +137,16 @@ public class FoilForces : MonoBehaviour
              "lowest speed (0.41 -> 0.53 m/s) but the test sailor's roll after the tack then held the speed under 80 % of entry " +
              "(grade 84.6 -> 66.6 %). Off: quasi-steady, lift follows the attack at once.")]
     public bool liftLag;
+    [Tooltip("Stall comes late on a foil whose angle grows fast and goes late when it falls (dynamic stall, Øye 1991, as wind " +
+             "turbine codes use it): the share of separated flow, which blends the attached lift into the flat plate's, follows " +
+             "its steady value with a time constant of Dynamic Stall Chords chord lengths travelled. Lift can then overshoot " +
+             "the steady peak, up to Dynamic Max Lift. Steady flow is unchanged. Since 2026-12-10. Off: before.")]
+    public bool dynamicStall = true;
+    [Tooltip("Time constant of the separation, in chords travelled (4, Øye's value).")]
+    [Range(1f, 10f)] public float dynamicStallChords = 4f;
+    [Tooltip("Highest lift the attached flow can reach while the stall is delayed, as a multiple of Section Max Lift (2, " +
+             "assumed: pitching wing sections reach about 1.5 to 2 times their steady peak).")]
+    [Range(1f, 3f)] public float dynamicMaxLift = 2f;
     [Tooltip("Share of the boat's flow speed the rudder meets (1 = all of it; Day 2017 takes 0.9 for the hull's wake).")]
     [Range(0.7f, 1f)] public float rudderInflow = 1f;
     /// <summary>For tests: treat the whole rudder blade as under water, whatever the water's height.</summary>
@@ -475,7 +488,19 @@ public class FoilForces : MonoBehaviour
         float gain = Hydro && hullCarryOver && !f.isRudder ? 1f + 1.8f * _hull.FloatingDraft / Mathf.Max(wetSpan, 0.05f) : 1f;
         float felt = liftLag && !astern ? LaggedAttack(f, alpha, U, wetChord) : alpha;
         if (!liftLag || astern) f.lagValid = false;
-        Coefficients(felt, ar, gain, out float cl, out float cd);
+        float cl, cd;
+        if (dynamicStall && !astern)
+        {
+            float steady = SeparationShare(felt, ar);
+            if (!f.separationValid) { f.separation = steady; f.separationValid = true; }
+            else f.separation += (steady - f.separation) * (1f - Mathf.Exp(-U * Time.fixedDeltaTime / (dynamicStallChords * Mathf.Max(wetChord, 0.02f))));
+            Blend(felt, ar, gain, f.separation, out cl, out cd);
+        }
+        else
+        {
+            f.separationValid = false;
+            Coefficients(felt, ar, gain, out cl, out cd);
+        }
         if (f.isRudder) RudderFlow(f, parent, spanDir, fd, ar, U);
 
         float q = 0.5f * Physical.WaterDensity * U * U * wetArea;
@@ -557,23 +582,35 @@ public class FoilForces : MonoBehaviour
         sectionStall ? sectionMaxLift / (2f * Mathf.PI * ar / (ar + 2f)) * Mathf.Rad2Deg : stallAngle;
 
     // Lift and drag coefficients of a symmetric foil, for any angle (flow from behind included).
-    void Coefficients(float alpha, float ar, float gain, out float cl, out float cd)
-    {
-        // symmetric section: flow from behind behaves like flow from the front (period π)
-        float a = alpha;
-        if (a > Mathf.PI * 0.5f) a -= Mathf.PI;
-        else if (a < -Mathf.PI * 0.5f) a += Mathf.PI;
-        float absDeg = Mathf.Abs(a) * Mathf.Rad2Deg;
+    void Coefficients(float alpha, float ar, float gain, out float cl, out float cd) =>
+        Blend(alpha, ar, gain, SeparationShare(alpha, ar), out cl, out cd);
 
+    // symmetric section: flow from behind behaves like flow from the front (period π)
+    static float Fold(float alpha)
+    {
+        if (alpha > Mathf.PI * 0.5f) return alpha - Mathf.PI;
+        if (alpha < -Mathf.PI * 0.5f) return alpha + Mathf.PI;
+        return alpha;
+    }
+
+    // The steady share of separated flow at this attack: 0 below the stall, 1 from 8° past it.
+    float SeparationShare(float alpha, float ar)
+    {
+        float stallDeg = StallStartDeg(ar);
+        return Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(stallDeg, stallDeg + 8f, Mathf.Abs(Fold(alpha)) * Mathf.Rad2Deg));
+    }
+
+    // Attached lift and drag blended into the flat plate's by the share of separated flow t.
+    void Blend(float alpha, float ar, float gain, float t, out float cl, out float cd)
+    {
+        float a = Fold(alpha);
         float slope = 2f * Mathf.PI * ar / (ar + 2f);
-        float clAtt = slope * a * gain;      // gain: lift carried over by the hull; its induced drag follows below
+        float most = dynamicMaxLift * sectionMaxLift * gain;   // reached only while the stall is delayed
+        float clAtt = Mathf.Clamp(slope * a * gain, -most, most);   // gain: lift carried over by the hull; its induced drag follows
         float cdAtt = zeroLiftDrag + clAtt * clAtt / (Mathf.PI * spanEfficiency * ar);
         float s = Mathf.Sin(a);
         float clSt = Mathf.Sin(2f * a);
         float cdSt = zeroLiftDrag + 2f * s * s;
-
-        float stallDeg = StallStartDeg(ar);
-        float t = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(stallDeg, stallDeg + 8f, absDeg));
         cl = Mathf.Lerp(clAtt, clSt, t);
         cd = Mathf.Lerp(cdAtt, cdSt, t);
     }

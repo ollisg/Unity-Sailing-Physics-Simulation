@@ -244,6 +244,15 @@ grow below it). Without it, waves could pump the boat into a stern-standing atti
   the whole rudder (4.8). Before, every foil stalled at 14° whatever its shape, so the stubby blades topped out at
   C_L 0.9. The flat-plate blend above the stall is unchanged; the carry-over gain does not move the stall (it is the
   hull's lift, not the board section's).
+- **Dynamic stall** (`FoilForces.dynamicStall`, on since 2026-12-10). The steady lift curve is a blend of attached
+  lift and the flat plate's, weighted by the share of separated flow (0 below the stall, 1 from 8° past it). With
+  dynamic stall that share follows its steady value with a time constant of 4 chords travelled (Øye 1991, the model
+  wind-turbine codes use; `dynamicStallChords`). A foil whose angle grows fast keeps attached flow past the stall and
+  lifts more, up to 2 × the section's 1.1 (`dynamicMaxLift`, assumed: pitching sections reach 1.5 to 2 × their steady
+  peak); one whose angle falls keeps separated flow a little longer. Steady flow is unchanged. At 1 m/s the board's
+  time constant is about 1.4 s, so it matters in a tack and when the boat starts sliding, not while sailing a course.
+- **Lift lag** (`FoilForces.liftLag`, off; added 2026-12-10): Wagner's lift build-up (Jones' two-term fit); lift and
+  drag follow the lagged attack. Off, see `results-log.md` (2026-12-10).
 - **Going astern** (`FoilForces.asternFlow`, on since 2026-12-07): with the water coming from behind, the trailing edge
   leads, so the centre of pressure moves from a quarter chord behind the leading edge to a quarter chord ahead of the
   trailing edge (0.5 × the wet mean chord further aft, thin-aerofoil theory), and the centreboard's wake, which now

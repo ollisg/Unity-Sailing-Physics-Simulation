@@ -1043,3 +1043,24 @@ With the lag the boat is back to 3.06 kn at 5.5 s, then the test sailor lets the
 points 6° above its heading (29° off the wind), and the drive falls to about 50 N until 8 s. The same swing is smaller
 without the lag. The remaining tack loss after head to wind is the test sailor's swing more than the water forces.
 
+## 2026-12-10 Dynamic stall on the foils
+
+The author asked whether the foils resist sliding too little at low speed (weather helm after the tack). Checked first:
+steady foil forces are not too small. Attached lift goes with speed squared (about 120 N from the board at 1 m/s), the
+assumed section peak 1.1 is if anything above low-Reynolds data (0.7 to 1.0), and stalled the flat-plate blend gives
+a normal force coefficient up to 2, the infinitely long plate's (short plates about 1.2). What was missing is dynamic
+stall: a foil whose angle grows fast keeps its flow attached past the steady stall. Added after Øye (1991), on.
+
+Graded tack (flat water, rudder 42°, sailor steering by the wind), yaw moments in N·m, + bears away on the new tack:
+
+| 4.5 to 5.5 s | speed | rudder angle | rudder attack | board attack | sail | board | rudder |
+|---|---|---|---|---|---|---|---|
+| quasi-steady stall | 2.7 to 3.4 kn | −11 to −5° | 12 to 19° | 10 to 29° | −88 to −141 | −78 to −184 | +166 to +225 |
+| dynamic stall | 2.4 to 3.0 kn | −2 to +2° | 15 to 22° | 13 to 23° | −83 to −101 | −95 to −110 | +155 to +200 |
+
+The rudder now gives its counter-moment from the boat's own yaw and slide (attack 15 to 22° held past its steady
+stall), so the helm stays near zero, as the study's sailor's (±5° after the turn). The grade falls 84.3 -> 77.3 % (3/5):
+the exit speed is read 4.5 to 6.5 s after the rudder moves, where the boat is now 0.2 to 0.3 kn slower (the rudder and
+board working at higher attack, more drag); 10 s after the turn it is faster (3.73 kn against 2.95). Speed test
+unchanged (97.3 %, every leg within 0.01 kn).
+

@@ -1,4 +1,4 @@
-TACK COMPARISON with Semb et al. 2025  2026-12-10 12:08   (flat water, rudder 42° graded; the rest shown)
+TACK COMPARISON with Semb et al. 2025  2026-12-10 12:26   (flat water, rudder 42° graded; the rest shown)
    wind 17.9 kn, the same at every height, boat 167 kg, close-hauled 40° off the wind over ground, board down
    sail held flat 0.60, twist 0.19 (set before the tack; 1.00 and 0 = the sail as full as before)
    rudder to the case's angle at 60°/s and held; weight across at 1.8/s; rudder reversed if the boat goes backwards
@@ -9,41 +9,41 @@ FLAT WATER
 
    1: rudder 42°, sheet trimmed:  CLEAN TACK
       head to wind after 1.5 s, new course after 2.4 s, furthest 23° (0 = head to wind), peak turn rate 35°/s
-      speed 3.96 kn at the start, 2.09 head to wind, lowest forward 1.13, 2.95 10 s after the turn;   largest heel 15° up to head to wind, 15° in all, rudder meets the water at 5° (first 2 s)
-      speed lost in the first 1.5 s: 1.87 kn = hull 0.36 + rudder -0.07 + centreboard 0.96 + sail -0.68 + other 1.29
+      speed 3.96 kn at the start, 2.09 head to wind, lowest forward 1.13, 3.73 10 s after the turn;   largest heel 15° up to head to wind, 15° in all, rudder meets the water at 5° (first 2 s)
+      speed lost in the first 1.5 s: 1.87 kn = hull 0.36 + rudder -0.06 + centreboard 0.96 + sail -0.68 + other 1.29
       mean yaw moment then (+ helps the turn): rudder 19, centreboard 86, sail -9 N·m
-      as the study measures it: entry 2.04 m/s, exit 1.66, mean 1.55, lowest 0.41;  course changed 76° (study 80 ± 7);  back to 80 % of entry speed 8.6 s into the window;  rudder before the tack 3.1° weather (3.0 to 3.1)
-      speed last below 80 % of entry 15.9 s into the window (not graded; the window ends at 10 s)
-        78 %                entry speed over ground: 2.04 m/s  (study 2.43 ± 0.45)
-        86 %                exit speed / entry speed: 0.81   (study 0.92 ± 0.20)
-        76 %                mean speed over the 10 s / entry speed: 0.76   (study 0.87 ± 0.12)
-        83 %                time back to 80 % of entry speed: 8.58 s  (study 7.60 ± 1.40)
+      as the study measures it: entry 2.04 m/s, exit 1.50, mean 1.51, lowest 0.46;  course changed 79° (study 80 ± 7);  back to 80 % of entry speed 9.8 s into the window;  rudder before the tack 3.1° weather (3.0 to 3.1)
+      speed last below 80 % of entry 12.9 s into the window (not graded; the window ends at 10 s)
+        79 %                entry speed over ground: 2.04 m/s  (study 2.43 ± 0.45)
+        76 %                exit speed / entry speed: 0.73   (study 0.92 ± 0.20)
+        73 %  OUTSIDE LIMIT mean speed over the 10 s / entry speed: 0.74   (study 0.87 ± 0.12)
+        61 %  OUTSIDE LIMIT time back to 80 % of entry speed: 9.78 s  (study 7.60 ± 1.40)
         98 %                steady weather helm before the tack: 3.05 °  (study 3.30 ± 3.00)
 
    2: rudder 30°, sheet trimmed:  CLEAN TACK, went backwards
       head to wind after 1.8 s, new course after 4.0 s, furthest 26° (0 = head to wind), peak turn rate 25°/s
-      speed 3.96 kn at the start, 1.92 head to wind, lowest forward -0.30, 2.55 10 s after the turn;   largest heel 15° up to head to wind, 15° in all, rudder meets the water at 5° (first 2 s)
+      speed 3.95 kn at the start, 1.92 head to wind, lowest forward -0.26, 2.53 10 s after the turn;   largest heel 15° up to head to wind, 15° in all, rudder meets the water at 5° (first 2 s)
       speed lost in the first 1.9 s: 2.04 kn = hull 0.42 + rudder -0.14 + centreboard 0.85 + sail -0.59 + other 1.49
       mean yaw moment then (+ helps the turn): rudder -15, centreboard 79, sail -12 N·m
-      as the study measures it: entry 2.04 m/s, exit 0.90, mean 1.24, lowest 0.03;  course changed 135° (study 80 ± 7);  back to 80 % of entry speed - s into the window;  rudder before the tack 3.1° weather (3.0 to 3.1)
+      as the study measures it: entry 2.04 m/s, exit 0.90, mean 1.24, lowest 0.04;  course changed 135° (study 80 ± 7);  back to 80 % of entry speed - s into the window;  rudder before the tack 3.1° weather (3.0 to 3.1)
       speed last below 80 % of entry 17.2 s into the window (not graded; the window ends at 10 s)
 
 IN THE WAVES OF THIS WIND
 
-   3: rudder 42°, sheet trimmed:  CLEAN TACK, went backwards
-      head to wind after 1.9 s, new course after 4.0 s, furthest 28° (0 = head to wind), peak turn rate 28°/s
-      speed 2.83 kn at the start, 1.80 head to wind, lowest forward -1.66, 3.50 10 s after the turn;   largest heel 19° up to head to wind, 19° in all, rudder meets the water at 6° (first 2 s)
-      speed lost in the first 1.9 s: 1.02 kn = hull 0.26 + rudder -0.25 + centreboard 1.60 + sail -1.17 + other 0.58
-      mean yaw moment then (+ helps the turn): rudder 4, centreboard 63, sail -20 N·m
-      as the study measures it: entry 2.14 m/s, exit 1.04, mean 1.29, lowest 0.01;  course changed 106° (study 80 ± 7);  back to 80 % of entry speed - s into the window;  rudder before the tack 3.3° weather (2.5 to 4.0)
-      speed last below 80 % of entry 16.0 s into the window (not graded; the window ends at 10 s)
+   3: rudder 42°, sheet trimmed:  CLEAN TACK
+      head to wind after 1.7 s, new course after 2.6 s, furthest 24° (0 = head to wind), peak turn rate 36°/s
+      speed 2.91 kn at the start, 1.98 head to wind, lowest forward 1.24, 4.88 10 s after the turn;   largest heel 19° up to head to wind, 19° in all, rudder meets the water at 5° (first 2 s)
+      speed lost in the first 1.7 s: 0.93 kn = hull 0.28 + rudder -0.10 + centreboard 1.39 + sail -1.10 + other 0.45
+      mean yaw moment then (+ helps the turn): rudder 21, centreboard 79, sail -18 N·m
+      as the study measures it: entry 2.17 m/s, exit 1.73, mean 1.47, lowest 0.24;  course changed 75° (study 80 ± 7);  back to 80 % of entry speed 8.8 s into the window;  rudder before the tack 3.4° weather (2.2 to 4.4)
+      speed last below 80 % of entry 15.2 s into the window (not graded; the window ends at 10 s)
 
    4: rudder 42°, sheet trimmed, other waves:  CLEAN TACK
-      head to wind after 2.2 s, new course after 3.6 s, furthest 24° (0 = head to wind), peak turn rate 27°/s
-      speed 3.53 kn at the start, 1.34 head to wind, lowest forward 0.67, 3.32 10 s after the turn;   largest heel 17° up to head to wind, 17° in all, rudder meets the water at 6° (first 2 s)
-      speed lost in the first 2.3 s: 2.19 kn = hull 0.31 + rudder -0.06 + centreboard 2.24 + sail -1.54 + other 1.24
-      mean yaw moment then (+ helps the turn): rudder 7, centreboard 62, sail 3 N·m
-      as the study measures it: entry 2.06 m/s, exit 1.17, mean 1.23, lowest 0.10;  course changed 126° (study 80 ± 7);  back to 80 % of entry speed - s into the window;  rudder before the tack 3.2° weather (1.7 to 4.8)
-      speed last below 80 % of entry 15.6 s into the window (not graded; the window ends at 10 s)
+      head to wind after 1.8 s, new course after 2.5 s, furthest 21° (0 = head to wind), peak turn rate 31°/s
+      speed 3.51 kn at the start, 1.15 head to wind, lowest forward 1.07, 4.63 10 s after the turn;   largest heel 16° up to head to wind, 16° in all, rudder meets the water at 4° (first 2 s)
+      speed lost in the first 1.8 s: 2.35 kn = hull 0.40 + rudder -0.01 + centreboard 1.52 + sail -0.87 + other 1.32
+      mean yaw moment then (+ helps the turn): rudder 2, centreboard 76, sail 2 N·m
+      as the study measures it: entry 2.11 m/s, exit 1.23, mean 1.44, lowest 0.58;  course changed 97° (study 80 ± 7);  back to 80 % of entry speed - s into the window;  rudder before the tack 3.0° weather (1.7 to 4.3)
+      speed last below 80 % of entry 14.5 s into the window (not graded; the window ends at 10 s)
 
-RESULT  grade 84.3 %, 5/5 within limit; 2/2 clean tacks on flat water, 2/2 in waves
+RESULT  grade 77.3 %, 3/5 within limit; 2/2 clean tacks on flat water, 2/2 in waves
