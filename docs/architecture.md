@@ -70,7 +70,7 @@ recompiles only its own part and the tests cannot creep into the simulation:
 | `Controls/` | `BoatControls`, `AutoSailor`, `PolarDiagramHUD`, `Minimap`, `HandTackLogger` | Keyboard and gamepad, the automatic sailor, live polar diagram, minimap, hand-tack log |
 | `Diagnostics/` | `RigidbodyCheck`, `RigidbodyCheckStart`, `HelmTap`, `HelmTapAfter*` | Runtime instruments: Unity adds no force of its own; force and moment taps between the force scripts |
 | `Tests/` | `BoatTestSuite`, `TestGrade`, `BuoyancyTest`, `SailWindTest`, `HydroTest`, `SpeedTest`, `TackTest`, probes | Graded tests and diagnostic probes; menu items in `Tests/Editor` |
-| `Levels/` | `LevelLoader`, `LevelData`, `BuoyBuilder`, `BuoyLight` | Marks and courses |
+| `Levels/` | `LevelLoader`, `LevelData`, `BuoyBuilder`, `BuoyLight`, `CourseProgress` | Marks and courses, your next mark |
 | `Utility/` | `Physical`, `ProjectPaths`, `SimulationSettings`, `KnotsAttribute`, `PerfMarkers`, `FrameRateCap` | Shared constants (densities, viscosity, gravity, knot), result and reference folders, settings asset, knots in the Inspector |
 | (root) | `MainCamera` | Chase camera |
 | `Graphics/Character` | `SailorPose` | Sailor pose, the hike variable and its top speed |

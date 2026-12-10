@@ -6,7 +6,7 @@ using UnityEngine.InputSystem;
 /// <summary>
 /// A round map in the bottom-left corner, centred on the boat and turned with the camera (what is ahead on screen is
 /// up on the map). It shows the boat, the course marks (LevelLoader: start pins, buoys, finish), the replayed fleet in
-/// a race (FleetReplay), land and shallow water from the Seabed, north and the wind.
+/// a race (FleetReplay), your next mark in green (CourseProgress), land and shallow water from the Seabed, north and the wind.
 /// Marks beyond the edge sit on the rim, smaller, so the way to them is always shown.
 /// M shows or hides it; - and + zoom out and in (the typed character, any keyboard layout). Added at Play to any scene with BoatControls; draws only, changes
 /// nothing in the simulation.
@@ -36,7 +36,8 @@ public class Minimap : MonoBehaviour
     static readonly Color Player = new Color(1f, 0.85f, 0.1f, 1f);
     static readonly Color Fleet = new Color(0.92f, 0.92f, 0.92f, 0.9f);
     static readonly Color Buoy = new Color(1f, 0.5f, 0f, 1f);
-    static readonly Color Pin = new Color(0.25f, 0.9f, 0.35f, 1f);
+    static readonly Color Pin = new Color(0.8f, 0.88f, 0.8f, 1f);     // pale: green is the next mark
+    static readonly Color Next = new Color(0.25f, 1f, 0.35f, 1f);
     static readonly Color Goal = new Color(0.95f, 0.15f, 0.15f, 1f);
     static readonly Color Wind = new Color(0.45f, 0.8f, 1f, 1f);
 
@@ -135,6 +136,7 @@ public class Minimap : MonoBehaviour
         Ring(_c, _r * 0.5f, 1f, Faint);
         DrawCourse();
         DrawFleet();
+        DrawNext();
         Arrow(_c, Dir(_boat.transform.forward), 9f * ui, Player);   // the boat: bigger, on top
         Ring(_c, _r, 2f * ui, Rim);
         DrawWind(ui);
@@ -189,6 +191,20 @@ public class Minimap : MonoBehaviour
         }
         foreach (var b in _level.Buoys) if (b != null) Mark(b.position, 4f * ui, Buoy);
         if (_level.Goal != null) Mark(_level.Goal.position, 4.5f * ui, Goal);
+    }
+
+    /// <summary>Your next mark (CourseProgress): a green ring and a faint line to it from the boat.</summary>
+    void DrawNext()
+    {
+        var next = CourseProgress.Instance != null ? CourseProgress.Instance.Next : null;
+        if (next == null) return;
+        float ui = _boat.uiScale, size = 7f * ui;
+        Vector2 p = Map(next.Position);
+        bool inside = Inside(p, size);
+        if (!inside) p = _c + (p - _c).normalized * (_r - size);
+        var faint = Next; faint.a = 0.45f;
+        Line(_c, p, 1.5f * ui, faint);
+        Ring(p, size - 2f * ui, 2.5f * ui, Next);
     }
 
     void DrawFleet()
