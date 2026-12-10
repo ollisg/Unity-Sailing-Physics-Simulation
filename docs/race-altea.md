@@ -49,6 +49,13 @@ Not included: current, measured waves. Do not use the wind speed to validate boa
   sim's speed test at 9 to 12 kn gives 4.8 kn at 45 deg, 3.4 kn made good, about 12 min for the leg; Day's
   prediction for 12 kn matches the fleet, so race 7's chosen 10 kn may be low. The sailor pointed 20 to 35 deg off
   the wind with the sheet 12 deg out and tacked 11 times (most to under 0.5 kn): about 17 min.
+- Second comparison, 2026-12-10 (race 7 from leg 4, by hand with the auto-sailor and auto-trim, `race_compare.py`): the
+  beat took 12.5 min against the fleet's 10.4 (43rd of 49 at mark 2); 3.84 kn at 35 deg heading, 3.11 kn made good,
+  sheet 0, 14 tacks (fleet 3). Steady upwind the sim's made good was flat at 3.3 to 3.46 kn from 20 to 40 deg
+  heading: the sailor was near the sim's best, which is about 8 % below the fleet's 3.77 kn. On the run (1 min
+  sailed) 4.24 kn at 157 deg against the fleet's 6.06 kn at 173 deg: the fleet ran about 40 % faster, as the measured
+  on-the-water speeds (Binns et al., waves) are about 35 % above Day's flat-water numbers; the sim has no pumping
+  and its runs match Day. Wind 10 kn chosen for race 7; the fleet's upwind made good suggests about 12 kn.
 - Known error: in race 7 the fleet's first leeward rounding was 140 to 250 m from the inferred gate marks (which fit
   the second rounding), so a start at leg 4 is about 160 m from where the fleet rounded.
 
