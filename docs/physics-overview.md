@@ -49,6 +49,7 @@ Code paths are under `Assets/Simulation/`.
 | Turning resistance | Bow and stern pushing water sideways slow a turn | `Water/HullHydrodynamics` | Clarke's regression for ships, extrapolated | Held-boat forces (turning) |
 | Board lift carry-over | The hull near the board adds to its lift | `Water/FoilForces` | Keuning and Verwerft's regression, as Day uses it | Speed, tack comparison |
 | Centreboard and rudder | Small wings with lift, drag and stall (where the lift reaches the section's 1.1, assumed); the board's downwash on the rudder fades as its wake passes to one side; area and chord from the meshes | `Water/FoilForces` | Theory; sizes measured on the meshes (rudder force within 2 to 4 % of Finn tank data); downwash share 0.6 chosen | Held-boat forces (rudder) |
+| Foil lift lag (off) | Lift builds over the chords travelled after the attack changes (Wagner, Jones' fit); lift and drag follow the lagged attack | `Water/FoilForces` (`liftLag`) | Theory; applying it to drag and past stall assumed | Tack comparison (off since 2026-12-10, `results-log.md`) |
 | Rudder stall limit | Hand steering keeps the rudder within its blade's stall (first peak of its lift curve) for the flow it meets (speed, leeway, yaw rate, board wake); 10° always allowed | `Water/FoilForces` (`RudderStallRange`), `Controls/BoatControls` | Theory (the blade's own lift curve); 10° chosen | Acceleration probe (stall-limit cases) |
 | Rig in the water | Sail and mast float and drag when capsized | `Water/RigWaterContact` | Assumed coefficients | Capsize drill (video, not graded) |
 

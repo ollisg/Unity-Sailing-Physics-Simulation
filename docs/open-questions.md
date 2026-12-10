@@ -43,6 +43,10 @@ Findings behind each item are in [`results-log.md`](results-log.md); model chang
 - From 0.5 kn at 25° off the wind the boat slides sideways (leeway 49°, board stalled) and needs 10.3 s to reach 80 %
   of its speed (7.1 s from 1 kn at 45°); with the shared gentle sailor 11.1 s and 8.7 s (2026-12-08). Luffing, foil
   stall angle and the sheet are not the cause.
+- After the tack the test sailor lets the boat roll 5 to 7° to windward and point about 6° above its heading 6 to 8 s
+  after the rudder moves; with the foils' lift lag on, that holds the speed under 80 % of entry (2026-12-10). The lift
+  lag stays off until the sailor's swing is fixed. Steering by the wind (2026-12-10) removed the approach's slide into
+  a stall that steering over the ground had.
 - The test sailor's hiking gains choose between two approach states: stiff (0.04 per degree) keeps 2.4° of leeward heel
   and 4.1 kn before the tack; gentle (0.015) sits flat and falls to 3.5 kn, pointing higher. Which a real sailor is
   closer to is not known.

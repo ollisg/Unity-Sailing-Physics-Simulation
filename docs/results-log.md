@@ -1008,3 +1008,38 @@ cleanly.
 as it is 3.53, 4.70, 5.01, 5.11 kn at 6, 9, 12, 15 kn; with the tank hull as well 3.69, 4.90, 5.21, 5.32 (Day about
 3.78, 4.90, 5.25, 5.25).
 
+## 2026-12-10 Tack comparison: steering by the wind, and a lift lag
+
+**Research.** Three literature searches on tacking (measured tacks; water forces; air forces and the sailor's actions),
+mostly abstracts and secondary summaries, since many primary sources were not readable online:
+- Semb et al. (2025) is the only per-tack ILCA data found. Their 12 tacks give exit / entry 0.93 ± 0.13 (0.81 to 1.13)
+  and back to 80 % in 7.6 ± 0.6 s, counted from the start of the 10 s window, as `TackTest` does. Their speed is GPS at
+  1 Hz held between fixes, which smooths the low; the sim does not imitate that (not done). Three of their tacks left
+  faster than they entered (roll tacking; the racing rules allow up to the entry speed).
+- Head to wind a sail is a drag: drive coefficient about −0.1 measured on a 34 ft yacht (Masuyama and Fukasawa 2011),
+  about 60 N here, against the sim's 43 N mean; windage about 50 N from Day's coefficients against the sim's 55 N. So the
+  sim's losses up to head to wind are of the right size, and the 0.3 s refill is already faster than unsteady-wing
+  theory (Wagner: 90 % after about 1.3 to 1.6 s here).
+- At 0.4 to 1 m/s the board can give only about 120 N before it stalls, against about 300 N of sail side force, so a slow
+  boat must slide. Coaching material: keep the sheet in to head to wind, ease a little, foot a little low and hike
+  before sheeting in. A roll tack is worth 3 to 5 % in light wind (one Laser Radial study, abstract only), likely less at
+  17.9 kn.
+- Foil lift builds over a few chords travelled (Wagner), about 2 s for the board at 1 m/s; the sim's foils were
+  quasi-steady.
+
+**The approach fell into a spiral.** The test sailor steered a track over the ground and learnt the leeway, so a slower,
+more sliding boat was pointed higher. With the lift lag on, the approach (16 s from 5 kn) arrived at 3.35 kn instead of
+3.92; with 40 s it was at 2.9 kn and falling; from 4 kn it stalled before the tack. The speed test's steady speeds did
+not change (within 0.03 kn): the lag changed which way the approach went, not the steady state. Steering the bow at
+35° to the true wind (40° less 5° leeway, chosen), the approach settles at 3.95 kn with the lag on or off.
+
+| Graded tack, steering by the wind | grade | exit / entry | mean / entry | back to 80 % | lowest m/s | 10 s after the turn |
+|---|---|---|---|---|---|---|
+| before (track over the ground, no lag) | 79.0 %, 3/5 | 0.77 | 0.74 | 9.52 s | 0.38 | 4.35 kn |
+| by the wind, no lag (kept) | 84.3 %, 5/5 | 0.81 | 0.76 | 8.58 s | 0.41 | 2.95 kn |
+| by the wind, lift lag on (40 s approach) | 66.6 %, 4/5 | 0.75 | 0.77 | not within 10 s | 0.53 | 3.43 kn |
+
+With the lag the boat is back to 3.06 kn at 5.5 s, then the test sailor lets the boat heel 5 to 7° to windward and
+points 6° above its heading (29° off the wind), and the drive falls to about 50 N until 8 s. The same swing is smaller
+without the lag. The remaining tack loss after head to wind is the test sailor's swing more than the water forces.
+
