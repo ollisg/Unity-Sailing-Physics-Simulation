@@ -1064,3 +1064,21 @@ the exit speed is read 4.5 to 6.5 s after the rudder moves, where the boat is no
 board working at higher attack, more drag); 10 s after the turn it is faster (3.73 kn against 2.95). Speed test
 unchanged (97.3 %, every leg within 0.01 kn).
 
+## 2026-12-10 Slow after the tack: heading, not drag; the sail's force point
+
+Impulse along the motion in the graded tack, quasi-steady foils against dynamic stall (N·s):
+
+| 3 to 4.5 s | sail | board drag | wind | all |
+|---|---|---|---|---|
+| quasi-steady | 346 | −84 | −31 | 158 |
+| dynamic stall | 301 | −56 | −46 | 124 |
+
+With dynamic stall the board drags less but the sail drives less: the rudder now holds the boat from swinging past its
+course (quasi-steady it reached 46° off the wind, a wide angle that drives a slow boat hard), so it sails at 37 to 40°
+while still at 1 to 2 kn. Coaches teach to foot after a tack; the test sailor now bears away by up to 10° (chosen) while
+slower than its entry speed. It reached only about 41° (the boat follows its aim slowly against the weather helm):
+grade 77.3 -> 79.0 %, speed 10 s after the turn 3.73 -> 4.22 kn, mean / entry and the 80 % time still just outside.
+
+The sail's force now moves aft as its flow separates (flat-plate centre of pressure). It made no difference to the
+tack (the sail's attack stays under 20° after the turn) and little downwind (rudder within 0.4°, speeds within 0.02 kn).
+

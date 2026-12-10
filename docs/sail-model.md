@@ -112,8 +112,11 @@ regimes are blended smoothly. This wide range is a fit, not a picture of where o
 
 ## 4. Where it acts
 
-36.4 % of the sail's height above the boom and 33 % of the foot aft of the mast, about 2.8 m above the water. It does
-not move with the angle of attack. The force goes to the hull at that point, and its torque about the mast swings the
+36.4 % of the sail's height above the boom and 33 % of the foot aft of the mast, about 2.8 m above the water (Day 2017).
+As the flow separates (since 2026-12-10, `Centre Moves Aft`) it moves aft with the same weight that blends the wing into
+the plate (20° to 65° of attack), towards a flat plate's centre of pressure, 0.25 + 0.25 sin α of the chord (0.5 at 90°;
+a fit to Fage and Johansen's 1927 measurements), never ahead of 33 %. Upwind the sail stays attached and the point does
+not move; running it sits at about 48 % of the foot. The force goes to the hull at that point, and its torque about the mast swings the
 boom; the boom's own swing changes the wind it meets, which damps it. Twist and mast bend move the point (below).
 
 **The boom's push back** (switch Boom Rig > Reaction With Wing, on since 2026-12-05). The boat is one Rigidbody that

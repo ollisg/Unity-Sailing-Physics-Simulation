@@ -147,7 +147,8 @@ speed, exit / entry speed, mean speed / entry, time back to 80 %, steady weather
 two standard deviations of the study's tacks. The test sailor holds the sail flat 0.60, twist 0.19 through every case
 (flat 0.70 before 2026-12-10, when the sail force moved to its cloth area). Sailing a course it steers the bow 35° off
 the true wind (40° less 5° leeway; `Steer By Wind`, since 2026-12-10: steering the track over the ground could slide
-into a stall) after a 24 s approach. Course change over the ground is reported, not graded. The study's rows
+into a stall) after a 24 s approach. After the tack it foots: up to 10° below that heading while slower than the entry
+speed (`Foot Deg`, chosen, 2026-12-10). Course change over the ground is reported, not graded. The study's rows
 and Clark's (2014) summary figures: `ReferenceData/ilca_manoeuvre_reference.csv`.
 
 Read it with care: one sailor on one day; the study's wind height, waves, sail trim and rudder zero are not given; the

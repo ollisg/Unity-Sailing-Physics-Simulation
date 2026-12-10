@@ -92,6 +92,10 @@ public class TackTest : MonoBehaviour
     [Tooltip("Leeway the bow is held above the close-hauled track when steering by the wind (5°, chosen: the leeway the " +
              "approach settled at when steering over the ground, before the lift lag).")]
     [Range(0f, 15f)] public float leewayAllowance = 5f;
+    [Tooltip("After the tack, steering by the wind, the sailor bears away by up to this much below the close-hauled heading " +
+             "while the boat is slow, less as the speed comes back to the entry speed (footing, as coaches teach; the angle is " +
+             "chosen, no source gives one). 0 = off. Since 2026-12-10.")]
+    [Range(0f, 20f)] public float footDeg = 10f;
     [Tooltip("Off: no wind drag on hull, mast and sailor from the rudder moving until the new course (a diagnostic bracket).")]
     public bool windDragInTurn = true;
 
@@ -395,6 +399,8 @@ public class TackTest : MonoBehaviour
                     // sailing a course (before the turn, and after it): the speed test's sailor
                     float damping = turning && paper ? 0.8f * Lead : 0.05f;      // paper: steer for where the bow is heading
                     Vector3 aim = !steerByWind ? course : course == newCourse ? newBow : oldBow;
+                    if (steerByWind && course == newCourse && footDeg > 0f && speedStart > 0.1f)
+                        aim = Quaternion.AngleAxis(footDeg * Mathf.Clamp01(1f - kn / speedStart), Vector3.up) * aim;   // + bears away on port
                     float steer = sailor.Steer(f, v, aim, _rb.angularVelocity.y, dt, overGround: !steerByWind, damping: damping);
                     if (u < -0.15f) steer = -steer;
                     _foils.rudderAngle = Mathf.MoveTowards(_foils.rudderAngle, steer, rudderRate * dt);
