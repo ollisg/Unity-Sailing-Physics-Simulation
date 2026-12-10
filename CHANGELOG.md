@@ -2,6 +2,12 @@
 
 Modelling and benchmark changes, in the order they were made. Repository housekeeping is listed at the end.
 
+## 2026-12-10 Minimap grid
+
+- The minimap is larger (radius 150 px at UI scale 1, was 105) and has a north-aligned grid at fixed world places
+  whose cell (25 m to 2 km) steps with the zoom, about 4 cells from the centre to the edge; its size is written at
+  the map's corner. A 6.4 km zoom was added. Tried in Play, race 7, at 100 m, 400 m and 1.6 km.
+
 ## 2026-12-10 Next mark
 
 - `Levels/CourseProgress`: your own next mark (a race's course from the chosen leg, else the level's buoys then its

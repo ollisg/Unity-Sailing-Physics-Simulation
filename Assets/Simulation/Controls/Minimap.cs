@@ -8,6 +8,7 @@ using UnityEngine.InputSystem;
 /// up on the map). It shows the boat, the course marks (LevelLoader: start pins, buoys, finish), the replayed fleet in
 /// a race (FleetReplay), your next mark in green (CourseProgress), land and shallow water from the Seabed, north and the wind.
 /// Marks beyond the edge sit on the rim, smaller, so the way to them is always shown.
+/// A grid at fixed world places (cell 10 m to 10 km, stepping with the zoom) gives the scale.
 /// M shows or hides it; - and + zoom out and in (the typed character, any keyboard layout). Added at Play to any scene with BoatControls; draws only, changes
 /// nothing in the simulation.
 /// </summary>
@@ -15,11 +16,14 @@ using UnityEngine.InputSystem;
 public class Minimap : MonoBehaviour
 {
     [Tooltip("Radius of the map on screen at UI scale 1 (pixels).")]
-    [Min(40f)] public float radius = 105f;
+    [Min(40f)] public float radius = 150f;
     [Tooltip("Gap to the screen's corner (pixels at UI scale 1).")]
     [Min(0f)] public float margin = 14f;
     [Tooltip("Distances (m) from the boat to the map's edge that - and + step through.")]
-    public float[] ranges = { 100f, 200f, 400f, 800f, 1600f, 3200f };
+    public float[] ranges = { 100f, 200f, 400f, 800f, 1600f, 3200f, 6400f };
+    [Tooltip("Grid cell sizes (m) to choose from: the smallest giving at most gridCells cells from the centre to the edge.")]
+    public float[] gridSteps = { 10f, 25f, 50f, 100f, 250f, 500f, 1000f, 2000f, 5000f, 10000f };
+    [Min(1f)] public float gridCells = 4f;
     [Tooltip("Index into ranges at Play.")]
     public int rangeIndex = 2;
     [Tooltip("Cells across the map for land and shallow water.")]
@@ -32,7 +36,7 @@ public class Minimap : MonoBehaviour
     static readonly Color Shallow = new Color(0.16f, 0.42f, 0.48f, 0.85f);
     static readonly Color Land = new Color(0.55f, 0.55f, 0.36f, 0.95f);
     static readonly Color Rim = new Color(0.9f, 0.93f, 1f, 0.85f);
-    static readonly Color Faint = new Color(0.9f, 0.93f, 1f, 0.18f);
+    static readonly Color Grid = new Color(0.9f, 0.93f, 1f, 0.2f);
     static readonly Color Player = new Color(1f, 0.85f, 0.1f, 1f);
     static readonly Color Fleet = new Color(0.92f, 0.92f, 0.92f, 0.9f);
     static readonly Color Buoy = new Color(1f, 0.5f, 0f, 1f);
@@ -133,7 +137,8 @@ public class Minimap : MonoBehaviour
         System.Array.Clear(_px, 0, _px.Length);
         Disk(_c, _r, Water);
         DrawLand(range);
-        Ring(_c, _r * 0.5f, 1f, Faint);
+        float cell = GridStep(range);
+        DrawGrid(cell, Mathf.Max(1f, ui));
         DrawCourse();
         DrawFleet();
         DrawNext();
@@ -150,7 +155,7 @@ public class Minimap : MonoBehaviour
         Vector2 n = _c + Dir(Vector3.forward) * (_r - 10f * ui);
         GUI.Label(Gui(n, 20f * ui), "N", _label);
         _label.fontSize = Mathf.RoundToInt(9 * ui);
-        GUI.Label(Gui(_c + new Vector2(0f, -_r * 0.5f - 7f * ui), 60f * ui), range >= 1000f ? $"{range / 1000f:0.#} km" : $"{range:0} m", _label);
+        GUI.Label(Gui(_c + new Vector2(_r * 0.9f, -_r * 0.9f), 90f * ui), "grid " + Distance(cell), _label);
     }
 
     void OnDestroy() { if (_tex != null) Destroy(_tex); }
@@ -229,6 +234,43 @@ public class Minimap : MonoBehaviour
         // an arrow just inside the rim on the side the wind comes from, pointing in (outside it could leave the screen)
         Vector2 back = _c - towards * (_r - 4f * ui);
         Arrow(back + towards * 7f * ui, towards, 7f * ui, Wind);
+    }
+
+    float GridStep(float range)
+    {
+        foreach (float s in gridSteps) if (range / s <= gridCells) return s;
+        return gridSteps[gridSteps.Length - 1];
+    }
+
+    static string Distance(float m) => m >= 1000f ? $"{m / 1000f:0.#} km" : $"{m:0} m";
+
+    /// <summary>Lines every <paramref name="cell"/> metres east and north, at fixed world places (they slide as you
+    /// sail and turn with the map), clipped to the circle.</summary>
+    void DrawGrid(float cell, float width)
+    {
+        float range = _r / _scale;
+        int n = Mathf.CeilToInt(range / cell) + 1;
+        float x0 = Mathf.Round(_centre.x / cell) * cell, z0 = Mathf.Round(_centre.z / cell) * cell;
+        for (int k = -n; k <= n; k++)
+        {
+            float x = x0 + k * cell, z = z0 + k * cell;
+            GridLine(new Vector3(x, 0f, _centre.z - 2f * range), new Vector3(x, 0f, _centre.z + 2f * range), width);
+            GridLine(new Vector3(_centre.x - 2f * range, 0f, z), new Vector3(_centre.x + 2f * range, 0f, z), width);
+        }
+    }
+
+    void GridLine(Vector3 worldA, Vector3 worldB, float width)
+    {
+        Vector2 a = Map(worldA), b = Map(worldB);
+        // clip to the circle: a + t (b - a) at distance _r from the centre
+        Vector2 d = b - a, f = a - _c;
+        float qa = Vector2.Dot(d, d), qb = 2f * Vector2.Dot(f, d), qc = Vector2.Dot(f, f) - _r * _r;
+        float disc = qb * qb - 4f * qa * qc;
+        if (disc <= 0f) return;
+        float root = Mathf.Sqrt(disc);
+        float t0 = Mathf.Max(0f, (-qb - root) / (2f * qa)), t1 = Mathf.Min(1f, (-qb + root) / (2f * qa));
+        if (t1 <= t0) return;
+        Line(a + d * t0, a + d * t1, width, Grid);
     }
 
     // ----- helpers -----
