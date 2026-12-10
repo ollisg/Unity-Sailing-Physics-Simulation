@@ -2,6 +2,12 @@
 
 Modelling and benchmark changes, in the order they were made. Repository housekeeping is listed at the end.
 
+## 2026-12-10 Altea 2025 races
+
+- `Tools > Race`: nine real races (course, wind direction and shifts from the fleet tracks; wind speed chosen),
+  real seabed and shores around Altea (`docs/race-altea.md`). Off by default; no physics change.
+- Checked: compiles, race 1 loads in Play. Races 2 to 9, grounding and the test suite not tried.
+
 ## Model and test suite
 
 - 2026-12-01 hull midship widened +6% peak (35-80% Lwl, waterline only) via Blender/_hull_widen.py; pre-change backups in Blender/_to_delete/ILCA7_before_midship.*
