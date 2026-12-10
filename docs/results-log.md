@@ -1134,3 +1134,32 @@ over fresh density, ITTC 1957 friction at full-size Reynolds number; Delft's own
 - Friction is a smaller share at full size, so the relative error is larger at low speed (+60 % at 3.8 kn against +42 %
   for the model).
 - Through its hull speed (about 7.7 kn, Fn 0.4) this sim cruiser needs 2.7 times the tank's push.
+
+## 2026-12-10 Michell's overshoot on six Delft hulls: no simple physical fix
+
+`tools/michell_check.py` repeats the sim's Michell integral offline (within about 5 % of the sim's tables on Sysser 1)
+and compares it with the tank's residuary resistance (Rt minus ITTC 1957 friction) for six DSYHS hulls. Nothing in the
+sim changed.
+
+| Hull | L/B | B/T | Michell / tank residuary, Fn 0.3 to 0.45 | Total (friction + Michell) / tank, Fn 0.2 to 0.6 |
+| --- | --- | --- | --- | --- |
+| 1 (parent) | 3.15 | 4.0 | 2.7 to 4.0 | 1.29 to 3.02 |
+| 3 | 2.75 | 5.4 | 2.7 to 3.8 | 1.27 to 2.91 |
+| 23 | 3.47 | 4.1 | 2.3 to 3.4 | 1.25 to 2.63 |
+| 27 | 4.50 | 2.5 | 2.0 to 3.7 | 1.16 to 2.43 |
+| 39 | 5.00 | 7.0 | 1.7 to 2.1 | 1.01 to 1.49 |
+| 26 | 3.99 | 12.9 | 1.0 to 1.6 | 0.88 to 1.20 |
+
+- The overshoot grows with the hull's depth against its beam (low B/T) and peaks where the bow and stern waves
+  interfere (Fn 0.3 to 0.45); at Fn 0.6 it is 1.0 to 1.3 on every hull. The Laser (B/T about 12) sits with hull 26,
+  which is why the General model tows the Laser within −12 to +3 %.
+- Overhangs are not the cause: all six have about the same (waterline 5 to 7 % longer 2 % of L above the rest
+  waterline).
+- Three physically argued changes, alone and combined (24 combinations scored on all six hulls): sources on the hull's
+  sides (Hogner) instead of the centre plane only cuts Fn above 0.5; a weaker stern wave (the sources in the run × 0.5 to
+  0.7, Wigley's boundary-layer argument) lowers everything but keeps the shape; a faster decay with depth (× 1.5 to 3)
+  fixes the low speeds and undershoots Fn 0.5 to 0.6 by 30 to 40 %. The best combination still leaves each deep hull
+  between 0.6 and 1.4 times the tank (rms log error 0.21, against 0.50 for plain Michell).
+- So the error is in the shape of the theory's hump, not a factor: linear thin-ship theory does not hold for these
+  beamy, deep hulls near Fn 0.4. Left for the author: a correction fitted on the Delft series and tested on the Laser,
+  or a stronger theory (panel method).

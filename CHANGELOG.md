@@ -2,6 +2,13 @@
 
 Modelling and benchmark changes, in the order they were made. Repository housekeeping is listed at the end.
 
+## 2026-12-10 Michell's wave-making checked on six Delft hulls (nothing changed)
+
+- `tools/michell_check.py`: the sim's Michell integral offline against the tank for any DSYHS hull. The overshoot grows
+  as the hull gets deeper for its beam (2.3 to 4 times the tank at Fn 0.3 to 0.45 for B/T 2.5 to 5; 1.0 to 1.6 for the
+  shallow hull 26, like the Laser). Side sources, a weaker stern wave and a faster depth decay were tried offline; none
+  fixes the shape (`results-log.md`). No simulation code changed; no test repeated.
+
 ## 2026-12-10 DSYHS tow: the General hull on a yacht hull
 
 - New diagnostic `DsyhsTowTest` (ungraded): the Delft Systematic Yacht Hull Series parent hull (Sysser 1, model scale,
