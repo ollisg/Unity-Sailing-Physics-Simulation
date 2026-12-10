@@ -39,4 +39,33 @@ public static class RaceMenu
     [MenuItem(Root + "Altea 2025 race 8", true)] static bool R8Ok() => Mark("Altea 2025 race 8", 8);
     [MenuItem(Root + "Altea 2025 race 9", priority = 28)] static void R9() => Set(9);
     [MenuItem(Root + "Altea 2025 race 9", true)] static bool R9Ok() => Mark("Altea 2025 race 9", 9);
+
+    // Start at leg: the course is U R D U D R (beat, reach, run, beat, run, reach to the finish).
+    const string Leg = Root + "Start at Leg/";
+
+    static void SetLeg(int leg)
+    {
+        PlayerPrefs.SetInt(RaceDay.LegKey, leg);
+        PlayerPrefs.Save();
+        Debug.Log($"Race: start at leg {leg} at the next Play.");
+    }
+
+    static bool LegMark(string item, int leg)
+    {
+        Menu.SetChecked(Leg + item, PlayerPrefs.GetInt(RaceDay.LegKey, 1) == leg);
+        return !EditorApplication.isPlaying;
+    }
+
+    [MenuItem(Leg + "1 Start and first beat", priority = 40)] static void L1() => SetLeg(1);
+    [MenuItem(Leg + "1 Start and first beat", true)] static bool L1Ok() => LegMark("1 Start and first beat", 1);
+    [MenuItem(Leg + "2 Reach", priority = 41)] static void L2() => SetLeg(2);
+    [MenuItem(Leg + "2 Reach", true)] static bool L2Ok() => LegMark("2 Reach", 2);
+    [MenuItem(Leg + "3 Run", priority = 42)] static void L3() => SetLeg(3);
+    [MenuItem(Leg + "3 Run", true)] static bool L3Ok() => LegMark("3 Run", 3);
+    [MenuItem(Leg + "4 Second beat", priority = 43)] static void L4() => SetLeg(4);
+    [MenuItem(Leg + "4 Second beat", true)] static bool L4Ok() => LegMark("4 Second beat", 4);
+    [MenuItem(Leg + "5 Second run", priority = 44)] static void L5() => SetLeg(5);
+    [MenuItem(Leg + "5 Second run", true)] static bool L5Ok() => LegMark("5 Second run", 5);
+    [MenuItem(Leg + "6 Reach to the finish", priority = 45)] static void L6() => SetLeg(6);
+    [MenuItem(Leg + "6 Reach to the finish", true)] static bool L6Ok() => LegMark("6 Reach to the finish", 6);
 }

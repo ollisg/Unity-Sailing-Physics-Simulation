@@ -11,7 +11,10 @@ using UnityEngine;
 ///  - Wind direction and its shifts: inferred from the fleet's tacks. Wind speed: chosen (no measurement).
 ///  - Marks and start line: where the fleet rounded and started. Finish: estimated.
 ///  - Seabed and shores: EMODnet depths and IGN elevations; replaces the sample seabed while a race is on.
-///  - The boat starts below the middle of the start line on starboard tack, 60 s before the gun.
+///  - Leg 1: the boat starts below the middle of the start line on starboard tack, 60 s before the gun.
+///    A later leg (Tools > Race > Start at leg): the clock jumps to when the fleet rounded the mark before it, less
+///    Lead seconds, and the boat starts just past that mark, pointing at the next one (close-hauled on the nearer
+///    tack upwind).
 ///  - The rest of the fleet sails its real tracks (FleetReplay), if the track files are on this machine.
 /// Does nothing when a test flag is waiting (TestResults/run_*.flag), and holds the wind while the tests run.
 /// </summary>
@@ -21,12 +24,16 @@ public class RaceDay : MonoBehaviour
 {
     /// <summary>PlayerPrefs key of the chosen race: 0 = off, 1 to 9.</summary>
     public const string PrefKey = "Sailing.Race";
+    /// <summary>PlayerPrefs key of the leg to start at: 1 = the start.</summary>
+    public const string LegKey = "Sailing.RaceLeg";
 
     // The height file: the same numbers as tools/altea_terrain.py.
     const float Half = 5000f, Low = -100f, High = 900f;
     const int Samples = 1025;
     const float StartBelowLine = 30f;   // m downwind of the line (chosen)
     const float PreStart = 60f;         // s from Play to the gun (chosen)
+    const float Lead = 15f;             // s before the fleet's median rounding that a later leg starts (chosen)
+    const float PastMark = 20f;         // m past the mark that the boat starts a later leg (chosen)
 
     [Serializable] class Races { public Race[] races; }
     [Serializable] class Race
@@ -37,6 +44,7 @@ public class RaceDay : MonoBehaviour
         public Shift[] shifts;
         public Mark pin, committee, finish;
         public Mark[] marks;
+        public float[] legStarts;
     }
     [Serializable] class Shift { public float t, from; }
     [Serializable] class Mark { public string name; public float x, y; }
@@ -48,9 +56,12 @@ public class RaceDay : MonoBehaviour
     float _start, _lastFrom;
     FleetReplay _fleet;
     bool _gunChecked;
+    int _leg;                   // 1-based
+    string[] _legNames;         // "U:1", "R:2", ...
+    float _clockAtPlay;         // race time when Play started
 
     /// <summary>Seconds since the gun (negative before it).</summary>
-    float Clock() => Time.time - _start - PreStart;
+    float Clock() => Time.time - _start + _clockAtPlay;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Boot()
@@ -77,20 +88,51 @@ public class RaceDay : MonoBehaviour
         }
 
         Transform boat = _controls.transform;
-        Vector2 line = 0.5f * (V(_race.pin) + V(_race.committee));
-        float from = _race.windFrom * Mathf.Deg2Rad;
-        Vector2 start = line - StartBelowLine * new Vector2(Mathf.Sin(from), Mathf.Cos(from));
+        _legNames = _race.course.Split(' ');
+        _leg = Mathf.Clamp(PlayerPrefs.GetInt(LegKey, 1), 1, _legNames.Length);
+        if (_race.legStarts == null || _race.legStarts.Length < _legNames.Length) _leg = 1;
+        _gunChecked = _leg > 1;   // the check at the gun is only for a race from the start
+
+        Vector2 start;
+        float compass;            // yaw is the compass heading (+z north, +x east)
+        if (_leg == 1)
+        {
+            _clockAtPlay = -PreStart;
+            Vector2 line = 0.5f * (V(_race.pin) + V(_race.committee));
+            float w = _race.windFrom * Mathf.Deg2Rad;
+            start = line - StartBelowLine * new Vector2(Mathf.Sin(w), Mathf.Cos(w));
+            compass = _race.windFrom - 45f;   // starboard tack, close-hauled
+        }
+        else
+        {
+            _clockAtPlay = _race.legStarts[_leg - 1] - Lead;
+            Vector2 from = MarkAt(_leg - 2), to = MarkAt(_leg - 1);
+            Vector2 dir = (to - from).normalized;
+            start = from + PastMark * dir;
+            compass = Mathf.Atan2(dir.x, dir.y) * Mathf.Rad2Deg;
+            float wind = WindFromAt(_clockAtPlay);
+            if (Mathf.Abs(Mathf.DeltaAngle(compass, wind)) < 45f)   // too close to the wind: the nearer tack
+                compass = Mathf.DeltaAngle(wind, compass) < 0f ? wind - 45f : wind + 45f;
+        }
         // The world is moved under the boat, so the boat keeps its place near the origin.
         _shift = new Vector2(boat.position.x, boat.position.z) - start;
 
         BuildSeabed(heights.bytes);
 
-        // Starboard tack, close-hauled: yaw is the compass heading (+z north, +x east).
-        Quaternion heading = Quaternion.Euler(0f, _race.windFrom - 45f, 0f);
+        Quaternion heading = Quaternion.Euler(0f, compass, 0f);
         var body = boat.GetComponent<Rigidbody>();
         boat.rotation = heading;
         if (body != null) body.rotation = heading;
         Physics.SyncTransforms();
+        if (_leg > 1)
+        {
+            // A later leg starts sailing: the sheet eased for the wind angle (the speed test's settings, about
+            // 0.75 (TWA - 57°): 25° at 90°, 50° at 120°, 70° at 150°) and the boat moving at 2 m/s (chosen).
+            float twa = Mathf.Abs(Mathf.DeltaAngle(compass, WindFromAt(_clockAtPlay)));
+            var rig = boat.GetComponentInChildren<BoomRig>();
+            if (rig != null) rig.sheetMaxAngle = Mathf.Clamp(0.75f * (twa - 57f), 0f, 80f);
+            if (body != null) body.linearVelocity = heading * Vector3.forward * 2f;
+        }
 
         _start = Time.time;
         _lastFrom = WindFromAt(Clock());
@@ -156,6 +198,35 @@ public class RaceDay : MonoBehaviour
     static float SimDirection(float compassFrom) => Mathf.Repeat(270f - compassFrom, 360f);
 
     static Vector2 V(Mark m) => new Vector2(m.x, m.y);
+
+    /// <summary>Race position (east, north) of the mark that leg <paramref name="index"/> (0-based) ends at; a gate is its
+    /// middle, F the finish.</summary>
+    Vector2 MarkAt(int index)
+    {
+        string name = _legNames[index].Split(':')[1];
+        if (name == "F") return V(_race.finish);
+        if (name == "G") return 0.5f * (Named("Gl") + Named("Gr"));
+        return Named(name);
+    }
+
+    Vector2 Named(string name)
+    {
+        var m = Array.Find(_race.marks, k => k.name == name);
+        return m != null ? V(m) : V(_race.finish);
+    }
+
+    /// <summary>The leg sailed at race time t: 1-based.</summary>
+    int LegAt(float t)
+    {
+        int leg = 1;
+        if (_race.legStarts == null) return leg;
+        for (int i = 1; i < _legNames.Length && i < _race.legStarts.Length; i++)
+            if (t >= _race.legStarts[i]) leg = i + 1;
+        return leg;
+    }
+
+    static string LegKind(string token) =>
+        token.StartsWith("U") ? "beat" : token.StartsWith("D") ? "run" : "reach";
 
     void BuildSeabed(byte[] bytes)
     {
@@ -239,17 +310,15 @@ public class RaceDay : MonoBehaviour
         if (_style == null) _style = new GUIStyle(GUI.skin.box) { fontSize = 14 };
         float t = Clock();
         string clock = t < 0f ? $"start in {Mathf.CeilToInt(-t)} s" : $"{(int)t / 60}:{(int)t % 60:00}";
-        // nearest mark, by the names of the course
+        // the leg the fleet is on (by its median roundings) and that leg's mark from the boat
+        int leg = LegAt(t);
+        string token = _legNames[leg - 1], mark = token.Split(':')[1];
         Vector3 boat = _controls.transform.position;
-        string near = "";
-        float best = float.MaxValue;
-        foreach (var m in _race.marks)
-        {
-            float d = Vector2.Distance(V(m) + _shift, new Vector2(boat.x, boat.z));
-            if (d < best) { best = d; near = m.name; }
-        }
+        Vector2 to = MarkAt(leg - 1) + _shift - new Vector2(boat.x, boat.z);
+        float bearing = Mathf.Repeat(Mathf.Atan2(to.x, to.y) * Mathf.Rad2Deg, 360f);
+        string target = mark == "G" ? "gate" : mark == "F" ? "finish" : "mark " + mark;
         GUI.Box(new Rect(Screen.width / 2 - 260, 8, 520, 44),
             $"Altea 2025, race {_race.number}   {clock}   {(_fleet != null ? _fleet.Count : 0)} boats   wind {WindFromAt(t):F0}°, about {_race.windKnots:F0} kn\n" +
-            $"{_race.course}   nearest mark {near} {best:F0} m", _style);
+            $"leg {leg} of {_legNames.Length}: {LegKind(token)} to {target}, {to.magnitude:F0} m at {bearing:F0}°", _style);
     }
 }

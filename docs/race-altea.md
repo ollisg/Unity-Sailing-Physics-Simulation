@@ -19,6 +19,13 @@ Not included: current, measured waves. Do not use the wind speed to validate boa
 ## The race in Play
 
 - The clock starts 60 s before the gun (chosen); your boat starts 30 m below the middle of the line on starboard.
+- **Start at Leg** (`Tools > Race > Start at Leg`): to sail one leg instead of the whole race (about 50 min). The legs
+  are beat, reach, run, beat, run, reach to the finish; a beat takes the fleet about 12 min, a reach 4, a run 9 to 10.
+  The clock starts 15 s before the fleet's median rounding of the mark before the leg (from the tracks), and your boat
+  starts 20 m past that mark pointing at the next one (close-hauled on the nearer tack upwind), moving at 2 m/s with
+  the sheet at 0.75 (TWA - 57 deg), the speed test's settings. All chosen. Steer at once: no one holds the helm, and the
+  boat rounds up into the wind within about 20 s (seen on 2026-12-10, race 7 legs 3 and 4).
+- The HUD's second line gives the leg the fleet is on, its mark and the mark's distance and bearing from you.
 - Marks: the windward mark 1, the wing mark 2 (2a/2b when it was moved), the leeward gate Gl/Gr, the two start
   pins and the finish (red, 20 m radius). They are buoys of real size, so far ones are hard to see; the HUD gives the
   nearest mark and its distance.

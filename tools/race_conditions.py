@@ -291,6 +291,12 @@ def analyse(folder, race, origin, fleet_dir=None):
                       "speed_kn": round(median(speeds), 2), "vmg_kn": round(median(vmgs), 2) if kind != "R" else None,
                       "duration_s": round(median(durations))})
 
+    # When each leg starts: the fleet's median rounding of the mark before it (the gun for the first leg).
+    leg_starts = [0]
+    for li in range(len(legs) - 1):
+        times = [v[li][2] - gun for v in rounds.values() if len(v) > li]
+        leg_starts.append(round(median(times)) if times else None)
+
     # Finish: not marked in the tracks. Taken as where the fleet is 100 s after the last gate (assumed), as an offset
     # from the gate's middle in wind coordinates. Some races' tracks stop sooner: finish_offsets fills those in.
     ends = []
@@ -321,6 +327,7 @@ def analyse(folder, race, origin, fleet_dir=None):
         "marks_latlon": {k: back(v) for k, v in sorted(marks.items())},
         "start_line_en_m": {"pin": local(pin), "committee": local(rc)},
         "legs": stats,
+        "leg_starts_s": leg_starts,
         "gate_en_m": local(gate),
         "finish_offset_wind_m": None if offset is None else local(offset),
     }
@@ -351,6 +358,7 @@ def game_file(origin, races):
             "marks": [point(k, p) for k, p in r["marks_en_m"].items()],
             "finish": point("finish", r["finish_en_m"]),
             "course": r["course"],
+            "legStarts": r["leg_starts_s"],
         })
     return {"originLat": origin[1], "originLon": origin[0], "races": out}
 
