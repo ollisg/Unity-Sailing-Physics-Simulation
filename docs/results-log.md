@@ -1112,3 +1112,25 @@ converted from fresh to sea water with ITTC 1957 friction (`tools/dsyhs_referenc
   is what matches the sim at low speed.
 - The towed hull is unstable in yaw on its own (Munk moment, about 40 kg·U² per radian): with a weak yaw hold it turned
   across the flow at 1.7 m/s and stopped at 80 N. The test now holds yaw and sway stiffly, as the tank's guides do.
+
+## 2026-12-10 DSYHS Sysser 1 at full size
+
+The same hull scaled 6.25 times (10 m waterline, about 33 ft overall, 9.4 t), towed at Froude-scaled speeds (1.9 to
+11.5 kn) against the tank runs scaled up (`ReferenceData/dsyhs_sysser01_full_scale.csv`: residuary part × 6.25³ and sea
+over fresh density, ITTC 1957 friction at full-size Reynolds number; Delft's own full-scale table is 2 to 4 % lower).
+
+| Fn | kn | tow N | tank N | diff | wave-making (sim) | tank residuary | sinkage mm sim / tank | trim ° sim / tank |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 0.10 | 1.9 | 49 | 37 | +31 % | 11 | −2 | 1.9 / −2.4 | 0.0 / 0.0 |
+| 0.20 | 3.8 | 302 | 188 | +60 % | 167 | 50 | 12.6 / 16.9 | 0.0 / 0.0 |
+| 0.30 | 5.8 | 1292 | 577 | +124 % | 1050 | 284 | 37.5 / 41.0 | 0.3 / 0.0 |
+| 0.40 | 7.7 | 5935 | 2158 | +175 % | 6470 | 1661 | 96 / 93 | 2.4 / 0.6 |
+| 0.45 | 8.7 | 9108 | 4501 | +102 % | 10239 | 3885 | 95 / 156 | 3.5 / 1.6 |
+| 0.50 | 9.6 | 11409 | 7758 | +47 % | 12475 | 7010 | 71 / 192 | 4.1 / 3.2 |
+| 0.60 | 11.5 | 14373 | 12216 | +18 % | 14293 | 11171 | 9 / 133 | 4.5 / 5.3 |
+
+- Friction matches the ITTC line (39 N against 39 N at 1.9 kn). Wave-making and trim scale with the cube of the size, as
+  Froude scaling says, so the picture is the model's: the overshoot is in Michell's wave-making, not in the hull's size.
+- Friction is a smaller share at full size, so the relative error is larger at low speed (+60 % at 3.8 kn against +42 %
+  for the model).
+- Through its hull speed (about 7.7 kn, Fn 0.4) this sim cruiser needs 2.7 times the tank's push.
