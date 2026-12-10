@@ -2,6 +2,12 @@
 
 Modelling and benchmark changes, in the order they were made. Repository housekeeping is listed at the end.
 
+## 2026-12-10 Minimap
+
+- `Controls/Minimap`: a round map in the bottom-left corner, turned with the camera, showing the boat, course marks,
+  the race fleet, land and shallow water, north and the wind; M hides it, - / + zoom. Added at Play, draws only.
+  Tried in Play in race 7 and in the sample scene.
+
 ## 2026-12-10 Altea 2025 races: start at a leg
 
 - `Tools > Race > Start at Leg`: sail one leg (4 to 12 min) with the fleet where it was then; the clock jumps to the
