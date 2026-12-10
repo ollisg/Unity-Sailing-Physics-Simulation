@@ -42,6 +42,9 @@ public class CourseProgress : MonoBehaviour
     GUIStyle _label;
 
     /// <summary>The next mark, or null when the course is done or there is none.</summary>
+    /// <summary>Index of the next mark in the course (the count once it is done).</summary>
+    public int NextIndex => _next;
+
     public Mark Next => _next >= 0 && _next < _marks.Count && _marks[_next].a != null ? _marks[_next] : null;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
