@@ -159,6 +159,13 @@ public class MainCamera : MonoBehaviour
     /// <summary>Put the camera straight behind the boat without gliding (e.g. after moving the boat).</summary>
     public void Snap() => _snapPending = true;
 
+    /// <summary>The body the camera follows (a test can point it at another hull); setting it snaps the camera.</summary>
+    public Rigidbody MainTarget
+    {
+        get => mainTarget;
+        set { mainTarget = value; _snapPending = true; }
+    }
+
     // ------------------------------------------------------------------ setup
 
     private void Awake()

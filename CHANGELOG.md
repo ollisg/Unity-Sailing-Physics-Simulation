@@ -2,6 +2,16 @@
 
 Modelling and benchmark changes, in the order they were made. Repository housekeeping is listed at the end.
 
+## 2026-12-10 DSYHS tow: the General hull on a yacht hull
+
+- New diagnostic `DsyhsTowTest` (ungraded): the Delft Systematic Yacht Hull Series parent hull (Sysser 1, model scale,
+  TU Delft data, CC0) towed upright at the tank's speeds. Mesh `Assets/Graphics/Models/DSYHS/Sysser01.obj` from the
+  IGES by `tools/dsyhs_hull.py` (with `iges_nurbs.py`, `xlsx_read.py`); reference `ReferenceData/dsyhs_sysser01_bare_hull.csv`
+  by `tools/dsyhs_reference.py` (fresh to sea water by ITTC 1957, assumed practice).
+- Result: tow force +17 to +170 % (Michell's wave-making too large and early), sinkage within 1.2 mm up to Fn 0.4.
+  Nothing in the model changed. `MainCamera.MainTarget` is now settable (the test follows the towed hull).
+- No other test was repeated (no simulation code changed).
+
 ## 2026-12-10 Auto-sailor downwind: the boom's side
 
 - In-game auto-sailor (`BoatControls`, not the tests' `AutoSailor`): with the boom out 30 deg or more (chosen) it takes

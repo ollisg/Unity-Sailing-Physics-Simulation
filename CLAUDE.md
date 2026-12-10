@@ -70,7 +70,8 @@ Docs: `docs/design-principles.md` (the aims: general physics before a Laser matc
 - Speed 1 to 7 % below Day (2026-12-10; left: General hull +11 to 16 % drag at the hump while sailing); 12 kn beam reach
   12 % above its measured point; the tack grade moves with the test sailor's trim and its roll after the tack (foil lift lag off for that); one ungraded flat tack still nearly
   stops and slides sideways; weather helm 4.3° at 12° heel against a weak 3.3°; irons and knockdowns by hand; motions in
-  waves unvalidated; the author doubts the 14 kn+ wind results.
+  waves unvalidated; the author doubts the 14 kn+ wind results. General hull on DSYHS Sysser 1 (independent, `DsyhsTowTest`,
+  2026-12-10): Michell wave drag 1.3 to 5× the tank's, hump early.
 
 ## Working rules
 - The author is curious about the physics: explain models plainly and say what is measured, fitted or assumed.

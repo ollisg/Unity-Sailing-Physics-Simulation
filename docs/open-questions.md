@@ -27,6 +27,13 @@ Findings behind each item are in [`results-log.md`](results-log.md); model chang
 - The author doubts the speeds in 14 kn of wind and more (10 kn and more of boat speed); the cause is not separated.
   The sail area change made the 18 kn reach faster still (10.30 to 11.39 kn).
 
+## The General hull on other hulls
+
+- DSYHS Sysser 1 towed (2026-12-10, `results-log.md`): Michell's wave-making 1.3 to 5 times the tank's residuary
+  resistance, hump at Fn 0.35 to 0.45 instead of 0.45 to 0.55, bow up early, too little sinkage past the hump. The
+  Laser shows the same (+11 to 16 % at its hump while sailing). Unchecked: the heeled 20° run, other series hulls,
+  a remedy (a finite-beam correction or a smoothing of the wave cut).
+
 ## Tacking
 
 - The graded tack (Semb et al. 2025) is slow after head to wind: the boat nearly stops, slides sideways with the board

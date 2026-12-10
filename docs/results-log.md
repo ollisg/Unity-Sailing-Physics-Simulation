@@ -1082,3 +1082,33 @@ grade 77.3 -> 79.0 %, speed 10 s after the turn 3.73 -> 4.22 kn, mean / entry an
 The sail's force now moves aft as its flow separates (flat-plate centre of pressure). It made no difference to the
 tack (the sail's attack stays under 20° after the turn) and little downwind (rudder within 0.4°, speeds within 0.02 kn).
 
+
+## 2026-12-10 A yacht hull nothing was fitted to: DSYHS Sysser 1 towed
+
+First test of the General hull model (`HullFaceForces`) on a hull with no part in its making: the parent hull of the
+Delft Systematic Yacht Hull Series, model scale (Lwl 1.6 m, Bwl 0.51 m, B/L 0.32, 0.0376 m³), bare hull upright, free to
+heave and pitch, at the tank's eleven speeds (Fn 0.1 to 0.6). Mesh from the TU Delft IGES (`tools/dsyhs_hull.py`,
+1510 triangles: volume −1.9 %, wetted area +0.8 %, waterplane −1.8 % against the DSYHS hydrostatics). Tank resistance
+converted from fresh to sea water with ITTC 1957 friction (`tools/dsyhs_reference.py`). Diagnostic `DsyhsTowTest`.
+
+| Fn | tow N | tank N | diff | of which wave-making (sim) | tank residuary (sea) | sinkage mm sim / tank | trim ° bow up sim / tank |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 0.10 | 0.32 | 0.27 | +18 % | 0.05 | 0.0 | 0.5 / −0.4 | 0.0 / 0.0 |
+| 0.20 | 1.65 | 1.16 | +42 % | 0.71 | 0.20 | 2.2 / 2.7 | 0.0 / 0.0 |
+| 0.30 | 5.26 | 3.14 | +68 % | 3.41 | 1.16 | 6.0 / 6.6 | 0.2 / 0.0 |
+| 0.35 | 13.3 | 4.93 | +170 % | 11.8 | 2.32 | 10.7 / 10.4 | 1.1 / 0.1 |
+| 0.40 | 24.9 | 10.1 | +146 % | 25.1 | 6.80 | 14.7 / 14.9 | 2.2 / 0.6 |
+| 0.45 | 38.7 | 20.0 | +94 % | 41.3 | 15.9 | 15.5 / 25.0 | 3.4 / 1.6 |
+| 0.50 | 48.6 | 33.7 | +44 % | 50.6 | 28.7 | 11.6 / 30.8 | 4.1 / 3.2 |
+| 0.60 | 61.5 | 52.6 | +17 % | 58.4 | 45.7 | 1.9 / 21.2 | 4.4 / 5.3 |
+
+- Friction and sinkage up to Fn 0.4 agree (sinkage within 1.2 mm of the tank from the same thin-ship flow).
+- Michell's wave-making is 1.3 to 5 times the tank's residuary resistance and its hump comes early (Fn 0.35 to 0.45
+  instead of 0.45 to 0.55); the bow rises early with it (2.2° against 0.6° at Fn 0.4), as on the Laser (§7 of
+  `hydrodynamics.md`: bow up 1° early at 5 to 7 kn). Past the hump the hull sinks far less than in the tank.
+- Thin-ship theory assumes a slender hull; this one is beamy (B/L 0.32, the Laser's 0.29). The same overshoot on both
+  points to the theory, not to a Laser-specific fit. Nothing was changed to match.
+- Tank sinkage sign: the sheet says "+ down", but its values grow negative with speed; read as negative = down, which
+  is what matches the sim at low speed.
+- The towed hull is unstable in yaw on its own (Munk moment, about 40 kg·U² per radian): with a weak yaw hold it turned
+  across the flow at 1.7 m/s and stopped at 80 N. The test now holds yaw and sway stiffly, as the tank's guides do.
