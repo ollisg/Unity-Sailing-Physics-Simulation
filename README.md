@@ -27,7 +27,7 @@ Details, including the Blender side, are in [`docs/setup.md`](docs/setup.md).
 | Up / Down arrow (or left stick up/down) | Sailor moves forward (towards the sail) / aft (towards the rudder); changes trim and hull drag |
 | H (or gamepad north button) | Auto-sailor on / off (on at start): hikes to about 5° of heel and moves fore and aft for the speed. Steering and sail trim stay with you; the arrows switch it off |
 | T (or gamepad west button) | Auto-trim on / off (on at start): Flat, Twist and the centreboard set themselves (board up off the wind; flatten, then twist, once the heel passes 8°). Sheet and steering stay with you; E / Q, C / Z or R / F switch it off |
-| M, - / + | Minimap on / off; zoom out / in (100 m to 3.2 km to the edge) |
+| M, - / + | Minimap on / off; zoom out / in (100 m to 6.4 km to the edge; the grid steps 25 m, 50 m, 100 m, 250 m, 500 m, 1 km, 2 km with it) |
 | N | Next-mark marker on / off |
 | R / F (or d-pad up / down) | Raise / lower the centreboard (raise it off the wind for less drag) |
 | E / Q (or d-pad right / left) | Flatten the sail / let it fill again (less force in strong wind) |
