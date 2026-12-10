@@ -67,7 +67,7 @@ recompiles only its own part and the tests cannot creep into the simulation:
 | `Air/` | `SailWing`, `BoomRig`, `SailCloth`, `SailClothNative`, `Windage` | Sail force (wing model, [notes](sail-model.md)), boom dynamics and sheet, cloth shape, wind drag on hull, mast and sailor |
 | `Water/` | `HullBuoyancy`, `HullHydrodynamics`, `HullFaceForces`, `ThinShipHull`, `FoilForces`, `AddedMass`, `RigWaterContact` | Buoyancy, hull resistance and motions from tank data ([notes](hydrodynamics.md)) or from the mesh (general model, switch), foils, added mass, rig in the water |
 | `Environment/` | `WeatherController`, `GerstnerWaveController`, `WaterClipmap`, `WaterGridMesh`, `WaterFloater`, `WindParticles` | Wind, sea state and its surface meshes, a test floater, wind streaks |
-| `Controls/` | `BoatControls`, `AutoSailor`, `PolarDiagramHUD`, `HandTackLogger` | Keyboard and gamepad, the automatic sailor, live polar diagram, hand-tack log |
+| `Controls/` | `BoatControls`, `AutoSailor`, `PolarDiagramHUD`, `Minimap`, `HandTackLogger` | Keyboard and gamepad, the automatic sailor, live polar diagram, minimap, hand-tack log |
 | `Diagnostics/` | `RigidbodyCheck`, `RigidbodyCheckStart`, `HelmTap`, `HelmTapAfter*` | Runtime instruments: Unity adds no force of its own; force and moment taps between the force scripts |
 | `Tests/` | `BoatTestSuite`, `TestGrade`, `BuoyancyTest`, `SailWindTest`, `HydroTest`, `SpeedTest`, `TackTest`, probes | Graded tests and diagnostic probes; menu items in `Tests/Editor` |
 | `Levels/` | `LevelLoader`, `LevelData`, `BuoyBuilder`, `BuoyLight` | Marks and courses |

@@ -27,12 +27,16 @@ Details, including the Blender side, are in [`docs/setup.md`](docs/setup.md).
 | Up / Down arrow (or left stick up/down) | Sailor moves forward (towards the sail) / aft (towards the rudder); changes trim and hull drag |
 | H (or gamepad north button) | Auto-sailor on / off (on at start): hikes to about 5° of heel and moves fore and aft for the speed. Steering and sail trim stay with you; the arrows switch it off |
 | T (or gamepad west button) | Auto-trim on / off (on at start): Flat, Twist and the centreboard set themselves (board up off the wind; flatten, then twist, once the heel passes 8°). Sheet and steering stay with you; E / Q, C / Z or R / F switch it off |
+| M, - / + | Minimap on / off; zoom out / in (100 m to 3.2 km to the edge) |
 | R / F (or d-pad up / down) | Raise / lower the centreboard (raise it off the wind for less drag) |
 | E / Q (or d-pad right / left) | Flatten the sail / let it fill again (less force in strong wind) |
 | C / Z (or right / left shoulder) | Let the top of the sail twist off / close it (lower, less heeling) |
 | Wind dial (top right) | Click or hold inside the circle to set wind direction and speed (knots) |
 
 A live polar diagram (boat speed versus true wind angle) is drawn in the bottom-right corner.
+A round minimap in the bottom-left corner turns with the camera (ahead on screen is up) and shows your boat
+(yellow), the course marks (start pins green, buoys orange, finish red; ones off the map sit on its rim), the
+race fleet (white), land and water shallower than 3 m from the seabed, north and the wind (blue arrow).
 
 ## Running the tests
 
