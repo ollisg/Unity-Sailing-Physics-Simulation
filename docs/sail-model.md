@@ -198,6 +198,10 @@ Two comparisons, worked out from the formulas with the same wind at every height
 - Near an apparent wind of 28°, sail plus hull and mast (no sailor) come to a drag coefficient of about 0.28 upright.
   Flay's scale-model tunnel test, quoted by Day, measured about 0.27; Day's own prediction for that condition is 0.20.
   Day's inputs for that figure are not all given, so the difference could not be traced.
+  **Corrected 2026-12-10:** Flay's 0.27 is on the sail's cloth area with its roach (about 8.35 m²), the sim's 0.28 on
+  7.06 m² (luff × foot / 2). On 7.06 m² Flay's figures are drag 0.32 and lift 1.53 to 1.61, against the sim's 0.28 and
+  1.37 to 1.40: the sim's sail force is about 15 % low upwind, because the ORC coefficients it was fitted to are per
+  cloth area too ([`results-log.md`](results-log.md), "Speed gap to Day"). Not yet changed in the model.
 
 **Checked on 2026-12-05** (no model change). The code follows Day's section 2.5 term for term (topsides areas with the
 heel correction and the |sin β| blend, centre at 0.66 of the freeboard, mast 0.8 / 0.15, crew from DuBois and
@@ -229,8 +233,9 @@ What this means and where it is weak:
 - Tried as a speed variant on 2026-12-05 (switch Windage > Hull Cross Flow, off by default): wind drag along the boat
   25 -> 18 N at 9 kn and 61 -> 39 N at 15 kn upwind, speed +0.16 kn (4.77) and +0.45 kn (5.49). That brackets the
   hull's share; neither law is measured for this hull ([test-suite.md](test-suite.md#speed-variants-diagnostic)).
-- Only one outside check exists: Flay's 1/6-scale tunnel model (sail, mast and topsides, no sailor), above. It agrees
-  with the sim, but Day's own prediction for it is 0.20, and the split between hull and sail is not measured.
+- Only one outside check exists: Flay's 1/6-scale tunnel model (sail, mast and topsides, no sailor), above. On the
+  same area it is about 15 % above the sim in both lift and drag (corrected 2026-12-10; it seemed to agree before), and
+  the split between hull and sail is not measured.
 
 ## Where the sail's numbers come from
 

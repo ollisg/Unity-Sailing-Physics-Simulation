@@ -436,6 +436,14 @@ Modelling and benchmark changes, in the order they were made. Repository houseke
   `ReferenceData/pan_sun_2022_race_vmg.csv`, measured GPS, race wind bands only). Compared by hand with the speed test
   of 12:28 (`docs/results-log.md`): upwind −8 % (below 8 kn), −3 to +6 % (8 to 12), −7 % (above 12); downwind 8 to 12 kn
   −22 to −2 %; the strong-wind downwind band (7.8 kn) needs waves and pumping. No model change; no tests rerun.
+- 2026-12-10 Speed gap to Day, investigation only (no model or test change; `results-log.md`, "Speed gap to Day: an
+  offline force balance"). New `tools/speed_gap_balance.py`: an offline upwind force balance with the sim's own sail,
+  wind-drag and foil laws (reproduces the speed test to 0.03 kn at 6 and 9 kn). Found: at Day's speeds the water drag
+  matches Day's and the sail pushes about a quarter less; the ORC-fitted sail force is put on 7.06 m² (the luff × foot
+  triangle) where the ORC coefficients are per cloth area with the roach (about 8.35 m² from the class sail plan,
+  measured; mesh 8.08 m²), and the General hull drags 11 to 16 % more than the tank while sailing upwind. Both corrected
+  offline: within about 5 % of Day at 6 to 15 kn. `sail-model.md`: the Flay tunnel comparison mixed the two areas and
+  is corrected. No Unity tests run.
 
 - 2026-12-04 Camera rewritten (`MainCamera`): it now swings round behind the bow (some course over ground, a lead into turns), so it no longer ends up beside or in front of the boat after a tack. The look-ahead is in metres from seconds of travel (2 to 10 m), the distance grows to keep every target on screen, and buoys, start pins and the goal near the boat and ahead are added and faded out automatically. Right mouse drag looks around, scroll zooms. No effect on the physics or tests.
 

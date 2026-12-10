@@ -850,3 +850,92 @@ not measured at the boat, and race VMG includes tacks, gybes, roundings, shifts,
 - Downwind above 12 kn the races average 7.8 kn of VMG, more than Day's flat-water best (6.3 kn at 15 kn): surfing on
   waves and pumping (usually allowed in strong wind) are what flat water lacks, so this band cannot test the sim.
 - Reaching legs: the course angle to the wind is not given, so they are only a rough check.
+
+## 2026-12-10 Speed gap to Day: an offline force balance
+
+Question from the author: why every graded leg is slow, and what physics sets the speed. Investigation only: nothing in
+the sim changed and no Unity test was run. New `tools/speed_gap_balance.py` balances the forces offline with the sim's
+own laws (sail from `fit_sail_wing.py`, wind drag as `Windage`, foils as `FoilForces`) and the tank resistance, boat
+flat, no yaw balance. It reproduces the speed test of 2026-12-09 12:28 to 0.03 kn at 6 and 9 kn (3.22 / 4.45 against
+3.24 / 4.42 kn; leeway, wind drag and sail drive within 0.2° and 2 N) and is about 0.15 kn fast at 12 and 15 kn, where
+it leaves heel out. Day (2017) was read again for what his prediction contains (his Figures 11 and 12 give the shares
+of each drag).
+
+**1. At Day's own speeds the sim's water drag matches Day's; its sail does not.** The sim's laws at Day's state:
+
+| Wind, course, Day's speed | Water drag, sim laws (tank hull) | Day's total (upright hull / its share in his Fig. 11) | Sail less wind drag, sim |
+| --- | --- | --- | --- |
+| 6 kn, 43.6°, 3.70 kn | 40.4 N | about 42 N | 31.5 N |
+| 9 kn, 45°, 4.90 kn | 90.2 N | about 101 N | 74.6 N |
+
+The shares agree as well: at 6 kn the sim's water drag is hull 69 %, board friction 14 %, rudder 8 %, induced 9 %
+(Day at 5 kn: 67, 15, 6.5, 10 %); along the apparent wind at 9 kn the sim's air drag is sail 56 %, hull and mast 28 %,
+sailor 17 % (Day at 10 kn: 57, 26.5, 16.5 %). So the foils and the wind drag are as Day has them, and at Day's speed
+the sim's rig pushes about a quarter less than Day's.
+
+**2. The sail's force acts on the triangle, not on the sail.** The force law matches the ORC "low lift" table with
+aspect ratio 4.5 to within 1 % of drive from 20 to 33° of apparent wind, the range the boat sails in. But the ORC
+coefficients are per **cloth area, roach included** (the ORC formula measures the sail's widths; Day says he used that
+area with a correction for the foot curve), and the sim multiplies them by 7.06 m², the class's nominal area, which is
+the luff times the foot over two (5.12 × 2.75 / 2 = 7.04 m²). The ILCA 7 MKII sail plan in the class rules (2024
+handbook: luff 5.12, foot 2.75, widths at ¼, ½ and ¾ of the leech 2.345, 1.760, 0.990 m, maxima) gives about
+**8.35 m²** (Simpson's rule; measured from the plan, a real sail is slightly smaller); the sail mesh measured 8.08 m² on
+2026-12-03. Day's own conversion of Flay's tunnel lift from the triangle to the cloth area is × 0.85 (1.53 → 1.30): the
+same ratio, 1.18.
+
+- The one upwind measurement of a Laser rig (Flay 1992, 1/6 scale with topsides, apparent wind 28.5°, 10° of heel, as
+  quoted by Day), put on the triangle: lift 1.53 to 1.61, total drag of sail, mast and topsides 0.27 / 0.85 = 0.32.
+  The sim: 1.37 to 1.40 and 0.28. With the force on 8.35 m²: 1.62 and 0.32. The comparison made on 2026-12-05
+  (0.28 against 0.27, `sail-model.md`) mixed the two areas.
+- Offline, sail force × 8.35 / 7.06: +0.31 kn at 6 kn (+9.6 %), +0.26 at 9 kn, 0.0 at 12 kn and +0.14 at 15 kn (the
+  boat is held by its heel limit there, so a bigger sail buys little).
+- Downwind the force law is the plate fitted to the ILCA 7 tunnel (Magnander and Larsson 2023), whose coefficients
+  are on 7.06 m², so it is right as it is and a fix must keep it (scale the plate by 7.06 / 8.35 if the area changes).
+  That tunnel gives 13 % less force dead downwind than the ORC table on the cloth area (drive 1.36 to 1.43 against
+  1.345 × 1.18 = 1.59), which fits the sim being 3 to 4 % slower than Day downwind.
+
+**3. The General hull drags 11 to 16 % more than the tank while it sails upwind.** Michell's thin-ship wave-making
+over-predicts the hump of this beamy hull (62 N at 5 kn against the tank's residuary 40 N; the start-up table in the
+Editor log). In the free tow the hull trims 2.5° to its axis and the trim-tilted thin-ship suction then pushes 27.6 N
+forward at 5 kn, which brings the tow within 4 %. Sailing, the sail's bow-down moment holds the axis at 0.5 to 1.3°, so
+only a third to a half of that push is there:
+
+| Speed (upwind leg) | Hull drag logged (`ResistanceN`) | Less the tilted suction | Tank at that speed | Over the tank |
+| --- | --- | --- | --- | --- |
+| 3.24 kn (6 kn wind) | 24 N | 23 N | 19.8 N | +15 % |
+| 4.42 kn (9 kn) | 59 N | 52 N | 46.7 N | +11 % |
+| 4.85 kn (15 kn) | 87 N | 74 N | 64.1 N | +16 % |
+
+The tow check passes partly through this push, and in this model the drag falls as the bow rises at 4 to 5 kn, where
+the tank's rises (stern down 1.1°: +25 to +32 %). Offline, tank hull instead: +0.15, +0.12, +0.17, +0.21 kn.
+
+**4. Together.** Speed at 45°, kn (offline; Day near 45°: about 3.78, 4.90, 5.25, 5.25):
+
+| | 6 kn | 9 kn | 12 kn | 15 kn |
+| --- | --- | --- | --- | --- |
+| The sim as it is | 3.22 | 4.45 | 4.99 | 4.97 |
+| Sail force on 8.35 m² | 3.53 | 4.71 | 5.00 | 5.11 |
+| Tank hull | 3.37 | 4.57 | 5.16 | 5.18 |
+| Both | 3.69 | 4.90 | 5.17 | 5.32 |
+| Both, and the wind drag in a sea-surface wind profile | 3.83 | 5.04 | 5.35 | 5.56 |
+
+With both, and the 0.15 kn this balance reads fast at 12 and 15 kn taken off, every upwind leg is within about 5 % of
+Day (6 kn −2 %, 9 kn 0 %, 12 kn −4 %, 15 kn −1 %).
+
+**5. Wind near the water (real, but not the gap to Day).** Over the sea the wind falls towards the surface on a
+logarithmic profile; the ORC VPP applies one from 10 m (z0 0.005 m since 2022, 0.001 before) to the sail and to every
+windage item at its own height. Here and in Day's paper the wind is the same at every height, so the hull at 0.17 m and
+the sailor at 0.7 m meet the full wind. A profile on the wind drag alone (stated wind at the sail, z0 0.0002 m): +0.14,
++0.15, +0.16, +0.28 kn. ORC's profile on everything, stated wind at 10 m: −0.26, −0.31, −0.07, +0.29 kn (the sail loses
+more than the wind drag gains in light wind). Neither Day nor Binns et al. say at what height their wind is.
+
+**Checked, not the gap.** The sail's aspect ratio (4.5, chosen): 6 gives +0.15 kn at 6 kn, but with the force on the
+cloth area the drag already matches Flay's. The test sailor sheets for most drive and sits flat in light wind, as Day's
+optimum does (flat upwind to 9 kn). Foils and wind drag: shares above.
+
+**What would fix it, in order (none done).** (1) Put the sail force on the sail's real area: `BoomRig.sailArea` from the
+sail plan or mesh, the ORC-fitted wing unchanged, the tunnel-fitted plate scaled by 7.06 / 8.35, the offline copy
+refitted; then rerun sail aerodynamics, speed, tack comparison and the helm probe (more heeling force: earlier
+depowering, more helm; reaches faster too). (2) The General hull's wave-making at Froude 0.35 to 0.5: a method that does
+not treat the hull as thin (the planned panel method), or a viscous correction of the stern's wave-making; the Tank
+model shows the size meanwhile. (3) A wind profile on the wind drag, once a reference height is chosen.

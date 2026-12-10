@@ -67,7 +67,8 @@ Docs: `docs/design-principles.md` (the aims: general physics before a Laser matc
   limit. Sailor Reaction (`BoatMassModel`, off): with it on the tack comparison falls (more sideways slide).
 
 ## Open (detail: `docs/open-questions.md`)
-- Speed 2 to 9 % below Day; one ungraded flat tack still nearly stops and slides sideways; weather helm 4.3° at 12° heel against a
+- Speed 3 to 13 % below Day (offline 2026-12-10: sail force on the 7.06 m² triangle, not its ~8.35 m² cloth area; General
+  hull +11 to 16 % drag at the hump while sailing); one ungraded flat tack still nearly stops and slides sideways; weather helm 4.3° at 12° heel against a
   weak 3.3°; irons and knockdowns by hand; motions in waves unvalidated; the author doubts the 14 kn+ wind results.
 
 ## Working rules
