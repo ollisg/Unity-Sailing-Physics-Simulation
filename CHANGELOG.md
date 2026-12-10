@@ -2,6 +2,12 @@
 
 Modelling and benchmark changes, in the order they were made. Repository housekeeping is listed at the end.
 
+## 2026-12-10 Altea 2025 races: start at a leg
+
+- `Tools > Race > Start at Leg`: sail one leg (4 to 12 min) with the fleet where it was then; the clock jumps to the
+  fleet's median rounding (from the tracks), the boat starts past the mark with the sheet set for the leg. HUD shows
+  the current leg and its mark. Tried in Play: race 7, legs 3 (run) and 4 (beat). Leg times are in `altea_races.json`.
+
 ## 2026-12-10 Altea 2025 races: the fleet
 
 - The other 48 boats replay their GPS tracks with a hull and a flat sail (no physics); 60 s countdown to the gun.
