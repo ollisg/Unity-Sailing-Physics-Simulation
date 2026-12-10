@@ -11,6 +11,12 @@ hydrostatics). Fresh water at the test temperature from the ITTC 2011 tables (rh
 sea water as Utility/Physical.cs (1025, 1.19e-6).
 
     python3 tools/dsyhs_reference.py ResearchMaterial/dsyhs/download 1 ReferenceData/dsyhs_sysser01_bare_hull.csv
+    python3 tools/dsyhs_reference.py ResearchMaterial/dsyhs/download 1 ReferenceData/dsyhs_sysser01_full_scale.csv full
+
+'full': the same runs Froude-scaled to the series' full size (10 m waterline, scale lam = 10 / Lwl): V x sqrt(lam),
+sinkage x lam, the residuary part x lam^3 (and sea over fresh density), friction recomputed at full-size Reynolds
+number on the full-size wetted area. Delft's own full-scale values are added for comparison (their water and friction
+line are not stated; they come out 2 to 4 % below these).
 Pure Python.
 """
 import math, os, sys
@@ -34,12 +40,19 @@ def cf(re):
     return 0.075 / (math.log10(re) - 2.0) ** 2
 
 
-def main(folder, number, out):
+def main(folder, number, out, full=False):
     hyd = xlsx_read.sheets(os.path.join(folder, 'DSYHS_hydrostatics_modelscale.xlsx'))['Canoe body hydrostatics']
     head = hyd[0]
     row = next(r for r in hyd[1:] if r and r[0] == number)
     h = {head[i]: row[i] for i in range(min(len(head), len(row)))}
     L, S, vol = h['lwl0'], h['sc0'], h['volc0']
+    lam = 10.0 / L if full else 1.0
+    delft = []
+    if full:
+        for r in xlsx_read.sheets(os.path.join(folder, 'DSYHS_all_measurement_fullscale.xlsx'))[f'Sys {number}']:
+            cells = [c for c in r if c is not None]
+            if cells and isinstance(cells[0], str) and not cells[0].startswith('V ['): delft.append(('title', cells[0].lower()))
+            elif cells and isinstance(cells[0], float) and len(cells) >= 4: delft.append(('row', cells[1]))
     sheet = xlsx_read.sheets(os.path.join(folder, 'DSYHS_all_measurements_modelscale.xlsx'))[f'Sys {number}']
     lines = [f'# Delft Systematic Yacht Hull Series, Sysser {number}, bare hull (no keel or rudder), model scale.',
              '# Source: TU Delft, 4TU.ResearchData: measurements doi 10.4121/21501402, hydrostatics doi 10.4121/21501375 (CC0).',
@@ -47,6 +60,20 @@ def main(folder, number, out):
              '# Measured: V, Rt (towed, free to heave and pitch), sinkage z (+down, mm), pitch theta (+bow down, deg).',
              '# Converted to sea water (1025 kg/m3, nu 1.19e-6) with ITTC 1957 friction, no form factor: tools/dsyhs_reference.py.',
              'condition,heel_deg,V_m_s,Fn,water_C,Rt_tank_N,z_tank_mm_down,theta_tank_deg_bow_down,Rf_fresh_N,Rr_N,Rt_sea_N']
+    if full:
+        lines[0] = lines[0].replace('model scale.', f'Froude-scaled to full size (x{lam:g}: Lwl 10 m).')
+        lines[2] = f'# Full size: Lwl {L * lam:g} m, wetted area {S * lam * lam:.3f} m2, displaced volume {vol * lam ** 3:.4f} m3.'
+        lines[-1] = ('condition,heel_deg,V_m_s,Fn,water_C,Rt_tank_x_lam3_N,z_mm_down,theta_tank_deg_bow_down,Rf_fresh_x_lam3_N,Rr_N,'
+                     'Rt_sea_N,Rt_delft_full_N')
+    full_rows = [v for k, v in delft if k == 'row']
+    full_cond = []
+    c = None
+    for k, v in delft:
+        if k == 'title': c = 'upright' if v.startswith('bare hull upright') else 'heeled' if v.startswith('bare hull heeled') else None
+        else: full_cond.append(c)
+    picks = {'upright': [v for v, c in zip(full_rows, full_cond) if c == 'upright'],
+             'heeled': [v for v, c in zip(full_rows, full_cond) if c == 'heeled']}
+    used = {'upright': 0, 'heeled': 0}
     cond, temp, heel = None, None, 0.0
     for r in sheet:
         cells = [c for c in r if c is not None]
@@ -67,12 +94,18 @@ def main(folder, number, out):
         rho_f, nu_f = fresh_water(temp)
         rf_f = 0.5 * rho_f * V * V * S * cf(V * L / nu_f)
         rr = Rt - rf_f
-        rt_sea = rr * RHO_SEA / rho_f + 0.5 * RHO_SEA * V * V * S * cf(V * L / NU_SEA)
-        lines.append(','.join([cond, f'{heel:g}', f'{V:.3f}', f'{V / math.sqrt(9.81 * L):.3f}', f'{temp:g}', f'{Rt:.4f}',
-                               f'{z:.3f}', f'{th:.4f}', f'{rf_f:.4f}', f'{rr:.4f}', f'{rt_sea:.4f}']))
+        Vs, Ls, Ss = V * math.sqrt(lam), L * lam, S * lam * lam
+        rr_s = rr * lam ** 3
+        rt_sea = rr_s * RHO_SEA / rho_f + 0.5 * RHO_SEA * Vs * Vs * Ss * cf(Vs * Ls / NU_SEA)
+        cols = [cond, f'{heel:g}', f'{Vs:.3f}', f'{V / math.sqrt(9.81 * L):.3f}', f'{temp:g}', f'{Rt * lam ** 3:.4f}',
+                f'{z * lam:.3f}', f'{th:.4f}', f'{rf_f * lam ** 3:.4f}', f'{rr_s:.4f}', f'{rt_sea:.4f}']
+        if full:
+            i = used[cond]; used[cond] += 1
+            cols.append(f'{picks[cond][i]:g}' if i < len(picks[cond]) else '')
+        lines.append(','.join(cols))
     with open(out, 'w') as f: f.write('\n'.join(lines) + '\n')
     print('\n'.join(lines))
 
 
 if __name__ == '__main__':
-    main(sys.argv[1], int(sys.argv[2]), sys.argv[3])
+    main(sys.argv[1], int(sys.argv[2]), sys.argv[3], len(sys.argv) > 4 and sys.argv[4] == 'full')

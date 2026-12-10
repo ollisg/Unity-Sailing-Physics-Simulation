@@ -10,6 +10,9 @@ Modelling and benchmark changes, in the order they were made. Repository houseke
   by `tools/dsyhs_reference.py` (fresh to sea water by ITTC 1957, assumed practice).
 - Result: tow force +17 to +170 % (Michell's wave-making too large and early), sinkage within 1.2 mm up to Fn 0.4.
   Nothing in the model changed. `MainCamera.MainTarget` is now settable (the test follows the towed hull).
+- Full size: `Tow DSYHS Sysser 1, full size` (or `2` in `run_dsyhs.flag`) scales the hull 6.25 times (10 m waterline,
+  9.4 t) against the tank runs Froude-scaled to sea water (`ReferenceData/dsyhs_sysser01_full_scale.csv`, `full` option of
+  `tools/dsyhs_reference.py`): tow force +18 to +175 %, the model's picture.
 - No other test was repeated (no simulation code changed).
 
 ## 2026-12-10 Auto-sailor downwind: the boom's side

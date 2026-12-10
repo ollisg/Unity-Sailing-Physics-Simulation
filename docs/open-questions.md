@@ -31,7 +31,7 @@ Findings behind each item are in [`results-log.md`](results-log.md); model chang
 
 - DSYHS Sysser 1 towed (2026-12-10, `results-log.md`): Michell's wave-making 1.3 to 5 times the tank's residuary
   resistance, hump at Fn 0.35 to 0.45 instead of 0.45 to 0.55, bow up early, too little sinkage past the hump. The
-  Laser shows the same (+11 to 16 % at its hump while sailing). Unchecked: the heeled 20° run, other series hulls,
+  Laser shows the same (+11 to 16 % at its hump while sailing). Full size (10 m, 2026-12-10): the same, +18 to +175 %. Unchecked: the heeled 20° run, other series hulls,
   a remedy (a finite-beam correction or a smoothing of the wave cut).
 
 ## Tacking
