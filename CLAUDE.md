@@ -60,7 +60,7 @@ Docs: `docs/design-principles.md` (the aims: general physics before a Laser matc
 - Do not edit files under `Assets/` while in Play. `Logs/Editor.log` holds an access token: do not print it.
 - Baseline grade (within limit), 2026-12-10, General hull model on the simplified physics hull, sail force on its cloth
   area: hydrostatics 91.9 % (64/67: Cp, Cm, heel moment; 2026-12-09, no sail), sail aero 94.6 % (51/52; tunnel 93.1 %),
-  hydrodynamics 84.8 % (9/11), speed 97.3 % (17/17), tack comparison 79.0 % (3/5, tack sail flat 0.60). 2026-12-09,
+  hydrodynamics 84.8 % (9/11), speed 97.3 % (17/17), tack comparison 84.3 % (5/5, tack sail flat 0.60, sailor steering by the wind). 2026-12-09,
   sail on 7.06 m²: sail aero 95.8 %, speed 93.8 %, tack comparison 85.4 % (flat 0.70).
 - Most checks are calibration (models were built or fitted from the same data). Do not call it validation.
 - Hull shape is fitted to every hydrostatics check (`Blender/archive/hull_lines_2026-12-07b/`), each near 0.95 of its
@@ -68,7 +68,7 @@ Docs: `docs/design-principles.md` (the aims: general physics before a Laser matc
 
 ## Open (detail: `docs/open-questions.md`)
 - Speed 1 to 7 % below Day (2026-12-10; left: General hull +11 to 16 % drag at the hump while sailing); 12 kn beam reach
-  12 % above its measured point; the tack grade moves with the test sailor's sail trim; one ungraded flat tack still nearly
+  12 % above its measured point; the tack grade moves with the test sailor's trim and its roll after the tack (foil lift lag off for that); one ungraded flat tack still nearly
   stops and slides sideways; weather helm 4.3° at 12° heel against a weak 3.3°; irons and knockdowns by hand; motions in
   waves unvalidated; the author doubts the 14 kn+ wind results.
 

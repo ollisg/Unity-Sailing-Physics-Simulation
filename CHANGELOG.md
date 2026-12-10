@@ -460,6 +460,22 @@ Modelling and benchmark changes, in the order they were made. Repository houseke
   instead of 0.70 (chosen after seeing that result; the speed test's sailor sets 0.60 at 15 kn): 79.0 % (3/5). Not
   rerun: hydrostatics (no wind), tack test (flag 7), speed variants, other probes. The cloth model's placeholder boom
   torque (wing off) also uses Sail Area.
+- 2026-12-10 Tack comparison's test sailor steers by the wind, and a lift lag for the foils (switch, off). Before and
+  after the turn the test sailor held a track over the ground and learnt the leeway: when the boat slowed, it slid more,
+  the sailor pointed higher to hold the track, the drive fell and the boat slowed again. The approach sat just above that
+  spiral; with a lift lag on the foils it fell in (3.92 -> 3.35 kn at the rudder after 16 s, stalled to a stop after 40 s
+  from a 4 kn start; steady speeds in the speed test unchanged within 0.03 kn). `TackTest > Steer By Wind` (on; off =
+  before): the bow is held 35° off the true wind, Close-Hauled 40° less `Leeway Allowance` 5° (chosen: the leeway the
+  approach settled at before). The approach now lasts 24 s (`settle`, was 16 s; steady within 0.01 kn by then). Tack
+  comparison 79.0 % (3/5) -> 84.3 % (5/5): exit / entry 0.77 -> 0.81, mean / entry 0.74 -> 0.76, back to 80 % 9.52 ->
+  8.58 s, course change 84 -> 76° (study 80), entry 2.04 m/s and helm 3.0° unchanged; all four tacks clean. Kept after
+  seeing the result; it grades the test sailor as before. `FoilForces > Lift Lag` (new, off): Wagner's lift lag (Jones'
+  two-term fit; lift and drag follow the lagged attack, assumed past stall). With the sailor steering by the wind it
+  raised the tack's lowest speed (0.41 -> 0.53 m/s) and the speed 10 s after the turn (2.95 -> 3.43 kn), but the test
+  sailor's roll to windward 6 to 8 s after the turn then held the speed under 80 % of entry (84.6 -> 66.6 %), so it is
+  off. Research notes behind it (measured tacks, water and air forces in a tack) are summarised in `results-log.md`.
+  Not rerun: tack test (flag 7), hydrostatics, sail aero, hydrodynamics, speed variants, probes (none uses Tack Test;
+  the lift lag is off).
 
 - 2026-12-04 Camera rewritten (`MainCamera`): it now swings round behind the bow (some course over ground, a lead into turns), so it no longer ends up beside or in front of the boat after a tack. The look-ahead is in metres from seconds of travel (2 to 10 m), the distance grows to keep every target on screen, and buoys, start pins and the goal near the boat and ahead are added and faded out automatically. Right mouse drag looks around, scroll zooms. No effect on the physics or tests.
 

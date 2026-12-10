@@ -53,7 +53,9 @@ public class TackTest : MonoBehaviour
     [Min(3f)] public float windKnots = 16f;
     [Tooltip("Close-hauled course, degrees off the true wind.")]
     [Range(35f, 60f)] public float closeHauled = 45f;
-    [Min(5f)] public float settle = 16f;
+    [Tooltip("Time sailed close-hauled before the rudder moves (s). 24 since 2026-12-10 (16 before): steering by the wind " +
+             "the approach is within 0.01 kn of steady by then.")]
+    [Min(5f)] public float settle = 24f;
     [Tooltip("Time allowed for the bow to get onto the new tack (s).")]
     [Min(5f)] public float tackTimeout = 20f;
     [Tooltip("Time sailed after the turn before the exit speed is read (s).")]
@@ -83,6 +85,13 @@ public class TackTest : MonoBehaviour
     [Range(30f, 90f)] public float knockdownDeg = 60f;
     [Tooltip("Sheet eased past the held angle once through the wind, in the cases that trim (12°, chosen).")]
     [Range(0f, 30f)] public float exitEase = 12f;
+    [Tooltip("On (since 2026-12-10): the sailor sailing a course steers the bow at a fixed angle to the true wind, Close-Hauled " +
+             "less Leeway Allowance, as a sailor steers by the wind. Off (before): steers the track over the ground and learns " +
+             "the leeway, so a slow, sliding boat is pointed higher still; with the foils' lift lag that ran the approach into a stall.")]
+    public bool steerByWind = true;
+    [Tooltip("Leeway the bow is held above the close-hauled track when steering by the wind (5°, chosen: the leeway the " +
+             "approach settled at when steering over the ground, before the lift lag).")]
+    [Range(0f, 15f)] public float leewayAllowance = 5f;
     [Tooltip("Off: no wind drag on hull, mast and sailor from the rudder moving until the new course (a diagnostic bracket).")]
     public bool windDragInTurn = true;
 
@@ -256,6 +265,8 @@ public class TackTest : MonoBehaviour
             if (waves) { sea.SnapToWeather(); sea.ResetPhases(); }
             Vector3 oldCourse = Quaternion.AngleAxis(-CloseHauled, Vector3.up) * from;   // wind on the starboard side
             Vector3 newCourse = Quaternion.AngleAxis(CloseHauled, Vector3.up) * from;    // wind on the port side
+            float bowOff = CloseHauled - (steerByWind ? leewayAllowance : 0f);            // where the bow is held by the wind
+            Vector3 oldBow = Quaternion.AngleAxis(-bowOff, Vector3.up) * from, newBow = Quaternion.AngleAxis(bowOff, Vector3.up) * from;
             _sailor.hike = 0f; _foils.rudderAngle = 0f; _foils.boardUp = 0f;
             _rig.sheetMaxAngle = closeHauledSheet + 5f;
             PutOnCourse(oldCourse, 5f * Knot);
@@ -383,7 +394,8 @@ public class TackTest : MonoBehaviour
                 {
                     // sailing a course (before the turn, and after it): the speed test's sailor
                     float damping = turning && paper ? 0.8f * Lead : 0.05f;      // paper: steer for where the bow is heading
-                    float steer = sailor.Steer(f, v, course, _rb.angularVelocity.y, dt, overGround: true, damping: damping);
+                    Vector3 aim = !steerByWind ? course : course == newCourse ? newBow : oldBow;
+                    float steer = sailor.Steer(f, v, aim, _rb.angularVelocity.y, dt, overGround: !steerByWind, damping: damping);
                     if (u < -0.15f) steer = -steer;
                     _foils.rudderAngle = Mathf.MoveTowards(_foils.rudderAngle, steer, rudderRate * dt);
                     // stiffApproach: before 2026-12-08 the sailor before the turn hiked harder (0.04 per degree), with no roll

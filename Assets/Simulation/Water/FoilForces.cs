@@ -67,6 +67,9 @@ public class FoilForces : MonoBehaviour
         // leading-edge line the quarter chord lies (a straight line fitted to the strips: aftTip + s · aftRise)
         [System.NonSerialized] public float[] areaFromTip;
         [System.NonSerialized] public float aftTip, aftRise;
+        // Lift Lag: the two lag states of the attack (radians) and the attack last step
+        [System.NonSerialized] public float lagFast, lagSlow, lastAttack;
+        [System.NonSerialized] public bool lagValid;
 
         /// <summary>Area of the lower part of the blade, from the tip up to the share s of its span (m²).</summary>
         public float AreaBelow(float s)
@@ -124,6 +127,13 @@ public class FoilForces : MonoBehaviour
     [Tooltip("Water from behind (going astern): the centre of pressure moves to a quarter chord from the trailing edge, which " +
              "now leads, and a centreboard met from behind sends no wake to the rudder. Off = both as for forward flow (before 2026-12-07).")]
     public bool asternFlow = true;
+    [Tooltip("Lift builds up as the foil moves (Wagner's lift lag): after the angle of attack changes, half the change acts " +
+             "at once and the rest grows in over the chords the foil travels (Jones' two-term fit: 0.335 with e^-0.3s, 0.165 " +
+             "with e^-0.0455s, s in half chords). Fast at speed, slow when the boat is nearly stopped. Lift and drag both " +
+             "follow the lagged attack (assumed for drag and past stall). Added 2026-12-10, off: in the graded tack it raised the " +
+             "lowest speed (0.41 -> 0.53 m/s) but the test sailor's roll after the tack then held the speed under 80 % of entry " +
+             "(grade 84.6 -> 66.6 %). Off: quasi-steady, lift follows the attack at once.")]
+    public bool liftLag;
     [Tooltip("Share of the boat's flow speed the rudder meets (1 = all of it; Day 2017 takes 0.9 for the hull's wake).")]
     [Range(0.7f, 1f)] public float rudderInflow = 1f;
     /// <summary>For tests: treat the whole rudder blade as under water, whatever the water's height.</summary>
@@ -463,7 +473,9 @@ public class FoilForces : MonoBehaviour
         float arDown = span * span / Mathf.Max(f.AreaBelow(down), 1e-5f) * f.endPlate;
         float ar = Hydro ? Mathf.Max(arWet, 0.5f) : Mathf.Max(arDown, 0.1f);
         float gain = Hydro && hullCarryOver && !f.isRudder ? 1f + 1.8f * _hull.FloatingDraft / Mathf.Max(wetSpan, 0.05f) : 1f;
-        Coefficients(alpha, ar, gain, out float cl, out float cd);
+        float felt = liftLag && !astern ? LaggedAttack(f, alpha, U, wetChord) : alpha;
+        if (!liftLag || astern) f.lagValid = false;
+        Coefficients(felt, ar, gain, out float cl, out float cd);
         if (f.isRudder) RudderFlow(f, parent, spanDir, fd, ar, U);
 
         float q = 0.5f * Physical.WaterDensity * U * U * wetArea;
@@ -493,6 +505,24 @@ public class FoilForces : MonoBehaviour
             Debug.DrawRay(cp, f.lift * 0.002f, Color.green);
             Debug.DrawRay(cp, f.drag * 0.002f, Color.red);
         }
+    }
+
+    // Wagner's lift lag (Jones' approximation, as in Beddoes and Leishman's indicial model): the attack the foil acts on
+    // is the attack less two lag states, each set by the change of attack and decaying with the distance travelled in
+    // half chords. A step change acts half at once; 90 % after about 13 half chords (2 m for the board).
+    float LaggedAttack(Foil f, float alpha, float U, float chord)
+    {
+        if (!f.lagValid || Mathf.Abs(alpha - f.lastAttack) > 0.5f * Mathf.PI)
+        {
+            f.lagFast = f.lagSlow = 0f; f.lastAttack = alpha; f.lagValid = true;
+            return alpha;
+        }
+        float ds = 2f * U * Time.fixedDeltaTime / Mathf.Max(chord, 0.02f);
+        float change = alpha - f.lastAttack;
+        f.lagFast = f.lagFast * Mathf.Exp(-0.3f * ds) + 0.335f * change;
+        f.lagSlow = f.lagSlow * Mathf.Exp(-0.0455f * ds) + 0.165f * change;
+        f.lastAttack = alpha;
+        return alpha - f.lagFast - f.lagSlow;
     }
 
     // The rudder's flow angle at rudder 0 and its stall attack, for RudderStallRange.
