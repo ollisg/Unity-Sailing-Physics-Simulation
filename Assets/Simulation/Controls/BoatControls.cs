@@ -73,6 +73,10 @@ public class BoatControls : MonoBehaviour
     [Tooltip("On: when the bow goes through the wind the auto-sailor moves straight to the new side (its built-up hike is " +
              "mirrored). Off: it waits for the boat to heel on the new tack (before 2026-12-05).")]
     public bool crossOnTack = true;
+    [Tooltip("With the boom out at least this far (degrees, chosen: off the wind) the side comes from the boom, not the " +
+             "wind: the auto-sailor stays off the boom's side and crosses only when the boom does (a gybe). Dead downwind " +
+             "the wind's side flips with every wobble of the heading, which made it cross back and forth.")]
+    [Range(10f, 90f)] public float boomSideAngle = 30f;
 
     [Header("Auto-trim")]
     [Tooltip("Flat, Twist and the centreboard set themselves (sheet and steering stay with you): the board goes up off the " +
@@ -171,6 +175,7 @@ public class BoatControls : MonoBehaviour
     float _hike, _hikeVelocity, _rudderRate, _rudderSide;
     float _autoHikeSum, _trimEffort;
     float _windSide;   // which side the wind was last clearly on (+1 / -1, 0 = not known), for the auto-sailor's tack
+    float _boomSide;   // which side the boom was last well out on (+1 = boat +X, -1, 0 = in), for its gybe
     bool _autoWas, _trimWas;
     Rigidbody _rb;
     HullHydrodynamics _hydro;
@@ -221,6 +226,8 @@ public class BoatControls : MonoBehaviour
 
     // Hike: proportional to the heel error and the roll rate, plus a slowly built-up part that finds the hike the wind
     // asks for. The sailor moves at the same limited speed as with the keys. Gains are chosen, as in the test sailors.
+    bool BoomOut() => rig != null && Mathf.Abs(rig.Angle) * Mathf.Rad2Deg >= boomSideAngle;
+
     void AutoSail(float dt)
     {
         if (_rb == null) _rb = GetComponent<Rigidbody>();
@@ -238,13 +245,23 @@ public class BoatControls : MonoBehaviour
                 float side = Vector3.Dot(across, new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)));
                 leeward = Mathf.Clamp(3f * side, -1f, 1f);
                 // the bow has gone through the wind (tack or gybe): the sailor crosses to the new side now, as sailors do,
-                // instead of waiting for the slow part below to unwind while the boat lies over on the new tack
-                if (Mathf.Abs(side) > 0.1f)
+                // instead of waiting for the slow part below to unwind while the boat lies over on the new tack.
+                // Not with the boom well out: there the boom's side decides (below).
+                if (Mathf.Abs(side) > 0.1f && !BoomOut())
                 {
                     float now = Mathf.Sign(side);
                     if (crossOnTack && _autoWas && _windSide != 0f && now != _windSide) _autoHikeSum = -_autoHikeSum;
                     _windSide = now;
                 }
+            }
+            // off the wind the boom says which side is which: a gybe (the boom crossing) moves the sailor across, and the
+            // sailor stays off the boom's side (hike and boom angle share the boat's +X sign)
+            float boom = BoomOut() ? Mathf.Sign(rig.Angle) : 0f;
+            if (boom != 0f)
+            {
+                if (crossOnTack && _autoWas && _boomSide != 0f && boom != _boomSide) _autoHikeSum = -_autoHikeSum;
+                _boomSide = boom;
+                _windSide = 0f;   // after the run, the next tack starts from what the wind says
             }
             float error = _buoy.HeelDeg + leeward * autoHeel;
             float rollRate = Vector3.Dot(_rb.angularVelocity, _buoy.HullForward) * Mathf.Rad2Deg;
@@ -252,6 +269,8 @@ public class BoatControls : MonoBehaviour
             if (!_autoWas) _autoHikeSum = Mathf.Clamp(sailor.hike - quick, -1f, 1f);   // starts from where the sailor is
             _autoHikeSum = Mathf.Clamp(_autoHikeSum - 0.02f * error * dt, -1f, 1f);
             float wanted = Mathf.Clamp(quick + _autoHikeSum, -1f, 1f);
+            if (boom > 0f) { wanted = Mathf.Min(wanted, 0f); _autoHikeSum = Mathf.Min(_autoHikeSum, -quick); }
+            else if (boom < 0f) { wanted = Mathf.Max(wanted, 0f); _autoHikeSum = Mathf.Max(_autoHikeSum, -quick); }
             if (Mathf.Abs(wanted - _hike) > 0.01f) input = Mathf.Clamp(6f * (wanted - _hike), -1f, 1f);
         }
         _autoWas = true;

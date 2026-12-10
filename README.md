@@ -25,7 +25,7 @@ Details, including the Blender side, are in [`docs/setup.md`](docs/setup.md).
 | J / L (hold) | Push the boom out to the left / right by hand (backing the sail). Stuck head to wind, push it out on the side the wind comes from: the boat goes backwards and the bow turns towards the boom, onto the new tack. The sheet is eased to 60° and stays eased |
 | Left / Right arrow (or left stick left/right) | Hike to one side / the other; 0 is ducked in the middle. The sailor speeds up and brakes |
 | Up / Down arrow (or left stick up/down) | Sailor moves forward (towards the sail) / aft (towards the rudder); changes trim and hull drag |
-| H (or gamepad north button) | Auto-sailor on / off (on at start): hikes to about 5° of heel and moves fore and aft for the speed. Steering and sail trim stay with you; the arrows switch it off |
+| H (or gamepad north button) | Auto-sailor on / off (on at start): hikes to about 5° of heel and moves fore and aft for the speed; with the boom out (30° or more) it stays off the boom's side and crosses only on a gybe. Steering and sail trim stay with you; the arrows switch it off |
 | T (or gamepad west button) | Auto-trim on / off (on at start): Flat, Twist and the centreboard set themselves (board up off the wind; flatten, then twist, once the heel passes 8°). Sheet and steering stay with you; E / Q, C / Z or R / F switch it off |
 | M, - / + | Minimap on / off; zoom out / in (100 m to 6.4 km to the edge; the grid steps 25 m, 50 m, 100 m, 250 m, 500 m, 1 km, 2 km with it) |
 | N | Next-mark marker on / off |

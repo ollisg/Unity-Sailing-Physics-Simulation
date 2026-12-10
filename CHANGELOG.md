@@ -2,6 +2,13 @@
 
 Modelling and benchmark changes, in the order they were made. Repository housekeeping is listed at the end.
 
+## 2026-12-10 Auto-sailor downwind: the boom's side
+
+- In-game auto-sailor (`BoatControls`, not the tests' `AutoSailor`): with the boom out 30 deg or more (chosen) it takes
+  its side from the boom, stays off the boom's side and crosses only when the boom gybes. Dead downwind it used the
+  wind's side, which flipped with each wobble of the heading and sent the sailor across: heel swung -13 to +24 deg
+  (sd 7.3) on a hand-sailed run; after, -13 to 0 deg (sd 3.2) over 13 s of dead run and a gybe (short test).
+
 ## 2026-12-10 Race track log and comparison
 
 - `RaceDay` writes your track (one row a second) to `TestResults/race_tracks/` when Play stops; `tools/race_compare.py`
