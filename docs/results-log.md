@@ -43,6 +43,24 @@ and test sailor unchanged. Flat water, rudder 42°, graded case; reports in `Tes
 - The combination was picked after seeing results and the test sailor's trim moves this grade by about 30 points, so
   it is not evidence that the physics is right. The test keeps 17.9 kn and 20° until the author chooses.
 
+## Upwind angles against Day's curves (2026-12-11)
+
+The speed test with its legs changed for one run (9 and 12 kn at 40 to 60°; nothing else changed; report in
+`TestResults/archive/speed_report_upwind_angles_2026-12-11.txt`). Day's curves are calculations; 40° is read from the
+same figures.
+
+| Course | 40° | 43° | 46° | 50° | 55° | 60° |
+| --- | --- | --- | --- | --- | --- | --- |
+| 9 kn: sim - Day | -2 % | -3 % | -3 % | -2 % | -2 % | 0 % |
+| 9 kn: leeway | 3.7° | 3.4° | 3.1° | 2.7° | 2.4° | 3.0° |
+| 12 kn: sim - Day | -8 % | -8 % | -7 % | -6 % | -5 % | 0 % |
+| 12 kn: leeway | 5.9° | 5.2° | 4.3° | 3.6° | 3.1° | 2.7° |
+
+- At 9 kn (no depowering) the sim is within 3 % at every angle.
+- At 12 kn the gap grows towards the wind. There the sailor flattens the sail to 0.72 to hold 8° of heel (chosen
+  limit) and the leeway rises. Which of the depowering, the heel and the leeway costs the speed is not separated.
+- The 60° legs have the board 25 % up (the test's rule from 60°), so they are not quite like the others.
+
 ## Grades over time
 
 Runs of 2026-12-04, after the fixes to blades, mass, wind drag, depowering, sail force position and heel:
