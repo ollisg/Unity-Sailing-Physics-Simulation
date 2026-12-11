@@ -1353,3 +1353,25 @@ better:
   ILCA gap is **not known**.
 - Next: a transom condition and the hull's own sinkage and trim, then the same two scores again.
 
+## 2026-12-11 Panel method with a transom hollow, sinkage and trim: good on the Delft hulls, unusable on a planing ILCA
+
+`tools/panel_wave.py` now (1) cuts the hull where its bottom turns up more than 25 degrees towards the stern (assumed:
+the flow leaves it there), (2) closes a submerged transom with a hollow of length U sqrt(2T/g), at least 4 T (assumed),
+and counts the hydrostatic push a dry transom lacks, dry between depth Froude numbers 2.5 and 4.5 (chosen, as in the
+sim), and (3) finds the sinkage and trim at which weight, buoyancy and the flow's force balance. Neumann-Kelvin only.
+Offline; the sim is unchanged.
+
+| Total resistance, rms of ln(sim / tank) | Michell | panels, held level | panels, sinking and trimming |
+| --- | --- | --- | --- |
+| Six Delft hulls, 116 runs | 0.455 | 0.140 | 0.159 |
+| ILCA, 3, 4, 5, 6, 7, 9 kn | 0.160 | 0.292 | 3.9 (blows up) |
+
+- Sysser 1, computed against the tank (sinkage mm / trim degrees bow up): Fn 0.3: 7.9 / 0.22 against 6.6 / 0.03;
+  Fn 0.4: 17.8 / 0.94 against 14.9 / 0.56; Fn 0.5: 33.6 / 2.80 against 30.8 / 3.19; Fn 0.6: 32.2 / 5.00 against
+  21.2 / 5.27. Nothing was fitted. The sim's thin-ship trim is 2.2 against 0.56 at Fn 0.4.
+- Letting the hull move does not improve the drag score: from Fn 0.5 it reads 1.0 to 1.7 of the tank, level 0.74 to 1.03.
+- ILCA: sinkage and trim agree to 4 kn and roughly at 5 kn (0.92 against 0.74 degrees); from 6 kn drag is hundreds to
+  millions of newtons. At the tank's own sinkage and trim the drag at 5 kn is 214, 47 or 31 N with the hollow length
+  halved, as above or doubled (tank 38 N), so it rests on that assumption. It was not tuned. The ILCA's draught (95 mm)
+  is about the size of its transom's immersion, which a linear condition on a flat surface does not cover.
+

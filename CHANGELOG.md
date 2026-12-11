@@ -2,6 +2,13 @@
 
 Modelling and benchmark changes, in the order they were made. Repository housekeeping is listed at the end.
 
+## 2026-12-11 Panel method: transom hollow, sinkage and trim (not in the sim)
+
+- `tools/panel_wave.py`; the Dawson variant is removed. Nothing in the sim changed; no Unity tests were run.
+- Rms ln error of total resistance: Delft level 0.140 (before 0.154), floating 0.159, Michell 0.455. ILCA at six speeds:
+  level 0.29, Michell 0.16; floating unusable from 6 kn. New assumed or chosen numbers: transom edge 25 degrees, hollow
+  length U sqrt(2T/g). The ILCA's full 15 speeds were not repeated.
+
 ## 2026-12-11 Offline panel method for wave drag (not in the sim)
 
 - `tools/panel_wave.py` (Rankine source panels, needs numpy; Blender's Python has it) and `tools/blender_export_obj.py`.
