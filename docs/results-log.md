@@ -23,6 +23,26 @@ ORC's sail were held there, the attack at each point would be 3° less and the w
 thesis logged boom angle but reports none; the ILCA 7 tunnel sweeps sheet only at 150 to 190°; Marchaj (1979) has a
 Finn upwind sheet sweep (not obtained).
 
+## Tack comparison against wind and sheet (2026-12-11)
+
+Two test conditions changed in code for the run and put back (`TackTest`: `PaperWind`, `closeHauledSheet`); physics
+and test sailor unchanged. Flat water, rudder 42°, graded case; reports in `TestResults/archive/tack_paper_report_*`.
+
+| Wind, close-hauled sheet | Grade | Within limit | Entry | Exit / entry | Mean / entry | Back to 80 % | Helm |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 17.9 kn, 20° (the test) | 79.0 % | 3/5 | 2.04 m/s | 0.75 | 0.74 | 9.5 s | 3.1° |
+| 15 kn, 20° | 76.6 % | 3/5 | 1.70 m/s | 0.79 | 0.76 | 9.0 s | 1.9° |
+| 17.9 kn, 10° | 79.9 % | 4/5 | 2.25 m/s | 0.73 | 0.77 | 9.8 s | 4.1° |
+| 15 kn, 10° | 89.0 % | 5/5 | 2.31 m/s | 0.83 | 0.81 | 8.7 s | 2.7° |
+| Study (Semb 2025) | | | 2.43 ± 0.45 | 0.92 ± 0.20 | 0.87 ± 0.12 | 7.6 ± 1.4 s | 3.3 ± 3.0° |
+
+- 15 kn is an inference, not data: the study's 9.2 m/s is from a weather station of unstated height, and a 1/7 power
+  law from 10 m gives about 15 kn at the sail's height. The test uses 17.9 kn at every height.
+- Neither change alone helps much. Together every check is within limit. With the sheet at 10° the sailor does not
+  pull in any further while turning (`turnSheet` is 10°).
+- The combination was picked after seeing results and the test sailor's trim moves this grade by about 30 points, so
+  it is not evidence that the physics is right. The test keeps 17.9 kn and 20° until the author chooses.
+
 ## Grades over time
 
 Runs of 2026-12-04, after the fixes to blades, mass, wind drag, depowering, sail force position and heel:

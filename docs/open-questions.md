@@ -71,6 +71,10 @@ Findings behind each item are in [`results-log.md`](results-log.md); model chang
   in and turns the bow back up at no speed), not the hull's. Backing the sail (J / L) gets out, going backwards fast.
   Rudder at 50 to 60° barely turned the boat (limit now 35°).
 
+- The test's conditions (2026-12-11, `results-log.md`): 15 kn with the sheet at 10° gives 89.0 %, 5/5, against 79.0 %
+  at 17.9 kn and 20°; either change alone gives 77 to 80 %. Which matches the study's day is not known (wind height
+  unstated, no sheet angle logged). Not adopted.
+
 ## Helm
 
 - Weather helm at 14 kn and 12° of heel is 4.3° with the General hull (2026-12-09, after heel stopped tipping the
