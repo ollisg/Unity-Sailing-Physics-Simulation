@@ -2,6 +2,14 @@
 
 Modelling and benchmark changes, in the order they were made. Repository housekeeping is listed at the end.
 
+## 2026-12-11 Sail fit script reports ORC's small-angle points
+
+- `tools/fit_sail_wing.py` now prints ORC's "low lift" mainsail at 7, 9 and 12° (Day 2017 Table 1) beside the wing.
+  Reported, not fitted; the force law is unchanged, so no grade changes and no Unity tests were run.
+- Compared at attack = apparent wind angle (boom on the centreline, assumed): lift 17, 8 and 5 % low with the boom at
+  0°, 20, 12 and 11 % low at 20° (the maximum lift falls with boom angle). Drag agrees within 0.02. Tunnel part still
+  22 / 22.
+
 ## 2026-12-11 Delft tows put the boat's prefab on the water at its size; transom faces turned outward
 
 - The start menu's Delft Sysser 1 tests now tow the boat's prefab (10 m waterline) instead of the 1.6 m tank model,
