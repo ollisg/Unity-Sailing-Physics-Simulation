@@ -79,6 +79,7 @@ Docs: `docs/design-principles.md` (the aims: general physics before a Laser matc
   waves unvalidated; the author doubts the 14 kn+ wind results. General hull on DSYHS Sysser 1 (independent, `DsyhsTowTest`,
   2026-12-10): Michell wave drag 1.3 to 5× the tank's, hump early. With keel and rudder (2026-12-11): side force right
   upright, +20 to 24 % heeled, its centre 0.2 m too far forward (hull Munk couple on top of the keel's?), leeway drag 2.4×.
+  Wave drag: `tools/panel_wave.py` (offline panels, 2026-12-11) beats Michell on six Delft hulls, reads low on the ILCA; not in the sim.
 
 ## Working rules
 - The author is curious about the physics: explain models plainly and say what is measured, fitted or assumed.
