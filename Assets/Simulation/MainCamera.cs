@@ -145,6 +145,9 @@ public class MainCamera : MonoBehaviour
 
     // ------------------------------------------------------------------ public API
 
+    /// <summary>The scroll wheel's zoom: the camera distance × this (0.4 to 3). Tests set it for a boat of another size.</summary>
+    public float Zoom { get => _zoom; set => _zoom = Mathf.Clamp(value, 0.4f, 3f); }
+
     /// <summary>Keep this transform in view too (e.g. a buoy). It fades in. Weight = its pull on the look point;
     /// frame = false only pulls the look point without widening the shot. Adding it again updates the settings.</summary>
     public void AddTarget(Transform target, float weight = 1f, bool frame = true) => Add(target, weight, frame, false);

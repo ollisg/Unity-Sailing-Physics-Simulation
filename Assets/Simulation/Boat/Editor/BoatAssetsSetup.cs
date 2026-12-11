@@ -86,7 +86,7 @@ public static class BoatAssetsSetup
                 new BoatSettings.Stat { label = "Displacement", value = $"{tonnes:F1} t in sea water" },
                 new BoatSettings.Stat { label = "Hull data", value = "TU Delft towing tank (DSYHS)" },
             };
-            s.tests = new List<BoatTest> { BoatTest.DelftTowFullSize, BoatTest.DelftTowModelScale, BoatTest.DelftTowAppended };
+            s.tests = new List<BoatTest> { BoatTest.DelftTowFullSize, BoatTest.DelftTowAppended };   // at the prefab's size; model scale under Tools
         });
         var picture = AssetDatabase.LoadAssetAtPath<GameObject>(SysserPrefab);
         if (picture == null)

@@ -168,11 +168,12 @@ public class StartMenu : MonoBehaviour
             foreach (var id in Boat.tests)
             {
                 var test = BoatCatalog.Info(id);
+                var boat = Boat;
                 bool can = test.start != null && (sails || !test.sailsTheBoat);
                 list.Add(new Item { title = test.name, enabled = can,
                                     detail = can ? test.detail : test.start == null ? test.detail : "Sails the boat: needs one that sails",
                                     tag = test.time + (test.graded ? "   graded" : "   diagnostic"),
-                                    act = () => Launch(test.start, $"{Boat.Title}: {test.name}") });
+                                    act = () => Launch(test.start == null ? null : h => test.start(h, boat), $"{boat.Title}: {test.name}") });
             }
         }
         return list;

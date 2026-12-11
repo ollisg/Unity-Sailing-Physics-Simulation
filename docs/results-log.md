@@ -1135,6 +1135,19 @@ over fresh density, ITTC 1957 friction at full-size Reynolds number; Delft's own
   for the model).
 - Through its hull speed (about 7.7 kn, Fn 0.4) this sim cruiser needs 2.7 times the tank's push.
 
+## 2026-12-11 Delft tows at the prefab's size (10 m)
+
+From the start menu, both tows now put the Delft Sysser 1 prefab on the water (λ 6.25 from its length) and Froude-scale
+the tank's runs to it in the test.
+
+- Bare (`dsyhs_tow_full_report.txt`): the same as the OBJ-built full-size run of the morning. Tow force within 0.1 %,
+  the scaled tank values within 0.01 N of `dsyhs_sysser01_full_scale.csv`, and sinkage 0.7 mm less.
+- With keel and rudder (`dsyhs_appended_full_report.txt`, 63 runs, about 20 min): side force over the tank's 1.00
+  upright and 1.21, 1.21, 1.24 at 10, 20, 30° heel (model scale: 0.99, 1.20, 1.20, 1.24). The centre is 508 mm too far
+  forward on average (81 mm at model scale; model run 85). Leeway was held within 0.02°. The tow force is +94 % on
+  average (largest +138 %) against +74 % at model scale. The tank's friction share is smaller at full size, so the
+  sim's excess wave drag counts for more: per run the gap moves −12 to +91 points.
+
 ## 2026-12-11 Delft Sysser 1 with the standard keel and rudder: side force right upright, centre too far forward
 
 `DsyhsTowTest` with keel and rudder (`dsyhs_appended_report.txt`): the series' standard keel (root 0.414 m, tip 0.262 m,
