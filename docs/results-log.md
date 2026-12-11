@@ -1135,6 +1135,30 @@ over fresh density, ITTC 1957 friction at full-size Reynolds number; Delft's own
   for the model).
 - Through its hull speed (about 7.7 kn, Fn 0.4) this sim cruiser needs 2.7 times the tank's push.
 
+## 2026-12-11 Runs started from the start menu
+
+The first runs through the new start menu (Play, boat, Tests), each after about 30 s of the boat held head to wind
+on its spot (`MenuBoatHold`):
+
+| Run | Result | Against the last committed run |
+| --- | --- | --- |
+| ILCA 7, Run all (310 s) | hydrostatics 91.9 % (64/67), sail aero 94.1 % (51/52, tunnel 91.9 % 22/22), hydrodynamics 84.8 % (9/11) | hydrostatics and hydrodynamics the same; sail aero 94.6 -> 94.1 %, tunnel 93.1 -> 91.9 % |
+| ILCA 7, sail aero by `run_suite.flag` 3 (menu skipped, 138 s) | 94.1 % (51/52), tunnel 91.9 % | the same as from the menu, forces within 0.1 N |
+| Delft Sysser 1, tow at full size (about 4.5 min) | tow force +18 to +175 % | tow force within 0.3 N of 14 kN; sinkage 1.7 mm deeper at every speed |
+| Delft Sysser 1, tow at model scale (about 2 min) | tow force +17 to +170 % | every number the same |
+
+- Sail aero: the last committed sail report was made before the sail's force point moved aft (2026-12-10, `SailWing >
+  Centre Moves Aft`), which was not rerun on this category. The downwind cases now give 1 to 3 % more force (drive at
+  AWA 180°, sheet 60°: CFx 1.30 -> 1.35 against the tunnel's 1.33; sheet 80°: 1.39 -> 1.42 against 1.39), so the
+  tunnel grade falls 1.2 points. The flag run shows the menu is not the cause. Why moving the force point changes the
+  force here was not looked into (likely the cloth's shape, which the wing reads, under a different boom moment).
+- Full-size tow: the same constant offset in sinkage at every speed means the reference floating height (read once,
+  4 s after the hull is placed) differed, not the flow. A 9.4 t hull heaves with a period of about 2 s (estimate) and
+  may still be moving at 4 s; when the run starts changes the frames counted in those 4 s. Not checked further.
+- The hold itself: the Rigidbody check over 22 s in the menu gave 0.00 N hidden force and 0.00 N·m hidden torque
+  (the springs are script forces, so Unity integrates only F = m·a); the boat moved at 0.21 kn on average.
+- Speed and tack comparison were not rerun (measured on 2026-12-10 after the last physics change).
+
 ## 2026-12-10 Michell's overshoot on six Delft hulls: no simple physical fix
 
 `tools/michell_check.py` repeats the sim's Michell integral offline (within about 5 % of the sim's tables on Sysser 1)

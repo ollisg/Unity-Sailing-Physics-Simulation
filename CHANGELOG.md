@@ -2,6 +2,27 @@
 
 Modelling and benchmark changes, in the order they were made. Repository housekeeping is listed at the end.
 
+## 2026-12-11 Start menu: boats, then races, free sail or tests
+
+- Play opens a start menu (`Assets/Simulation/Menu/`, new assembly `Sailing.Menu`, which may use the simulation and
+  the tests): browse the boats with the boat on the water beside the menu, select one, then **Races** (the Altea 2025
+  races, from any leg), **Free Sail** (the sample island, or open water without the seabed) or **Tests** (the suite's
+  categories for the ILCA 7; the tow at full size or model scale for the Delft Sysser 1). Keyboard and mouse.
+- Boats (`BoatCatalog`): the ILCA 7, and the Delft Sysser 1 at full size (13.4 m long, 10 m waterline, 9.4 t), shown
+  riding the waves; it has no keel, rudder or rig, so its Races and Free Sail are greyed out with that reason.
+- While the menu is up the ILCA is held on its spot head to wind by springs (`MenuBoatHold`: forces, not constraints,
+  so the Rigidbody check sees nothing hidden; period about 4 s, chosen), the controls, HUDs, chase camera and course
+  marks are paused or hidden, and a camera circles the boat. Leaving puts the boat back at its start pose, at rest.
+- No physics changed. Tests from `Tools > Boat > Tests` or a `run_*.flag` skip the menu, as does a test set to run on
+  Play. `Tools > Boat > Start Menu` turns the menu off (per machine); `Tools > Race` then works as before. `RaceDay`
+  no longer starts itself while the menu is on (`RaceDay.Begin`), and `DsyhsTowTest.Launch` starts the tow from code;
+  the OBJ reader moved to `Utility/ObjMesh.cs`.
+- Run from the menu (`results-log.md`): ILCA 7 Run all, hydrostatics 91.9 % (64/67) and hydrodynamics 84.8 % (9/11)
+  as before; sail aero 94.1 % (51/52, tunnel 91.9 %), the same with a flag (menu skipped), so the 0.5-point fall from
+  94.6 % belongs to the 2026-12-10 move of the sail's force point, which had not been rerun there. Delft Sysser 1 tows
+  at model scale identical, at full size tow force within 0.3 N (sinkage offset 1.7 mm). Not rerun: speed, tack
+  comparison, tack, speed variants, buoyancy modes, probes.
+
 ## 2026-12-10 Michell's wave-making checked on six Delft hulls (nothing changed)
 
 - `tools/michell_check.py`: the sim's Michell integral offline against the tank for any DSYHS hull. The overshoot grows

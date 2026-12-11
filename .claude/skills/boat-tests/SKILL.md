@@ -24,7 +24,10 @@ background runs. Baseline grades and open issues are in `CLAUDE.md`; what each c
    If scripts were just edited, wait for compilation to finish first.
 3. Write the flag: `echo 1 > TestResults/run_suite.flag`
 4. Click Play (top centre). The flag is read when the scene loads, so it does nothing if Play is already on.
-   The menu `Tools > Boat > Tests` starts the same runs.
+   The menu `Tools > Boat > Tests` starts the same runs. A flag or that menu skips the start menu.
+   Or from the start menu (2026-12-11): Play, wait about 9 s, then keys: Enter (select ILCA 7), Down, Down, Enter
+   (Tests), Down to the category, Enter. Its Delft Sysser 1 page (Right, Enter, Down, Down, Enter) holds the tows.
+   Play is at the top centre of the Editor (657, 66 in full-screen coordinates on 2026-12-11); check a zoom of it.
 5. After about 15 s, screenshot: a banner "Test suite · <stage>" sits at the bottom of the Game view.
 
 Do not edit anything under `Assets/` while Unity is in Play.

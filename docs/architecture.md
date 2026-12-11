@@ -7,6 +7,9 @@ and the code disagree, the code is right. What each model rests on (measured, fi
 ## Data flow
 
 ```
+StartMenu (Menu/)          at Play: choose a boat, then a race (RaceDay), a free sail or a test; the boat is held
+      |                    on its spot head to wind meanwhile (MenuBoatHold) and put back at rest when one starts
+      v
 WeatherController          the wind, set in the Inspector, the wind dial or by a test (SetWind)
       |  (the sea chases it, never jumps)
       v
@@ -26,6 +29,7 @@ the boat: ONE Rigidbody, 0.02 s step; force scripts run in this order every step
     -28  HullFaceForces    general hull model (switch): the same from the mesh's faces and thin-ship theory
     -20  SeabedContact     hull and foils touching the bottom (only near a Seabed)
       0  RigWaterContact   rig in the water (capsize)
+   9000  MenuBoatHold      only while the start menu shows: springs on position and heading (head to wind)
   10000  AddedMass         last: the water's inertia, solved implicitly on the sum of the forces above
   10001  HelmTapAfterAll   diagnostics read what the step added up to (HelmTap*, RigidbodyCheck)
 
@@ -52,14 +56,15 @@ object's +z: the long axis of the mesh gives no direction (a mirrored mesh came 
 
 ## Folders and assemblies
 
-Code lives in `Assets/Simulation/`, grouped by what the physics is about. Three assemblies (since 2026-12-08), so an edit
-recompiles only its own part and the tests cannot creep into the simulation:
+Code lives in `Assets/Simulation/`, grouped by what the physics is about. Four assemblies (three since 2026-12-08,
+`Sailing.Menu` since 2026-12-11), so an edit recompiles only its own part and the tests cannot creep into the simulation:
 
 | Assembly | Folders | May use |
 | --- | --- | --- |
 | `Sailing.Simulation` | `Assets/Simulation/` except `Tests/`; `Graphics/Character`, `Graphics/Sky` (by `.asmref`) | Unity, URP, Input System, Burst, Collections, Mathematics |
 | `Sailing.Tests` | `Simulation/Tests/` | `Sailing.Simulation` |
-| `Sailing.Editor` (Editor only) | `Assets/Editor/` and every `Editor/` folder above (by `.asmref`) | both |
+| `Sailing.Menu` | `Simulation/Menu/` | `Sailing.Simulation`, `Sailing.Tests` (it starts tests); nothing uses it |
+| `Sailing.Editor` (Editor only) | `Assets/Editor/` and every `Editor/` folder above (by `.asmref`) | `Sailing.Simulation`, `Sailing.Tests` |
 
 | Folder | Scripts | Role |
 | --- | --- | --- |
@@ -70,8 +75,9 @@ recompiles only its own part and the tests cannot creep into the simulation:
 | `Controls/` | `BoatControls`, `AutoSailor`, `PolarDiagramHUD`, `Minimap`, `HandTackLogger` | Keyboard and gamepad, the automatic sailor, live polar diagram, minimap, hand-tack log |
 | `Diagnostics/` | `RigidbodyCheck`, `RigidbodyCheckStart`, `HelmTap`, `HelmTapAfter*` | Runtime instruments: Unity adds no force of its own; force and moment taps between the force scripts |
 | `Tests/` | `BoatTestSuite`, `TestGrade`, `BuoyancyTest`, `SailWindTest`, `HydroTest`, `SpeedTest`, `TackTest`, probes | Graded tests and diagnostic probes; menu items in `Tests/Editor` |
-| `Levels/` | `LevelLoader`, `LevelData`, `BuoyBuilder`, `BuoyLight`, `CourseProgress` | Marks and courses, your next mark |
-| `Utility/` | `Physical`, `ProjectPaths`, `SimulationSettings`, `KnotsAttribute`, `PerfMarkers`, `FrameRateCap` | Shared constants (densities, viscosity, gravity, knot), result and reference folders, settings asset, knots in the Inspector |
+| `Levels/` | `LevelLoader`, `LevelData`, `BuoyBuilder`, `BuoyLight`, `CourseProgress`, `RaceDay`, `FleetReplay` | Marks and courses, your next mark, the Altea races and their fleet |
+| `Menu/` | `StartMenu`, `BoatCatalog`, `MenuStage`, `MenuBoatHold` | The start menu: the boats and what each can do (races, free sail, tests), the boat on show, the camera circling it |
+| `Utility/` | `Physical`, `ProjectPaths`, `SimulationSettings`, `KnotsAttribute`, `PerfMarkers`, `FrameRateCap`, `StartMenuGate`, `ObjMesh` | Shared constants (densities, viscosity, gravity, knot), result and reference folders, settings asset, knots in the Inspector, whether Play opens the start menu, the OBJ hull reader |
 | (root) | `MainCamera` | Chase camera |
 | `Graphics/Character` | `SailorPose` | Sailor pose, the hike variable and its top speed |
 | `Graphics/Sky` | `SkyClouds` | Sky and clouds |

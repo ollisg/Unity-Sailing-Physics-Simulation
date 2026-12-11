@@ -1,10 +1,20 @@
-BOAT TEST SUITE  2026-12-10 13:00   (Speed, 300 s)
+BOAT TEST SUITE  2026-12-11 09:00   (All, 310 s)
    editor wind was 4.1 m/s towards 34°: replaced by each category's environment, now put back
 
-SPEED   grade 97.3 %   17/17 checks within limit   6 kn, 45°: 3.6/3.7 kn; 9 kn, 45°: 4.8/4.9 kn; 9 kn, 150°: 4.3/4.4 kn; 12 kn, 45°: 4.9/5.3 kn; 12 kn, 150°: 5.3/5.4 kn; 15 kn, 45°: 5.2/5.3 kn (sim / Day 2017)   environment 3/3
- 100 %                 environment set: sea flat (0 m waves), hull on flat water, boat free, automatic sailor, wind set by each leg, wind drag on hull, mast and sailor   wind 0.00 m/s, wave height 0.00 cm
+HYDROSTATICS   grade 91.9 %   64/67 checks within limit   environment 3/3
+ 100 %                 environment set: wind 0 m/s, sea flat (0 m waves), hull on flat water, boat free, no sail force   wind 0.00 m/s, wave height 0.00 cm
+ 100 %                 sea stayed flat   wave height 0.00 cm
+ 100 %                 wind stayed 0 and the hull stayed on flat water   nothing was changed during the run
+
+SAIL AERODYNAMICS   grade 94.1 %   51/52 checks within limit   wind tunnel benchmark grade 91.9 % (22/22 within tolerance)   environment 3/3
+ 100 %                 environment set: sea flat (0 m waves), hull on flat water, boat held still, wind set by each test case, uniform over height   wind 0.00 m/s, wave height 0.00 cm
  100 %                 sea stayed flat   wave height 0.00 cm
  100 %                 hull stayed on flat water   nothing was changed during the run
+
+HYDRODYNAMICS   grade 84.8 %   9/11 checks within limit   (towing, decay and head-sea speed checks)   environment 3/3
+ 100 %                 environment set: wind 0 m/s, sea flat (0 m waves), hull on flat water, boat towed, foils and sail force off   wind 0.00 m/s, wave height 0.00 cm
+ 100 %                 sea stayed flat   wave height 0.00 cm
+ 100 %                 wind stayed 0 and the hull stayed on flat water   nothing was changed during the run
 
 Details: TestResults/report.txt (hydrostatics), sail_wind_report.txt (sail aerodynamics), hydro_report.txt (hydrodynamics), speed_report.txt (speed), tack_report.txt (tack), tack_paper_report.txt (tack comparison)
 Not part of Run All: the speed test (Tools > Boat > Tests > Run Speed Test), the tack test (Run Tack Test) and the capsize drill (video comparison, Tools > Boat > Run Capsize Drill).

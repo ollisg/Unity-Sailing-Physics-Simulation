@@ -11,7 +11,7 @@ using UnityEngine;
 /// the TU Delft measurements (ReferenceData/dsyhs_sysser01_bare_hull.csv, converted to sea water). Nothing in the sim
 /// was built from this hull: an independent test of the general hull model (HullFaceForces) on a yacht hull.
 ///
-/// The hull is a new body made at run time from Graphics/Models/DSYHS/Sysser01.obj (tools/dsyhs_hull.py) with only
+/// The hull is a new body made at run time from Graphics/Models/DSYHS/Sysser01.obj (tools/dsyhs_hull.py, read by ObjMesh) with only
 /// HullBuoyancy (and what it adds: HullHydrodynamics, HullFaceForces); the ILCA is hidden meanwhile, the wind set to 0
 /// and the sea flat, and all put back after. Mass from the DSYHS displaced volume; centre of mass over the centre of
 /// buoyancy, on the waterline (assumed); radii of gyration 0.25 Lwl in pitch and yaw, 0.4 Bwl in roll (assumed).
@@ -23,16 +23,19 @@ using UnityEngine;
 /// part by the cube of the scale, friction recomputed at full-size Reynolds number). Lengths, mass, inertia, tow point and
 /// the tow's gains scale with it; the times to settle and average grow with the square root of the scale.
 ///
-/// Run: Tools > Boat > Tests > Tow DSYHS Sysser 1 (diagnostic), or put a line in TestResults/run_dsyhs.flag and Play.
+/// Run: the start menu (Delft Sysser 1 > Tests), Tools > Boat > Tests > Tow DSYHS Sysser 1 (diagnostic), or put a line in
+/// TestResults/run_dsyhs.flag and Play.
 /// Output: TestResults/dsyhs_tow_report.txt and dsyhs_tow.csv (full size: dsyhs_tow_full_*). Ungraded.
 /// </summary>
 public class DsyhsTowTest : MonoBehaviour
 {
     public const string RequestKey = "Sailing.DsyhsTow";
-    const string ObjPath = "Assets/Graphics/Models/DSYHS/Sysser01.obj";
+    /// <summary>The hull mesh, relative to the project folder (tools/dsyhs_hull.py).</summary>
+    public const string ObjPath = "Assets/Graphics/Models/DSYHS/Sysser01.obj";
     // model scale; full size multiplies lengths by FullScale
-    const float ModelVolume = 0.0376136f, ModelLwl = 1.6f, ModelBwl = 0.5072f, ModelLcb = -0.03664f, ModelTowHeight = 0.255f;
-    const float FullScale = 6.25f;
+    public const float ModelVolume = 0.0376136f, ModelLwl = 1.6f, ModelBwl = 0.5072f;
+    const float ModelLcb = -0.03664f, ModelTowHeight = 0.255f;
+    public const float FullScale = 6.25f;
     [Min(2f)] public float settle = 6f;
     [Min(1f)] public float average = 3f;
     float _lam = 1f;
@@ -52,10 +55,17 @@ public class DsyhsTowTest : MonoBehaviour
         if (req <= 0 && File.Exists(flag)) req = File.ReadAllText(flag).Trim() == "2" ? 2 : 1;
         if (req <= 0) return;
         PlayerPrefs.DeleteKey(RequestKey); PlayerPrefs.Save();
+        Launch(req == 2);
+    }
+
+    /// <summary>Starts the tow now, in Play (the start menu uses this): at model scale or full size.</summary>
+    public static DsyhsTowTest Launch(bool fullSize)
+    {
         var go = new GameObject("DSYHS tow test");
         var t = go.AddComponent<DsyhsTowTest>();
-        t._lam = req == 2 ? FullScale : 1f;
-        t.StartCoroutine(t.Run(flag));
+        t._lam = fullSize ? FullScale : 1f;
+        t.StartCoroutine(t.Run(Path.Combine(ProjectPaths.Results, "run_dsyhs.flag")));
+        return t;
     }
 
     struct Ref { public float v, rt, sinkDown, trimBowUp; }
@@ -69,7 +79,7 @@ public class DsyhsTowTest : MonoBehaviour
         float sq = Mathf.Sqrt(_lam), l3 = _lam * _lam * _lam, l4 = l3 * _lam;
         float settleT = settle * sq, averageT = average * sq;
         var refs = ReadReference(full ? "dsyhs_sysser01_full_scale.csv" : "dsyhs_sysser01_bare_hull.csv");
-        Mesh mesh = ReadObj(Path.Combine(ProjectPaths.Root, ObjPath), _lam);
+        Mesh mesh = ObjMesh.Read(Path.Combine(ProjectPaths.Root, ObjPath), _lam, "Sysser01");
         if (refs.Count == 0 || mesh == null) { Debug.LogError("DsyhsTowTest: reference CSV or Sysser01.obj missing."); yield break; }
 
         // put the scene aside: the ILCA, the wind and the waves
@@ -213,24 +223,5 @@ public class DsyhsTowTest : MonoBehaviour
             list.Add(new Ref { v = Col("V_m_s"), rt = Col("Rt_sea_N"), sinkDown = -z, trimBowUp = -Col("theta_tank_deg_bow_down") });
         }
         return list;
-    }
-
-    /// <summary>The OBJ written by tools/dsyhs_hull.py, back in Unity's axes (that file negates x and reverses the faces
-    /// for importers that flip x).</summary>
-    static Mesh ReadObj(string path, float scale)
-    {
-        if (!File.Exists(path)) return null;
-        var verts = new List<Vector3>(); var tris = new List<int>();
-        foreach (var line in File.ReadAllLines(path))
-        {
-            var p = line.Split(new[] { ' ' }, System.StringSplitOptions.RemoveEmptyEntries);
-            if (p.Length < 4) continue;
-            if (p[0] == "v") verts.Add(scale * new Vector3(-float.Parse(p[1], Inv), float.Parse(p[2], Inv), float.Parse(p[3], Inv)));
-            else if (p[0] == "f") { tris.Add(int.Parse(p[1]) - 1); tris.Add(int.Parse(p[3]) - 1); tris.Add(int.Parse(p[2]) - 1); }
-        }
-        var mesh = new Mesh { name = "Sysser01" };
-        mesh.SetVertices(verts); mesh.SetTriangles(tris, 0);
-        mesh.RecalculateNormals(); mesh.RecalculateBounds();
-        return mesh;
     }
 }
