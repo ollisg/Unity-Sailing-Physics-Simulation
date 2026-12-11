@@ -6,8 +6,9 @@ using UnityEngine;
 
 /// <summary>
 /// Sails one race of the Copa de Espana ILCA 7 2025 at Altea: the wind of the day, the course and the real seabed and
-/// shores (docs/race-altea.md). Choose it with Tools > Race, then press Play. Nothing in the scene is changed: everything
-/// is built when Play starts, from Resources/Race (made by tools/race_conditions.py and tools/altea_terrain.py).
+/// shores (docs/race-altea.md). Choose it in the start menu (ILCA 7 > Races), or, with the start menu off, with Tools > Race
+/// and Play. Nothing in the scene is changed: everything is built when the race starts, from Resources/Race (made by
+/// tools/race_conditions.py and tools/altea_terrain.py).
 ///
 ///  - Wind direction and its shifts: inferred from the fleet's tacks. Wind speed: chosen (no measurement).
 ///  - Marks and start line: where the fleet rounded and started. Finish: estimated.
@@ -71,18 +72,32 @@ public class RaceDay : MonoBehaviour
     /// <summary>Seconds since the gun (negative before it).</summary>
     float Clock() => Time.time - _start + _clockAtPlay;
 
+    // Begin's choice; 0 = the Tools > Race one (PlayerPrefs)
+    static int _askedRace, _askedLeg;
+
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Boot()
     {
+        if (StartMenuGate.Enabled) return;   // the start menu starts races
         if (PlayerPrefs.GetInt(PrefKey, 0) == 0) return;
         if (Directory.Exists(ProjectPaths.Results) && Directory.GetFiles(ProjectPaths.Results, "run_*.flag").Length > 0) return;
         new GameObject("Race").AddComponent<RaceDay>();
     }
 
+    /// <summary>Starts race <paramref name="number"/> (1 to 9) now, at leg <paramref name="leg"/> (1 = the start), without
+    /// touching the Tools > Race choice (the start menu uses this). The boat should be upright and at rest: it is turned
+    /// and moved here as at Play.</summary>
+    public static RaceDay Begin(int number, int leg)
+    {
+        _askedRace = number; _askedLeg = Mathf.Max(1, leg);
+        try { return new GameObject("Race").AddComponent<RaceDay>(); }   // Awake runs inside AddComponent
+        finally { _askedRace = 0; _askedLeg = 0; }
+    }
+
     // Awake runs before any Start and before the first physics step: the boat can be turned freely here.
     void Awake()
     {
-        int number = PlayerPrefs.GetInt(PrefKey, 0);
+        int number = _askedRace > 0 ? _askedRace : PlayerPrefs.GetInt(PrefKey, 0);
         var json = Resources.Load<TextAsset>("Race/altea_races");
         var heights = Resources.Load<TextAsset>("Race/altea_height");
         if (json != null) _race = Array.Find(JsonUtility.FromJson<Races>(json.text).races, r => r.number == number);
@@ -97,7 +112,7 @@ public class RaceDay : MonoBehaviour
 
         Transform boat = _controls.transform;
         _legNames = _race.course.Split(' ');
-        _leg = Mathf.Clamp(PlayerPrefs.GetInt(LegKey, 1), 1, _legNames.Length);
+        _leg = Mathf.Clamp(_askedRace > 0 ? _askedLeg : PlayerPrefs.GetInt(LegKey, 1), 1, _legNames.Length);
         if (_race.legStarts == null || _race.legStarts.Length < _legNames.Length) _leg = 1;
         _gunChecked = _leg > 1;   // the check at the gun is only for a race from the start
 

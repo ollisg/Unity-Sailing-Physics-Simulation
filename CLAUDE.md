@@ -7,9 +7,12 @@ Docs: `docs/design-principles.md` (the aims: general physics before a Laser matc
 
 ## Layout
 - Code in `Assets/Simulation/`: `Boat/` (mass), `Air/` (sail, boom, cloth, wind drag), `Water/` (hull, foils, added
-  mass), `Environment/` (wind, sea), `Controls/` (keys, `AutoSailor`), `Diagnostics/` (taps, Rigidbody check), `Tests/`.
-  Assemblies: `Sailing.Simulation`, `Sailing.Tests`, `Sailing.Editor` (asmrefs pull in `Graphics/Character`, `Graphics/Sky`
-  and every `Editor/` folder). The simulation cannot call test code.
+  mass), `Environment/` (wind, sea), `Controls/` (keys, `AutoSailor`), `Levels/` (courses, races), `Menu/` (start menu),
+  `Diagnostics/` (taps, Rigidbody check), `Tests/`. Assemblies: `Sailing.Simulation`, `Sailing.Tests`, `Sailing.Menu`
+  (uses both), `Sailing.Editor` (asmrefs pull in `Graphics/Character`, `Graphics/Sky` and every `Editor/` folder).
+  The simulation cannot call test code.
+- Play opens the start menu (`Menu/`; author's goal 2026-12-11: pick a boat, then races, free sail or tests). Boats:
+  ILCA 7, Delft Sysser 1 (full size, towed only). Flags and `Tools > Boat > Tests` skip it; `Tools > Boat > Start Menu` off.
 - Shared constants (densities, viscosity, gravity, knot): `Utility/Physical.cs`. Folders: `Utility/ProjectPaths.cs`.
 - The water sees `PhysicsHull` (`Graphics/Models/ILCA7simplifiedhull.fbx`, ~600 triangles, invisible); `Hull1` is the
   picture and the mass shell. Switch: Tools > Boat > Physics Hull. The bow is the boat object's +z.
@@ -20,7 +23,7 @@ Docs: `docs/design-principles.md` (the aims: general physics before a Laser matc
   Hull forces per face of a simple mesh, one velocity per face, no motion-split formulas. Keep fitted models as switches.
 - One boat Rigidbody, 0.02 s step. Script order (attributes only): BoomRig -200, SailCloth -150, BoatMassModel -100,
   HullBuoyancy -50, FoilForces -40, Windage -35, HullHydrodynamics -30, HullFaceForces -28, SeabedContact -20,
-  RigWaterContact 0, AddedMass 10000 (last). Seabed -300.
+  RigWaterContact 0, MenuBoatHold 9000 (start menu only), AddedMass 10000 (last). Seabed -300.
 - Hull Model (SimulationSettings): General (default since 2026-12-08, author's choice: from the mesh and thin-ship
   theory, any hull; bow up 1° early at 5 to 7 kn; `hydrodynamics.md` §7) or Tank (Laser tank data, kept for comparison).
 - All-up 167 kg (80 kg sailor, 5 kg clothing). Depowering: sheet, Flat (E / Q), Twist (C / Z). Windage is modelled.
@@ -54,13 +57,13 @@ Docs: `docs/design-principles.md` (the aims: general physics before a Laser matc
   before the first run, so the author is not interrupted mid-task (author's preference, 2026-12-07).
 - Always run tests in the foreground: Unity in front on screen where the author can watch (take full-screen control;
   no background app control, no headless or batch runs).
-- Start tests only through `Tools > Boat > Tests`, or a number in `TestResults/run_suite.flag` and Play:
+- Start tests only through the start menu (boat > Tests), `Tools > Boat > Tests`, or a number in `TestResults/run_suite.flag` and Play:
   1 all, 2 hydrostatics, 3 sail aero, 4 both buoyancy modes, 5 hydrodynamics, 6 speed, 7 tack, 8 speed variants
   (7 and 8 ungraded), 9 tack comparison with an ILCA 7 study. Probes and held-boat forces have their own menu items.
 - Do not edit files under `Assets/` while in Play. `Logs/Editor.log` holds an access token: do not print it.
 - Baseline grade (within limit), 2026-12-10, General hull model on the simplified physics hull, sail force on its cloth
-  area: hydrostatics 91.9 % (64/67: Cp, Cm, heel moment; 2026-12-09, no sail), sail aero 94.6 % (51/52; tunnel 93.1 %),
-  hydrodynamics 84.8 % (9/11), speed 97.3 % (17/17), tack comparison 79.0 % (3/5, tack sail flat 0.60, sailor steering by the wind and footing 10°, foil dynamic stall). 2026-12-09,
+  area: hydrostatics 91.9 % (64/67: Cp, Cm, heel moment; 2026-12-09, no sail), sail aero 94.1 % (51/52; tunnel 91.9 %;
+  2026-12-11, after the force point moved aft), hydrodynamics 84.8 % (9/11), speed 97.3 % (17/17), tack comparison 79.0 % (3/5, tack sail flat 0.60, sailor steering by the wind and footing 10°, foil dynamic stall). 2026-12-09,
   sail on 7.06 m²: sail aero 95.8 %, speed 93.8 %, tack comparison 85.4 % (flat 0.70).
 - Most checks are calibration (models were built or fitted from the same data). Do not call it validation.
 - Hull shape is fitted to every hydrostatics check (`Blender/archive/hull_lines_2026-12-07b/`), each near 0.95 of its

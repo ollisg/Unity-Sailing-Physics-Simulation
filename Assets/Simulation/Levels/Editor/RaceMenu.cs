@@ -1,7 +1,8 @@
 using UnityEditor;
 using UnityEngine;
 
-/// <summary>Tools > Race: which Altea 2025 race RaceDay builds at the next Play (stored per machine, no scene change).</summary>
+/// <summary>Tools > Race: which Altea 2025 race RaceDay builds at the next Play (stored per machine, no scene change).
+/// Only while the start menu is off (Tools > Boat > Start Menu); with it on, the race is chosen in the menu.</summary>
 public static class RaceMenu
 {
     const string Root = "Tools/Race/";
@@ -10,7 +11,9 @@ public static class RaceMenu
     {
         PlayerPrefs.SetInt(RaceDay.PrefKey, race);
         PlayerPrefs.Save();
-        Debug.Log(race == 0 ? "Race: off." : $"Race: Altea 2025 race {race} at the next Play.");
+        Debug.Log(race == 0 ? "Race: off." : StartMenuGate.Enabled
+            ? $"Race: Altea 2025 race {race}, used only with the start menu off (Tools > Boat > Start Menu); with it on, choose the race in the menu."
+            : $"Race: Altea 2025 race {race} at the next Play.");
     }
 
     static bool Mark(string item, int race)

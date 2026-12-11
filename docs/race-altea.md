@@ -1,6 +1,7 @@
 # Altea 2025 races
 
-Copa de España ILCA 7 2025, Altea, 19 to 21 September, 9 races. Choose with `Tools > Race`, press Play
+Copa de España ILCA 7 2025, Altea, 19 to 21 September, 9 races. Choose in the start menu (Play, ILCA 7, Races; the
+first row sets the leg), or with the start menu off (`Tools > Boat > Start Menu`) with `Tools > Race` and Play
 (`Levels/RaceDay.cs`; nothing in the scene changes; `Off` returns to the sample seabed).
 
 | What | Source | Basis |
@@ -19,7 +20,7 @@ Not included: current, measured waves. Do not use the wind speed to validate boa
 ## The race in Play
 
 - The clock starts 60 s before the gun (chosen); your boat starts 30 m below the middle of the line on starboard.
-- **Start at Leg** (`Tools > Race > Start at Leg`): to sail one leg instead of the whole race (about 50 min). The legs
+- **Start at Leg** (the menu's first row, or `Tools > Race > Start at Leg`): to sail one leg instead of the whole race (about 50 min). The legs
   are beat, reach, run, beat, run, reach to the finish; a beat takes the fleet about 12 min, a reach 4, a run 9 to 10.
   The clock starts 15 s before the fleet's median rounding of the mark before the leg (from the tracks), and your boat
   starts 20 m past that mark pointing at the next one (close-hauled on the nearer tack upwind), moving at 2 m/s with

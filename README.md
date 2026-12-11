@@ -12,7 +12,8 @@ Work in progress. Hydrostatics, sail aerodynamics, hull hydrodynamics (resistanc
 
 1. Install Unity **6000.6.10f1** (Universal Render Pipeline 17.6.0).
 2. Clone this repo and open the folder as a Unity project.
-3. Open `Assets/Scenes/SampleScene.unity` and press Play.
+3. Open `Assets/Scenes/SampleScene.unity` and press Play. The start menu opens: choose a boat (← → and Enter, or
+   the mouse), then **Races**, **Free Sail** or **Tests**, then one of the choices it lists.
 
 Details, including the Blender side, are in [`docs/setup.md`](docs/setup.md).
 
@@ -44,13 +45,13 @@ gate: half its width + 10 m; a level's buoy 15 m), then the next one lights up.
 
 ## Running the tests
 
-In the Unity Editor: **Tools > Boat > Tests > Run All Tests** (about 6 minutes). Use only the menu items to start tests: the suite sets and checks the wind and sea itself. Results are written to `TestResults/` (`suite_report.txt`, `suite_history.csv` and per-test detail files). Full description: [`docs/test-suite.md`](docs/test-suite.md).
+In the Unity Editor: press Play and choose the boat's **Tests** in the start menu, or **Tools > Boat > Tests > Run All Tests** (about 6 minutes). Use only the menu items to start tests: the suite sets and checks the wind and sea itself. Results are written to `TestResults/` (`suite_report.txt`, `suite_history.csv` and per-test detail files). Full description: [`docs/test-suite.md`](docs/test-suite.md).
 
 ## Repository layout
 
 | Path | Contents |
 | --- | --- |
-| `Assets/Simulation/` | `Boat/` (mass), `Air/` (sail, wind drag), `Water/` (hull, foils), `Environment/` (wind, sea), `Controls/`, `Diagnostics/`, `Tests/` |
+| `Assets/Simulation/` | `Boat/` (mass), `Air/` (sail, wind drag), `Water/` (hull, foils), `Environment/` (wind, sea), `Controls/`, `Levels/` (courses, races), `Menu/` (start menu), `Diagnostics/`, `Tests/` |
 | `Assets/Graphics/` | Models, materials, shaders, sky, wind effect, sailor character |
 | `Blender/` | Source `.blend` files, reference images, export scripts; `archive/` holds one-off scripts |
 | `TestResults/` | Test output and the `run_*.flag` files; `archive/` holds one-off runs |

@@ -9,8 +9,11 @@ offline Python checks in `tools/`.
 
 ## How to start
 
-Only through **Tools > Boat > Tests**, or by writing a number into `TestResults/run_suite.flag` and pressing Play: the
-suite sets the wind and sea for each category and checks that nothing changed them.
+Through the start menu (Play, choose the boat, **Tests**), **Tools > Boat > Tests**, or by writing a number into
+`TestResults/run_suite.flag` and pressing Play: the suite sets the wind and sea for each category and checks that
+nothing changed them. A run asked for by the Tools menu or a flag skips the start menu. From the menu the suite starts
+after the boat has floated, held on its spot, for as long as the menu was open; the boat is put back at its start pose
+and at rest first.
 
 | Flag | Run | Graded | Main output |
 | --- | --- | --- | --- |
@@ -166,7 +169,7 @@ helm target is weak (standard error about 1.1°); and the grade depends strongly
 | Acceleration probe (`AccelProbe`) | Getting going close-hauled from nearly stopped, as after a slow tack, one assumption changed per case (including the rudder stall limit) |
 | Capsize drill (`CapsizeDrill`) | Heel over time against a video of a capsize; not graded, nothing tuned to it |
 | Rigidbody check (`RigidbodyCheck`) | Always on when the boat is dynamic: reports any force, torque or energy Unity adds beyond integrating the scripts' forces (`rigidbody_check.txt`) |
-| DSYHS tow (`DsyhsTowTest`) | `Tools > Boat > Tests > Tow DSYHS Sysser 1` or `run_dsyhs.flag` (about 2 min). A Delft series yacht hull (model scale) built at run time from `Graphics/Models/DSYHS/Sysser01.obj`, the ILCA hidden, wind 0, flat water; towed upright at the tank's 11 speeds, yaw and sway held stiffly. Tow force, sinkage and trim against `ReferenceData/dsyhs_sysser01_bare_hull.csv`: an independent check of the General hull model (`dsyhs_tow_report.txt`, `dsyhs_tow.csv`). Full size (`Tow DSYHS Sysser 1, full size` or `2` in the flag, about 4.5 min): the hull × 6.25 (10 m waterline, 9.4 t) against `dsyhs_sysser01_full_scale.csv` (`dsyhs_tow_full_*`) |
+| DSYHS tow (`DsyhsTowTest`) | Start menu (Delft Sysser 1 > Tests), `Tools > Boat > Tests > Tow DSYHS Sysser 1` or `run_dsyhs.flag` (about 2 min). A Delft series yacht hull (model scale) built at run time from `Graphics/Models/DSYHS/Sysser01.obj`, the ILCA hidden, wind 0, flat water; towed upright at the tank's 11 speeds, yaw and sway held stiffly. Tow force, sinkage and trim against `ReferenceData/dsyhs_sysser01_bare_hull.csv`: an independent check of the General hull model (`dsyhs_tow_report.txt`, `dsyhs_tow.csv`). Full size (`Tow DSYHS Sysser 1, full size` or `2` in the flag, about 4.5 min): the hull × 6.25 (10 m waterline, 9.4 t) against `dsyhs_sysser01_full_scale.csv` (`dsyhs_tow_full_*`) |
 | Hand tacks (`HandTackLogger`) | Sailing by hand, every approach within 15° of the wind is logged (10 s before to 15 s after) into `hand_tacks.csv` (not in git) |
 | Weather helm by hand (`tools/yaw_balance.py`) | The yaw balance worked by hand from the helm probe's output; its first part checks arithmetic, not physics |
 | Frame time (`PerfProbe`) | Frame and physics cost; see [`performance.md`](performance.md) |

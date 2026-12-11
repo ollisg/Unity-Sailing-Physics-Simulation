@@ -17,13 +17,14 @@ Developed on an Apple Silicon Mac (Metal). Other platforms are untested; the oce
 1. Clone the repository.
 2. In Unity Hub choose **Add > Add project from disk** and select the folder that contains `Assets/`.
 3. Let Unity import the packages and assets; the first import takes a while and creates the git-ignored `Library/` folder.
-4. Open `Assets/Scenes/SampleScene.unity` and press Play.
+4. Open `Assets/Scenes/SampleScene.unity` and press Play. The start menu opens (choose a boat, then Races, Free Sail
+   or Tests); **Tools > Boat > Start Menu** turns it off, and Play then sails at once.
 
 `Library/`, `Temp/`, `Logs/`, `UserSettings/` and generated `*.csproj` / `*.sln` files are ignored by git and are rebuilt by Unity.
 
 ## Run the test suite
 
-**Tools > Boat > Tests > Run All Tests**, or one category from the same menu. Start tests only from the menu: the suite sets the wind and sea and restores them afterwards. See [`test-suite.md`](test-suite.md).
+Play, then the boat's **Tests** in the start menu; or **Tools > Boat > Tests > Run All Tests**, or one category from the same menu. Start tests only from these menus: the suite sets the wind and sea and restores them afterwards. See [`test-suite.md`](test-suite.md).
 
 Results land in `TestResults/`. Each run overwrites the per-test files; `suite_history.csv` keeps one line per run.
 
