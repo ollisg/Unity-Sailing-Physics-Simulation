@@ -29,7 +29,7 @@ using UnityEngine;
 /// are the foils. I_sailor_motion (last) is BoatMassModel's push when the sailor moves.
 ///
 /// Paper mode (Run Tack Comparison): the conditions of an on-water study of an elite ILCA 7 sailor (Semb et al. 2025,
-/// Appl. Sci. 15, 8629): wind 9.2 m/s taken as the 10 m wind with Wind Gradient on, rudder to the 42° their traces
+/// Appl. Sci. 15, 8629): wind 9.2 m/s at every height (the station's height is unstated), rudder to the 42° their traces
 /// reach on average. Close-hauled is 40° off the wind over ground, half their mean course change (80°), and the sailor
 /// looks 0.35 s ahead (half the time the rudder takes to come back) to settle on the new course instead of swinging past
 /// it. The flat-water tack with that rudder is graded against their 12 tacks and the steady rudder angle
