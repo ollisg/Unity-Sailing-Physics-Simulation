@@ -34,6 +34,12 @@ Findings behind each item are in [`results-log.md`](results-log.md); model chang
   Laser shows the same (+11 to 16 % at its hump while sailing). Full size (10 m, 2026-12-10): the same, +18 to +175 %. Unchecked: the heeled 20° run, other series hulls,
   a remedy. Offline on six hulls (2026-12-10): the overshoot grows as B/T falls (deep hulls 2.3 to 4×, the shallow
   hull 26 and the Laser 1.0 to 1.6×); side sources, a weaker stern wave and a faster depth decay do not fix its shape.
+- Sysser 1 with keel and rudder (2026-12-11, `results-log.md`): upright side force right, heeled 20 to 24 % high
+  (keel attack from heel and the early bow-up trim?); centre of the side force 0.2 m too far forward upright: most
+  likely the bare hull's Munk couple added in full on top of the keel's, though the keel should shed most of it (theory, untried; does
+  it also make the ILCA's weather helm 4.3° against 3.3°?); drag from leeway 2.4× (carry-over induced drag on the
+  keel's own span); foil drag upright half the tank's appendage share (no thickness form factor, no wave or
+  interference drag). Nothing changed yet.
 
 ## Tacking
 

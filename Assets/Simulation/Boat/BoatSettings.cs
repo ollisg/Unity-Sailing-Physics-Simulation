@@ -18,6 +18,8 @@ public enum BoatTest
     /// <summary>Tows the Delft Sysser 1 hull read from its OBJ file, whatever the boat's prefab.</summary>
     DelftTowFullSize = 100,
     DelftTowModelScale = 101,
+    /// <summary>Tows the Delft Sysser 1 with the series' standard keel and rudder, upright and heeled at leeway (model scale).</summary>
+    DelftTowAppended = 102,
 }
 
 /// <summary>

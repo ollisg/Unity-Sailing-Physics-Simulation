@@ -61,5 +61,8 @@ Examples to copy: `HelmProbe.cs` with `Editor/HelmProbeMenu.cs`, and `HeldBoatTe
 - A second hull built at run time (`DsyhsTowTest`, 2026-12-10): set `HullBuoyancy.flatWater` as well as the sea's
   `forceFlatSea` (without it the hull still read the waves), and hold yaw and sway stiffly when towing (a bare hull is
   unstable in yaw; with a weak hold it turned across the flow and stalled).
+- A hull held at a set heel or leeway (`DsyhsTowTest` with keel and rudder, 2026-12-11): a spring alone let the hull's
+  own turning moment add 0.1 to 0.5° to the leeway (a quarter of one side-force gap); hold with an integral term and
+  write the angle reached next to the angle asked for. Read the forces from the holds, as a tank reads its guides.
 - Confirm the settings were restored and `SampleScene` was not saved: `git status`.
 - Record with `boat-record-change`.

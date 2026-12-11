@@ -2,6 +2,29 @@
 
 Modelling and benchmark changes, in the order they were made. Repository housekeeping is listed at the end.
 
+## 2026-12-11 Delft Sysser 1 towed with the standard keel and rudder (benchmark; no physics changed)
+
+- `DsyhsTowTest` gains a third run, "Tow with keel and rudder" (start menu, Delft Sysser 1 > Tests; `Tools > Boat >
+  Tests`; `3` in `run_dsyhs.flag`; about 8 min). The DSYHS standard keel and rudder are built as blades from the
+  series' appendage table (root and tip chord, span, sweep, thickness, leading-edge positions) and given to
+  `FoilForces` with the ILCA's foil settings. The model-scale hull is towed upright at 14 speeds and heeled 0 to 30°
+  at the tank's 49 leeway runs, heel and yaw held (yaw with an integral term, within 0.02°), free to heave and pitch,
+  with the tank's trimming moment and extra weight. Side force and its centre are read from the sway and yaw holds,
+  as the tank reads its two guides.
+- Reference `ReferenceData/dsyhs_sysser01_appended.csv` (63 runs) from TU Delft's xlsx files (CC0) by
+  `tools/dsyhs_appended.py`: fresh water to sea water as for the bare hull (ITTC 1957 friction on hull, keel and
+  rudder), side force, trimming moment and weight × ρ ratio, the centre from the two guides. `dsyhs_reference.py`
+  gains 21 °C in its viscosity table (the bare reference is unchanged).
+- Assumed: the sweep is the quarter-chord line's; the sheet's "positive to starboard" heel and leeway are read as a
+  sailing pair (heeled to leeward, sliding to leeward); ordinate 0 is the aft end of the waterline; diamond sections.
+- Results (`results-log.md`): side force upright 0.99 of the tank's (−5 to +7 %); heeled 10 to 30° 1.20 to 1.24
+  (per degree of leeway −13 to +6 %, the excess at small leeway); its centre 0.2 m (12 % of the waterline) too far
+  forward upright, most likely the bare hull's slender-body turning moment on top of the keel's; drag from leeway about 2.4
+  times the tank's; foil drag upright half the tank's appendage share; upright drag Michell's overshoot as before.
+  Independent except the keel's hull carry-over (Keuning and Verwerft, fitted to Delft series keels).
+- Run twice (the first with a spring-only yaw hold, which let leeway drift 0.1 to 0.5° high). Not rerun: the ILCA
+  suite and probes (nothing they use changed), the bare model-scale and full-size tows.
+
 ## 2026-12-11 Boats as settings assets with prefabs; Esc back to the start menu
 
 - Boats are `BoatSettings` assets (`Boat/BoatSettings.cs`) in `Assets/Resources/Boats/`, each with its prefab:

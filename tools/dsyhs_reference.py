@@ -30,7 +30,8 @@ def fresh_water(t_c):
     """Density and kinematic viscosity of fresh water (ITTC 7.5-02-01-03, 2011)."""
     rho = 1000.1 + 0.0552 * t_c - 0.0077 * t_c ** 2 + 0.00004 * t_c ** 3
     # ITTC table values around 17 C (m2/s): 16 C 1.1092e-6, 17 C 1.0811e-6, 18 C 1.0542e-6
-    table = {15: 1.1386e-6, 16: 1.1092e-6, 17: 1.0811e-6, 18: 1.0542e-6, 19: 1.0284e-6, 20: 1.0037e-6}
+    table = {15: 1.1386e-6, 16: 1.1092e-6, 17: 1.0811e-6, 18: 1.0542e-6, 19: 1.0284e-6, 20: 1.0037e-6,
+             21: 0.9799e-6}   # 21 C from the ITTC formula ((0.585e-3 (T-12) - 0.03361)(T-12) + 1.235) e-6
     lo = int(math.floor(t_c)); hi = lo + 1
     nu = table[lo] + (t_c - lo) * (table[hi] - table[lo])
     return rho, nu

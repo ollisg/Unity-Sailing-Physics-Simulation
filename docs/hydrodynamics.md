@@ -227,6 +227,9 @@ grow below it). Without it, waves could pump the boat into a stern-standing atti
   C_L by it, and its induced drag grows to match. Day's lift slope for the same board, 5.7 AR / (1.8 + √(AR² + 4)) with
   AR = 2 b / c = 3.8, is 3.56 per radian, close to the sim's 3.79 (aspect ratio 3.0 with the hull as a 1.6 end plate), so
   only the carry-over was added. *From a yacht regression applied to a dinghy, as Day does; not measured on a Laser.*
+  On the Delft series keel it is × 2.05 and the upright side force comes out within a few per cent of the tank's
+  (2026-12-11), not an independent check: the regression was fitted to that series. Its induced drag grows with it on
+  the keel's own aspect ratio, and there the sim's drag from leeway is 2.4 times the tank's.
 - Foils: aspect ratio now follows the **wet** span (a half-raised rudder is a worse wing), the centreboard's **downwash**
   turns the flow reaching the rudder (60 % of the far-wake value, chosen), and both foils carry added mass.
 - **Where the board's wake goes** (`FoilForces.downwashGeometry`, on since 2026-12-09). The wake trails along the
@@ -414,6 +417,10 @@ volume (6.9 to 229 N at 2 to 9 kn); head-sea push mean 4.83 kn, lowest 2.20. Det
   Delft) towed by `DsyhsTowTest`. Friction and sinkage up to Fn 0.4 agree; Michell's wave-making is 1.3 to 5 times the
   tank's and peaks early, so the tow force is 17 to 170 % high and the bow rises early. At full size (10 m waterline,
   9.4 t) the same: 18 to 175 % high. Tables in `results-log.md`.
+  With the series' standard keel and rudder (2026-12-11), heeled 0 to 30° at leeway: side force upright within
+  −5 to +7 % (the foils with the hull carry-over below), heeled 20 to 24 % high; its centre 0.2 m too far forward
+  upright (most likely the bare hull's slender-body turning moment on top of the keel's); drag from leeway 2.4 times the
+  tank's for the same side force; foil drag upright half the tank's appendage share.
 - **Waves, old against new (off by default):** both models towed at 8 kn through the same sea (6 m/s wind, Hs 83 cm).
 
 Results of 2026-12-03 (repeat runs differ by a few tenths, the wave timing depends slightly on the frame timing):
