@@ -15,10 +15,11 @@ public enum BoatTest
     Tack = 6,
     SpeedVariants = 7,
     BothBuoyancyModes = 8,
-    /// <summary>Tows the Delft Sysser 1 hull read from its OBJ file, whatever the boat's prefab.</summary>
+    /// <summary>Tows the boat's prefab at its size, upright; the water reads the Sysser 1 OBJ scaled to the prefab's length.</summary>
     DelftTowFullSize = 100,
+    /// <summary>Tows the 1.6 m tank model, built from the OBJ file, whatever the boat's prefab.</summary>
     DelftTowModelScale = 101,
-    /// <summary>Tows the Delft Sysser 1 with the series' standard keel and rudder, upright and heeled at leeway (model scale).</summary>
+    /// <summary>Tows the boat's prefab at its size with the series' standard keel and rudder, upright and heeled at leeway.</summary>
     DelftTowAppended = 102,
 }
 

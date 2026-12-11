@@ -56,12 +56,13 @@ def mesh(grid, z_wl, x_mid):
                 c, d = vid(grid[i + 1][j + 1], side), vid(grid[i][j + 1], side)
                 if side == 1: tri(a, b, c); tri(a, c, d)
                 else: tri(a, c, b); tri(a, d, c)
-    # transom (last along row) and deck (sheer, round 0): strips between the two sides
+    # transom (last along row) and deck (sheer, round 0): strips between the two sides, facing out (aft and up; the
+    # transom faced forward until 2026-12-11: culled from astern, though the closed volume hid it)
     last = grid[-1]
     for j in range(n_r - 1):
         a, b = vid(last[j], 1), vid(last[j + 1], 1)
         c, d = vid(last[j + 1], -1), vid(last[j], -1)
-        tri(a, b, c); tri(a, c, d)
+        tri(a, c, b); tri(a, d, c)
     for i in range(n_a - 1):
         a, b = vid(grid[i][0], 1), vid(grid[i + 1][0], 1)
         c, d = vid(grid[i + 1][0], -1), vid(grid[i][0], -1)

@@ -2,6 +2,25 @@
 
 Modelling and benchmark changes, in the order they were made. Repository housekeeping is listed at the end.
 
+## 2026-12-11 Delft tows put the boat's prefab on the water at its size; transom faces turned outward
+
+- The start menu's Delft Sysser 1 tests now tow the boat's prefab (10 m waterline) instead of the 1.6 m tank model,
+  which looked tiny behind a camera set for a dinghy. The length of the prefab's picture over the OBJ's gives the scale
+  λ. The water reads the OBJ at that scale on an invisible child. The tank's runs are Froude-scaled in the test
+  (speed × √λ, residuary × λ³, ITTC 1957 friction recomputed at that size, side force × λ³, moments × λ⁴); at 6.25
+  the bare runs equal `dsyhs_sysser01_full_scale.csv` within 0.01 %. Menu: "Tow the bare hull" (4.5 min) and "Tow with
+  keel and rudder" (now full size, about 20 min). The model-scale runs stay under `Tools > Boat > Tests` (flags 1 and
+  3; new 4 = keel and rudder at full size). The camera's zoom follows the towed waterline over the scene boat's
+  (`MainCamera.Zoom`, the scroll wheel's) and is put back after.
+- `Sysser01.obj`: the transom's 19 faces pointed inward (culled from astern: the stern looked open).
+  `tools/dsyhs_hull.py` now winds them outward. Vertices and waterline hydrostatics are unchanged; the closed volume
+  to the deck rises from 0.173 to 0.182 m³. The transom is dry in every tank case, so no result changes.
+- Results (`results-log.md`): the bare tow at full size matches the earlier OBJ-built run (tow force within 0.1 %).
+  With keel and rudder at full size, the side-force ratios (1.00, 1.21, 1.21, 1.24) and the centre (81 mm forward at
+  model scale) are as at model scale. The tow force is +94 % on average (+74 % at model scale): at full size friction
+  is a smaller share and Michell's excess counts for more. Not rerun: the model-scale tows (their code path is
+  unchanged), the ILCA suite.
+
 ## 2026-12-11 Delft Sysser 1 towed with the standard keel and rudder (benchmark; no physics changed)
 
 - `DsyhsTowTest` gains a third run, "Tow with keel and rudder" (start menu, Delft Sysser 1 > Tests; `Tools > Boat >

@@ -26,8 +26,10 @@ The two boats:
   force script, the physics hull and the sailor. The scene's `ILCA7` is an instance of it. An edit made on the scene's
   boat stays there until you apply it to the prefab (Overrides > Apply All).
 - **Delft Sysser 1** (`Delft Sysser 1.prefab`): the DSYHS hull mesh (`Graphics/Models/DSYHS/Sysser01.obj`) at full
-  size, ×6.25 on a child named `Hull`, with no scripts: a picture for the menu. Its tows build their own hull from the
-  OBJ file (`DsyhsTowTest`), whatever this prefab holds.
+  size, ×6.25 on a child named `Hull`, with no scripts. Its menu tows (2026-12-11) put this prefab on the water at its
+  size: the length of its picture over the OBJ's sets the scale, the water reads the OBJ at that scale on an invisible
+  child, and the tank's runs are Froude-scaled to it. Scale the prefab and the tows follow; swap its picture for another
+  hull and they still tow Sysser 1. The 1.6 m tank model runs only from `Tools > Boat > Tests`.
 
 `BoatIdentity`, on each prefab's root, names its `BoatSettings` and applies the settings that are on.
 

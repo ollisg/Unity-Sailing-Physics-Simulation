@@ -18,12 +18,14 @@ using UnityEngine;
 /// Yaw and sway are held stiffly, as by the tank's guides (the hull alone is unstable in yaw). The tow force is level, at the centre of mass along the hull and 0.255 m above the waterline (the tank's towing
 /// point), so it trims the hull bow down as in the tank.
 ///
-/// Full size (menu item "full size", or "2" in the flag): the same mesh scaled 6.25 times (10 m waterline, 9.4 t), towed
-/// at the Froude-scaled speeds against ReferenceData/dsyhs_sysser01_full_scale.csv (the tank runs scaled up: residuary
-/// part by the cube of the scale, friction recomputed at full-size Reynolds number). Lengths, mass, inertia, tow point and
-/// the tow's gains scale with it; the times to settle and average grow with the square root of the scale.
+/// At a boat's size (the start menu's runs, "full size" menu items, "2" or "4" in the flag): the boat's prefab (the Delft
+/// Sysser 1's: the OBJ hull × 6.25, a 10 m waterline, 9.4 t) is put on the water and towed; its physics hull is the same
+/// OBJ at the prefab's size (its length over the OBJ's), on an invisible child. The tank runs are Froude-scaled to that
+/// size here (speed × √λ; residuary part × λ³; ITTC 1957 friction recomputed at that size's Reynolds number; side force
+/// × λ³, moments × λ⁴, lengths × λ); at 6.25 the bare runs equal ReferenceData/dsyhs_sysser01_full_scale.csv.
+/// Lengths, mass, inertia, tow point and the holds' gains scale with it; the times to settle and average grow with √λ.
 ///
-/// With keel and rudder (menu item "with keel and rudder", or "3" in the flag; model scale): the DSYHS standard keel and
+/// With keel and rudder ("3" in the flag at model scale, "4" at the boat's size): the DSYHS standard keel and
 /// rudder (the series' appendage table: chords, span, sweep; leading edges where the tank put them) made as blades under the
 /// hull and given to FoilForces with the ILCA's foil settings, then towed as the tank did: upright at its speeds, and
 /// heeled 0 to 30° at leeway, heel and yaw held, free to heave and pitch, with the tank's trimming moment and extra
@@ -31,10 +33,11 @@ using UnityEngine;
 /// ReferenceData/dsyhs_sysser01_appended.csv (tools/dsyhs_appended.py). Sweep is read as the quarter-chord line's (assumed).
 /// Not independent in one part: FoilForces' hull carry-over (Keuning and Verwerft) was fitted to Delft series keels.
 ///
-/// Run: the start menu (Delft Sysser 1 > Tests), Tools > Boat > Tests > Tow DSYHS Sysser 1 (diagnostic), or put a line in
-/// TestResults/run_dsyhs.flag and Play.
+/// Run: the start menu (Delft Sysser 1 > Tests: at the boat's size), Tools > Boat > Tests > Tow DSYHS Sysser 1 ... (diagnostic),
+/// or put a line in TestResults/run_dsyhs.flag and Play: 1 bare at model scale, 2 bare at full size, 3 with keel and
+/// rudder at model scale, 4 with keel and rudder at full size (full size: the first boat that lists the full-size tow).
 /// Output: TestResults/dsyhs_tow_report.txt and dsyhs_tow.csv (full size: dsyhs_tow_full_*; with keel and rudder:
-/// dsyhs_appended_*). Ungraded.
+/// dsyhs_appended_*, at full size dsyhs_appended_full_*). Ungraded.
 /// </summary>
 public class DsyhsTowTest : MonoBehaviour
 {
@@ -48,6 +51,7 @@ public class DsyhsTowTest : MonoBehaviour
     [Min(2f)] public float settle = 6f;
     [Min(1f)] public float average = 3f;
     float _lam = 1f;
+    BoatSettings _boat;
     float Volume => ModelVolume * _lam * _lam * _lam;
     float Lwl => ModelLwl * _lam;
     float Bwl => ModelBwl * _lam;
@@ -61,31 +65,77 @@ public class DsyhsTowTest : MonoBehaviour
     {
         string flag = Path.Combine(ProjectPaths.Results, "run_dsyhs.flag");
         int req = PlayerPrefs.GetInt(RequestKey, 0);
-        if (req <= 0 && File.Exists(flag)) { string f = File.ReadAllText(flag).Trim(); req = f == "2" ? 2 : f == "3" ? 3 : 1; }
+        if (req <= 0 && File.Exists(flag)) { string f = File.ReadAllText(flag).Trim(); req = f == "2" ? 2 : f == "3" ? 3 : f == "4" ? 4 : 1; }
         if (req <= 0) return;
         PlayerPrefs.DeleteKey(RequestKey); PlayerPrefs.Save();
-        if (req == 3) LaunchAppended(); else Launch(req == 2);
+        Launch(req == 2 || req == 4 ? DelftBoat() : null, req >= 3);
     }
 
-    /// <summary>Starts the tow now, in Play (the start menu uses this): at model scale or full size.</summary>
-    public static DsyhsTowTest Launch(bool fullSize)
+    /// <summary>Starts a tow now, in Play (the start menu uses this): with the boat's prefab at its size, or with no boat
+    /// the tank's own 1.6 m model; bare, or with the standard keel and rudder.</summary>
+    public static DsyhsTowTest Launch(BoatSettings boat, bool keelAndRudder)
     {
-        var go = new GameObject("DSYHS tow test");
+        if (boat != null && boat.prefab == null) Debug.LogWarning($"DsyhsTowTest: {boat.Title} has no prefab; towing the tank model.");
+        var go = new GameObject(keelAndRudder ? "DSYHS tow test, keel and rudder" : "DSYHS tow test");
         var t = go.AddComponent<DsyhsTowTest>();
-        t._lam = fullSize ? FullScale : 1f;
-        t.StartCoroutine(t.Run(Path.Combine(ProjectPaths.Results, "run_dsyhs.flag")));
+        t._boat = boat != null && boat.prefab != null ? boat : null;
+        string flag = Path.Combine(ProjectPaths.Results, "run_dsyhs.flag");
+        t.StartCoroutine(keelAndRudder ? t.RunAppended(flag) : t.Run(flag));
         return t;
     }
 
-    /// <summary>Starts the tow with the standard keel and rudder now, in Play (model scale).</summary>
-    public static DsyhsTowTest LaunchAppended()
+    /// <summary>The boat the full-size flags and menu items tow: the first in the menu that lists the full-size tow.</summary>
+    public static BoatSettings DelftBoat()
     {
-        var go = new GameObject("DSYHS tow test, keel and rudder");
-        var t = go.AddComponent<DsyhsTowTest>();
-        t._lam = 1f;
-        t.StartCoroutine(t.RunAppended(Path.Combine(ProjectPaths.Results, "run_dsyhs.flag")));
-        return t;
+        var all = new List<BoatSettings>(Resources.LoadAll<BoatSettings>("Boats"));   // BoatCatalog.Folder (the menu's assembly)
+        all.Sort((a, b) => a.menuOrder.CompareTo(b.menuOrder));
+        foreach (var b in all)
+            if (b.tests != null && b.tests.Contains(BoatTest.DelftTowFullSize) && b.prefab != null) return b;
+        Debug.LogWarning("DsyhsTowTest: no boat lists the full-size tow; towing the tank model.");
+        return null;
     }
+
+    /// <summary>Puts the boat's prefab in the scene and sets the scale λ from its length over the OBJ's (1 and null with
+    /// no boat: the tank model, built from the OBJ alone).</summary>
+    GameObject Picture()
+    {
+        _lam = 1f;
+        if (_boat == null) return null;
+        Mesh model = ObjMesh.Read(Path.Combine(ProjectPaths.Root, ObjPath), 1f, "Sysser01");
+        var go = Instantiate(_boat.prefab, Vector3.zero, Quaternion.identity);
+        go.name = _boat.Title + " (towed)";
+        var rs = go.GetComponentsInChildren<Renderer>();
+        if (model == null || rs.Length == 0) { Debug.LogWarning("DsyhsTowTest: the prefab has no picture to measure; scale × " + FullScale); _lam = FullScale; return go; }
+        Bounds b = rs[0].bounds;
+        foreach (var r in rs) b.Encapsulate(r.bounds);
+        _lam = b.size.z / model.bounds.size.z;
+        return go;
+    }
+
+    // ---------- the tank's runs Froude-scaled to the towed size ----------
+
+    // wetted area and length for ITTC 1957 friction (model scale): the canoe body; the keel and rudder on their mean chords
+    static readonly Vector2[] BareParts = { new Vector2(0.642534f, ModelLwl) };
+    static readonly Vector2[] AppendedParts =
+    {
+        new Vector2(0.642534f, ModelLwl), new Vector2(0.1539f, 0.5f * (KeelRoot + KeelTip)), new Vector2(0.055f, 0.5f * (RudderRoot + RudderTip))
+    };
+
+    /// <summary>ITTC 1957 friction in sea water at speed v (at the scaled size) on the parts scaled by lam.</summary>
+    static float Friction(Vector2[] parts, float v, float lam)
+    {
+        float f = 0f;
+        foreach (var part in parts)
+        {
+            float re = Mathf.Max(v * part.y * lam / Physical.WaterViscosity, 1e3f), lg = Mathf.Log10(re) - 2f;
+            f += 0.5f * Physical.WaterDensity * v * v * part.x * lam * lam * 0.075f / (lg * lg);
+        }
+        return f;
+    }
+
+    /// <summary>A model-scale sea-water resistance at model speed vm, Froude-scaled: residuary × λ³, friction at the new size.</summary>
+    static float ResistanceAt(float rt, float vm, float lam, Vector2[] parts) =>
+        lam == 1f ? rt : (rt - Friction(parts, vm, 1f)) * lam * lam * lam + Friction(parts, vm * Mathf.Sqrt(lam), lam);
 
     struct Ref { public float v, rt, sinkDown, trimBowUp; }
 
@@ -94,15 +144,16 @@ public class DsyhsTowTest : MonoBehaviour
         yield return null;   // the race and other boot code saw the flag; now it can go
         if (File.Exists(flag)) File.Delete(flag);
 
-        bool full = _lam > 1f;
+        var picture = Picture();
+        bool full = _lam > 1.01f;
         float sq = Mathf.Sqrt(_lam), l3 = _lam * _lam * _lam, l4 = l3 * _lam;
         float settleT = settle * sq, averageT = average * sq;
-        var refs = ReadReference(full ? "dsyhs_sysser01_full_scale.csv" : "dsyhs_sysser01_bare_hull.csv");
+        var refs = Scaled(ReadReference("dsyhs_sysser01_bare_hull.csv"));
         Mesh mesh = ObjMesh.Read(Path.Combine(ProjectPaths.Root, ObjPath), _lam, "Sysser01");
-        if (refs.Count == 0 || mesh == null) { Debug.LogError("DsyhsTowTest: reference CSV or Sysser01.obj missing."); yield break; }
+        if (refs.Count == 0 || mesh == null) { Debug.LogError("DsyhsTowTest: reference CSV or Sysser01.obj missing."); if (picture != null) Destroy(picture); yield break; }
 
         var stage = Stage.Aside();
-        var boat = MakeHull(stage, mesh, full ? "Sysser01 full size (towed)" : "Sysser01 (towed)", out var rb, out var hull);
+        var boat = MakeHull(stage, mesh, picture, full ? "Sysser01 full size (towed)" : "Sysser01 (towed)", out var rb, out var hull);
         float mass = rb.mass;
         var cam = stage.cam;
         yield return new WaitForSeconds(4f);
@@ -116,9 +167,9 @@ public class DsyhsTowTest : MonoBehaviour
         var rep = new StringBuilder();
         var csv = new StringBuilder("V_m_s,V_reached_m_s,Fn,tow_N,tank_sea_N,diff_pct,friction_N,wave_N,crossflow_N,sink_mm_down,tank_sink_mm_down,trim_deg_bow_up,tank_trim_deg_bow_up,pitch_sd_deg,yaw_max_deg\n");
         rep.AppendLine("DSYHS TOW  " + System.DateTime.Now.ToString("yyyy-MM-dd HH:mm"));
-        rep.AppendLine($"   Sysser 1 bare hull, {(full ? $"full size (model × {_lam:g})" : "model scale")}: Lwl {Lwl:g} m, {mass:F2} kg in sea water ({Volume} m³), upright, free to heave and pitch.");
+        rep.AppendLine($"   Sysser 1 bare hull, {SizeText()}: Lwl {Lwl:0.###} m, {mass:F2} kg in sea water ({Volume:0.####} m³), upright, free to heave and pitch.");
         rep.AppendLine($"   Mesh {mesh.triangles.Length / 3} triangles; hull model {hull.hullModel}, buoyancy {hull.mode}; floating trim {pitch0:F2}° (bow up +).");
-        rep.AppendLine(full ? "   Reference: TU Delft towing tank (DSYHS, CC0) Froude-scaled to full size in sea water (ITTC 1957 friction); settle " + $"{settleT:F0} s, average {averageT:F0} s."
+        rep.AppendLine(full ? $"   Reference: TU Delft towing tank (DSYHS, CC0) in sea water, Froude-scaled here × {_lam:0.###} (residuary × λ³, ITTC 1957 friction at this size); settle " + $"{settleT:F0} s, average {averageT:F0} s."
                             : "   Reference: TU Delft towing tank (DSYHS, CC0), fresh water converted to sea water with ITTC 1957 friction.");
         rep.AppendLine("   Independent: nothing in the sim was fitted to this hull. Tank sinkage read as negative = down (matches the sim at low speed; results-log.md).");
         rep.AppendLine("   V m/s  reached  Fn     tow N    tank N    diff    friction  wave   cross   sink mm  tank   trim°   tank°");
@@ -182,8 +233,10 @@ public class DsyhsTowTest : MonoBehaviour
         public float seaLevel;
         WeatherController _weather;
         GerstnerWaveController _sea;
-        float _wind, _dir;
+        float _wind, _dir, _zoom = 1f;
         bool _flat;
+        /// <summary>The scene boat's waterline length (m), to frame a towed hull of another size alike.</summary>
+        public float sceneLwl = 3.79f;
         Rigidbody _target;
 
         public static Stage Aside()
@@ -196,10 +249,13 @@ public class DsyhsTowTest : MonoBehaviour
             s._wind = s._weather != null ? s._weather.windSpeed : 0f; s._dir = s._weather != null ? s._weather.windDirection : 0f;
             s._flat = s._sea != null && s._sea.forceFlatSea;
             s._target = s.cam != null ? s.cam.MainTarget : null;
+            if (s.cam != null) s._zoom = s.cam.Zoom;
             s.start = s.ilca != null ? s.ilca.transform.position : Vector3.zero;
             s.seaLevel = s._sea != null ? s._sea.BaseHeight : 0f;
             if (s.ilca != null)
             {
+                var hydro = s.ilca.GetComponent<HullHydrodynamics>();
+                if (hydro != null) s.sceneLwl = hydro.waterlineLength;
                 var r = s.ilca.hull != null ? s.ilca.hull.GetComponent<MeshRenderer>() : null;
                 foreach (var mr in s.ilca.GetComponentsInChildren<MeshRenderer>()) if (mr.name == "Hull1") { r = mr; break; }
                 s.hullMat = r != null ? r.sharedMaterial : null;
@@ -216,17 +272,19 @@ public class DsyhsTowTest : MonoBehaviour
             if (_weather != null) _weather.SetWind(_wind, _dir);
             if (_sea != null) _sea.forceFlatSea = _flat;
             if (cam != null && _target != null) cam.MainTarget = _target;
+            if (cam != null) cam.Zoom = _zoom;
         }
     }
 
     /// <summary>The towed hull: its own Rigidbody (mass from the displaced volume, centre of mass over the centre of
     /// buoyancy on the waterline, assumed radii of gyration) with HullBuoyancy, heading south from the ILCA's spot.</summary>
-    GameObject MakeHull(Stage stage, Mesh mesh, string name, out Rigidbody rb, out HullBuoyancy hull)
+    GameObject MakeHull(Stage stage, Mesh mesh, GameObject picture, string name, out Rigidbody rb, out HullBuoyancy hull)
     {
-        var boat = new GameObject(name);
+        var boat = picture != null ? picture : new GameObject(name);
         // towed south, away from the sample island north of the start
         boat.transform.SetPositionAndRotation(new Vector3(stage.start.x, stage.seaLevel, stage.start.z), Quaternion.Euler(0f, 180f, 0f));
-        rb = boat.AddComponent<Rigidbody>();
+        rb = boat.GetComponent<Rigidbody>();
+        if (rb == null) rb = boat.AddComponent<Rigidbody>();
         float mass = Physical.WaterDensity * Volume;
         rb.mass = mass;
         rb.automaticCenterOfMass = false; rb.automaticInertiaTensor = false;
@@ -235,14 +293,22 @@ public class DsyhsTowTest : MonoBehaviour
         rb.inertiaTensor = new Vector3(mass * kPitch * kPitch, mass * kPitch * kPitch, mass * kRoll * kRoll);
         rb.inertiaTensorRotation = Quaternion.identity;
         rb.interpolation = RigidbodyInterpolation.Interpolate;
+        // the water reads this mesh; with a prefab it is invisible under the prefab's own picture
         var hullGo = new GameObject("Hull1");
         hullGo.transform.SetParent(boat.transform, false);
         hullGo.AddComponent<MeshFilter>().sharedMesh = mesh;
-        var rend = hullGo.AddComponent<MeshRenderer>();
-        if (stage.hullMat != null) rend.sharedMaterial = stage.hullMat;
+        if (picture == null)
+        {
+            var rend = hullGo.AddComponent<MeshRenderer>();
+            if (stage.hullMat != null) rend.sharedMaterial = stage.hullMat;
+        }
         hull = boat.AddComponent<HullBuoyancy>();
         hull.flatWater = true;                     // the hull reads the water as the still level, not the waves
-        if (stage.cam != null) stage.cam.MainTarget = rb;
+        if (stage.cam != null)
+        {
+            stage.cam.MainTarget = rb;
+            stage.cam.Zoom = Lwl / Mathf.Max(stage.sceneLwl, 0.5f);   // framed as the scene boat is: the 1.6 m model closer, a 10 m hull further
+        }
         return boat;
     }
 
@@ -254,43 +320,71 @@ public class DsyhsTowTest : MonoBehaviour
         return false;
     }
 
-    // ---------- with the standard keel and rudder (model scale) ----------
+    // ---------- with the standard keel and rudder ----------
 
-    // DSYHS appendage table and the tank's positions (model scale, m): leading edges forward of ordinate 0, the aft end
+    // DSYHS appendage table and the tank's positions (model scale, m; × λ at other sizes): leading edges forward of ordinate 0, the aft end
     // of the waterline (the side force guides sit 0.5 m either side of its middle, so ordinate 0 is at -Lwl/2 here)
     const float KeelRoot = 0.414f, KeelTip = 0.262f, KeelSpan = 0.219f, KeelSweep = 45f, KeelThick = 0.15f, KeelLeFromAft = 1.083f;
     const float RudderRoot = 0.124f, RudderTip = 0.096f, RudderSpan = 0.096f, RudderSweep = 5.4f, RudderThick = 0.12f, RudderLeFromAft = 0.124f;
     const float ExtraWeightFromAft = 1.12f;
     [Min(1f)] public float settleSameSpeed = 3f;
 
-    struct Case { public bool yawed; public float heel, v, leeway, mTheta, extraWeight, rt, side, clr; public bool hasClr; }
+    struct Case { public bool yawed; public float heel, v, vm, leeway, mTheta, extraWeight, rt, side, clr; public bool hasClr; }
+
+    string SizeText() => _lam > 1.01f ? $"{(_boat != null ? _boat.Title + ", " : "")}model × {_lam:0.###}" : "model scale";
+
+    /// <summary>The bare runs at the towed size.</summary>
+    List<Ref> Scaled(List<Ref> refs)
+    {
+        float sq = Mathf.Sqrt(_lam);
+        for (int i = 0; i < refs.Count; i++)
+        {
+            var r = refs[i];
+            r.rt = ResistanceAt(r.rt, r.v, _lam, BareParts); r.v *= sq; r.sinkDown *= _lam;
+            refs[i] = r;
+        }
+        return refs;
+    }
 
     IEnumerator RunAppended(string flag)
     {
         yield return null;
         if (File.Exists(flag)) File.Delete(flag);
+        var picture = Picture();
+        float lam = _lam, sq = Mathf.Sqrt(lam), l2 = lam * lam, l3 = l2 * lam, l4 = l3 * lam;
+        bool full = lam > 1.01f;
         var cases = ReadAppended("dsyhs_sysser01_appended.csv");
-        var bare = ReadReference("dsyhs_sysser01_bare_hull.csv");
-        Mesh mesh = ObjMesh.Read(Path.Combine(ProjectPaths.Root, ObjPath), 1f, "Sysser01");
-        if (cases.Count == 0 || mesh == null) { Debug.LogError("DsyhsTowTest: dsyhs_sysser01_appended.csv or Sysser01.obj missing."); yield break; }
+        var bare = Scaled(ReadReference("dsyhs_sysser01_bare_hull.csv"));
+        Mesh mesh = ObjMesh.Read(Path.Combine(ProjectPaths.Root, ObjPath), lam, "Sysser01");
+        if (cases.Count == 0 || mesh == null) { Debug.LogError("DsyhsTowTest: dsyhs_sysser01_appended.csv or Sysser01.obj missing."); if (picture != null) Destroy(picture); yield break; }
         // upright first, then each heel; within it by speed, then leeway: the hull is put back only when speed or heel changes
         cases.Sort((a, b) =>
         {
             int c = a.yawed.CompareTo(b.yawed); if (c != 0) return c;
             c = a.heel.CompareTo(b.heel); if (c != 0) return c;
-            c = Mathf.RoundToInt(a.v * 10f).CompareTo(Mathf.RoundToInt(b.v * 10f)); if (c != 0) return c;
+            c = Mathf.RoundToInt(a.vm * 10f).CompareTo(Mathf.RoundToInt(b.vm * 10f)); if (c != 0) return c;
             return a.leeway.CompareTo(b.leeway);
         });
+        // the tank's runs at this size (Froude scaling)
+        for (int i = 0; i < cases.Count; i++)
+        {
+            var c = cases[i];
+            c.rt = ResistanceAt(c.rt, c.vm, lam, AppendedParts); c.v = c.vm * sq;
+            c.side *= l3; c.clr *= lam; c.mTheta *= l4; c.extraWeight *= l3;
+            cases[i] = c;
+        }
 
         var stage = Stage.Aside();
         var cam = stage.cam;
-        var boat = MakeHull(stage, mesh, "Sysser01 with keel and rudder (towed)", out var rb, out var hull);
-        float aft = -0.5f * ModelLwl;
-        float keelLe = aft + KeelLeFromAft, rudderLe = aft + RudderLeFromAft;
-        float keelTop = HullBottomY(mesh, keelLe - 0.5f * KeelRoot), rudderTop = HullBottomY(mesh, rudderLe - 0.5f * RudderRoot);
-        // the keel reaches 3 cm into the hull (FoilForces cuts it at the hull's bottom); the rudder starts at the bottom
-        var keel = Blade(boat.transform, "Keel", keelLe, keelTop, KeelRoot, KeelTip, KeelSpan, KeelSweep, KeelThick, 0.03f, stage.hullMat);
-        var rudder = Blade(boat.transform, "Rudder", rudderLe, rudderTop, RudderRoot, RudderTip, RudderSpan, RudderSweep, RudderThick, 0f, stage.hullMat);
+        Material bladeMat = stage.hullMat;
+        if (picture != null) { var pr = picture.GetComponentInChildren<Renderer>(); if (pr != null && pr.sharedMaterial != null) bladeMat = pr.sharedMaterial; }
+        var boat = MakeHull(stage, mesh, picture, "Sysser01 with keel and rudder (towed)", out var rb, out var hull);
+        float aft = -0.5f * Lwl;
+        float keelLe = aft + KeelLeFromAft * lam, rudderLe = aft + RudderLeFromAft * lam;
+        float keelTop = HullBottomY(mesh, keelLe - 0.5f * KeelRoot * lam), rudderTop = HullBottomY(mesh, rudderLe - 0.5f * RudderRoot * lam);
+        // the keel reaches 3 cm (model scale) into the hull (FoilForces cuts it at the hull's bottom); the rudder starts at the bottom
+        var keel = Blade(boat.transform, "Keel", keelLe, keelTop, KeelRoot * lam, KeelTip * lam, KeelSpan * lam, KeelSweep, KeelThick, 0.03f * lam, bladeMat);
+        var rudder = Blade(boat.transform, "Rudder", rudderLe, rudderTop, RudderRoot * lam, RudderTip * lam, RudderSpan * lam, RudderSweep, RudderThick, 0f, bladeMat);
         var foils = boat.AddComponent<FoilForces>();
         var own = stage.ilca != null ? stage.ilca.GetComponent<FoilForces>() : null;
         float plateKeel = 1.6f, plateRudder = 1.3f;
@@ -309,6 +403,7 @@ public class DsyhsTowTest : MonoBehaviour
         if (!Started(boat)) { stage.Restore(); yield break; }
         var kf = foils.foils[0]; var rf = foils.foils[1];
         if (!kf.ready || !rf.ready) { Debug.LogError("DsyhsTowTest: FoilForces did not take the keel or the rudder."); Destroy(boat); stage.Restore(); yield break; }
+        float settleNew = settle * sq, settleSame = settleSameSpeed * sq, averageT = average * sq;
 
         Vector3 pos0 = rb.position; Quaternion rot0 = rb.rotation;
         Vector3 up = Vector3.up;
@@ -321,16 +416,17 @@ public class DsyhsTowTest : MonoBehaviour
                                     "side_N,tank_side_N,side_diff_pct,clr_m,tank_clr_m,keel_side_N,rudder_side_N,hull_side_N,keel_drag_N,rudder_drag_N," +
                                     "keel_attack_deg,rudder_attack_deg,tank_appendage_N,sim_foil_drag_N,sink_mm_down,trim_deg_bow_up\n");
         rep.AppendLine("DSYHS TOW WITH KEEL AND RUDDER  " + System.DateTime.Now.ToString("yyyy-MM-dd HH:mm"));
-        rep.AppendLine($"   Sysser 1, model scale: Lwl {Lwl:g} m, {mass:F2} kg in sea water (canoe body; the keel's volume and weight left out, as the tank's model floated at its lines).");
+        rep.AppendLine($"   Sysser 1, {SizeText()}: Lwl {Lwl:0.###} m, {mass:F2} kg in sea water (canoe body; the keel's volume and weight left out, as the tank's model floated at its lines).");
         rep.AppendLine($"   Hull model {hull.hullModel}, buoyancy {hull.mode}; floating trim {pitch0:F2}° (bow up +).");
-        rep.AppendLine($"   Keel (DSYHS standard): root {KeelRoot} m, tip {KeelTip} m, span {KeelSpan} m, sweep {KeelSweep}° (quarter chord, assumed), leading edge {KeelLeFromAft} m forward of the aft end of the waterline.");
+        rep.AppendLine($"   Keel (DSYHS standard): root {KeelRoot * lam:0.###} m, tip {KeelTip * lam:0.###} m, span {KeelSpan * lam:0.###} m, sweep {KeelSweep}° (quarter chord, assumed), leading edge {KeelLeFromAft * lam:0.###} m forward of the aft end of the waterline.");
         rep.AppendLine($"      FoilForces reads: span {kf.span:F3} m, mean chord {kf.chord:F3} m, area {kf.area:F4} m², effective aspect ratio {kf.aspectRatio:F2} (end plate {kf.endPlate:g}); hull carry-over {(foils.hullCarryOver ? $"× {1f + 1.8f * hull.FloatingDraft / Mathf.Max(kf.span, 0.05f):F2} (1 + 1.8 × draft {hull.FloatingDraft:F3} m / span)" : "off")}.");
-        rep.AppendLine($"   Rudder (DSYHS standard): root {RudderRoot} m, tip {RudderTip} m, span {RudderSpan} m, sweep {RudderSweep}°, leading edge {RudderLeFromAft} m forward of the aft end.");
+        rep.AppendLine($"   Rudder (DSYHS standard): root {RudderRoot * lam:0.###} m, tip {RudderTip * lam:0.###} m, span {RudderSpan * lam:0.###} m, sweep {RudderSweep}°, leading edge {RudderLeFromAft * lam:0.###} m forward of the aft end.");
         rep.AppendLine($"      FoilForces reads: span {rf.span:F3} m, mean chord {rf.chord:F3} m, area {rf.area:F4} m², effective aspect ratio {rf.aspectRatio:F2} (end plate {rf.endPlate:g}); rudder at 0°.");
         rep.AppendLine($"   Foil settings copied from the ILCA: {(own != null ? "yes" : "no (component defaults)")}; section max lift {foils.sectionMaxLift:g}, zero-lift drag {foils.zeroLiftDrag:g}, downwash {foils.downwash:g}, dynamic stall {foils.dynamicStall}, lift lag {foils.liftLag}.");
-        rep.AppendLine("   Reference: TU Delft towing tank (DSYHS, CC0), fresh water converted to sea water (tools/dsyhs_appended.py).");
-        rep.AppendLine("   As the tank: heel and yaw held, free to heave and pitch; towed level at a point on the hull's centre plane 0.255 m above the waterline; the");
-        rep.AppendLine("   tank's trimming moment (bow down) and extra weight (at 1.12 m from the aft end) applied. Side force and its centre (+ forward of the centre of");
+        rep.AppendLine("   Reference: TU Delft towing tank (DSYHS, CC0), fresh water converted to sea water (tools/dsyhs_appended.py)" +
+                       (full ? $", Froude-scaled here × {lam:0.###} (residuary × λ³ with ITTC 1957 friction on hull, keel and rudder at this size; side force × λ³, moments × λ⁴); settle {settleNew:F0} s ({settleSame:F1} s at the same speed), average {averageT:F1} s." : "."));
+        rep.AppendLine($"   As the tank: heel and yaw held, free to heave and pitch; towed level at a point on the hull's centre plane {TowHeight:0.###} m above the waterline; the");
+        rep.AppendLine($"   tank's trimming moment (bow down) and extra weight (at {ExtraWeightFromAft * lam:0.###} m from the aft end) applied. Side force and its centre (+ forward of the centre of");
         rep.AppendLine("   gravity) from the forces holding sway and yaw, as the tank's two guides; the tow's own yaw moment when heeled is in both.");
         rep.AppendLine("   Heeled to starboard, the hull sliding to leeward (the sheet gives both angles positive to starboard; read as a sailing pair).");
         rep.AppendLine("   Independent except the keel's hull carry-over, fitted by Keuning and Verwerft to Delft series keels.");
@@ -343,7 +439,7 @@ public class DsyhsTowTest : MonoBehaviour
         var sumRt = new List<float>(); var sumSide = new Dictionary<float, List<float>>(); var sumClr = new List<float>();
         foreach (var c in cases)
         {
-            string g = $"{c.yawed}/{c.heel:F0}/{Mathf.RoundToInt(c.v * 10f)}";
+            string g = $"{c.yawed}/{c.heel:F0}/{Mathf.RoundToInt(c.vm * 10f)}";
             bool fresh = g != group;
             group = g;
             if (fresh)
@@ -362,34 +458,35 @@ public class DsyhsTowTest : MonoBehaviour
                 if (cam != null) cam.Snap();
             }
             Vector3 want = Quaternion.AngleAxis(yawSign * c.leeway, up) * fwd;
-            float settleT = fresh ? settle : settleSameSpeed;
+            float settleT = fresh ? settleNew : settleSame;
             double sV = 0, sF = 0, sSide = 0, sYaw = 0, sLee = 0, sHeel = 0, sKs = 0, sRs = 0, sKd = 0, sRd = 0, sKa = 0, sRa = 0, sRise = 0, sTrim = 0; int n = 0;
             float t0 = Time.fixedTime;
-            while (Time.fixedTime - t0 < settleT + average)
+            while (Time.fixedTime - t0 < settleT + averageT)
             {
                 yield return new WaitForFixedUpdate();
                 Vector3 v = rb.linearVelocity;
                 float e = c.v - Vector3.Dot(v, fwd);
-                const float cap = 80f;
-                integral = Mathf.Clamp(integral + 40f * e * dt, -cap, cap);
-                float force = Mathf.Clamp(60f * e + integral, -cap, cap);
+                // the holds' gains scale so the hull moves as the tank model would, √λ slower (forces λ³, moments λ⁴)
+                float cap = 80f * l3;
+                integral = Mathf.Clamp(integral + 40f * l2 * e * dt, -cap, cap);
+                float force = Mathf.Clamp(60f * l2 * sq * e + integral, -cap, cap);
                 rb.AddForceAtPosition(fwd * force, boat.transform.TransformPoint(new Vector3(0f, TowHeight, LcbFromMid)));
                 // the guides: sway held by a spring and damper on the centre of mass, yaw by a stiff spring to the case's heading
-                Vector3 guide = side * -(1000f * Vector3.Dot(rb.worldCenterOfMass - pos0, side) + 400f * Vector3.Dot(v, side));
+                Vector3 guide = side * -(1000f * l2 * Vector3.Dot(rb.worldCenterOfMass - pos0, side) + 400f * l2 * sq * Vector3.Dot(v, side));
                 rb.AddForce(guide);
                 Vector3 head = Vector3.ProjectOnPlane(hull.HullForward, up).normalized;
                 float off = Vector3.SignedAngle(head, want, up) * Mathf.Deg2Rad;
                 // with an integral, so the hull's own turning moment does not add to the leeway (it did by 0.1 to 0.5°)
-                yawInt = Mathf.Clamp(yawInt + 4000f * off * dt, -60f, 60f);
-                float yawT = 2000f * off - 200f * rb.angularVelocity.y + yawInt;
+                yawInt = Mathf.Clamp(yawInt + 4000f * l4 / sq * off * dt, -60f * l4, 60f * l4);
+                float yawT = 2000f * l4 * off - 200f * l4 * sq * rb.angularVelocity.y + yawInt;
                 rb.AddTorque(up * yawT);
                 // heel held about the level tow line (no yaw from it): spring, damper and integral
                 float he = hull.HeelDeg - heelTarget;
-                rollInt = Mathf.Clamp(rollInt + 20f * he * dt, -150f, 150f);
-                rb.AddTorque(head * -(20f * he + 40f * Vector3.Dot(rb.angularVelocity, head) + rollInt));
+                rollInt = Mathf.Clamp(rollInt + 20f * l4 / sq * he * dt, -150f * l4, 150f * l4);
+                rb.AddTorque(head * -(20f * l4 * he + 40f * l4 * sq * Vector3.Dot(rb.angularVelocity, head) + rollInt));
                 // the tank's trimming moment (bow down) and extra weight
                 if (c.mTheta != 0f) rb.AddTorque(Vector3.Cross(up, head) * c.mTheta);
-                if (c.extraWeight != 0f) rb.AddForceAtPosition(-up * c.extraWeight, boat.transform.TransformPoint(new Vector3(0f, 0f, aft + ExtraWeightFromAft)));
+                if (c.extraWeight != 0f) rb.AddForceAtPosition(-up * c.extraWeight, boat.transform.TransformPoint(new Vector3(0f, 0f, aft + ExtraWeightFromAft * lam)));
                 if (Time.fixedTime - t0 < settleT) continue;
                 n++; sV += Vector3.Dot(v, fwd); sF += force;
                 sSide += -Vector3.Dot(guide, windward); sYaw += -yawT * yawSign;
@@ -402,9 +499,9 @@ public class DsyhsTowTest : MonoBehaviour
             }
             float V = (float)(sV / n), F = (float)(sF / n), S = (float)(sSide / n), M = (float)(sYaw / n);
             float ks = (float)(sKs / n), rs = (float)(sRs / n), kd = (float)(sKd / n), rd = (float)(sRd / n);
-            float clr = Mathf.Abs(S) > 0.5f ? M / S : float.NaN;
+            float clr = Mathf.Abs(S) > 0.5f * l3 ? M / S : float.NaN;
             float diff = (F - c.rt) / c.rt * 100f;
-            float sideDiff = c.side > 0.5f ? (S - c.side) / c.side * 100f : float.NaN;
+            float sideDiff = c.side > 0.5f * l3 ? (S - c.side) / c.side * 100f : float.NaN;
             // the tank's appendage share: with appendages less the bare hull at the same speed (upright only)
             float tankApp = !c.yawed ? c.rt - Interp(bare, c.v) : float.NaN;
             rep.AppendLine($"   {c.heel,4:F0}  {c.v,5:F3}  {c.leeway,5:F2}°  {F,6:F2}  {c.rt,6:F2}  {diff,6:F1} %  {S,6:F2}  {c.side,6:F2}  {(float.IsNaN(sideDiff) ? "     " : $"{sideDiff,5:F0} %")}  " +
@@ -416,7 +513,7 @@ public class DsyhsTowTest : MonoBehaviour
                                        F3((float)(sKa / n)), F3((float)(sRa / n)), float.IsNaN(tankApp) ? "" : F3(tankApp), F3(kd + rd),
                                        F3((float)(-sRise / n * 1000.0)), F3((float)(sTrim / n))));
             sumRt.Add(diff);
-            if (c.side > 2f)
+            if (c.side > 2f * l3)
             {
                 if (!sumSide.TryGetValue(c.heel, out var l)) sumSide[c.heel] = l = new List<float>();
                 l.Add(S / c.side);
@@ -427,13 +524,14 @@ public class DsyhsTowTest : MonoBehaviour
         rep.AppendLine("SUMMARY");
         rep.AppendLine($"   tow force: mean difference {Mean(sumRt):F1} %, largest {MaxAbs(sumRt):F1} % ({sumRt.Count} runs)");
         foreach (var kv in sumSide)
-            rep.AppendLine($"   side force at {kv.Key:F0}° heel: sim / tank {Mean(kv.Value):F2} on average ({kv.Value.Count} runs with over 2 N in the tank)");
+            rep.AppendLine($"   side force at {kv.Key:F0}° heel: sim / tank {Mean(kv.Value):F2} on average ({kv.Value.Count} runs with over {2f * l3:0.#} N in the tank)");
         if (sumClr.Count > 0)
-            rep.AppendLine($"   centre of the side force: sim {Mean(sumClr) * 1000f:F0} mm from the tank's on average (+ = sim further forward), largest {MaxAbs(sumClr) * 1000f:F0} mm; Lwl {ModelLwl * 1000f:F0} mm");
+            rep.AppendLine($"   centre of the side force: sim {Mean(sumClr) * 1000f:F0} mm from the tank's on average (+ = sim further forward), largest {MaxAbs(sumClr) * 1000f:F0} mm; Lwl {Lwl * 1000f:F0} mm");
         string dir = ProjectPaths.Results;
         Directory.CreateDirectory(dir);
-        File.WriteAllText(Path.Combine(dir, "dsyhs_appended_report.txt"), rep.ToString());
-        File.WriteAllText(Path.Combine(dir, "dsyhs_appended.csv"), csv.ToString());
+        string name = full ? "dsyhs_appended_full" : "dsyhs_appended";
+        File.WriteAllText(Path.Combine(dir, name + "_report.txt"), rep.ToString());
+        File.WriteAllText(Path.Combine(dir, name + ".csv"), csv.ToString());
         Debug.Log(rep.ToString());
         Destroy(boat);
         stage.Restore();
@@ -522,7 +620,7 @@ public class DsyhsTowTest : MonoBehaviour
             string clr = Cell("clr_m_fwd_of_cog");
             list.Add(new Case
             {
-                yawed = p[0] == "yawed", heel = Col("heel_deg"), v = Col("V_m_s"), leeway = Col("leeway_deg"),
+                yawed = p[0] == "yawed", heel = Col("heel_deg"), v = Col("V_m_s"), vm = Col("V_m_s"), leeway = Col("leeway_deg"),
                 mTheta = Col("Mtheta_sea_Nm"), extraWeight = Col("FHsinphi_sea_N"), rt = Col("Rt_sea_N"), side = Col("side_sea_N"),
                 hasClr = clr.Length > 0, clr = clr.Length > 0 ? float.Parse(clr, Inv) : 0f
             });
