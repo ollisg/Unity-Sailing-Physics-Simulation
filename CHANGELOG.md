@@ -2,6 +2,30 @@
 
 Modelling and benchmark changes, in the order they were made. Repository housekeeping is listed at the end.
 
+## 2026-12-11 Boats as settings assets with prefabs; Esc back to the start menu
+
+- Boats are `BoatSettings` assets (`Boat/BoatSettings.cs`) in `Assets/Resources/Boats/`, each with its prefab:
+  name, kind, description, menu order, stats (with sources), a few settings over the prefab's values (sailor mass,
+  clothing mass, sail area; each only when ticked) and the test runs the menu offers (`BoatTest`). The menu lists
+  every asset there (`docs/boats.md`). `BoatIdentity` on each prefab's root links it to its asset and applies the
+  settings in Awake (-45, after Simulation Settings).
+- The scene's `ILCA7` is now an instance of `ILCA 7.prefab`, a variant of `ILCA7.fbx` holding every script that was
+  on the scene's boat (`Tools > Boat > Boats > Make Boat Assets`). Its values are unchanged, and the settings asset
+  ticks none. `Delft Sysser 1.prefab` is the OBJ hull ×6.25, a picture for the menu.
+- `Assets > Create > Sailing > Copy of Selected Boat` copies a boat: a settings asset and a prefab variant to change.
+  The menu shows another prefab that sails live on the same spot, and when chosen it replaces the scene's boat until
+  the menu again; `MainCamera.MainTarget` now moves its mast-top target to the new boat (and drops it while a test
+  follows a hull without one).
+- Esc during a race, free sail or test pauses (time stops): Resume, or Back to start menu, which reloads the scene and
+  reopens the menu on the same boat (`PauseMenu`, `StartMenu.ReturnToMenu`; the minimap and course tracker are booted
+  again). A test left that way stops without its report (from the code: reports are written at the end; not tried).
+- The menu puts a boat head to wind when it shows it; back from a run it used to turn there on its springs and heel
+  hard for about 6 s as the sail filled.
+- No physics changed. Checks (`results-log.md`): ILCA 7 Run all from the menu after several returns to it, hydrostatics
+  91.9 % (64/67), sail aero 94.1 % (51/52, tunnel 91.9 %), hydrodynamics 84.8 % (9/11), as before; the Delft model
+  tow within 0.003 N; a copy with a 95 kg sailor gave 182.0 kg all-up. Not rerun: speed, tack comparison, tack, speed
+  variants, buoyancy modes, the full-size tow, probes.
+
 ## 2026-12-11 Start menu: boats, then races, free sail or tests
 
 - Play opens a start menu (`Assets/Simulation/Menu/`, new assembly `Sailing.Menu`, which may use the simulation and

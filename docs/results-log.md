@@ -1135,6 +1135,28 @@ over fresh density, ITTC 1957 friction at full-size Reynolds number; Delft's own
   for the model).
 - Through its hull speed (about 7.7 kn, Fn 0.4) this sim cruiser needs 2.7 times the tank's push.
 
+## 2026-12-11 Boats from settings assets, a copied boat, Esc back to the menu
+
+Checks of the boat assets (`docs/boats.md`) and the pause, in one Play with several returns to the menu. No physics
+changed; the ILCA 7 is now an instance of its prefab, with no setting of its asset ticked.
+
+| Check | Result |
+| --- | --- |
+| ILCA 7, Run all from the menu after several returns to it (310 s) | hydrostatics 91.9 % (64/67), sail aero 94.1 % (51/52, tunnel 91.9 %), hydrodynamics 84.8 % (9/11): the same as the morning's run |
+| Delft Sysser 1, tow at model scale after a return to the menu | tow force within 0.003 N of the morning's run, sinkage 0.005 mm deeper at every speed |
+| A copy of the ILCA 7 with Sailor Mass ticked at 95 kg | the menu showed it live and hid the scene's boat; all-up mass 182.0 kg (167.0 before); free sail with it, Esc, Back: menu again on the copy |
+| Esc during a free sail | speed and heel the same 3 s apart (time stopped) |
+| After each return | one minimap, one course tracker, one pause menu; a race left that way left no fleet behind |
+| Rigidbody check (written when Play stopped, 253 s of the boat moving) | mean hidden force 0.008 N, mean along the velocity 0.000 N; largest single step 49 N and 211 N·m (2026-12-09: 46 N, 156 N·m; the step was not found) |
+
+- The small differences in the Run all (heave period 1.052 s against 1.054 s; the 8 m/s head-sea push's lowest speed
+  3.43 kn against 3.48 kn; the held boat's largest height change 11.6 cm against 10.0 cm in the sail aero) are of the
+  size seen between runs started at different moments.
+- Back from a run the menu turned the boat head to wind with its springs and the boat heeled hard for about 6 s as the
+  sail filled on the way round. Boats are now put head to wind when the menu shows them; it then sat upright at once.
+- Not rerun: speed, tack comparison, tack, speed variants, buoyancy modes, the full-size tow, probes. The graded tests
+  were not run on the copied boat.
+
 ## 2026-12-11 Runs started from the start menu
 
 The first runs through the new start menu (Play, boat, Tests), each after about 30 s of the boat held head to wind

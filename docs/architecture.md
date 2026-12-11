@@ -7,8 +7,10 @@ and the code disagree, the code is right. What each model rests on (measured, fi
 ## Data flow
 
 ```
-StartMenu (Menu/)          at Play: choose a boat, then a race (RaceDay), a free sail or a test; the boat is held
-      |                    on its spot head to wind meanwhile (MenuBoatHold) and put back at rest when one starts
+StartMenu (Menu/)          at Play: choose a boat (BoatSettings in Resources/Boats, docs/boats.md), then a race
+      |                    (RaceDay), a free sail or a test; the boat is held on its spot head to wind meanwhile
+      |                    (MenuBoatHold) and put back at rest when one starts; Esc pauses (PauseMenu), and Back to
+      |                    start menu reloads the scene
       v
 WeatherController          the wind, set in the Inspector, the wind dial or by a test (SetWind)
       |  (the sea chases it, never jumps)
@@ -23,6 +25,7 @@ the boat: ONE Rigidbody, 0.02 s step; force scripts run in this order every step
    -100  BoatMassModel     centre of mass and inertia: hull shell, mast, foils + moving parts
                            (SailorMassModel follows the animated sailor, BoomRig the boom)
     -50  HullBuoyancy      buoyancy on the hull mesh (columns or plane), cross-flow drag
+    -45  BoatIdentity      Awake only: the boat's BoatSettings over the prefab's values (after Simulation Settings)
     -40  FoilForces        centreboard and rudder as small wings
     -35  Windage           wind drag on hull topsides, mast and sailor
     -30  HullHydrodynamics resistance, trim, planing, damping, side force, Munk, turning resistance
@@ -47,6 +50,8 @@ parts, so hiking or swinging the boom changes how the boat heels and rolls. Swit
 (on; off = the hull as a box) and **Sailor Reaction** (off; on = a moving sailor also pushes the boat the other way).
 
 `Assets/Resources/SimulationSettings.asset` (sail model, buoyancy mode, hull model, grid counts) overrides the components at Play.
+Then the boat's own `BoatSettings` (sailor mass, clothing, sail area; each only when ticked) override those, through
+`BoatIdentity`. The scene's `ILCA7` is an instance of `Assets/Resources/Boats/ILCA 7.prefab` ([`boats.md`](boats.md)).
 
 **Physics hull.** The water sees `Hull Buoyancy > Hull`. Since 2026-12-08 that is `PhysicsHull`, an invisible copy of
 `Graphics/Models/ILCA7simplifiedhull.fbx` (about 600 triangles) next to the visual `Hull1` (about 13,000), which stays
@@ -68,7 +73,7 @@ Code lives in `Assets/Simulation/`, grouped by what the physics is about. Four a
 
 | Folder | Scripts | Role |
 | --- | --- | --- |
-| `Boat/` | `BoatMassModel`, `MassSource`, `MassMath`, `SailorMassModel` | Mass, centre of mass and inertia of the whole boat; sailor segments (Winter 2009 after Dempster 1955) |
+| `Boat/` | `BoatMassModel`, `MassSource`, `MassMath`, `SailorMassModel`, `BoatSettings`, `BoatIdentity` | Mass, centre of mass and inertia of the whole boat; sailor segments (Winter 2009 after Dempster 1955); the boat's settings asset and the link to it ([boats](boats.md)) |
 | `Air/` | `SailWing`, `BoomRig`, `SailCloth`, `SailClothNative`, `Windage` | Sail force (wing model, [notes](sail-model.md)), boom dynamics and sheet, cloth shape, wind drag on hull, mast and sailor |
 | `Water/` | `HullBuoyancy`, `HullHydrodynamics`, `HullFaceForces`, `ThinShipHull`, `FoilForces`, `AddedMass`, `RigWaterContact` | Buoyancy, hull resistance and motions from tank data ([notes](hydrodynamics.md)) or from the mesh (general model, switch), foils, added mass, rig in the water |
 | `Environment/` | `WeatherController`, `GerstnerWaveController`, `WaterClipmap`, `WaterGridMesh`, `WaterFloater`, `WindParticles` | Wind, sea state and its surface meshes, a test floater, wind streaks |
@@ -76,9 +81,9 @@ Code lives in `Assets/Simulation/`, grouped by what the physics is about. Four a
 | `Diagnostics/` | `RigidbodyCheck`, `RigidbodyCheckStart`, `HelmTap`, `HelmTapAfter*` | Runtime instruments: Unity adds no force of its own; force and moment taps between the force scripts |
 | `Tests/` | `BoatTestSuite`, `TestGrade`, `BuoyancyTest`, `SailWindTest`, `HydroTest`, `SpeedTest`, `TackTest`, probes | Graded tests and diagnostic probes; menu items in `Tests/Editor` |
 | `Levels/` | `LevelLoader`, `LevelData`, `BuoyBuilder`, `BuoyLight`, `CourseProgress`, `RaceDay`, `FleetReplay` | Marks and courses, your next mark, the Altea races and their fleet |
-| `Menu/` | `StartMenu`, `BoatCatalog`, `MenuStage`, `MenuBoatHold` | The start menu: the boats and what each can do (races, free sail, tests), the boat on show, the camera circling it |
+| `Menu/` | `StartMenu`, `BoatCatalog`, `MenuStage`, `MenuBoatHold`, `PauseMenu` | The start menu: the boats (from `Resources/Boats`) and their test runs, the boat on show (made from its prefab), the camera circling it; the Esc pause with the way back |
 | `Utility/` | `Physical`, `ProjectPaths`, `SimulationSettings`, `KnotsAttribute`, `PerfMarkers`, `FrameRateCap`, `StartMenuGate`, `ObjMesh` | Shared constants (densities, viscosity, gravity, knot), result and reference folders, settings asset, knots in the Inspector, whether Play opens the start menu, the OBJ hull reader |
-| (root) | `MainCamera` | Chase camera |
+| (root) | `MainCamera` | Chase camera; its extra targets on the boat (the mast top) follow it to another boat |
 | `Graphics/Character` | `SailorPose` | Sailor pose, the hike variable and its top speed |
 | `Graphics/Sky` | `SkyClouds` | Sky and clouds |
 

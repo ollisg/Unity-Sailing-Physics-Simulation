@@ -1,10 +1,10 @@
 check,model,tunnel,error,tolerance,score
-W 4 m/s AWA 150° sheet 60° drive CFx,1.237,1.221,0.017,0.060,0.931
+W 4 m/s AWA 150° sheet 60° drive CFx,1.237,1.221,0.017,0.060,0.930
 W 4 m/s AWA 150° sheet 60° side CFy,-0.601,-0.611,0.010,0.100,0.976
 W 4 m/s AWA 150° sheet 70° drive CFx,1.323,1.333,0.011,0.060,0.956
 W 4 m/s AWA 150° sheet 70° side CFy,-0.377,-0.371,0.005,0.100,0.986
-W 4 m/s AWA 150° sheet 80° drive CFx,1.368,1.384,0.016,0.060,0.932
-W 4 m/s AWA 150° sheet 80° side CFy,-0.141,-0.144,0.003,0.100,0.993
+W 4 m/s AWA 150° sheet 80° drive CFx,1.368,1.384,0.016,0.060,0.933
+W 4 m/s AWA 150° sheet 80° side CFy,-0.141,-0.144,0.003,0.100,0.994
 W 4 m/s AWA 150° sheet 90° drive CFx,1.339,1.381,0.043,0.060,0.823
 W 4 m/s AWA 150° sheet 90° side CFy,0.122,0.101,0.021,0.100,0.949
 W 4 m/s AWA 170° sheet 60° drive CFx,1.236,1.274,0.037,0.060,0.844

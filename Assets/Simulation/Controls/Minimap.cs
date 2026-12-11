@@ -62,8 +62,9 @@ public class Minimap : MonoBehaviour
     float _cos, _sin;    // camera yaw
     Vector3 _centre;     // boat position
 
+    /// <summary>Makes the minimap for a scene with a boat. Also run by the start menu after it reloads the scene.</summary>
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
-    static void Boot()
+    public static void Boot()
     {
         var boat = FindAnyObjectByType<BoatControls>();
         if (boat != null && FindAnyObjectByType<Minimap>() == null) new GameObject("Minimap").AddComponent<Minimap>();

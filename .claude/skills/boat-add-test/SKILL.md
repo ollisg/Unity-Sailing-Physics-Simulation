@@ -36,9 +36,11 @@ Examples to copy: `HelmProbe.cs` with `Editor/HelmProbeMenu.cs`, and `HeldBoatTe
 5. Write `TestResults/<name>_report.txt` and `<name>.csv`.
 6. Add a row to the diagnostics table in `docs/test-suite.md`, with how to start it and how long it took; dated
    results go in `docs/results-log.md`.
-7. If it belongs in the start menu, add it to its boat's `tests` in `Menu/BoatCatalog.cs` with a public static
-   `Launch(...)` the menu can call (as `DsyhsTowTest.Launch`, 2026-12-11). A test that sits in the scene and starts in
-   its own `Start` must also be listed in `StartMenu.SceneTestAsked`, or the menu opens over it.
+7. If it belongs in the start menu (2026-12-11): a `BoatTest` value in `Boat/BoatSettings.cs` (keep the numbers:
+   assets store them), its entry in `BoatCatalog.Info` (`Menu/`) calling a public static `Launch(...)` (as
+   `DsyhsTowTest.Launch`), and the value in the Tests list of each boat's asset in `Assets/Resources/Boats/`
+   (`docs/boats.md`). A test that sits in the scene and starts in its own `Start` must also be listed in
+   `StartMenu.SceneTestAsked`, or the menu opens over it.
 
 ## B. New suite category (`BoatTestSuite.cs`)
 
@@ -46,7 +48,8 @@ Examples to copy: `HelmProbe.cs` with `Editor/HelmProbeMenu.cs`, and `HeldBoatTe
 2. Write an `IEnumerator` like `Hydrostatics()`, give it an environment, and start it from `RunSuite`.
 3. Save what it changes in the `_orig*` fields and put it back in `Restore()`.
 4. Report and history output; add columns to `suite_history.csv` only through `AppendHistory`.
-5. Menu item in `Tests/Editor/BoatTestSuiteMenu.cs`, and a line in the ILCA 7's tests in `Menu/BoatCatalog.cs`.
+5. Menu item in `Tests/Editor/BoatTestSuiteMenu.cs`; for the start menu a `BoatTest` value and its `BoatCatalog.Info`
+   entry (as step A7), added to `Assets/Resources/Boats/ILCA 7.asset`'s Tests.
 6. Update the flag comment in `Bootstrap()`, `docs/test-suite.md`, the flag list in `CLAUDE.md` and the table in the
    `boat-tests` skill.
 

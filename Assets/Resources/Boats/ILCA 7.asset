@@ -1,0 +1,36 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 901a43261f17441a3b01a6f3b39ccd6b, type: 3}
+  m_Name: ILCA 7
+  m_EditorClassIdentifier: Sailing.Simulation::BoatSettings
+  displayName: ILCA 7
+  kind: Single-handed Olympic dinghy (the Laser)
+  description: 'The boat this simulation was built around: hull, foils, sail, boom, cloth and an 80 kg sailor, each its own model (docs/physics-overview.md). Its tank, tunnel and sailing data are what the tests grade against.'
+  menuOrder: 0
+  prefab: {fileID: 4063491504494333303, guid: fd6eba134e8444ae989cc612e8543b40, type: 3}
+  menuLookHeight: 2.4
+  cannotSail: 
+  stats:
+  - label: Hull data
+    value: Day and Nixon 2014 tank tests
+  - label: Sail data
+    value: ORC sail tables, wind tunnel
+  sailorMass:
+    use: 0
+    value: 80
+  clothingMass:
+    use: 0
+    value: 5
+  sailArea:
+    use: 0
+    value: 8.35
+  tests: 000000000100000002000000030000000400000005000000060000000700000008000000i

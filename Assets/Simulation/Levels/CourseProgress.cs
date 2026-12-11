@@ -47,8 +47,9 @@ public class CourseProgress : MonoBehaviour
 
     public Mark Next => _next >= 0 && _next < _marks.Count && _marks[_next].a != null ? _marks[_next] : null;
 
+    /// <summary>Makes the course tracker for a scene with a boat. Also run by the start menu after it reloads the scene.</summary>
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
-    static void Boot()
+    public static void Boot()
     {
         if (FindAnyObjectByType<BoatControls>() != null) Get();
     }

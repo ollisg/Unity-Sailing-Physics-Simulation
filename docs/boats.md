@@ -1,0 +1,76 @@
+# Boats
+
+How a boat is defined, how the start menu shows and uses it, and how to make or change one. Since 2026-12-11.
+
+## A boat is a settings asset and a prefab
+
+Every `BoatSettings` asset in `Assets/Resources/Boats/` is a boat in the start menu, by **Menu Order**, then name.
+
+| Field | What it does |
+| --- | --- |
+| Display Name, Kind, Description | The menu's title, the line under it and the paragraph below |
+| Menu Order | Place in the menu, lowest first (ILCA 7 0, Delft Sysser 1 10) |
+| Prefab | The boat. Empty: the boat already in the scene |
+| Menu Look Height | Height above the waterline the menu camera looks at (m), about mid-mast |
+| Cannot Sail | Why the boat cannot race or free sail, shown in the menu. Empty: it can if its prefab sails |
+| Stats | Lines shown in the menu, each with where it comes from. Hull length and beam, all-up mass, sail area and hull model are measured from the boat and shown as well |
+| Settings | Sailor Mass, Clothing Mass, Sail Area: with the box ticked, the value replaces the prefab's |
+| Tests | The test runs the menu offers for this boat (`BoatTest`; the runs themselves are in `Menu/BoatCatalog.cs`) |
+
+The physics is on the prefab's components: hull, foils, rig, mass parts, controls. Change those on the prefab.
+The settings only put a few numbers over them.
+
+The two boats:
+
+- **ILCA 7** (`ILCA 7.prefab`): the scene's boat saved as a prefab, a variant of `Graphics/Models/ILCA7.fbx` with every
+  force script, the physics hull and the sailor. The scene's `ILCA7` is an instance of it. An edit made on the scene's
+  boat stays there until you apply it to the prefab (Overrides > Apply All).
+- **Delft Sysser 1** (`Delft Sysser 1.prefab`): the DSYHS hull mesh (`Graphics/Models/DSYHS/Sysser01.obj`) at full
+  size, ×6.25 on a child named `Hull`, with no scripts: a picture for the menu. Its tows build their own hull from the
+  OBJ file (`DsyhsTowTest`), whatever this prefab holds.
+
+`BoatIdentity`, on each prefab's root, names its `BoatSettings` and applies the settings that are on.
+
+## Which value wins
+
+At Play the boat starts with its prefab's values. Then `HullBuoyancy`'s Awake (-50) applies
+`Resources/SimulationSettings` (sail model, sail area basis, hull model, buoyancy mode). Then `BoatIdentity`'s Awake
+(-45) applies the boat's settings that are on. A setting that is off leaves the value as Simulation Settings set it.
+The start menu applies them again when it shows a boat, so one prefab can be shown under several settings assets.
+
+## How the menu uses a boat
+
+- A boat **sails** when its prefab's root has `HullBuoyancy`, a `Rigidbody` and `BoatControls`. It can race, free sail
+  and run the test suite. Any other prefab is a picture: it rides the waves in the menu and offers only the tests that
+  do not sail it (the Delft tows).
+- The scene's own boat is shown for its prefab, and for settings with no prefab.
+- Another prefab that sails is made on the same spot when you browse to it, and the scene's boat is hidden. Choose it
+  and it replaces the scene's boat until you go back to the menu: the camera, the HUDs and the race find it.
+- **Esc** during a race, a free sail or a test pauses: time stops. **Back to start menu** reloads the scene and opens
+  the menu on the same boat. A test left that way stops without its report (reports are written at the end; not tried). The reload runs again the start-up hooks a fresh
+  Play runs for these modes (minimap, course tracker, menu: `StartMenu.Reloaded`). A new hook they need goes there too.
+- Tests started from `Tools > Boat > Tests` or a `run_*.flag` skip the menu and use the scene's boat with its own settings.
+
+## Make or change a boat
+
+1. Select a boat's settings asset in `Assets/Resources/Boats/`, then **Assets > Create > Sailing > Copy of Selected
+   Boat**. You get `<name> copy.asset` and `<name> copy.prefab`. The new prefab is a variant of the original, so it
+   follows later changes to the original until you change the same thing on it. It is in the menu at once.
+2. Rename it (Display Name), and change the prefab and the settings. The asset's Inspector lists what the prefab holds:
+   whether it sails, its sailor and sail area, its physics hull's size, and its hull model.
+3. A new hull needs two meshes. `Hull1` is the picture and the mass model's hull shell. The physics hull (`Hull Buoyancy >
+   Hull`) is what the water sees, and must be closed below the deck. Use the **General** hull model (Simulation
+   Settings) for any hull but the Laser's: the Tank model is the Laser's towing-tank data
+   ([hydrodynamics.md](hydrodynamics.md)).
+4. To remove a boat, delete its asset and prefab.
+
+**Assets > Create > Sailing > Boat Settings** makes an empty one; give it a prefab.
+**Tools > Boat > Boats > Make Boat Assets** made the two boats from the scene. It keeps what exists, so running it
+again only adds what is missing.
+
+## Limits
+
+- The graded tests compare with Laser data. On a changed boat they grade that boat against the Laser.
+- Probes, held-boat forces and the setup menus (`Tools > Boat > ...`) act on the scene's boat only.
+- Changes on the scene's `ILCA7` that were not applied to `ILCA 7.prefab` are not in copies. The copy tool warns when
+  there are any, leaving out the water reference, which a prefab cannot hold.
