@@ -2,6 +2,13 @@
 
 Modelling and benchmark changes, in the order they were made. Repository housekeeping is listed at the end.
 
+## 2026-12-11 Offline panel method for wave drag (not in the sim)
+
+- `tools/panel_wave.py` (Rankine source panels, needs numpy; Blender's Python has it) and `tools/blender_export_obj.py`.
+  Nothing in the sim changed, so no grade changes and no Unity tests were run.
+- Total-resistance error against the tank (rms of ln ratio): six Delft hulls 0.15 against Michell's 0.46; ILCA 0.30
+  against 0.17 (worse). Details in `docs/results-log.md`.
+
 ## 2026-12-11 Sail fit script reports ORC's small-angle points
 
 - `tools/fit_sail_wing.py` now prints ORC's "low lift" mainsail at 7, 9 and 12° (Day 2017 Table 1) beside the wing.

@@ -1322,3 +1322,34 @@ sim changed.
 - So the error is in the shape of the theory's hump, not a factor: linear thin-ship theory does not hold for these
   beamy, deep hulls near Fn 0.4. Left for the author: a correction fitted on the Delft series and tested on the Laser,
   or a stronger theory (panel method).
+
+## 2026-12-11 A Rankine panel method for wave drag, offline: much better on the Delft hulls, low on the ILCA
+
+`tools/panel_wave.py` cuts the wet hull and a patch of water surface into flat source panels (1700 to 2200 unknowns)
+and integrates the pressure on the hull. No fitted number; the hull is held at its resting waterline. Not in the sim.
+
+- Check on Wigley hulls: on the thin one (B/L 0.02) it is 8 to 25 % above Michell at Fn 0.3, 0.4 and 0.5, and fills in
+  Michell's hollows at 0.25 and 0.35 (0.10 against 0.05, 0.10 against 0.06, Cw x1000). A finer grid moves it by about
+  10 % or less.
+- Two linearisations. Dawson (about the flat-surface flow) is erratic, with spikes of up to 3x, and unstable on shallow
+  hulls: dropped. Neumann-Kelvin (about the uniform stream) is kept. The choice was made after seeing both against the
+  tank.
+
+Total resistance (ITTC 1957 friction + wave drag) against the tank, root-mean-square of ln(sim / tank), smaller is
+better:
+
+| | Michell (sim now) | panel, Neumann-Kelvin | panel, Dawson |
+| --- | --- | --- | --- |
+| Six Delft hulls, 116 runs, Fn 0.2 to 0.75 | 0.455 | 0.154 | 0.440 |
+| ILCA physics hull, 15 speeds, 2 to 9 kn, against Day 80 kg | 0.172 | 0.297 | 0.491 |
+
+- Delft: the deep hulls (1, 3, 23, 27; B/T 2.5 to 5.4) come out at 0.76 to 1.2 of the tank's total; the shallower the
+  hull, the lower it reads (39, B/T 7: 0.82 to 0.89; 26, B/T 13: 0.72 to 0.78).
+- ILCA: total 0.66 to 0.87 of the tank's; wave drag about half the tank's at 5 to 7 kn.
+- ILCA grid: not fully converged. Finer water grids raise the wave drag by up to about 25 % at 4 to 6 kn (still about
+  half the tank's) and give a spike at 9 kn on some grids (90 to 250 N), so the method is not yet robust.
+- Trim and sinkage: the tank's boat sinks and trims bow up 3 degrees, ours is held. Applying the tank's values to the mesh
+  broke the solution from 5.5 kn (the transom goes under: hundreds to millions of newtons), so whether trim explains the
+  ILCA gap is **not known**.
+- Next: a transom condition and the hull's own sinkage and trim, then the same two scores again.
+

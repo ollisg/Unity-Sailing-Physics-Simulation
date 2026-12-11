@@ -34,6 +34,9 @@ Findings behind each item are in [`results-log.md`](results-log.md); model chang
   Laser shows the same (+11 to 16 % at its hump while sailing). Full size (10 m, 2026-12-10): the same, +18 to +175 %. Unchecked: the heeled 20° run, other series hulls,
   a remedy. Offline on six hulls (2026-12-10): the overshoot grows as B/T falls (deep hulls 2.3 to 4×, the shallow
   hull 26 and the Laser 1.0 to 1.6×); side sources, a weaker stern wave and a faster depth decay do not fix its shape.
+- Offline panel method (`tools/panel_wave.py`, 2026-12-11, `results-log.md`): total-resistance error on six Delft hulls
+  0.15 against Michell's 0.46, but 0.30 against 0.17 on the ILCA (wave drag about half the tank's). Open: a submerged
+  transom, sinkage and trim, grid robustness. Not in the sim until the ILCA is no worse.
 - Sysser 1 with keel and rudder (2026-12-11, `results-log.md`): upright side force right, heeled 20 to 24 % high
   (keel attack from heel and the early bow-up trim?); centre of the side force 0.2 m too far forward upright: most
   likely the bare hull's Munk couple added in full on top of the keel's, though the keel should shed most of it (theory, untried; does
