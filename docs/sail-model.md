@@ -71,7 +71,9 @@ Ideas to learn:
 
   Now each degree of sheet takes off some heeling force while the drive stays near its best for the first 10°, as a
   sailor expects. The shape of the curve below the best trim is not measured: the ORC table gives only the trimmed sail
-  and the tunnel only downwind cases. n = 3 was also tried offline (fit error 0.19, a sharper knee).
+  and the tunnel only downwind cases. ORC's points at 7 to 12° are reported against the wing, not fitted: 5 to
+  20 % more lift than the wing's ([`results-log.md`](results-log.md), "Sail lift at small angles").
+  n = 3 was also tried offline (fit error 0.19, a sharper knee).
 - **Induced drag** (the CL² term) is the price of lift on a finite wing.
 - **Luffing.** At small angles the soft sail cannot hold its shape: `filled` goes smoothly from 1 at 10° of attack
   (`luffFullDeg`) to 0 at 0° (`luffEmptyDeg`). A wing would still lift there; a sail flaps. Lift goes with `filled`; some

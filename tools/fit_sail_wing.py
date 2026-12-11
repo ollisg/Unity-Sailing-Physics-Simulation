@@ -45,6 +45,10 @@ SIM = dict(max_lift=1.67, loss=0.0105, stall=20.0, width=45.0, viscous=0.032)
 # Day (2017) Table 1, ORC "low lift" mainsail: apparent wind angle -> (lift, viscous drag)
 ORC = {28: (1.347, 0.033), 60: (1.239, 0.113), 90: (1.125, 0.383), 120: (0.838, 0.969)}
 ORC_NOT_FITTED = {150: (0.296, 1.316), 180: (-0.112, 1.345)}
+# The same table below the angle of maximum lift: reported, not fitted. Day argues that there a sheet eased by X
+# acts like sailing X closer to the wind, so these also stand for an eased or pinching sail. Compared at attack =
+# apparent wind angle (boom on the centreline at these angles, assumed).
+ORC_SMALL = {7: (0.862, 0.026), 9: (1.052, 0.023), 12: (1.164, 0.023)}
 
 
 def smooth(a, b, x):
@@ -158,6 +162,15 @@ def report(p, rows):
             fx, fy, m_cl, m_cd, alpha, sheet = trimmed(p, awa)
             print(f"{awa:3} | {m_cl:5.2f} / {cl:5.2f} | {m_cd:.2f} / {cd:.2f} | {fx:.2f} / {drive:.2f} | {fy:.2f} | "
                   f"{sheet:.1f}, {alpha:.0f}{note}")
+    print("\nORC at small angles (not fitted), same angle of attack with the boom at 0 and 20 deg:")
+    print("attack | ORC lift, drag | model sheet 0: lift, drag | model sheet 20: lift, drag")
+    for attack in ORC_SMALL:
+        cl, cd, _ = orc(attack, ORC_SMALL)
+        cells = []
+        for sheet in (0, 20):
+            _, _, m_cl, m_cd, _ = force(p, attack + sheet, sheet)
+            cells.append(f"{m_cl:.2f} ({100 * (m_cl / cl - 1):+.0f} %), {m_cd:.2f}")
+        print(f"{attack:6} | {cl:.2f}, {cd:.2f} | {cells[0]} | {cells[1]}")
     print("\nclose-hauled (apparent wind 32 deg, 8 m/s): sheet, side, drive")
     for sheet in range(0, 33, 4):
         fx, fy, *_ = force(p, 32, sheet, 8.0)

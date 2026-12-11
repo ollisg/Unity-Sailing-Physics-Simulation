@@ -5,6 +5,24 @@ headings). How each test works is in [`test-suite.md`](test-suite.md); the curre
 changes are in [`../CHANGELOG.md`](../CHANGELOG.md). Newest entries are not always last: each section keeps the order
 it had. File names are the ones of the time (outputs were in `BuoyancyTests/` until 2026-12-08, now `TestResults/`).
 
+## Sail lift at small angles (2026-12-11, offline)
+
+`python3 -B tools/fit_sail_wing.py`. ORC "low lift" mainsail below its maximum-lift angle (Day 2017 Table 1), not used
+in the fit. Day argues that for a una-rig there, easing the sheet by X° acts like sailing X° closer to the wind, so the
+points also stand for an eased or pinching sail (his argument, not a measurement).
+
+| Attack | ORC lift | Wing, boom 0° | Wing, boom 20° |
+| --- | --- | --- | --- |
+| 7° | 0.86 | 0.72 (-17 %) | 0.69 (-20 %) |
+| 9° | 1.05 | 0.97 (-8 %) | 0.92 (-12 %) |
+| 12° | 1.16 | 1.11 (-5 %) | 1.04 (-11 %) |
+
+Attack is taken as the apparent wind angle (boom on the centreline). The model's own trimmed sheet at 28° is 3°; if
+ORC's sail were held there, the attack at each point would be 3° less and the wing further below. The luffing range
+(full only from 10°, chosen) is the main cause at 7°. No published Laser sheet-angle data was found upwind: Clark's
+thesis logged boom angle but reports none; the ILCA 7 tunnel sweeps sheet only at 150 to 190°; Marchaj (1979) has a
+Finn upwind sheet sweep (not obtained).
+
 ## Grades over time
 
 Runs of 2026-12-04, after the fixes to blades, mass, wind drag, depowering, sail force position and heel:
