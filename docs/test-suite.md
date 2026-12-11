@@ -13,7 +13,8 @@ Through the start menu (Play, choose the boat, **Tests**), **Tools > Boat > Test
 `TestResults/run_suite.flag` and pressing Play: the suite sets the wind and sea for each category and checks that
 nothing changed them. A run asked for by the Tools menu or a flag skips the start menu. From the menu the suite starts
 after the boat has floated, held on its spot, for as long as the menu was open; the boat is put back at its start pose
-and at rest first.
+and at rest first. The menu's runs sail the boat chosen there (a copied boat too, [boats.md](boats.md)); the Tools
+menu and flags use the scene's boat. Esc pauses a run (time stops); Back to start menu ends it, before its report (not tried).
 
 | Flag | Run | Graded | Main output |
 | --- | --- | --- | --- |

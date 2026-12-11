@@ -18,7 +18,8 @@ Developed on an Apple Silicon Mac (Metal). Other platforms are untested; the oce
 2. In Unity Hub choose **Add > Add project from disk** and select the folder that contains `Assets/`.
 3. Let Unity import the packages and assets; the first import takes a while and creates the git-ignored `Library/` folder.
 4. Open `Assets/Scenes/SampleScene.unity` and press Play. The start menu opens (choose a boat, then Races, Free Sail
-   or Tests); **Tools > Boat > Start Menu** turns it off, and Play then sails at once.
+   or Tests; Esc pauses, with Back to start menu); **Tools > Boat > Start Menu** turns it off, and Play then sails at
+   once. The boats are `BoatSettings` assets in `Assets/Resources/Boats/` ([boats.md](boats.md)).
 
 `Library/`, `Temp/`, `Logs/`, `UserSettings/` and generated `*.csproj` / `*.sln` files are ignored by git and are rebuilt by Unity.
 

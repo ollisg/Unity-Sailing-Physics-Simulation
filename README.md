@@ -13,7 +13,8 @@ Work in progress. Hydrostatics, sail aerodynamics, hull hydrodynamics (resistanc
 1. Install Unity **6000.6.10f1** (Universal Render Pipeline 17.6.0).
 2. Clone this repo and open the folder as a Unity project.
 3. Open `Assets/Scenes/SampleScene.unity` and press Play. The start menu opens: choose a boat (← → and Enter, or
-   the mouse), then **Races**, **Free Sail** or **Tests**, then one of the choices it lists.
+   the mouse), then **Races**, **Free Sail** or **Tests**, then one of the choices it lists. **Esc** pauses, with a way
+   back to the menu. Boats are assets you can copy and change: [`docs/boats.md`](docs/boats.md).
 
 Details, including the Blender side, are in [`docs/setup.md`](docs/setup.md).
 
@@ -51,13 +52,13 @@ In the Unity Editor: press Play and choose the boat's **Tests** in the start men
 
 | Path | Contents |
 | --- | --- |
-| `Assets/Simulation/` | `Boat/` (mass), `Air/` (sail, wind drag), `Water/` (hull, foils), `Environment/` (wind, sea), `Controls/`, `Levels/` (courses, races), `Menu/` (start menu), `Diagnostics/`, `Tests/` |
+| `Assets/Simulation/` | `Boat/` (mass, boat settings), `Air/` (sail, wind drag), `Water/` (hull, foils), `Environment/` (wind, sea), `Controls/`, `Levels/` (courses, races), `Menu/` (start menu), `Diagnostics/`, `Tests/` |
 | `Assets/Graphics/` | Models, materials, shaders, sky, wind effect, sailor character |
 | `Blender/` | Source `.blend` files, reference images, export scripts; `archive/` holds one-off scripts |
 | `TestResults/` | Test output and the `run_*.flag` files; `archive/` holds one-off runs |
 | `ReferenceData/` | Published and measured data used as benchmarks, as CSV with sources |
 | `tools/` | Offline Python checks (`fit_sail_wing.py`, `yaw_balance.py`) |
-| `docs/` | Physics overview, architecture, hydrodynamics, sail model, test suite, results log, open questions; `research/` holds literature reviews |
+| `docs/` | Physics overview, architecture, boats, hydrodynamics, sail model, test suite, results log, open questions; `research/` holds literature reviews |
 | `ResearchMaterial/` | Local research files; see below |
 
 How the pieces fit together: [`docs/architecture.md`](docs/architecture.md). Every piece of physics in one list: [`docs/physics-overview.md`](docs/physics-overview.md).

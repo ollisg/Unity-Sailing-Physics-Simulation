@@ -1,4 +1,4 @@
-BOAT TEST SUITE  2026-12-11 09:00   (All, 310 s)
+BOAT TEST SUITE  2026-12-11 09:54   (All, 310 s)
    editor wind was 4.1 m/s towards 34°: replaced by each category's environment, now put back
 
 HYDROSTATICS   grade 91.9 %   64/67 checks within limit   environment 3/3
@@ -17,4 +17,5 @@ HYDRODYNAMICS   grade 84.8 %   9/11 checks within limit   (towing, decay and hea
  100 %                 wind stayed 0 and the hull stayed on flat water   nothing was changed during the run
 
 Details: TestResults/report.txt (hydrostatics), sail_wind_report.txt (sail aerodynamics), hydro_report.txt (hydrodynamics), speed_report.txt (speed), tack_report.txt (tack), tack_paper_report.txt (tack comparison)
+   sail aerodynamics last time: grade 94.1 %, 51/52 checks within limit, wind tunnel grade 91.9 %
 Not part of Run All: the speed test (Tools > Boat > Tests > Run Speed Test), the tack test (Run Tack Test) and the capsize drill (video comparison, Tools > Boat > Run Capsize Drill).

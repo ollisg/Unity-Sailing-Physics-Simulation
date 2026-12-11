@@ -2,13 +2,17 @@ using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
-/// The scene side of the start menu: shows the chosen boat on the water with a camera circling it, and keeps
-/// everything else still meanwhile.
-///  - The ILCA 7 is the boat in the scene, held on its spot head to wind (MenuBoatHold), every force script running.
-///  - A hull-only boat is a mesh riding the wave surface (heave, pitch and roll from the wave heights at its ends and
-///    sides, eased); the ILCA is hidden while it shows. It is a picture only: no physics acts on it.
-///  - The keyboard controls, HUDs and the chase camera are paused and the course's marks hidden; Exit puts all of it back, the boat where and how it
-///    stood at Play (at its floating height, at rest), so a race, a free sail or a test starts as after a plain Play.
+/// The scene side of the start menu: shows the chosen boat (its BoatSettings prefab) on the water with a camera circling
+/// it, and keeps everything else still meanwhile.
+///  - A boat that sails (HullBuoyancy, Rigidbody and BoatControls on its prefab's root) is shown live, held on its spot
+///    head to wind (MenuBoatHold), every force script running. For the scene's own boat's prefab that is the scene's
+///    boat; another such prefab is made on the same spot and the scene's boat hidden while it shows.
+///  - Any other prefab is a picture riding the wave surface (heave, pitch and roll from the wave heights at its ends and
+///    sides, eased), its scripts off: no physics acts on it.
+///  - The keyboard controls, HUDs and the chase camera are paused and the course's marks hidden. Exit keeps the chosen
+///    boat if it sails (else the scene's), destroys the rest and puts it all back: the boat where and how the scene's
+///    boat stood at Play (at its floating height, at rest), the camera on it, so a race, a free sail or a test starts as
+///    after a plain Play.
 /// </summary>
 [AddComponentMenu("")]
 public class MenuStage : MonoBehaviour
@@ -19,122 +23,204 @@ public class MenuStage : MonoBehaviour
     const float OrbitRate = 5f;        // degrees per second the camera circles (chosen)
     const float Elevation = 14f;       // degrees the camera looks down (chosen)
 
-    HullBuoyancy _hull; Rigidbody _rb; Transform _boat; BoomRig _rig;
+    class Shown
+    {
+        public GameObject prefab;      // what it was made from (the scene's boat: its BoatIdentity's prefab, or null)
+        public GameObject go;
+        public bool sails;
+        public HullBuoyancy hull; public Rigidbody rb; public BoomRig rig; public BoatMassModel mass;
+        public SailorMassModel sailor; public BoatIdentity id;
+        public MenuBoatHold hold;
+        public readonly List<Behaviour> paused = new List<Behaviour>();
+        public Vector3 size;           // length, beam, draft (m)
+    }
+
+    readonly List<Shown> _boats = new List<Shown>();
+    Shown _scene, _shown;
+    BoatSettings _sceneOwn, _settings;
     GerstnerWaveController _sea;
     MainCamera _chase; Camera _cam;
     readonly List<Behaviour> _paused = new List<Behaviour>();
     readonly List<GameObject> _hidden = new List<GameObject>();
     Vector3 _startPos; Quaternion _startRot;
-    MenuBoatHold _hold;
-    Material _hullMat;
-    BoatCatalog.Boat _shown;
-    readonly Dictionary<BoatCatalog.Boat, GameObject> _hulls = new Dictionary<BoatCatalog.Boat, GameObject>();
-    Vector3 _ilcaSize;                 // length, beam, depth of the physics hull (m)
 
     float _orbit, _dist, _distVel, _look, _lookVel, _turn, _turnVel, _y, _yVel;
     bool _snap = true;
-    // the hull-only boat's motion on the waves
+    // the picture's motion on the waves
     float _hy, _hPitch, _hRoll, _hYaw;
+
+    /// <summary>The settings asset of the boat the scene came with (its BoatIdentity), or null.</summary>
+    public BoatSettings SceneSettings => _sceneOwn;
 
     public bool Enter()
     {
-        _hull = FindAnyObjectByType<HullBuoyancy>();
-        if (_hull == null) return false;
-        _boat = _hull.transform;
-        _rb = _hull.GetComponent<Rigidbody>();
-        _rig = _hull.GetComponentInChildren<BoomRig>(true);
-        _sea = _hull.waves != null ? _hull.waves : FindAnyObjectByType<GerstnerWaveController>();
-        _startPos = _boat.position; _startRot = _boat.rotation;
-        _hold = _hull.gameObject.AddComponent<MenuBoatHold>();
-        _hold.spot = _startPos;
+        var hull = FindAnyObjectByType<HullBuoyancy>();
+        if (hull == null) return false;
+        _sea = hull.waves != null ? hull.waves : FindAnyObjectByType<GerstnerWaveController>();
+        _startPos = hull.transform.position; _startRot = hull.transform.rotation;
+        _scene = Live(hull.gameObject);
+        _sceneOwn = _scene.id != null ? _scene.id.settings : null;
+        _scene.prefab = _sceneOwn != null ? _sceneOwn.prefab : null;
 
-        Pause(_hull.GetComponent<BoatControls>());
-        Pause(FindAnyObjectByType<Minimap>());
-        Pause(FindAnyObjectByType<PolarDiagramHUD>());
-        Pause(FindAnyObjectByType<CourseProgress>());
+        Pause(_paused, FindAnyObjectByType<Minimap>());
+        Pause(_paused, FindAnyObjectByType<CourseProgress>());
         _chase = MainCamera.instance != null ? MainCamera.instance : FindAnyObjectByType<MainCamera>();
         _cam = _chase != null ? _chase.GetComponent<Camera>() : Camera.main;
-        Pause(_chase);
+        Pause(_paused, _chase);
         // the course's marks stand right beside the start: out of the picture while the boat is on show
         foreach (var level in FindObjectsByType<LevelLoader>())
             if (level.gameObject.activeSelf) { level.gameObject.SetActive(false); _hidden.Add(level.gameObject); }
-
-        foreach (var r in _boat.GetComponentsInChildren<MeshRenderer>(true))
-            if (r.name == "Hull1") { _hullMat = r.sharedMaterial; break; }
-        _ilcaSize = _hull.hull != null ? Extent(_hull.hull.sharedMesh, _hull.hull.transform, _boat) : new Vector3(4.2f, 1.4f, 0.5f);
-        _orbit = Yaw(_boat) + 140f;   // start off the starboard quarter
+        _orbit = Yaw(hull.transform) + 140f;   // start off the starboard quarter (of the boat now head to wind)
         return true;
     }
 
-    void Pause(Behaviour b)
+    static void Pause(List<Behaviour> list, Behaviour b)
     {
         if (b == null || !b.enabled) return;
         b.enabled = false;
-        _paused.Add(b);
+        list.Add(b);
     }
 
-    public void Show(BoatCatalog.Boat boat)
+    /// <summary>A boat that sails, held on the start spot with its controls off.</summary>
+    Shown Live(GameObject go)
     {
-        _shown = boat;
-        foreach (var kv in _hulls) kv.Value.SetActive(kv.Key == boat);
-        if (boat.meshPath == null) { _boat.gameObject.SetActive(true); return; }
-        _boat.gameObject.SetActive(false);
-        if (!_hulls.ContainsKey(boat))
+        var b = new Shown { go = go, sails = true };
+        b.hull = go.GetComponent<HullBuoyancy>();
+        b.rb = go.GetComponent<Rigidbody>();
+        b.rig = go.GetComponentInChildren<BoomRig>(true);
+        b.mass = go.GetComponent<BoatMassModel>();
+        b.sailor = go.GetComponentInChildren<SailorMassModel>(true);
+        b.id = go.GetComponent<BoatIdentity>();
+        b.hold = go.AddComponent<MenuBoatHold>();
+        b.hold.spot = _startPos;
+        Pause(b.paused, go.GetComponent<BoatControls>());
+        Pause(b.paused, go.GetComponent<PolarDiagramHUD>());
+        // head to wind at once: turned there by the hold, it would heel hard as the sail filled on the way round
+        float yaw = Yaw(go.transform);
+        go.transform.rotation = Quaternion.AngleAxis(Mathf.DeltaAngle(yaw, MenuBoatHold.HeadToWind(yaw)), Vector3.up) * go.transform.rotation;
+        if (b.rb != null) { b.rb.rotation = go.transform.rotation; b.rb.angularVelocity = Vector3.zero; }
+        b.size = b.hull != null && b.hull.hull != null ? Extent(b.hull.hull.sharedMesh, b.hull.hull.transform, go.transform) : new Vector3(4.2f, 1.4f, 0.5f);
+        _boats.Add(b);
+        return b;
+    }
+
+    /// <summary>The boat shown for these settings: the scene's boat for its own prefab (or none), else one made from it.</summary>
+    Shown Find(BoatSettings s)
+    {
+        if (s == null || s.prefab == null || s.prefab == _scene.prefab) return _scene;
+        foreach (var b in _boats) if (b.prefab == s.prefab) return b;
+        return null;
+    }
+
+    Shown Make(BoatSettings s)
+    {
+        if (BoatSettings.PrefabSails(s.prefab))
         {
-            var go = new GameObject(boat.name + " (on show)");
-            Mesh mesh = BoatCatalog.LoadMesh(boat);
-            if (mesh != null)
-            {
-                go.AddComponent<MeshFilter>().sharedMesh = mesh;
-                var mr = go.AddComponent<MeshRenderer>();
-                if (_hullMat != null) mr.sharedMaterial = _hullMat;
-            }
-            else Debug.LogWarning($"Start menu: no mesh for {boat.name} at {boat.meshPath}.");
-            _hulls[boat] = go;
-            _hYaw = MenuBoatHold.HeadToWind(Yaw(_boat));
-            _hy = _sea != null ? _sea.GetHeight(_startPos) : 0f;
-            _hPitch = _hRoll = 0f;
+            var go = Instantiate(s.prefab, _startPos, _startRot);
+            go.name = s.prefab.name;
+            var live = Live(go);
+            live.prefab = s.prefab;
+            return live;
         }
-        _hulls[boat].SetActive(true);
+        // a picture: measured upright, then left to ride the waves
+        var pic = Instantiate(s.prefab, _startPos, Quaternion.identity);
+        pic.name = s.prefab.name + " (on show)";
+        foreach (var mb in pic.GetComponentsInChildren<MonoBehaviour>(true)) mb.enabled = false;
+        foreach (var c in pic.GetComponentsInChildren<Collider>(true)) c.enabled = false;
+        foreach (var rb in pic.GetComponentsInChildren<Rigidbody>(true)) rb.isKinematic = true;
+        var b = new Shown { go = pic, prefab = s.prefab };
+        bool any = false; Bounds box = default;
+        foreach (var r in pic.GetComponentsInChildren<Renderer>(true))
+        {
+            if (!any) { box = r.bounds; any = true; } else box.Encapsulate(r.bounds);
+        }
+        b.size = any ? new Vector3(box.size.z, box.size.x, _startPos.y - box.min.y) : new Vector3(3f, 1f, 0.5f);
+        if (!any) Debug.LogWarning($"Start menu: {s.prefab.name} has no renderer to show.");
+        _hYaw = MenuBoatHold.HeadToWind(Yaw(_scene.go.transform));
+        _hy = _sea != null ? _sea.GetHeight(_startPos) : _startPos.y;
+        _hPitch = _hRoll = 0f;
+        _boats.Add(b);
+        return b;
     }
 
-    /// <summary>Puts the scene back as it was at Play, the boat at rest on its spot and the controls on.</summary>
-    public void Exit()
+    public void Show(BoatSettings s)
     {
-        foreach (var kv in _hulls) Destroy(kv.Value);
-        _hulls.Clear();
-        _boat.gameObject.SetActive(true);
-        if (_hold != null) { _hold.enabled = false; Destroy(_hold); }
-        Vector3 p = _boat.position; p.x = _startPos.x; p.z = _startPos.z;
-        _boat.SetPositionAndRotation(p, _startRot);
-        if (_rb != null)
+        _settings = s;
+        Shown want = Find(s);
+        if (want == null && s.prefab != null) want = Make(s);
+        foreach (var b in _boats) if (b != want && b.go.activeSelf) b.go.SetActive(false);
+        _shown = want;
+        if (want == null) return;
+        if (!want.go.activeSelf) want.go.SetActive(true);
+        if (want.sails)
         {
-            _rb.position = p; _rb.rotation = _startRot;
-            _rb.linearVelocity = Vector3.zero; _rb.angularVelocity = Vector3.zero;
+            if (want.id == null) want.id = want.go.AddComponent<BoatIdentity>();
+            want.id.Apply(s);
+        }
+    }
+
+    /// <summary>Puts the scene back as it was at Play with the boat to use: the chosen one if it sails, else the scene's.
+    /// Returns its HullBuoyancy.</summary>
+    public HullBuoyancy Exit(BoatSettings chosen)
+    {
+        Shown c = Find(chosen);
+        Shown keep = c != null && c.sails ? c : _scene;
+        if (keep == _scene && keep.id != null) keep.id.Apply(c == _scene ? chosen : _sceneOwn);
+        foreach (var b in _boats)
+        {
+            if (b == keep) continue;
+            b.go.SetActive(false);   // gone from FindAnyObjectByType at once, destroyed at the end of the frame
+            Destroy(b.go);
+        }
+        _boats.Clear();
+        _shown = null;
+
+        var go = keep.go;
+        go.SetActive(true);
+        if (keep.hold != null) { keep.hold.enabled = false; Destroy(keep.hold); }
+        Vector3 p = go.transform.position; p.x = _startPos.x; p.z = _startPos.z;
+        go.transform.SetPositionAndRotation(p, _startRot);
+        if (keep.rb != null)
+        {
+            keep.rb.position = p; keep.rb.rotation = _startRot;
+            keep.rb.linearVelocity = Vector3.zero; keep.rb.angularVelocity = Vector3.zero;
         }
         Physics.SyncTransforms();
+        foreach (var b in keep.paused) if (b != null) b.enabled = true;
         foreach (var b in _paused) if (b != null) b.enabled = true;
         _paused.Clear();
-        foreach (var go in _hidden) if (go != null) go.SetActive(true);
+        foreach (var h in _hidden) if (h != null) h.SetActive(true);
         _hidden.Clear();
-        if (_chase != null) _chase.Snap();
+        if (_chase != null)
+        {
+            if (_chase.MainTarget != keep.rb) _chase.MainTarget = keep.rb;   // snaps, and moves the mast-top target over
+            else _chase.Snap();
+        }
+        return keep.hull;
     }
 
-    /// <summary>Size facts measured from the scene for the boat on show: "label|value".</summary>
-    public List<string> Measured(BoatCatalog.Boat boat)
+    /// <summary>Facts measured from the boat on show for these settings: "label|value".</summary>
+    public List<string> Measured(BoatSettings s)
     {
         var list = new List<string>();
-        if (boat.meshPath == null)
+        var b = Find(s);
+        if (b == null) return list;
+        if (!b.sails)
         {
-            list.Add($"Hull|{_ilcaSize.x:F2} m long, {_ilcaSize.y:F2} m beam (physics mesh)");
-            if (_rig != null) list.Add($"Sail force on|{_rig.sailArea:F2} m² ({(Mathf.Abs(_rig.sailArea - BoomRig.ClothArea) < 0.01f ? "cloth area" : "set area")})");
-            list.Add($"Hull model|{_hull.hullModel} ({(_hull.hullModel == HullModel.General ? "from the mesh" : "tank data")})");
+            list.Add($"Hull|{b.size.x:F1} m long, {b.size.y:F1} m beam, {b.size.z:F2} m draft (mesh)");
+            return list;
         }
-        else if (_hulls.TryGetValue(boat, out var go) && go.TryGetComponent(out MeshFilter mf))
+        list.Add($"Hull|{b.size.x:F2} m long, {b.size.y:F2} m beam (physics mesh)");
+        if (b.mass != null && b.mass.TotalMass > 0f)
+            list.Add($"All-up mass|{b.mass.TotalMass:F1} kg (mass model{(b.sailor != null ? $", sailor {b.sailor.bodyMass:g} kg + {b.sailor.clothingMass:g} kg" : "")})");
+        if (b.rig != null)
         {
-            var b = mf.sharedMesh.bounds;
-            list.Add($"Hull|{b.size.z:F1} m long, {b.size.x:F1} m beam, {-b.min.y:F2} m draft (mesh)");
+            bool set = b.id != null && b.id.settings != null && b.id.settings.sailArea.use;
+            string basis = set ? "boat settings" : Mathf.Abs(b.rig.sailArea - BoomRig.ClothArea) < 0.01f ? "cloth area"
+                         : Mathf.Abs(b.rig.sailArea - BoomRig.TriangleArea) < 0.01f ? "triangle" : "set area";
+            list.Add($"Sail force on|{b.rig.sailArea:F2} m² ({basis})");
         }
+        if (b.hull != null) list.Add($"Hull model|{b.hull.hullModel} ({(b.hull.hullModel == HullModel.General ? "from the mesh" : "tank data")})");
         return list;
     }
 
@@ -145,21 +231,13 @@ public class MenuStage : MonoBehaviour
         if (dt <= 0f) return;
         float water = _sea != null ? _sea.BaseHeight : 0f;
         Vector3 centre;
-        float length, height;
-        if (_shown.meshPath == null)
-        {
-            centre = _boat.position;
-            length = _ilcaSize.x;
-            height = _shown.lookHeight;
-        }
+        if (_shown.sails) centre = _shown.go.transform.position;
         else
         {
             centre = new Vector3(_startPos.x, water, _startPos.z);
-            Vector3 size = _hulls.TryGetValue(_shown, out var go) && go.TryGetComponent(out MeshFilter mf) ? mf.sharedMesh.bounds.size : new Vector3(3f, 1f, 10f);
-            length = size.z;
-            height = _shown.lookHeight;
-            Ride(go, centre, size, dt);
+            Ride(_shown, centre, dt);
         }
+        float length = _shown.size.x, height = _settings != null ? _settings.menuLookHeight : 1f;
 
         // distance from the boat's length (chosen: a 4 m dinghy and its mast at about 11 m, a 13 m hull at about 26 m)
         float wantDist = 4f + 1.65f * length;
@@ -179,22 +257,21 @@ public class MenuStage : MonoBehaviour
         _cam.transform.SetPositionAndRotation(pos, Quaternion.LookRotation(look - pos) * Quaternion.Euler(0f, -_turn, 0f));
     }
 
-    /// <summary>The hull-only boat on the waves: height and slopes from the surface at its ends and sides, eased so a
-    /// heavy hull does not follow every ripple (time constant chosen).</summary>
-    void Ride(GameObject go, Vector3 centre, Vector3 size, float dt)
+    /// <summary>The picture on the waves: height and slopes from the surface at its ends and sides, eased so a heavy
+    /// hull does not follow every ripple (time constant chosen).</summary>
+    void Ride(Shown b, Vector3 centre, float dt)
     {
-        if (go == null) return;
         _hYaw = Mathf.MoveTowardsAngle(_hYaw, MenuBoatHold.HeadToWind(_hYaw), 10f * dt);
         Quaternion heading = Quaternion.Euler(0f, _hYaw, 0f);
         Vector3 fwd = heading * Vector3.forward, side = heading * Vector3.right;
-        float a = 0.4f * size.z, b = 0.4f * size.x;
+        float a = 0.4f * b.size.x, c = 0.4f * b.size.y;
         float H(Vector3 p) => _sea != null ? _sea.GetHeight(p) : centre.y;
-        float bow = H(centre + a * fwd), stern = H(centre - a * fwd), stbd = H(centre + b * side), port = H(centre - b * side);
+        float bow = H(centre + a * fwd), stern = H(centre - a * fwd), stbd = H(centre + c * side), port = H(centre - c * side);
         float k = 1f - Mathf.Exp(-dt / 0.6f);
         _hy = Mathf.Lerp(_hy, 0.25f * (bow + stern + stbd + port), k);
         _hPitch = Mathf.Lerp(_hPitch, -Mathf.Atan2(bow - stern, 2f * a) * Mathf.Rad2Deg, k);
-        _hRoll = Mathf.Lerp(_hRoll, Mathf.Atan2(stbd - port, 2f * b) * Mathf.Rad2Deg, k);
-        go.transform.SetPositionAndRotation(new Vector3(centre.x, _hy, centre.z), heading * Quaternion.Euler(_hPitch, 0f, _hRoll));
+        _hRoll = Mathf.Lerp(_hRoll, Mathf.Atan2(stbd - port, 2f * c) * Mathf.Rad2Deg, k);
+        b.go.transform.SetPositionAndRotation(new Vector3(centre.x, _hy, centre.z), heading * Quaternion.Euler(_hPitch, 0f, _hRoll));
     }
 
     static float Yaw(Transform t)

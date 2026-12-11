@@ -2,21 +2,23 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 #if ENABLE_INPUT_SYSTEM
 using UnityEngine.InputSystem;
 #endif
 
 /// <summary>
-/// The start menu, shown when Play starts: browse the boats (BoatCatalog) with the boat on the water beside the menu,
-/// select one, then choose Races, Free Sail or Tests; each opens its own list, and a choice there starts it.
+/// The start menu, shown when Play starts: browse the boats (the BoatSettings assets in Resources/Boats, BoatCatalog)
+/// with the boat on the water beside the menu, select one, then choose Races, Free Sail or Tests; each opens its own
+/// list, and a choice there starts it.
 ///  - Races: the Altea 2025 races (RaceDay), from any leg.
 ///  - Free sail: the scene's water with the sample island, or open water (no seabed).
-///  - Tests: the boat's own tests: the test suite's categories for the ILCA 7, the tow for the Delft hull.
+///  - Tests: the runs the boat's settings list: the test suite's categories for the ILCA 7, the tow for the Delft hull.
 /// Keyboard: ← → browse boats, ↑ ↓ move, Enter (or →) open and start, Esc (or ←) back. The mouse works too.
 ///
 /// Not shown when a test was asked for (Tools > Boat > Tests, a TestResults/run_*.flag, a test set to run on Play), or
 /// when Tools > Boat > Start Menu is off (StartMenuGate). Nothing in the scene is changed: the menu is made at Play.
-/// To come back to the menu, stop Play and press it again.
+/// Esc during what it started pauses, with Back to start menu (PauseMenu), which reloads the scene (ReturnToMenu).
 /// </summary>
 [AddComponentMenu("")]
 public class StartMenu : MonoBehaviour
@@ -37,7 +39,10 @@ public class StartMenu : MonoBehaviour
     [Serializable] class RaceFile { public RaceInfo[] races; }
     [Serializable] class RaceInfo { public int number; public string gunUtc, course; public float windFrom, windKnots; }
 
-    List<BoatCatalog.Boat> _boats;
+    List<BoatSettings> _boats;
+    // where the menu was when it started something, for coming back to it (ReturnToMenu)
+    static string _lastBoat;
+    static int _lastMode = -1;
     RaceInfo[] _races = new RaceInfo[0];
     MenuStage _stage;
     Page _page = Page.Boats;
@@ -84,25 +89,48 @@ public class StartMenu : MonoBehaviour
         _stage = gameObject.AddComponent<MenuStage>();
         if (!_stage.Enter()) { Destroy(gameObject); return; }
         _boats = BoatCatalog.All();
+        // the scene's boat is always offered: as its own settings asset, or as a plain entry when it has none
+        var own = _stage.SceneSettings;
+        if (own == null && !_boats.Exists(b => b.prefab == null))
+        {
+            own = ScriptableObject.CreateInstance<BoatSettings>();
+            var hull = FindAnyObjectByType<HullBuoyancy>();
+            own.displayName = hull.gameObject.name;
+            own.kind = "The boat in the scene (it has no BoatSettings)";
+            own.menuLookHeight = 2.4f;
+            own.tests.AddRange(new[] { BoatTest.RunAll, BoatTest.Hydrostatics, BoatTest.SailAerodynamics, BoatTest.Hydrodynamics, BoatTest.Speed });
+        }
+        if (own != null && !_boats.Contains(own)) _boats.Insert(0, own);
+        if (_boats.Count == 0) { Debug.LogError("Start menu: no boats."); _stage.Exit(null); Destroy(gameObject); return; }
         var json = Resources.Load<TextAsset>("Race/altea_races");
         if (json != null) _races = JsonUtility.FromJson<RaceFile>(json.text).races ?? _races;
-        _stage.Show(_boats[_boat]);
+
+        // back from a race, free sail or test: the same boat, its modes open at the same one
+        int last = _lastBoat != null ? _boats.FindIndex(b => b.Title == _lastBoat) : -1;
+        if (last >= 0)
+        {
+            _boat = last;
+            Select();
+            if (_lastMode >= 0 && _lastMode < 3 && ModeItems()[_lastMode].enabled) Open(_lastMode);
+        }
+        _stage.Show(Boat);
     }
 
     // ------------------------------------------------------------------ what each page offers
 
-    BoatCatalog.Boat Boat => _boats[_boat];
+    BoatSettings Boat => _boats[_boat];
 
     List<Item> ModeItems()
     {
         var b = Boat;
-        int graded = b.tests.FindAll(t => t.graded).Count;
+        string why = b.WhyNotSail();
+        int graded = b.tests.FindAll(t => BoatCatalog.Info(t).graded).Count;
         return new List<Item>
         {
-            new Item { title = "Races", enabled = b.cannotSail == null && _races.Length > 0,
-                       detail = b.cannotSail ?? (_races.Length > 0 ? $"Copa de España ILCA 7, Altea 2025: {_races.Length} races" : "No race files in Resources/Race") },
-            new Item { title = "Free Sail", enabled = b.cannotSail == null,
-                       detail = b.cannotSail ?? "Sail where you like, as long as you like" },
+            new Item { title = "Races", enabled = why == null && _races.Length > 0,
+                       detail = why ?? (_races.Length > 0 ? $"Copa de España ILCA 7, Altea 2025: {_races.Length} races" : "No race files in Resources/Race") },
+            new Item { title = "Free Sail", enabled = why == null,
+                       detail = why ?? "Sail where you like, as long as you like" },
             new Item { title = "Tests", enabled = b.tests.Count > 0,
                        detail = b.tests.Count == 0 ? "No tests for this boat yet"
                               : graded > 0 ? $"{b.tests.Count} runs, {graded} graded against measurements"
@@ -122,25 +150,29 @@ public class StartMenu : MonoBehaviour
                 string when = r.gunUtc != null && r.gunUtc.Length >= 16 ? $"{r.gunUtc.Substring(8, 2)}.{r.gunUtc.Substring(5, 2)}. {r.gunUtc.Substring(11, 5)} UTC" : "";
                 list.Add(new Item { title = $"Race {n}", tag = $"{r.windKnots:F0} kn", line = true,
                                     detail = $"Wind from {r.windFrom:F0}°   {when}",
-                                    act = () => Launch(() => RaceDay.Begin(n, _leg), $"Altea 2025 race {n}, leg {_leg}") });
+                                    act = () => Launch(_ => RaceDay.Begin(n, _leg), $"Altea 2025 race {n}, leg {_leg}") });
             }
         }
         else if (_mode == FreeSail)
         {
             list.Add(new Item { title = "Sample island", tag = "as the scene",
                                 detail = "Windward-leeward marks, an island with shallows 150 m north",
-                                act = () => Launch(() => { }, "free sail, sample island") });
+                                act = () => Launch(null, "free sail, sample island") });
             list.Add(new Item { title = "Open water", tag = "no seabed",
                                 detail = "The same marks, deep water everywhere",
-                                act = () => Launch(OpenWater, "free sail, open water") });
+                                act = () => Launch(_ => OpenWater(), "free sail, open water") });
         }
         else if (_mode == Tests)
         {
-            foreach (var t in Boat.tests)
+            bool sails = Boat.WhyNotSail() == null;
+            foreach (var id in Boat.tests)
             {
-                var test = t;
-                list.Add(new Item { title = t.name, detail = t.detail, tag = t.time + (t.graded ? "   graded" : "   diagnostic"),
-                                    act = () => Launch(test.start, $"{Boat.name}: {test.name}") });
+                var test = BoatCatalog.Info(id);
+                bool can = test.start != null && (sails || !test.sailsTheBoat);
+                list.Add(new Item { title = test.name, enabled = can,
+                                    detail = can ? test.detail : test.start == null ? test.detail : "Sails the boat: needs one that sails",
+                                    tag = test.time + (test.graded ? "   graded" : "   diagnostic"),
+                                    act = () => Launch(test.start, $"{Boat.Title}: {test.name}") });
             }
         }
         return list;
@@ -151,13 +183,40 @@ public class StartMenu : MonoBehaviour
         foreach (var s in FindObjectsByType<Seabed>()) s.gameObject.SetActive(false);
     }
 
-    void Launch(Action start, string what)
+    void Launch(Action<HullBuoyancy> start, string what)
     {
         Debug.Log($"Start menu: {what}.");
-        _stage.Exit();
+        _lastBoat = Boat.Title; _lastMode = _mode;
+        HullBuoyancy hull = _stage.Exit(Boat);
         enabled = false;
         Destroy(gameObject);
-        start();
+        PauseMenu.Add(what);
+        start?.Invoke(hull);
+    }
+
+    /// <summary>Back to the start menu from a race, free sail or test: reloads the scene, so all it changed is undone,
+    /// and runs again the start-up hooks a fresh Play would: the minimap, the course tracker and this menu. A new
+    /// [RuntimeInitializeOnLoadMethod] boot that races or free sail need must be added in Reloaded too.</summary>
+    public static void ReturnToMenu()
+    {
+        Time.timeScale = 1f;
+        SceneManager.sceneLoaded += Reloaded;
+        var scene = SceneManager.GetActiveScene();
+        if (scene.buildIndex >= 0) SceneManager.LoadScene(scene.buildIndex);
+#if UNITY_EDITOR
+        else UnityEditor.SceneManagement.EditorSceneManager.LoadSceneInPlayMode(scene.path, new LoadSceneParameters(LoadSceneMode.Single));
+#else
+        else SceneManager.LoadScene(scene.name);
+#endif
+    }
+
+    // after the scene's Awake and OnEnable, before its Start: where the first load runs the AfterSceneLoad hooks
+    static void Reloaded(Scene scene, LoadSceneMode mode)
+    {
+        SceneManager.sceneLoaded -= Reloaded;
+        Minimap.Boot();
+        CourseProgress.Boot();
+        Boot();
     }
 
     // ------------------------------------------------------------------ keyboard
@@ -328,11 +387,10 @@ public class StartMenu : MonoBehaviour
         y += Label(x, y, w, "SAILING PHYSICS SIMULATION", _small) + 18f;
         y += Label(x, y, w, $"CHOOSE A BOAT   {_boat + 1} / {_boats.Count}", _caps) + 10f;
         y += Header(x, y, w);
-        y += Label(x, y, w, Boat.about, _body) + 16f;
-        y += Facts(x, y, w) + 16f;
-
+        if (!string.IsNullOrEmpty(Boat.description)) y += Label(x, y, w, Boat.description, _body) + 16f;
         // bottom: browse and select
         float by = p.yMax - 24f - 18f - 14f - 52f;
+        Facts(x, y, w, by - 60f);
         var prev = new Rect(x, by - 50f, 0.5f * w - 5f, 40f);
         var next = new Rect(x + 0.5f * w + 5f, by - 50f, 0.5f * w - 5f, 40f);
         if (SmallButton(prev, "‹  Previous", false)) Browse(-1);
@@ -340,7 +398,7 @@ public class StartMenu : MonoBehaviour
         var sel = new Rect(x, by, w, 52f);
         bool hot = sel.Contains(Event.current.mousePosition);
         Fill(sel, hot ? Color.Lerp(Accent, Color.white, 0.25f) : Accent);
-        GUI.Label(sel, $"Select  {Boat.name}", _primary);
+        GUI.Label(sel, $"Select  {Boat.Title}", _primary);
         if (Clicked(sel)) Select();
         Label(x, p.yMax - 24f - 16f, w, "← →  browse      Enter  select", _hint);
     }
@@ -363,7 +421,7 @@ public class StartMenu : MonoBehaviour
             y += r.height + 10f;
         }
         y += 10f;
-        Facts(x, y, w);
+        Facts(x, y, w, p.yMax - 24f - 16f - 8f);
         Label(x, p.yMax - 24f - 16f, w, "↑ ↓  choose      Enter  open      Esc  back", _hint);
     }
 
@@ -371,12 +429,12 @@ public class StartMenu : MonoBehaviour
     {
         float x = p.x + 22f, w = p.width - 44f, y = p.y + 24f;
         string head = _mode == Races ? "RACES" : _mode == FreeSail ? "FREE SAIL" : "TESTS";
-        y += Label(x, y, w, $"{head}   {Boat.name.ToUpperInvariant()}", _caps) + 8f;
+        y += Label(x, y, w, $"{head}   {Boat.Title.ToUpperInvariant()}", _caps) + 8f;
         string about = _mode == Races
-            ? "The fleet's wind and its shifts, the course, the seabed and the shores. The other boats sail their GPS tracks if the track files are on this machine."
+            ? "The fleet's wind and its shifts, the course, the seabed and the shores. The other boats sail their GPS tracks if the track files are on this machine. Esc pauses."
             : _mode == FreeSail
-            ? "The boat starts where it lies, at the scene's wind. You steer; H gives it to the automatic sailor."
-            : "Each run sets its own wind and sea, then puts the boat back. Reports go to TestResults/.";
+            ? "The boat starts where it lies, at the scene's wind. You steer; H gives it to the automatic sailor. Esc pauses, with a way back here."
+            : "Each run sets its own wind and sea, then puts the boat back. Reports go to TestResults/. Esc pauses; going back here stops the run.";
         y += Label(x, y, w, about, _btnDetail) + 14f;
 
         var items = SubItems();
@@ -404,23 +462,29 @@ public class StartMenu : MonoBehaviour
     /// <summary>The boat's name and kind; returns the height used.</summary>
     float Header(float x, float y, float w)
     {
-        float h = Label(x, y, w, Boat.name, _title) + 2f;
-        h += Label(x, y + h, w, Boat.kind, _kind) + 14f;
+        float h = Label(x, y, w, Boat.Title, _title) + 2f;
+        if (!string.IsNullOrEmpty(Boat.kind)) h += Label(x, y + h, w, Boat.kind, _kind);
+        h += 14f;
         return h;
     }
 
-    float Facts(float x, float y, float w)
+    /// <summary>The boat's stats and measured facts, as many as fit above <paramref name="bottom"/>.</summary>
+    float Facts(float x, float y, float w, float bottom)
     {
         float y0 = y;
-        var all = new List<string>(Boat.facts);
+        var all = new List<string>();
+        foreach (var st in Boat.stats) all.Add($"{st.label}|{st.value}");
         all.AddRange(_stage.Measured(Boat));
         foreach (var f in all)
         {
             int bar = f.IndexOf('|');
             string l = bar >= 0 ? f.Substring(0, bar) : "", v = bar >= 0 ? f.Substring(bar + 1) : f;
             float lw = 104f;
+            float h = Mathf.Max(18f, _factR.CalcHeight(new GUIContent(v), w - lw));
+            if (y + h > bottom) break;
             GUI.Label(new Rect(x, y, lw, 18f), l, _factL);
-            y += Mathf.Max(18f, Label(x + lw, y, w - lw, v, _factR)) + 5f;
+            GUI.Label(new Rect(x + lw, y, w - lw, h), v, _factR);
+            y += h + 5f;
         }
         return y - y0;
     }

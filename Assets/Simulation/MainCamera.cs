@@ -129,6 +129,7 @@ public class MainCamera : MonoBehaviour
     private readonly List<Target> _targets = new List<Target>();
     private readonly List<Vector4> _rel = new List<Vector4>();   // framed points relative to the boat (xyz) and their fade (w)
     private readonly List<Transform> _marks = new List<Transform>();
+    private readonly List<string> _boatParts = new List<string>();   // names of the extra targets on the boat followed
 
     private Vector3 _bowFlat = Vector3.forward;
     private float _yaw, _yawVel, _yawRate;
@@ -159,11 +160,47 @@ public class MainCamera : MonoBehaviour
     /// <summary>Put the camera straight behind the boat without gliding (e.g. after moving the boat).</summary>
     public void Snap() => _snapPending = true;
 
-    /// <summary>The body the camera follows (a test can point it at another hull); setting it snaps the camera.</summary>
+    /// <summary>The body the camera follows (a test can point it at another hull, the start menu at another boat);
+    /// setting it snaps the camera. The Inspector's extra targets on the old boat (its mast top) move to the parts of the
+    /// same name on the new one, or drop out if it has none, and come back when the boat is followed again.</summary>
     public Rigidbody MainTarget
     {
         get => mainTarget;
-        set { mainTarget = value; _snapPending = true; }
+        set { Retarget(value); _snapPending = true; }
+    }
+
+    private void Retarget(Rigidbody next)
+    {
+        Rigidbody old = mainTarget;
+        mainTarget = next;
+        if (old == next) return;
+        for (int i = _targets.Count - 1; i >= 0; i--)
+        {
+            var t = _targets[i];
+            if (t.fromInspector && (t.transform == null || (old != null && t.transform.IsChildOf(old.transform))))
+                _targets.RemoveAt(i);
+        }
+        if (next == null) return;
+        foreach (string part in _boatParts)
+        {
+            var t = FindPart(next.transform, part);
+            if (t == null) continue;
+            Add(t, extraTargetWeight, true, false);
+            var added = Find(t);
+            added.fade = 1f;
+            added.fromInspector = true;
+        }
+    }
+
+    private static Transform FindPart(Transform root, string name)
+    {
+        if (root.name == name) return root;
+        foreach (Transform c in root)
+        {
+            var t = FindPart(c, name);
+            if (t != null) return t;
+        }
+        return null;
     }
 
     // ------------------------------------------------------------------ setup
@@ -198,6 +235,7 @@ public class MainCamera : MonoBehaviour
             foreach (var t in extraTargets)
                 if (t != null && t != mainTarget.transform)
                 {
+                    if (t.IsChildOf(mainTarget.transform)) _boatParts.Add(t.name);
                     Add(t, extraTargetWeight, true, false);
                     var added = Find(t);
                     added.fade = 1f;

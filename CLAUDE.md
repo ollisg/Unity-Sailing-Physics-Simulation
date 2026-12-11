@@ -6,13 +6,15 @@ Docs: `docs/design-principles.md` (the aims: general physics before a Laser matc
 `open-questions.md`; `CHANGELOG.md`.
 
 ## Layout
-- Code in `Assets/Simulation/`: `Boat/` (mass), `Air/` (sail, boom, cloth, wind drag), `Water/` (hull, foils, added
+- Code in `Assets/Simulation/`: `Boat/` (mass, `BoatSettings`), `Air/` (sail, boom, cloth, wind drag), `Water/` (hull, foils, added
   mass), `Environment/` (wind, sea), `Controls/` (keys, `AutoSailor`), `Levels/` (courses, races), `Menu/` (start menu),
   `Diagnostics/` (taps, Rigidbody check), `Tests/`. Assemblies: `Sailing.Simulation`, `Sailing.Tests`, `Sailing.Menu`
   (uses both), `Sailing.Editor` (asmrefs pull in `Graphics/Character`, `Graphics/Sky` and every `Editor/` folder).
   The simulation cannot call test code.
-- Play opens the start menu (`Menu/`; author's goal 2026-12-11: pick a boat, then races, free sail or tests). Boats:
-  ILCA 7, Delft Sysser 1 (full size, towed only). Flags and `Tools > Boat > Tests` skip it; `Tools > Boat > Start Menu` off.
+- Play opens the start menu (`Menu/`; author's goal 2026-12-11: pick a boat, then races, free sail or tests). Boats are
+  `BoatSettings` assets with prefabs in `Assets/Resources/Boats/` (`docs/boats.md`; the author wants to mod them): ILCA 7
+  (the scene's `ILCA7` is its prefab's instance), Delft Sysser 1 (full size, a picture, towed only). Esc pauses; Back to
+  start menu reloads the scene. Flags and `Tools > Boat > Tests` skip the menu; `Tools > Boat > Start Menu` turns it off.
 - Shared constants (densities, viscosity, gravity, knot): `Utility/Physical.cs`. Folders: `Utility/ProjectPaths.cs`.
 - The water sees `PhysicsHull` (`Graphics/Models/ILCA7simplifiedhull.fbx`, ~600 triangles, invisible); `Hull1` is the
   picture and the mass shell. Switch: Tools > Boat > Physics Hull. The bow is the boat object's +z.
@@ -22,7 +24,7 @@ Docs: `docs/design-principles.md` (the aims: general physics before a Laser matc
 - Aim (author, 2026-12-08): physics that extrapolates to boats with no tank data; Laser data test it, not feed it.
   Hull forces per face of a simple mesh, one velocity per face, no motion-split formulas. Keep fitted models as switches.
 - One boat Rigidbody, 0.02 s step. Script order (attributes only): BoomRig -200, SailCloth -150, BoatMassModel -100,
-  HullBuoyancy -50, FoilForces -40, Windage -35, HullHydrodynamics -30, HullFaceForces -28, SeabedContact -20,
+  HullBuoyancy -50, BoatIdentity -45 (Awake only), FoilForces -40, Windage -35, HullHydrodynamics -30, HullFaceForces -28, SeabedContact -20,
   RigWaterContact 0, MenuBoatHold 9000 (start menu only), AddedMass 10000 (last). Seabed -300.
 - Hull Model (SimulationSettings): General (default since 2026-12-08, author's choice: from the mesh and thin-ship
   theory, any hull; bow up 1° early at 5 to 7 kn; `hydrodynamics.md` §7) or Tank (Laser tank data, kept for comparison).
@@ -42,7 +44,8 @@ Docs: `docs/design-principles.md` (the aims: general physics before a Laser matc
 
 ## Skills
 - Procedures live in `.claude/skills/`: use `boat-tests` (run and compare), `boat-model-change` (change or investigate
-  physics), `boat-add-test` (new check or probe), `boat-record-change` (changelog, docs, commit) before such work.
+  physics), `boat-add-test` (new check or probe), `boat-add-boat` (add, copy or change a boat), `boat-record-change`
+  (changelog, docs, commit) before such work.
 - When a multi-step task that is likely to recur has been confirmed to work (by its output or by the author), add it
   to a skill in the same change, or create `.claude/skills/<name>/SKILL.md`, and say so in the reply. Do not write
   skills for one-offs or unconfirmed work.
