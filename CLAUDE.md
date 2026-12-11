@@ -77,7 +77,8 @@ Docs: `docs/design-principles.md` (the aims: general physics before a Laser matc
   12 % above its measured point; the tack grade moves with the test sailor's trim and its roll after the tack (foil lift lag off for that); one ungraded flat tack still nearly
   stops and slides sideways; weather helm 4.3° at 12° heel against a weak 3.3°; irons and knockdowns by hand; motions in
   waves unvalidated; the author doubts the 14 kn+ wind results. General hull on DSYHS Sysser 1 (independent, `DsyhsTowTest`,
-  2026-12-10): Michell wave drag 1.3 to 5× the tank's, hump early.
+  2026-12-10): Michell wave drag 1.3 to 5× the tank's, hump early. With keel and rudder (2026-12-11): side force right
+  upright, +20 to 24 % heeled, its centre 0.2 m too far forward (hull Munk couple on top of the keel's?), leeway drag 2.4×.
 
 ## Working rules
 - The author is curious about the physics: explain models plainly and say what is measured, fitted or assumed.

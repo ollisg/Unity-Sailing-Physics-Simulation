@@ -1135,6 +1135,50 @@ over fresh density, ITTC 1957 friction at full-size Reynolds number; Delft's own
   for the model).
 - Through its hull speed (about 7.7 kn, Fn 0.4) this sim cruiser needs 2.7 times the tank's push.
 
+## 2026-12-11 Delft Sysser 1 with the standard keel and rudder: side force right upright, centre too far forward
+
+`DsyhsTowTest` with keel and rudder (`dsyhs_appended_report.txt`): the series' standard keel (root 0.414 m, tip 0.262 m,
+span 0.219 m, 45° sweep) and rudder from the DSYHS appendage table, at the tank's positions, given to `FoilForces` with
+the ILCA's foil settings; the hull model General. Model scale, sea water, 63 runs: 14 upright, 49 heeled 0 to 30° at
+leeway (heel and yaw held, free to heave and pitch), against `ReferenceData/dsyhs_sysser01_appended.csv`. Independent of
+the sim except the keel's hull carry-over (× 2.05 here), which Keuning and Verwerft fitted to Delft series keels.
+
+| | Sim against the tank |
+| --- | --- |
+| Side force upright (0° heel), per degree of leeway | 0.99 on average (−5 to +7 %) |
+| Side force heeled 10, 20, 30° | 1.20, 1.20, 1.24 on average; per degree of leeway −13 to +6 %, the excess at the smallest leeways (up to 1.5 times) |
+| Centre of the side force, 0° heel | 0.30 to 0.38 m forward of the centre of gravity against the tank's 0.08 to 0.18 m: about 0.2 m (12 % of Lwl) too far forward |
+| Centre, heeled | −0.06 to +0.31 m from the tank's; 85 mm forward on average |
+| Drag from leeway, as an effective span (drag = F² / (π q b²)) | 0.18 to 0.25 m against the tank's 0.28 to 0.47 m (the whole draft, hull and keel, is 0.347 m): about 2.4 times the tank's drag for the same side force |
+| Upright drag | −16 to +15 % to 0.9 m/s (Fn 0.23); then +29 to +107 %, Michell's overshoot as on the bare hull |
+| Foil drag upright | about half the tank's appendage share (with appendages less bare hull): 0.13 to 1.67 N against 0.27 to 6.39 N |
+
+What the numbers point to (from the run's own breakdown; not yet tested by changing the model):
+
+- Heeled, the keel meets more attack than the leeway gives it: leeway × cos(heel) + trim × sin(heel). The General hull
+  trims bow up 1 to 2.5° at 1.4 to 1.8 m/s (Fn 0.35 to 0.45; the bare tank hull 0.1 to 1.6°, `dsyhs_tow` 2026-12-10),
+  and heel turns that into up to 0.6° of keel attack towards windward. The tank's side force also grows faster than in
+  proportion to leeway (a negative intercept even upright), the sim's nearly straight.
+- The yaw moment at 0° heel, 1.39 m/s, 3° leeway: keel and rudder give 2.6 N·m in the sim, the tank's whole hull and
+  appendages 3.1 N·m; the sim's hull adds 3.4 N·m on top (by difference: the hull's own side force is −0.13 N). That
+  couple is most likely the bare hull's slender-body (Munk) moment (`HullFaceForces`; not logged on its own, but
+  U v ρ π/2 ∫ d² dx on this hull's draft gives about 2 to 3 N·m). In slender-body theory with a keel, the
+  flow leaves the keel's trailing edge carrying its sideways momentum, so most of the bare hull's couple would not
+  appear (theory, not tried here). Whether the ILCA's weather helm (4.3° against a weak 3.3°) comes partly from the same
+  couple is not known.
+- The rudder pushes to leeward at every leeway at 0° heel (−0.4 to −1.1 N): the keel's downwash (from its lift with the
+  carry-over, on an aspect ratio of 1.04) is larger than the leeway at the rudder.
+- Drag from leeway: the carry-over multiplies the keel's lift and its induced drag together, on the keel's own aspect
+  ratio; the tank behaves as if the whole draft were the span.
+- Upright foil drag: the sim's 0.012 section drag on the side outline, no thickness or form factor (15 % thick keel)
+  and no wave or interference drag, which in the tank grows past Fn 0.38 (2 to 6 N).
+
+The test itself: the first run held yaw with a spring only, and the hull's own turning moment added 0.1 to 0.5° to the
+leeway (+28 % side force at heel instead of +20 to 24 %); with an integral term the leeway is held within 0.02°. Speeds
+within 0.02 m/s. The sheet gives heel and leeway both "positive to starboard"; read as a sailing pair (assumed). Sweep
+read as the quarter-chord line's (assumed; the leading edge's would put the keel's tip 2.4 cm further aft). The extra
+weight is put at the sheet's position for it (1.12 m), the trimming moment as a pure moment. About 8 min.
+
 ## 2026-12-11 Boats from settings assets, a copied boat, Esc back to the menu
 
 Checks of the boat assets (`docs/boats.md`) and the pause, in one Play with several returns to the menu. No physics

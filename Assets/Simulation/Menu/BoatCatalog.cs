@@ -50,6 +50,9 @@ public static class BoatCatalog
             case BoatTest.DelftTowModelScale:
                 return new Test { name = "Tow at model scale", detail = "1.6 m tank model at the tank's own speeds",
                                   time = "2 min", start = _ => DsyhsTowTest.Launch(false) };
+            case BoatTest.DelftTowAppended:
+                return new Test { name = "Tow with keel and rudder", detail = "Model scale, upright and heeled at leeway: drag, side force and its centre",
+                                  time = "8 min", start = _ => DsyhsTowTest.LaunchAppended() };
         }
         return new Test { name = t.ToString(), detail = "No run for this test in BoatCatalog.Info", time = "" };
     }

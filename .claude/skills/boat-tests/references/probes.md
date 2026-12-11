@@ -15,6 +15,8 @@ Evidence below is tracked output and code. None of these were run while writing 
 | Sailing probe | `run_probe.flag`, see below | 40 s run | `sailing_probe<tag>.csv`, report, `sailing_probe_modes.csv` | not run since the 2026-12-04 physics changes |
 | Acceleration probe | `run_accel.flag`: any text | about 6 min (14 cases) | `accel_report.txt`, `accel.csv`, `accel_series.csv` | ran 2026-12-09 |
 | Capsize drill | menu only | not recorded | `capsize_sim_lerp.csv` | not run since later changes |
+| DSYHS tow, model / full size | `run_dsyhs.flag`: any / `2` | about 2 / 4.5 min | `dsyhs_tow_report.txt`, `dsyhs_tow_full_*` | ran 2026-12-11 (from the start menu) |
+| DSYHS tow with keel and rudder | `run_dsyhs.flag`: `3`, or the Tools item | about 8 min | `dsyhs_appended_report.txt`, `.csv` | ran 2026-12-11 twice (Tools item and start menu; Play stays on, stop it) |
 
 - Sailing probe flag: `<1 waves | 2 flat> [verticalDrag, -1 keep] [columns|plane] [wind m/s] [from deg] [sheet deg]
   [old|new] [wing|cloth] [hold|trim]`. Wind, direction and sheet apply only if all three are given. The file name leaves out the sheet angle, so
