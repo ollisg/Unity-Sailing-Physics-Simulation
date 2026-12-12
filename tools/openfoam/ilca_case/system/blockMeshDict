@@ -1,34 +1,28 @@
 /*--------------------------------*- C++ -*----------------------------------*\
-| =========                 |                                                 |
-| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
-|  \\    /   O peration     | Version:  v2606                                 |
-|   \\  /    A nd           | Website:  www.openfoam.com                      |
-|    \\/     M anipulation  |                                                 |
+| OpenFOAM v2606: background block mesh. z = 0 (the waterline) is a block face, so every refinement level keeps it as a  |
+| cell face and the water starts exactly at the waterline (before 2026-12-12 it started up to 6 cm high and relaxed).    |
 \*---------------------------------------------------------------------------*/
-FoamFile
-{
-    version     2.0;
-    format      ascii;
-    class       dictionary;
-    object      blockMeshDict;
-}
-// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
-
+FoamFile { version 2.0; format ascii; class dictionary; object blockMeshDict; }
 scale 1;
 vertices
 (
     (-6 0 -4) (14 0 -4) (14 6 -4) (-6 6 -4)
-    (-6 0 2.5) (14 0 2.5) (14 6 2.5) (-6 6 2.5)
+    (-6 0  0) (14 0  0) (14 6  0) (-6 6  0)
+    (-6 0 2.4) (14 0 2.4) (14 6 2.4) (-6 6 2.4)
 );
-blocks ( hex (0 1 2 3 4 5 6 7) (50 15 16) simpleGrading (1 1 1) );
+blocks
+(
+    hex (0 1 2 3 4 5 6 7)   (50 15 10) simpleGrading (1 1 1)
+    hex (4 5 6 7 8 9 10 11) (50 15 6)  simpleGrading (1 1 1)
+);
 edges ();
 boundary
 (
-    atmosphere { type patch; faces ((4 5 6 7)); }
-    inlet      { type patch; faces ((0 4 7 3)); }
-    outlet     { type patch; faces ((1 2 6 5)); }
+    atmosphere { type patch; faces ((8 9 10 11)); }
+    inlet      { type patch; faces ((0 4 7 3) (4 8 11 7)); }
+    outlet     { type patch; faces ((1 2 6 5) (5 6 10 9)); }
     bottom     { type symmetryPlane; faces ((0 3 2 1)); }
-    side       { type symmetryPlane; faces ((3 7 6 2)); }
-    midPlane   { type symmetryPlane; faces ((0 1 5 4)); }
+    side       { type symmetryPlane; faces ((3 7 6 2) (7 11 10 6)); }
+    midPlane   { type symmetryPlane; faces ((0 1 5 4) (4 5 9 8)); }
 );
 mergePatchPairs ();

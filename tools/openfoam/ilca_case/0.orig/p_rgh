@@ -30,7 +30,9 @@ boundaryField
 
     outlet
     {
-        type            zeroGradient;
+        // the level is held at z = 0 by the pressure: without it the water drained slowly out of the domain
+        type            fixedValue;
+        value           uniform 0;
     }
 
     atmosphere
