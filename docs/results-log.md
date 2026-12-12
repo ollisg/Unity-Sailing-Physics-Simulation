@@ -1506,4 +1506,9 @@ because the medium one had already taken over 20 minutes in total; it was not ru
 - Two grids do not give a convergence order. For orders 1 and 2 the converged drag would be about 1220 and 1320 N
   (-25 % and -18 % from the tank); that is a bound, not a result. The coarse grid's -9 % was partly luck.
 - CFD friction did not change with the grid, so the factor of two under the ITTC line is from the wall treatment, not the grid.
+- **A coarser grid, 24,390 cells (background 38 x 11 x 11, about 20 cm at the hull, 130 s on 4 cores, 3205 iterations):**
+  pressure drag **1345 N (-16.9 % from the tank)**, vertical force +0.4 % of the weight, friction 256 N, window noise +-31 N.
+  Across the three grids the drag is 1345, 1466, 1402 N for 24k, 77k, 188k cells: not in order, spread +-4 % about 1404 N
+  (-13 %), about the size of the noise. At this speed on this hull, the coarsest grid is already within 4 % of the finest.
+  One hull and one speed; the ILCA, with its 9.5 cm draught, showed a 23 % grid effect.
 
