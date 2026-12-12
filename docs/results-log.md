@@ -1485,3 +1485,25 @@ turned about the centre of buoyancy. Forces are whole boat, the mean of the last
   2.5 m length on 0.6 m surface cells (4 per wavelength), a wrongly read tank pose at the lowest speed. A grid test at
   this speed is the next check; until then the table is not usable at Froude 0.2 and below, where drag is mostly friction.
 
+## 2026-12-12 Delft Sysser 1 at Froude 0.4: a second grid (the third was stopped)
+
+Same hull, pose, speed and settings; the background grid has 1.41 times more cells along each edge (73 x 21 x 22 against
+52 x 15 x 16), so every cell is 1.41 times smaller. The finest grid planned (about 620k cells) was stopped by the author
+because the medium one had already taken over 20 minutes in total; it was not run.
+
+| Delft, Froude 0.4, whole boat | 77,177 cells | 187,971 cells | Tank |
+| --- | --- | --- | --- |
+| Cell size at the hull | 15 cm | 10.6 cm | |
+| Time to settle (cores) | 160 s (4) | 772 s (8, 3233 iterations) | |
+| Pressure drag | 1466 N | 1402 N | 1619 N (residuary) |
+| Difference from the tank | -9.5 % | -13.4 % | |
+| Vertical force against the 92,330 N weight | +0.6 % | -2.0 % | |
+| Friction (not used) | 258 N | 255 N | 539 N (ITTC) |
+| Window noise on the drag | +-74 N | +-104 N | |
+
+- The drag fell 4 % with the finer grid: away from the tank, and by about the size of the noise. The ILCA's drag rose 23 %
+  from 5 to 2.5 cm cells. The two hulls do not converge the same way, so one grid factor cannot be carried between them.
+- Two grids do not give a convergence order. For orders 1 and 2 the converged drag would be about 1220 and 1320 N
+  (-25 % and -18 % from the tank); that is a bound, not a result. The coarse grid's -9 % was partly luck.
+- CFD friction did not change with the grid, so the factor of two under the ITTC line is from the wall treatment, not the grid.
+

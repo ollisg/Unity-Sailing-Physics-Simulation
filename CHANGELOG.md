@@ -2,6 +2,11 @@
 
 Modelling and benchmark changes, in the order they were made. Repository housekeeping is listed at the end.
 
+## 2026-12-12 OpenFOAM: a second grid on the Delft hull (offline, not in the sim)
+
+- Froude 0.4: 188k cells give 1402 N pressure drag against 1466 N on 77k (tank residuary 1619 N); the third grid was stopped as too slow.
+  `run_delft_speed.sh` takes grid and core options. No sim change; no Unity tests run.
+
 ## 2026-12-12 OpenFOAM on the Delft Sysser 1 at 10 m (offline, not in the sim)
 
 - `tools/openfoam/delft_case/`, `make_delft_stl.py`, `run_delft_speed.sh`. Froude 0.3, 0.4, 0.5 at the tank's pose, 77k cells, 3 to 8

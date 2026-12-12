@@ -74,6 +74,11 @@ show it. Model it as a smooth factor in Froude number, q(Fn) = R_CFD / R_tank, f
 Because wave pressure scales with the boat's size at equal Froude number, q learned at model scale carries to full size;
 it does not carry to friction, which scales with Reynolds number (the sim's friction is separate).
 
+**Grid error does not behave the same on both hulls (2026-12-12).** The ILCA's pressure drag rose 23 % from 5 to 2.5 cm
+cells; the Delft hull's at Froude 0.4 fell 4 % (1466 to 1402 N, 15 to 10.6 cm cells), about the size of the run-to-run
+noise, which moves it away from the tank (-9.5 to -13.4 %). The third grid (620k cells) was stopped as too slow. With
+two grids the converged value is only bounded (about 1220 to 1320 N for orders 1 and 2).
+
 **The error is not a straight line.** On the Delft hull at full size (coarse grid): -15, -9, +11 % at Froude 0.3, 0.4,
 0.5 suggested +13 points per 0.1; the line predicted -30 % at 0.2 and +22 % at 0.6, and the runs gave **+460 %** and
 **+11 %**. A pattern needs at least five speeds before it is fitted, and a stated theory for its shape: a smooth
@@ -107,7 +112,7 @@ the file's size and the force reading are right). The sim's Michell wave drag, f
 
 - Delft Froude 0.2: +223 N, not explained (candidates: the stern on a coarse grid, 4 cells per wavelength, the pose).
 - ILCA vertical force 33 % short at 6 kn (planing?), pitch moment unchecked on both hulls.
-- No second grid on the Delft hull; Froude 0.5 is noisy (+-6 %) and took 8 minutes to settle.
+- Delft has two grids at Froude 0.4 only (a third was stopped: the 188k-cell grid took 13 min); Froude 0.5 is noisy (+-6 %) and took 8 minutes to settle.
 - Wave making and viscous pressure are one number; a flat-wall run would split them.
 - The table is not in the sim. Sketch (untried): a CSV per boat (Froude, speed, drag, vertical force, moment, pose) read by
   `HullFaceForces` in place of the Michell table for boats that have one, friction left per face, a switch back to Michell.
