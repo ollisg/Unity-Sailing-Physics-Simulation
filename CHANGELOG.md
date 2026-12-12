@@ -2,6 +2,11 @@
 
 Modelling and benchmark changes, in the order they were made. Repository housekeeping is listed at the end.
 
+## 2026-12-12 Heel yaw moment and side force in the hull model (Delft table)
+
+- `HullFaceForces.heelAnglesDeg / heelYawMomentNm / heelSideForceN / heelRefSpeed`, set by the table's `# hull_heel_*` lines; none for other boats. Full-size keel-and-rudder tow: heeled side-force centre
+  error -0.42/-0.23/-0.40 to -0.35/-0.14/-0.21 m at 10/20/30°, side force 1.18/1.13/1.25 to 1.28/1.25/1.29 of the tank's. No ILCA test repeated. `docs/results-log.md`.
+
 ## 2026-12-12 OpenFOAM heeled drift tests on the bare Delft hull (offline, not in the sim)
 
 - `run_delft_drift.sh` and `make_delft_stl.py` take a heel. 20 and 30 degrees, Froude 0.3: the hull's slant couple per degree is unchanged by heel (563 to 687 against 607 to 632 N m), but a heeled hull

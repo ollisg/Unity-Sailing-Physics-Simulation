@@ -88,6 +88,9 @@ def main():
         f.write('# lift_n, pitch_nm: dynamic vertical force (N, + up) and bow-up moment (N m, about the waterline at mid length) that put the hull at the tank pose (make_force_table.py).\n')
         f.write('# hull_side_lift_scale=0.54   (the bare hull\'s yaw couple in OpenFOAM drift runs, Froude 0.3, 4 to 12 degrees, against the slender-body theory)\n')
         f.write('# hull_side_force_coeff=0.14  (its net side force as a lift coefficient on wet length x draught; the theory gives almost none). docs/results-log.md, 2026-12-12\n')
+        f.write('# hull_heel_yaw_moment_nm=0:0,20:789,30:1365   (a heeled bare hull\'s own yaw moment with no slant, bow to the high side, Froude 0.3 = 2.973 m/s; OpenFOAM, docs/results-log.md 2026-12-12)\n')
+        f.write('# hull_heel_side_force_n=0:0,20:295,30:196   (its side force to the high side)\n')
+        f.write('# hull_heel_ref_speed_ms=2.973\n')
         f.write('speed_ms,drag_n,lift_n,pitch_nm,cfd_n,tank_n,factor,noise_n,lift_cfd_n,pitch_cfd_nm\n')
         for r in rows:
             f.write(f'{r[0]:.3f},{r[1]:.1f},{r[2]:.0f},{r[3]:.0f},{r[4]:.1f},{r[5]:.1f},{r[6]:.3f},{r[7]:.1f},{r[8]:.0f},{r[9]:.0f}\n')

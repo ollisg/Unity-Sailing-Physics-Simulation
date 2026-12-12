@@ -98,6 +98,15 @@ public class HullFaceForces : MonoBehaviour
              "from sliding (the force is square to the hull, the drag is its part along the flow).")]
     [Min(0f)] public float sideForceCoeff;
 
+    [Tooltip("A heeled hull turns its bow towards the high side with no slant at all, and pushes to the high side (CFD, bare Delft hull: " +
+             "789 N·m and 295 N at 20°, 1365 N·m and 196 N at 30°, Froude 0.3). Heel angle -> yaw moment (N·m, + = bow to the high side) and " +
+             "side force (N, + = to the high side) at the reference speed, scaled with the speed squared. A Force Table sets them with " +
+             "'# hull_heel_yaw_moment_nm=0:0,20:789,30:1365', '# hull_heel_side_force_n=0:0,20:295,30:196' and '# hull_heel_ref_speed_ms=2.973'.")]
+    public float[] heelAnglesDeg = new float[0];
+    public float[] heelYawMomentNm = new float[0];
+    public float[] heelSideForceN = new float[0];
+    [Min(0.1f)] public float heelRefSpeed = 3f;
+
     [Header("Slender-body lift (theory)")]
     [Tooltip("Up and down: planing lift, and pitch and heave damping at speed. Off (2026-12-08): with the free surface " +
              "taken as a rigid wall this term's pitch moment is destabilising, and at 15 to 18 kn the boat dived 4 to 5° bow " +
@@ -129,6 +138,8 @@ public class HullFaceForces : MonoBehaviour
     public bool Ready { get; private set; }
     /// <summary>The hull's net side force from Side Force Coefficient this step (N, along the hull's side axis).</summary>
     public float SideForceN { get; private set; }
+    /// <summary>The hull's own yaw moment from heel this step (N·m about up, + = bow towards the high side).</summary>
+    public float HeelYawNm { get; private set; }
 
     Rigidbody _rb;
     HullBuoyancy _hull;
@@ -218,6 +229,32 @@ public class HullFaceForces : MonoBehaviour
         Ready = true;
     }
 
+    /// <summary>Reads 'key=a:b,c:d,...' into the two arrays (angle, value); a line without the key leaves them alone.</summary>
+    static void ReadTablePairs(string line, string key, ref float[] xs, ref float[] ys)
+    {
+        int i = line.IndexOf(key, System.StringComparison.Ordinal);
+        if (i < 0) return;
+        string rest = line.Substring(i + key.Length).Trim();
+        int sp = rest.IndexOf(' '); if (sp > 0) rest = rest.Substring(0, sp);
+        var a = new List<float>(); var b = new List<float>();
+        foreach (string pair in rest.Split(','))
+        {
+            string[] ab = pair.Split(':');
+            if (ab.Length == 2 && float.TryParse(ab[0], NumberStyles.Float, CultureInfo.InvariantCulture, out float x) &&
+                float.TryParse(ab[1], NumberStyles.Float, CultureInfo.InvariantCulture, out float y)) { a.Add(x); b.Add(y); }
+        }
+        if (a.Count >= 2) { xs = a.ToArray(); ys = b.ToArray(); }
+    }
+
+    static float Pairs(float[] xs, float[] ys, float x)
+    {
+        if (xs == null || ys == null || xs.Length < 2 || ys.Length != xs.Length) return 0f;
+        if (x <= xs[0]) return ys[0];
+        for (int i = 1; i < xs.Length; i++)
+            if (x <= xs[i]) return Mathf.Lerp(ys[i - 1], ys[i], (x - xs[i - 1]) / Mathf.Max(xs[i] - xs[i - 1], 1e-6f));
+        return ys[ys.Length - 1];
+    }
+
     static void ReadTableSetting(string line, string key, ref float value)
     {
         int i = line.IndexOf(key, System.StringComparison.Ordinal);
@@ -234,7 +271,14 @@ public class HullFaceForces : MonoBehaviour
         foreach (string line in forceTable.text.Split('\n'))
         {
             string s = line.Trim();
-            if (s.Length > 0 && s[0] == '#') { ReadTableSetting(s, "hull_side_lift_scale=", ref sideLiftScale); ReadTableSetting(s, "hull_side_force_coeff=", ref sideForceCoeff); continue; }
+            if (s.Length > 0 && s[0] == '#')
+            {
+                ReadTableSetting(s, "hull_side_lift_scale=", ref sideLiftScale); ReadTableSetting(s, "hull_side_force_coeff=", ref sideForceCoeff);
+                ReadTableSetting(s, "hull_heel_ref_speed_ms=", ref heelRefSpeed);
+                ReadTablePairs(s, "hull_heel_yaw_moment_nm=", ref heelAnglesDeg, ref heelYawMomentNm);
+                ReadTablePairs(s, "hull_heel_side_force_n=", ref heelAnglesDeg, ref heelSideForceN);
+                continue;
+            }
             if (s.Length == 0 || char.IsLetter(s[0])) continue;
             string[] p = s.Split(',');
             if (p.Length >= 2 && float.TryParse(p[0], NumberStyles.Float, CultureInfo.InvariantCulture, out float u) &&
@@ -451,6 +495,27 @@ public class HullFaceForces : MonoBehaviour
             Vector3 fs = ya * fy;
             F += fs; T += Vector3.Cross(cw - com, fs);
             SideForceN = fy;
+        }
+
+        // ---- a heeled hull's own yaw moment and side force, with no slant (CFD, bare Delft hull; empty tables: none)
+        HeelYawNm = 0f;
+        if (heelAnglesDeg.Length >= 2 && Mathf.Abs(U) > 0.1f)
+        {
+            float sinHeel = Vector3.Dot(Vector3.up, ya);                   // + when the starboard side is the high one
+            float heelDeg = Mathf.Asin(Mathf.Clamp(Mathf.Abs(sinHeel), 0f, 1f)) * Mathf.Rad2Deg;
+            Vector3 high = Vector3.ProjectOnPlane(ya, Vector3.up) * Mathf.Sign(sinHeel);
+            if (heelDeg > 0.05f && high.sqrMagnitude > 1e-6f)
+            {
+                high.Normalize();
+                float k = (U * U) / (heelRefSpeed * heelRefSpeed);
+                float m = Pairs(heelAnglesDeg, heelYawMomentNm, heelDeg) * k, fh = Pairs(heelAnglesDeg, heelSideForceN, heelDeg) * k;
+                // the yaw that swings the bow (xa, forward) towards the high side
+                float turn = Mathf.Sign(Vector3.Dot(Vector3.Cross(Vector3.up, xa) * sgn, high));
+                T += Vector3.up * (turn * m);
+                Vector3 fs = high * fh;
+                F += fs; T += Vector3.Cross(cw - com, fs);
+                HeelYawNm = turn * m;
+            }
         }
 
         _rb.AddForce(F);
