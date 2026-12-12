@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Globalization;
 using System.Text;
 using UnityEngine;
 
@@ -75,6 +76,17 @@ public class HullFaceForces : MonoBehaviour
              "not stop the trimmed tables running away (69.6 %).")]
     public bool dryTransom = false;
 
+    [Header("Offline table in place of Michell (CFD, corrected to tank data)")]
+    [Tooltip("Optional CSV of the hull's water forces against speed (columns: speed in m/s, pressure drag along the hull in N, " +
+             "then optionally dynamic lift in N (+ up) and bow-up pitch moment in N·m about the waterline at the hull's origin; " +
+             "lines starting with # or a letter are skipped), from tools/openfoam and docs/openfoam-method.md. The drag replaces " +
+             "the Michell wave-making table, so it holds what Michell stands for: wave making and viscous pressure together; " +
+             "friction stays per face. Lift and moment replace the thin-ship vertical force and trim moment. Below the first " +
+             "speed they fall with the square of the speed; above the last, the drag scales the Michell table to meet it and " +
+             "lift and moment are held. Empty: Michell and thin-ship, as before (2026-12-12). Set by Hull Buoyancy, which Boat " +
+             "Identity feeds from the Boat Settings asset.")]
+    public TextAsset forceTable;
+
     [Header("Slender-body lift (theory)")]
     [Tooltip("Up and down: planing lift, and pitch and heave damping at speed. Off (2026-12-08): with the free surface " +
              "taken as a rigid wall this term's pitch moment is destabilising, and at 15 to 18 kn the boat dived 4 to 5° bow " +
@@ -115,6 +127,7 @@ public class HullFaceForces : MonoBehaviour
     /// out. At rest the Laser hull floats about 0.7° bow up.</summary>
     static readonly float[] TrimsDeg = { -1f, 0f, 1f, 2f, 3f, 4.5f };
     float _waterline, _restWetted;
+    bool _liftFromTable;
     float[] _sMin, _sMax, _dMax, _aSum;
     Vector3[] _cSum;
 
@@ -155,6 +168,7 @@ public class HullFaceForces : MonoBehaviour
                           0f, waterline - wl);
             summary[k] = thin.Summary + $", transom {thin.TransomDepth * 100f:F1} cm deep"; wet[k] = thin.WetArea;
         });
+        if (forceTable != null) ApplyForceTable();
         _trimIndex0 = trimFeedback ? System.Array.IndexOf(TrimsDeg, 0f) : 0;
         int k0 = _trimIndex0;
         var log = new StringBuilder($"HullFaceForces (general hull model): thin-ship flow from the hull mesh, {summary[k0]}; " +
@@ -189,6 +203,59 @@ public class HullFaceForces : MonoBehaviour
         Debug.Log(log.ToString(), this);
         _restWetted = wet[k0];
         Ready = true;
+    }
+
+    /// <summary>Replaces the Michell wave-making table with the CSV's pressure drag against speed (see Force Table).</summary>
+    void ApplyForceTable()
+    {
+        var us = new List<float>(); var rs = new List<float>(); var ls = new List<float>(); var ms = new List<float>();
+        foreach (string line in forceTable.text.Split('\n'))
+        {
+            string s = line.Trim();
+            if (s.Length == 0 || s[0] == '#' || char.IsLetter(s[0])) continue;
+            string[] p = s.Split(',');
+            if (p.Length >= 2 && float.TryParse(p[0], NumberStyles.Float, CultureInfo.InvariantCulture, out float u) &&
+                float.TryParse(p[1], NumberStyles.Float, CultureInfo.InvariantCulture, out float r) && (us.Count == 0 || u > us[us.Count - 1]))
+            {
+                us.Add(u); rs.Add(Mathf.Max(0f, r));
+                float lf = 0f, mo = 0f;
+                if (p.Length >= 4 && float.TryParse(p[2], NumberStyles.Float, CultureInfo.InvariantCulture, out lf) &&
+                    float.TryParse(p[3], NumberStyles.Float, CultureInfo.InvariantCulture, out mo)) { ls.Add(lf); ms.Add(mo); }
+            }
+        }
+        if (us.Count < 2) { Debug.LogWarning($"HullFaceForces: {forceTable.name} has fewer than two usable lines; Michell is kept.", this); return; }
+        float uFirst = us[0], uLast = us[us.Count - 1];
+        bool hasLift = ls.Count == us.Count;
+        _liftFromTable = hasLift;
+        for (int k = 0; k < _wave.Length; k++)
+        {
+            float michellLast = Mathf.Max(Table(_wave[k], uLast), 1f);
+            for (int i = 0; i < _speeds.Length; i++)
+            {
+                float u = _speeds[i], r;
+                if (u <= 0f) r = 0f;
+                else if (u < uFirst) r = rs[0] * (u / uFirst) * (u / uFirst);
+                else if (u > uLast) r = rs[rs.Count - 1] * _wave[k][i] / michellLast;
+                else
+                {
+                    int j = 0; while (j < us.Count - 2 && u > us[j + 1]) j++;
+                    r = Mathf.Lerp(rs[j], rs[j + 1], (u - us[j]) / (us[j + 1] - us[j]));
+                }
+                _wave[k][i] = r;
+            }
+            if (!hasLift) continue;
+            for (int i = 0; i < _speeds.Length; i++)
+            {
+                float u = _speeds[i];
+                if (u <= 0f) { _lift[k][i] = 0f; _pitch[k][i] = 0f; continue; }
+                if (u < uFirst) { float q = (u / uFirst) * (u / uFirst); _lift[k][i] = ls[0] * q; _pitch[k][i] = ms[0] * q; continue; }
+                if (u >= uLast) { _lift[k][i] = ls[ls.Count - 1]; _pitch[k][i] = ms[ms.Count - 1]; continue; }
+                int j = 0; while (j < us.Count - 2 && u > us[j + 1]) j++;
+                float t = (u - us[j]) / (us[j + 1] - us[j]);
+                _lift[k][i] = Mathf.Lerp(ls[j], ls[j + 1], t); _pitch[k][i] = Mathf.Lerp(ms[j], ms[j + 1], t);
+            }
+        }
+        Debug.Log($"HullFaceForces: wave drag{(hasLift ? ", lift and pitch moment" : "")} from {forceTable.name} ({us.Count} speeds, {uFirst:F2} to {uLast:F2} m/s) in place of Michell{(hasLift ? " and the thin-ship tables" : "")}.", this);
     }
 
     // a table read at this speed and trim (degrees bow up from rest; clamped to the trims worked out)
@@ -292,6 +359,9 @@ public class HullFaceForces : MonoBehaviour
                 Vector3 z = Vector3.ProjectOnPlane(_hull.WaterPlaneNormal, xa);
                 if (z.sqrMagnitude > 1e-6f) zl = z.normalized;
             }
+            // a table's lift is the vertical force of the flow (CFD, pressure on the hull held in the water's frame): along the
+            // water's normal, not square to the hull's axis, or a downward lift at 3° of trim would push the hull forward
+            if (_liftFromTable) zl = _hull.WaterPlaneNormal;
             Vector3 fl = zl * waveLiftN;
             F += fl; T += Vector3.Cross(at - com, fl) + Vector3.Cross(xa, zl) * waveTrimNm;
         }

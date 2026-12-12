@@ -26,6 +26,8 @@ Docs: `docs/design-principles.md` (the aims: general physics before a Laser matc
 - One boat Rigidbody, 0.02 s step. Script order (attributes only): BoomRig -200, SailCloth -150, BoatMassModel -100,
   HullBuoyancy -50, BoatIdentity -45 (Awake only), FoilForces -40, Windage -35, HullHydrodynamics -30, HullFaceForces -28, SeabedContact -20,
   RigWaterContact 0, MenuBoatHold 9000 (start menu only), AddedMass 10000 (last). Seabed -300.
+- Hull Force Table (2026-12-12; BoatSettings, `Resources/HullTables`): a boat's own wave drag, lift and pitch moment against speed from OpenFOAM and the tank,
+  in place of Michell and thin-ship; the Delft boat has one (tow force within 5 %, a calibration), the ILCA none.
 - Hull Model (SimulationSettings): General (default since 2026-12-08, author's choice: from the mesh and thin-ship
   theory, any hull; bow up 1° early at 5 to 7 kn; `hydrodynamics.md` §7) or Tank (Laser tank data, kept for comparison).
 - All-up 167 kg (80 kg sailor, 5 kg clothing). Depowering: sheet, Flat (E / Q), Twist (C / Z). Windage is modelled.

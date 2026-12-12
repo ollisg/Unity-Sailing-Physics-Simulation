@@ -69,6 +69,9 @@ public class BoatSettings : ScriptableObject
     public GameObject prefab;
     [Tooltip("Height above the waterline the menu camera looks at (m): about the middle of the mast.")]
     public float menuLookHeight = 1f;
+    [Tooltip("Optional CSV of the hull's pressure drag against speed (docs/openfoam-method.md), read by the General hull model " +
+             "in place of Michell's wave drag. Empty: Michell.")]
+    public TextAsset hullForceTable;
     [Tooltip("Why this boat cannot race or free sail, shown in the menu. Empty: it can, if its prefab sails.")]
     public string cannotSail;
 

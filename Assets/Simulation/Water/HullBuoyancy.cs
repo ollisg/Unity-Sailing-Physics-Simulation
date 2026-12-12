@@ -45,6 +45,9 @@ public class HullBuoyancy : MonoBehaviour, GerstnerWaveController.IFoamEmitter, 
     [Tooltip("Tank: HullHydrodynamics from the Laser's tank data. General: HullFaceForces from the hull mesh (plane mode). " +
              "Set from SimulationSettings at Play.")]
     public HullModel hullModel = HullModel.General;
+    [Tooltip("Optional CSV of pressure drag against speed for the General hull model, in place of Michell's wave drag " +
+             "(HullFaceForces > Force Table). Boat Identity sets it from the boat's settings asset.")]
+    public TextAsset hullForceTable;
     /// <summary>The general hull model is in charge of the moving-water forces (needs plane mode and hydrodynamics).</summary>
     public bool GeneralHull => hullModel == HullModel.General && useHydrodynamics && mode == BuoyancyMode.Plane;
     [Tooltip("Optional. If empty, Resources/SimulationSettings is used when it exists. Its values (sail model, buoyancy mode and grid) replace the ones on the boat when Play starts.")]
@@ -167,7 +170,7 @@ public class HullBuoyancy : MonoBehaviour, GerstnerWaveController.IFoamEmitter, 
 
         BuildPlaneGeometry();
         if (useHydrodynamics && GetComponent<HullHydrodynamics>() == null) gameObject.AddComponent<HullHydrodynamics>();
-        if (GeneralHull && GetComponent<HullFaceForces>() == null) gameObject.AddComponent<HullFaceForces>();
+        if (GeneralHull && GetComponent<HullFaceForces>() == null) gameObject.AddComponent<HullFaceForces>().forceTable = hullForceTable;
         if (hullModel == HullModel.General && !GeneralHull)
             Debug.LogWarning("HullBuoyancy: the General hull model needs plane buoyancy mode and Use Hydrodynamics; using the tank model.", this);
         float weight = _rb.mass * Physics.gravity.magnitude;
