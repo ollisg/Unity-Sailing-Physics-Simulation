@@ -45,6 +45,12 @@ public static class BoatCatalog
             case BoatTest.Tack: return Suite("Tack", "Tacks in flat water and waves", "5 min", false, TestCategory.Tack);
             case BoatTest.SpeedVariants: return Suite("Speed variants", "Speed legs with one thing changed at a time", "12 min", false, TestCategory.SpeedVariants);
             case BoatTest.BothBuoyancyModes: return Suite("Both buoyancy modes", "Hydrostatics with columns and with plane", "2.5 min", false, TestCategory.BuoyancyModes);
+            case BoatTest.YachtSpeed:
+                return new Test { name = "Speed legs", detail = "Sailed by an automatic helm at 10 and 15 kn of wind, 45 to 150 degrees to it; not graded",
+                                  time = "14 min", sailsTheBoat = true, start = (hull, _) => YachtTest.Launch(hull, false) };
+            case BoatTest.YachtTurning:
+                return new Test { name = "Turning", detail = "Rudder put over from a steady beam reach: time to turn, speed lost, radius; not graded",
+                                  time = "9 min", sailsTheBoat = true, start = (hull, _) => YachtTest.Launch(hull, true) };
             case BoatTest.DelftTowFullSize:
                 return new Test { name = "Tow the bare hull", detail = "This boat at its size, upright, against the tank's runs scaled up",
                                   time = "4.5 min", start = (_, boat) => DsyhsTowTest.Launch(boat, false) };
