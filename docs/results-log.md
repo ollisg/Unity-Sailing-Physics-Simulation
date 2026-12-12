@@ -1431,4 +1431,11 @@ drag and the vertical force change by under 1 % and 2 %.
   not known) or the missing planing lift are candidates.
 - The hull file is the sim's 604-triangle physics hull; its small defects at the bow and stern tips (above the water)
   did not stop the grid from building (checkMesh passed on both grids).
+- **Still-water check (same hull file, pose and coarse grid, 0.1 m/s, step limit 0.01 s):** vertical force 1867 to 1887 N
+  against 1805 N of buoyancy for the posed hull (+3 to +4 %), drag -2 N, water level held to 0.5 mm. So the hull's size
+  and volume in OpenFOAM and the force reading are right, and the 500 N shortfall at 6 kn is in the flow at speed or in
+  the pose, not in the file's scale. At 6 kn the flow adds about -800 N of suction (1056 N against 1860 N still), where
+  balance with the weight would need about -290 N. The panel method also gives hundreds of newtons of suction on this
+  hull; the real boat at 6 to 7 kn starts to plane and rises, which a fixed pose and these grids may not reproduce.
+  (A first still-water run diverged: the solver's step limit of 1 s is far too long for surface waves at 0.1 m/s.)
 
