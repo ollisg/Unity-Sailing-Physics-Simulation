@@ -5,7 +5,7 @@ Modelling and benchmark changes, in the order they were made. Repository houseke
 ## 2026-12-12 OpenFOAM on the Delft Sysser 1 at 10 m (offline, not in the sim)
 
 - `tools/openfoam/delft_case/`, `make_delft_stl.py`, `run_delft_speed.sh`. Froude 0.3, 0.4, 0.5 at the tank's pose, 77k cells, 3 to 8
-  minutes each: pressure drag -15, -9, +11 % against the tank's residuary; vertical force within 8 % of the weight. Nothing in the
+  minutes each: pressure drag -15, -9, +11 % against the tank's residuary (+11 % at 0.6; +223 N at 0.2, not understood); vertical force within 8 % of the weight. Nothing in the
   sim changed; no Unity tests run. Details in `docs/results-log.md`.
 
 ## 2026-12-12 OpenFOAM on the ILCA: grid aligned with the waterline, stop-when-settled runner (offline, not in the sim)

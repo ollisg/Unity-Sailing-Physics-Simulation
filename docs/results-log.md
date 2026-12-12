@@ -1469,4 +1469,19 @@ turned about the centre of buoyancy. Forces are whole boat, the mean of the last
 - The pressure drag combines wave making and viscous pressure (form drag); they are not separated. A run with the water
   surface replaced by a flat wall would give the viscous part alone (not done).
 - One grid per speed; Froude 0.5 settled slowly and its noise is large (+-6 %). No second grid, no pitch-moment check.
+- **Froude 0.2 and 0.6 added (same grid, 77,562 and 77,297 cells; settled in 1526 and 1140 iterations, 190 s and 140 s):**
+
+| Froude | 0.2 | 0.3 | 0.4 | 0.5 | 0.6 |
+| --- | --- | --- | --- | --- | --- |
+| Pressure drag, CFD / tank residuary (N) | 271 / 48 | 236 / 277 | 1466 / 1619 | 7592 / 6830 | 12029 / 10883 |
+| Difference | +460 % | -15 % | -9 % | +11 % | +11 % |
+| Total with the tank's ITTC friction, against the tank | +118 % | -7 % | -7 % | +10 % | +9 % |
+| Vertical force against the weight | -1.4 % | -2.2 % | +0.6 % | +7.7 % | +5.6 % |
+
+- **A straight line through the errors at 0.3, 0.4, 0.5 (written down before these two runs) predicted -30 % at Froude 0.2
+  and +22 % at 0.6. The runs gave +460 % (+223 N) and +11 %: the pattern did not hold,** and the low speed fails
+  in the other direction. At Froude 0.2 the CFD pressure drag (271 N) is larger than the friction (140 N), which a clean hull
+  does not have; the cause is not found. Candidates: the stern (a wet transom or the coarse grid's cells there), waves of
+  2.5 m length on 0.6 m surface cells (4 per wavelength), a wrongly read tank pose at the lowest speed. A grid test at
+  this speed is the next check; until then the table is not usable at Froude 0.2 and below, where drag is mostly friction.
 
