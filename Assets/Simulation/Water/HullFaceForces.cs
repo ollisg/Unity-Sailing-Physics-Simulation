@@ -87,6 +87,17 @@ public class HullFaceForces : MonoBehaviour
              "Identity feeds from the Boat Settings asset.")]
     public TextAsset forceTable;
 
+    [Header("Hull side force from CFD (a boat's own table sets these)")]
+    [Tooltip("Scales the slender-body side force and its Munk couple (Side Lift below). 1 = the theory as it was. OpenFOAM drift runs of the " +
+             "bare Delft hull gave 0.54 of the theory's couple (docs/results-log.md, 2026-12-12). A Force Table can set it with a line " +
+             "'# hull_side_lift_scale=0.54'.")]
+    [Min(0f)] public float sideLiftScale = 1f;
+    [Tooltip("Net side force of the hull sliding sideways, as a lift coefficient: F = C ½ρ U v A against the sideways velocity v, A = wet length x " +
+             "draught. The slender-body theory leaves almost none; the CFD drift runs gave about 0.14 for the Delft hull. 0 = off. A Force " +
+             "Table can set it with '# hull_side_force_coeff=0.14'. Acts at the centre of the wet faces, so it also gives the hull's drag " +
+             "from sliding (the force is square to the hull, the drag is its part along the flow).")]
+    [Min(0f)] public float sideForceCoeff;
+
     [Header("Slender-body lift (theory)")]
     [Tooltip("Up and down: planing lift, and pitch and heave damping at speed. Off (2026-12-08): with the free surface " +
              "taken as a rigid wall this term's pitch moment is destabilising, and at 15 to 18 kn the boat dived 4 to 5° bow " +
@@ -116,6 +127,8 @@ public class HullFaceForces : MonoBehaviour
     /// <summary>Turning moment of the slender-body side force (N·m, about world up): the hull at leeway.</summary>
     public float SideLiftYawMoment => sideLiftYawNm;
     public bool Ready { get; private set; }
+    /// <summary>The hull's net side force from Side Force Coefficient this step (N, along the hull's side axis).</summary>
+    public float SideForceN { get; private set; }
 
     Rigidbody _rb;
     HullBuoyancy _hull;
@@ -205,6 +218,15 @@ public class HullFaceForces : MonoBehaviour
         Ready = true;
     }
 
+    static void ReadTableSetting(string line, string key, ref float value)
+    {
+        int i = line.IndexOf(key, System.StringComparison.Ordinal);
+        if (i < 0) return;
+        string rest = line.Substring(i + key.Length).Trim();
+        int j = 0; while (j < rest.Length && (char.IsDigit(rest[j]) || rest[j] == '.' || rest[j] == '-')) j++;
+        if (j > 0 && float.TryParse(rest.Substring(0, j), NumberStyles.Float, CultureInfo.InvariantCulture, out float v)) value = v;
+    }
+
     /// <summary>Replaces the Michell wave-making table with the CSV's pressure drag against speed (see Force Table).</summary>
     void ApplyForceTable()
     {
@@ -212,7 +234,8 @@ public class HullFaceForces : MonoBehaviour
         foreach (string line in forceTable.text.Split('\n'))
         {
             string s = line.Trim();
-            if (s.Length == 0 || s[0] == '#' || char.IsLetter(s[0])) continue;
+            if (s.Length > 0 && s[0] == '#') { ReadTableSetting(s, "hull_side_lift_scale=", ref sideLiftScale); ReadTableSetting(s, "hull_side_force_coeff=", ref sideForceCoeff); continue; }
+            if (s.Length == 0 || char.IsLetter(s[0])) continue;
             string[] p = s.Split(',');
             if (p.Length >= 2 && float.TryParse(p[0], NumberStyles.Float, CultureInfo.InvariantCulture, out float u) &&
                 float.TryParse(p[1], NumberStyles.Float, CultureInfo.InvariantCulture, out float r) && (us.Count == 0 || u > us[us.Count - 1]))
@@ -291,11 +314,11 @@ public class HullFaceForces : MonoBehaviour
         Vector3 xa = _hull.HullForward, ya = _hull.HullSide, za = _hull.HullUp;
 
         // length of the wet hull and the speed along it
-        float x0 = float.MaxValue, x1 = float.MinValue; Vector3 cw = Vector3.zero;
+        float x0 = float.MaxValue, x1 = float.MinValue, deepest = 0f; Vector3 cw = Vector3.zero;
         foreach (var f in _faces)
         {
             float x = Vector3.Dot(f.centre - com, xa);
-            x0 = Mathf.Min(x0, x); x1 = Mathf.Max(x1, x);
+            x0 = Mathf.Min(x0, x); x1 = Mathf.Max(x1, x); deepest = Mathf.Max(deepest, f.depth);
             cw += f.centre * f.area; wettedArea += f.area;
         }
         cw /= Mathf.Max(wettedArea, 1e-6f);
@@ -408,7 +431,7 @@ public class HullFaceForces : MonoBehaviour
                     }
                     if (sideLift)
                     {
-                        float q = my * Vector3.Dot(vel, ya), fy = speed * (qy - q);
+                        float q = my * Vector3.Dot(vel, ya), fy = sideLiftScale * speed * (qy - q);
                         qy = q;
                         Vector3 fs = ya * fy;
                         F += fs; T += Vector3.Cross(c - com, fs);
@@ -417,6 +440,17 @@ public class HullFaceForces : MonoBehaviour
                     }
                 }
             }
+        }
+
+        // ---- the hull's net side force sliding sideways (from CFD drift runs; off with a coefficient of 0)
+        SideForceN = 0f;
+        if (sideForceCoeff > 0f && Mathf.Abs(U) > 0.1f)
+        {
+            float vSide = Vector3.Dot(vRel, ya);
+            float fy = -sideForceCoeff * half * Mathf.Abs(U) * vSide * wetLength * deepest;
+            Vector3 fs = ya * fy;
+            F += fs; T += Vector3.Cross(cw - com, fs);
+            SideForceN = fy;
         }
 
         _rb.AddForce(F);
