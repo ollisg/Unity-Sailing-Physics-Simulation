@@ -1567,3 +1567,27 @@ sim minus tank (mm, + = sim further forward), over the runs where the tank's sid
 - Not tested: full size (flag 6), the ILCA's weather helm (4.3° against 3.3°), any change to the model. Drag, leeway drag and foil drag unchanged
   (tow force mean difference 74.5 % against 74.4 % at model scale; the hull force table is for the full-size boat only).
 
+## 2026-12-12 Drift tests in OpenFOAM: the bare Delft hull at a slant (what a turn asks of the hull)
+
+`tools/openfoam/run_delft_drift.sh`: the whole bare hull (no symmetry cut, 155,000 cells, coarse grid as the straight runs, 8 cores, 4.5 to 7 min each) at
+Froude 0.3 (2.97 m/s, 10 m hull, sea water) in the tank's pose for that speed, turned 0, 4, 8 and 12 degrees to the flow, upright. Forces on the whole
+hull, last 20 % of each run; the yaw moment Mz is about the vertical axis through mid length. A turn needs this because each part of a turning
+hull meets the water at its own slant, which the sim's per-face model already computes (so drift data set its coefficients).
+
+| Slant | Drag, pressure part | Side force | Yaw moment Mz | Sim's slender-body couple (about the centre of mass) | Sim's side force |
+| --- | --- | --- | --- | --- | --- |
+| 0° | 233 N (the half-hull run gave 236) | about 0 | about 0 | 0 | 0 |
+| 4° | 271 N | -314 N | 2479 N m | 4644 N m | -23 N |
+| 8° | 355 N | -696 N | 5056 N m | 9265 N m | -45 N |
+| 12° | 454 N | -1137 N | 7288 N m | 13842 N m | -67 N |
+
+- Side force and yaw moment grow almost in proportion to the slant (moment 620, 632, 607 N m per degree; side force 79, 87, 95 N per degree); the drag
+  rise is about 1.9 to 2.4 N per degree squared at 4 and 8 degrees, less at 12.
+- **The sim's hull couple is about twice the CFD's** for the bare hull (CFD 53 to 55 % of it at all three slants), and **the CFD hull side force is
+  14 times the sim's** (the sim's slender-body marching leaves only the momentum that flows off the transom). The CFD moment's sign is the Munk one:
+  it turns the hull further across the flow. This agrees with the tank's keel-and-rudder runs wanting about half the hull's couple when heeled; upright they wanted
+  almost none (with a keel the hull's share seems to be shed; not shown by these bare-hull runs).
+- Noise (window half-range): drag 14 to 51 N, side force 83 to 133 N (about 10 to 35 %), moment 92 to 296 N m. One grid, one speed, upright, bare hull.
+  `tools/openfoam/sim_hull_couple.py` gives the sim's numbers (the sim's own side force and couple were not read from a Unity run).
+- Not done: the keel and rudder in the grid (needs cells near 4 cm on the rudder; about 400k to 500k cells), heel, other speeds, rotation.
+
