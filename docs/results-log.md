@@ -1659,3 +1659,16 @@ keel-and-rudder tow again (flag 4, 63 runs), against the run before the heel ter
 - Remaining gaps: upright centre +0.54 m (the keel sheds the hull's couple, not in the bare-hull CFD), heeled centre -0.14 to -0.35 m, heeled side force +25 to +29 %, leeway-drag excess (+27 and +38 % tow force at 0 and 30° heel).
 - Not repeated: the ILCA tests (no table).
 
+## 2026-12-12 A first sailing Delft yacht in the sim (free sail by hand, 8 and 14 kn)
+
+Built by `DelftYachtBuilder` (`docs/boats.md`); it floats at its waterline, shows in the start menu (hull 13.35 m long, 3.66 m beam) and sails in a free sail in open water. Checked by hand only, in Unity:
+
+- **Wind 7.9 kn, close-hauled (true wind angle 35 to 40 degrees), mainsail sheeted to 18 degrees:** sail drive 190 to 250 N and side force 430 to 490 N, speed 0.7 to 0.8 kn, heel 1 to 4 degrees,
+  leeway 40 to 90 degrees. Slow: the keel makes little side force at that speed, so the boat slides while it accelerates.
+- **14 kn:** drive about 1000 N, side force 1000 to 1200 N, speed 1.0 kn, heel -8 to -1 degrees; steering by keys was not good enough to hold a course, so no steady speed was reached.
+  With the keys the rig is stiff (a 9.4 t hull with 3.6 t of keel). Auto-trim ON left the sheet at 0 degrees; off, W eases and S pulls (the HUD says "W / S").
+- **Not done:** no speed or turning test (the speed and tack tests need a sailor and the test sailor's steering for a dinghy), no check of the rig's position against the keel's centre
+  (weather helm), no mass or centre-of-gravity check against the DSYHS stability data, no race. The ILCA tests were not repeated (the ILCA prefab and code are unchanged except for the earlier table fields).
+- Two input pitfalls met: a key held while the Game view had no focus stayed down in Unity's input (the rudder sat at -35 degrees until D and A were pressed once), and the Inspector's Wind Speed field
+  needs a triple-click before typing (a double-click appended "14" to 7.93 and gave 148 kn, which threw the boat).
+

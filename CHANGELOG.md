@@ -2,6 +2,12 @@
 
 Modelling and benchmark changes, in the order they were made. Repository housekeeping is listed at the end.
 
+## 2026-12-12 A first sailing Delft yacht (new boat in the menu)
+
+- `Boat/Editor/DelftYachtBuilder.cs` (menu `Tools > Boat > Boats > Build Delft Sysser 1 Sailing`) makes `Delft Sysser 1 Sailing.prefab` and its settings asset from the Delft hull, the standard keel
+  and rudder and the ILCA's rig scaled 2.3 times; `PrefabDump.cs` lists a prefab's parts. Masses, rig and its position are assumed. Free sail by hand in 8 and 14 kn: it floats and sails slowly; no speed
+  or turning test yet. The ILCA and the towed Delft Sysser 1 are unchanged. No grades; no tests run. `docs/boats.md`, `docs/results-log.md`.
+
 ## 2026-12-12 Heel yaw moment and side force in the hull model (Delft table)
 
 - `HullFaceForces.heelAnglesDeg / heelYawMomentNm / heelSideForceN / heelRefSpeed`, set by the table's `# hull_heel_*` lines; none for other boats. Full-size keel-and-rudder tow: heeled side-force centre
