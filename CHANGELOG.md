@@ -2,10 +2,16 @@
 
 Modelling and benchmark changes, in the order they were made. Repository housekeeping is listed at the end.
 
+## 2026-12-12 OpenFOAM on the ILCA: grid aligned with the waterline, stop-when-settled runner (offline, not in the sim)
+
+- ILCA 6 kn: pressure drag 57.7 N (73k-cell grid) and 71.2 N (308k) against the tank's residuary 72.5 N; the first run's -9 % was taken
+  while the water level was still relaxing and is withdrawn. `tools/openfoam/run_case.py` added. Nothing in the sim changed;
+  no Unity tests run.
+
 ## 2026-12-12 First OpenFOAM run on the ILCA (offline, not in the sim)
 
 - `tools/openfoam/`: case template, hull STL script, force reader. ILCA at 6 kn, 321k cells, 10 min on 8 cores: pressure
-  drag 65.7 N against the tank's residuary 72.5 N (-9 %), one mesh and one speed. Nothing in the sim changed; no Unity
+  drag 65.7 N against the tank's residuary 72.5 N (-9 %), one mesh and one speed, not yet settled (see the correction in `docs/results-log.md`). Nothing in the sim changed; no Unity
   tests were run. Details in `docs/results-log.md`.
 
 ## 2026-12-11 Panel method: transom hollow, sinkage and trim (not in the sim)

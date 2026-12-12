@@ -33,10 +33,7 @@ boundaryField
 
     outlet
     {
-        type            outletPhaseMeanVelocity;
-        alpha           alpha.water;
-        Umean           $Umean;
-        value           $internalField;
+        type            zeroGradient;
     }
 
     atmosphere

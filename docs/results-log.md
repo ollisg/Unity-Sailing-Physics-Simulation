@@ -1391,10 +1391,44 @@ wake, 0.1 m near the surface everywhere, 0.4 m far away), 1500 iterations of the
 
 - The pressure part is what a precomputed table would hold; friction stays with the sim. The CFD friction is 41 % of the
   ITTC value, so it is not used.
-- Vertical force 1491 N against the 1568 N weight (noise +-150 N): the tank's pose is about in balance in this flow, which
-  is an independent check on the setup. Pitch moment 272 N m about the waterline origin, not checked.
-- The drag along the run settled over the last 300 iterations (82.4, 82.9, 83.5 N total at 80, 90 and 100 % of the run).
+- **Corrected 2026-12-12 (the first version of this entry was wrong on two points).** The run had not settled: over
+  the last 800 iterations the pressure drag along x went 55, 61, 65, 65 N (whole boat) and the vertical force 822, 834,
+  808, 717 N, still falling 13 % between the last two windows. And the whole-boat vertical force is about 700 to 800 N,
+  not 1491 N (that figure doubled a value already doubled). Against a weight of 1570 N and a buoyancy of 1805 N at this pose,
+  it says the tank's pose is **not** in balance in this flow, by about 800 N; why is not known (the CFD pose, hull shape,
+  wall treatment and unsettled flow are all possible). So there is no independent balance check, and the -9 % rests on
+  an unsettled run.
+- A fixed-time stop would have been wrong: after 600 iterations (4 min) the pressure drag was 46 N, not 65.
+- Pitch moment 272 N m about the waterline origin, not checked.
 - **Not done:** a mesh check (the 100k and 1M versions), other speeds, the same on the Delft hull, repeats. One mesh and
   one speed, so -9 % is not yet a result. The hull file has small holes and doubled edges at its bow and stern tips, far
   above the water, which the mesher accepted. Michell's and the panels' numbers are from `tools/panel_wave.py`.
+
+## 2026-12-12 OpenFOAM ILCA at 6 kn, second attempt: the start level was wrong; two grids now
+
+What went wrong in the entry above: the background grid did not put the waterline on a cell face, so the water started
+up to 6 cm above the waterline and relaxed down for thousands of iterations (a run with no hull at all lost 64 mm of
+level in 50 iterations; with the grid fixed, 0.5 mm in 600). The outlet was also changed from a flow-rate condition to a
+fixed pressure that holds the level (`ilca_case/0.orig`). The first run's numbers were taken during that relaxation
+and are not valid. The runner `tools/openfoam/run_case.py` now stops a run when the 200-iteration means of the pressure
+drag and the vertical force change by under 1 % and 2 %.
+
+| ILCA, 6 kn, tank pose, whole boat | Coarse grid | Fine grid | Tank |
+| --- | --- | --- | --- |
+| Cells | 72,631 | 308,445 | |
+| Size at the hull / in the wake | 5 / 10 cm | 2.5 / 5 cm | |
+| Run (cores, time to settle) | 4, 160 s (1343 iterations) | 8, 832 s (1850) | |
+| Pressure drag | 57.7 N | **71.2 N** | 72.5 (residuary: Rt 114.6 less ITTC friction 42.1) |
+| Difference from the tank | -20 % | -2 % | |
+| Friction (not used) | 18.8 N | 20.6 N | 42.1 (ITTC) |
+| Vertical force | 1111 N | 1056 N | weight 1570, hydrostatic at this pose 1805 |
+| Water level change during the run | +0.6 mm | +0.2 mm | |
+
+- Two grids show the answer moving with the grid (+23 % from coarse to fine); they do not show it has stopped moving.
+  The -2 % could be luck. A third grid (about 1 M cells) is needed before it counts as a result.
+- The vertical force is about 500 N under the weight on both grids, so the tank's pose is not in balance in this
+  flow. Not explained: the hull file, the pose (heave at the centre of flotation, 5.4 mm; the tank's reference point is
+  not known) or the missing planing lift are candidates.
+- The hull file is the sim's 604-triangle physics hull; its small defects at the bow and stern tips (above the water)
+  did not stop the grid from building (checkMesh passed on both grids).
 

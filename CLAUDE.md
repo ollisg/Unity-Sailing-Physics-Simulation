@@ -80,7 +80,7 @@ Docs: `docs/design-principles.md` (the aims: general physics before a Laser matc
   2026-12-10): Michell wave drag 1.3 to 5× the tank's, hump early. With keel and rudder (2026-12-11): side force right
   upright, +20 to 24 % heeled, its centre 0.2 m too far forward (hull Munk couple on top of the keel's?), leeway drag 2.4×.
   Wave drag: `tools/panel_wave.py` (offline panels, 2026-12-11) beats Michell on six Delft hulls, worse on the ILCA, unusable planing; not in the sim.
-  OpenFOAM (`tools/openfoam`, 2026-12-12): ILCA 6 kn pressure drag -9 % against the tank's residuary, 10 min per speed; one mesh, one speed.
+  OpenFOAM (`tools/openfoam`, 2026-12-12): ILCA 6 kn pressure drag 57.7 N on a 73k-cell grid and 71.2 N on 308k (tank residuary 72.5), 14 min to settle; vertical force ~500 N under the weight; no third grid yet.
 
 ## Working rules
 - The author is curious about the physics: explain models plainly and say what is measured, fitted or assumed.
