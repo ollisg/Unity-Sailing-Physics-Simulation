@@ -2,6 +2,12 @@
 
 Modelling and benchmark changes, in the order they were made. Repository housekeeping is listed at the end.
 
+## 2026-12-12 First OpenFOAM run on the ILCA (offline, not in the sim)
+
+- `tools/openfoam/`: case template, hull STL script, force reader. ILCA at 6 kn, 321k cells, 10 min on 8 cores: pressure
+  drag 65.7 N against the tank's residuary 72.5 N (-9 %), one mesh and one speed. Nothing in the sim changed; no Unity
+  tests were run. Details in `docs/results-log.md`.
+
 ## 2026-12-11 Panel method: transom hollow, sinkage and trim (not in the sim)
 
 - `tools/panel_wave.py`; the Dawson variant is removed. Nothing in the sim changed; no Unity tests were run.

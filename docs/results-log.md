@@ -1375,3 +1375,26 @@ Offline; the sim is unchanged.
   halved, as above or doubled (tank 38 N), so it rests on that assumption. It was not tuned. The ILCA's draught (95 mm)
   is about the size of its transom's immersion, which a linear condition on a flat surface does not cover.
 
+## 2026-12-12 First OpenFOAM run: ILCA at 6 kn, pressure drag 9 % under the tank's residuary
+
+`tools/openfoam/` (README there). Hull held fixed at the tank's pose for 6 kn (Day and Nixon 80 kg: 1.86 degrees bow up,
+5.4 mm down about the centre of flotation, 0.565 of Lwl from the bow), half model, flat deep water, `interFoam` with
+k-omega SST and Spalding wall functions, no boundary layer cells. 321,549 cells (0.025 m at the hull, 0.05 m in the
+wake, 0.1 m near the surface everywhere, 0.4 m far away), 1500 iterations of the steady solver, **10 min 19 s on 8 cores**
+(mesh 42 s). Forces below are for the whole boat, averaged over the last 300 iterations.
+
+| 6 kn, N | Tank | Michell (sim) | Panels (level) | OpenFOAM |
+| --- | --- | --- | --- | --- |
+| Total drag | 114.6 | | | 83.0 +- 3.5 |
+| Friction | 42.1 (ITTC 1957) | 42 | 42 | 17.3 (wall function) |
+| Pressure drag (tank: residuary) | 72.5 | 98.0 | 40.1 | **65.7 +- 3.6** (-9 %) |
+
+- The pressure part is what a precomputed table would hold; friction stays with the sim. The CFD friction is 41 % of the
+  ITTC value, so it is not used.
+- Vertical force 1491 N against the 1568 N weight (noise +-150 N): the tank's pose is about in balance in this flow, which
+  is an independent check on the setup. Pitch moment 272 N m about the waterline origin, not checked.
+- The drag along the run settled over the last 300 iterations (82.4, 82.9, 83.5 N total at 80, 90 and 100 % of the run).
+- **Not done:** a mesh check (the 100k and 1M versions), other speeds, the same on the Delft hull, repeats. One mesh and
+  one speed, so -9 % is not yet a result. The hull file has small holes and doubled edges at its bow and stern tips, far
+  above the water, which the mesher accepted. Michell's and the panels' numbers are from `tools/panel_wave.py`.
+
