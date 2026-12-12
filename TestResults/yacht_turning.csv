@@ -1,0 +1,4 @@
+rudder_deg,speed_before_kn,speed_at_90_kn,speed_min_kn,yaw_rate_to_90_deg_s,t90_s,t180_s,max_heel_deg
+8,5.40,5.20,4.30,2.17,41.5,,14.0
+16,5.70,4.16,0.06,8.59,10.5,18.5,13.1
+24,5.70,3.60,0.01,11.63,7.7,14.9,14.8

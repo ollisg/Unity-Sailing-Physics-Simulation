@@ -1672,3 +1672,33 @@ Built by `DelftYachtBuilder` (`docs/boats.md`); it floats at its waterline, show
 - Two input pitfalls met: a key held while the Game view had no focus stayed down in Unity's input (the rudder sat at -35 degrees until D and A were pressed once), and the Inspector's Wind Speed field
   needs a triple-click before typing (a double-click appended "14" to 7.93 and gave 148 kn, which threw the boat).
 
+## 2026-12-12 The sailing Delft yacht under an automatic helm: speed legs and turning (ungraded)
+
+`Tests/YachtTest.cs`, from the start menu (Delft Sysser 1 (sailing) > Tests: Speed legs, Turning): flat water, no hiking, the seabed off. The helm holds the course over the ground
+(`AutoSailor.Steer`, rudder limit 30 degrees), the sheet is set for the most drive at the apparent wind, the sail is flattened and the sheet eased past 15 degrees of heel. Nothing is a reference: no measured speed or turning data exists for this boat.
+
+**Mast position.** With the ILCA's 29.5 % of the length from the bow the first speed run failed on every close-hauled leg and at 15 kn (head to wind, 0.4 to 1.4 kn, rudder at its limit: strong
+weather helm, the one big sail's centre of effort aft of the keel's). Moved to 20 % from the bow (assumed; one mainsail carries the whole plan), all eight legs hold their courses with 1 to 8 degrees of rudder.
+Reports of the first run: `TestResults/archive/yacht_*_mast_295_2026-12-12.txt`.
+
+Speed, mast at 20 %, mean over 30 s after 75 s (9.4 t, 44 m2 mainsail only, speed made good to the wind in brackets):
+
+| Wind | 45° | 60° | 90° | 120° | 135° | 150° |
+| --- | --- | --- | --- | --- | --- | --- |
+| 10 kn | 2.51 kn (1.66), heel 4.7° | 4.21 (1.74) | 4.58 (0.37), heel 3.6° | 4.10 | | 3.97 |
+| 15 kn | 3.11 kn (2.21), heel 9.9° | | 6.27 (1.31), heel 7.7° | | 6.09 | |
+
+Turning from a steady 12 kn beam reach (5.4 to 5.7 kn), rudder put over to leeward at 40 degrees a second and held 45 s:
+
+| Rudder | Speed at 90° turned | Time to 90° / 180° | Mean yaw rate to 90° | Max heel |
+| --- | --- | --- | --- | --- |
+| 8° | 5.20 kn | 41.5 s / (not reached) | 2.2 °/s | 14° |
+| 16° | 4.16 kn | 10.5 s / 18.5 s | 8.6 °/s | 13° |
+| 24° | 3.60 kn | 7.7 s / 14.9 s | 11.6 °/s | 15° |
+
+- The beam reach gets 4.6 kn at 10 kn and 6.3 kn at 15 kn, plausible for a 10 m cruiser on the main alone. Upwind it is slow (2.5 kn at 10 kn, 1.7 made good) and the sail
+  carries the weight of a rig built for a dinghy; a real boat of this size with a jib does about twice the upwind made-good speed (my estimate, not looked up).
+- The yaw rates at 16 and 24 degrees of rudder (8.6 and 11.6 °/s, a half turn in 15 to 19 s) are on the quick side for 9.4 t, a hunch only; the hull's turning forces are the CFD drift-run ones.
+- First test of the first run of a turning test: the first attempt sailed into the sample island (the speed and turning tests now turn the seabed off).
+- Not checked: stability against the DSYHS data, the centre of gravity, a tack, a race, the keel at larger leeway, the ILCA tests (unchanged code).
+

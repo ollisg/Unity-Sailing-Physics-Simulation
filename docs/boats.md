@@ -35,10 +35,10 @@ The two boats:
 - **Delft Sysser 1 (sailing)** (`Delft Sysser 1 Sailing.prefab`, 2026-12-12): a first sailing version of the same hull, built by `Tools > Boat > Boats > Build
   Delft Sysser 1 Sailing` (`Boat/Editor/DelftYachtBuilder.cs`; it rewrites the prefab, the settings asset and the two blade meshes each time) from parts that
   exist: the Delft hull (the DSYHS OBJ x 6.25, the water's hull and the picture), the series' standard keel and rudder as lofted blades (`FoilForces`), and the
-  ILCA's mast, boom and sail copied and scaled 2.3 times (mast 14 m above the deck, boom 6.3 m, cloth 44 m2, mast at 29.5 % of the length from the bow, as on the ILCA).
+  ILCA's mast, boom and sail copied and scaled 2.3 times (mast 14 m above the deck, boom 6.3 m, cloth 44 m2, mast at 20 % of the length from the bow: the ILCA's 29.5 % gave strong weather helm).
   It has the settings of the ILCA's `HullBuoyancy`, `BoomRig` (rigid mast, no bend; the wing's plate force rescaled to this sail), `FoilForces` and `BoatControls`
   (no sailor: no hiking), and the Delft hull force table (`Resources/HullTables`). **Assumed, not measured:** the masses (hull 2900, keel 3600, mast 150, rudder 60, boom 50, sail 20 kg,
-  2633 kg of fittings: 9413 kg, the DSYHS displacement), the rig and its position, the centre of gravity. Menu: free sail and races; no tests yet. A second
+  2633 kg of fittings: 9413 kg, the DSYHS displacement), the rig and its position, the centre of gravity. Menu: free sail, races and two ungraded tests (speed legs, turning; `Tests/YachtTest.cs`). A second
   boat of the same hull: the towed `Delft Sysser 1` above is left as it was (its tow tests build their own hull).
 
 `BoatIdentity`, on each prefab's root, names its `BoatSettings` and applies the settings that are on.

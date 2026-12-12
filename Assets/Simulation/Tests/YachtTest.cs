@@ -1,0 +1,265 @@
+using System.Collections;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using System.Text;
+using UnityEngine;
+
+/// <summary>
+/// Ungraded speed and turning runs for a keel yacht (the sailing Delft Sysser 1; no reference data for its speed or its turning).
+/// Started from the start menu (Tests) with the chosen boat. Flat water, a steady wind, no hiking: an automatic helm holds the course over
+/// the ground (AutoSailor.Steer, as the speed test's sailor does), the sheet is set for the most drive at the apparent wind and the
+/// sail is flattened and twisted (AutoSailor.Depower) then the sheet eased while the boat heels past Heel Limit.
+///
+/// Speed (YachtSpeed): legs of Settle seconds then Average seconds at several wind speeds and angles; mean speed, heel, leeway,
+/// sheet, rudder, sail drive, hull resistance and speed made good to the wind. TestResults/yacht_speed_report.txt, yacht_speed.csv.
+///
+/// Turning (YachtTurning): the boat is brought to a steady beam reach, then the rudder is put over, to leeward, to each angle in
+/// Rudder Angles at the tiller rate and held for Turn Time. Time to turn 90 and 180 degrees, the speed then and the lowest, heel, and the mean yaw rate to 90 degrees. TestResults/yacht_turning_report.txt, yacht_turning.csv and _series.csv.
+/// Quasi-steady, assumed: nothing here is measured on a real boat; the hull's turning forces are the CFD drift-run ones (docs/openfoam-method.md).
+/// </summary>
+[DisallowMultipleComponent]
+public class YachtTest : MonoBehaviour
+{
+    class Leg { public float wind, twa; }
+
+    static readonly Leg[] SpeedLegs =
+    {
+        new Leg { wind = 10f, twa = 45f }, new Leg { wind = 10f, twa = 60f }, new Leg { wind = 10f, twa = 90f },
+        new Leg { wind = 10f, twa = 120f }, new Leg { wind = 10f, twa = 150f },
+        new Leg { wind = 15f, twa = 45f }, new Leg { wind = 15f, twa = 90f }, new Leg { wind = 15f, twa = 135f },
+    };
+
+    [Tooltip("Time to settle on a new leg (s). A 9.4 t yacht gets up to speed slowly.")] [Min(10f)] public float settle = 75f;
+    [Min(5f)] public float average = 30f;
+    [Tooltip("Leeward heel (degrees) above which the helm flattens the sail, twists it, then eases the sheet.")] [Range(0f, 30f)] public float heelLimit = 15f;
+    [Tooltip("Turning test: wind (knots) and true wind angle of the steady reach it starts from.")] public Vector2 turnLeg = new Vector2(12f, 90f);
+    [Tooltip("Turning test: rudder angles (degrees to leeward).")] public float[] rudderAngles = { 8f, 16f, 24f };
+    [Min(10f)] public float turnTime = 45f;
+    [Tooltip("Tiller rate (degrees per second).")] [Min(5f)] public float rudderRate = 40f;
+
+    public string Stage { get; private set; } = "";
+    public bool Done { get; private set; }
+
+    HullBuoyancy _hull; Rigidbody _rb; BoomRig _rig; SailCloth _cloth; FoilForces _foils; WeatherController _weather; HullHydrodynamics _hydro;
+    BoatControls _controls; Seabed _seabed;
+    bool _turning, _origControls;
+    static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
+    const float Knot = Physical.Knot;
+
+    /// <summary>Starts the run on this boat now (the start menu calls it): the speed legs, or the turning runs.</summary>
+    public static YachtTest Launch(HullBuoyancy hull, bool turning)
+    {
+        if (hull == null) { Debug.LogError("YachtTest: no boat that sails in the scene."); return null; }
+        var t = hull.gameObject.GetComponent<YachtTest>();
+        if (t == null) t = hull.gameObject.AddComponent<YachtTest>();
+        t._turning = turning;
+        t.StartCoroutine(t.Run());
+        return t;
+    }
+
+    static string F(float v, string fmt = "F2") => float.IsNaN(v) ? "" : v.ToString(fmt, Inv);
+    static Vector3 Flat(Vector3 v) => Vector3.ProjectOnPlane(v, Vector3.up);
+
+    class Sum
+    {
+        int _n; double _s;
+        public void Add(float x) { _n++; _s += x; }
+        public float Mean => _n == 0 ? float.NaN : (float)(_s / _n);
+    }
+
+    IEnumerator Run()
+    {
+        Done = false;
+        _hull = GetComponent<HullBuoyancy>(); _rb = GetComponent<Rigidbody>(); _rig = GetComponentInChildren<BoomRig>(true);
+        _cloth = GetComponentInChildren<SailCloth>(true); _foils = GetComponent<FoilForces>(); _weather = WeatherController.Instance;
+        _hydro = GetComponent<HullHydrodynamics>(); _controls = GetComponent<BoatControls>();
+        var dir = ProjectPaths.Results; Directory.CreateDirectory(dir);
+        string stem = _turning ? "yacht_turning" : "yacht_speed";
+        var rep = new StringBuilder((_turning ? "YACHT TURNING  " : "YACHT SPEED  ") + System.DateTime.Now.ToString("yyyy-MM-dd HH:mm") + "   (ungraded, nothing here is a reference)\n");
+        if (_rig == null || _cloth == null || _foils == null || _weather == null || _hull == null)
+        {
+            rep.AppendLine("   cannot run: the boat lacks a rig, sail, foils, hull or the weather controller");
+            File.WriteAllText(Path.Combine(dir, stem + "_report.txt"), rep.ToString());
+            Done = true; yield break;
+        }
+        _seabed = Seabed.Active; if (_seabed != null) _seabed.enabled = false;     // far from the island, whatever the course
+        _origControls = _controls != null && _controls.enabled;
+        if (_controls != null) _controls.enabled = false;
+        float oldRudder = _foils.rudderAngle, oldSheet = _rig.sheetMaxAngle, oldFlat = _rig.wing.flat, oldTwist = _rig.wing.twist, oldBoard = _foils.boardUp;
+        rep.AppendLine($"   flat water, all-up mass {_rb.mass:F0} kg, sail {_rig.sailArea:F1} m², no hiking; the helm holds the course over the ground, sheets for most drive, flattens and eases past {heelLimit:F0}° of heel");
+        rep.AppendLine($"   hull forces: {(_hull.GeneralHull ? "General" : "Tank")} model, force table {(GetComponent<HullFaceForces>() != null && GetComponent<HullFaceForces>().forceTable != null ? GetComponent<HullFaceForces>().forceTable.name : "none (Michell)")}");
+        rep.AppendLine("");
+        var csv = new StringBuilder();
+        var series = new StringBuilder();
+        var sailor = new AutoSailor();
+        Vector3 from = Vector3.forward;
+
+        if (!_turning)
+        {
+            rep.AppendLine("   wind kn  twa°   speed kn   vmg kn   heel°   leeway°   sheet°   rudder°   drive N   resistance N   awa°");
+            csv.AppendLine("wind_kn,twa_deg,speed_kn,vmg_kn,heel_lee_deg,leeway_deg,sheet_deg,rudder_deg,drive_N,resistance_N,awa_deg");
+            float windNow = float.NaN;
+            foreach (var leg in SpeedLegs)
+            {
+                float tws = leg.wind * Knot;
+                bool newWind = leg.wind != windNow; windNow = leg.wind;
+                if (newWind)
+                {
+                    Vector3 now = Flat(_hull.HullForward).normalized;
+                    from = Quaternion.AngleAxis(leg.twa, Vector3.up) * now;
+                    _weather.SetWind(tws, Mathf.Atan2(-from.z, -from.x) * Mathf.Rad2Deg);
+                }
+                Vector3 course = Quaternion.AngleAxis(-leg.twa, Vector3.up) * from;
+                _foils.rudderAngle = 0f; _rig.wing.flat = 1f; _rig.wing.twist = 0f; _foils.boardUp = 0f;
+                _rig.sheetMaxAngle = BestSheet(leg.twa * 0.7f, tws) + 5f;
+                PutOnCourse(course, StartSpeed(leg) * Knot);
+                sailor.Reset(_hull.HeelDeg);
+                Stage = $"{leg.wind:F0} kn, {leg.twa:F0}° to the wind";
+                var speed = new Sum(); var vmg = new Sum(); var heelS = new Sum(); var leeS = new Sum(); var sheetS = new Sum(); var rudS = new Sum();
+                var driveS = new Sum(); var resS = new Sum(); var awaS = new Sum();
+                float t0 = Time.fixedTime, best = _rig.sheetMaxAngle; int step = 0;
+                while (Time.fixedTime - t0 < settle + average)
+                {
+                    yield return new WaitForFixedUpdate();
+                    float dt = Time.fixedDeltaTime, t = Time.fixedTime - t0;
+                    Vector3 f = Flat(_hull.HullForward).normalized, v = Flat(_rb.linearVelocity);
+                    _foils.rudderAngle = sailor.Steer(f, v, course, _rb.angularVelocity.y, dt, overGround: true, limit: 30f, damping: 0.5f);
+                    float heel = AutoSailor.LeewardHeel(_hull.HullUp, f, from);
+                    Vector3 apparent = Flat(_weather.WindVector - v);
+                    float awa = Mathf.Abs(Vector3.SignedAngle(f, -apparent, Vector3.up));
+                    if (step++ % 5 == 0) best = BestSheet(awa, apparent.magnitude);
+                    float ease = sailor.EaseFor(heel, heelLimit, dt, 70f + AutoSailor.FlattenEffort + AutoSailor.TwistEffort);
+                    float extra = AutoSailor.Depower(_rig.wing, ease);
+                    float want = Mathf.Min(best + extra + AutoSailor.Overshoot(heel, heelLimit), 90f);
+                    _rig.sheetMaxAngle = Mathf.MoveTowards(_rig.sheetMaxAngle, want, 30f * dt);
+                    if (float.IsNaN(_rb.position.y)) break;
+                    if (t < settle) continue;
+                    float kn = v.magnitude / Knot;
+                    speed.Add(kn); vmg.Add(Vector3.Dot(v, from) / Knot);
+                    heelS.Add(heel); leeS.Add(Mathf.Abs(_foils.LeewayDeg)); sheetS.Add(_rig.sheetMaxAngle); rudS.Add(_foils.rudderAngle);
+                    driveS.Add(Vector3.Dot(_cloth.SailForce, f)); resS.Add(_hydro != null ? _hydro.ResistanceN : 0f); awaS.Add(awa);
+                }
+                rep.AppendLine($"   {leg.wind,6:F0}  {leg.twa,5:F0}   {speed.Mean,8:F2}   {vmg.Mean,6:F2}   {heelS.Mean,5:F1}   {leeS.Mean,7:F1}   {sheetS.Mean,6:F1}   {rudS.Mean,7:F1}   {driveS.Mean,7:F0}   {resS.Mean,12:F0}   {awaS.Mean,4:F0}");
+                csv.AppendLine(string.Join(",", F(leg.wind, "F0"), F(leg.twa, "F0"), F(speed.Mean), F(vmg.Mean), F(heelS.Mean, "F1"), F(leeS.Mean, "F1"), F(sheetS.Mean, "F1"),
+                                           F(rudS.Mean, "F1"), F(driveS.Mean, "F0"), F(resS.Mean, "F0"), F(awaS.Mean, "F0")));
+            }
+        }
+        else
+        {
+            rep.AppendLine($"   steady reach: {turnLeg.x:F0} kn wind, {turnLeg.y:F0}° to the wind; then rudder to leeward at {rudderRate:F0}°/s and held for {turnTime:F0} s");
+            rep.AppendLine("   rudder°   speed before kn   at 90° turned kn   min kn   mean yaw rate to 90° °/s   to 90° s   to 180° s   max heel°");
+            csv.AppendLine("rudder_deg,speed_before_kn,speed_at_90_kn,speed_min_kn,yaw_rate_to_90_deg_s,t90_s,t180_s,max_heel_deg");
+            series.AppendLine("rudder_set_deg,t,heading_change_deg,yaw_rate_deg_s,speed_kn,heel_lee_deg,rudder_deg,awa_deg");
+            float tws = turnLeg.x * Knot;
+            Vector3 now = Flat(_hull.HullForward).normalized;
+            from = Quaternion.AngleAxis(turnLeg.y, Vector3.up) * now;
+            _weather.SetWind(tws, Mathf.Atan2(-from.z, -from.x) * Mathf.Rad2Deg);
+            Vector3 course = Quaternion.AngleAxis(-turnLeg.y, Vector3.up) * from;
+            _foils.boardUp = 0f;
+            float sheetHeld = 0f;
+            foreach (float target in rudderAngles)
+            {
+                _foils.rudderAngle = 0f; _rig.wing.flat = 1f; _rig.wing.twist = 0f;
+                _rig.sheetMaxAngle = BestSheet(turnLeg.y * 0.85f, tws);
+                PutOnCourse(course, 3f * Knot);
+                sailor.Reset(_hull.HeelDeg);
+                Stage = $"turning: steady reach before the {target:F0}° rudder";
+                float t0 = Time.fixedTime, best = _rig.sheetMaxAngle; int step = 0;
+                var before = new Sum();
+                while (Time.fixedTime - t0 < settle)
+                {
+                    yield return new WaitForFixedUpdate();
+                    float dt = Time.fixedDeltaTime, t = Time.fixedTime - t0;
+                    Vector3 f = Flat(_hull.HullForward).normalized, v = Flat(_rb.linearVelocity);
+                    _foils.rudderAngle = sailor.Steer(f, v, course, _rb.angularVelocity.y, dt, overGround: true, limit: 30f, damping: 0.5f);
+                    float heel = AutoSailor.LeewardHeel(_hull.HullUp, f, from);
+                    Vector3 apparent = Flat(_weather.WindVector - v);
+                    float awa = Mathf.Abs(Vector3.SignedAngle(f, -apparent, Vector3.up));
+                    if (step++ % 5 == 0) best = BestSheet(awa, apparent.magnitude);
+                    float ease = sailor.EaseFor(heel, heelLimit, dt, 70f + AutoSailor.FlattenEffort + AutoSailor.TwistEffort);
+                    float extra = AutoSailor.Depower(_rig.wing, ease);
+                    _rig.sheetMaxAngle = Mathf.MoveTowards(_rig.sheetMaxAngle, Mathf.Min(best + extra + AutoSailor.Overshoot(heel, heelLimit), 90f), 30f * dt);
+                    if (t > settle - 10f) before.Add(v.magnitude / Knot);
+                }
+                sheetHeld = _rig.sheetMaxAngle;
+                Stage = $"turning: rudder {target:F0}° to leeward";
+                // leeward is away from the wind: the wind is on the starboard side of the course, so leeward is port (negative angles turn to port)
+                float sign = Vector3.Dot(Vector3.Cross(Vector3.up, Flat(_hull.HullForward)), from) > 0f ? -1f : 1f;
+                Vector3 h0 = Flat(_hull.HullForward).normalized; float yawStart = 0f;
+                float t90 = float.NaN, t180 = float.NaN, speed90 = float.NaN, minSpeed = float.MaxValue, maxHeel = 0f;
+                float tt0 = Time.fixedTime; int s2 = 0;
+                while (Time.fixedTime - tt0 < turnTime)
+                {
+                    yield return new WaitForFixedUpdate();
+                    float dt = Time.fixedDeltaTime, t = Time.fixedTime - tt0;
+                    _foils.rudderAngle = Mathf.MoveTowards(_foils.rudderAngle, sign * target, rudderRate * dt);
+                    Vector3 f = Flat(_hull.HullForward).normalized, v = Flat(_rb.linearVelocity);
+                    float change = Mathf.Abs(UnwrapAngle(ref yawStart, Vector3.SignedAngle(h0, f, Vector3.up)));
+                    float rate = Mathf.Abs(_rb.angularVelocity.y) * Mathf.Rad2Deg;
+                    float kn = v.magnitude / Knot, heel = AutoSailor.LeewardHeel(_hull.HullUp, f, from);
+                    if (float.IsNaN(t90) && change >= 90f) { t90 = t; speed90 = v.magnitude / Knot; }
+                    if (float.IsNaN(t180) && change >= 180f) t180 = t;
+                    minSpeed = Mathf.Min(minSpeed, kn); maxHeel = Mathf.Max(maxHeel, Mathf.Abs(heel));
+                    Vector3 apparent = Flat(_weather.WindVector - v);
+                    if (s2++ % 25 == 0)
+                        series.AppendLine(string.Join(",", F(sign * target, "F0"), F(t, "F1"), F(change, "F1"), F(rate, "F2"), F(kn), F(heel, "F1"), F(_foils.rudderAngle, "F1"),
+                                                        F(Mathf.Abs(Vector3.SignedAngle(f, -apparent, Vector3.up)), "F0")));
+                    if (float.IsNaN(_rb.position.y)) break;
+                }
+                float rate90 = float.IsNaN(t90) ? float.NaN : 90f / t90;
+                rep.AppendLine($"   {target,7:F0}   {before.Mean,15:F2}   {speed90,16:F2}   {minSpeed,6:F2}   {rate90,22:F2}   {t90,8:F1}   {t180,9:F1}   {maxHeel,9:F1}");
+                csv.AppendLine(string.Join(",", F(target, "F0"), F(before.Mean), F(speed90), F(minSpeed), F(rate90), F(t90, "F1"), F(t180, "F1"), F(maxHeel, "F1")));
+            }
+        }
+        rep.AppendLine("");
+        rep.AppendLine("   Not graded: no measured speed or turning data for this boat; its hull force table is the tank's and CFD (docs/openfoam-method.md), the rig and masses are assumed (docs/boats.md).");
+        File.WriteAllText(Path.Combine(dir, stem + "_report.txt"), rep.ToString());
+        File.WriteAllText(Path.Combine(dir, stem + ".csv"), csv.ToString());
+        if (_turning) File.WriteAllText(Path.Combine(dir, stem + "_series.csv"), series.ToString());
+        Debug.Log(rep.ToString());
+        _foils.rudderAngle = oldRudder; _rig.sheetMaxAngle = oldSheet; _rig.wing.flat = oldFlat; _rig.wing.twist = oldTwist; _foils.boardUp = oldBoard;
+        if (_controls != null) _controls.enabled = _origControls;
+        if (_seabed != null) _seabed.enabled = true;
+        Stage = ""; Done = true;
+    }
+
+    // a speed to start a leg at, near what the boat should do, so the keel works from the first second (kn)
+    static float StartSpeed(Leg leg) => (leg.twa < 70f ? 0.35f : leg.twa < 110f ? 0.45f : 0.4f) * leg.wind;
+
+    // a signed angle that wraps at +-180 turned into a running total
+    static float UnwrapAngle(ref float total, float wrapped)
+    {
+        total += Mathf.DeltaAngle(Mathf.Repeat(total + 180f, 360f) - 180f, wrapped);
+        return total;
+    }
+
+    // the sheet angle at which the wing model drives hardest at this apparent wind angle
+    float BestSheet(float awa, float speed)
+    {
+        if (!_rig.WingActive) return Mathf.Clamp((awa - 20f) * 0.55f, 8f, 88f);
+        Vector3 wind = new Vector3(-Mathf.Cos(awa * Mathf.Deg2Rad), 0f, Mathf.Sin(awa * Mathf.Deg2Rad));
+        float best = float.MinValue, sheet = 0f;
+        for (float s = 0f; s <= Mathf.Min(awa, 90f); s += 1f)
+        {
+            Vector3 chord = new Vector3(-Mathf.Cos(s * Mathf.Deg2Rad), 0f, Mathf.Sin(s * Mathf.Deg2Rad));
+            float drive = _rig.wing.Coefficient(wind, chord, s, _rig.CamberDepth, speed, _rig.sailArea, out _, out _, out _, out _).x;
+            if (drive > best) { best = drive; sheet = s; }
+        }
+        return sheet;
+    }
+
+    void PutOnCourse(Vector3 course, float speed)
+    {
+        Vector3 com = _rb.worldCenterOfMass;
+        Quaternion level = Quaternion.FromToRotation(_hull.HullUp, Vector3.up);
+        Vector3 heading = Flat(level * _hull.HullForward).normalized;
+        Quaternion q = Quaternion.AngleAxis(Vector3.SignedAngle(heading, course, Vector3.up), Vector3.up) * level;
+        _rb.rotation = q * _rb.rotation;
+        _rb.position = com + q * (_rb.position - com);
+        transform.SetPositionAndRotation(_rb.position, _rb.rotation);
+        Physics.SyncTransforms();
+        _hull.PlaceAtWaterline();
+        _rb.linearVelocity = course * speed; _rb.angularVelocity = Vector3.zero;
+    }
+}

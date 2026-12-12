@@ -2,6 +2,12 @@
 
 Modelling and benchmark changes, in the order they were made. Repository housekeeping is listed at the end.
 
+## 2026-12-12 Yacht speed and turning tests, mast moved forward (ungraded)
+
+- `Tests/YachtTest.cs` (start menu > Delft Sysser 1 (sailing) > Tests): speed legs at 10 and 15 kn and turning runs, sailed by an automatic helm. `BoatTest.YachtSpeed`/`YachtTurning`.
+  Mast moved from 29.5 % to 20 % of the length from the bow (strong weather helm with the one big sail). Speed 2.5 to 4.6 kn at 10 kn of wind, 3.1 to 6.3 kn at 15 kn; a half turn in 15 to 19 s at
+  16 to 24 degrees of rudder. Nothing is graded; no other tests run. `docs/results-log.md`.
+
 ## 2026-12-12 A first sailing Delft yacht (new boat in the menu)
 
 - `Boat/Editor/DelftYachtBuilder.cs` (menu `Tools > Boat > Boats > Build Delft Sysser 1 Sailing`) makes `Delft Sysser 1 Sailing.prefab` and its settings asset from the Delft hull, the standard keel

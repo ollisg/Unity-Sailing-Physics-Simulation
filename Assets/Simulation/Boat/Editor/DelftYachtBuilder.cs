@@ -20,7 +20,7 @@ public static class DelftYachtBuilder
     const string Name = "Delft Sysser 1 Sailing";
     const float Lam = 6.25f;           // DSYHS model to the 10 m boat
     const float RigScale = 2.3f;       // the ILCA's rig to the yacht's (mast 14 m above the deck, boom 6.3 m, cloth 44 m2)
-    const float MastFromBow = 0.295f;  // of the hull's length, as on the ILCA
+    const float MastFromBow = 0.20f;   // of the hull's length: forward of the ILCA's 0.295, because one big mainsail has to carry the whole sail plan (0.295 gave strong weather helm: 2026-12-12)
     // the DSYHS standard keel and rudder (model scale, m), as in DsyhsTowTest; leading edges forward of the aft end of the waterline
     const float KeelRoot = 0.414f, KeelTip = 0.262f, KeelSpan = 0.219f, KeelSweep = 45f, KeelThick = 0.15f, KeelLe = 1.083f;
     const float RudderRoot = 0.124f, RudderTip = 0.096f, RudderSpan = 0.096f, RudderSweep = 5.4f, RudderThick = 0.12f, RudderLe = 0.124f;
@@ -52,6 +52,7 @@ public static class DelftYachtBuilder
                                "masses, the rig and its position are assumed. A first sailing version: turning is not validated.";
         settings.menuOrder = 20; settings.menuLookHeight = 4f;
         settings.hullForceTable = table;
+        settings.tests = new List<BoatTest> { BoatTest.YachtSpeed, BoatTest.YachtTurning };
         settings.stats = new List<BoatSettings.Stat>
         {
             new BoatSettings.Stat { label = "Hull data", value = "TU Delft towing tank (DSYHS), OpenFOAM" },
