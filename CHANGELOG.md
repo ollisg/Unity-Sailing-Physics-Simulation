@@ -2,6 +2,11 @@
 
 Modelling and benchmark changes, in the order they were made. Repository housekeeping is listed at the end.
 
+## 2026-12-12 OpenFOAM heeled drift tests on the bare Delft hull (offline, not in the sim)
+
+- `run_delft_drift.sh` and `make_delft_stl.py` take a heel. 20 and 30 degrees, Froude 0.3: the hull's slant couple per degree is unchanged by heel (563 to 687 against 607 to 632 N m), but a heeled hull
+  has its own yaw moment (789 and 1365 N m at zero slant) and side force (200 to 300 N), which the sim's hull model lacks. Nothing in the sim changed; no Unity tests run. `docs/results-log.md`.
+
 ## 2026-12-12 CFD hull side force and couple in the sim (Delft boat's table)
 
 - `HullFaceForces.sideLiftScale` (0.54) and `sideForceCoeff` (0.14), set from a table's `# hull_side_lift_scale=` and `# hull_side_force_coeff=` lines (defaults 1 and 0: other boats

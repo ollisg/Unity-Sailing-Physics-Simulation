@@ -1615,3 +1615,26 @@ and against the run of 2026-12-11 (Michell, the hull's full couple), over the ru
 - The tow force's improvement is mostly the hull force table's drag (above); the +27 and +37 % at 0 and 30° are the leeway-drag excess (2.4x the tank's, 2026-12-11) and not yet touched.
 - Not repeated: the ILCA tests (no table). The ILCA's weather helm was not looked at.
 
+## 2026-12-12 Heeled drift tests in OpenFOAM: a heeled hull has a built-in yaw moment; its slant couple does not grow with heel
+
+Same bare Delft hull, Froude 0.3, coarse grid (156,000 cells, 8 cores, 4 to 7 min a run); rolled 20 and 30 degrees with the side that meets the flow (the leeward side) down, lifted (63 mm at
+20°, 137 mm at 30°) to displace the volume of the upright hull in the same pose (assumed: the same dynamic load), then turned 0, 4, 8 degrees (20° heel) and 0, 8 (30°). `run_delft_drift.sh` with a heel
+argument. Pressure forces on the whole hull; Mz about the vertical axis through mid length, positive turning the bow towards the windward (high) side.
+
+| Bare hull, Froude 0.3 | Upright | 20° heel | 30° heel |
+| --- | --- | --- | --- |
+| Yaw moment at zero slant | 33 N m | **789 N m** | **1365 N m** |
+| Side force at zero slant | +13 N | -295 N | -196 N |
+| Yaw moment added per degree of slant | 607 to 632 N m | 640 (4°), 687 (8°) | 563 (8°) |
+| Side force added per degree of slant | -79 to -95 N | -38 (4°), -57 (8°) | -46 (8°) |
+| Drag at 8° slant | 355 N | 326 N | 317 N |
+
+- **The couple per degree of slant is the same heeled as upright** (563 to 687 against 607 to 632 N m per degree, within the noise of +-100 to 250 N m). So the hull's slant couple does not grow with heel,
+  and the tank's wish for more of it heeled than upright is not that.
+- **A heeled hull makes a yaw moment by itself, with no slant:** 789 N m at 20°, 1365 N m at 30° (about 1.3 and 2.2 degrees of slant's worth), in the sense of a boat's weather helm (the bow towards the high side), plus a side
+  force of 200 to 300 N. The sim's hull model has neither; it only reacts to slant.
+- This would move the side-force centre forward when heeled, which is the direction of the sim's heeled error (0.2 to 0.4 m too far aft, previous entry). A rough size: 800 to 1400 N m over a side force
+  of a few kN is 0.2 to 0.35 m. An estimate, not yet put in the sim.
+- Upright, the 0.54 m forward error stays: the bare hull's couple is there in the CFD, and the tank's keel runs say the keel sheds it. That needs an interaction factor the bare-hull runs cannot give.
+- Noise 30 to 250 N on the side force and 100 to 250 N m on the moment; one grid, one speed, two heel angles; the heeled pose (volume-matched) was not the tank's.
+

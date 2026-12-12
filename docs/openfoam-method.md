@@ -116,7 +116,7 @@ the file's size and the force reading are right). The sim's Michell wave drag, f
 A turn is handled as the hull at a slant: the sim gives every face its own flow, so forces measured at several slants set the coefficients and carry to a turn
 (quasi-steady; the water dragged along with the boat and steady rotation are not covered, assumed). `run_delft_drift.sh` runs the whole hull at a slant
 (about 155k cells, 5 to 7 minutes). Bare Delft hull, Froude 0.3: results and the comparison with the sim's slender-body side force and couple in `results-log.md`.
-Next (untried): keel and rudder in the grid, then heel, then other speeds.
+Heeled (20, 30 degrees): the slant couple is unchanged, but a heeled hull has its own yaw moment and side force at zero slant (results-log). Next (untried): put the heel moment in the sim, other speeds, keel and rudder in the grid.
 
 ## 6. Open
 
