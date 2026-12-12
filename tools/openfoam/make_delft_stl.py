@@ -1,17 +1,20 @@
 """Half-hull STL for OpenFOAM from the Delft Sysser 1 hull (Assets/Graphics/Models/DSYHS/Sysser01.obj, from
 tools/dsyhs_hull.py: closed, flat deck, Unity axes, model scale, origin on the waterline at mid length).
 Run with Blender's Python (numpy):
-    python3.13 -B tools/openfoam/make_delft_stl.py Sysser01.obj out.stl SCALE SINK_MM TRIM_DEG [YAW_DEG [full]]
+    python3.13 -B tools/openfoam/make_delft_stl.py Sysser01.obj out.stl SCALE SINK_MM TRIM_DEG [YAW_DEG [full [HEEL_DEG]]]
 Flow along +x, bow at the low end, z up from the waterline. SCALE 6.25 gives the 10 m boat. The pose sinks the hull
 SINK_MM and turns it bow up TRIM_DEG about the centre of buoyancy (0.03664 m x SCALE aft of mid length); it is cut at
 y = 0 (half model). With YAW_DEG the hull is also turned about the vertical axis through mid length (the flow then meets it
-at that angle: a drift test), and with `full` it is kept whole (no cut, for a case without the symmetry plane)."""
+at that angle: a drift test), and with `full` it is kept whole (no cut, for a case without the symmetry plane). With HEEL_DEG (needs `full`) it is rolled about the
+waterline's centre line, the side that meets the flow (the leeward side of a sailing boat) going down, and raised or lowered until it displaces the
+same volume as the upright hull in that pose (the same dynamic load), then yawed."""
 import os, sys, math, numpy as np
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 import panel_wave as pw
 src, dst, scale, sink_mm, trim_deg = sys.argv[1], sys.argv[2], float(sys.argv[3]), float(sys.argv[4]), float(sys.argv[5])
 yaw_deg = float(sys.argv[6]) if len(sys.argv) > 6 else 0.0
 full = len(sys.argv) > 7 and sys.argv[7] == 'full'
+heel_deg = float(sys.argv[8]) if len(sys.argv) > 8 else 0.0
 t = np.array([[(-p[2] * scale, p[0] * scale, p[1] * scale) for p in tri] for tri in pw.read_obj(src)])   # x aft, y across, z up
 vol = sum(np.dot(t[i][0], np.cross(t[i][1], t[i][2])) for i in range(len(t))) / 6
 print('triangles', len(t), ' signed volume', round(vol, 3), ' (mirrored axes: reversed if negative)')
@@ -34,6 +37,33 @@ xm = 0.03664 * scale                       # centre of buoyancy, aft of mid leng
 tp = pw.pose(t, xm, sink_mm / 1000, math.radians(trim_deg))
 h = pw.Hull(tp)
 print(f'posed: waterline length {h.L:.3f} m, displaced volume {h.volume:.3f} m3')
+def volume_below(tr):
+    """Displaced volume (m3) of the closed, outward-wound triangles tr below z = 0 (the waterplane adds nothing about the origin)."""
+    v = 0.0
+    for tri in tr:
+        poly = []
+        for i in range(3):
+            p, q = tri[i], tri[(i + 1) % 3]
+            pin, qin = p[2] <= 0, q[2] <= 0
+            if pin: poly.append(p)
+            if pin != qin: poly.append(p + p[2] / (p[2] - q[2]) * (q - p) * -1 if False else p + (p[2] / (p[2] - q[2])) * (q - p))
+        for k in range(1, len(poly) - 1):
+            v += np.dot(poly[0], np.cross(poly[k], poly[k + 1])) / 6
+    return v
+if heel_deg:
+    assert full, 'a heeled hull is not symmetric: use full'
+    target = volume_below(tp)
+    c, sn = math.cos(math.radians(heel_deg)), math.sin(math.radians(heel_deg))
+    y, z = tp[:, :, 1].copy(), tp[:, :, 2].copy()
+    tp[:, :, 1], tp[:, :, 2] = y * c + z * sn, -y * sn + z * c          # the +y side goes down
+    lo, hi = -2.0, 2.0
+    for _ in range(40):
+        m = 0.5 * (lo + hi)
+        shifted = tp.copy(); shifted[:, :, 2] += m
+        if volume_below(shifted) > target: lo = m                          # too deep: raise the hull
+        else: hi = m
+    tp[:, :, 2] += 0.5 * (lo + hi)
+    print(f'heeled {heel_deg} deg: raised {0.5 * (lo + hi) * 1000:.1f} mm to keep {target:.3f} m3 displaced (now {volume_below(tp):.3f})')
 if yaw_deg:
     c, sn = math.cos(math.radians(yaw_deg)), math.sin(math.radians(yaw_deg))
     x, y = tp[:, :, 0].copy(), tp[:, :, 1].copy()
