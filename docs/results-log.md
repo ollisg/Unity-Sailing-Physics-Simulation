@@ -1591,3 +1591,27 @@ hull meets the water at its own slant, which the sim's per-face model already co
   `tools/openfoam/sim_hull_couple.py` gives the sim's numbers (the sim's own side force and couple were not read from a Unity run).
 - Not done: the keel and rudder in the grid (needs cells near 4 cm on the rudder; about 400k to 500k cells), heel, other speeds, rotation.
 
+## 2026-12-12 The CFD hull side force and couple in the sim: full-size Delft with keel and rudder
+
+`HullFaceForces` got two settings, read from the Delft boat's table header: `Side Lift Scale` 0.54 (the slender-body side force and Munk couple, times the bare-hull CFD's
+53 to 55 %) and `Side Force Coeff` 0.14 (the hull's net side force sliding sideways, F = C ½ρ U v x wet length x draught; the CFD gave 0.126 to 0.152). Defaults 1 and 0 leave other boats
+unchanged. The keel and rudder stay wings in the sim. Full-size keel-and-rudder tow (flag 4, 63 runs, about 20 min; `dsyhs_appended_full_*`), against the tank
+and against the run of 2026-12-11 (Michell, the hull's full couple), over the runs with more than 488 N of tank side force:
+
+| Heel | Centre of the side force, sim minus tank (m): before / now | Side force, sim / tank: before / now | Tow force, sim against tank: before / now |
+| --- | --- | --- | --- |
+| 0° | +1.24 / +0.54 | 1.00 / 1.10 | +84 % / +27 % |
+| 10° | +0.37 / -0.42 | 1.21 / 1.18 | +95 % / +5 % |
+| 20° | +0.52 / -0.23 | 1.21 / 1.13 | +106 % / +5 % |
+| 30° | +0.29 / -0.40 | 1.24 / 1.25 | +125 % / +37 % |
+| All runs | +0.51 / -0.23 | | mean +94 % / +9 % |
+
+- **The two CFD numbers were not tuned to these runs**, so this is an independent test of them. The centre's mean error halves and the upright error falls from 1.24 to 0.54 m; the
+  1.25 m (12 % of Lwl) the first test found is now 0.54 m. Heeled it has swung to 0.2 to 0.4 m too far aft.
+- The offline prediction held: with the model-scale diagnostic (0 and 1 of the hull couple: +0.09 and +1.25 m upright), 0.54 gives +0.5 m.
+- **No single scale fits both.** The tank wants about 0 of the hull's couple upright and 0.5 to 0.7 heeled; 0.54 is right on average and wrong at each end. Why the hull's share grows
+  with heel is not known; a bare hull heeled in the CFD would show whether it is the hull. The keel plausibly sheds the hull's couple only while it is aligned with the hull's own lift.
+- Side force upright is now 10 % high (the hull force adds to the keel's); heeled it is 13 to 25 % high as before (keel attack from heel and trim, untouched).
+- The tow force's improvement is mostly the hull force table's drag (above); the +27 and +37 % at 0 and 30° are the leeway-drag excess (2.4x the tank's, 2026-12-11) and not yet touched.
+- Not repeated: the ILCA tests (no table). The ILCA's weather helm was not looked at.
+

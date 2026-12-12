@@ -2,6 +2,12 @@
 
 Modelling and benchmark changes, in the order they were made. Repository housekeeping is listed at the end.
 
+## 2026-12-12 CFD hull side force and couple in the sim (Delft boat's table)
+
+- `HullFaceForces.sideLiftScale` (0.54) and `sideForceCoeff` (0.14), set from a table's `# hull_side_lift_scale=` and `# hull_side_force_coeff=` lines (defaults 1 and 0: other boats
+  unchanged). Full-size keel-and-rudder tow: side-force centre error 0.51 m forward to 0.23 m aft on average (upright 1.24 to 0.54 m), tow force mean +94 % to +9 %,
+  side force 1.10 / 1.18 / 1.13 / 1.25 of the tank's. No single scale fits upright and heeled. Tests not repeated: every ILCA test. Switch: clear the table or set the lines to 1 and 0.
+
 ## 2026-12-12 OpenFOAM drift tests on the bare Delft hull (offline, not in the sim)
 
 - `run_delft_drift.sh`, `delft_drift_case`, `read_drift.py`, `sim_hull_couple.py`; `make_delft_stl.py` takes a yaw and a whole-hull option. Froude 0.3, 0 to 12
