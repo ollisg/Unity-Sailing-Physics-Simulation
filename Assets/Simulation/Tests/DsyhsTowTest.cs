@@ -52,6 +52,9 @@ public class DsyhsTowTest : MonoBehaviour
     [Min(1f)] public float average = 3f;
     float _lam = 1f;
     BoatSettings _boat;
+    /// <summary>Diagnostic (flag 5 model scale, 6 full size; with keel and rudder): the hull's slender-body side force and its Munk
+    /// moment (HullFaceForces.sideLift) switched off, to see whether it doubles what the keel does. Outputs get "_nosidelift".</summary>
+    bool _noHullSideLift;
     float Volume => ModelVolume * _lam * _lam * _lam;
     float Lwl => ModelLwl * _lam;
     float Bwl => ModelBwl * _lam;
@@ -65,20 +68,21 @@ public class DsyhsTowTest : MonoBehaviour
     {
         string flag = Path.Combine(ProjectPaths.Results, "run_dsyhs.flag");
         int req = PlayerPrefs.GetInt(RequestKey, 0);
-        if (req <= 0 && File.Exists(flag)) { string f = File.ReadAllText(flag).Trim(); req = f == "2" ? 2 : f == "3" ? 3 : f == "4" ? 4 : 1; }
+        if (req <= 0 && File.Exists(flag)) { string f = File.ReadAllText(flag).Trim(); req = f == "2" ? 2 : f == "3" ? 3 : f == "4" ? 4 : f == "5" ? 5 : f == "6" ? 6 : 1; }
         if (req <= 0) return;
         PlayerPrefs.DeleteKey(RequestKey); PlayerPrefs.Save();
-        Launch(req == 2 || req == 4 ? DelftBoat() : null, req >= 3);
+        Launch(req == 2 || req == 4 || req == 6 ? DelftBoat() : null, req >= 3, req >= 5);
     }
 
     /// <summary>Starts a tow now, in Play (the start menu uses this): with the boat's prefab at its size, or with no boat
     /// the tank's own 1.6 m model; bare, or with the standard keel and rudder.</summary>
-    public static DsyhsTowTest Launch(BoatSettings boat, bool keelAndRudder)
+    public static DsyhsTowTest Launch(BoatSettings boat, bool keelAndRudder, bool noHullSideLift = false)
     {
         if (boat != null && boat.prefab == null) Debug.LogWarning($"DsyhsTowTest: {boat.Title} has no prefab; towing the tank model.");
         var go = new GameObject(keelAndRudder ? "DSYHS tow test, keel and rudder" : "DSYHS tow test");
         var t = go.AddComponent<DsyhsTowTest>();
         t._boat = boat != null && boat.prefab != null ? boat : null;
+        t._noHullSideLift = noHullSideLift;
         string flag = Path.Combine(ProjectPaths.Results, "run_dsyhs.flag");
         t.StartCoroutine(keelAndRudder ? t.RunAppended(flag) : t.Run(flag));
         return t;
@@ -402,6 +406,7 @@ public class DsyhsTowTest : MonoBehaviour
         foils.rudderAngle = 0f; foils.boardUp = 0f;
         yield return new WaitForSeconds(4f);
         if (!Started(boat)) { stage.Restore(); yield break; }
+        if (_noHullSideLift) boat.GetComponent<HullFaceForces>().sideLift = false;
         var kf = foils.foils[0]; var rf = foils.foils[1];
         if (!kf.ready || !rf.ready) { Debug.LogError("DsyhsTowTest: FoilForces did not take the keel or the rudder."); Destroy(boat); stage.Restore(); yield break; }
         float settleNew = settle * sq, settleSame = settleSameSpeed * sq, averageT = average * sq;
@@ -530,7 +535,7 @@ public class DsyhsTowTest : MonoBehaviour
             rep.AppendLine($"   centre of the side force: sim {Mean(sumClr) * 1000f:F0} mm from the tank's on average (+ = sim further forward), largest {MaxAbs(sumClr) * 1000f:F0} mm; Lwl {Lwl * 1000f:F0} mm");
         string dir = ProjectPaths.Results;
         Directory.CreateDirectory(dir);
-        string name = full ? "dsyhs_appended_full" : "dsyhs_appended";
+        string name = (full ? "dsyhs_appended_full" : "dsyhs_appended") + (_noHullSideLift ? "_nosidelift" : "");
         File.WriteAllText(Path.Combine(dir, name + "_report.txt"), rep.ToString());
         File.WriteAllText(Path.Combine(dir, name + ".csv"), csv.ToString());
         Debug.Log(rep.ToString());

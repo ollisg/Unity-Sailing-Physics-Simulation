@@ -1541,3 +1541,29 @@ unchanged. The Delft full-size tow (`run_dsyhs.flag` = 2, `TestResults/dsyhs_tow
 - ILCA hydrodynamics afterwards: 84.8 % (9/11), as the baseline. Not repeated: the other ILCA tests (no table; the code path is off when a boat has none, but BoatIdentity now also sets the
   table field on HullBuoyancy), the model-scale tow (no table), the keel-and-rudder tows. The CSV's speeds are the tank's; above 5.94 m/s
   the drag scales the Michell table and lift and moment are held; below 0.99 m/s all three fall with the speed squared.
+
+## 2026-12-12 Turning: the hull's slender-body couple, switched off (Delft with keel and rudder, model scale)
+
+Checking the side-force centre that was 0.2 m too far forward (2026-12-11). Diagnostic switch in `DsyhsTowTest`: flag `5` (model scale) or `6`
+(full size) runs the keel-and-rudder tow with `HullFaceForces.sideLift` off (the hull's slender-body side force and its Munk moment); outputs in
+`TestResults/archive/dsyhs_appended_nosidelift_*_2026-12-12`. 63 runs, about 8 min, against the 2026-12-11 run with it on. Centre of the side force,
+sim minus tank (mm, + = sim further forward), over the runs where the tank's side force is over 2 N:
+
+| Heel | Runs | Hull couple on | Hull couple off | Share of the hull couple that zeroes the error |
+| --- | --- | --- | --- | --- |
+| 0° | 6 | +201 | +15 | about 0 (-0.08) |
+| 10° | 15 | +60 | -134 | 0.69 |
+| 20° | 15 | +88 | -84 | 0.49 |
+| 30° | 11 | +50 | -97 | 0.66 |
+| All | 47 | +85 | -91 | 0.52 |
+
+- **Upright, the hull's couple is the whole error:** with it off the centre is 15 mm from the tank's (Lwl 1600 mm); with it on, 201 mm. The prediction
+  of 2026-12-11 (a bare-hull Munk couple added in full on top of the keel's) holds there. A keel sheds most of it, as slender-body theory says.
+- **Heeled, the tank is in between:** off puts the sim 84 to 134 mm too far aft, on 50 to 88 mm too far forward; the share that fits is 0.5 to 0.7. No
+  single scale fits both, so one constant would trade the upright error for a heeled one.
+- **The side force itself does not move** (sim / tank 0.99 to 0.98 upright, 1.20 to 1.19, 1.20 to 1.18, 1.24 to 1.21 at 10, 20, 30°): the hull's side
+  force is 0.3 N on average against the keel's 15 N; its effect is the couple. The +20 % side force heeled (keel attack from trim and heel)
+  is not touched by this.
+- Not tested: full size (flag 6), the ILCA's weather helm (4.3° against 3.3°), any change to the model. Drag, leeway drag and foil drag unchanged
+  (tow force mean difference 74.5 % against 74.4 % at model scale; the hull force table is for the full-size boat only).
+

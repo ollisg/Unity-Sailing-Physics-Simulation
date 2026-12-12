@@ -2,6 +2,12 @@
 
 Modelling and benchmark changes, in the order they were made. Repository housekeeping is listed at the end.
 
+## 2026-12-12 Diagnostic: keel-and-rudder tow without the hull's side force (flags 5 and 6)
+
+- `DsyhsTowTest` flag `5` (model scale) and `6` (full size) run the keel-and-rudder tow with `HullFaceForces.sideLift` off. Model scale, 63 runs:
+  centre of the side force +85 mm (on) against -91 mm (off) from the tank's; upright +201 against +15 mm. Side force unchanged. No model change;
+  no grades; no other tests run. `docs/results-log.md`.
+
 ## 2026-12-12 Hull Force Table: a boat can bring its own wave drag, lift and pitch moment (Delft Sysser 1 has one)
 
 - `HullFaceForces.forceTable` (CSV: speed, drag, optional lift and pitch moment) replaces Michell's wave drag and the thin-ship lift and
