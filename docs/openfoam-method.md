@@ -79,6 +79,9 @@ cells; the Delft hull's at Froude 0.4 fell 4 % (1466 to 1402 N, 15 to 10.6 cm ce
 noise, which moves it away from the tank (-9.5 to -13.4 %). The third grid (620k cells) was stopped as too slow. With
 two grids the converged value is only bounded (about 1220 to 1320 N for orders 1 and 2).
 
+On the Delft hull at Froude 0.4 a third, coarser grid (24k cells, 20 cm) gave 1345 N: the drag runs 1345, 1466, 1402 N
+for 24k, 77k, 188k cells, not monotone and within the noise, so the grid error there is under about 5 %.
+
 **The error is not a straight line.** On the Delft hull at full size (coarse grid): -15, -9, +11 % at Froude 0.3, 0.4,
 0.5 suggested +13 points per 0.1; the line predicted -30 % at 0.2 and +22 % at 0.6, and the runs gave **+460 %** and
 **+11 %**. A pattern needs at least five speeds before it is fitted, and a stated theory for its shape: a smooth
