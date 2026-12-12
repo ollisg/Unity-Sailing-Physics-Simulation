@@ -1,0 +1,114 @@
+# OpenFOAM hull forces: method, run budget and the correction idea
+
+Offline CFD that gives a hull's water forces from its mesh, as a table the sim could read. Aim (author, 2026-12-12): the
+**coarsest grid and fewest runs** that give usable numbers, corrected by patterns learned against tank data, and carried
+to speeds and hulls the tank did not measure where that can be shown to work. Written 2026-12-12 from the first runs;
+anything not run is marked **untried**. Setup commands and files: `tools/openfoam/README.md`. Dated results:
+`results-log.md` (2026-12-12 entries). Terms: **grid** = the flow cells, **mesh** = the hull's triangle surface.
+
+## 1. What a run gives
+
+One steady flow past a **fixed** half hull at one speed and pose, flat deep water, `interFoam` (water and air, k-omega
+SST, wall functions, no boundary-layer cells), whole boat = half × 2. Read from OpenFOAM's `forces` output:
+
+| Quantity | Use in the sim | State |
+| --- | --- | --- |
+| Pressure force along the hull | The "water pushing" part: wave making and viscous pressure together (not separable without a flat-wall run, untried) | Used |
+| Vertical pressure force | Sinkage (with buoyancy, which the sim computes itself) | Used as a check |
+| Pitch moment about the waterline at mid length | Trim | Not checked |
+| Friction (viscous force) | Not used: the sim has its own per-face ITTC friction. CFD gives about half of it (no thin cells at the wall) | Rejected |
+
+The table would be indexed by speed (Froude number), and later by trim, heel and leeway. Sinkage and trim are never
+solved for in the sim: the boat settles where forces balance. CFD only has to give the vertical force and moment at the
+pose the boat has reached, which is why the pose axes matter (stage 2 below).
+
+## 2. Run recipe (all of it ran 2026-12-12)
+
+1. Hull mesh to STL at the pose of the tank run: `make_hull_stl.py` (ILCA), `make_delft_stl.py` (Delft). Closed hull,
+   cut at the centreline, flow along +x, bow at the low end, waterline at z = 0.
+2. Grid: `blockMesh` (waterline z = 0 is a block face) and `snappyHexMesh`. Cell sizes are refinement levels: hull zone,
+   wake, surface band, far field. The ILCA coarse grid is 73k cells (5 cm at the hull); the Delft grid 77k cells
+   (15 cm at the hull, 0.8 m draught).
+3. Fields: `setFields` (water below z = 0), `decomposePar` (4 cores for 75k cells, 8 for 300k).
+4. `run_case.py`: steady solver with local time stepping, stopped when the 200-iteration means of the pressure drag and
+   vertical force change by under 1 % and 2 %. A fixed run length is wrong: at 4 min the ILCA drag read 46 N, not 65.
+5. `read_forces.py`: means over the last 20 % of the run; the window noise is the error bar.
+
+Measured cost on an M1 Max: 75k cells, 4 cores, 140 to 190 s (Froude 0.5: 481 s); 308k cells, 8 cores, 832 s. The laptop
+did not slow down over 10 minutes.
+
+**Pitfalls met, in order:** a grid whose cells do not put the waterline on a face starts the water up to 6 cm off and the
+run drifts for thousands of iterations (a no-hull run lost 64 mm); the first outlet condition let the level float;
+the solver's step cap of 1 s diverges at 0.1 m/s (surface waves); the forces file is a half model, so every force is
+doubled once, and one report doubled it twice; a stale `stopAt writeNow` in a copied controlDict stops a new run at once.
+
+## 3. Run budget per hull
+
+Estimates from the measured times; the full-model stages double the cells and time.
+
+| Stage | Adds | Runs | Time | State |
+| --- | --- | --- | --- | --- |
+| 1 Upright, straight, at the tank's pose | Drag, vertical force and moment against Froude number 0.1 to 0.6 | 8 | 40 min | 5 of 8 run (Delft) |
+| 2 Pose sensitivity | The same at other trims, so the table works while the boat pitches | 9 (3 speeds x 3 trims) | 1 h | untried |
+| 3 Heel | Drag of a heeled hull at 15° and 30° (Michell ignores heel; the tank shows it matters) | 10, full model | 2 h | untried |
+| 4 Heel and leeway | Side force, its centre, extra drag when sliding; checkable against the DSYHS heel and leeway data | 18, full model | 4 h | untried |
+
+About 45 runs, 8 to 9 h per hull, and 2 to 3 days with the author's 5x allowance for failures. Stages 1 and 3 carry
+most of the value for sailing.
+
+**Fewest speeds:** run Froude 0.3, 0.4, 0.5 first; add 0.2 and 0.6; then add speeds only where the interpolated curve is
+least certain, and stop when leaving any one speed out changes the interpolated drag there by under 5 % (untried).
+
+## 4. Errors: where they come from and how to correct them (theory; the fits are untried)
+
+A coarse grid mixes two errors that must not be fitted as one.
+
+**Grid error** shrinks with cell size h roughly as R(h) = R0 + C h^p, p about 1 to 2. Observed: ILCA at 6 kn, pressure
+drag 57.7 N (5 cm cells at the hull) and 71.2 N (2.5 cm); tank 72.5 N. Two grids cannot give p; three can. Procedure
+(untried): at one speed per hull family, run three grids (h, h/1.5, h/2.25), fit R0 and p, and keep the ratio R(h)/R0 as
+the grid factor; check that it holds at a second speed before using it at others. This needs no tank data, so it also
+applies to hulls with none.
+
+**Method error** is what is wrong even with a perfect grid (turbulence at the hull, stern flow, spray). Only tank data
+show it. Model it as a smooth factor in Froude number, q(Fn) = R_CFD / R_tank, fitted on the speeds that have tank data.
+Because wave pressure scales with the boat's size at equal Froude number, q learned at model scale carries to full size;
+it does not carry to friction, which scales with Reynolds number (the sim's friction is separate).
+
+**The error is not a straight line.** On the Delft hull at full size (coarse grid): -15, -9, +11 % at Froude 0.3, 0.4,
+0.5 suggested +13 points per 0.1; the line predicted -30 % at 0.2 and +22 % at 0.6, and the runs gave **+460 %** and
+**+11 %**. A pattern needs at least five speeds before it is fitted, and a stated theory for its shape: a smooth
+polynomial in Fn for the factor at 0.3 and above; at Froude 0.2 and below the pressure drag is mostly friction and form
+drag, not waves, so no wave-based factor applies there (cause of the +223 N not found).
+
+**Carrying a correction to hulls and speeds without tank data**, in order of risk (all untried):
+1. Between run speeds: interpolate ln(R) against Fn with a monotone curve. Safe.
+2. Beyond the last tested speed: hold the factor constant; do not extend a trend.
+3. To another hull of the same kind: fit q on Delft Sysser 1, apply it to Sysser 3, 23, 27 (their IGES files and tank
+   data are in `ResearchMaterial/`), and count it as transferable only if it lowers their error. Predictors if it
+   does not transfer as a constant: beam / draught, length / beam, transom immersion.
+4. To another physical quantity (turning, side force): not allowed without data for that quantity. A straight-line
+   drag factor does not describe cross-flow, added mass or slender-body lift. Offer it only as a labelled switch.
+5. To another hull type (planing): not allowed. The ILCA's vertical force is 33 % short at 6 kn on both grids,
+   the Delft's is within 8 %; until that is explained the ILCA table is not trusted.
+
+## 5. Results so far
+
+| Delft Sysser 1, 10 m, 77k cells | Fn 0.2 | 0.3 | 0.4 | 0.5 | 0.6 |
+| --- | --- | --- | --- | --- | --- |
+| Pressure drag, CFD / tank residuary (N) | 271 / 48 | 236 / 277 | 1466 / 1619 | 7592 / 6830 | 12029 / 10883 |
+| Vertical force against the weight | -1.4 % | -2.2 % | +0.6 % | +7.7 % | +5.6 % |
+
+ILCA at 6 kn, tank pose: pressure drag 57.7 N (73k cells) and 71.2 N (308k) against 72.5 N; vertical force 1111 and
+1056 N against a 1570 N weight (a still-water run at the same pose gave 1867 to 1887 N against 1805 N buoyancy, so
+the file's size and the force reading are right). The sim's Michell wave drag, for comparison: 98 N at 6 kn on the ILCA,
+1.3 to 5 times the tank's on the Delft hull.
+
+## 6. Open
+
+- Delft Froude 0.2: +223 N, not explained (candidates: the stern on a coarse grid, 4 cells per wavelength, the pose).
+- ILCA vertical force 33 % short at 6 kn (planing?), pitch moment unchecked on both hulls.
+- No second grid on the Delft hull; Froude 0.5 is noisy (+-6 %) and took 8 minutes to settle.
+- Wave making and viscous pressure are one number; a flat-wall run would split them.
+- The table is not in the sim. Sketch (untried): a CSV per boat (Froude, speed, drag, vertical force, moment, pose) read by
+  `HullFaceForces` in place of the Michell table for boats that have one, friction left per face, a switch back to Michell.
+- The ILCA hull file (604 triangles) has small holes at its bow and stern tips, above the water; the Delft hull is clean.
