@@ -14,6 +14,8 @@ public class BoatIdentity : MonoBehaviour
     [Tooltip("The asset that names this boat and holds its stats and settings.")]
     public BoatSettings settings;
 
+    HullBuoyancy _hull;
+    TextAsset _ownTable;
     SailorMassModel _sailor;
     BoomRig _rig;
     float _body, _clothing, _sail;     // the boat's own values
@@ -27,6 +29,8 @@ public class BoatIdentity : MonoBehaviour
         _read = true;
         _sailor = GetComponentInChildren<SailorMassModel>(true);
         _rig = GetComponentInChildren<BoomRig>(true);
+        _hull = GetComponent<HullBuoyancy>();
+        if (_hull != null) _ownTable = _hull.hullForceTable;
         if (_sailor != null) { _body = _sailor.bodyMass; _clothing = _sailor.clothingMass; }
         if (_rig != null) _sail = _rig.sailArea;
     }
@@ -43,5 +47,6 @@ public class BoatIdentity : MonoBehaviour
             _sailor.clothingMass = set != null ? set.clothingMass.Or(_clothing) : _clothing;
         }
         if (_rig != null) _rig.sailArea = set != null ? set.sailArea.Or(_sail) : _sail;
+        if (_hull != null) _hull.hullForceTable = set != null && set.hullForceTable != null ? set.hullForceTable : _ownTable;   // read when the hull starts
     }
 }

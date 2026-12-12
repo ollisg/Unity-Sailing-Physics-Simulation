@@ -1,0 +1,16 @@
+# Delft Sysser 1, 10 m (6.25 x the DSYHS model), sea water: pressure drag along the hull against speed (wave making plus viscous pressure).
+# CFD: OpenFOAM interFoam, 77k-cell grid, hull fixed at the tank pose; corrected by the tank factor (tank residuary / CFD) at each speed.
+# Source of the tank values: TU Delft DSYHS (CC0), ReferenceData/dsyhs_sysser01_full_scale.csv. docs/openfoam-method.md.
+# lift_n, pitch_nm: dynamic vertical force (N, + up) and bow-up moment (N m, about the waterline at mid length) that put the hull at the tank pose (make_force_table.py).
+speed_ms,drag_n,lift_n,pitch_nm,cfd_n,tank_n,factor,noise_n,lift_cfd_n,pitch_cfd_nm
+0.990,0.0,2588,-1439,95.7,-1.8,0.000,21.6,-262,546
+1.485,17.4,542,-1600,174.7,17.4,0.100,50.6,-1309,1596
+1.980,48.3,-1534,-357,270.6,48.3,0.179,26.3,-2789,2904
+2.475,128.8,-4730,657,256.2,128.8,0.503,54.3,-5652,3718
+2.973,276.9,-6844,2797,235.5,276.9,1.176,45.7,-8927,4257
+3.468,553.3,-12302,6752,510.6,553.3,1.084,42.7,-12571,7490
+3.962,1619.1,-19131,21825,1466.1,1619.1,1.104,73.9,-18597,21492
+4.457,3785.1,-36005,61415,3864.1,3785.1,0.980,160.5,-29533,57655
+4.953,6830.1,-49756,123398,7591.8,6830.1,0.900,479.7,-42684,123017
+5.447,9507.6,-44689,167710,8850.0,9507.6,1.074,86.9,-46257,162792
+5.942,10883.4,-43159,186335,12029.1,10883.4,0.905,164.7,-38004,193523

@@ -1512,3 +1512,33 @@ because the medium one had already taken over 20 minutes in total; it was not ru
   (-13 %), about the size of the noise. At this speed on this hull, the coarsest grid is already within 4 % of the finest.
   One hull and one speed; the ILCA, with its 9.5 cm draught, showed a 23 % grid effect.
 
+## 2026-12-12 The Delft boat's hull force table in the sim: tow force within 5 % of the tank
+
+`Assets/Resources/HullTables/Sysser1_full_size_pressure_drag.csv` (made by `tools/openfoam/make_force_table.py`) is read by
+`HullFaceForces` (Force Table; set from the boat's `BoatSettings > Hull Force Table` through `BoatIdentity` and `HullBuoyancy`) in place
+of Michell's wave drag and the thin-ship lift and pitch moment. Eleven speeds, Froude 0.1 to 0.6 (0.99 to 5.94 m/s). A boat with no table is
+unchanged. The Delft full-size tow (`run_dsyhs.flag` = 2, `TestResults/dsyhs_tow_full_report.txt`) in three states, tow force against the tank:
+
+| Froude | 0.1 | 0.2 | 0.3 | 0.4 | 0.5 | 0.6 |
+| --- | --- | --- | --- | --- | --- | --- |
+| Michell and thin-ship (2026-12-11) | +31 % | +60 % | +124 % | +175 % | +47 % | +18 % |
+| Table: drag only | +5 % | -0 % | +0 % | -6 % | -36 % | -34 % |
+| **Table: drag, lift and pitch moment (final)** | **+3 %** | **-0.4 %** | **+0.7 %** | **+3.1 %** | **-1.7 %** | **-2.0 %** |
+
+- Final run, all 11 speeds: tow force -2.7 to +4.8 % of the tank's. Trim 0.51, 1.53, 2.97, 4.29, 4.91 degrees bow up against the
+  tank's 0.56, 1.62, 3.19, 4.67, 5.27 at Froude 0.4 to 0.6 (the thin-ship trim was 2.8, 4.0, 4.6 at 0.4 to 0.5). Sinkage 5 to 17 mm
+  under the tank's (85 against 93 mm at Froude 0.4).
+- **This is a calibration, not a test.** The drag column is the tank's residuary resistance (CFD x the tank factor); lift and moment
+  are what put the hull at the tank's own sinkage and trim (below). The independent part is the CFD: at the tank pose its pitch
+  moment (kN m) is 21.5 against 21.8 at Froude 0.4, 123.0 against 123.4 at 0.5, 162.8 against 167.7 at 0.55, 193.5
+  against 186.3 at 0.6, and its vertical force (less buoyancy) -18.6 against -19.1 kN at 0.4, -42.7 against -49.8 kN at 0.5.
+- Lift = weight - buoyancy of the hull mesh at the tank pose (sinkage about the centre of buoyancy, then trim); moment =
+  x_b buoyancy - x_g weight + R h, with R h the tank's towing couple (tow force x 1.59 m). The CFD's own values are in the CSV
+  beside them (`lift_cfd_n`, `pitch_cfd_nm`) for a hull without tank data.
+- Two things found on the way: with the table's lift applied square to the hull's axis (the thin-ship way) a downward lift of
+  50 kN at 3 degrees of trim pushes the hull forward by 2.7 kN, so the lift now acts along the water's normal when it comes from
+  a table; and drag alone cannot work, since the old lift and moment put the bow 2 to 3 degrees too high.
+- Not repeated: the ILCA tests (no table; the code path is off when a boat has none, but BoatIdentity now also sets the
+  table field on HullBuoyancy), the model-scale tow (no table), the keel-and-rudder tows. The CSV's speeds are the tank's; above 5.94 m/s
+  the drag scales the Michell table and lift and moment are held; below 0.99 m/s all three fall with the speed squared.
+

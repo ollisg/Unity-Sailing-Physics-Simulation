@@ -18,6 +18,7 @@ MonoBehaviour:
   menuOrder: 10
   prefab: {fileID: 6608668302321661768, guid: d00088ccddc054987ac53ceac6998173, type: 3}
   menuLookHeight: 0.5
+  hullForceTable: {fileID: 4900000, guid: acc86766f0234eb6a33ad3b9bc5ce7a3, type: 3}
   cannotSail: 'Bare hull: no keel, rudder or rig yet'
   stats:
   - label: Waterline

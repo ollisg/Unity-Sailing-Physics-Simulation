@@ -12,6 +12,7 @@ Every `BoatSettings` asset in `Assets/Resources/Boats/` is a boat in the start m
 | Menu Order | Place in the menu, lowest first (ILCA 7 0, Delft Sysser 1 10) |
 | Prefab | The boat. Empty: the boat already in the scene |
 | Menu Look Height | Height above the waterline the menu camera looks at (m), about mid-mast |
+| Hull Force Table | Optional CSV of the hull's pressure drag, lift and pitch moment against speed (`Resources/HullTables`, `tools/openfoam/make_force_table.py`), read by the General hull model in place of Michell and the thin-ship forces. Empty: Michell. Delft Sysser 1 has one (full size only) |
 | Cannot Sail | Why the boat cannot race or free sail, shown in the menu. Empty: it can if its prefab sails |
 | Stats | Lines shown in the menu, each with where it comes from. Hull length and beam, all-up mass, sail area and hull model are measured from the boat and shown as well |
 | Settings | Sailor Mass, Clothing Mass, Sail Area: with the box ticked, the value replaces the prefab's |

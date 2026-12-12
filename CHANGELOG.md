@@ -2,6 +2,17 @@
 
 Modelling and benchmark changes, in the order they were made. Repository housekeeping is listed at the end.
 
+## 2026-12-12 Hull Force Table: a boat can bring its own wave drag, lift and pitch moment (Delft Sysser 1 has one)
+
+- `HullFaceForces.forceTable` (CSV: speed, drag, optional lift and pitch moment) replaces Michell's wave drag and the thin-ship lift and
+  pitch moment; friction stays per face. Fed from `BoatSettings > Hull Force Table` by `BoatIdentity` and `HullBuoyancy`; empty means
+  the old behaviour. Table lift acts along the water's normal. Delft Sysser 1's table: `Resources/HullTables`, made by
+  `tools/openfoam/make_force_table.py` from the 77k-cell OpenFOAM runs and the tank. Full-size Delft tow: tow force within 5 % of the
+  tank at 11 speeds (+18 to +175 % before). **Benchmark change:** that tow is now a calibration for the Delft boat (its table is
+  the tank's data), no longer an independent test of the General hull model; the model-scale tow is unchanged.
+- Tests not repeated: every ILCA test (hydrostatics, sail aero, hydrodynamics, speed, tack), the model-scale and keel-and-rudder tows.
+  Switch: clear the settings asset's Hull Force Table.
+
 ## 2026-12-12 OpenFOAM: a second grid on the Delft hull (offline, not in the sim)
 
 - Froude 0.4: 188k cells give 1402 N pressure drag against 1466 N on 77k (tank residuary 1619 N); the third grid was stopped as too slow.

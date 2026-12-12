@@ -117,6 +117,9 @@ the file's size and the force reading are right). The sim's Michell wave drag, f
 - ILCA vertical force 33 % short at 6 kn (planing?), pitch moment unchecked on both hulls.
 - Delft has two grids at Froude 0.4 only (a third was stopped: the 188k-cell grid took 13 min); Froude 0.5 is noisy (+-6 %) and took 8 minutes to settle.
 - Wave making and viscous pressure are one number; a flat-wall run would split them.
-- The table is not in the sim. Sketch (untried): a CSV per boat (Froude, speed, drag, vertical force, moment, pose) read by
-  `HullFaceForces` in place of the Michell table for boats that have one, friction left per face, a switch back to Michell.
+- **In the sim since 2026-12-12 for the Delft boat:** a CSV (speed, drag, lift, pitch moment; `Resources/HullTables`) read by
+  `HullFaceForces` in place of Michell and the thin-ship lift and moment, friction left per face, empty setting = Michell. Its drag is
+  the tank-corrected CFD; lift and moment are the values that hold the tank's pose (the CFD's own are beside them as a check and
+  agree within 1 to 14 % at Froude 0.4 to 0.6). Full-size tow: tow force within 5 % at 11 speeds (a calibration). Not yet: heeled or
+  trimmed tables, a boat without tank data (use the CFD columns), the ILCA.
 - The ILCA hull file (604 triangles) has small holes at its bow and stern tips, above the water; the Delft hull is clean.
