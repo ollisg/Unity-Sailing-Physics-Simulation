@@ -1638,3 +1638,24 @@ argument. Pressure forces on the whole hull; Mz about the vertical axis through 
 - Upright, the 0.54 m forward error stays: the bare hull's couple is there in the CFD, and the tank's keel runs say the keel sheds it. That needs an interaction factor the bare-hull runs cannot give.
 - Noise 30 to 250 N on the side force and 100 to 250 N m on the moment; one grid, one speed, two heel angles; the heeled pose (volume-matched) was not the tank's.
 
+## 2026-12-12 The heeled hull's own yaw moment and side force in the sim: a small gain, and a worse side force
+
+`HullFaceForces` got heel tables (`heelAnglesDeg`, `heelYawMomentNm`, `heelSideForceN`, reference speed 2.973 m/s, scaled with the speed squared), read from the Delft table's header
+(`# hull_heel_yaw_moment_nm=0:0,20:789,30:1365`, `# hull_heel_side_force_n=0:0,20:295,30:196`, `# hull_heel_ref_speed_ms=2.973`; the CFD values of the entry above). The yaw moment turns the bow
+towards the high side, the side force pushes to it, both at the centre of the wet faces, from the hull's heel (the world's up on the hull's side axis); boats without the lines are unchanged. Full-size
+keel-and-rudder tow again (flag 4, 63 runs), against the run before the heel term (same table otherwise):
+
+| Heel | Side-force centre, sim minus tank (m): before / with the heel term | Side force, sim / tank | Tow force against the tank |
+| --- | --- | --- | --- |
+| 0° | +0.54 / +0.54 | 1.10 / 1.10 | +27 % / +27 % |
+| 10° | -0.42 / -0.35 | 1.18 / 1.28 | +5 % / +5 % |
+| 20° | -0.23 / -0.14 | 1.13 / 1.25 | +5 % / +6 % |
+| 30° | -0.40 / -0.21 | 1.25 / 1.29 | +37 % / +38 % |
+| All runs | -0.23 / -0.14 (mean of the absolute errors 0.58 / 0.52) | | +9 % / +10 % |
+
+- The heeled centre moves towards the tank's by 0.07 to 0.19 m, as the CFD predicted in direction (the rough size estimate of 0.2 to 0.35 m was larger than what came out), and upright is unchanged by design.
+- **The heel side force adds about 10 points to the sim's side force**, which was already 13 to 25 % high heeled (now 25 to 29 %): the keel's excess (keel attack from heel and trim) is not touched, and
+  the hull's force sits on top of it. Taking the side-force part out and keeping the moment is untested.
+- Remaining gaps: upright centre +0.54 m (the keel sheds the hull's couple, not in the bare-hull CFD), heeled centre -0.14 to -0.35 m, heeled side force +25 to +29 %, leeway-drag excess (+27 and +38 % tow force at 0 and 30° heel).
+- Not repeated: the ILCA tests (no table).
+
