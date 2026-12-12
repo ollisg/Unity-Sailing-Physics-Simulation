@@ -1,5 +1,7 @@
 # OpenFOAM runs for hull forces (offline, not in the sim)
 
+Method, run budget and the error-correction plan: `docs/openfoam-method.md`.
+
 Flow past a fixed half hull with OpenFOAM's `interFoam` (water and air, k-omega SST, steady by local time stepping), to
 read the pressure force, vertical force and pitch moment a hull gets at a speed and pose. Tried first on the ILCA at
 6 kn, 2026-12-12 (`docs/results-log.md`). Nothing here is used by the simulation yet.
