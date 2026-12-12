@@ -10,8 +10,9 @@ Modelling and benchmark changes, in the order they were made. Repository houseke
   `tools/openfoam/make_force_table.py` from the 77k-cell OpenFOAM runs and the tank. Full-size Delft tow: tow force within 5 % of the
   tank at 11 speeds (+18 to +175 % before). **Benchmark change:** that tow is now a calibration for the Delft boat (its table is
   the tank's data), no longer an independent test of the General hull model; the model-scale tow is unchanged.
-- Tests not repeated: every ILCA test (hydrostatics, sail aero, hydrodynamics, speed, tack), the model-scale and keel-and-rudder tows.
-  Switch: clear the settings asset's Hull Force Table.
+- ILCA hydrodynamics rerun afterwards (flag 5): 84.8 % (9/11), the same as the baseline; tow forces identical to the committed run (6.7 and
+  103.3 N at 2 and 6 kn), the push-in-waves numbers within 0.1 kn; outputs not committed (run-to-run noise). Tests not repeated: the other
+  ILCA tests (hydrostatics, sail aero, speed, tack), the model-scale and keel-and-rudder tows. Switch: clear the settings asset's Hull Force Table.
 
 ## 2026-12-12 OpenFOAM: a second grid on the Delft hull (offline, not in the sim)
 

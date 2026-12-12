@@ -1538,7 +1538,6 @@ unchanged. The Delft full-size tow (`run_dsyhs.flag` = 2, `TestResults/dsyhs_tow
 - Two things found on the way: with the table's lift applied square to the hull's axis (the thin-ship way) a downward lift of
   50 kN at 3 degrees of trim pushes the hull forward by 2.7 kN, so the lift now acts along the water's normal when it comes from
   a table; and drag alone cannot work, since the old lift and moment put the bow 2 to 3 degrees too high.
-- Not repeated: the ILCA tests (no table; the code path is off when a boat has none, but BoatIdentity now also sets the
+- ILCA hydrodynamics afterwards: 84.8 % (9/11), as the baseline. Not repeated: the other ILCA tests (no table; the code path is off when a boat has none, but BoatIdentity now also sets the
   table field on HullBuoyancy), the model-scale tow (no table), the keel-and-rudder tows. The CSV's speeds are the tank's; above 5.94 m/s
   the drag scales the Michell table and lift and moment are held; below 0.99 m/s all three fall with the speed squared.
-
