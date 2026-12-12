@@ -81,7 +81,7 @@ Docs: `docs/design-principles.md` (the aims: general physics before a Laser matc
   upright, +20 to 24 % heeled, its centre 0.2 m too far forward (hull Munk couple on top of the keel's?), leeway drag 2.4×.
   Wave drag: `tools/panel_wave.py` (offline panels, 2026-12-11) beats Michell on six Delft hulls, worse on the ILCA, unusable planing; not in the sim.
   OpenFOAM (`tools/openfoam`, 2026-12-12): ILCA 6 kn pressure drag 57.7 N on a 73k-cell grid and 71.2 N on 308k (tank residuary 72.5), 14 min to settle; vertical force ~500 N under the weight; no third grid yet.
-  OpenFOAM on Delft Sysser 1 at 10 m (2026-12-12, 77k-cell grid, tank pose): pressure drag -15 / -9 / +11 / +11 % at Froude 0.3 / 0.4 / 0.5 / 0.6, vertical force within 8 % of the weight; Froude 0.2 +223 N too high (cause not found).
+  OpenFOAM on Delft Sysser 1 at 10 m (2026-12-12, 77k-cell grid, tank pose): pressure drag -15 / -9 / +11 / +11 % at Froude 0.3 / 0.4 / 0.5 / 0.6, vertical force within 8 % of the weight; Froude 0.2 +223 N too high (cause not found); at Froude 0.4 the 188k grid gives 1402 N against 1466 N on 77k (tank 1619).
 
 ## Working rules
 - The author is curious about the physics: explain models plainly and say what is measured, fitted or assumed.
