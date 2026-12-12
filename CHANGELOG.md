@@ -2,6 +2,12 @@
 
 Modelling and benchmark changes, in the order they were made. Repository housekeeping is listed at the end.
 
+## 2026-12-12 OpenFOAM drift tests on the bare Delft hull (offline, not in the sim)
+
+- `run_delft_drift.sh`, `delft_drift_case`, `read_drift.py`, `sim_hull_couple.py`; `make_delft_stl.py` takes a yaw and a whole-hull option. Froude 0.3, 0 to 12
+  degrees: side force 79 to 95 N per degree, yaw moment about 620 N m per degree, which is 53 to 55 % of the sim's slender-body couple, while the sim's hull side
+  force is 14 times too small. Nothing in the sim changed; no Unity tests run. `docs/results-log.md`.
+
 ## 2026-12-12 Diagnostic: keel-and-rudder tow without the hull's side force (flags 5 and 6)
 
 - `DsyhsTowTest` flag `5` (model scale) and `6` (full size) run the keel-and-rudder tow with `HullFaceForces.sideLift` off. Model scale, 63 runs:

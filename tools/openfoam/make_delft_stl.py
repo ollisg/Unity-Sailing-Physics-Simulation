@@ -1,14 +1,17 @@
 """Half-hull STL for OpenFOAM from the Delft Sysser 1 hull (Assets/Graphics/Models/DSYHS/Sysser01.obj, from
 tools/dsyhs_hull.py: closed, flat deck, Unity axes, model scale, origin on the waterline at mid length).
 Run with Blender's Python (numpy):
-    python3.13 -B tools/openfoam/make_delft_stl.py Sysser01.obj out.stl SCALE SINK_MM TRIM_DEG
+    python3.13 -B tools/openfoam/make_delft_stl.py Sysser01.obj out.stl SCALE SINK_MM TRIM_DEG [YAW_DEG [full]]
 Flow along +x, bow at the low end, z up from the waterline. SCALE 6.25 gives the 10 m boat. The pose sinks the hull
 SINK_MM and turns it bow up TRIM_DEG about the centre of buoyancy (0.03664 m x SCALE aft of mid length); it is cut at
-y = 0 (half model)."""
+y = 0 (half model). With YAW_DEG the hull is also turned about the vertical axis through mid length (the flow then meets it
+at that angle: a drift test), and with `full` it is kept whole (no cut, for a case without the symmetry plane)."""
 import os, sys, math, numpy as np
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 import panel_wave as pw
 src, dst, scale, sink_mm, trim_deg = sys.argv[1], sys.argv[2], float(sys.argv[3]), float(sys.argv[4]), float(sys.argv[5])
+yaw_deg = float(sys.argv[6]) if len(sys.argv) > 6 else 0.0
+full = len(sys.argv) > 7 and sys.argv[7] == 'full'
 t = np.array([[(-p[2] * scale, p[0] * scale, p[1] * scale) for p in tri] for tri in pw.read_obj(src)])   # x aft, y across, z up
 vol = sum(np.dot(t[i][0], np.cross(t[i][1], t[i][2])) for i in range(len(t))) / 6
 print('triangles', len(t), ' signed volume', round(vol, 3), ' (mirrored axes: reversed if negative)')
@@ -31,8 +34,14 @@ xm = 0.03664 * scale                       # centre of buoyancy, aft of mid leng
 tp = pw.pose(t, xm, sink_mm / 1000, math.radians(trim_deg))
 h = pw.Hull(tp)
 print(f'posed: waterline length {h.L:.3f} m, displaced volume {h.volume:.3f} m3')
+if yaw_deg:
+    c, sn = math.cos(math.radians(yaw_deg)), math.sin(math.radians(yaw_deg))
+    x, y = tp[:, :, 0].copy(), tp[:, :, 1].copy()
+    tp[:, :, 0], tp[:, :, 1] = x * c - y * sn, x * sn + y * c
 out = []
 for tri in tp:
+    if full:
+        out.append(tuple(np.array(p) for p in tri)); continue
     poly = [np.array(p) for p in tri]
     res = []
     for i in range(3):
