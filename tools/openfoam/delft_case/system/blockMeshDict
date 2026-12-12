@@ -1,0 +1,28 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| OpenFOAM v2606: background block mesh. z = 0 (the waterline) is a block face, so every refinement level keeps it as a  |
+| cell face and the water starts exactly at the waterline (before 2026-12-12 it started up to 6 cm high and relaxed).    |
+\*---------------------------------------------------------------------------*/
+FoamFile { version 2.0; format ascii; class dictionary; object blockMeshDict; }
+scale 1;
+vertices
+(
+    (-18 0 -12) (44 0 -12) (44 18 -12) (-18 18 -12)
+    (-18 0 0) (44 0 0) (44 18 0) (-18 18 0)
+    (-18 0 7.2) (44 0 7.2) (44 18 7.2) (-18 18 7.2)
+);
+blocks
+(
+    hex (0 1 2 3 4 5 6 7)   (52 15 10) simpleGrading (1 1 1)
+    hex (4 5 6 7 8 9 10 11) (52 15 6)  simpleGrading (1 1 1)
+);
+edges ();
+boundary
+(
+    atmosphere { type patch; faces ((8 9 10 11)); }
+    inlet      { type patch; faces ((0 4 7 3) (4 8 11 7)); }
+    outlet     { type patch; faces ((1 2 6 5) (5 6 10 9)); }
+    bottom     { type symmetryPlane; faces ((0 3 2 1)); }
+    side       { type symmetryPlane; faces ((3 7 6 2) (7 11 10 6)); }
+    midPlane   { type symmetryPlane; faces ((0 1 5 4) (4 5 9 8)); }
+);
+mergePatchPairs ();

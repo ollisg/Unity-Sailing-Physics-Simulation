@@ -1439,3 +1439,34 @@ drag and the vertical force change by under 1 % and 2 %.
   hull; the real boat at 6 to 7 kn starts to plane and rises, which a fixed pose and these grids may not reproduce.
   (A first still-water run diverged: the solver's step limit of 1 s is far too long for surface waves at 0.1 m/s.)
 
+## 2026-12-12 OpenFOAM on the Delft Sysser 1 at 10 m: pressure drag within 15 %, weight balanced within 8 %
+
+`tools/openfoam/run_delft_speed.sh` (case in `delft_case/`, hull from `Sysser01.obj` by `make_delft_stl.py`, closed, flat deck).
+Full size (10.04 m waterline, scale 6.25), sea water (1025 kg/m3, nu 1.19e-6), flat deep water, half model, the same
+solver settings as the ILCA, **coarse grid of about 77,000 cells** (0.15 m at the hull, 0.3 m in the wake, 0.6 m near the
+surface), 4 cores. The hull is held at the tank's sinkage and trim for that speed (`dsyhs_sysser01_full_scale.csv`),
+turned about the centre of buoyancy. Forces are whole boat, the mean of the last 20 % of the run.
+
+| Froude | 0.3 | 0.4 | 0.5 |
+| --- | --- | --- | --- |
+| Speed, m/s | 2.97 | 3.96 | 4.95 |
+| Pose: sinkage mm down / trim deg bow up | 41.0 / 0.03 | 93.3 / 0.56 | 192.3 / 3.19 |
+| Cells | 77,502 | 77,177 | 76,757 |
+| To settle (iterations, time) | 1201, 161 s | 1211, 160 s | 3897, 481 s |
+| **Pressure drag** | 236 N | 1466 N | 7592 N |
+| Tank residuary (Rt less ITTC friction) | 277 N | 1619 N | 6830 N |
+| Difference | -15 % | -9 % | +11 % |
+| Vertical force (weight 92,330 N) | 90,254 N (-2.2 %) | 92,872 N (+0.6 %) | 99,409 N (+7.7 %) |
+| Total with the tank's ITTC friction, against the tank's total | 536 / 577 N (-7 %) | 2005 / 2158 N (-7 %) | 8519 / 7758 N (+10 %) |
+| CFD friction (not used) / ITTC | 148 / 300 N | 258 / 539 N | 424 / 927 N |
+| Window noise, drag / vertical | +-46 / 134 N | +-74 / 947 N | +-480 / 1655 N |
+
+- The sim's Michell wave drag was 1.3 to 5 times the tank's residuary on this hull (results-log, 2026-12-10), and the
+  offline panel method (held level) was -10 to +10 % at model scale. Here the CFD is within 15 % at all three speeds, and
+  the total drag within 10 %, at one grid.
+- Unlike the ILCA, the vertical force balances the weight at the tank's own pose (-2 to +8 %). The ILCA's 33 % shortfall at
+  6 kn is then not the hull size or the force reading; it fits the ILCA planing, which the Delft hull does not do here.
+- The pressure drag combines wave making and viscous pressure (form drag); they are not separated. A run with the water
+  surface replaced by a flat wall would give the viscous part alone (not done).
+- One grid per speed; Froude 0.5 settled slowly and its noise is large (+-6 %). No second grid, no pitch-moment check.
+

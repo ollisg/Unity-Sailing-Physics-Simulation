@@ -1,0 +1,98 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  v2606                                 |
+|   \\  /    A nd           | Website:  www.openfoam.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    object      blockMeshDict;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+castellatedMesh true;
+snap            true;
+addLayers       false;
+geometry
+{
+    hull.stl { type triSurfaceMesh; name hull; patchInfo { type wall; } }
+    hullZone  { type searchableBox; min (-8 0 -0.62); max (8 3.1 0.78); }
+    wakeZone  { type searchableBox; min (-9.3 0 -0.31); max (34 9.3 0.37); }
+    surfZone  { type searchableBox; min (-18 0 -0.93); max (44 18 0.93); }
+    midZone   { type searchableBox; min (-18 0 -3.1); max (44 18 2.5); }
+}
+castellatedMeshControls
+{
+    maxLocalCells 2000000;
+    maxGlobalCells 2500000;
+    minRefinementCells 0;
+    nCellsBetweenLevels 3;
+    features ();
+    refinementSurfaces { hull { level (2 3); } }
+    resolveFeatureAngle 45;
+    refinementRegions
+    {
+        hullZone { mode inside; levels ((1e15 3)); }
+        wakeZone { mode inside; levels ((1e15 2)); }
+        surfZone { mode inside; levels ((1e15 1)); }
+        midZone  { mode inside; levels ((1e15 1)); }
+    }
+    locationInMesh (-12 3 1.5);
+    allowFreeStandingZoneFaces true;
+}
+snapControls
+{
+    //- Number of patch smoothing iterations before finding correspondence
+    //  to surface
+    nSmoothPatch 3;
+
+    //- Relative distance for points to be attracted by surface feature point
+    //  or edge. True distance is this factor times local
+    //  maximum edge length.
+    //    tolerance 4.0;
+    tolerance 1.0;
+
+    //- Number of mesh displacement relaxation iterations.
+    nSolveIter 100;
+
+    //- Maximum number of snapping relaxation iterations. Should stop
+    //  before upon reaching a correct mesh.
+    nRelaxIter 5;
+
+    nFeatureSnapIter 10;
+}
+
+
+
+// Settings for the layer addition.
+
+addLayersControls { layers {} relativeSizes true; expansionRatio 1.5; finalLayerThickness 0.7; minThickness 0.25; }
+
+// Generic mesh quality settings. At any undoable phase these determine
+// where to undo.
+meshQualityControls
+{
+    #include "meshQualityDict"
+}
+
+
+// Advanced
+
+// Flags for optional output
+// 0 : only write final meshes
+// 1 : write intermediate meshes
+// 2 : write volScalarField with cellLevel for postprocessing
+// 4 : write current intersections as .obj files
+debug 0;
+
+
+// Merge tolerance. Is fraction of overall bounding box of initial mesh.
+// Note: the write tolerance needs to be higher than this.
+mergeTolerance 1E-6;
+
+
+// ************************************************************************* //

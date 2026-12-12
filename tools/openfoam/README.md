@@ -25,3 +25,9 @@ Notes: the waterline z = 0 must be a block face of the background grid, or the w
 `bottom`), so only x and z forces and the pitch moment are read as whole-boat values; the wall treatment is
 `nutUSpaldingWallFunction` on a mesh with no boundary layer cells, and it gives about 40 % of the ITTC friction.
 Take the pressure force from here, friction from the sim.
+
+## Delft Sysser 1 (10 m)
+
+`run_delft_speed.sh RUN FROUDE SINK_MM TRIM_DEG` builds and runs one speed from `delft_case/` (the grid is the ILCA
+case's, scaled to 10 m, about 77k cells); `make_delft_stl.py` makes the hull STL from the DSYHS hull OBJ at the tank's
+pose. Results and caveats: `docs/results-log.md`, 2026-12-12.
