@@ -1,0 +1,10 @@
+GPU FLOW f8 (done)  2026-12-14 22:23
+free=1  from=last  kn=6  dx=0.05  every=0.1  waveScale=0.15  seconds=3  
+360x120x64 = 2.76 M cells of 5.0 cm; 3704 steps, 3.0 s of water in 28 s (365 million cell updates a second, 9.3x slower than real time)
+drag 103.7 ± 26.6 N   vertical 1573 ± 157 N   buoyancy of the mesh at rest 2605 N
+pressure as read 1.2 cells out: drag 66.4 ± 16.1 N   vertical 1499 ± 103 N
+water mass change -53.2 kg   max speed 3.68 m/s   surface rms 14.6 mm   (means over the last third)
+fastest cell at the end: x 1.83 y 0.08 z -0.150 m, water cell, fill 1.00, density-1 0.000, neighbours: 13 water 0 surface 0 air 5 hull
+hull below the still level with no water found beside it 1.8 %; pressure read minus still water's -411 Pa (mean)
+floating: rise -19.1 mm, trim 3.35 deg (bow up); lift 1573 N of 1570 N weight, pitch moment -2 Nm
+next pose: rise -19.1 mm, trim 3.35 deg

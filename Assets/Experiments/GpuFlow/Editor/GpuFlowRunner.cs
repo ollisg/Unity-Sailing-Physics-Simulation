@@ -22,7 +22,10 @@ public static class GpuFlowRunner
     const string Spheroid = "Assets/Experiments/GpuFlow/Hulls/spheroid_4m.stl";  // 4 x 1.2 x 0.3 m test body
 
     static readonly Queue<Dictionary<string, string>> Cases = new Queue<Dictionary<string, string>>();
-    static GpuFlowSim _sim;
+    static GpuFlowSim _sim, _previous;
+    // the floating hull's pose against its rest pose: centre of mass moved up (m), bow up (degrees)
+    static float _rise, _trim, _cgX;
+    const string RestHull = "Assets/Experiments/GpuFlow/Hulls/ilca_rest.stl";
     static Dictionary<string, string> _case;
     static List<float[]> _rows;
     static System.Diagnostics.Stopwatch _clock;
@@ -111,6 +114,13 @@ public static class GpuFlowRunner
         Vector3[][] hull = c.TryGetValue("stl", out string stl) ? GpuFlowSim.ReadStl(Path.Combine(Root, stl)) : new Vector3[0][];
         float lower = Number("lower", 0f);        // sink the hull (m): deep under, it should have no pressure drag
         foreach (var t in hull) for (int i = 0; i < 3; i++) t[i].z -= lower;
+        if (Number("free", 0f) > 0f)
+        {
+            Vector3[][] rest = GpuFlowSim.ReadStl(Path.Combine(Root, RestHull));
+            GpuFlowSim.Buoyancy(rest, out _, out _cgX);              // at rest the centre of mass is over the buoyancy's
+            if (c.ContainsKey("rise")) { _rise = Number("rise", 0f) / 1000f; _trim = Number("trim", 0f); }
+            hull = Posed(rest, _rise, _trim);
+        }
         var setup = new GpuFlowSim.Setup
         {
             dx = Number("dx", 0.05f), speed = Number("kn", 0f) * 0.514444f, latticeSpeed = Number("ulat", 0.05f),
@@ -119,7 +129,8 @@ public static class GpuFlowRunner
             spongeMetres = new Vector3(Number("sin", 2f), Number("sout", 4f), Number("sside", 2f)),
             spongeStrength = Number("sponge", 0.1f), slip = Number("slip", 1f)
         };
-        _sim = new GpuFlowSim(shader, setup, hull);
+        _sim = new GpuFlowSim(shader, setup, hull, c.ContainsKey("from") ? _previous : null);
+        _sim.Pivot = new Vector3(_cgX, 0f, 0f);
         _total = Mathf.CeilToInt(Number("seconds", 10f) / _sim.Dt);
         _every = Mathf.Max(1, Mathf.RoundToInt(Number("every", 0.25f) / _sim.Dt));
         _nextRead = 0;
@@ -144,14 +155,59 @@ public static class GpuFlowRunner
         Draw();
         GpuFlowView.Show(_top, _side, $"{_case["name"]}: {_sim.Time:F1} s   drag {st.force.x:F0} N   up {st.force.z:F0} N");
         _rows.Add(new[] { _sim.Time, st.force.x, st.force.z, (float)(st.waterMass - _startMass), st.maxSpeed, st.surfaceCells,
-                          st.near.x, st.near.z, Ripple() });
-        var sb = new StringBuilder("time_s,drag_n,vertical_n,water_mass_change_kg,max_speed_ms,surface_cells,near_drag_n,near_vertical_n,surface_rms_mm\n");
+                          st.near.x, st.near.z, Ripple(), st.moment });
+        var sb = new StringBuilder("time_s,drag_n,vertical_n,water_mass_change_kg,max_speed_ms,surface_cells,near_drag_n,near_vertical_n,surface_rms_mm,pitch_moment_nm\n");
         foreach (var r in _rows) sb.AppendLine(string.Join(",", Array.ConvertAll(r, v => v.ToString("G6", CultureInfo.InvariantCulture))));
         File.WriteAllText(Path.Combine(Dir, _case["name"] + ".csv"), sb.ToString());
         Status($"running {_case["name"]}: t {_sim.Time:F2} s ({100f * _sim.Steps / _total:F0} %), drag {st.force.x:F1} N, vertical {st.force.z:F0} N, " +
                $"mass {st.waterMass - _startMass:F1} kg, max speed {st.maxSpeed:F2} m/s at {st.fastest}");
         if (float.IsNaN(st.maxSpeed) || float.IsNaN(st.force.z)) { Finish("blew up (NaN)"); return; }
         if (_sim.Steps >= _total) Finish("done");
+    }
+
+    static Vector3[][] Posed(Vector3[][] rest, float rise, float trim)
+    {
+        float sin = Mathf.Sin(trim * Mathf.Deg2Rad), cos = Mathf.Cos(trim * Mathf.Deg2Rad);
+        var hull = new Vector3[rest.Length][];
+        for (int i = 0; i < rest.Length; i++)
+        {
+            hull[i] = new Vector3[3];
+            for (int k = 0; k < 3; k++)
+            {
+                Vector3 p = rest[i][k];
+                float x = p.x - _cgX;
+                hull[i][k] = new Vector3(_cgX + x * cos + p.z * sin, p.y, -x * sin + p.z * cos + rise);
+            }
+        }
+        return hull;
+    }
+
+    // the next pose: where the water's lift would carry the weight with no pitching moment, taking the change of
+    // buoyancy with sinkage and trim as the stiffness
+    static string Float(float up, float moment)
+    {
+        float weight = Number("weight", 1570f);
+        var rest = GpuFlowSim.ReadStl(Path.Combine(Root, RestHull));
+        void Still(float rise, float trim, out float force, out float bowUp)
+        {
+            GpuFlowSim.Buoyancy(Posed(rest, rise, trim), out force, out float x);
+            bowUp = -(x - _cgX) * force;
+        }
+        Still(_rise, _trim, out float f0, out float m0);
+        Still(_rise + 0.005f, _trim, out float fr, out float mr);
+        Still(_rise, _trim + 0.25f, out float ft, out float mt);
+        float a = (fr - f0) / 0.005f, b = (ft - f0) / 0.25f, c = (mr - m0) / 0.005f, d = (mt - m0) / 0.25f;
+        float det = a * d - b * c, ef = weight - up, em = -moment;
+        float dRise = Mathf.Clamp(0.8f * (ef * d - b * em) / det, -0.025f, 0.025f);
+        float dTrim = Mathf.Clamp(0.8f * (a * em - ef * c) / det, -0.8f, 0.8f);
+        string text = $"floating: rise {_rise * 1000:F1} mm, trim {_trim:F2} deg (bow up); lift {up:F0} N of {weight:F0} N weight, " +
+                      $"pitch moment {moment:F0} Nm\n";
+        if (Number("update", 1f) > 0f)
+        {
+            _rise += dRise; _trim += dTrim;
+            text += $"next pose: rise {_rise * 1000:F1} mm, trim {_trim:F2} deg\n";
+        }
+        return text;
     }
 
     // root mean square of the surface height over the tank (mm): the waves, or in an empty tank the noise
@@ -166,8 +222,8 @@ public static class GpuFlowRunner
     {
         if (_sim == null) return;
         _clock.Stop();
-        int from = _rows.Count * 2 / 3;
-        const int Columns = 9;
+        int from = Number("free", 0f) > 0f ? _rows.Count / 2 : _rows.Count * 2 / 3;
+        const int Columns = 10;
         var mean = new float[Columns]; var sd = new float[Columns]; int n = 0;
         for (int i = from; i < _rows.Count; i++) { n++; for (int k = 0; k < Columns; k++) mean[k] += _rows[i][k]; }
         for (int k = 0; k < Columns; k++) mean[k] /= Mathf.Max(n, 1);
@@ -186,7 +242,7 @@ public static class GpuFlowRunner
         {
             report.AppendLine($"pressure as read 1.2 cells out: drag {mean[6]:F1} ± {sd[6]:F1} N   vertical {mean[7]:F0} ± {sd[7]:F0} N");
         }
-        report.AppendLine($"water mass change {mean[3]:F1} kg   max speed {mean[4]:F2} m/s   surface rms {mean[8]:F1} mm   (means over the last third)");
+        report.AppendLine($"water mass change {mean[3]:F1} kg   max speed {mean[4]:F2} m/s   surface rms {mean[8]:F1} mm   (means over the last {(Number("free", 0f) > 0f ? "half" : "third")})");
         _sim.Read();
         report.AppendLine($"fastest cell at the end: {_sim.Measure().fastest}");
         if (_expected > 0f)
@@ -196,9 +252,11 @@ public static class GpuFlowRunner
             report.AppendLine($"hull below the still level with no water found beside it {last.drySharePercent:F1} %; " +
                               $"pressure read minus still water's {last.pressureErrorPa:F0} Pa (mean)");
         }
+        if (Number("free", 0f) > 0f) report.Append(Float(mean[2], mean[9]));
         File.WriteAllText(Path.Combine(Dir, _case["name"] + "_report.txt"), report.ToString());
         Pictures();
         File.WriteAllText(Path.Combine(Dir, _case["name"] + "_profile.csv"), _sim.Profile());
+        _previous = _sim;                 // its cells stay readable, so a later case can carry on from them
         _sim.Dispose();
         _sim = null;
         Status($"{how} {_case["name"]}\n{report}");
