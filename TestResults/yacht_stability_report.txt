@@ -1,4 +1,4 @@
-YACHT STABILITY  2026-12-14 10:08   (static, flat water; nothing moves)
+YACHT STABILITY  2026-12-14 11:19   (static, flat water; nothing moves)
    mass 9413 kg, displaced volume 9.183 m³, trim at rest 0.00° (bow up +)
    heights above the water: centre of mass -0.22 m, centre of buoyancy -0.27 m, metacentre 1.07 m (BM 1.35 m); GM from these 1.29 m
    mass parts (kg, height of the centre above the water, m):

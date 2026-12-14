@@ -226,6 +226,11 @@ public class YachtTest : MonoBehaviour
         _seabed = Seabed.Active; if (_seabed != null) _seabed.enabled = false;     // far from the island, whatever the course
         _origControls = _controls != null && _controls.enabled;
         if (_controls != null) _controls.enabled = false;
+        // flat water, as the report says (until 2026-12-14 these runs sailed in the wind's sea, different at every Play)
+        var sea = _hull.waves != null ? _hull.waves : FindAnyObjectByType<GerstnerWaveController>();
+        bool oldFlatHull = _hull.flatWater, oldFlatSea = sea != null && sea.forceFlatSea;
+        _hull.flatWater = true;
+        if (sea != null) sea.forceFlatSea = true;
         KeepRunning();
         float oldRudder = _foils.rudderAngle, oldSheet = _rig.sheetMaxAngle, oldFlat = _rig.wing.flat, oldTwist = _rig.wing.twist, oldBoard = _foils.boardUp;
         rep.AppendLine($"   flat water, all-up mass {_rb.mass:F0} kg, sail {_rig.sailArea:F1} m², no hiking; the helm holds the course over the ground, sheets for most drive, flattens and eases past {heelLimit:F0}° of heel");
@@ -362,6 +367,8 @@ public class YachtTest : MonoBehaviour
         _foils.rudderAngle = oldRudder; _rig.sheetMaxAngle = oldSheet; _rig.wing.flat = oldFlat; _rig.wing.twist = oldTwist; _foils.boardUp = oldBoard;
         if (_controls != null) _controls.enabled = _origControls;
         if (_seabed != null) _seabed.enabled = true;
+        _hull.flatWater = oldFlatHull;
+        if (sea != null) sea.forceFlatSea = oldFlatSea;
         LetPause();
         Stage = ""; Done = true;
     }

@@ -77,6 +77,14 @@ been run since later code changes on 2026-12-04. Probes: see [references/probes.
   forward (2026-12-14: 3 minutes of sailing in 23). Stay in the turn with screen-control waits until the run is done.
   The yacht tests switch it on for their own run.
 
+## Headless (verified 2026-12-14; only when the author asks)
+
+1. Build or rebuild in the Editor after any change under `Assets/`: `Tools > Boat > Tests > Build Headless Player`
+   (Console: `HeadlessBuild: Succeeded`). The build adds a preloaded asset to `ProjectSettings.asset`: revert that file.
+2. `tools/run_headless.sh <BoatTest> ["boat asset name"]`; details in `docs/test-suite.md`. To keep the tracked outputs,
+   run the player with `-project <scratch folder>` holding `TestResults/` and links to `Assets` and `ReferenceData`.
+3. Checked against the Editor: Run All and yacht stability (identical). Untried: tack tests, speed suite, DSYHS tows.
+
 ## Finish
 
 1. Wait with screen-control waits in steps of up to 100 s, then screenshot. Do not wait with a background shell loop

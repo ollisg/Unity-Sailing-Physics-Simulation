@@ -61,8 +61,9 @@ Docs: `docs/design-principles.md` (the aims: general physics before a Laser matc
 ## Testing
 - Ask for every permission a task needs at its start, in one go: Unity (and Unity Hub) access and full-screen control
   before the first run, so the author is not interrupted mid-task (author's preference, 2026-12-07).
-- Always run tests in the foreground: Unity in front on screen where the author can watch (take full-screen control;
-  no background app control, no headless or batch runs).
+- Run tests in the foreground by default: Unity in front on screen where the author can watch (take full-screen
+  control; no background app control). A headless option exists since 2026-12-14 at the author's request
+  (`tools/run_headless.sh`, `docs/test-suite.md`): much faster, same grades; use it when the author asks for it.
 - Start tests only through the start menu (boat > Tests), `Tools > Boat > Tests`, or a number in `TestResults/run_suite.flag` and Play:
   1 all, 2 hydrostatics, 3 sail aero, 4 both buoyancy modes, 5 hydrodynamics, 6 speed, 7 tack, 8 speed variants
   (7 and 8 ungraded), 9 tack comparison with an ILCA 7 study. Probes and held-boat forces have their own menu items.

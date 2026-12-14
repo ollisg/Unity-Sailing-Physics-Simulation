@@ -176,6 +176,20 @@ helm target is weak (standard error about 1.1°); and the grade depends strongly
 | Weather helm by hand (`tools/yaw_balance.py`) | The yaw balance worked by hand from the helm probe's output; its first part checks arithmetic, not physics |
 | Frame time (`PerfProbe`) | Frame and physics cost; see [`performance.md`](performance.md) |
 
+## Headless runs
+
+A start-menu test can also run with no window and no Editor, many times faster (2026-12-14; Run All 19 s against 310 s with identical grades). Build the player once in Unity
+(`Tools > Boat > Tests > Build Headless Player`, about 3 min the first time, seconds after), and again after any change under `Assets/`. Then:
+
+```bash
+tools/run_headless.sh RunAll
+tools/run_headless.sh YachtSpeed "Delft Sysser 1 Sailing"
+```
+
+The first name is a `BoatTest` value, the second a boat asset in `Assets/Resources/Boats` (none: the scene's ILCA 7). Outputs go to `TestResults/` as usual (tracked files are overwritten), the log to
+`Logs/headless_<test>.log`. Extra arguments reach the player: `-frames N` (drawn frames per physics step), `-interpolation off`. Several runs can go at once, but two of the same test write the same
+files (give the player another `-project` folder, with `Assets` and `ReferenceData` linked in). Probes and hand sailing are not covered.
+
 ## What was cut or merged, and why
 
 | Test | Decision | Reason |
