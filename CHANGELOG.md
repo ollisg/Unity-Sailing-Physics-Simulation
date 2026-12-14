@@ -4,9 +4,10 @@ Modelling and benchmark changes, in the order they were made. Repository houseke
 
 ## 2026-12-14 OpenFOAM ILCA grid study at 6 kn (offline, not in the sim)
 
-- Pressure drag 60.1 / 59.2 / 57.9 / 62.0 N on 23k / 53k / 140k / 263k cells, 58.3 N with only the water band refined, 69.4 N on 308k continued to a tighter stop (71.2 before), 77 N (swinging 73 to 80) on 503k; tank residuary 72.5 N. Not grid-independent.
-- Five 30k grids (`tools/openfoam/make_grid_variants.py`): thin cells at the waterline give the finer grids' vertical force at 27k cells; hull layers raise friction from 20 to 29 N.
-- Vertical force stays 26 to 34 % short of the weight from 53k up. Nothing in the sim changed. `docs/openfoam-method.md` sections 5 and 5a.
+- **Correction:** the first grid study's runs stopped too early (drag still climbing), so its grid-size conclusions are withdrawn. `run_case.py` now runs at least 4000 iterations.
+- 6000-iteration runs: even grids of 31k / 59k / 58k cells read 79 / 76 / 74 N pressure drag (tank residuary 72.5); vertical force 1209 to 1398 N against a 1570 N weight.
+- Grid variants at 30k and 60k (`tools/openfoam/make_grid_variants.py`): hull layers raise friction from 20 to 29 N; no other recipe is clearly better than the even one.
+- Nothing in the sim changed. `docs/openfoam-method.md` sections 5 and 5a.
 
 ## 2026-12-14 Headless test runs; yacht tests on flat water
 

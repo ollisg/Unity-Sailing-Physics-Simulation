@@ -1,4 +1,4 @@
-"""Build the ILCA grid variants of about 30k cells: the same budget spent in different places (2026-12-14).
+"""Build the ILCA grid variants of about 30k or 60k cells: the same budget spent in different places (2026-12-14).
 
     python3 tools/openfoam/make_grid_variants.py HULL.stl OUT_DIR [NAME ...]
 
@@ -19,6 +19,14 @@ VARIANTS = {
                    hull_box=((-2.5, 0, -0.14), (2.15, 0.8, 0.08))),
     'wake':   dict(base=(26, 8, 5, 4), grade=1, levels=(2, 3, 3, 3, 1, 1)),
     'layers': dict(base=(37, 11, 7, 5), grade=1, levels=(2, 3, 3, 2, 1, 1), layers=3),
+    # About 60k cells. 'even60b' is 'even60' nudged, to show what layout alone does; 'curve60' is 'thin' with one more
+    # level where the hull surface turns by more than `angle` degrees.
+    'even60':  dict(base=(47, 13, 10, 6), grade=1, levels=(2, 3, 3, 2, 1, 1)),
+    'even60b': dict(base=(46, 13, 10, 6), grade=1, levels=(2, 3, 3, 2, 1, 1)),
+    'thin60':  dict(base=(38, 11, 10, 6), grade=5, levels=(2, 3, 3, 2, 1, 1)),
+    'hull60':  dict(base=(41, 11, 9, 5), grade=1, levels=(3, 4, 4, 2, 1, 1), hull_box=((-2.5, 0, -0.14), (2.15, 0.8, 0.08))),
+    'wake60':  dict(base=(35, 11, 6, 5), grade=1, levels=(2, 3, 3, 3, 1, 1)),
+    'curve60': dict(base=(37, 11, 9, 6), grade=5, levels=(2, 4, 3, 2, 1, 1), angle=15),
 }
 
 LAYERS = """addLayersControls
@@ -64,6 +72,8 @@ def build(name, v, stl, out):
         a, b = v['hull_box']
         sub(snappy, r'hullZone\s+\{ type searchableBox;[^}]*\}',
             'hullZone  { type searchableBox; min (%g %g %g); max (%g %g %g); }' % (a + b))
+    if 'angle' in v:
+        sub(snappy, r'resolveFeatureAngle \d+;', 'resolveFeatureAngle %d;' % v['angle'])
     if 'layers' in v:
         sub(snappy, r'^addLayers\s+false;', 'addLayers       true;')
         sub(snappy, r'^addLayersControls .*?$', LAYERS % v['layers'])
@@ -87,7 +97,7 @@ def build(name, v, stl, out):
 
 
 if __name__ == '__main__':
-    stl, out, names = sys.argv[1], sys.argv[2], sys.argv[3:] or list(VARIANTS)
+    stl, out, names = sys.argv[1], sys.argv[2], sys.argv[3:] or ['even', 'thin', 'hull', 'wake', 'layers']
     os.makedirs(out, exist_ok=True)
     for n in names:
         build(n, VARIANTS[n], stl, out)

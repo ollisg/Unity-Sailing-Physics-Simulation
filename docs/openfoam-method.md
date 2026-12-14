@@ -31,7 +31,8 @@ pose the boat has reached, which is why the pose axes matter (stage 2 below).
    (15 cm at the hull, 0.8 m draught).
 3. Fields: `setFields` (water below z = 0), `decomposePar` (4 cores for 75k cells, 8 for 300k).
 4. `run_case.py`: steady solver with local time stepping, stopped when the 200-iteration means of the pressure drag and
-   vertical force change by under 1 % and 2 %. A fixed run length is wrong: at 4 min the ILCA drag read 46 N, not 65.
+   vertical force change by under 1 % and 2 %, not before iteration 4000. **Until 2026-12-14 the minimum was 1000, which was
+   wrong:** on the ILCA grids the drag dips to 55 to 70 N around iteration 1000 to 2000 and climbs until about 3000.
 5. `read_forces.py`: means over the last 20 % of the run; the window noise is the error bar.
 
 Measured cost on an M1 Max: 75k cells, 4 cores, 140 to 190 s (Froude 0.5: 481 s); 308k cells, 8 cores, 832 s. The laptop
@@ -116,7 +117,9 @@ ILCA at 6 kn, tank pose: pressure drag 57.7 N (73k cells) and 71.2 N (308k) agai
 the file's size and the force reading are right). The sim's Michell wave drag, for comparison: 98 N at 6 kn on the ILCA,
 1.3 to 5 times the tank's on the Delft hull.
 
-**ILCA grid study at 6 kn (2026-12-14)**, tank pose, half hull, tank residuary 72.5 N, weight 1570 N:
+**ILCA grid study at 6 kn (2026-12-14)**, tank pose, half hull, tank residuary 72.5 N, weight 1570 N.
+**Its conclusions are withdrawn:** every run below stopped between iteration 1400 and 2800, before the drag had finished
+climbing (see the 6000-iteration runs further down). The numbers are kept as what those early stops read.
 
 | Grid cells | Cell height at the water | Cell size at the hull | Pressure drag N | Vertical force N | Run time |
 | --- | --- | --- | --- | --- | --- |
@@ -130,13 +133,8 @@ the file's size and the force reading are right). The sim's Michell wave drag, f
 | 308k, continued to a tighter stop | 10 cm | 2.5 cm | 69.4 | 1041 | 20 min in all |
 | 503k (12-14), started from the 308k flow | 9 cm | 2.2 cm | 77 +- 4 | 1126 | 19 min, 8 cores |
 
-The drag holds within 4 % from 23k to 140k cells, then rises: 62, 69, 77 N at 263k, 308k and 503k, past the tank's value.
-**No grid here is grid-independent**, the 308k run's closeness to the tank was chance, and R0 + C h^p cannot be fitted.
-The 503k drag was still swinging between about 73 and 80 N when the stop rule passed it, so its "settled" is weak.
-For the bulk of the runs **53k** is the cheapest that agrees with the grids up to 140k, but its drag is then only usable
-with a factor taken from tank data (72.5 / 59.2 = 1.22 at 6 kn; other speeds and poses **untried**): a calibration, not a
-prediction, and nothing for a hull without tank data. The vertical force stays 26 to 34 % short of the weight from 53k
-up: explain that before running an ILCA table.
+So it is **not known** whether the drag rises with finer cells, which grid is enough, or what the fine grids' settled
+vertical force is. To redo: the 140k and 263k grids run out to 6000 iterations (**untried**).
 
 Starting a finer grid from a coarser run (`reconstructPar -latestTime` on the source, `0.orig` copied to `0`,
 `mapFields ../SOURCE -sourceTime latestTime -consistent`, no `setFields`, then `decomposePar`) ran without trouble; it
@@ -153,12 +151,26 @@ iterations each, means over the last 3000 (the range is of 500-iteration means).
 | wake | the wake box one level finer | 30k | 62 (59 to 64) | 1520 | 20.9 |
 | layers | 3 layers on the hull (2.4 formed on average) | 31k | 54 (52 to 57) | 1404 | 28.9 |
 
-- **Cell height near the water sets the vertical force:** `thin` gives at 27k what the even recipe needs 53k or more for
-  (1040 to 1170 N). The values near the 1570 N weight (`wake`, `even`, `layers`) are coarse-grid error, not better answers.
 - **Wall layers raise the friction** from about 20 to 29 N (the sim's own friction is still the one used).
-- **The pressure drag at this size cannot be trusted to rank the grids:** the even 23k grid gave 60 N, this even 31k one
-  79 N. Each variant also coarsens the rest to pay for its change, so these are not one-change comparisons.
-- Untried: `thin` with `layers`, and `thin` at 60k and 150k.
+- Each variant also coarsens the rest to pay for its change, so these are not one-change comparisons.
+
+**The same at 57k to 62k cells**, 6000 iterations, means over the last 3000; `curve` is `thin` with one more level where
+the hull turns by more than 15 degrees. Percent against the tank's 72.5 N, the 1570 N weight and ITTC friction 42.1 N.
+
+| Grid | Drag 30k | Drag 60k | Vertical 30k | Vertical 60k | Friction 30k | Friction 60k |
+| --- | --- | --- | --- | --- | --- | --- |
+| even | +9 % | +4 % | -11 % | -23 % | -54 % | -54 % |
+| even, nudged layout | | +2 % | | -19 % | | -55 % |
+| thin | -10 % | -23 % | -27 % | -24 % | -54 % | -55 % |
+| hull | -4 % | -18 % | -21 % | -25 % | -62 % | -59 % |
+| wake | -15 % | +3 % | -3 % | -15 % | -50 % | -48 % |
+| curve | | -12 % | | -26 % | | -54 % |
+| layers | -25 % | | -11 % | | -31 % | |
+
+- The two even 60k grids differ by 2 N of drag and 68 N of vertical force: differences that size are layout, not recipe.
+- The even recipe gives 74 to 79 N at 31k to 59k cells, within 9 % of the tank. `curve` gave no clear gain over it.
+- Thin water cells read 56 to 65 N, below the even grids; which is nearer a fine grid's value is not known.
+- Vertical force stays 11 to 27 % under the weight (3 % in the coarse-water `wake` 30k), unexplained.
 
 ## 5a. Where the solver's time goes (2026-12-14)
 
@@ -178,7 +190,7 @@ Heeled (20, 30 degrees): the slant couple is unchanged, but a heeled hull has it
 
 ## 6. Open
 
-- ILCA grid convergence: not reached at 503k cells (section 5, 2026-12-14); why the drag is flat to 140k and rises above is not known.
+- ILCA grid convergence: unknown; the 2026-12-14 study stopped its runs too early (section 5) and needs redoing on the fine grids.
 - Delft Froude 0.2: +223 N, not explained (candidates: the stern on a coarse grid, 4 cells per wavelength, the pose).
 - ILCA vertical force 33 % short at 6 kn (planing?), pitch moment unchecked on both hulls.
 - Delft has two grids at Froude 0.4 only (a third was stopped: the 188k-cell grid took 13 min); Froude 0.5 is noisy (+-6 %) and took 8 minutes to settle.

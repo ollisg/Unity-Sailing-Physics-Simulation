@@ -84,7 +84,7 @@ Docs: `docs/design-principles.md` (the aims: general physics before a Laser matc
   2026-12-10): Michell wave drag 1.3 to 5× the tank's, hump early. With keel and rudder (2026-12-11): side force right
   upright, +20 to 24 % heeled, its centre: the hull's slender-body couple is the cause; with CFD hull numbers (couple x0.54, net side force) the full-size Delft is 0.54 m forward upright and 0.1 to 0.35 m aft heeled (with the CFD heel yaw moment too), side force 25 to 29 % high heeled; leeway drag 2.4×.
   Wave drag: `tools/panel_wave.py` (offline panels, 2026-12-11) beats Michell on six Delft hulls, worse on the ILCA, unusable planing; not in the sim.
-  OpenFOAM (`tools/openfoam`, 2026-12-14): ILCA 6 kn pressure drag 58 to 60 N on 23k to 140k cells, 62 / 69 / 77 N on 263k / 308k / 503k (tank residuary 72.5), not grid-independent; vertical force 26 to 34 % under the weight (unexplained). Grid table: `openfoam-method.md` §5.
+  OpenFOAM (`tools/openfoam`, 2026-12-14): ILCA 6 kn pressure drag 74 to 79 N on even 31k to 59k grids run 6000 iterations (tank residuary 72.5); vertical force 11 to 27 % under the weight (unexplained). Fine grids stopped too early, grid convergence unknown (`openfoam-method.md` §5).
   OpenFOAM on Delft Sysser 1 at 10 m (2026-12-12, 77k-cell grid, tank pose): pressure drag -15 / -9 / +11 / +11 % at Froude 0.3 / 0.4 / 0.5 / 0.6, vertical force within 8 % of the weight; Froude 0.2 +223 N too high (cause not found); at Froude 0.4 drag 1345 / 1466 / 1402 N on 24k / 77k / 188k cells (tank 1619).
 
 ## Working rules

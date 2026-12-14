@@ -1,11 +1,12 @@
 """Run interFoam on a prepared, decomposed case and stop it when the forces have settled.
 
-    python3 tools/openfoam/run_case.py CASE_DIR [--np 8] [--max 6000] [--min 1000] [--window 200] [--tol-x 0.01] [--tol-z 0.02]
+    python3 tools/openfoam/run_case.py CASE_DIR [--np 8] [--max 6000] [--min 4000] [--window 200] [--tol-x 0.01] [--tol-z 0.02]
 
 Starts (or continues from the latest written time) the steady solver and, every 10 s, compares the mean of the last
 `window` iterations of the pressure drag along x, with the mean of the window before it, and the same for the
 vertical pressure force; both must change by less than their tolerance, after `min` iterations. Then it writes the
-fields and stops (stopAt writeNow, which the solver reads each step). A run that reaches `max` iterations stops there
+fields and stops (stopAt writeNow, which the solver reads each step). `min` was 1000 until 2026-12-14: the drag dips around iteration 1000 to 2000 and climbs until about 3000, so those runs
+stopped too early. A run that reaches `max` iterations stops there
 and is reported as not settled. Forces are whole boat (half model x2).
 """
 import argparse, glob, os, re, subprocess, sys, time
@@ -53,7 +54,7 @@ def set_control(case, **kw):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('case'); ap.add_argument('--np', type=int, default=8); ap.add_argument('--max', type=int, default=6000)
-    ap.add_argument('--min', type=int, default=1000); ap.add_argument('--window', type=int, default=200)
+    ap.add_argument('--min', type=int, default=4000); ap.add_argument('--window', type=int, default=200)
     ap.add_argument('--tol-x', type=float, default=0.01); ap.add_argument('--tol-z', type=float, default=0.02)
     a = ap.parse_args()
     case = os.path.abspath(a.case)
