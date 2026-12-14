@@ -5,8 +5,8 @@ description: Runs and checks the ILCA 7 boat simulation's Unity tests and probes
 
 # Run the boat tests
 
-Tests run in the foreground, in the Unity Editor, on screen where the author can watch. No headless, batch or
-background runs. Baseline grades and open issues are in `CLAUDE.md`; what each check means is in `docs/test-suite.md`.
+Tests run headless in the built player (the author's rule since 2026-12-14; see Headless below). The visible Editor,
+described first below, is for when the author wants to watch, and for probes and hand sailing. Baseline grades and open issues are in `CLAUDE.md`; what each check means is in `docs/test-suite.md`.
 
 ## Preflight
 
@@ -77,13 +77,16 @@ been run since later code changes on 2026-12-04. Probes: see [references/probes.
   forward (2026-12-14: 3 minutes of sailing in 23). Stay in the turn with screen-control waits until the run is done.
   The yacht tests switch it on for their own run.
 
-## Headless (verified 2026-12-14; only when the author asks)
+## Headless (the default, verified 2026-12-14)
 
 1. Build or rebuild in the Editor after any change under `Assets/`: `Tools > Boat > Tests > Build Headless Player`
    (Console: `HeadlessBuild: Succeeded`). The build adds a preloaded asset to `ProjectSettings.asset`: revert that file.
 2. `tools/run_headless.sh <BoatTest> ["boat asset name"]`; details in `docs/test-suite.md`. To keep the tracked outputs,
    run the player with `-project <scratch folder>` holding `TestResults/` and links to `Assets` and `ReferenceData`.
-3. Checked against the Editor: Run All and yacht stability (identical). Untried: tack tests, speed suite, DSYHS tows.
+3. Checked against the Editor: Run All and yacht stability (identical), speed (one leeway value 0.1° apart). Tack
+   comparison has run headless but was not compared; tack test and DSYHS tows are untried.
+4. Comparing a BoatSettings switch (2026-12-14): set it in the asset, cmd+R in Unity, rebuild (seconds), run, and set it back.
+5. The Delft speed test does not repeat exactly from run to run (seen 2026-12-14): run it twice before blaming a change.
 
 ## Finish
 

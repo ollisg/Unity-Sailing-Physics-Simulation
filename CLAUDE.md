@@ -27,8 +27,9 @@ Docs: `docs/design-principles.md` (the aims: general physics before a Laser matc
 - One boat Rigidbody, 0.02 s step. Script order (attributes only): BoomRig -200, SailCloth -150, BoatMassModel -100,
   HullBuoyancy -50, BoatIdentity -45 (Awake only), FoilForces -40, Windage -35, HullHydrodynamics -30, HullFaceForces -28, SeabedContact -20,
   RigWaterContact 0, MenuBoatHold 9000 (start menu only), AddedMass 10000 (last). Seabed -300.
-- Hull Force Table (2026-12-12; BoatSettings, `Resources/HullTables`): a boat's own wave drag, lift and pitch moment against speed from OpenFOAM and the tank,
-  in place of Michell and thin-ship; the Delft boat has one (tow force within 5 %, a calibration), the ILCA none.
+- Hull Force Table (BoatSettings, tick Use Hull Force Table; `Resources/HullTables`): a boat's own forces from OpenFOAM and
+  the tank in place of theory. Delft: drag, lift, pitch against speed. ILCA (2026-12-14, on): upright drag = tank (a
+  calibration), heel and leeway side force, drag and yaw from CFD (unchecked); `openfoam-method.md` §5c.
 - Hull Model (SimulationSettings): General (default since 2026-12-08, author's choice: from the mesh and thin-ship
   theory, any hull; bow up 1° early at 5 to 7 kn; `hydrodynamics.md` §7) or Tank (Laser tank data, kept for comparison).
 - All-up 167 kg (80 kg sailor, 5 kg clothing). Depowering: sheet, Flat (E / Q), Twist (C / Z). Windage is modelled.
@@ -61,24 +62,23 @@ Docs: `docs/design-principles.md` (the aims: general physics before a Laser matc
 ## Testing
 - Ask for every permission a task needs at its start, in one go: Unity (and Unity Hub) access and full-screen control
   before the first run, so the author is not interrupted mid-task (author's preference, 2026-12-07).
-- Run tests in the foreground by default: Unity in front on screen where the author can watch (take full-screen
-  control; no background app control). A headless option exists since 2026-12-14 at the author's request
-  (`tools/run_headless.sh`, `docs/test-suite.md`): much faster, same grades; use it when the author asks for it.
+- Run tests headless (author's rule since 2026-12-14): build the player in Unity (`Tools > Boat > Tests > Build
+  Headless Player`, again after any change under `Assets/`), then `tools/run_headless.sh` (`docs/test-suite.md`). Use the
+  visible Editor only when the author wants to watch, and for probes and hand sailing, which headless does not cover.
 - Start tests only through the start menu (boat > Tests), `Tools > Boat > Tests`, or a number in `TestResults/run_suite.flag` and Play:
   1 all, 2 hydrostatics, 3 sail aero, 4 both buoyancy modes, 5 hydrodynamics, 6 speed, 7 tack, 8 speed variants
   (7 and 8 ungraded), 9 tack comparison with an ILCA 7 study. Probes and held-boat forces have their own menu items.
 - Do not edit files under `Assets/` while in Play. `Logs/Editor.log` holds an access token: do not print it.
-- Baseline grade (within limit), 2026-12-10, General hull model on the simplified physics hull, sail force on its cloth
-  area: hydrostatics 91.9 % (64/67: Cp, Cm, heel moment; 2026-12-09, no sail), sail aero 94.1 % (51/52; tunnel 91.9 %;
-  2026-12-11, after the force point moved aft), hydrodynamics 84.8 % (9/11), speed 97.3 % (17/17), tack comparison 79.0 % (3/5, tack sail flat 0.60, sailor steering by the wind and footing 10°, foil dynamic stall). 2026-12-09,
-  sail on 7.06 m²: sail aero 95.8 %, speed 93.8 %, tack comparison 85.4 % (flat 0.70).
+- Baseline grade (within limit), 2026-12-14 headless, ILCA table on (off in brackets): hydrostatics 91.9 % (64/67: Cp,
+  Cm, heel moment), sail aero 94.1 % (51/52; tunnel 91.9 %), hydrodynamics 87.7 % (9/11; 84.8), speed 97.8 % (17/17; 97.3),
+  tack comparison 78.8 % (3/5; 79.0; tack sail flat 0.60, sailor steering by the wind and footing 10°, foil dynamic stall).
 - Most checks are calibration (models were built or fitted from the same data). Do not call it validation.
 - Hull shape is fitted to every hydrostatics check (`Blender/archive/hull_lines_2026-12-07b/`), each near 0.95 of its
   limit. Sailor Reaction (`BoatMassModel`, off): with it on the tack comparison falls (more sideways slide).
 
 ## Open (detail: `docs/open-questions.md`)
-- Speed 1 to 7 % below Day (2026-12-10; left: General hull +11 to 16 % drag at the hump while sailing); 12 kn beam reach
-  12 % above its measured point; the tack grade moves with the test sailor's trim and its roll after the tack (foil lift lag off for that); one ungraded flat tack still nearly
+- Speed 0 to 7 % below Day (table off: 1 to 7 %, General hull +11 to 16 % drag at the hump); 12 kn beam reach
+  14 % above its measured point; the tack grade moves with the test sailor's trim and its roll after the tack (foil lift lag off for that); one ungraded flat tack still nearly
   stops and slides sideways; weather helm 4.3° at 12° heel against a weak 3.3°; irons and knockdowns by hand; motions in
   waves unvalidated; the author doubts the 14 kn+ wind results. General hull on DSYHS Sysser 1 (independent, `DsyhsTowTest`,
   2026-12-10): Michell wave drag 1.3 to 5× the tank's, hump early. With keel and rudder (2026-12-11): side force right

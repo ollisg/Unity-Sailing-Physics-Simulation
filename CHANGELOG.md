@@ -2,12 +2,32 @@
 
 Modelling and benchmark changes, in the order they were made. Repository housekeeping is listed at the end.
 
+## 2026-12-14 ILCA hull force table from OpenFOAM and the tank (on by default, one tick off)
+
+- **Benchmark change:** the ILCA now sails with `Resources/HullTables/ILCA7_hull_cfd.csv`. Untick **Use Hull Force Table** on
+  `Resources/Boats/ILCA 7.asset` for the hull model from theory alone (identical results to before: speed 97.3 %, towing
+  84.8 %, tack comparison 79.0 %).
+- Upright drag is Day and Nixon's residuary resistance itself (**fed, not tested**: the tow check is now a calibration).
+  Side force, added drag and yaw moment against heel (15°) and leeway (4°, 8°) at 3, 5 and 7 kn are OpenFOAM's (60k cells,
+  12 runs, **no measurement to check them**), less a zero run's 2 N. They replace the theory's sideways terms up to 10° of
+  leeway, fading out by 20°; rotation, friction, lift and pitch stay the sim's. Factors for side force and yaw on the asset.
+- Before -> after: speed 97.3 -> 97.8 % (17/17), towing and waves 84.8 -> 87.7 % (worst tow error 13.7 -> 6.1 %), tack
+  comparison 79.0 -> 78.8 % (3/5), upwind rudder angle about 0.5° larger. Run All otherwise unchanged.
+- A drag table no longer lets the thin-ship lift tilt with the trim and push the hull along (it did, 20 to 30 N at 5 to 7 kn).
+  The Delft table has its own lift and was already held this way.
+- Not repeated: helm probe, hand sailing, tack test, speed variants, DSYHS tows.
+
 ## 2026-12-14 OpenFOAM ILCA grid study at 6 kn (offline, not in the sim)
 
 - **Correction:** the first grid study's runs stopped too early (drag still climbing), so its grid-size conclusions are withdrawn. `run_case.py` now runs at least 4000 iterations.
 - 6000-iteration runs: even grids of 31k / 59k / 58k cells read 79 / 76 / 74 N pressure drag (tank residuary 72.5); vertical force 1209 to 1398 N against a 1570 N weight.
 - Grid variants at 30k and 60k (`tools/openfoam/make_grid_variants.py`): hull layers raise friction from 20 to 29 N; no other recipe is clearly better than the even one.
 - Nothing in the sim changed. `docs/openfoam-method.md` sections 5 and 5a.
+
+## 2026-12-14 Headless is the default for tests
+
+- The author's rule: tests run with `tools/run_headless.sh`; the Editor when watching, probes or hand sailing. The speed test
+  matched the Editor headless (one leeway value 0.1° apart); the stale-build warning now looks at a file a rebuild touches.
 
 ## 2026-12-14 Headless test runs; yacht tests on flat water
 

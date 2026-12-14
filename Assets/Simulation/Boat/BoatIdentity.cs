@@ -47,6 +47,8 @@ public class BoatIdentity : MonoBehaviour
             _sailor.clothingMass = set != null ? set.clothingMass.Or(_clothing) : _clothing;
         }
         if (_rig != null) _rig.sailArea = set != null ? set.sailArea.Or(_sail) : _sail;
-        if (_hull != null) _hull.hullForceTable = set != null && set.hullForceTable != null ? set.hullForceTable : _ownTable;   // read when the hull starts
+        if (_hull != null)   // read when the hull starts
+            _hull.hullForceTable = set != null && !set.useHullForceTable ? null
+                                 : set != null && set.hullForceTable != null ? set.hullForceTable : _ownTable;
     }
 }

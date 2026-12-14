@@ -8,7 +8,7 @@ root="$(cd "$(dirname "$0")/.." && pwd)"
 app="$root/Builds/Headless/Sailing.app"
 [ $# -ge 1 ] || { echo "usage: tools/run_headless.sh <test> [boat]"; exit 2; }
 [ -d "$app" ] || { echo "No player at Builds/Headless: build it in Unity first."; exit 2; }
-if [ -n "$(find "$root/Assets" -type f ! -name '*.meta' -newer "$app/Contents/Info.plist" -print -quit)" ]; then
+if [ -n "$(find "$root/Assets" -type f ! -name '*.meta' -newer "$app/Contents/Resources/Data/globalgamemanagers" -print -quit)" ]; then
     echo "WARNING: files under Assets/ changed since the player was built."
 fi
 exe="$app/Contents/MacOS/$(ls "$app/Contents/MacOS" | head -n 1)"

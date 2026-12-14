@@ -75,9 +75,16 @@ public class BoatSettings : ScriptableObject
     public GameObject prefab;
     [Tooltip("Height above the waterline the menu camera looks at (m): about the middle of the mast.")]
     public float menuLookHeight = 1f;
-    [Tooltip("Optional CSV of the hull's pressure drag against speed (docs/openfoam-method.md), read by the General hull model " +
-             "in place of Michell's wave drag. Empty: Michell.")]
+    [Tooltip("Use the Hull Force Table below. Off: the General hull model works everything out from the mesh (theory).")]
+    public bool useHullForceTable = true;
+    [Tooltip("Optional CSV of the hull's water forces from CFD and tank (docs/openfoam-method.md), read by the General hull " +
+             "model: pressure drag against speed in place of Michell's wave drag and, if it has them, side force, drag and yaw " +
+             "moment against heel and leeway in place of the slender-body theory. Empty: theory.")]
     public TextAsset hullForceTable;
+    [Tooltip("Multiplies the table's side force from heel and leeway (tuning; 1 = the CFD's).")]
+    [Min(0f)] public float hullTableSideFactor = 1f;
+    [Tooltip("Multiplies the table's yaw moment from heel and leeway (tuning; 1 = the CFD's).")]
+    [Min(0f)] public float hullTableYawFactor = 1f;
     [Tooltip("Why this boat cannot race or free sail, shown in the menu. Empty: it can, if its prefab sails.")]
     public string cannotSail;
 

@@ -316,7 +316,7 @@ public class DsyhsTowTest : MonoBehaviour
         }
         hull = boat.AddComponent<HullBuoyancy>();
         hull.flatWater = true;                     // the hull reads the water as the still level, not the waves
-        if (_boat != null) hull.hullForceTable = _boat.hullForceTable;   // the full-size boat's table, if it has one (Michell otherwise)
+        if (_boat != null && _boat.useHullForceTable) hull.hullForceTable = _boat.hullForceTable;   // the full-size boat's table, if it has one (Michell otherwise)
         if (stage.cam != null)
         {
             stage.cam.MainTarget = rb;
