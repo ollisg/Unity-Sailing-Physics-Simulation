@@ -1800,3 +1800,9 @@ STL, pose and settings as 2026-12-12; the 308k run continued to a tighter stop. 
 - Added later: a 503k grid started from the 308k flow (`mapFields`), 19 min: pressure drag **77 N** (swinging 73 to 80),
   vertical force 1126 N. The drag is still rising with cells, so the 308k value near the tank's was chance.
 
+## 2026-12-14 Five 30k grids: cell height at the water and wall layers make the difference
+
+ILCA 6 kn, same hull and pose, `tools/openfoam/make_grid_variants.py`; table in `openfoam-method.md` section 5.
+Thin cells at the waterline give the finer grids' vertical force (1142 N) at 27k cells; hull layers raise friction by
+half (20 to 29 N); pressure drag at this size moves by 19 N between two even grids, so it ranks nothing. One run each.
+
