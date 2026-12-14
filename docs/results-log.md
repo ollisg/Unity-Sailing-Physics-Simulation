@@ -1806,3 +1806,12 @@ ILCA 6 kn, same hull and pose, `tools/openfoam/make_grid_variants.py`; table in 
 Thin cells at the waterline give the finer grids' vertical force (1142 N) at 27k cells; hull layers raise friction by
 half (20 to 29 N); pressure drag at this size moves by 19 N between two even grids, so it ranks nothing. One run each.
 
+## 2026-12-14 Correction: the grid study stopped its runs too early
+
+Six grids of 57k to 62k cells, 6000 iterations each (table with the 30k set in `openfoam-method.md` section 5). Their
+force traces show the drag dipping to 55 to 70 N around iteration 1000 to 2000 and climbing until about 3000.
+`run_case.py` let a run stop after 1000 iterations, so **the two entries above that compare grid sizes are withdrawn**:
+"flat to 140k, then rising" and "53k is enough" do not stand, nor does the thin grid matching the fine grids.
+The minimum is now 4000. The wall-layer friction result (20 to 29 N) stands. Even grids of 31k to 59k read 74 to 79 N
+against the tank's 72.5 N.
+

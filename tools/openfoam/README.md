@@ -20,7 +20,7 @@ Steps (the 308k-cell grid settled in 14 minutes on 8 cores of an M1 Max, the 73k
    The speed is `Umean` and `mUmean` (m/s) at the top of `0.orig/U`.
 3. In the run folder: `blockMesh`, `snappyHexMesh -overwrite` (about 308,000 cells; the cell sizes are the refinement levels in `snappyHexMeshDict`, one level lower for a 73k grid), `checkMesh`, `cp -r 0.orig 0`, `setFields`,
    `decomposePar`, then `python3 tools/openfoam/run_case.py RUN --np 8`, which runs the solver and stops it when the pressure
-   drag and vertical force have settled (200-iteration means change under 1 % and 2 %). Run the steps one by one in a
+   drag and vertical force have settled (200-iteration means change under 1 % and 2 %, not before iteration 4000). Run the steps one by one in a
    fresh folder (pitfalls: `docs/openfoam-method.md` section 2). Grid sizes and their results: section 5 there.
 4. `python3 tools/openfoam/read_forces.py RUN`: forces averaged over the last 20 % of the run, whole boat.
 
