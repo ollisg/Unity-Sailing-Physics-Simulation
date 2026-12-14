@@ -73,6 +73,10 @@ been run since later code changes on 2026-12-04. Probes: see [references/probes.
 - The tack comparison's flat-water cases repeat exactly between runs; its wave cases do not (they can change from a clean
   tack to a knockdown with the same code). To judge a change on them, rerun with the switch off as well (2026-12-05).
 
+- Run In Background is off, so Play pauses whenever another app is in front, and ending a turn brings the Claude window
+  forward (2026-12-14: 3 minutes of sailing in 23). Stay in the turn with screen-control waits until the run is done.
+  The yacht tests switch it on for their own run.
+
 ## Finish
 
 1. Wait with screen-control waits in steps of up to 100 s, then screenshot. Do not wait with a background shell loop

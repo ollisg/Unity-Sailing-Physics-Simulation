@@ -46,7 +46,13 @@ public class YachtTest : MonoBehaviour
 
     HullBuoyancy _hull; Rigidbody _rb; BoomRig _rig; SailCloth _cloth; FoilForces _foils; WeatherController _weather; HullHydrodynamics _hydro;
     BoatControls _controls; Seabed _seabed;
-    bool _turning, _origControls;
+    bool _turning, _origControls, _origRunInBackground, _runningInBackground;
+
+    // A run takes many minutes and the project's Run In Background is off, so Play would pause whenever Unity is not the
+    // front app (2026-12-14: 3 minutes of sailing in 23). On for the run, put back after it (or when Play is stopped).
+    void KeepRunning() { _origRunInBackground = Application.runInBackground; Application.runInBackground = true; _runningInBackground = true; }
+    void LetPause() { if (_runningInBackground) Application.runInBackground = _origRunInBackground; _runningInBackground = false; }
+    void OnDestroy() => LetPause();
     static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
     const float Knot = Physical.Knot;
 
@@ -220,6 +226,7 @@ public class YachtTest : MonoBehaviour
         _seabed = Seabed.Active; if (_seabed != null) _seabed.enabled = false;     // far from the island, whatever the course
         _origControls = _controls != null && _controls.enabled;
         if (_controls != null) _controls.enabled = false;
+        KeepRunning();
         float oldRudder = _foils.rudderAngle, oldSheet = _rig.sheetMaxAngle, oldFlat = _rig.wing.flat, oldTwist = _rig.wing.twist, oldBoard = _foils.boardUp;
         rep.AppendLine($"   flat water, all-up mass {_rb.mass:F0} kg, sail {_rig.sailArea:F1} m², no hiking; the helm holds the course over the ground, sheets for most drive, flattens and eases past {heelLimit:F0}° of heel");
         rep.AppendLine($"   hull forces: {(_hull.GeneralHull ? "General" : "Tank")} model, force table {(GetComponent<HullFaceForces>() != null && GetComponent<HullFaceForces>().forceTable != null ? GetComponent<HullFaceForces>().forceTable.name : "none (Michell)")}");
@@ -355,6 +362,7 @@ public class YachtTest : MonoBehaviour
         _foils.rudderAngle = oldRudder; _rig.sheetMaxAngle = oldSheet; _rig.wing.flat = oldFlat; _rig.wing.twist = oldTwist; _foils.boardUp = oldBoard;
         if (_controls != null) _controls.enabled = _origControls;
         if (_seabed != null) _seabed.enabled = true;
+        LetPause();
         Stage = ""; Done = true;
     }
 

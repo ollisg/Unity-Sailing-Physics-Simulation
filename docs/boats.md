@@ -35,10 +35,10 @@ The two boats:
 - **Delft Sysser 1 (sailing)** (`Delft Sysser 1 Sailing.prefab`, 2026-12-12): a first sailing version of the same hull, built by `Tools > Boat > Boats > Build
   Delft Sysser 1 Sailing` (`Boat/Editor/DelftYachtBuilder.cs`; it rewrites the prefab, the settings asset and the two blade meshes each time) from parts that
   exist: the Delft hull (the DSYHS OBJ x 6.25, the water's hull and the picture), the series' standard keel and rudder as lofted blades (`FoilForces`), and the
-  ILCA's mast, boom and sail copied and scaled 2.3 times (mast 14 m above the deck, boom 6.3 m, cloth 44 m2, mast at 20 % of the length from the bow: the ILCA's 29.5 % gave strong weather helm).
+  ILCA's mast, boom and sail copied and scaled 3.0 times (mast 18 m above the deck, boom 8.2 m, cloth 75 m2, mast at 15 % of the length from the bow; 2.3 times, 44 m2 and 20 % until 2026-12-14; the helm is still heavy).
   It has the settings of the ILCA's `HullBuoyancy`, `BoomRig` (rigid mast, no bend; the wing's plate force rescaled to this sail), `FoilForces` and `BoatControls`
-  (no sailor: no hiking), and the Delft hull force table (`Resources/HullTables`). **Assumed, not measured:** the masses (hull 2900, keel 3600, mast 150, rudder 60, boom 50, sail 20 kg,
-  2633 kg of fittings, 1.26 m aft so it floats level: 9413 kg, the DSYHS displacement), the rig and its position, the centre of gravity. Menu: free sail, races and three ungraded tests (stability, speed legs, turning; `Tests/YachtTest.cs`; stability 2026-12-14: GM 1.47 m, vanishing at 141 degrees). A second
+  (no sailor: no hiking), and the Delft hull force table (`Resources/HullTables`). **Assumed, not measured:** the masses (hull 2900, keel 3600, mast 250, rudder 60, boom 80, sail 35 kg,
+  2488 kg of fittings, 1.45 m aft so it floats level: 9413 kg, the DSYHS displacement), the rig and its position, the centre of gravity. Menu: free sail, races and three ungraded tests (stability, speed legs, turning; `Tests/YachtTest.cs`; stability 2026-12-14: GM 1.29 m, vanishing at 134 degrees). A second
   boat of the same hull: the towed `Delft Sysser 1` above is left as it was (its tow tests build their own hull).
 
 `BoatIdentity`, on each prefab's root, names its `BoatSettings` and applies the settings that are on.

@@ -19,13 +19,13 @@ public static class DelftYachtBuilder
     const string TablePath = "Assets/Resources/HullTables/Sysser1_full_size_pressure_drag.csv";
     const string Name = "Delft Sysser 1 Sailing";
     const float Lam = 6.25f;           // DSYHS model to the 10 m boat
-    const float RigScale = 2.3f;       // the ILCA's rig to the yacht's (mast 14 m above the deck, boom 6.3 m, cloth 44 m2)
-    const float MastFromBow = 0.20f;   // of the hull's length: forward of the ILCA's 0.295, because one big mainsail has to carry the whole sail plan (0.295 gave strong weather helm: 2026-12-12)
+    const float RigScale = 3.0f;       // the ILCA's rig to the yacht's (mast 18 m above the deck, boom 8.2 m, cloth 75 m2; 2.3 and 44 m2 until 2026-12-14: under-canvassed)
+    const float MastFromBow = 0.15f;   // of the hull's length: forward of the ILCA's 0.295, because one big mainsail has to carry the whole sail plan (0.295 gave strong weather helm: 2026-12-12); 0.20 to 0.15 with the longer boom, to keep the sail's centre where it was
     // the DSYHS standard keel and rudder (model scale, m), as in DsyhsTowTest; leading edges forward of the aft end of the waterline
     const float KeelRoot = 0.414f, KeelTip = 0.262f, KeelSpan = 0.219f, KeelSweep = 45f, KeelThick = 0.15f, KeelLe = 1.083f;
     const float RudderRoot = 0.124f, RudderTip = 0.096f, RudderSpan = 0.096f, RudderSweep = 5.4f, RudderThick = 0.12f, RudderLe = 0.124f;
     // masses (kg), assumed: they add up to the 9.4 t the hull displaces (9.183 m3 in sea water)
-    const float HullMass = 2900f, KeelMass = 3600f, MastMass = 150f, RudderMass = 60f, BoomMass = 50f, SailMass = 20f, TotalMass = 9412.6f;
+    const float HullMass = 2900f, KeelMass = 3600f, MastMass = 250f, RudderMass = 60f, BoomMass = 80f, SailMass = 35f, TotalMass = 9412.6f;
 
     [MenuItem("Tools/Boat/Boats/Build Delft Sysser 1 Sailing")]
     public static void Build()
@@ -48,7 +48,7 @@ public static class DelftYachtBuilder
         settings.displayName = "Delft Sysser 1 (sailing)";
         settings.kind = "Cruiser-racer hull of the Delft series with a keel, rudder and one big mainsail";
         settings.description = "The parent hull of the TU Delft yacht hull series (CC0) at a 10 m waterline and 9.4 t, with the series' standard keel and rudder and " +
-                               "the ILCA's rig scaled up into one big mainsail (44 m2). The hull's water forces come from OpenFOAM and the tank (docs/openfoam-method.md); " +
+                               "the ILCA's rig scaled up into one big mainsail (75 m2). The hull's water forces come from OpenFOAM and the tank (docs/openfoam-method.md); " +
                                "masses, the rig and its position are assumed. A first sailing version: turning is not validated.";
         settings.menuOrder = 20; settings.menuLookHeight = 4f;
         settings.hullForceTable = table;
@@ -131,7 +131,7 @@ public static class DelftYachtBuilder
             new BoatMassModel.FixedPart { part = rudder, mass = RudderMass, hollow = false },
         };
         mass.fittingsMass = fittings;                              // engine, tanks, interior, rigging, deck gear (assumed)
-        mass.fittingsAftDown = new Vector2(1.26f, 0.5f);          // aft: so the boat floats level (0.3 m floated 1.2 deg bow down, the Stability test, 2026-12-14)
+        mass.fittingsAftDown = new Vector2(1.45f, 0.5f);          // aft: so the boat floats level (the Stability test; with the 44 m2 rig 0.3 m floated 1.2 deg bow down)
         mass.fittingsSize = new Vector3(2.2f, 0.6f, 5f);
 
         CopyComponent(ilcaPrefab.GetComponent<BoatControls>(), root);

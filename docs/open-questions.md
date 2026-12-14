@@ -125,3 +125,6 @@ Findings behind each item are in [`results-log.md`](results-log.md); model chang
 
 - Hull-shape heel stiffness changes with speed; heel lowers friction only, so its gain is an upper bound.
 - The sailor's seat position, the trim-at-rest target's definition, damping ratios, refill time, mast bend load.
+
+- Sailing Delft yacht (2026-12-14, `results-log.md`): heavy weather helm with the 75 m2 sail; the test helm settles up to 22 degrees off the set angle (its trim only builds within 15 degrees of the course); the turning runs
+  start from different states; the boat once blew up about 20 s after a turning test ended (cause not found).

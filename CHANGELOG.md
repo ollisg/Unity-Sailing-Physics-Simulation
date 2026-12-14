@@ -2,6 +2,11 @@
 
 Modelling and benchmark changes, in the order they were made. Repository housekeeping is listed at the end.
 
+## 2026-12-14 Sailing Delft boat: 75 m2 mainsail (ungraded)
+
+- `DelftYachtBuilder`: rig scale 2.3 to 3.0 (sail 44 to 75 m2), mast at 15 % of the length (20 %), heavier mast, boom and sail, fittings at 1.45 m aft (all assumed). GM 1.29 m, vanishing stability
+  134 degrees; faster on most legs, heavy weather helm, 8 and 16 degrees of rudder no longer bear away. `YachtTest` keeps Play running behind other windows during a run. No ILCA test run. `docs/results-log.md`.
+
 ## 2026-12-14 Yacht stability test, sailing Delft boat trimmed level
 
 - `YachtTest.LaunchStability` (start menu > Delft Sysser 1 (sailing) > Tests > Stability; `BoatTest.YachtStability`): static righting curve, ungraded. GM 1.47 m, vanishing stability 141 degrees.
