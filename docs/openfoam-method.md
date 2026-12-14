@@ -142,6 +142,24 @@ Starting a finer grid from a coarser run (`reconstructPar -latestTime` on the so
 `mapFields ../SOURCE -sourceTime latestTime -consistent`, no `setFields`, then `decomposePar`) ran without trouble; it
 took 1916 iterations, so no large saving was seen (no cold 503k run to compare).
 
+**Same budget, spent differently (2026-12-14)**: five grids of 27k to 31k cells (`make_grid_variants.py`), 6000
+iterations each, means over the last 3000 (the range is of 500-iteration means). About 9 min each on 2 cores, four at once.
+
+| Grid | What gets the cells | Cells | Pressure drag N | Vertical force N | Friction N |
+| --- | --- | --- | --- | --- | --- |
+| even | the usual recipe | 31k | 79 (76 to 81) | 1398 | 19.5 |
+| thin | background graded 5 : 1, thin at the waterline | 27k | 65 (64 to 67) | 1142 | 19.4 |
+| hull | a tight box round the hull, one level finer | 28k | 69 (64 to 72) | 1239 | 16.1 |
+| wake | the wake box one level finer | 30k | 62 (59 to 64) | 1520 | 20.9 |
+| layers | 3 layers on the hull (2.4 formed on average) | 31k | 54 (52 to 57) | 1404 | 28.9 |
+
+- **Cell height near the water sets the vertical force:** `thin` gives at 27k what the even recipe needs 53k or more for
+  (1040 to 1170 N). The values near the 1570 N weight (`wake`, `even`, `layers`) are coarse-grid error, not better answers.
+- **Wall layers raise the friction** from about 20 to 29 N (the sim's own friction is still the one used).
+- **The pressure drag at this size cannot be trusted to rank the grids:** the even 23k grid gave 60 N, this even 31k one
+  79 N. Each variant also coarsens the rest to pay for its change, so these are not one-change comparisons.
+- Untried: `thin` with `layers`, and `thin` at 60k and 150k.
+
 ## 5a. Where the solver's time goes (2026-12-14)
 
 An 8 s `sample` of one of 8 processes on the 308k grid: linear solvers 23 %, smoothing of the local time step

@@ -1,0 +1,93 @@
+"""Build the ILCA grid variants of about 30k cells: the same budget spent in different places (2026-12-14).
+
+    python3 tools/openfoam/make_grid_variants.py HULL.stl OUT_DIR [NAME ...]
+
+Each variant is a copy of ilca_case/ with its own grid, built and split for 2 cores, ready for
+`run_case.py OUT_DIR/NAME --np 2`. An existing folder is left alone. Results: docs/openfoam-method.md.
+"""
+import os, re, shutil, subprocess, sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+OF = os.path.expanduser('~/Applications/OpenFOAM-v2606.app/Contents/Resources/etc/openfoam')
+
+# base: background cells (x, y, z below the water, z above); grade: z grading towards the waterline;
+# levels: refinement of (hull surface min, max, hull box, wake box, water band, mid band).
+VARIANTS = {
+    'even':   dict(base=(39, 11, 8, 5), grade=1, levels=(2, 3, 3, 2, 1, 1)),
+    'thin':   dict(base=(29, 8, 8, 5), grade=5, levels=(2, 3, 3, 2, 1, 1)),
+    'hull':   dict(base=(31, 8, 7, 4), grade=1, levels=(3, 4, 4, 2, 1, 1),
+                   hull_box=((-2.5, 0, -0.14), (2.15, 0.8, 0.08))),
+    'wake':   dict(base=(26, 8, 5, 4), grade=1, levels=(2, 3, 3, 3, 1, 1)),
+    'layers': dict(base=(37, 11, 7, 5), grade=1, levels=(2, 3, 3, 2, 1, 1), layers=3),
+}
+
+LAYERS = """addLayersControls
+{
+    relativeSizes true;
+    layers { hull { nSurfaceLayers %d; } }
+    expansionRatio 1.3; finalLayerThickness 0.5; minThickness 0.1; nGrow 0;
+    featureAngle 130; nRelaxIter 5; nSmoothSurfaceNormals 1; nSmoothNormals 3; nSmoothThickness 10;
+    maxFaceThicknessRatio 0.5; maxThicknessToMedialRatio 0.3; minMedialAxisAngle 90; nBufferCellsNoExtrude 0;
+    nLayerIter 50;
+}
+"""
+
+
+def sub(path, pattern, new, count=1):
+    s = open(path).read()
+    s, n = re.subn(pattern, new, s, flags=re.M | re.S)
+    assert n == count, (path, pattern, n)
+    open(path, 'w').write(s)
+
+
+def build(name, v, stl, out):
+    case = os.path.join(out, name)
+    if os.path.exists(case):
+        print(f'{name}: {case} exists, left alone')
+        return
+    shutil.copytree(os.path.join(HERE, 'ilca_case'), case)
+    os.makedirs(os.path.join(case, 'constant/triSurface'), exist_ok=True)
+    shutil.copy(stl, os.path.join(case, 'constant/triSurface/ilca.stl'))
+    nx, ny, nzl, nzu = v['base']
+    g = v['grade']
+    block = os.path.join(case, 'system/blockMeshDict')
+    sub(block, r'(hex \(0 1 2 3 4 5 6 7\)\s*)\([\d ]+\)\s+simpleGrading \([^)]*\)',
+        rf'\g<1>({nx} {ny} {nzl}) simpleGrading (1 1 {1 / g:g})')
+    sub(block, r'(hex \(4 5 6 7 8 9 10 11\)\s*)\([\d ]+\)\s+simpleGrading \([^)]*\)',
+        rf'\g<1>({nx} {ny} {nzu}) simpleGrading (1 1 {g:g})')
+    snappy = os.path.join(case, 'system/snappyHexMeshDict')
+    lo, hi, hull, wake, surf, mid = v['levels']
+    sub(snappy, r'level \(\d+ \d+\);', f'level ({lo} {hi});')
+    for zone, level in (('hullZone', hull), ('wakeZone', wake), ('surfZone', surf), ('midZone', mid)):
+        sub(snappy, rf'({zone}\s+\{{ mode inside; levels \(\(1e15 )\d+', rf'\g<1>{level}')
+    if 'hull_box' in v:
+        a, b = v['hull_box']
+        sub(snappy, r'hullZone\s+\{ type searchableBox;[^}]*\}',
+            'hullZone  { type searchableBox; min (%g %g %g); max (%g %g %g); }' % (a + b))
+    if 'layers' in v:
+        sub(snappy, r'^addLayers\s+false;', 'addLayers       true;')
+        sub(snappy, r'^addLayersControls .*?$', LAYERS % v['layers'])
+    sub(os.path.join(case, 'system/decomposeParDict'), r'^(numberOfSubdomains\s+)\d+;', r'\g<1>2;')
+    for step in ('blockMesh', 'snappyHexMesh -overwrite', 'checkMesh', 'setFields', 'decomposePar'):
+        if step == 'setFields':
+            os.makedirs(os.path.join(case, '0'), exist_ok=True)
+            for f in os.listdir(os.path.join(case, '0.orig')):
+                shutil.copy(os.path.join(case, '0.orig', f), os.path.join(case, '0', f))
+        log = 'log.' + step.split()[0]
+        r = subprocess.run([OF, '-c', f'cd "{case}" && {step} > {log} 2>&1'])
+        if r.returncode:
+            print(f'{name}: {step} ended with code {r.returncode} (see {log})')
+    check = open(os.path.join(case, 'log.checkMesh')).read()
+    cells = re.search(r'^\s*cells:\s+(\d+)', check, re.M).group(1)
+    split = 0
+    for p in ('processor0', 'processor1'):
+        head = open(os.path.join(case, p, 'constant/polyMesh/owner'), 'rb').read(2000)
+        split += int(re.search(rb'nCells:(\d+)', head).group(1))
+    print(f'{name}: {cells} cells ({split} in the pieces), mesh {"OK" if "Mesh OK" in check else "FAILED checks"}')
+
+
+if __name__ == '__main__':
+    stl, out, names = sys.argv[1], sys.argv[2], sys.argv[3:] or list(VARIANTS)
+    os.makedirs(out, exist_ok=True)
+    for n in names:
+        build(n, VARIANTS[n], stl, out)
