@@ -1796,5 +1796,7 @@ STL, pose and settings as 2026-12-12; the 308k run continued to a tighter stop. 
 - Vertical force 1439 N on 23k, 1041 to 1168 N on the others; weight 1570 N. The shortfall does not go away with cells.
 - No grid is shown to be grid-independent. 53k is the cheapest that agrees with 73k to 140k (drag within 3 %).
 - The first 263k attempt (80 x 24 x 16 blocks) failed to mesh and reported zero forces; nothing from it is used.
-- Also sampled where the solver spends its time (`openfoam-method.md` 5a); no speed-up is tried yet.
+- Also sampled where the solver spends its time (`openfoam-method.md` 5a).
+- Added later: a 503k grid started from the 308k flow (`mapFields`), 19 min: pressure drag **77 N** (swinging 73 to 80),
+  vertical force 1126 N. The drag is still rising with cells, so the 308k value near the tank's was chance.
 

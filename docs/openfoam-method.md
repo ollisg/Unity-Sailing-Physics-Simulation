@@ -128,12 +128,19 @@ the file's size and the force reading are right). The sim's Michell wave drag, f
 | 263k | 12 cm | 3.1 cm | 62.0 | 1108 | 8 min, 8 cores |
 | 308k (12-12) | 10 cm | 2.5 cm | 71.2 | 1056 | 14 min, 8 cores |
 | 308k, continued to a tighter stop | 10 cm | 2.5 cm | 69.4 | 1041 | 20 min in all |
+| 503k (12-14), started from the 308k flow | 9 cm | 2.2 cm | 77 +- 4 | 1126 | 19 min, 8 cores |
 
-The drag holds within 4 % from 23k to 140k cells and then rises, so **no grid here is shown to be grid-independent** and
-R0 + C h^p cannot be fitted. Finer water cells alone did not move it. Recommended for the bulk of the runs: **53k** (the
-smallest whose drag and vertical force agree with the grids up to 140k), with 308k check runs at a few speeds; the
-308k / 53k factor at 6 kn is 1.17, and that it holds at other speeds or poses is **untried**. The vertical force stays 26
-to 34 % short of the weight from 53k up: explain that before running an ILCA table.
+The drag holds within 4 % from 23k to 140k cells, then rises: 62, 69, 77 N at 263k, 308k and 503k, past the tank's value.
+**No grid here is grid-independent**, the 308k run's closeness to the tank was chance, and R0 + C h^p cannot be fitted.
+The 503k drag was still swinging between about 73 and 80 N when the stop rule passed it, so its "settled" is weak.
+For the bulk of the runs **53k** is the cheapest that agrees with the grids up to 140k, but its drag is then only usable
+with a factor taken from tank data (72.5 / 59.2 = 1.22 at 6 kn; other speeds and poses **untried**): a calibration, not a
+prediction, and nothing for a hull without tank data. The vertical force stays 26 to 34 % short of the weight from 53k
+up: explain that before running an ILCA table.
+
+Starting a finer grid from a coarser run (`reconstructPar -latestTime` on the source, `0.orig` copied to `0`,
+`mapFields ../SOURCE -sourceTime latestTime -consistent`, no `setFields`, then `decomposePar`) ran without trouble; it
+took 1916 iterations, so no large saving was seen (no cold 503k run to compare).
 
 ## 5a. Where the solver's time goes (2026-12-14)
 
@@ -153,7 +160,7 @@ Heeled (20, 30 degrees): the slant couple is unchanged, but a heeled hull has it
 
 ## 6. Open
 
-- ILCA grid convergence: not reached (section 5, 2026-12-14); why the drag is flat to 140k and rises above is not known.
+- ILCA grid convergence: not reached at 503k cells (section 5, 2026-12-14); why the drag is flat to 140k and rises above is not known.
 - Delft Froude 0.2: +223 N, not explained (candidates: the stern on a coarse grid, 4 cells per wavelength, the pose).
 - ILCA vertical force 33 % short at 6 kn (planing?), pitch moment unchecked on both hulls.
 - Delft has two grids at Froude 0.4 only (a third was stopped: the 188k-cell grid took 13 min); Froude 0.5 is noisy (+-6 %) and took 8 minutes to settle.
