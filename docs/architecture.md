@@ -71,6 +71,9 @@ Code lives in `Assets/Simulation/`, grouped by what the physics is about. Four a
 | `Sailing.Menu` | `Simulation/Menu/` | `Sailing.Simulation`, `Sailing.Tests` (it starts tests); nothing uses it |
 | `Sailing.Editor` (Editor only) | `Assets/Editor/` and every `Editor/` folder above (by `.asmref`) | `Sailing.Simulation`, `Sailing.Tests` |
 
+`Assets/Experiments/GpuFlow/` is apart from all of these: `Sailing.GpuFlow` and `Sailing.GpuFlow.Editor`, which neither
+use nor are used by the simulation ([gpu-flow.md](gpu-flow.md)).
+
 | Folder | Scripts | Role |
 | --- | --- | --- |
 | `Boat/` | `BoatMassModel`, `MassSource`, `MassMath`, `SailorMassModel`, `BoatSettings`, `BoatIdentity` | Mass, centre of mass and inertia of the whole boat; sailor segments (Winter 2009 after Dempster 1955); the boat's settings asset and the link to it ([boats](boats.md)) |

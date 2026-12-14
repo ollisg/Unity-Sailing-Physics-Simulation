@@ -1,0 +1,5 @@
+GPU FLOW empty6 (done)  2026-12-14 19:49
+kn=6  dx=0.1  seconds=20  
+176x64x32 = 0.36 M cells of 10.0 cm; 12347 steps, 20.0 s of water in 11 s (389 million cell updates a second, 0.6x slower than real time)
+drag 0.0 ± 0.0 N   vertical 0 ± 0 N
+water mass change -13.6 kg   max speed 3.13 m/s   (means over the last third)

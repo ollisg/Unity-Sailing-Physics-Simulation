@@ -1,0 +1,482 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using System.Linq;
+using UnityEngine;
+
+/// <summary>
+/// Experiment: a lattice Boltzmann water tank on the graphics chip (GpuFlow.compute), a hull held still in it and the
+/// water flowing past along +x, as in the OpenFOAM cases (tools/openfoam): half model, bow at low x, z up from the still
+/// water level, y = 0 the hull's centre plane. Not part of the sailing sim (docs/gpu-flow.md).
+/// </summary>
+public sealed class GpuFlowSim : IDisposable
+{
+    public const float WaterDensity = 999.1f, Gravity = 9.81f;
+    const uint Fluid = 0, Interface = 1, Gas = 2, Solid = 3;
+
+    public readonly int Nx, Ny, Nz, Kw, N;
+    public readonly float Dx, Dt, Speed, X0, Z0;
+    public readonly int SolidCells, BoundaryCells;
+    public int Steps { get; private set; }
+    public float Time => Steps * Dt;
+
+    readonly ComputeShader _cs;
+    readonly Vector3[][] _tris;           // outward wound, half hull
+    readonly ComputeBuffer[] _f = new ComputeBuffer[2], _flags = new ComputeBuffer[2], _mass = new ComputeBuffer[2],
+                             _vel = new ComputeBuffer[2], _mark = new ComputeBuffer[3];
+    readonly ComputeBuffer _excess, _boundaryIndex, _qLink;
+    readonly int _kStream, _kCancel, _kNeighbours, _kConvert, _kDistribute;
+    int _cur;                              // which of the pairs holds the present state
+
+    // readback
+    readonly uint[] _flagData; readonly float[] _massData; readonly Vector4[] _velData;
+
+    static readonly Vector3Int[] E =
+    {
+        new(0,0,0), new(1,0,0), new(-1,0,0), new(0,1,0), new(0,-1,0), new(0,0,1), new(0,0,-1),
+        new(1,1,0), new(-1,-1,0), new(1,0,1), new(-1,0,-1), new(0,1,1), new(0,-1,-1),
+        new(1,-1,0), new(-1,1,0), new(1,0,-1), new(-1,0,1), new(0,1,-1), new(0,-1,1)
+    };
+
+    public struct Setup
+    {
+        public float dx, speed, latticeSpeed, xMin, xMax, width, depth, air, smagorinsky;
+        public Vector3 spongeMetres;      // inlet, outlet, far side
+        public float spongeStrength;
+    }
+
+    public GpuFlowSim(ComputeShader shader, Setup s, Vector3[][] hull)
+    {
+        _cs = shader;
+        _tris = hull;
+        Dx = s.dx;
+        Speed = s.speed;
+        // the step: the flow crosses latticeSpeed of a cell (still water: as if at 3 m/s)
+        Dt = s.latticeSpeed * Dx / Mathf.Max(s.speed, 3f);
+        Nx = Mathf.RoundToInt((s.xMax - s.xMin) / Dx / 8f) * 8;
+        Ny = Mathf.RoundToInt(s.width / Dx / 8f) * 8;
+        Kw = Mathf.RoundToInt(s.depth / Dx);
+        Nz = Mathf.CeilToInt((Kw + 1 + s.air / Dx) / 4f) * 4;
+        N = Nx * Ny * Nz;
+        X0 = s.xMin;
+        Z0 = -(Kw + 0.5f) * Dx;           // layer Kw has its centres on z = 0
+
+        var flags = new uint[N];
+        var mass = new float[N];
+        float g = Gravity * Dt * Dt / Dx;
+        for (int k = 0; k < Nz; k++)
+        {
+            uint type = k < Kw ? Fluid : k == Kw ? Interface : Gas;
+            float m = k < Kw ? Mathf.Exp(3f * g * (Kw - k)) : k == Kw ? 0.5f : 0f;
+            for (int j = 0; j < Ny; j++)
+                for (int i = 0; i < Nx; i++)
+                {
+                    int c = i + Nx * (j + Ny * k);
+                    flags[c] = type;
+                    mass[c] = m;
+                }
+        }
+
+        SolidCells = Voxelise(flags, mass);
+        var index = new int[N];
+        for (int c = 0; c < N; c++) index[c] = -1;
+        var q = WallDistances(flags, index);
+        BoundaryCells = q.Count / 19;
+
+        for (int b = 0; b < 2; b++)
+        {
+            _f[b] = new ComputeBuffer(19 * N, 4);
+            _flags[b] = new ComputeBuffer(N, 4);
+            _mass[b] = new ComputeBuffer(N, 4);
+            _vel[b] = new ComputeBuffer(N, 16);
+        }
+        for (int b = 0; b < 3; b++) _mark[b] = new ComputeBuffer(N, 4);
+        _excess = new ComputeBuffer(N, 4);
+        _boundaryIndex = new ComputeBuffer(N, 4);
+        _qLink = new ComputeBuffer(Mathf.Max(q.Count, 19), 4);
+        _boundaryIndex.SetData(index);
+        if (q.Count > 0) _qLink.SetData(q);
+        _flagData = flags; _massData = mass; _velData = new Vector4[N];
+
+        _kStream = _cs.FindKernel("StreamCollide");
+        _kCancel = _cs.FindKernel("CancelGas");
+        _kNeighbours = _cs.FindKernel("Neighbours");
+        _kConvert = _cs.FindKernel("Convert");
+        _kDistribute = _cs.FindKernel("Distribute");
+
+        float nu = 1.14e-6f * Dt / (Dx * Dx);          // water, 15 C, in lattice units
+        _cs.SetInts("_Dim", Nx, Ny, Nz, Kw);
+        _cs.SetInt("_N", N);
+        _cs.SetVector("_Flow", new Vector4(s.speed * Dt / Dx, g, 0.5f + 3f * nu, s.smagorinsky * s.smagorinsky));
+        _cs.SetVector("_Sponge", new Vector4(s.spongeMetres.x / Dx, s.spongeMetres.y / Dx, s.spongeMetres.z / Dx, s.spongeStrength));
+
+        int init = _cs.FindKernel("Init");
+        _flags[1].SetData(flags);
+        _mass[1].SetData(mass);
+        _cs.SetBuffer(init, "flagsIn", _flags[1]);
+        _cs.SetBuffer(init, "massIn", _mass[1]);
+        _cs.SetBuffer(init, "fOut", _f[0]);
+        _cs.SetBuffer(init, "velOut", _vel[0]);
+        _cs.SetBuffer(init, "flagsOut", _flags[0]);
+        _cs.SetBuffer(init, "massOut", _mass[0]);
+        Dispatch(init);
+    }
+
+    void Dispatch(int kernel) => _cs.Dispatch(kernel, Nx / 8, Ny / 8, Nz / 4);
+
+    public void Step(int count)
+    {
+        for (int s = 0; s < count; s++)
+        {
+            int a = _cur, b = 1 - _cur;
+            _cs.SetBuffer(_kStream, "fIn", _f[a]);
+            _cs.SetBuffer(_kStream, "fOut", _f[b]);
+            _cs.SetBuffer(_kStream, "flagsIn", _flags[a]);
+            _cs.SetBuffer(_kStream, "massIn", _mass[a]);
+            _cs.SetBuffer(_kStream, "massOut", _mass[b]);
+            _cs.SetBuffer(_kStream, "velIn", _vel[a]);
+            _cs.SetBuffer(_kStream, "velOut", _vel[b]);
+            _cs.SetBuffer(_kStream, "markOut", _mark[0]);
+            _cs.SetBuffer(_kStream, "boundaryIndex", _boundaryIndex);
+            _cs.SetBuffer(_kStream, "qLink", _qLink);
+            Dispatch(_kStream);
+
+            _cs.SetBuffer(_kCancel, "markIn", _mark[0]);
+            _cs.SetBuffer(_kCancel, "markOut", _mark[1]);
+            Dispatch(_kCancel);
+
+            _cs.SetBuffer(_kNeighbours, "markIn", _mark[1]);
+            _cs.SetBuffer(_kNeighbours, "flagsIn", _flags[a]);
+            _cs.SetBuffer(_kNeighbours, "markOut", _mark[2]);
+            Dispatch(_kNeighbours);
+
+            _cs.SetBuffer(_kConvert, "markIn", _mark[2]);
+            _cs.SetBuffer(_kConvert, "flagsIn", _flags[a]);
+            _cs.SetBuffer(_kConvert, "flagsOut", _flags[b]);
+            _cs.SetBuffer(_kConvert, "massOut", _mass[b]);
+            _cs.SetBuffer(_kConvert, "velOut", _vel[b]);
+            _cs.SetBuffer(_kConvert, "fOut", _f[b]);
+            _cs.SetBuffer(_kConvert, "excessOut", _excess);
+            Dispatch(_kConvert);
+
+            _cs.SetBuffer(_kDistribute, "flagsOut", _flags[b]);
+            _cs.SetBuffer(_kDistribute, "massOut", _mass[b]);
+            _cs.SetBuffer(_kDistribute, "excessIn", _excess);
+            Dispatch(_kDistribute);
+            _cur = b;
+            Steps++;
+        }
+    }
+
+    readonly uint[] _one = new uint[1];
+
+    /// <summary>Waits until the graphics chip has done the steps asked for.</summary>
+    public void Sync() => _flags[_cur].GetData(_one, 0, 0, 1);
+
+    /// <summary>Waits for the graphics chip and copies the present state back.</summary>
+    public void Read()
+    {
+        _flags[_cur].GetData(_flagData);
+        _mass[_cur].GetData(_massData);
+        _vel[_cur].GetData(_velData);
+    }
+
+    public struct State
+    {
+        public Vector3 force;          // pressure force on the whole hull (N), x downstream, z up
+        public double waterMass;       // kg in the half tank
+        public float maxSpeed;         // m/s
+        public int surfaceCells;
+        public float drySharePercent;   // hull area below the still level that no water was found beside
+        public float pressureErrorPa;   // mean of (read - still water's) over the wet area below the level
+    }
+
+    /// <summary>
+    /// Pressure force from the last Read: the gauge pressure just outside each piece of the hull, carried to the surface
+    /// with the water's weight, times the piece's area (the mesh itself, not the cubes). Dry pieces count nothing.
+    /// </summary>
+    public State Measure()
+    {
+        var st = new State();
+        float toPascal = WaterDensity * (Dx / Dt) * (Dx / Dt) / 3f;
+        double fx = 0, fy = 0, fz = 0, dryArea = 0, wetArea = 0, error = 0;
+        foreach (var t in _tris)
+        {
+            Vector3 cross = Vector3.Cross(t[1] - t[0], t[2] - t[0]);
+            float area = 0.5f * cross.magnitude;
+            if (area < 1e-10f) continue;
+            Vector3 n = cross / (2f * area);
+            float longest = Mathf.Max((t[1] - t[0]).magnitude, (t[2] - t[1]).magnitude, (t[0] - t[2]).magnitude);
+            int m = Mathf.Clamp(Mathf.CeilToInt(longest / Dx), 1, 96);
+            float piece = area / (m * m);
+            for (int a = 0; a < m; a++)
+                for (int b = 0; b < m - a; b++)
+                    for (int half = 0; half < (b < m - a - 1 ? 2 : 1); half++)
+                    {
+                        float u = (a + (half == 0 ? 1f : 2f) / 3f) / m, v = (b + (half == 0 ? 1f : 2f) / 3f) / m;
+                        Vector3 p = t[0] + (t[1] - t[0]) * u + (t[2] - t[0]) * v;
+                        if (!Sample(p, n, toPascal, out float pressure)) { if (p.z < 0f) dryArea += piece; continue; }
+                        if (p.z < 0f) { wetArea += piece; error += (pressure + WaterDensity * Gravity * p.z) * piece; }
+                        double f = -pressure * piece;
+                        fx += f * n.x; fy += f * n.y; fz += f * n.z;
+                    }
+        }
+        st.force = new Vector3((float)(2 * fx), 0f, (float)(2 * fz));   // the mirrored half: y cancels
+        st.drySharePercent = (float)(100 * dryArea / System.Math.Max(dryArea + wetArea, 1e-9));
+        st.pressureErrorPa = (float)(error / System.Math.Max(wetArea, 1e-9));
+
+        float cell = WaterDensity * Dx * Dx * Dx, toSpeed = Dx / Dt;
+        for (int c = 0; c < N; c++)
+        {
+            uint type = _flagData[c];
+            if (type == Gas || type == Solid) continue;
+            st.waterMass += _massData[c] * cell;
+            if (type == Interface) st.surfaceCells++;
+            Vector4 v = _velData[c];
+            float s = new Vector3(v.x, v.y, v.z).magnitude * toSpeed;
+            if (s > st.maxSpeed || float.IsNaN(s)) st.maxSpeed = s;
+        }
+        return st;
+    }
+
+    bool Sample(Vector3 point, Vector3 normal, float toPascal, out float pressure)
+    {
+        Vector3 s = point + normal * (1.2f * Dx);
+        float gx = (s.x - X0) / Dx - 0.5f, gy = Mathf.Abs(s.y) / Dx - 0.5f, gz = (s.z - Z0) / Dx - 0.5f;
+        int i0 = Mathf.FloorToInt(gx), j0 = Mathf.FloorToInt(gy), k0 = Mathf.FloorToInt(gz);
+        float sum = 0f, weight = 0f;
+        for (int d = 0; d < 8; d++)
+        {
+            int i = i0 + (d & 1), j = Mathf.Max(j0 + ((d >> 1) & 1), 0), k = k0 + ((d >> 2) & 1);
+            if (i < 0 || i >= Nx || j >= Ny || k < 0 || k >= Nz) continue;
+            int c = i + Nx * (j + Ny * k);
+            uint type = _flagData[c];
+            if (type == Gas || type == Solid) continue;
+            float w = (1f - Mathf.Abs(gx - i)) * (1f - Mathf.Abs(gy - (j0 + ((d >> 1) & 1)))) * (1f - Mathf.Abs(gz - k));
+            if (type == Interface) w *= Mathf.Clamp01(_massData[c] / (1f + _velData[c].w));
+            if (w <= 0f) continue;
+            float zc = Z0 + (k + 0.5f) * Dx;
+            sum += w * (_velData[c].w * toPascal + WaterDensity * Gravity * (zc - point.z));
+            weight += w;
+        }
+        pressure = weight > 0f ? sum / weight : 0f;
+        // above the still level water can push (a wave) but not pull: otherwise an overhang in the air reads the water
+        // below it and is sucked down
+        if (point.z > 0f && pressure < 0f) pressure = 0f;
+        return weight > 0.15f;
+    }
+
+    // ---------------------------------------------------------------- the hull in the cells
+
+    /// <summary>Cells whose centre is inside the half hull become solid (ray towards +y; the hull is open at y = 0).</summary>
+    int Voxelise(uint[] flags, float[] mass)
+    {
+        Bounds(out Vector3 lo, out Vector3 hi);
+        int count = 0;
+        var hits = new List<float>();
+        int ia = Mathf.Max(0, Mathf.FloorToInt((lo.x - X0) / Dx) - 1), ib = Mathf.Min(Nx - 1, Mathf.CeilToInt((hi.x - X0) / Dx) + 1);
+        int ka = Mathf.Max(0, Mathf.FloorToInt((lo.z - Z0) / Dx) - 1), kb = Mathf.Min(Nz - 1, Mathf.CeilToInt((hi.z - Z0) / Dx) + 1);
+        for (int k = ka; k <= kb; k++)
+            for (int i = ia; i <= ib; i++)
+            {
+                // one ray per row; a hair off the cell centre so that it does not run along edges
+                var o = new Vector3(X0 + (i + 0.5f) * Dx + 1.3e-4f, -1f, Z0 + (k + 0.5f) * Dx + 0.7e-4f);
+                hits.Clear();
+                foreach (var t in _tris)
+                    if (Hit(o, Vector3.up, t, out float d) && d - 1f > 0f) hits.Add(d - 1f);
+                if (hits.Count == 0) continue;
+                hits.Sort();
+                for (int j = 0; j < Ny; j++)
+                {
+                    float y = (j + 0.5f) * Dx;
+                    int above = 0;
+                    foreach (float h in hits) if (h > y) above++;
+                    if ((above & 1) == 0) continue;
+                    int c = i + Nx * (j + Ny * k);
+                    flags[c] = Solid;
+                    mass[c] = 0f;
+                    count++;
+                }
+            }
+        return count;
+    }
+
+    List<float> WallDistances(uint[] flags, int[] index)
+    {
+        var q = new List<float>();
+        if (_tris.Length == 0) return q;
+        Bounds(out Vector3 lo, out Vector3 hi);
+        int ia = Mathf.Max(0, Mathf.FloorToInt((lo.x - X0) / Dx) - 2), ib = Mathf.Min(Nx - 1, Mathf.CeilToInt((hi.x - X0) / Dx) + 2);
+        int jb = Mathf.Min(Ny - 1, Mathf.CeilToInt(hi.y / Dx) + 2);
+        int ka = Mathf.Max(0, Mathf.FloorToInt((lo.z - Z0) / Dx) - 2), kb = Mathf.Min(Nz - 1, Mathf.CeilToInt((hi.z - Z0) / Dx) + 2);
+        for (int k = ka; k <= kb; k++)
+            for (int j = 0; j <= jb; j++)
+                for (int i = ia; i <= ib; i++)
+                {
+                    int c = i + Nx * (j + Ny * k);
+                    if (flags[c] == Solid) continue;
+                    float[] row = null;
+                    var o = new Vector3(X0 + (i + 0.5f) * Dx, (j + 0.5f) * Dx, Z0 + (k + 0.5f) * Dx);
+                    for (int d = 1; d < 19; d++)
+                    {
+                        int si = i - E[d].x, sj = j - E[d].y, sk = k - E[d].z;
+                        if (sj < 0) sj = 0;                                   // mirrored at the centre plane
+                        if (si < 0 || si >= Nx || sj >= Ny || sk < 0 || sk >= Nz) continue;
+                        if (flags[si + Nx * (sj + Ny * sk)] != Solid) continue;
+                        if (row == null) { row = new float[19]; for (int a = 0; a < 19; a++) row[a] = 0.5f; }
+                        var dir = new Vector3(-E[d].x, -E[d].y, -E[d].z) * Dx;
+                        float best = float.MaxValue;
+                        foreach (var t in _tris)
+                            if (Hit(o, dir, t, out float along) && along > 0f && along < best) best = along;
+                        if (best <= 1.0001f) row[d] = Mathf.Clamp(best, 0.02f, 1f);
+                    }
+                    if (row == null) continue;
+                    index[c] = q.Count / 19;
+                    q.AddRange(row);
+                }
+        return q;
+    }
+
+    static bool Hit(Vector3 o, Vector3 dir, Vector3[] t, out float d)
+    {
+        d = 0f;
+        Vector3 e1 = t[1] - t[0], e2 = t[2] - t[0], p = Vector3.Cross(dir, e2);
+        float det = Vector3.Dot(e1, p);
+        if (Mathf.Abs(det) < 1e-12f) return false;
+        float inv = 1f / det;
+        Vector3 s = o - t[0];
+        float u = Vector3.Dot(s, p) * inv;
+        if (u < 0f || u > 1f) return false;
+        Vector3 q = Vector3.Cross(s, e1);
+        float v = Vector3.Dot(dir, q) * inv;
+        if (v < 0f || u + v > 1f) return false;
+        d = Vector3.Dot(e2, q) * inv;
+        return true;
+    }
+
+    void Bounds(out Vector3 lo, out Vector3 hi)
+    {
+        lo = Vector3.one * float.MaxValue; hi = Vector3.one * float.MinValue;
+        foreach (var t in _tris)
+            foreach (var p in t) { lo = Vector3.Min(lo, p); hi = Vector3.Max(hi, p); }
+        if (_tris.Length == 0) { lo = Vector3.zero; hi = Vector3.zero; }
+    }
+
+    /// <summary>Diagnosis: along the middle row, the surface height and the speeds; from the last Read.</summary>
+    public string Profile()
+    {
+        var h = SurfaceHeights();
+        var sb = new System.Text.StringBuilder("x_m,surface_mm,surface_layer_fill,surface_layer_ux,surface_layer_uz,mid_depth_ux,mid_depth_rho_minus_still\n");
+        int j = Ny / 2;
+        float toSpeed = Dx / Dt, g = Gravity * Dt * Dt / Dx;
+        for (int i = 0; i < Nx; i++)
+        {
+            int c = i + Nx * (j + Ny * Kw), mid = i + Nx * (j + Ny * (Kw / 2));
+            sb.AppendLine(string.Join(",", new[]
+            {
+                X0 + (i + 0.5f) * Dx, 1000f * h[i + Nx * j], _massData[c] / (1f + _velData[c].w),
+                _velData[c].x * toSpeed, _velData[c].z * toSpeed, _velData[mid].x * toSpeed,
+                _velData[mid].w - (Mathf.Exp(3f * g * (Kw - Kw / 2)) - 1f)
+            }.Select(v => v.ToString("G5", CultureInfo.InvariantCulture))));
+        }
+        return sb.ToString();
+    }
+
+    /// <summary>Buoyancy of the whole hull at rest (N), from the mesh's volume below z = 0.</summary>
+    public float ExpectedBuoyancy()
+    {
+        double v = 0;
+        var poly = new List<Vector3>(4);
+        foreach (var t in _tris)
+        {
+            poly.Clear();
+            for (int i = 0; i < 3; i++)
+            {
+                Vector3 p = t[i], q = t[(i + 1) % 3];
+                if (p.z <= 0f) poly.Add(p);
+                if (p.z <= 0f != q.z <= 0f) poly.Add(p + (q - p) * (p.z / (p.z - q.z)));
+            }
+            for (int k = 1; k < poly.Count - 1; k++)
+                v += Vector3.Dot(poly[0], Vector3.Cross(poly[k], poly[k + 1])) / 6f;
+        }
+        return (float)(2 * v) * WaterDensity * Gravity;
+    }
+
+    // ---------------------------------------------------------------- pictures and files
+
+    /// <summary>Surface height (m) of each column, NaN where the hull is in the way; from the last Read.</summary>
+    public float[] SurfaceHeights()
+    {
+        var h = new float[Nx * Ny];
+        for (int j = 0; j < Ny; j++)
+            for (int i = 0; i < Nx; i++)
+            {
+                float z = float.NaN;
+                for (int k = Nz - 1; k >= 0; k--)
+                {
+                    int c = i + Nx * (j + Ny * k);
+                    uint type = _flagData[c];
+                    if (type == Gas) continue;
+                    if (type == Solid) break;
+                    float fill = type == Interface ? Mathf.Clamp01(_massData[c] / (1f + _velData[c].w)) : 1f;
+                    z = Z0 + (k + fill) * Dx;
+                    break;
+                }
+                h[i + Nx * j] = z;
+            }
+        return h;
+    }
+
+    /// <summary>The centre plane (y = 0) from the last Read, coloured by speed against the inflow's; air black, hull grey.</summary>
+    public Color[] CentrePlane(out int height)
+    {
+        height = Nz;
+        var p = new Color[Nx * Nz];
+        float toSpeed = Dx / Dt, reference = Mathf.Max(Speed, 0.5f);
+        for (int k = 0; k < Nz; k++)
+            for (int i = 0; i < Nx; i++)
+            {
+                int c = i + Nx * Ny * k;
+                uint type = _flagData[c];
+                Color col = Color.black;
+                if (type == Solid) col = Color.grey;
+                else if (type != Gas)
+                {
+                    Vector4 v = _velData[c];
+                    float t = Mathf.Clamp(new Vector3(v.x, v.y, v.z).magnitude * toSpeed / reference, 0f, 1.5f);
+                    col = t < 1f ? Color.Lerp(new Color(0.05f, 0.05f, 0.3f), new Color(0.2f, 0.6f, 0.9f), t)
+                                 : Color.Lerp(new Color(0.2f, 0.6f, 0.9f), Color.yellow, (t - 1f) * 2f);
+                    if (type == Interface) col = Color.Lerp(col, Color.white, 0.6f);
+                }
+                p[i + Nx * k] = col;
+            }
+        return p;
+    }
+
+    public static Vector3[][] ReadStl(string path)
+    {
+        var tris = new List<Vector3[]>();
+        var v = new List<Vector3>(3);
+        foreach (string line in File.ReadLines(path))
+        {
+            string s = line.Trim();
+            if (!s.StartsWith("vertex", StringComparison.Ordinal)) continue;
+            string[] p = s.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
+            v.Add(new Vector3(float.Parse(p[1], CultureInfo.InvariantCulture), float.Parse(p[2], CultureInfo.InvariantCulture),
+                              float.Parse(p[3], CultureInfo.InvariantCulture)));
+            if (v.Count == 3) { tris.Add(v.ToArray()); v.Clear(); }
+        }
+        return tris.ToArray();
+    }
+
+    public void Dispose()
+    {
+        foreach (var b in _f) b?.Release();
+        foreach (var b in _flags) b?.Release();
+        foreach (var b in _mass) b?.Release();
+        foreach (var b in _vel) b?.Release();
+        foreach (var b in _mark) b?.Release();
+        _excess?.Release(); _boundaryIndex?.Release(); _qLink?.Release();
+    }
+}

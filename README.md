@@ -70,6 +70,7 @@ In the Unity Editor: press Play and choose the boat's **Tests** in the start men
 | How the code fits together | [`docs/architecture.md`](docs/architecture.md) |
 | Hull and foil forces, the sail, the seabed | [`docs/hydrodynamics.md`](docs/hydrodynamics.md), [`docs/sail-model.md`](docs/sail-model.md), [`docs/seabed.md`](docs/seabed.md) |
 | Offline CFD | [`docs/openfoam-method.md`](docs/openfoam-method.md) |
+| GPU water flow experiment | [`docs/gpu-flow.md`](docs/gpu-flow.md) |
 | How it is tested, and what was found | [`docs/test-suite.md`](docs/test-suite.md), [`docs/results-log.md`](docs/results-log.md) |
 | What is still weak | [`docs/open-questions.md`](docs/open-questions.md) |
 

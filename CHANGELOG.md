@@ -2,6 +2,14 @@
 
 Modelling and benchmark changes, in the order they were made. Repository housekeeping is listed at the end.
 
+## 2026-12-14 GPU water flow experiment (Editor only, not in the sim)
+
+- New: `Assets/Experiments/GpuFlow/`, a lattice Boltzmann water tank on the graphics chip with a free surface, run from
+  `Tools > Boat > GPU Flow (experiment)` with a live window. Method, results and limits: `docs/gpu-flow.md`.
+- Still water passes: hull buoyancy 1814 N against 1813 N. The 6 kn ILCA tow on 5 cm cells reads 61 N pressure drag
+  (tank 72.5 N) and 1093 N upward (weight 1570 N), and shifts with the damping setting; nothing from it is used by the
+  boat. An empty tank at 6 kn keeps a ripple of about 1 %.
+
 ## 2026-12-14 ILCA hull force table from OpenFOAM and the tank (on by default, one tick off)
 
 - **Benchmark change:** the ILCA now sails with `Resources/HullTables/ILCA7_hull_cfd.csv`. Untick **Use Hull Force Table** on

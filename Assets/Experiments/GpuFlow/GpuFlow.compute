@@ -1,0 +1,325 @@
+// Experiment (2026-12-14): water flow round a hull on the graphics chip. Lattice Boltzmann, D3Q19, cube cells, a sharp
+// water surface carried as each surface cell's fill (volume of fluid, after Thuerey and Koerner), hull walls between
+// cell centres (Bouzidi's interpolated bounce-back). Not part of the sailing sim. docs/gpu-flow.md.
+// Lattice units: cell = 1, step = 1, water density = 1, speed of sound^2 = 1/3. Populations are stored as f - w.
+
+#pragma kernel Init
+#pragma kernel StreamCollide
+#pragma kernel CancelGas
+#pragma kernel Neighbours
+#pragma kernel Convert
+#pragma kernel Distribute
+
+#define FLUID 0u
+#define INTERFACE 1u
+#define GAS 2u
+#define SOLID 3u
+
+#define TO_FLUID 1u
+#define TO_GAS 2u
+#define TO_INTERFACE 3u
+#define NEW_INTERFACE 4u
+
+#define THREADS [numthreads(8, 8, 4)]
+
+int4 _Dim;                // nx, ny, nz, index of the cell layer whose centres are on the still water level
+int _N;
+float4 _Flow;             // inflow speed, gravity, relaxation time of the fluid, Smagorinsky constant squared
+float4 _Sponge;           // widths (cells): inlet, outlet, far side; strength
+
+StructuredBuffer<float> fIn;
+RWStructuredBuffer<float> fOut;
+StructuredBuffer<uint> flagsIn;
+RWStructuredBuffer<uint> flagsOut;
+StructuredBuffer<float> massIn;
+RWStructuredBuffer<float> massOut;
+StructuredBuffer<float4> velIn;          // xyz velocity, w density - 1
+RWStructuredBuffer<float4> velOut;
+StructuredBuffer<uint> markIn;
+RWStructuredBuffer<uint> markOut;
+StructuredBuffer<float> excessIn;
+RWStructuredBuffer<float> excessOut;
+StructuredBuffer<int> boundaryIndex;     // per cell: row in qLink, or -1
+StructuredBuffer<float> qLink;           // 19 per boundary cell: share of the link at which the wall sits
+
+static const int3 E[19] = {
+    int3(0,0,0),
+    int3(1,0,0), int3(-1,0,0), int3(0,1,0), int3(0,-1,0), int3(0,0,1), int3(0,0,-1),
+    int3(1,1,0), int3(-1,-1,0), int3(1,0,1), int3(-1,0,-1), int3(0,1,1), int3(0,-1,-1),
+    int3(1,-1,0), int3(-1,1,0), int3(1,0,-1), int3(-1,0,1), int3(0,1,-1), int3(0,-1,1) };
+static const float W[19] = {
+    1.0/3.0,
+    1.0/18.0, 1.0/18.0, 1.0/18.0, 1.0/18.0, 1.0/18.0, 1.0/18.0,
+    1.0/36.0, 1.0/36.0, 1.0/36.0, 1.0/36.0, 1.0/36.0, 1.0/36.0,
+    1.0/36.0, 1.0/36.0, 1.0/36.0, 1.0/36.0, 1.0/36.0, 1.0/36.0 };
+static const int OPP[19] = { 0, 2,1, 4,3, 6,5, 8,7, 10,9, 12,11, 14,13, 16,15, 18,17 };
+static const int MIRY[19] = { 0, 1,2, 4,3, 5,6, 13,14, 9,10, 18,17, 7,8, 15,16, 12,11 };
+static const int MIRZ[19] = { 0, 1,2, 3,4, 6,5, 7,8, 15,16, 17,18, 13,14, 9,10, 11,12 };
+
+int Cell(int3 p) { return p.x + _Dim.x * (p.y + _Dim.y * p.z); }
+
+// density of still water under its own weight; the surface layer (cell centres on the level) has density 1. The
+// method's water is slightly compressible, so this is an exponential: a straight line drains the tank by the open ends
+float Hydrostatic(int z) { return exp(3.0 * _Flow.y * max(0, _Dim.w - z)); }
+
+float FeqDev(int i, float rho, float3 u)
+{
+    float eu = dot((float3)E[i], u);
+    return W[i] * (rho - 1.0 + rho * (3.0 * eu + 4.5 * eu * eu - 1.5 * dot(u, u)));
+}
+
+// what a cell of undisturbed water sends out: the equilibrium plus half of gravity's push
+float StreamDev(int i, float rho, float3 u)
+{
+    return FeqDev(i, rho, u) - 1.5 * W[i] * E[i].z * rho * _Flow.y;
+}
+
+// the cell at p: -1 past the inlet or outlet, -2 above the box; mirrored at y = 0 (the hull's centre plane), the far
+// side and the bottom. i is turned into the direction to read there.
+int Neighbour(int3 p, inout int i)
+{
+    if (p.z >= _Dim.z) return -2;
+    if (p.x < 0 || p.x >= _Dim.x) return -1;
+    if (p.y < 0) { p.y = 0; i = MIRY[i]; }
+    if (p.y >= _Dim.y) { p.y = _Dim.y - 1; i = MIRY[i]; }
+    if (p.z < 0) { p.z = 0; i = MIRZ[i]; }
+    return Cell(p);
+}
+
+float SpongeAt(int3 p)
+{
+    float s = 0.0;
+    if (_Sponge.x > 0) s = max(s, saturate(1.0 - p.x / _Sponge.x));
+    if (_Sponge.y > 0) s = max(s, saturate(1.0 - (_Dim.x - 1 - p.x) / _Sponge.y));
+    if (_Sponge.z > 0) s = max(s, saturate(1.0 - (_Dim.y - 1 - p.y) / _Sponge.z));
+    return s * s * _Sponge.w;
+}
+
+THREADS void Init(uint3 id : SV_DispatchThreadID)
+{
+    if (any((int3)id >= _Dim.xyz)) return;
+    int c = Cell(id);
+    float rho = Hydrostatic(id.z);
+    float3 u = flagsIn[c] == SOLID || flagsIn[c] == GAS ? float3(0, 0, 0) : float3(_Flow.x, 0, 0);
+    for (int i = 0; i < 19; i++) fOut[i * _N + c] = StreamDev(i, rho, u);
+    velOut[c] = float4(u, rho - 1.0);
+    flagsOut[c] = flagsIn[c];
+    massOut[c] = massIn[c];
+}
+
+THREADS void StreamCollide(uint3 id : SV_DispatchThreadID)
+{
+    if (any((int3)id >= _Dim.xyz)) return;
+    int3 x = (int3)id;
+    int c = Cell(x);
+    uint type = flagsIn[c];
+    markOut[c] = 0u;
+    if (type == GAS || type == SOLID) { massOut[c] = 0.0; velOut[c] = float4(0, 0, 0, 0); return; }
+
+    float own[19], f[19];
+    for (int i = 0; i < 19; i++) own[i] = fIn[i * _N + c];
+    float4 before = velIn[c];
+    float m = massIn[c];
+    float fill = saturate(m / (1.0 + before.w));
+    bool anyGas = false, anyFluid = false, anySolid = false;
+    f[0] = own[0];
+
+    for (int i = 1; i < 19; i++)
+    {
+        int3 s = x - E[i];
+        int k = i;
+        int n = Neighbour(s, k);
+        uint t = n >= 0 ? flagsIn[max(n, 0)] : (n == -1 && s.z <= _Dim.w ? FLUID : GAS);
+        if (n >= 0 && t == SOLID)
+        {
+            // the wall sits q of the way to the neighbour; interpolate the returning population (Bouzidi)
+            anySolid = true;
+            int b = boundaryIndex[c];
+            float q = b >= 0 ? qLink[b * 19 + i] : 0.5;
+            float back = own[OPP[i]];
+            if (q >= 0.5) f[i] = back / (2.0 * q) + (2.0 * q - 1.0) / (2.0 * q) * own[i];
+            else
+            {
+                int ko = OPP[i];
+                int a = Neighbour(x + E[i], ko);
+                uint ta = a >= 0 ? flagsIn[max(a, 0)] : GAS;
+                f[i] = ta == FLUID || ta == INTERFACE ? 2.0 * q * back + (1.0 - 2.0 * q) * fIn[ko * _N + max(a, 0)] : back;
+            }
+        }
+        else if (t == GAS)
+        {
+            // nothing comes out of the air: the population that holds the air's pressure on the surface. The surface
+            // is where the fill says, so half way along the link the pressure is that far above or below the air's
+            anyGas = true;
+            float level = type == INTERFACE ? fill - 0.5 : 0.5;
+            float air = 1.0 + 3.0 * _Flow.y * (level + 0.5 * E[i].z);
+            f[i] = FeqDev(i, air, before.xyz) + FeqDev(OPP[i], air, before.xyz) - own[OPP[i]];
+        }
+        else
+        {
+            f[i] = n >= 0 ? fIn[k * _N + max(n, 0)] : StreamDev(i, Hydrostatic(s.z), float3(_Flow.x, 0, 0));
+            if (t == FLUID) anyFluid = true;
+            if (type == INTERFACE)
+            {
+                float share = 1.0;
+                if (n == -1 && s.z == _Dim.w) share = 0.5 * (fill + 0.5);      // the still surface outside the box
+                else if (t == INTERFACE) share = 0.5 * (fill + saturate(massIn[max(n, 0)] / (1.0 + velIn[max(n, 0)].w)));
+                m += share * (f[i] - own[OPP[i]]);
+            }
+        }
+    }
+
+    float rho = 1.0;
+    float3 mom = float3(0, 0, 0);
+    for (int i = 0; i < 19; i++) { rho += f[i]; mom += (float3)E[i] * f[i]; }
+    rho = clamp(rho, 0.5, 1.5);
+    float3 F = float3(0, 0, -rho * _Flow.y);
+    float3 u = (mom + 0.5 * F) / rho;
+    float speed = length(u);
+    if (speed > 0.35) u *= 0.35 / speed;
+
+    // stress of the non-equilibrium part (regularised collision), with Smagorinsky's eddy viscosity
+    float feq[19];
+    float pxx = 0, pyy = 0, pzz = 0, pxy = 0, pxz = 0, pyz = 0;
+    for (int i = 0; i < 19; i++)
+    {
+        feq[i] = FeqDev(i, rho, u);
+        float d = f[i] - feq[i];
+        float3 e = (float3)E[i];
+        pxx += e.x * e.x * d; pyy += e.y * e.y * d; pzz += e.z * e.z * d;
+        pxy += e.x * e.y * d; pxz += e.x * e.z * d; pyz += e.y * e.z * d;
+    }
+    pxx += F.x * u.x; pyy += F.y * u.y; pzz += F.z * u.z;
+    pxy += 0.5 * (F.x * u.y + u.x * F.y); pxz += 0.5 * (F.x * u.z + u.x * F.z); pyz += 0.5 * (F.y * u.z + u.y * F.z);
+    float q2 = sqrt(pxx * pxx + pyy * pyy + pzz * pzz + 2.0 * (pxy * pxy + pxz * pxz + pyz * pyz));
+    float tau0 = _Flow.z;
+    float tau = 0.5 * (tau0 + sqrt(tau0 * tau0 + 25.455844 * _Flow.w * q2 / rho));
+    float omega = 1.0 / tau;
+
+    float sponge = SpongeAt(x);
+    float rhoStill = Hydrostatic(x.z);
+    float trace = (pxx + pyy + pzz) / 3.0;
+    for (int i = 0; i < 19; i++)
+    {
+        float3 e = (float3)E[i];
+        float neq = 4.5 * W[i] * (e.x * e.x * pxx + e.y * e.y * pyy + e.z * e.z * pzz
+                                  + 2.0 * (e.x * e.y * pxy + e.x * e.z * pxz + e.y * e.z * pyz) - trace);
+        float force = W[i] * dot(3.0 * (e - u) + 9.0 * dot(e, u) * e, F);
+        // regularised: the first-order non-equilibrium (-F/2 by the definition of u) is dropped, so half of F goes in
+        float post = feq[i] + (1.0 - omega) * neq + 0.5 * force;
+        if (sponge > 0.0) post = lerp(post, StreamDev(i, rhoStill, float3(_Flow.x, 0, 0)), sponge);
+        fOut[i * _N + c] = post;
+    }
+    velOut[c] = float4(u, rho - 1.0);
+
+    if (type == FLUID) m = rho;
+    else
+    {
+        if (sponge > 0.0 && x.z == _Dim.w) m = lerp(m, 0.5 * rho, sponge);      // hold the still level in the sponge
+        if (m > 1.001 * rho || (!anyGas && m > 0.5 * rho)) markOut[c] = TO_FLUID;
+        else if (m < -0.001 * rho || (!anyFluid && !anySolid && m < 0.1 * rho)) markOut[c] = TO_GAS;
+    }
+    massOut[c] = m;
+}
+
+// a cell that fills up wins over a neighbour that empties: the empty one stays surface
+THREADS void CancelGas(uint3 id : SV_DispatchThreadID)
+{
+    if (any((int3)id >= _Dim.xyz)) return;
+    int3 x = (int3)id;
+    int c = Cell(x);
+    uint mk = markIn[c];
+    if (mk == TO_GAS)
+        for (int i = 1; i < 19; i++)
+        {
+            int k = i; int n = Neighbour(x + E[i], k);
+            if (n >= 0 && markIn[max(n, 0)] == TO_FLUID) { mk = 0u; break; }
+        }
+    markOut[c] = mk;
+}
+
+// the layer between water and air stays closed: air beside a filled cell and water beside an emptied one become surface
+THREADS void Neighbours(uint3 id : SV_DispatchThreadID)
+{
+    if (any((int3)id >= _Dim.xyz)) return;
+    int3 x = (int3)id;
+    int c = Cell(x);
+    uint mk = markIn[c], t = flagsIn[c];
+    if (mk == 0u && (t == GAS || t == FLUID))
+    {
+        uint want = t == GAS ? TO_FLUID : TO_GAS;
+        for (int i = 1; i < 19; i++)
+        {
+            int k = i; int n = Neighbour(x + E[i], k);
+            if (n >= 0 && markIn[max(n, 0)] == want) { mk = t == GAS ? NEW_INTERFACE : TO_INTERFACE; break; }
+        }
+    }
+    markOut[c] = mk;
+}
+
+bool WillBeInterface(int n)
+{
+    uint mk = markIn[n];
+    return mk == NEW_INTERFACE || mk == TO_INTERFACE || (mk == 0u && flagsIn[n] == INTERFACE);
+}
+
+THREADS void Convert(uint3 id : SV_DispatchThreadID)
+{
+    if (any((int3)id >= _Dim.xyz)) return;
+    int3 x = (int3)id;
+    int c = Cell(x);
+    uint mk = markIn[c], type = flagsIn[c];
+    float rho = 1.0 + velOut[c].w;
+    float m = massOut[c];
+    float ex = 0.0;
+    if (mk == TO_FLUID) { ex = m - rho; m = rho; type = FLUID; }
+    else if (mk == TO_GAS) { ex = m; m = 0.0; type = GAS; }
+    else if (mk == TO_INTERFACE) { m = rho; type = INTERFACE; }
+    else if (mk == NEW_INTERFACE)
+    {
+        float r = 0.0; float3 u = float3(0, 0, 0); int count = 0;
+        for (int i = 1; i < 19; i++)
+        {
+            int k = i; int n = Neighbour(x + E[i], k);
+            if (n < 0) continue;
+            uint t = flagsIn[n];
+            if (t != FLUID && t != INTERFACE) continue;
+            float4 v = velOut[n];
+            r += 1.0 + v.w; u += v.xyz; count++;
+        }
+        r = count > 0 ? r / count : 1.0;
+        u = count > 0 ? u / count : float3(0, 0, 0);
+        for (int i = 0; i < 19; i++) fOut[i * _N + c] = StreamDev(i, r, u);
+        velOut[c] = float4(u, r - 1.0);
+        m = 0.0; type = INTERFACE;
+    }
+    flagsOut[c] = type;
+    massOut[c] = m;
+    if (ex != 0.0)
+    {
+        int count = 0;
+        for (int i = 1; i < 19; i++)
+        {
+            int k = i; int n = Neighbour(x + E[i], k);
+            if (n >= 0 && WillBeInterface(max(n, 0))) count++;
+        }
+        ex = count > 0 ? ex / count : 0.0;
+    }
+    excessOut[c] = ex;
+}
+
+// hand the water left over by changed cells to the surface cells beside them
+THREADS void Distribute(uint3 id : SV_DispatchThreadID)
+{
+    if (any((int3)id >= _Dim.xyz)) return;
+    int3 x = (int3)id;
+    int c = Cell(x);
+    if (flagsOut[c] != INTERFACE) return;
+    float m = massOut[c];
+    for (int i = 1; i < 19; i++)
+    {
+        int k = i; int n = Neighbour(x + E[i], k);
+        if (n >= 0) m += excessIn[max(n, 0)];
+    }
+    massOut[c] = m;
+}
