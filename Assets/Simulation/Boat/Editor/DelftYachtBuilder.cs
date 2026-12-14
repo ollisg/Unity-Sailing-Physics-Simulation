@@ -52,7 +52,7 @@ public static class DelftYachtBuilder
                                "masses, the rig and its position are assumed. A first sailing version: turning is not validated.";
         settings.menuOrder = 20; settings.menuLookHeight = 4f;
         settings.hullForceTable = table;
-        settings.tests = new List<BoatTest> { BoatTest.YachtSpeed, BoatTest.YachtTurning };
+        settings.tests = new List<BoatTest> { BoatTest.YachtStability, BoatTest.YachtSpeed, BoatTest.YachtTurning };
         settings.stats = new List<BoatSettings.Stat>
         {
             new BoatSettings.Stat { label = "Hull data", value = "TU Delft towing tank (DSYHS), OpenFOAM" },
@@ -131,7 +131,7 @@ public static class DelftYachtBuilder
             new BoatMassModel.FixedPart { part = rudder, mass = RudderMass, hollow = false },
         };
         mass.fittingsMass = fittings;                              // engine, tanks, interior, rigging, deck gear (assumed)
-        mass.fittingsAftDown = new Vector2(0.3f, 0.5f);
+        mass.fittingsAftDown = new Vector2(1.26f, 0.5f);          // aft: so the boat floats level (0.3 m floated 1.2 deg bow down, the Stability test, 2026-12-14)
         mass.fittingsSize = new Vector3(2.2f, 0.6f, 5f);
 
         CopyComponent(ilcaPrefab.GetComponent<BoatControls>(), root);

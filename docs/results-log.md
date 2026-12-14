@@ -1702,3 +1702,19 @@ Turning from a steady 12 kn beam reach (5.4 to 5.7 kn), rudder put over to leewa
 - First test of the first run of a turning test: the first attempt sailed into the sample island (the speed and turning tests now turn the seabed off).
 - Not checked: stability against the DSYHS data, the centre of gravity, a tack, a race, the keel at larger leeway, the ILCA tests (unchanged code).
 
+
+## 2026-12-14 Stability and weight of the sailing Delft yacht (static, ungraded)
+
+New test `Stability` (start menu, Delft Sysser 1 (sailing) > Tests; `YachtTest.LaunchStability`): the boat posed at 0 to 180 degrees of heel in flat water, water level and trim set so it
+floats its weight (`HullBuoyancy.MeasureFlat`). `TestResults/yacht_stability_report.txt`, `yacht_stability.csv`.
+
+- **It floated 1.2 degrees bow down** with the fittings mass 0.3 m aft (`TestResults/archive/yacht_stability_report_bow_down_2026-12-14.txt`). Moved to 1.26 m aft: trim 0.06 degrees. The speed and
+  turning runs of 2026-12-12 were sailed with the old, bow-down trim and have **not been repeated**.
+- Weight 9413 kg: the DSYHS canoe body displacement at 10 m waterline, so right by construction. The split into hull, keel (3600 kg, 38 %), rig and fittings is assumed.
+- GM 1.47 m, righting moment 66 kN m at 30 degrees, largest righting arm 1.12 m at 65 degrees, stability vanishes at 141 degrees.
+- Waterplane area against the DSYHS hydrostatics at 0, 10, 20 and 30 degrees: -1.0, -0.4, 0.0, 0.0 %. This checks the hull mesh, not the masses.
+- **The stability is only as good as the assumed centre of mass** (0.40 m below the water, mostly the 2633 kg of fittings put low). 0.3 m higher would give GM about 1.17 m and vanishing
+  stability near 129 degrees.
+- Not counted: the keel's own buoyancy (about 0.6 m3 from the DSYHS keel volume; GM about 0.08 m lower, a hand estimate), coachroof, cockpit, downflooding.
+- Against ordinary 10 m yachts (rules of thumb, not looked up; a web search found no figure to cite): GM and the vanishing angle are on the high side, the ballast share is normal. The sail is small:
+  44 m2 is a sail-area/displacement ratio of about 10, where cruiser-racers have about 16 to 22 (about 75 m2). That fits the slow upwind speed of 2026-12-12.

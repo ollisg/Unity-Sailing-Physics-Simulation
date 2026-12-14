@@ -1,0 +1,38 @@
+YACHT STABILITY  2026-12-14 09:56   (static, flat water; nothing moves)
+   mass 9413 kg, displaced volume 9.183 m³, trim at rest -1.18° (bow up +)
+   heights above the water: centre of mass -0.40 m, centre of buoyancy -0.27 m, metacentre 1.05 m (BM 1.32 m); GM from these 1.45 m
+   mass parts (kg, height of the centre above the water, m):
+      Hull            2900     0.19
+      Keel            3600    -1.40
+      Mast             150     8.12
+      Rudder            60    -0.38
+      fittings        2633    -0.31
+   GM from the righting arm at 5°: 1.46 m. Largest righting arm 1.12 m at 65°. Stability vanishes at 142°.
+
+   heel°   righting arm m   righting moment kN·m   trim°   waterplane m²
+       0             0.00                    0.0    -1.2            21.4
+       5             0.13                   11.7    -1.2            21.4
+      10             0.25                   23.4    -1.3            21.0
+      15             0.37                   34.6    -1.3            20.5
+      20             0.49                   45.3    -1.5            19.9
+      25             0.60                   55.5    -1.6            19.1
+      30             0.70                   65.1    -1.7            18.2
+      45             0.98                   90.2    -2.2            14.6
+      60             1.11                  102.5    -2.8             9.2
+      75             1.08                   99.6    -3.3             4.1
+      90             0.93                   85.7    -3.5             0.0
+     105             0.70                   64.3    -3.3             3.8
+     120             0.42                   38.4    -2.9             7.7
+     135             0.12                   11.4    -2.3            12.1
+     150            -0.14                  -12.7    -1.6            17.8
+     165            -0.26                  -24.2    -1.0            26.9
+     180             0.00                    0.0    -0.9            32.7
+
+   hull check, waterplane area against the DSYHS hydrostatics at the same displaced volume (independent of the sim's masses):
+   heel°   sim m²   DSYHS m²   difference
+       0    21.37      21.82     -2.1 %
+      10    21.02      21.65     -2.9 %
+      20    19.92      21.38     -6.8 %
+      30    18.22      21.17    -13.9 %
+
+   The flat deck closes the hull (no coachroof or cockpit), the sails and boom are centred, the keel's own buoyancy is not counted (HullBuoyancy is the hull only).

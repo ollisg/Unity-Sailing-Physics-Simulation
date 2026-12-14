@@ -375,7 +375,7 @@ MonoBehaviour:
   sailorReaction: 0
   reactionSmoothing: 0.1
   fittingsMass: 2632.5996
-  fittingsAftDown: {x: 0.3, y: 0.5}
+  fittingsAftDown: {x: 1.26, y: 0.5}
   fittingsSize: {x: 2.2, y: 0.6, z: 5}
   totalMass: 0
   inertiaScale: 1

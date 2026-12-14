@@ -38,7 +38,7 @@ The two boats:
   ILCA's mast, boom and sail copied and scaled 2.3 times (mast 14 m above the deck, boom 6.3 m, cloth 44 m2, mast at 20 % of the length from the bow: the ILCA's 29.5 % gave strong weather helm).
   It has the settings of the ILCA's `HullBuoyancy`, `BoomRig` (rigid mast, no bend; the wing's plate force rescaled to this sail), `FoilForces` and `BoatControls`
   (no sailor: no hiking), and the Delft hull force table (`Resources/HullTables`). **Assumed, not measured:** the masses (hull 2900, keel 3600, mast 150, rudder 60, boom 50, sail 20 kg,
-  2633 kg of fittings: 9413 kg, the DSYHS displacement), the rig and its position, the centre of gravity. Menu: free sail, races and two ungraded tests (speed legs, turning; `Tests/YachtTest.cs`). A second
+  2633 kg of fittings, 1.26 m aft so it floats level: 9413 kg, the DSYHS displacement), the rig and its position, the centre of gravity. Menu: free sail, races and three ungraded tests (stability, speed legs, turning; `Tests/YachtTest.cs`; stability 2026-12-14: GM 1.47 m, vanishing at 141 degrees). A second
   boat of the same hull: the towed `Delft Sysser 1` above is left as it was (its tow tests build their own hull).
 
 `BoatIdentity`, on each prefab's root, names its `BoatSettings` and applies the settings that are on.
