@@ -1785,3 +1785,16 @@ The helm cannot hold several courses (120 and 150 sail at 93 and 85 degrees) and
 16 degrees noted above was in waves. Start speeds still differ (5.6 to 6.4 kn).
 
 Not tried headless: tack tests, speed suite, DSYHS tows.
+
+## 2026-12-14 ILCA grid study at 6 kn: flat from 23k to 140k cells, higher on finer grids
+
+One run each on new grids of 23k, 53k, 140k and 263k cells (and a 138k one with only the water band refined), same hull
+STL, pose and settings as 2026-12-12; the 308k run continued to a tighter stop. Table and recipe advice:
+`openfoam-method.md` section 5.
+
+- Pressure drag 60.1, 59.2, 58.3, 57.9, 62.0 N, and 69.4 N on 308k (71.2 where it first stopped); tank residuary 72.5 N.
+- Vertical force 1439 N on 23k, 1041 to 1168 N on the others; weight 1570 N. The shortfall does not go away with cells.
+- No grid is shown to be grid-independent. 53k is the cheapest that agrees with 73k to 140k (drag within 3 %).
+- The first 263k attempt (80 x 24 x 16 blocks) failed to mesh and reported zero forces; nothing from it is used.
+- Also sampled where the solver spends its time (`openfoam-method.md` 5a); no speed-up is tried yet.
+

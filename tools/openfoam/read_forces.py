@@ -16,7 +16,7 @@ n = len(F); k0 = int(n * (1 - frac))
 def avg(rows, col): 
     xs = [r[col] for r in rows[k0:]]; return sum(xs) / len(xs), (max(xs) - min(xs)) / 2
 names = ['total', 'pressure', 'viscous']
-print(f'{n} iterations, averaged over the last {n - k0} (half hull, N; whole boat = x2)')
+print(f'{n} iterations, averaged over the last {n - k0} (N, whole boat: the half hull x 2)')
 for i, nm in enumerate(names):
     for j, ax in enumerate('xyz'):
         a, sp = avg(F, 1 + 3 * i + j)
