@@ -181,6 +181,27 @@ Apple chips. Speed-ups, all **untried**: start a run from a finished one (next s
 surface rather than small in all directions; `rDeltaTSmoothingCoeff` 0.05 -> 0.2 (may be less stable); small grids two at
 a time on 4 cores each. Changing or rebuilding OpenFOAM's code is not worth it before these.
 
+## 5c. The ILCA table: speed, heel and leeway (2026-12-14)
+
+`run_ilca_suite.py` (60k-cell half hull upright, 123k whole hull heeled or slanted), then `make_ilca_table.py`. Upright,
+pressure drag against the tank's residuary: +646, +108, +41, +16, +4, -13 % at 2 to 7 kn, which is a nearly steady
++3 to +6 N up to 6 kn; vertical force +12 % of the weight at 2 kn to -34 % at 7 kn (not used). The table therefore takes
+upright drag from the tank, and from the CFD only what heel and leeway change (side and yaw less the zero run):
+
+| 5 kn | added drag | side force to port | yaw moment, bow to port |
+|---|---|---|---|
+| 15° heel | +8 N | 9 N | 30 N·m |
+| 4° leeway | -1 N | 13 N | 21 N·m |
+| 8° leeway | +5 N | 28 N | 55 N·m |
+| 15° heel + 4° leeway | +7 N | 22 N | 63 N·m |
+
+- Side force does not grow with speed squared: at 4° leeway 14, 13, 13 N at 3, 5, 7 kn. The zero run (whole hull, upright,
+  straight, 3 kn) shows only -2 N, so grid asymmetry does not explain it; unexplained.
+- 7 kn, heel with leeway: 55 N against 18 + 13 N for the two alone. Steady in the run, one grid, unexplained.
+- Added drag below about 2 N is noise (the two grids' upright drag differ by 1 N at 3 kn); negative values are used as 0.
+- Heeled to windward, more than 15° of heel or 8° of leeway, and astern are assumptions or left to the theory
+  (`HullFaceForces.AttitudeAt`).
+
 ## 5b. Turning: drift runs (2026-12-12)
 
 A turn is handled as the hull at a slant: the sim gives every face its own flow, so forces measured at several slants set the coefficients and carry to a turn
@@ -198,6 +219,6 @@ Heeled (20, 30 degrees): the slant couple is unchanged, but a heeled hull has it
 - **In the sim since 2026-12-12 for the Delft boat:** a CSV (speed, drag, lift, pitch moment; `Resources/HullTables`) read by
   `HullFaceForces` in place of Michell and the thin-ship lift and moment, friction left per face, empty setting = Michell. Its drag is
   the tank-corrected CFD; lift and moment are the values that hold the tank's pose (the CFD's own are beside them as a check and
-  agree within 1 to 14 % at Froude 0.4 to 0.6). Full-size tow: tow force within 5 % at 11 speeds (a calibration). Not yet: heeled or
-  trimmed tables, a boat without tank data (use the CFD columns), the ILCA.
+  agree within 1 to 14 % at Froude 0.4 to 0.6). Full-size tow: tow force within 5 % at 11 speeds (a calibration). The ILCA
+  has heel and leeway rows too (section 5c). Not yet: trimmed tables, a boat without tank data (use the CFD columns).
 - The ILCA hull file (604 triangles) has small holes at its bow and stern tips, above the water; the Delft hull is clean.

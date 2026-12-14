@@ -1815,3 +1815,12 @@ force traces show the drag dipping to 55 to 70 N around iteration 1000 to 2000 a
 The minimum is now 4000. The wall-layer friction result (20 to 29 N) stands. Even grids of 31k to 59k read 74 to 79 N
 against the tank's 72.5 N.
 
+
+## 2026-12-14 The ILCA with its CFD and tank table (headless)
+
+Table rows and method: `openfoam-method.md` section 5c. With the table off the speed, hydrodynamics and tack comparison
+results are identical to before. First run with it on: towing 36 % low at 5 kn, because the thin-ship lift, a downward force
+square to a bow-up hull, pushed it forward by 20 to 30 N and the table's drag did not include that push as Michell's did.
+Held to the water's normal: worst tow error 6.1 % (13.7 before), speed 97.8 % (17/17), tack comparison 78.8 % (3/5).
+The same day the Delft speed test (headless, flat water) gave different numbers on two runs of the same
+player (15 kn, 135°: 7.17 then 5.28 kn): it does not repeat exactly, cause not looked for.

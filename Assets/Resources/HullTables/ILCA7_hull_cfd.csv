@@ -1,0 +1,26 @@
+# ILCA 7 hull: pressure forces from OpenFOAM (60k-cell grid, hull fixed at the tank pose), corrected. tools/openfoam/make_ilca_table.py
+# Upright drag = Day and Nixon (2014) residuary resistance, 160 kg: a calibration. Heel and leeway: CFD, unchecked by any measurement.
+# zero run (upright, straight, 3 kn) subtracted from side and yaw: side -1.9 N, yaw -0.4 N m
+# hull_moment_ref_from_bow_m=2.383
+# speed_ms,drag_n
+1.029,0.92
+1.543,3.84
+2.058,13.07
+2.572,38.27
+3.087,72.51
+3.601,101.88
+4.116,115.49
+4.630,132.52
+# attitude,speed_ms,heel_deg,leeway_deg,drag_add_n,side_n,yaw_nm
+attitude,1.543,15,0,2.22,9.60,12.13
+attitude,1.543,0,4,1.63,14.41,5.64
+attitude,1.543,0,8,2.61,24.23,11.16
+attitude,1.543,15,4,2.73,14.51,22.02
+attitude,2.572,15,0,8.31,9.16,30.17
+attitude,2.572,0,4,-1.25,12.81,21.27
+attitude,2.572,0,8,5.15,27.65,55.02
+attitude,2.572,15,4,7.45,21.93,63.47
+attitude,3.601,15,0,11.03,17.89,12.56
+attitude,3.601,0,4,-2.64,13.32,12.38
+attitude,3.601,0,8,-0.68,42.40,17.34
+attitude,3.601,15,4,2.83,54.84,22.12

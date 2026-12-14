@@ -107,6 +107,15 @@ public class HullFaceForces : MonoBehaviour
     public float[] heelSideForceN = new float[0];
     [Min(0.1f)] public float heelRefSpeed = 3f;
 
+    // ---- heel and leeway from the table's "attitude" rows (tools/openfoam/make_ilca_table.py)
+    // value = (pressure drag added N, side force N to port, yaw moment N·m bow to port); heel + = starboard down,
+    // leeway + = sliding to starboard. Port and starboard mirror each other (the hull is symmetric).
+    struct Attitude { public float speed, heel, leeway; public Vector3 value; }
+    readonly List<Attitude> _attitude = new List<Attitude>();
+    float[] _atSpeeds;
+    Vector3 _momentPointL;
+    float _refFromBow, _sideFactor = 1f, _yawFactor = 1f;
+
     [Header("Slender-body lift (theory)")]
     [Tooltip("Up and down: planing lift, and pitch and heave damping at speed. Off (2026-12-08): with the free surface " +
              "taken as a rigid wall this term's pitch moment is destabilising, and at 15 to 18 kn the boat dived 4 to 5° bow " +
@@ -124,6 +133,9 @@ public class HullFaceForces : MonoBehaviour
     [SerializeField] float trimDeg;
     [Tooltip("Thin-ship vertical force (N, + up) and bow-up moment (N·m) this step.")]
     [SerializeField] float waveLiftN, waveTrimNm;
+    [Tooltip("From the table's heel and leeway rows this step: share of them in use (0 = the theory alone), side force to " +
+             "port (N), added drag (N) and yaw moment bow to port (N·m).")]
+    [SerializeField] float tableShare, tableSideN, tableDragN, tableYawNm;
 
     /// <summary>Resistance along the hull (N): friction + wave-making + cross-flow, positive against the motion.</summary>
     public float ResistanceN => frictionN + waveN + crossFlowN;
@@ -151,7 +163,7 @@ public class HullFaceForces : MonoBehaviour
     /// out. At rest the Laser hull floats about 0.7° bow up.</summary>
     static readonly float[] TrimsDeg = { -1f, 0f, 1f, 2f, 3f, 4.5f };
     float _waterline, _restWetted;
-    bool _liftFromTable;
+    bool _liftFromTable, _dragFromTable;
     float[] _sMin, _sMax, _dMax, _aSum;
     Vector3[] _cSum;
 
@@ -226,6 +238,7 @@ public class HullFaceForces : MonoBehaviour
         }
         Debug.Log(log.ToString(), this);
         _restWetted = wet[k0];
+        SetUpAttitudeTable();
         Ready = true;
     }
 
@@ -244,6 +257,62 @@ public class HullFaceForces : MonoBehaviour
                 float.TryParse(ab[1], NumberStyles.Float, CultureInfo.InvariantCulture, out float y)) { a.Add(x); b.Add(y); }
         }
         if (a.Count >= 2) { xs = a.ToArray(); ys = b.ToArray(); }
+    }
+
+    void SetUpAttitudeTable()
+    {
+        if (_attitude.Count == 0) return;
+        var speeds = new SortedSet<float>();
+        foreach (var a in _attitude) speeds.Add(a.speed);
+        _atSpeeds = new float[speeds.Count]; speeds.CopyTo(_atSpeeds);
+        var id = GetComponent<BoatIdentity>();
+        if (id != null && id.settings != null) { _sideFactor = id.settings.hullTableSideFactor; _yawFactor = id.settings.hullTableYawFactor; }
+        // the runs' moment point: on the centreline, this far aft of the bow
+        Vector3 fwd = _hull.HullForward, origin = transform.position, centre = _hull.CentrelinePointWorld;
+        float bow = float.MinValue;
+        foreach (var v in _hull.LocalVertices) bow = Mathf.Max(bow, Vector3.Dot(transform.TransformPoint(v) - origin, fwd));
+        _momentPointL = transform.InverseTransformPoint(centre + fwd * (bow - _refFromBow - Vector3.Dot(centre - origin, fwd)));
+        Debug.Log($"HullFaceForces: heel and leeway forces from {forceTable.name} ({_attitude.Count} runs at {_atSpeeds.Length} speeds; " +
+                  $"side x{_sideFactor:F2}, yaw x{_yawFactor:F2}).", this);
+    }
+
+    /// <summary>The table's value at one of its speeds for heel and leeway angles (degrees, signed).</summary>
+    Vector3 AttitudeAt(float speed, float heel, float leeway)
+    {
+        Vector3 h1 = Vector3.zero, l1 = Vector3.zero, l2 = Vector3.zero, both = Vector3.zero;
+        float hd = 0f, ld1 = 0f, ld2 = 0f, hc = 0f, lc = 0f;
+        foreach (var a in _attitude)
+        {
+            if (a.speed != speed) continue;
+            if (a.heel > 0f && a.leeway > 0f) { both = a.value; hc = a.heel; lc = a.leeway; }
+            else if (a.heel > 0f) { h1 = a.value; hd = a.heel; }
+            else if (ld1 == 0f) { l1 = a.value; ld1 = a.leeway; }
+            else if (a.leeway > ld1) { l2 = a.value; ld2 = a.leeway; }
+            else { l2 = l1; ld2 = ld1; l1 = a.value; ld1 = a.leeway; }
+        }
+        float ah = Mathf.Abs(heel), al = Mathf.Abs(leeway), sh = Mathf.Sign(heel), sl = Mathf.Sign(leeway);
+        // heel: in proportion, held beyond twice the run's angle
+        Vector3 h = hd > 0f ? h1 * (Mathf.Min(ah, 2f * hd) / hd) : Vector3.zero;
+        // leeway: straight lines through 0 and the two runs, the last one carried on
+        Vector3 l = Vector3.zero;
+        if (ld1 > 0f) l = al <= ld1 || ld2 <= ld1 ? l1 * (al / ld1) : Vector3.LerpUnclamped(l1, l2, (al - ld1) / (ld2 - ld1));
+        // the two together differ from their sum (measured with both to the same side only)
+        Vector3 extra = Vector3.zero;
+        if (hc > 0f && ld1 > 0f && hd > 0f && sh == sl)
+            extra = (both - h1 * (hc / hd) - l1 * (lc / ld1)) * (Mathf.Min(ah / hc, 1f) * Mathf.Min(al / lc, 1f));
+        return new Vector3(h.x + l.x + extra.x,                       // drag: the same either way
+                           sh * h.y + sl * (l.y + extra.y), sh * h.z + sl * (l.z + extra.z));
+    }
+
+    /// <summary>Between the table's speeds in a straight line, below them with the speed squared, above them held.</summary>
+    Vector3 AttitudeValue(float v, float heel, float leeway)
+    {
+        float first = _atSpeeds[0], last = _atSpeeds[_atSpeeds.Length - 1];
+        if (v <= first) return AttitudeAt(first, heel, leeway) * (v * v / (first * first));
+        if (v >= last) return AttitudeAt(last, heel, leeway);
+        int i = 0; while (i < _atSpeeds.Length - 2 && v > _atSpeeds[i + 1]) i++;
+        return Vector3.Lerp(AttitudeAt(_atSpeeds[i], heel, leeway), AttitudeAt(_atSpeeds[i + 1], heel, leeway),
+                            (v - _atSpeeds[i]) / (_atSpeeds[i + 1] - _atSpeeds[i]));
     }
 
     static float Pairs(float[] xs, float[] ys, float x)
@@ -275,10 +344,12 @@ public class HullFaceForces : MonoBehaviour
             {
                 ReadTableSetting(s, "hull_side_lift_scale=", ref sideLiftScale); ReadTableSetting(s, "hull_side_force_coeff=", ref sideForceCoeff);
                 ReadTableSetting(s, "hull_heel_ref_speed_ms=", ref heelRefSpeed);
+                ReadTableSetting(s, "hull_moment_ref_from_bow_m=", ref _refFromBow);
                 ReadTablePairs(s, "hull_heel_yaw_moment_nm=", ref heelAnglesDeg, ref heelYawMomentNm);
                 ReadTablePairs(s, "hull_heel_side_force_n=", ref heelAnglesDeg, ref heelSideForceN);
                 continue;
             }
+            if (s.StartsWith("attitude,", System.StringComparison.Ordinal)) { ReadAttitude(s); continue; }
             if (s.Length == 0 || char.IsLetter(s[0])) continue;
             string[] p = s.Split(',');
             if (p.Length >= 2 && float.TryParse(p[0], NumberStyles.Float, CultureInfo.InvariantCulture, out float u) &&
@@ -294,6 +365,7 @@ public class HullFaceForces : MonoBehaviour
         float uFirst = us[0], uLast = us[us.Count - 1];
         bool hasLift = ls.Count == us.Count;
         _liftFromTable = hasLift;
+        _dragFromTable = true;
         for (int k = 0; k < _wave.Length; k++)
         {
             float michellLast = Mathf.Max(Table(_wave[k], uLast), 1f);
@@ -323,6 +395,16 @@ public class HullFaceForces : MonoBehaviour
             }
         }
         Debug.Log($"HullFaceForces: wave drag{(hasLift ? ", lift and pitch moment" : "")} from {forceTable.name} ({us.Count} speeds, {uFirst:F2} to {uLast:F2} m/s) in place of Michell{(hasLift ? " and the thin-ship tables" : "")}.", this);
+    }
+
+    void ReadAttitude(string line)
+    {
+        string[] p = line.Split(',');
+        if (p.Length < 7) return;
+        var n = new float[6];
+        for (int i = 0; i < 6; i++)
+            if (!float.TryParse(p[i + 1], NumberStyles.Float, CultureInfo.InvariantCulture, out n[i])) return;
+        _attitude.Add(new Attitude { speed = n[0], heel = n[1], leeway = n[2], value = new Vector3(n[3], n[4], n[5]) });
     }
 
     // a table read at this speed and trim (degrees bow up from rest; clamped to the trims worked out)
@@ -379,6 +461,21 @@ public class HullFaceForces : MonoBehaviour
         Vector3 F = Vector3.zero, T = Vector3.zero;
         Vector3 fFric = Vector3.zero, fCross = Vector3.zero;
 
+        // ---- heel and leeway from the table, where it applies: going ahead, leeway to 10°, fading out by 20° (beyond
+        // the runs: irons, sideways drift). It then takes the place of the theory's share of the sideways velocity.
+        tableShare = tableSideN = tableDragN = tableYawNm = 0f;
+        Vector3 vTheory = vRel;
+        Vector3 across = Vector3.ProjectOnPlane(ya, Vector3.up), flat = Vector3.ProjectOnPlane(vRel, Vector3.up);
+        float leewayDeg = 0f;
+        if (_atSpeeds != null && U > 0f && across.sqrMagnitude > 1e-6f)
+        {
+            across.Normalize();
+            float vSideways = Vector3.Dot(vRel, across);
+            leewayDeg = Mathf.Atan2(vSideways, U) * Mathf.Rad2Deg;
+            tableShare = Mathf.InverseLerp(20f, 10f, Mathf.Abs(leewayDeg)) * Mathf.InverseLerp(0.3f, 1f, U);
+            vTheory = vRel - tableShare * vSideways * across;
+        }
+
         // ---- per face: friction and cross-flow
         if (friction || crossFlow)
             foreach (var f in _faces)
@@ -395,7 +492,8 @@ public class HullFaceForces : MonoBehaviour
                 }
                 if (crossFlow)
                 {
-                    Vector3 uc = u - Vector3.Dot(u, xa) * xa;
+                    Vector3 ut2 = vTheory + Vector3.Cross(omega, r);
+                    Vector3 uc = ut2 - Vector3.Dot(ut2, xa) * xa;
                     float un = Vector3.Dot(uc, n);
                     Vector3 fc = un > 0f ? -half * pushCoefficient * un * un * f.area * n
                                          : half * suctionCoefficient * un * un * f.area * n;
@@ -427,8 +525,10 @@ public class HullFaceForces : MonoBehaviour
                 if (z.sqrMagnitude > 1e-6f) zl = z.normalized;
             }
             // a table's lift is the vertical force of the flow (CFD, pressure on the hull held in the water's frame): along the
-            // water's normal, not square to the hull's axis, or a downward lift at 3° of trim would push the hull forward
-            if (_liftFromTable) zl = _hull.WaterPlaneNormal;
+            // water's normal, not square to the hull's axis, or a downward lift at 3° of trim would push the hull forward.
+            // The same with only a drag table: its drag is all the horizontal pressure force (the tank's), so the thin-ship
+            // lift may add none (tilted it pushed the ILCA 20 to 30 N forward at 5 to 7 kn, 2026-12-14)
+            if (_dragFromTable) zl = _hull.WaterPlaneNormal;
             Vector3 fl = zl * waveLiftN;
             F += fl; T += Vector3.Cross(at - com, fl) + Vector3.Cross(xa, zl) * waveTrimNm;
         }
@@ -462,7 +562,7 @@ public class HullFaceForces : MonoBehaviour
                 {
                     if (_aSum[k] <= 0f) continue;                  // a gap (or past the wet end): the last section's momentum leaves
                     Vector3 c = _cSum[k] / _aSum[k];
-                    Vector3 vel = vRel + Vector3.Cross(omega, c - com);
+                    Vector3 vel = vTheory + Vector3.Cross(omega, c - com);
                     float b = Mathf.Max(0f, _sMax[k] - _sMin[k]), d = _dMax[k];
                     float mz = rho * Mathf.PI * b * b / 8f, my = rho * Mathf.PI * d * d / 2f;
                     if (verticalLift)
@@ -490,7 +590,7 @@ public class HullFaceForces : MonoBehaviour
         SideForceN = 0f;
         if (sideForceCoeff > 0f && Mathf.Abs(U) > 0.1f)
         {
-            float vSide = Vector3.Dot(vRel, ya);
+            float vSide = Vector3.Dot(vTheory, ya);
             float fy = -sideForceCoeff * half * Mathf.Abs(U) * vSide * wetLength * deepest;
             Vector3 fs = ya * fy;
             F += fs; T += Vector3.Cross(cw - com, fs);
@@ -516,6 +616,21 @@ public class HullFaceForces : MonoBehaviour
                 F += fs; T += Vector3.Cross(cw - com, fs);
                 HeelYawNm = turn * m;
             }
+        }
+
+        if (tableShare > 0f)
+        {
+            float heelDeg = -Mathf.Asin(Mathf.Clamp(Vector3.Dot(Vector3.up, ya), -1f, 1f)) * Mathf.Rad2Deg;   // + starboard down
+            Vector3 value = AttitudeValue(flat.magnitude, heelDeg, leewayDeg) * tableShare;
+            tableDragN = Mathf.Max(0f, value.x); tableSideN = value.y * _sideFactor; tableYawNm = value.z * _yawFactor;
+            Vector3 port = -across;
+            // side force and yaw moment about the runs' moment point, at the height of the wet hull's centre
+            Vector3 p = transform.TransformPoint(_momentPointL);
+            p += Vector3.up * Vector3.Dot(cw - p, Vector3.up);
+            Vector3 fs = port * tableSideN, fd = -flat.normalized * tableDragN;
+            float turn = Mathf.Sign(Vector3.Dot(Vector3.Cross(Vector3.up, xa), port));
+            F += fs + fd;
+            T += Vector3.Cross(p - com, fs) + Vector3.Cross(cw - com, fd) + Vector3.up * (turn * tableYawNm);
         }
 
         _rb.AddForce(F);
