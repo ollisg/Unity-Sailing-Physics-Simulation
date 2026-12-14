@@ -16,6 +16,9 @@ using UnityEngine;
 ///
 /// Turning (YachtTurning): the boat is brought to a steady beam reach, then the rudder is put over, to leeward, to each angle in
 /// Rudder Angles at the tiller rate and held for Turn Time. Time to turn 90 and 180 degrees, the speed then and the lowest, heel, and the mean yaw rate to 90 degrees. TestResults/yacht_turning_report.txt, yacht_turning.csv and _series.csv.
+/// Stability (YachtStability): no sailing. The boat is put at heel angles from 0 to 180 degrees in flat water, the water level and the trim set
+/// so it displaces its weight with the centre of buoyancy under the centre of mass fore and aft (the sim's own HullBuoyancy.MeasureFlat), and the
+/// righting arm read off. TestResults/yacht_stability_report.txt, yacht_stability.csv. A static reading: nothing moves.
 /// Quasi-steady, assumed: nothing here is measured on a real boat; the hull's turning forces are the CFD drift-run ones (docs/openfoam-method.md).
 /// </summary>
 [DisallowMultipleComponent]
@@ -56,6 +59,137 @@ public class YachtTest : MonoBehaviour
         t._turning = turning;
         t.StartCoroutine(t.Run());
         return t;
+    }
+
+    /// <summary>Starts the static stability reading on this boat (the start menu calls it).</summary>
+    public static YachtTest LaunchStability(HullBuoyancy hull)
+    {
+        if (hull == null) { Debug.LogError("YachtTest: no boat that sails in the scene."); return null; }
+        var t = hull.gameObject.GetComponent<YachtTest>();
+        if (t == null) t = hull.gameObject.AddComponent<YachtTest>();
+        t.StartCoroutine(t.RunStability());
+        return t;
+    }
+
+    // DSYHS Sysser 1 waterplane area at 0, 10, 20 and 30 degrees of heel (model scale, m²; TU Delft hydrostatics, CC0), same displaced volume
+    static readonly float[] DsyhsAw = { 0.558566f, 0.554317f, 0.547226f, 0.541875f };
+    const float DsyhsScale = 6.25f;
+
+    IEnumerator RunStability()
+    {
+        Done = false;
+        _hull = GetComponent<HullBuoyancy>(); _rb = GetComponent<Rigidbody>(); _weather = WeatherController.Instance;
+        Stage = "stability";
+        float oldWind = _weather != null ? _weather.windSpeed : 0f, oldDir = _weather != null ? _weather.windDirection : 0f;
+        if (_weather != null) _weather.SetWind(0f, oldDir);
+        yield return new WaitForSeconds(4f);                                   // the rig built, the boom quiet, the masses set
+        var mass = GetComponent<BoatMassModel>();
+        bool wasKinematic = _rb.isKinematic; var interpolation = _rb.interpolation;
+        _rb.isKinematic = true; _rb.interpolation = RigidbodyInterpolation.None;
+        Vector3 position = transform.position; Quaternion rotation = transform.rotation;
+        Quaternion fixUp = Quaternion.FromToRotation(_hull.HullUp, Vector3.up);
+        Quaternion q0 = fixUp * rotation;
+        Vector3 axis = Flat(fixUp * _hull.HullForward).normalized, side = Vector3.Cross(Vector3.up, axis).normalized;
+        Vector3 g = _rb.centerOfMass;                                          // boat-local
+        float volume = _rb.mass / _hull.WaterDensity, weight = _rb.mass * Physics.gravity.magnitude;
+
+        // one pose: heel about the length axis, then trim (bow up +) about the side axis; the water level that floats the weight
+        HullBuoyancy.Hydro Float(float heel, float trim, out float level)
+        {
+            transform.rotation = Quaternion.AngleAxis(-trim, side) * Quaternion.AngleAxis(heel, axis) * q0;
+            float lo = _hull.MeasureFlat(0f, false).lowestBottom, hi = lo + 6f;
+            for (int i = 0; i < 26; i++)
+            {
+                float mid = 0.5f * (lo + hi);
+                if (_hull.MeasureFlat(mid, false).volume < volume) lo = mid; else hi = mid;
+            }
+            level = 0.5f * (lo + hi);
+            return _hull.MeasureFlat(level, false);
+        }
+        // the trim that puts the centre of buoyancy under the centre of mass (secant steps), and the righting arm there
+        float Arm(float heel, out float trim, out HullBuoyancy.Hydro hy, out float level)
+        {
+            float a = 0f, b = 1f;
+            hy = Float(heel, a, out level);
+            float fa = Vector3.Dot(hy.centreOfBuoyancy - transform.TransformPoint(g), axis);
+            for (int i = 0; i < 8; i++)
+            {
+                hy = Float(heel, b, out level);
+                float fb = Vector3.Dot(hy.centreOfBuoyancy - transform.TransformPoint(g), axis);
+                if (Mathf.Abs(fb) < 1e-4f || Mathf.Abs(fb - fa) < 1e-6f) break;
+                float next = Mathf.Clamp(b - fb * (b - a) / (fb - fa), -30f, 30f);
+                a = b; fa = fb; b = next;
+            }
+            trim = b; hy = Float(heel, b, out level);
+            return Vector3.Dot(hy.centreOfBuoyancy - transform.TransformPoint(g), side);
+        }
+
+        var up0 = Float(0f, 0f, out float level0);
+        float sign = Mathf.Sign(Arm(5f, out _, out _, out _));                  // righting = + at +5°
+        var rep = new StringBuilder("YACHT STABILITY  " + System.DateTime.Now.ToString("yyyy-MM-dd HH:mm") + "   (static, flat water; nothing moves)\n");
+        float armUp = sign * Arm(0f, out float trim0, out up0, out level0);
+        float yG = transform.TransformPoint(g).y - level0, yB = up0.centreOfBuoyancy.y - level0;
+        float bm = up0.rollInertia / up0.volume;
+        rep.AppendLine($"   mass {_rb.mass:F0} kg, displaced volume {up0.volume:F3} m³, trim at rest {trim0:F2}° (bow up +)");
+        rep.AppendLine($"   heights above the water: centre of mass {yG:F2} m, centre of buoyancy {yB:F2} m, metacentre {yB + bm:F2} m (BM {bm:F2} m); GM from these {yB + bm - yG:F2} m");
+        if (mass != null)
+        {
+            transform.rotation = q0; Float(0f, trim0, out level0);
+            rep.AppendLine("   mass parts (kg, height of the centre above the water, m):");
+            foreach (var p in mass.fixedParts)
+            {
+                if (p.part == null) continue;
+                var mf = p.part.GetComponent<MeshFilter>();
+                float y = (mf != null && mf.sharedMesh != null ? p.part.TransformPoint(mf.sharedMesh.bounds.center) : p.part.position).y - level0;
+                rep.AppendLine($"      {p.part.name,-12} {p.mass,7:F0}   {y,6:F2}");
+            }
+            rep.AppendLine($"      {"fittings",-12} {mass.fittingsMass,7:F0}   {transform.TransformPoint(mass.FittingsPositionLocal).y - level0,6:F2}");
+        }
+
+        var level = Float(0f, 0f, out _);
+        float ahead = -Vector3.Dot(level.centreOfBuoyancy - transform.TransformPoint(g), axis);    // centre of mass ahead of centre of buoyancy, hull level
+        rep.AppendLine($"   hull level: the centre of mass is {ahead:F3} m ahead of the centre of buoyancy" +
+                       (mass != null && mass.fittingsMass > 0f ? $" (the fittings {ahead * _rb.mass / mass.fittingsMass:F2} m further aft would take that out)" : ""));
+        var csv = new StringBuilder("heel_deg,righting_arm_m,righting_moment_kNm,trim_deg\n");
+        var table = new StringBuilder("   heel°   righting arm m   righting moment kN·m   trim°\n");
+        float best = 0f, bestAt = 0f, vanishing = float.NaN, previous = 0f, gm5 = float.NaN;
+        var aw = new float[4];
+        for (int heel = 0; heel <= 180; heel += 5)
+        {
+            float arm = sign * Arm(heel, out float trim, out var hy, out _);
+            float rm = weight * arm / 1000f;
+            if (heel == 5) gm5 = (arm - armUp) / Mathf.Sin(5f * Mathf.Deg2Rad);
+            if (arm > best) { best = arm; bestAt = heel; }
+            if (float.IsNaN(vanishing) && heel > 10 && arm < 0f) vanishing = heel - 5f * arm / (arm - previous);
+            previous = arm;
+            // the sim measures the cut face projected onto the hull's deck plane: back to the area on the water (the hull is still at the pose)
+            if (heel <= 30 && heel % 10 == 0) aw[heel / 10] = hy.waterplaneArea / Mathf.Abs(Vector3.Dot(_hull.HullUp, Vector3.up));
+            csv.AppendLine(string.Join(",", F(heel, "F0"), F(arm, "F3"), F(rm, "F1"), F(trim)));
+            if (heel <= 30 ? heel % 5 == 0 : heel % 15 == 0) table.AppendLine($"   {heel,5}   {arm,14:F2}   {rm,20:F1}   {trim,5:F1}");
+        }
+        rep.AppendLine($"   GM from the righting arm at 5°: {gm5:F2} m. Largest righting arm {best:F2} m at {bestAt:F0}°. Stability vanishes at {(float.IsNaN(vanishing) ? "no angle up to 180" : vanishing.ToString("F0", Inv))}°.");
+        rep.AppendLine();
+        rep.Append(table);
+        rep.AppendLine();
+        rep.AppendLine("   hull check, waterplane area against the DSYHS hydrostatics at the same displaced volume (independent of the sim's masses):");
+        rep.AppendLine("   heel°   sim m²   DSYHS m²   difference");
+        for (int i = 0; i < 4; i++)
+        {
+            float tank = DsyhsAw[i] * DsyhsScale * DsyhsScale;
+            rep.AppendLine($"   {i * 10,5}   {aw[i],6:F2}   {tank,8:F2}   {(aw[i] / tank - 1f) * 100f,6:F1} %");
+        }
+        rep.AppendLine();
+        rep.AppendLine("   The flat deck closes the hull (no coachroof or cockpit), the sails and boom are centred, the keel's own buoyancy is not counted (HullBuoyancy is the hull only).");
+
+        transform.SetPositionAndRotation(position, rotation);
+        _rb.interpolation = interpolation; _rb.isKinematic = wasKinematic;
+        Physics.SyncTransforms();
+        if (_weather != null) _weather.SetWind(oldWind, oldDir);
+        var dir = ProjectPaths.Results; Directory.CreateDirectory(dir);
+        File.WriteAllText(Path.Combine(dir, "yacht_stability_report.txt"), rep.ToString());
+        File.WriteAllText(Path.Combine(dir, "yacht_stability.csv"), csv.ToString());
+        Debug.Log(rep.ToString());
+        Stage = ""; Done = true;
     }
 
     static string F(float v, string fmt = "F2") => float.IsNaN(v) ? "" : v.ToString(fmt, Inv);

@@ -51,6 +51,9 @@ public static class BoatCatalog
             case BoatTest.YachtTurning:
                 return new Test { name = "Turning", detail = "Rudder put over from a steady beam reach: time to turn, speed lost, radius; not graded",
                                   time = "9 min", sailsTheBoat = true, start = (hull, _) => YachtTest.Launch(hull, true) };
+            case BoatTest.YachtStability:
+                return new Test { name = "Stability", detail = "Righting moment against heel from upright to capsized, with the boat's own weights; nothing moves; not graded",
+                                  time = "10 s", sailsTheBoat = true, start = (hull, _) => YachtTest.LaunchStability(hull) };
             case BoatTest.DelftTowFullSize:
                 return new Test { name = "Tow the bare hull", detail = "This boat at its size, upright, against the tank's runs scaled up",
                                   time = "4.5 min", start = (_, boat) => DsyhsTowTest.Launch(boat, false) };

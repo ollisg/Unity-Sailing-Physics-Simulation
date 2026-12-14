@@ -25,6 +25,8 @@ public enum BoatTest
     YachtSpeed = 110,
     /// <summary>Ungraded turning runs for a keel yacht: rudder put over from a steady beam reach (YachtTest).</summary>
     YachtTurning = 111,
+    /// <summary>Static righting curve of the boat as it sails, with its own mass model (YachtTest); nothing moves.</summary>
+    YachtStability = 112,
 }
 
 /// <summary>

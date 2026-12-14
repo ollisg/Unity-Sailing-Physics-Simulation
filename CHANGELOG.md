@@ -2,6 +2,11 @@
 
 Modelling and benchmark changes, in the order they were made. Repository housekeeping is listed at the end.
 
+## 2026-12-14 Yacht stability test, sailing Delft boat trimmed level
+
+- `YachtTest.LaunchStability` (start menu > Delft Sysser 1 (sailing) > Tests > Stability; `BoatTest.YachtStability`): static righting curve, ungraded. GM 1.47 m, vanishing stability 141 degrees.
+- Sailing Delft boat only: fittings mass moved from 0.3 to 1.26 m aft (chosen so it floats level; trim -1.2 to 0.06 degrees). Speed and turning tests not repeated; no ILCA test run. `docs/results-log.md`.
+
 ## 2026-12-12 Yacht speed and turning tests, mast moved forward (ungraded)
 
 - `Tests/YachtTest.cs` (start menu > Delft Sysser 1 (sailing) > Tests): speed legs at 10 and 15 kn and turning runs, sailed by an automatic helm. `BoatTest.YachtSpeed`/`YachtTurning`.

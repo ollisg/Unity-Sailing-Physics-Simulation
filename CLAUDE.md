@@ -13,7 +13,8 @@ Docs: `docs/design-principles.md` (the aims: general physics before a Laser matc
   The simulation cannot call test code.
 - Play opens the start menu (`Menu/`; author's goal 2026-12-11: pick a boat, then races, free sail or tests). Boats are
   `BoatSettings` assets with prefabs in `Assets/Resources/Boats/` (`docs/boats.md`; the author wants to mod them): ILCA 7
-  (the scene's `ILCA7` is its prefab's instance), Delft Sysser 1 (full size, a picture, towed only). Esc pauses; Back to
+  (the scene's `ILCA7` is its prefab's instance), Delft Sysser 1 (full size, a picture, towed only) and
+  Delft Sysser 1 (sailing) (yacht, assumed masses and rig; ungraded stability, speed and turning tests). Esc pauses; Back to
   start menu reloads the scene. Flags and `Tools > Boat > Tests` skip the menu; `Tools > Boat > Start Menu` turns it off.
 - Shared constants (densities, viscosity, gravity, knot): `Utility/Physical.cs`. Folders: `Utility/ProjectPaths.cs`.
 - The water sees `PhysicsHull` (`Graphics/Models/ILCA7simplifiedhull.fbx`, ~600 triangles, invisible); `Hull1` is the
