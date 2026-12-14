@@ -46,7 +46,7 @@ gate: half its width + 10 m; a level's buoy 15 m), then the next one lights up.
 
 ## Running the tests
 
-In the Unity Editor: press Play and choose the boat's **Tests** in the start menu, or **Tools > Boat > Tests > Run All Tests** (about 6 minutes). Use only the menu items to start tests: the suite sets and checks the wind and sea itself. Results are written to `TestResults/` (`suite_report.txt`, `suite_history.csv` and per-test detail files). Full description: [`docs/test-suite.md`](docs/test-suite.md).
+In the Unity Editor: press Play and choose the boat's **Tests** in the start menu, or **Tools > Boat > Tests > Run All Tests** (about 6 minutes; a windowless runner gives the same grades much faster, see the test suite page). Use only the menu items to start tests: the suite sets and checks the wind and sea itself. Results are written to `TestResults/` (`suite_report.txt`, `suite_history.csv` and per-test detail files). Full description: [`docs/test-suite.md`](docs/test-suite.md).
 
 ## Repository layout
 
@@ -57,11 +57,21 @@ In the Unity Editor: press Play and choose the boat's **Tests** in the start men
 | `Blender/` | Source `.blend` files, reference images, export scripts; `archive/` holds one-off scripts |
 | `TestResults/` | Test output and the `run_*.flag` files; `archive/` holds one-off runs |
 | `ReferenceData/` | Published and measured data used as benchmarks, as CSV with sources |
-| `tools/` | Offline Python checks (`fit_sail_wing.py`, `yaw_balance.py`) |
-| `docs/` | Physics overview, architecture, boats, hydrodynamics, sail model, test suite, results log, open questions; `research/` holds literature reviews |
+| `tools/` | Offline Python scripts (fits, checks, data conversion), the windowless test runner; `openfoam/` holds the CFD runs for hull forces |
+| `docs/` | Documentation (map below); `research/` holds literature reviews |
 | `ResearchMaterial/` | Local research files; see below |
 
-How the pieces fit together: [`docs/architecture.md`](docs/architecture.md). Every piece of physics in one list: [`docs/physics-overview.md`](docs/physics-overview.md).
+### Documentation map
+
+| To find out | Read |
+| --- | --- |
+| What the physics aims for | [`docs/design-principles.md`](docs/design-principles.md) |
+| Every model and what it rests on | [`docs/physics-overview.md`](docs/physics-overview.md) |
+| How the code fits together | [`docs/architecture.md`](docs/architecture.md) |
+| Hull and foil forces, the sail, the seabed | [`docs/hydrodynamics.md`](docs/hydrodynamics.md), [`docs/sail-model.md`](docs/sail-model.md), [`docs/seabed.md`](docs/seabed.md) |
+| Offline CFD | [`docs/openfoam-method.md`](docs/openfoam-method.md) |
+| How it is tested, and what was found | [`docs/test-suite.md`](docs/test-suite.md), [`docs/results-log.md`](docs/results-log.md) |
+| What is still weak | [`docs/open-questions.md`](docs/open-questions.md) |
 
 ## Research material
 
