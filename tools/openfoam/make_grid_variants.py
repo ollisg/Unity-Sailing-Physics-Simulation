@@ -19,6 +19,8 @@ VARIANTS = {
                    hull_box=((-2.5, 0, -0.14), (2.15, 0.8, 0.08))),
     'wake':   dict(base=(26, 8, 5, 4), grade=1, levels=(2, 3, 3, 3, 1, 1)),
     'layers': dict(base=(37, 11, 7, 5), grade=1, levels=(2, 3, 3, 2, 1, 1), layers=3),
+    # 'even60' for the whole hull (about 120k cells), for heel and leeway.
+    'full60':  dict(base=(47, 26, 10, 6), grade=1, levels=(2, 3, 3, 2, 1, 1), full=True),
     # About 60k cells. 'even60b' is 'even60' nudged, to show what layout alone does; 'curve60' is 'thin' with one more
     # level where the hull surface turns by more than `angle` degrees.
     'even60':  dict(base=(47, 13, 10, 6), grade=1, levels=(2, 3, 3, 2, 1, 1)),
@@ -48,13 +50,17 @@ def sub(path, pattern, new, count=1):
     open(path, 'w').write(s)
 
 
-def build(name, v, stl, out):
+def build(name, v, stl, out, speed=None, folder=None):
+    """Build variant `v` in OUT/folder (name by default) for the STL, at `speed` m/s (the template's 3.0867 by default)."""
+    name = folder or name
     case = os.path.join(out, name)
     if os.path.exists(case):
         print(f'{name}: {case} exists, left alone')
         return
     shutil.copytree(os.path.join(HERE, 'ilca_case'), case)
     os.makedirs(os.path.join(case, 'constant/triSurface'), exist_ok=True)
+    if speed is not None:
+        sub(os.path.join(case, '0.orig/U'), r'^(m?Umean)\s+[\d.]+;', lambda m: f'{m.group(1)} {speed:.4f};', count=2)
     shutil.copy(stl, os.path.join(case, 'constant/triSurface/ilca.stl'))
     nx, ny, nzl, nzu = v['base']
     g = v['grade']
@@ -72,6 +78,9 @@ def build(name, v, stl, out):
         a, b = v['hull_box']
         sub(snappy, r'hullZone\s+\{ type searchableBox;[^}]*\}',
             'hullZone  { type searchableBox; min (%g %g %g); max (%g %g %g); }' % (a + b))
+    if v.get('full'):      # the whole hull, for heel and leeway: y from -6 to 6 and the refinement boxes mirrored
+        sub(block, r'\((-6|14) 0 ', r'(\1 -6 ', count=6)
+        sub(snappy, r'min \((\S+) 0 (\S+)\); max \((\S+) (\S+) (\S+)\)', r'min (\1 -\4 \2); max (\3 \4 \5)', count=4)
     if 'angle' in v:
         sub(snappy, r'resolveFeatureAngle \d+;', 'resolveFeatureAngle %d;' % v['angle'])
     if 'layers' in v:
