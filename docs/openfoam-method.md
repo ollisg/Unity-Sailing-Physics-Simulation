@@ -41,6 +41,11 @@ did not slow down over 10 minutes.
 run drifts for thousands of iterations (a no-hull run lost 64 mm); the first outlet condition let the level float;
 the solver's step cap of 1 s diverges at 0.1 m/s (surface waves); the forces file is a half model, so every force is
 doubled once, and one report doubled it twice; a stale `stopAt writeNow` in a copied controlDict stops a new run at once.
+Added 2026-12-14: background block counts can put `locationInMesh` on a cell face, and `snappyHexMesh` then fails (80 x 24
+x 16 did); rebuilding in a folder that already has `processor*` pieces can leave the old pieces in place (a chained
+rebuild crashed part way, step not identified, and the solver ran on the old grid), so build in a fresh folder and compare
+the pieces' cell count with the grid's. The default stop (1 % / 2 %) can stop a few percent early: the 308k run read
+71.2 N there and 69.4 N when continued with `--tol-x 0.003 --tol-z 0.006` (342 s more).
 
 ## 3. Run budget per hull
 
@@ -111,6 +116,34 @@ ILCA at 6 kn, tank pose: pressure drag 57.7 N (73k cells) and 71.2 N (308k) agai
 the file's size and the force reading are right). The sim's Michell wave drag, for comparison: 98 N at 6 kn on the ILCA,
 1.3 to 5 times the tank's on the Delft hull.
 
+**ILCA grid study at 6 kn (2026-12-14)**, tank pose, half hull, tank residuary 72.5 N, weight 1570 N:
+
+| Grid cells | Cell height at the water | Cell size at the hull | Pressure drag N | Vertical force N | Run time |
+| --- | --- | --- | --- | --- | --- |
+| 23k | 27 cm | 6.8 cm | 60.1 | 1439 | 2.3 min, 4 cores |
+| 53k | 21 cm | 5.3 cm | 59.2 | 1168 | 2.8 min, 4 cores |
+| 73k (12-12) | 20 cm | 5.0 cm | 57.7 | 1111 | 3 min, 4 cores |
+| 138k, finer water band only | 10 cm | 5.0 cm | 58.3 | 1126 | 4 min, 8 cores |
+| 140k | 16 cm | 3.9 cm | 57.9 | 1118 | 4.4 min, 8 cores |
+| 263k | 12 cm | 3.1 cm | 62.0 | 1108 | 8 min, 8 cores |
+| 308k (12-12) | 10 cm | 2.5 cm | 71.2 | 1056 | 14 min, 8 cores |
+| 308k, continued to a tighter stop | 10 cm | 2.5 cm | 69.4 | 1041 | 20 min in all |
+
+The drag holds within 4 % from 23k to 140k cells and then rises, so **no grid here is shown to be grid-independent** and
+R0 + C h^p cannot be fitted. Finer water cells alone did not move it. Recommended for the bulk of the runs: **53k** (the
+smallest whose drag and vertical force agree with the grids up to 140k), with 308k check runs at a few speeds; the
+308k / 53k factor at 6 kn is 1.17, and that it holds at other speeds or poses is **untried**. The vertical force stays 26
+to 34 % short of the weight from 53k up: explain that before running an ILCA table.
+
+## 5a. Where the solver's time goes (2026-12-14)
+
+An 8 s `sample` of one of 8 processes on the 308k grid: linear solvers 23 %, smoothing of the local time step
+(`fvc::smooth`) 18 %, water surface (MULES, curvature, surface tension) 18 %, k-omega SST 15 %, the rest 26 %; about 20 %
+of all samples are waiting for the other processes (inside those shares). The app is built with `-O2` and no tuning for
+Apple chips. Speed-ups, all **untried**: start a run from a finished one (next speed or pose); cells flat at the water
+surface rather than small in all directions; `rDeltaTSmoothingCoeff` 0.05 -> 0.2 (may be less stable); small grids two at
+a time on 4 cores each. Changing or rebuilding OpenFOAM's code is not worth it before these.
+
 ## 5b. Turning: drift runs (2026-12-12)
 
 A turn is handled as the hull at a slant: the sim gives every face its own flow, so forces measured at several slants set the coefficients and carry to a turn
@@ -120,6 +153,7 @@ Heeled (20, 30 degrees): the slant couple is unchanged, but a heeled hull has it
 
 ## 6. Open
 
+- ILCA grid convergence: not reached (section 5, 2026-12-14); why the drag is flat to 140k and rises above is not known.
 - Delft Froude 0.2: +223 N, not explained (candidates: the stern on a coarse grid, 4 cells per wavelength, the pose).
 - ILCA vertical force 33 % short at 6 kn (planing?), pitch moment unchecked on both hulls.
 - Delft has two grids at Froude 0.4 only (a third was stopped: the 188k-cell grid took 13 min); Froude 0.5 is noisy (+-6 %) and took 8 minutes to settle.
