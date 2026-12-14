@@ -227,8 +227,8 @@ MonoBehaviour:
   useSailCloth: 1
   rotateMast: 1
   rotateWithMast: []
-  boomMass: 50
-  sailMass: 20
+  boomMass: 80
+  sailMass: 35
   sheetMaxAngle: 0
   stopRestitution: 0.15
   minBounceSpeed: 30
@@ -236,7 +236,7 @@ MonoBehaviour:
   pivotFriction: 1
   airDamping: 4
   simpleWindTorque: 1
-  sailArea: 44.171497
+  sailArea: 75.15
   maxNormalCoefficient: 1.2
   wing:
     useWingModel: 1
@@ -252,7 +252,7 @@ MonoBehaviour:
     stallWidthDeg: 45
     viscousDrag: 0.032
     plateForce: 1.378
-    tunnelArea: 44.171497
+    tunnelArea: 75.15
     mastPullAt4: 0.094
     mastPullAt7: 0.23
     centreHeight: 0.364
@@ -262,7 +262,7 @@ MonoBehaviour:
     twist: 0
     twistDrag: 8
     bentRakeDeg: 0
-    deckBelowBoom: 1.4719999
+    deckBelowBoom: 1.92
     bendFade: {x: 25, y: 70}
     bendFullForce: 300
     attackDeg: 0
@@ -362,7 +362,7 @@ MonoBehaviour:
     hollow: 0
     comOffset: {x: 0, y: 0, z: 0}
   - part: {fileID: 8262138978077093505}
-    mass: 150
+    mass: 250
     hollow: 0
     comOffset: {x: 0, y: 0, z: 0}
   - part: {fileID: 6892508713976942811}
@@ -374,8 +374,8 @@ MonoBehaviour:
   hollowFactor: 1.6
   sailorReaction: 0
   reactionSmoothing: 0.1
-  fittingsMass: 2632.5996
-  fittingsAftDown: {x: 1.26, y: 0.5}
+  fittingsMass: 2487.5996
+  fittingsAftDown: {x: 1.45, y: 0.5}
   fittingsSize: {x: 2.2, y: 0.6, z: 5}
   totalMass: 0
   inertiaScale: 1
@@ -609,8 +609,8 @@ Transform:
   m_GameObject: {fileID: 3797436292714508007}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 2.9681215, z: 3.9986746}
-  m_LocalScale: {x: 2.3, y: 2.3, z: 2.3}
+  m_LocalPosition: {x: 0, y: 3.5079784, z: 4.666175}
+  m_LocalScale: {x: 3, y: 3, z: 3}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 1157752704830212884}
@@ -700,8 +700,8 @@ Transform:
   m_GameObject: {fileID: 4523855497158252764}
   serializedVersion: 2
   m_LocalRotation: {x: 0.7071068, y: -0, z: 0, w: 0.7071068}
-  m_LocalPosition: {x: -3.5700648e-10, y: 3.210606, z: 0.7921915}
-  m_LocalScale: {x: 2.3, y: 2.3, z: 2.3}
+  m_LocalPosition: {x: -4.6566062e-10, y: 3.8242626, z: 0.48380566}
+  m_LocalScale: {x: 3, y: 3, z: 3}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 812819042406715396}
@@ -822,8 +822,8 @@ Transform:
   m_GameObject: {fileID: 7534135983718874125}
   serializedVersion: 2
   m_LocalRotation: {x: 0.014129547, y: -0.0026163335, z: -0.70888394, w: 0.70517886}
-  m_LocalPosition: {x: 0.6635877, y: 5.7284904, z: 4.1831884}
-  m_LocalScale: {x: 2.2999997, y: 2.3, z: 2.2999997}
+  m_LocalPosition: {x: 0.8655492, y: 7.1084595, z: 4.906845}
+  m_LocalScale: {x: 2.9999998, y: 3, z: 2.9999995}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 8326246963569929096}
@@ -912,8 +912,8 @@ Transform:
   m_GameObject: {fileID: 8018381612884759369}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -3.570065e-10, y: 2.9884515, z: 4.001346}
-  m_LocalScale: {x: 2.3, y: 2.3, z: 2.3}
+  m_LocalPosition: {x: -4.6566068e-10, y: 3.5344958, z: 4.669659}
+  m_LocalScale: {x: 3, y: 3, z: 3}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 8326246963569929096}

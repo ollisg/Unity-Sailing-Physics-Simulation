@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Sailing.Simulation::BoatSettings
   displayName: Delft Sysser 1 (sailing)
   kind: Cruiser-racer hull of the Delft series with a keel, rudder and one big mainsail
-  description: 'The parent hull of the TU Delft yacht hull series (CC0) at a 10 m waterline and 9.4 t, with the series'' standard keel and rudder and the ILCA''s rig scaled up into one big mainsail (44 m2). The hull''s water forces come from OpenFOAM and the tank (docs/openfoam-method.md); masses, the rig and its position are assumed. A first sailing version: turning is not validated.'
+  description: 'The parent hull of the TU Delft yacht hull series (CC0) at a 10 m waterline and 9.4 t, with the series'' standard keel and rudder and the ILCA''s rig scaled up into one big mainsail (75 m2). The hull''s water forces come from OpenFOAM and the tank (docs/openfoam-method.md); masses, the rig and its position are assumed. A first sailing version: turning is not validated.'
   menuOrder: 20
   prefab: {fileID: 2217495162681315051, guid: 5a5fd5dfcb98142ee90f4dc7f976dab1, type: 3}
   menuLookHeight: 4
@@ -24,7 +24,7 @@ MonoBehaviour:
   - label: Hull data
     value: TU Delft towing tank (DSYHS), OpenFOAM
   - label: Rig
-    value: One mainsail, the ILCA's rig x 2.3 (assumed)
+    value: One mainsail, the ILCA's rig x 3 (assumed)
   - label: Mass
     value: 9.4 t with 3.6 t of keel (assumed split)
   sailorMass:
@@ -35,5 +35,5 @@ MonoBehaviour:
     value: 5
   sailArea:
     use: 1
-    value: 44.171497
+    value: 75.15
   tests: 700000006e0000006f000000i

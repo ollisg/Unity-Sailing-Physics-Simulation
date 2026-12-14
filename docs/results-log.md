@@ -1718,3 +1718,35 @@ floats its weight (`HullBuoyancy.MeasureFlat`). `TestResults/yacht_stability_rep
 - Not counted: the keel's own buoyancy (about 0.6 m3 from the DSYHS keel volume; GM about 0.08 m lower, a hand estimate), coachroof, cockpit, downflooding.
 - Against ordinary 10 m yachts (rules of thumb, not looked up; a web search found no figure to cite): GM and the vanishing angle are on the high side, the ballast share is normal. The sail is small:
   44 m2 is a sail-area/displacement ratio of about 10, where cruiser-racers have about 16 to 22 (about 75 m2). That fits the slow upwind speed of 2026-12-12.
+
+## 2026-12-14 The sailing Delft yacht with a 75 m2 mainsail (ungraded)
+
+The 44 m2 sail was small for a 9.4 t boat (sail-area/displacement about 10). The ILCA's rig is now scaled 3.0 times instead of 2.3 (mast 18 m above the deck, boom 8.2 m, cloth 75.2 m2), mast 250, boom 80,
+sail 35 kg (assumed), fittings 2488 kg at 1.45 m aft, mast moved from 20 % to 15 % of the length from the bow. Reports of the 44 m2 runs: `TestResults/archive/yacht_*_sail44_*`.
+
+**Stability** (static): floats level (0.00 degrees). GM 1.29 m (was 1.47), righting moment at 30 degrees 57.5 kN m (66), vanishing stability 134 degrees (141).
+
+**Speed legs.** The auto helm does not hold the set angle under the heavier weather helm, so read the sailed angle (from VMG over speed), not the set one. The 44 m2 runs were off too (up to 18 degrees), which
+2026-12-12 did not notice.
+
+| Wind | Set | Sailed | Speed kn (was) | VMG kn (was) | Heel | Rudder (was) |
+| --- | --- | --- | --- | --- | --- | --- |
+| 10 kn | 45 | 45 | 1.98 (2.51) | 1.41 (1.66) | 10 | -5 (-1) |
+| 10 kn | 60 | 48 | 4.15 (4.21) | 2.78 (1.74) | 12 | -10 (-6) |
+| 10 kn | 90 | 82 | 5.68 (4.58) | 0.75 (0.37) | 10 | -8 (-1) |
+| 10 kn | 120 | 115 | 4.77 (4.10) | -2.00 (-2.49) | 5 | -9 (-2) |
+| 10 kn | 150 | 128 | 4.24 (3.97) | -2.58 (-2.68) | 3 | -15 (-8) |
+| 15 kn | 45 | 47 | 3.65 (3.11) | 2.48 (2.21) | 14 | -14 (-2) |
+| 15 kn | 90 | 83 | 5.91 (6.27) | 0.73 (1.31) | 11 | -17 (-8) |
+| 15 kn | 135 | 133 | 6.96 (6.09) | -4.78 (-4.45) | 5 | -10 (-7) |
+
+- Faster on most legs and better upwind (best VMG 2.8 kn at 10 kn of wind, 1.7 before). The 44 and 75 m2 rows are not at the same sailed angle, so compare loosely.
+- **Weather helm is now heavy** (up to 17 degrees of rudder): moving the mast 0.7 m forward was not enough. It costs speed (15 kn on the beam is slower than before).
+
+**Turning** from a 12 kn beam reach, bearing away: 8 and 16 degrees of rudder no longer turn the boat through 90 degrees (the weather helm wins); 24 degrees does it in 6.5 s and 180 degrees in 12 s. The three runs
+did not start from the same steady state (heel 6, 22 and 1 degrees at the start), so these are **not a usable turning measurement** until the boat is balanced.
+
+**Blow-up after the turning run.** About 20 s after the report was written the boat's forces went to infinity. It started right after the test handed the boat back (rudder and sheet restored, seabed switched on
+again); which of these is the cause is not known. The report was already saved.
+
+**Run paused.** Play stops when Unity is not the front app (Run In Background is off): a speed run had 3 minutes of sailing in 23. The yacht tests now switch Run In Background on for their own run.
