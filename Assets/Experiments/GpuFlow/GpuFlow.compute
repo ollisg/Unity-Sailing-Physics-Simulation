@@ -101,10 +101,9 @@ THREADS void Init(uint3 id : SV_DispatchThreadID)
 {
     if (any((int3)id >= _Dim.xyz)) return;
     int c = Cell(id);
-    float rho = Hydrostatic(id.z);
-    float3 u = flagsIn[c] == SOLID || flagsIn[c] == GAS ? float3(0, 0, 0) : float3(_Flow.x, 0, 0);
-    for (int i = 0; i < 19; i++) fOut[i * _N + c] = StreamDev(i, rho, u);
-    velOut[c] = float4(u, rho - 1.0);
+    float4 v = velIn[c];
+    for (int i = 0; i < 19; i++) fOut[i * _N + c] = StreamDev(i, 1.0 + v.w, v.xyz);
+    velOut[c] = v;
     flagsOut[c] = flagsIn[c];
     massOut[c] = massIn[c];
 }

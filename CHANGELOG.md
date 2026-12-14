@@ -11,6 +11,9 @@ Modelling and benchmark changes, in the order they were made. Repository houseke
 - Second round the same day: the water now slides along the hull (sticking walls invented about 60 N of drag on the
   smooth body), pressure is carried to the hull's surface from two distances, dry hull is no longer sucked down, and
   drops stranded on the hull are removed (one had run away to 21 m/s).
+- Third round: a flow can be handed to a run with other cell sizes, and a hull can float (moved between runs until lift
+  and pitching moment balance). One quick coarse-to-fine run: at the tank's pose the water carries 1036 of 1570 N;
+  floating, the hull sits about 1.5 cm lower and 1.5° further bow up, and drag reads 98 to 130 N (tank 72.5).
 - The 6 kn ILCA tow on 5 cm cells reads 64 ± 29 N drag (tank 72.5 N) and 1053 N upward (weight 1570 N) and has not
   settled with cell size: nothing from it is used by the boat.
 

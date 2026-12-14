@@ -47,7 +47,9 @@ public sealed class GpuFlowSim : IDisposable
         public float slip;
     }
 
-    public GpuFlowSim(ComputeShader shader, Setup s, Vector3[][] hull)
+    public Vector3 Pivot;                  // the pitching moment is taken about this point
+
+    public GpuFlowSim(ComputeShader shader, Setup s, Vector3[][] hull, GpuFlowSim from = null)
     {
         _cs = shader;
         _tris = hull;
@@ -79,7 +81,17 @@ public sealed class GpuFlowSim : IDisposable
                 }
         }
 
+        var start = new Vector4[N];
+        for (int k = 0; k < Nz; k++)
+            for (int c = Nx * Ny * k; c < Nx * Ny * (k + 1); c++)
+                start[c] = new Vector4(flags[c] == Gas ? 0f : s.speed * Dt / Dx, 0f, 0f, Mathf.Exp(3f * g * Mathf.Max(0, Kw - k)) - 1f);
+        if (from != null) TakeOver(from, g, flags, mass, start);
+
         SolidCells = Voxelise(flags, mass);
+        if (from != null) CloseSurface(flags, mass, start);
+        else
+            for (int c = 0; c < N; c++)                 // inside the hull the water starts at rest
+                if (flags[c] == Solid) start[c] = new Vector4(0f, 0f, 0f, start[c].w);
         var index = new int[N];
         for (int c = 0; c < N; c++) index[c] = -1;
         var normals = new List<Vector4>();
@@ -122,6 +134,8 @@ public sealed class GpuFlowSim : IDisposable
         _cs.SetBuffer(init, "flagsIn", _flags[1]);
         _cs.SetBuffer(init, "massIn", _mass[1]);
         _cs.SetBuffer(init, "fOut", _f[0]);
+        _vel[1].SetData(start);
+        _cs.SetBuffer(init, "velIn", _vel[1]);
         _cs.SetBuffer(init, "velOut", _vel[0]);
         _cs.SetBuffer(init, "flagsOut", _flags[0]);
         _cs.SetBuffer(init, "massOut", _mass[0]);
@@ -193,6 +207,7 @@ public sealed class GpuFlowSim : IDisposable
         public Vector3 force;          // pressure force on the whole hull (N), x downstream, z up; pressure carried to
                                        // the hull's surface from 1.2 and 2.4 cells out
         public Vector3 near;           // the same with the pressure simply as read 1.2 cells out
+        public float moment;           // bow-up pitching moment of the pressure about Pivot (Nm)
         public double waterMass;       // kg in the half tank
         public float maxSpeed;         // m/s
         public string fastest;         // where that cell is and what is round it
@@ -210,7 +225,7 @@ public sealed class GpuFlowSim : IDisposable
     {
         var st = new State();
         float toPascal = WaterDensity * (Dx / Dt) * (Dx / Dt) / 3f;
-        double fx = 0, fy = 0, fz = 0, sx = 0, sz = 0, dryArea = 0, wetArea = 0, error = 0;
+        double fx = 0, fy = 0, fz = 0, sx = 0, sz = 0, moment = 0, dryArea = 0, wetArea = 0, error = 0;
         foreach (var t in _tris)
         {
             Vector3 cross = Vector3.Cross(t[1] - t[0], t[2] - t[0]);
@@ -230,6 +245,7 @@ public sealed class GpuFlowSim : IDisposable
                         float atSkin = Sample(p, n, 2.4f * Dx, toPascal, out float farther, out _) ? 2f * pressure - farther : pressure;
                         if ((p.z > 0f || air) && atSkin < 0f) atSkin = 0f;
                         sx -= atSkin * piece * n.x; sz -= atSkin * piece * n.z;
+                        moment -= atSkin * piece * ((p.z - Pivot.z) * n.x - (p.x - Pivot.x) * n.z);
                         if (p.z < 0f) { wetArea += piece; error += (pressure + WaterDensity * Gravity * p.z) * piece; }
                         double f = -pressure * piece;
                         fx += f * n.x; fy += f * n.y; fz += f * n.z;
@@ -237,6 +253,7 @@ public sealed class GpuFlowSim : IDisposable
         }
         st.near = new Vector3((float)(2 * fx), 0f, (float)(2 * fz));    // the mirrored half: y cancels
         st.force = new Vector3((float)(2 * sx), 0f, (float)(2 * sz));
+        st.moment = (float)(2 * moment);
         st.drySharePercent = (float)(100 * dryArea / System.Math.Max(dryArea + wetArea, 1e-9));
         st.pressureErrorPa = (float)(error / System.Math.Max(wetArea, 1e-9));
 
@@ -299,6 +316,111 @@ public sealed class GpuFlowSim : IDisposable
         // overhang, or a wave trough) reads the water below it and is sucked down
         if ((point.z > 0f || air) && pressure < 0f) pressure = 0f;
         return weight > 0.15f;
+    }
+
+    // ---------------------------------------------------------------- carrying on from another run
+
+    /// <summary>Water height, speed and pressure from another run's last Read, on this run's cells.</summary>
+    void TakeOver(GpuFlowSim o, float g, uint[] flags, float[] mass, Vector4[] start)
+    {
+        float[] h = o.SurfaceHeights();
+        float oldPascal = WaterDensity * (o.Dx / o.Dt) * (o.Dx / o.Dt) / 3f, newPascal = WaterDensity * (Dx / Dt) * (Dx / Dt) / 3f;
+        for (int j = 0; j < Ny; j++)
+            for (int i = 0; i < Nx; i++)
+            {
+                float x = X0 + (i + 0.5f) * Dx, y = (j + 0.5f) * Dx;
+                float gx = (x - o.X0) / o.Dx - 0.5f, gy = y / o.Dx - 0.5f;
+                int i0 = Mathf.FloorToInt(gx), j0 = Mathf.FloorToInt(gy);
+                float sum = 0f, weight = 0f;
+                for (int d = 0; d < 4; d++)
+                {
+                    int a = Mathf.Clamp(i0 + (d & 1), 0, o.Nx - 1), b = Mathf.Clamp(j0 + (d >> 1), 0, o.Ny - 1);
+                    float z = h[a + o.Nx * b];
+                    if (float.IsNaN(z)) continue;
+                    float w = (1f - Mathf.Abs(gx - (i0 + (d & 1)))) * (1f - Mathf.Abs(gy - (j0 + (d >> 1))));
+                    sum += w * z; weight += w;
+                }
+                float level = weight > 1e-3f ? sum / weight : 0f;      // under the hull: the still level
+                for (int k = 0; k < Nz; k++)
+                {
+                    int c = i + Nx * (j + Ny * k);
+                    float zc = Z0 + (k + 0.5f) * Dx;
+                    float fill = Mathf.Clamp01((level - zc) / Dx + 0.5f);
+                    flags[c] = fill > 0.999f ? Fluid : fill < 0.001f ? Gas : Interface;
+                    if (flags[c] == Gas) { mass[c] = 0f; start[c] = Vector4.zero; continue; }
+                    o.Flow(x, y, zc, oldPascal, out Vector3 v, out float extra);
+                    if (float.IsNaN(extra)) { v = new Vector3(Speed, 0f, 0f); extra = 0f; }
+                    float dense = Mathf.Exp(3f * g * Mathf.Max(0, Kw - k)) - 1f + Mathf.Clamp(extra / newPascal, -0.2f, 0.2f);
+                    start[c] = new Vector4(v.x * Dt / Dx, v.y * Dt / Dx, v.z * Dt / Dx, dense);
+                    mass[c] = fill * (1f + dense);
+                }
+            }
+    }
+
+    // speed (m/s) and pressure over still water's (Pa) at a point, from the water cells round it
+    void Flow(float x, float y, float z, float toPascal, out Vector3 v, out float extra)
+    {
+        float gx = (x - X0) / Dx - 0.5f, gy = y / Dx - 0.5f, gz = (z - Z0) / Dx - 0.5f;
+        int i0 = Mathf.FloorToInt(gx), j0 = Mathf.FloorToInt(gy), k0 = Mathf.FloorToInt(gz);
+        v = Vector3.zero; extra = 0f;
+        float weight = 0f, toSpeed = Dx / Dt;
+        for (int d = 0; d < 8; d++)
+        {
+            int i = Mathf.Clamp(i0 + (d & 1), 0, Nx - 1), j = Mathf.Clamp(j0 + ((d >> 1) & 1), 0, Ny - 1), k = Mathf.Clamp(k0 + (d >> 2), 0, Nz - 1);
+            int c = i + Nx * (j + Ny * k);
+            if (_flagData[c] == Gas || _flagData[c] == Solid) continue;
+            float w = (1f - Mathf.Abs(gx - (i0 + (d & 1)))) * (1f - Mathf.Abs(gy - (j0 + ((d >> 1) & 1)))) * (1f - Mathf.Abs(gz - (k0 + (d >> 2))));
+            Vector4 u = _velData[c];
+            v += w * toSpeed * new Vector3(u.x, u.y, u.z);
+            extra += w * (u.w * toPascal + WaterDensity * Gravity * Mathf.Min(Z0 + (k + 0.5f) * Dx, 0f));
+            weight += w;
+        }
+        if (weight < 0.05f) { extra = float.NaN; return; }
+        v /= weight; extra /= weight;
+    }
+
+    // no water cell may touch air: make those surface cells, full
+    void CloseSurface(uint[] flags, float[] mass, Vector4[] start)
+    {
+        for (int k = 0; k < Nz; k++)
+            for (int j = 0; j < Ny; j++)
+                for (int i = 0; i < Nx; i++)
+                {
+                    int c = i + Nx * (j + Ny * k);
+                    if (flags[c] != Fluid) continue;
+                    for (int d = 1; d < 19; d++)
+                    {
+                        int a = i + E[d].x, b = j + E[d].y, e = k + E[d].z;
+                        if (a < 0 || a >= Nx || b < 0 || b >= Ny || e < 0 || e >= Nz || flags[a + Nx * (b + Ny * e)] != Gas) continue;
+                        flags[c] = Interface;
+                        break;
+                    }
+                }
+    }
+
+    /// <summary>Buoyancy of a half hull's whole boat (N) and where it acts along x, from the mesh below z = 0.</summary>
+    public static void Buoyancy(Vector3[][] tris, out float force, out float x)
+    {
+        double v = 0, m = 0;
+        var poly = new List<Vector3>(4);
+        foreach (var t in tris)
+        {
+            poly.Clear();
+            for (int i = 0; i < 3; i++)
+            {
+                Vector3 p = t[i], q = t[(i + 1) % 3];
+                if (p.z <= 0f) poly.Add(p);
+                if (p.z <= 0f != q.z <= 0f) poly.Add(p + (q - p) * (p.z / (p.z - q.z)));
+            }
+            for (int k = 1; k < poly.Count - 1; k++)
+            {
+                double dv = Vector3.Dot(poly[0], Vector3.Cross(poly[k], poly[k + 1])) / 6f;
+                v += dv;
+                m += dv * (poly[0].x + poly[k].x + poly[k + 1].x) / 4f;
+            }
+        }
+        force = (float)(2 * v) * WaterDensity * Gravity;
+        x = (float)(m / v);
     }
 
     // ---------------------------------------------------------------- the hull in the cells

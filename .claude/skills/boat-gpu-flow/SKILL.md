@@ -10,11 +10,14 @@ Method, settings, results and limits: `docs/gpu-flow.md`. It is not part of the 
 ## Run (verified 2026-12-14, Editor open, outside Play)
 
 - By hand: `Tools > Boat > GPU Flow (experiment)`; a window shows the run.
+- Floating hull and coarse to fine (keys and results: `docs/gpu-flow.md`): `free=1`, then `from=last` on each following
+  case of the same Editor session. A recompile forgets the last flow and pose.
 - From a shell: `python3 tools/run_gpu_flow.py "name=... stl=... kn=6 dx=0.05 seconds=20"`; keys are read in
   `Editor/GpuFlowRunner.cs`. A relative `stl` path is taken from the project; paths may not hold spaces.
 - After editing the C# or the compute shader, put `refresh` first, then check
-  `Library/ScriptAssemblies/Sailing.GpuFlow*.dll` are new and the Editor log has no `error CS` or `Shader error` lines
-  (grep only those; never print the log, it holds a token).
+  `Library/ScriptAssemblies/Sailing.GpuFlow*.dll` are both new and the project's `Logs/Editor.log` has no `error CS` or
+  `Shader error` lines (grep only those; never print the log, it holds a token). With an error Unity keeps running the
+  old code, and a new compute shader under old C# gives nonsense.
 - Long sets: run in the background. About 1 min per 5 s of water on 5 cm cells; 10 cm runs take under a minute.
 
 ## Judge a change on known answers first
@@ -29,5 +32,6 @@ means a cell has run away (the report names it under "fastest cell").
 ## Pitfalls met (2026-12-14)
 
 - Recompiling while a run is going loses the run: do not edit under `Assets/` until it ends.
-- Drag on 10 cm cells is noise for the ILCA (about one cell deep).
+- Drag on 10 cm cells is noise for the ILCA (about one cell deep), and its means move by hundreds of newtons with a
+  change in the last decimals: never judge a code change by comparing two 10 cm tows.
 - One change to the settings was first judged on noisy tow numbers and had to be undone: see check 2 before check tow.
