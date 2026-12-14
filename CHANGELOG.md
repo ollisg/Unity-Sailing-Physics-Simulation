@@ -2,6 +2,12 @@
 
 Modelling and benchmark changes, in the order they were made. Repository housekeeping is listed at the end.
 
+## 2026-12-14 Headless test runs; yacht tests on flat water
+
+- `Menu/HeadlessRun.cs` + `Tools > Boat > Tests > Build Headless Player` + `tools/run_headless.sh`: any start-menu test with no window (Run All 19 s for 310 s, same grades).
+- **Benchmark change:** `YachtTest` speed and turning now sail on flat water; earlier yacht speed and turning numbers were taken in random waves and are not comparable. `docs/results-log.md`.
+- With no graphics the foam and hull-wave maps are skipped (they are only drawn).
+
 ## 2026-12-14 Sailing Delft boat: 75 m2 mainsail (ungraded)
 
 - `DelftYachtBuilder`: rig scale 2.3 to 3.0 (sail 44 to 75 m2), mast at 15 % of the length (20 %), heavier mast, boom and sail, fittings at 1.45 m aft (all assumed). GM 1.29 m, vanishing stability

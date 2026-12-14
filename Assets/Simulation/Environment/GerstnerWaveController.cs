@@ -373,6 +373,7 @@ public class GerstnerWaveController : MonoBehaviour
 
         // The foam map is a full-screen-sized pass over a 512 x 512 map with every wave in it: at 120 fps, doing it every frame
         // was the most expensive thing after the water itself. Frames in between just add their time up.
+        if (SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null) return;   // no graphics (a headless test run): the maps are only drawn
         float foamDt = dt * timeScale;
         if (Application.isPlaying && persistentFoam && foamUpdateRate > 0f && _foamValid)
         {

@@ -52,6 +52,7 @@ public class BoatTestSuite : MonoBehaviour
     BuoyancyTest _buoy; SailWindTest _aero; HydroTest _hydro; SpeedTest _speed; TackTest _tack;
     Env _env; Result _cur; int _violations;
     string _stage = "idle"; bool _running; float _t0;
+    public bool Running => _running;
     readonly List<Result> _results = new List<Result>();
     readonly StringBuilder _rep = new StringBuilder();
     float _origSpeed, _origDir; bool _origFlatHull, _origFlatSea, _origKin, _origControls; float _origSheet, _origHike, _origForeAft, _origBoardUp, _origInertia, _origFlat, _origTwist; bool _origWindage;

@@ -1750,3 +1750,38 @@ did not start from the same steady state (heel 6, 22 and 1 degrees at the start)
 again); which of these is the cause is not known. The report was already saved.
 
 **Run paused.** Play stops when Unity is not the front app (Run In Background is off): a speed run had 3 minutes of sailing in 23. The yacht tests now switch Run In Background on for their own run.
+
+## 2026-12-14 Headless test runs; the yacht tests were sailing in waves
+
+**Headless runner** (`Menu/HeadlessRun.cs`, `Tools > Boat > Tests > Build Headless Player`, `tools/run_headless.sh`): a built player with no window, one physics step a frame.
+
+| Run | Headless | Visible Editor | Same result? |
+| --- | --- | --- | --- |
+| Run All (ILCA) | 19 s | 310 s (2026-12-11) | grades and checks within limit identical: 91.9 % 64/67, 94.1 % 51/52, 84.8 % 9/11 |
+| Yacht stability | 6 s | about 10 s | report and CSV identical |
+| Yacht speed legs | 48 to 90 s | 14 min | not compared on flat water |
+| Yacht turning | 24 s | 6 to 8 min | not compared on flat water |
+
+**The yacht speed and turning tests never flattened the sea.** Until now they sailed in the wind's waves, with new random phases at every start, though their reports said flat water. That covers the
+2026-12-12 runs and the 75 m2 runs above. Fixed: they now set flat water. On flat water, five headless runs (1 or 3 frames per physics step, interpolation on or off, one repeated) agree to within
+about 0.2 kn, so neither matters.
+
+**Yacht on flat water, 75 m2** (`yacht_speed_report.txt`; sailed angle from VMG over speed):
+
+| Wind | Set / sailed | Speed kn | VMG kn | Rudder |
+| --- | --- | --- | --- | --- |
+| 10 kn | 45 / 42 | 2.42 | 1.80 | -8 |
+| 10 kn | 60 / 52 | 3.83 | 2.34 | -7 |
+| 10 kn | 90 / 92 | 5.49 | -0.23 | -7 |
+| 10 kn | 120 / 93 | 4.16 | -0.21 | -20 |
+| 10 kn | 150 / 85 | 3.52 | 0.29 | -23 |
+| 15 kn | 45 / 59 | 1.50 | 0.77 | -30 (limit; 36 degrees of leeway) |
+| 15 kn | 90 / 72 | 5.47 | 1.69 | -16 |
+| 15 kn | 135 / 132 | 7.16 | -4.83 | -11 |
+
+The helm cannot hold several courses (120 and 150 sail at 93 and 85 degrees) and fails at 45 degrees in 15 kn: the rig is out of balance, the test helm cannot cope, or both.
+
+**Turning** (bearing away from a 12 kn beam reach): 90 degrees in 12.7, 12.3 and 6.4 s and 180 degrees in 20.6, 22.3 and 11.5 s with 8, 16 and 24 degrees of rudder. All three turn: the failure of 8 and
+16 degrees noted above was in waves. Start speeds still differ (5.6 to 6.4 kn).
+
+Not tried headless: tack tests, speed suite, DSYHS tows.

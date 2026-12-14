@@ -84,8 +84,16 @@ public class DsyhsTowTest : MonoBehaviour
         t._boat = boat != null && boat.prefab != null ? boat : null;
         t._noHullSideLift = noHullSideLift;
         string flag = Path.Combine(ProjectPaths.Results, "run_dsyhs.flag");
-        t.StartCoroutine(keelAndRudder ? t.RunAppended(flag) : t.Run(flag));
+        t.StartCoroutine(t.ThenDone(keelAndRudder ? t.RunAppended(flag) : t.Run(flag)));
         return t;
+    }
+
+    /// <summary>The tow has ended: its report is written, or it could not start.</summary>
+    public bool Done { get; private set; }
+    System.Collections.IEnumerator ThenDone(System.Collections.IEnumerator run)
+    {
+        yield return run;
+        Done = true;
     }
 
     /// <summary>The boat the full-size flags and menu items tow: the first in the menu that lists the full-size tow.</summary>
