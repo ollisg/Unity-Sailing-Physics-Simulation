@@ -2,7 +2,7 @@
 
 ILCA 7 dinghy sailing physics simulation. Unity 6000.6.10f1, URP, macOS.
 Docs: `docs/design-principles.md` (the aims: general physics before a Laser match), `physics-overview.md` (every model with its basis), `architecture.md` (folders, assemblies, script order),
-`hydrodynamics.md`, `sail-model.md`, `seabed.md`, `test-suite.md` (how tests work), `results-log.md` (dated findings),
+`hydrodynamics.md`, `sail-model.md`, `seabed.md`, `gpu-flow.md` (experiment: water solver on the GPU, not in the sim), `test-suite.md` (how tests work), `results-log.md` (dated findings),
 `open-questions.md`, `openfoam-method.md` (offline CFD runs, budget, correction idea); `CHANGELOG.md`.
 
 ## Layout

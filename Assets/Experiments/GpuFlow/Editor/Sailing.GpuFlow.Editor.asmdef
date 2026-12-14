@@ -1,0 +1,6 @@
+{
+    "name": "Sailing.GpuFlow.Editor",
+    "references": ["Sailing.GpuFlow"],
+    "includePlatforms": ["Editor"],
+    "autoReferenced": false
+}
