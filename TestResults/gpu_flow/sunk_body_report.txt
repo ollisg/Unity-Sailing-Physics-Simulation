@@ -1,0 +1,8 @@
+GPU FLOW sunk_body (done)  2026-12-14 21:56
+kn=6  lower=2.5  depth=5  dx=0.05  seconds=8  
+360x120x112 = 4.84 M cells of 5.0 cm; 9878 steps, 8.0 s of water in 269 s (178 million cell updates a second, 33.6x slower than real time)
+drag -2.6 ± 5.0 N   vertical 7489 ± 24 N   buoyancy of the mesh at rest 7335 N
+pressure as read 1.2 cells out: drag -0.2 ± 4.3 N   vertical 7575 ± 24 N
+water mass change -31.7 kg   max speed 3.39 m/s   surface rms 3.1 mm   (means over the last third)
+fastest cell at the end: x -1.38 y 0.03 z -2.750 m, water cell, fill 1.00, density-1 0.021, neighbours: 18 water 0 surface 0 air 0 hull
+hull below the still level with no water found beside it 0.0 %; pressure read minus still water's -14 Pa (mean)
