@@ -1,6 +1,8 @@
-GPU FLOW still (done)  2026-12-14 19:48
+GPU FLOW still (done)  2026-12-14 21:47
 kn=0  dx=0.05  seconds=8  
-360x120x64 = 2.76 M cells of 5.0 cm; 9600 steps, 8.0 s of water in 66 s (403 million cell updates a second, 8.2x slower than real time)
-drag 0.0 ± 0.2 N   vertical 1814 ± 4 N   buoyancy of the mesh at rest 1813 N
-water mass change 1.6 kg   max speed 0.06 m/s   (means over the last third)
-hull below the still level with no water found beside it 0.0 %; pressure read minus still water's -1 Pa (mean)
+360x120x64 = 2.76 M cells of 5.0 cm; 9600 steps, 8.0 s of water in 141 s (188 million cell updates a second, 17.6x slower than real time)
+drag -0.1 ± 0.3 N   vertical 1810 ± 5 N   buoyancy of the mesh at rest 1813 N
+pressure as read 1.2 cells out: drag 0.0 ± 0.3 N   vertical 1814 ± 3 N
+water mass change 1.3 kg   max speed 0.17 m/s   surface rms 0.0 mm   (means over the last third)
+fastest cell at the end: x 0.28 y 0.58 z -0.100 m, water cell, fill 1.00, density-1 0.001, neighbours: 18 water 0 surface 0 air 0 hull
+hull below the still level with no water found beside it 0.0 %; pressure read minus still water's 0 Pa (mean)

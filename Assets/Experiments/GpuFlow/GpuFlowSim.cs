@@ -25,7 +25,7 @@ public sealed class GpuFlowSim : IDisposable
     readonly Vector3[][] _tris;           // outward wound, half hull
     readonly ComputeBuffer[] _f = new ComputeBuffer[2], _flags = new ComputeBuffer[2], _mass = new ComputeBuffer[2],
                              _vel = new ComputeBuffer[2], _mark = new ComputeBuffer[3];
-    readonly ComputeBuffer _excess, _boundaryIndex, _qLink;
+    readonly ComputeBuffer _excess, _boundaryIndex, _qLink, _wallNormal;
     readonly int _kStream, _kCancel, _kNeighbours, _kConvert, _kDistribute;
     int _cur;                              // which of the pairs holds the present state
 
@@ -44,6 +44,7 @@ public sealed class GpuFlowSim : IDisposable
         public float dx, speed, latticeSpeed, xMin, xMax, width, depth, air, smagorinsky;
         public Vector3 spongeMetres;      // inlet, outlet, far side
         public float spongeStrength;
+        public float slip;
     }
 
     public GpuFlowSim(ComputeShader shader, Setup s, Vector3[][] hull)
@@ -81,7 +82,8 @@ public sealed class GpuFlowSim : IDisposable
         SolidCells = Voxelise(flags, mass);
         var index = new int[N];
         for (int c = 0; c < N; c++) index[c] = -1;
-        var q = WallDistances(flags, index);
+        var normals = new List<Vector4>();
+        var q = WallDistances(flags, index, normals);
         BoundaryCells = q.Count / 19;
 
         for (int b = 0; b < 2; b++)
@@ -97,6 +99,8 @@ public sealed class GpuFlowSim : IDisposable
         _qLink = new ComputeBuffer(Mathf.Max(q.Count, 19), 4);
         _boundaryIndex.SetData(index);
         if (q.Count > 0) _qLink.SetData(q);
+        _wallNormal = new ComputeBuffer(Mathf.Max(BoundaryCells, 1), 16);
+        if (normals.Count > 0) _wallNormal.SetData(normals);
         _flagData = flags; _massData = mass; _velData = new Vector4[N];
 
         _kStream = _cs.FindKernel("StreamCollide");
@@ -108,6 +112,7 @@ public sealed class GpuFlowSim : IDisposable
         float nu = 1.14e-6f * Dt / (Dx * Dx);          // water, 15 C, in lattice units
         _cs.SetInts("_Dim", Nx, Ny, Nz, Kw);
         _cs.SetInt("_N", N);
+        _cs.SetFloat("_Slip", s.slip);
         _cs.SetVector("_Flow", new Vector4(s.speed * Dt / Dx, g, 0.5f + 3f * nu, s.smagorinsky * s.smagorinsky));
         _cs.SetVector("_Sponge", new Vector4(s.spongeMetres.x / Dx, s.spongeMetres.y / Dx, s.spongeMetres.z / Dx, s.spongeStrength));
 
@@ -140,6 +145,7 @@ public sealed class GpuFlowSim : IDisposable
             _cs.SetBuffer(_kStream, "markOut", _mark[0]);
             _cs.SetBuffer(_kStream, "boundaryIndex", _boundaryIndex);
             _cs.SetBuffer(_kStream, "qLink", _qLink);
+            _cs.SetBuffer(_kStream, "wallNormal", _wallNormal);
             Dispatch(_kStream);
 
             _cs.SetBuffer(_kCancel, "markIn", _mark[0]);
@@ -184,23 +190,27 @@ public sealed class GpuFlowSim : IDisposable
 
     public struct State
     {
-        public Vector3 force;          // pressure force on the whole hull (N), x downstream, z up
+        public Vector3 force;          // pressure force on the whole hull (N), x downstream, z up; pressure carried to
+                                       // the hull's surface from 1.2 and 2.4 cells out
+        public Vector3 near;           // the same with the pressure simply as read 1.2 cells out
         public double waterMass;       // kg in the half tank
         public float maxSpeed;         // m/s
+        public string fastest;         // where that cell is and what is round it
         public int surfaceCells;
         public float drySharePercent;   // hull area below the still level that no water was found beside
         public float pressureErrorPa;   // mean of (read - still water's) over the wet area below the level
     }
 
     /// <summary>
-    /// Pressure force from the last Read: the gauge pressure just outside each piece of the hull, carried to the surface
-    /// with the water's weight, times the piece's area (the mesh itself, not the cubes). Dry pieces count nothing.
+    /// Pressure force from the last Read: the gauge pressure outside each piece of the hull, carried to its surface with
+    /// the water's weight, times the piece's area (the mesh itself, not the cubes). Dry pieces count nothing. There is no
+    /// friction in it.
     /// </summary>
     public State Measure()
     {
         var st = new State();
         float toPascal = WaterDensity * (Dx / Dt) * (Dx / Dt) / 3f;
-        double fx = 0, fy = 0, fz = 0, dryArea = 0, wetArea = 0, error = 0;
+        double fx = 0, fy = 0, fz = 0, sx = 0, sz = 0, dryArea = 0, wetArea = 0, error = 0;
         foreach (var t in _tris)
         {
             Vector3 cross = Vector3.Cross(t[1] - t[0], t[2] - t[0]);
@@ -216,17 +226,22 @@ public sealed class GpuFlowSim : IDisposable
                     {
                         float u = (a + (half == 0 ? 1f : 2f) / 3f) / m, v = (b + (half == 0 ? 1f : 2f) / 3f) / m;
                         Vector3 p = t[0] + (t[1] - t[0]) * u + (t[2] - t[0]) * v;
-                        if (!Sample(p, n, toPascal, out float pressure)) { if (p.z < 0f) dryArea += piece; continue; }
+                        if (!Sample(p, n, 1.2f * Dx, toPascal, out float pressure, out bool air)) { if (p.z < 0f) dryArea += piece; continue; }
+                        float atSkin = Sample(p, n, 2.4f * Dx, toPascal, out float farther, out _) ? 2f * pressure - farther : pressure;
+                        if ((p.z > 0f || air) && atSkin < 0f) atSkin = 0f;
+                        sx -= atSkin * piece * n.x; sz -= atSkin * piece * n.z;
                         if (p.z < 0f) { wetArea += piece; error += (pressure + WaterDensity * Gravity * p.z) * piece; }
                         double f = -pressure * piece;
                         fx += f * n.x; fy += f * n.y; fz += f * n.z;
                     }
         }
-        st.force = new Vector3((float)(2 * fx), 0f, (float)(2 * fz));   // the mirrored half: y cancels
+        st.near = new Vector3((float)(2 * fx), 0f, (float)(2 * fz));    // the mirrored half: y cancels
+        st.force = new Vector3((float)(2 * sx), 0f, (float)(2 * sz));
         st.drySharePercent = (float)(100 * dryArea / System.Math.Max(dryArea + wetArea, 1e-9));
         st.pressureErrorPa = (float)(error / System.Math.Max(wetArea, 1e-9));
 
         float cell = WaterDensity * Dx * Dx * Dx, toSpeed = Dx / Dt;
+        int fast = -1;
         for (int c = 0; c < N; c++)
         {
             uint type = _flagData[c];
@@ -235,14 +250,32 @@ public sealed class GpuFlowSim : IDisposable
             if (type == Interface) st.surfaceCells++;
             Vector4 v = _velData[c];
             float s = new Vector3(v.x, v.y, v.z).magnitude * toSpeed;
-            if (s > st.maxSpeed || float.IsNaN(s)) st.maxSpeed = s;
+            if (s > st.maxSpeed || float.IsNaN(s)) { st.maxSpeed = s; fast = c; }
         }
+        if (fast >= 0) st.fastest = Around(fast);
         return st;
     }
 
-    bool Sample(Vector3 point, Vector3 normal, float toPascal, out float pressure)
+    string Around(int c)
     {
-        Vector3 s = point + normal * (1.2f * Dx);
+        int i = c % Nx, j = c / Nx % Ny, k = c / (Nx * Ny);
+        var count = new int[4];
+        for (int d = 1; d < 19; d++)
+        {
+            int a = i + E[d].x, b = Mathf.Clamp(j + E[d].y, 0, Ny - 1), e = Mathf.Max(k + E[d].z, 0);
+            if (a >= 0 && a < Nx && e < Nz) count[_flagData[a + Nx * (b + Ny * e)]]++;
+        }
+        Vector4 v = _velData[c];
+        return string.Format(CultureInfo.InvariantCulture,
+            "x {0:F2} y {1:F2} z {2:F3} m, {3} cell, fill {4:F2}, density-1 {5:F3}, neighbours: {6} water {7} surface {8} air {9} hull",
+            X0 + (i + 0.5f) * Dx, (j + 0.5f) * Dx, Z0 + (k + 0.5f) * Dx, _flagData[c] == Fluid ? "water" : "surface",
+            _massData[c] / (1f + v.w), v.w, count[0], count[1], count[2], count[3]);
+    }
+
+    bool Sample(Vector3 point, Vector3 normal, float away, float toPascal, out float pressure, out bool air)
+    {
+        air = false;
+        Vector3 s = point + normal * away;
         float gx = (s.x - X0) / Dx - 0.5f, gy = Mathf.Abs(s.y) / Dx - 0.5f, gz = (s.z - Z0) / Dx - 0.5f;
         int i0 = Mathf.FloorToInt(gx), j0 = Mathf.FloorToInt(gy), k0 = Mathf.FloorToInt(gz);
         float sum = 0f, weight = 0f;
@@ -252,6 +285,7 @@ public sealed class GpuFlowSim : IDisposable
             if (i < 0 || i >= Nx || j >= Ny || k < 0 || k >= Nz) continue;
             int c = i + Nx * (j + Ny * k);
             uint type = _flagData[c];
+            if (type == Gas) air = true;
             if (type == Gas || type == Solid) continue;
             float w = (1f - Mathf.Abs(gx - i)) * (1f - Mathf.Abs(gy - (j0 + ((d >> 1) & 1)))) * (1f - Mathf.Abs(gz - k));
             if (type == Interface) w *= Mathf.Clamp01(_massData[c] / (1f + _velData[c].w));
@@ -261,9 +295,9 @@ public sealed class GpuFlowSim : IDisposable
             weight += w;
         }
         pressure = weight > 0f ? sum / weight : 0f;
-        // above the still level water can push (a wave) but not pull: otherwise an overhang in the air reads the water
-        // below it and is sucked down
-        if (point.z > 0f && pressure < 0f) pressure = 0f;
+        // above the still level, or with air beside it, water can push but not pull: otherwise hull left dry (an
+        // overhang, or a wave trough) reads the water below it and is sucked down
+        if ((point.z > 0f || air) && pressure < 0f) pressure = 0f;
         return weight > 0.15f;
     }
 
@@ -302,7 +336,7 @@ public sealed class GpuFlowSim : IDisposable
         return count;
     }
 
-    List<float> WallDistances(uint[] flags, int[] index)
+    List<float> WallDistances(uint[] flags, int[] index, List<Vector4> normals)
     {
         var q = new List<float>();
         if (_tris.Length == 0) return q;
@@ -334,8 +368,46 @@ public sealed class GpuFlowSim : IDisposable
                     if (row == null) continue;
                     index[c] = q.Count / 19;
                     q.AddRange(row);
+                    normals.Add(NearestNormal(o));
                 }
         return q;
+    }
+
+    /// <summary>Outward normal of the hull triangle nearest to p.</summary>
+    Vector4 NearestNormal(Vector3 p)
+    {
+        float best = float.MaxValue;
+        Vector3 normal = Vector3.zero;
+        foreach (var t in _tris)
+        {
+            Vector3 cross = Vector3.Cross(t[1] - t[0], t[2] - t[0]);
+            if (cross.sqrMagnitude < 1e-20f) continue;
+            float d = (p - Closest(p, t[0], t[1], t[2])).sqrMagnitude;
+            if (d < best) { best = d; normal = cross.normalized; }
+        }
+        return normal;
+    }
+
+    // closest point of a triangle (Ericson, Real-Time Collision Detection, 5.1.5)
+    static Vector3 Closest(Vector3 p, Vector3 a, Vector3 b, Vector3 c)
+    {
+        Vector3 ab = b - a, ac = c - a, ap = p - a;
+        float d1 = Vector3.Dot(ab, ap), d2 = Vector3.Dot(ac, ap);
+        if (d1 <= 0f && d2 <= 0f) return a;
+        Vector3 bp = p - b;
+        float d3 = Vector3.Dot(ab, bp), d4 = Vector3.Dot(ac, bp);
+        if (d3 >= 0f && d4 <= d3) return b;
+        float vc = d1 * d4 - d3 * d2;
+        if (vc <= 0f && d1 >= 0f && d3 <= 0f) return a + ab * (d1 / (d1 - d3));
+        Vector3 cp = p - c;
+        float d5 = Vector3.Dot(ab, cp), d6 = Vector3.Dot(ac, cp);
+        if (d6 >= 0f && d5 <= d6) return c;
+        float vb = d5 * d2 - d1 * d6;
+        if (vb <= 0f && d2 >= 0f && d6 <= 0f) return a + ac * (d2 / (d2 - d6));
+        float va = d3 * d6 - d5 * d4;
+        if (va <= 0f && d4 - d3 >= 0f && d5 - d6 >= 0f) return b + (c - b) * ((d4 - d3) / (d4 - d3 + (d5 - d6)));
+        float denom = 1f / (va + vb + vc);
+        return a + ab * (vb * denom) + ac * (vc * denom);
     }
 
     static bool Hit(Vector3 o, Vector3 dir, Vector3[] t, out float d)
@@ -477,6 +549,6 @@ public sealed class GpuFlowSim : IDisposable
         foreach (var b in _mass) b?.Release();
         foreach (var b in _vel) b?.Release();
         foreach (var b in _mark) b?.Release();
-        _excess?.Release(); _boundaryIndex?.Release(); _qLink?.Release();
+        _excess?.Release(); _boundaryIndex?.Release(); _qLink?.Release(); _wallNormal?.Release();
     }
 }

@@ -6,9 +6,13 @@ Modelling and benchmark changes, in the order they were made. Repository houseke
 
 - New: `Assets/Experiments/GpuFlow/`, a lattice Boltzmann water tank on the graphics chip with a free surface, run from
   `Tools > Boat > GPU Flow (experiment)` with a live window. Method, results and limits: `docs/gpu-flow.md`.
-- Still water passes: hull buoyancy 1814 N against 1813 N. The 6 kn ILCA tow on 5 cm cells reads 61 N pressure drag
-  (tank 72.5 N) and 1093 N upward (weight 1570 N), and shifts with the damping setting; nothing from it is used by the
-  boat. An empty tank at 6 kn keeps a ripple of about 1 %.
+- Checks with a known answer on 5 cm cells: ILCA at rest 1810 N upward against 1813 N of buoyancy; a smooth body deep
+  under water -3 ± 5 N pressure drag against 0; an empty tank at 6 kn ripples 0.6 mm.
+- Second round the same day: the water now slides along the hull (sticking walls invented about 60 N of drag on the
+  smooth body), pressure is carried to the hull's surface from two distances, dry hull is no longer sucked down, and
+  drops stranded on the hull are removed (one had run away to 21 m/s).
+- The 6 kn ILCA tow on 5 cm cells reads 64 ± 29 N drag (tank 72.5 N) and 1053 N upward (weight 1570 N) and has not
+  settled with cell size: nothing from it is used by the boat.
 
 ## 2026-12-14 ILCA hull force table from OpenFOAM and the tank (on by default, one tick off)
 

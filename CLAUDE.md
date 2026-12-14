@@ -87,6 +87,9 @@ Docs: `docs/design-principles.md` (the aims: general physics before a Laser matc
   OpenFOAM (`tools/openfoam`, 2026-12-14): ILCA 6 kn pressure drag 74 to 79 N on even 31k to 59k grids run 6000 iterations (tank residuary 72.5); vertical force 11 to 27 % under the weight (unexplained). Fine grids stopped too early, grid convergence unknown (`openfoam-method.md` §5).
   OpenFOAM on Delft Sysser 1 at 10 m (2026-12-12, 77k-cell grid, tank pose): pressure drag -15 / -9 / +11 / +11 % at Froude 0.3 / 0.4 / 0.5 / 0.6, vertical force within 8 % of the weight; Froude 0.2 +223 N too high (cause not found); at Froude 0.4 drag 1345 / 1466 / 1402 N on 24k / 77k / 188k cells (tank 1619).
 
+- GPU water solver (`Assets/Experiments/GpuFlow/`, `docs/gpu-flow.md`, skill `boat-gpu-flow`): the author wants it
+  developed (2026-12-14). Passes known-answer checks; the ILCA tow is not accurate yet and nothing feeds the sim.
+
 ## Working rules
 - The author is curious about the physics: explain models plainly and say what is measured, fitted or assumed.
 - Speed up tests by cutting or reusing steps, keeping the boat visible in real time.

@@ -26,6 +26,7 @@ int4 _Dim;                // nx, ny, nz, index of the cell layer whose centres a
 int _N;
 float4 _Flow;             // inflow speed, gravity, relaxation time of the fluid, Smagorinsky constant squared
 float4 _Sponge;           // widths (cells): inlet, outlet, far side; strength
+float _Slip;              // share of the water's speed along the hull that the wall moves with: 0 sticks, 1 slides
 
 StructuredBuffer<float> fIn;
 RWStructuredBuffer<float> fOut;
@@ -41,6 +42,7 @@ StructuredBuffer<float> excessIn;
 RWStructuredBuffer<float> excessOut;
 StructuredBuffer<int> boundaryIndex;     // per cell: row in qLink, or -1
 StructuredBuffer<float> qLink;           // 19 per boundary cell: share of the link at which the wall sits
+StructuredBuffer<float4> wallNormal;     // per boundary cell: the hull's outward normal beside it
 
 static const int3 E[19] = {
     int3(0,0,0),
@@ -121,8 +123,18 @@ THREADS void StreamCollide(uint3 id : SV_DispatchThreadID)
     float4 before = velIn[c];
     float m = massIn[c];
     float fill = saturate(m / (1.0 + before.w));
-    bool anyGas = false, anyFluid = false, anySolid = false;
+    bool anyGas = false, anyFluid = false, anySolid = false, anyWet = false;
     f[0] = own[0];
+    int b = boundaryIndex[c];
+    uint walls = 0u;                        // links that end in the hull, one bit each
+    float added = 0.0, shares = 0.0;        // water the sliding walls would put in, and the links' weights
+    float along_[19];
+    float3 along = float3(0, 0, 0);
+    if (b >= 0)
+    {
+        float3 normal = wallNormal[max(b, 0)].xyz;
+        along = _Slip * (before.xyz - dot(before.xyz, normal) * normal);
+    }
 
     for (int i = 1; i < 19; i++)
     {
@@ -134,7 +146,6 @@ THREADS void StreamCollide(uint3 id : SV_DispatchThreadID)
         {
             // the wall sits q of the way to the neighbour; interpolate the returning population (Bouzidi)
             anySolid = true;
-            int b = boundaryIndex[c];
             float q = b >= 0 ? qLink[b * 19 + i] : 0.5;
             float back = own[OPP[i]];
             if (q >= 0.5) f[i] = back / (2.0 * q) + (2.0 * q - 1.0) / (2.0 * q) * own[i];
@@ -145,11 +156,17 @@ THREADS void StreamCollide(uint3 id : SV_DispatchThreadID)
                 uint ta = a >= 0 ? flagsIn[max(a, 0)] : GAS;
                 f[i] = ta == FLUID || ta == INTERFACE ? 2.0 * q * back + (1.0 - 2.0 * q) * fIn[ko * _N + max(a, 0)] : back;
             }
+            // a wall that moves along itself with the water gives no friction (a moving wall's usual term)
+            walls |= 1u << i;
+            along_[i] = 6.0 * W[i] * (1.0 + before.w) * dot((float3)E[i], along) / max(1.0, 2.0 * q);
+            added += along_[i];
+            shares += W[i];
         }
         else if (t == GAS)
         {
             // nothing comes out of the air: the population that holds the air's pressure on the surface. The surface
-            // is where the fill says, so half way along the link the pressure is that far above or below the air's
+            // is where the fill says, so half way along the link the pressure is that far above or below the air's.
+            // (Taken at the cell's centre instead, an empty tank at 6 kn ripples 8 mm; this way 0.6 mm.)
             anyGas = true;
             float level = type == INTERFACE ? fill - 0.5 : 0.5;
             float air = 1.0 + 3.0 * _Flow.y * (level + 0.5 * E[i].z);
@@ -159,6 +176,7 @@ THREADS void StreamCollide(uint3 id : SV_DispatchThreadID)
         {
             f[i] = n >= 0 ? fIn[k * _N + max(n, 0)] : StreamDev(i, Hydrostatic(s.z), float3(_Flow.x, 0, 0));
             if (t == FLUID) anyFluid = true;
+            anyWet = true;
             if (type == INTERFACE)
             {
                 float share = 1.0;
@@ -166,6 +184,16 @@ THREADS void StreamCollide(uint3 id : SV_DispatchThreadID)
                 else if (t == INTERFACE) share = 0.5 * (fill + saturate(massIn[max(n, 0)] / (1.0 + velIn[max(n, 0)].w)));
                 m += share * (f[i] - own[OPP[i]]);
             }
+        }
+    }
+
+    if (walls != 0u)
+    {
+        for (int i = 1; i < 19; i++)
+        {
+            if ((walls & (1u << i)) == 0u) continue;
+            // on a slanted hull the sliding terms of one cell do not cancel: take the surplus off again
+            f[i] += along_[i] - added * W[i] / shares;
         }
     }
 
@@ -216,7 +244,10 @@ THREADS void StreamCollide(uint3 id : SV_DispatchThreadID)
     else
     {
         if (sponge > 0.0 && x.z == _Dim.w) m = lerp(m, 0.5 * rho, sponge);      // hold the still level in the sponge
-        if (m > 1.001 * rho || (!anyGas && m > 0.5 * rho)) markOut[c] = TO_FLUID;
+        // a drop with no water beside it (stranded on the hull, or spray) is given up: it cannot drain, so gravity
+        // speeds it up without end, and the hull's pressure reading would count it as water
+        if (!anyWet) markOut[c] = TO_GAS;
+        else if (m > 1.001 * rho || (!anyGas && m > 0.5 * rho)) markOut[c] = TO_FLUID;
         else if (m < -0.001 * rho || (!anyFluid && !anySolid && m < 0.1 * rho)) markOut[c] = TO_GAS;
     }
     massOut[c] = m;

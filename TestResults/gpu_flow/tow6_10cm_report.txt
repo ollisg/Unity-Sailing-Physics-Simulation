@@ -1,6 +1,8 @@
-GPU FLOW tow6_10cm (done)  2026-12-14 19:49
+GPU FLOW tow6_10cm (done)  2026-12-14 21:57
 kn=6  dx=0.1  seconds=20  waveScale=0.15  
-176x64x32 = 0.36 M cells of 10.0 cm; 12347 steps, 20.0 s of water in 12 s (374 million cell updates a second, 0.6x slower than real time)
-drag 59.3 ± 39.6 N   vertical 1009 ± 218 N   buoyancy of the mesh at rest 1813 N
-water mass change 2.0 kg   max speed 3.40 m/s   (means over the last third)
-hull below the still level with no water found beside it 0.3 %; pressure read minus still water's -329 Pa (mean)
+176x64x32 = 0.36 M cells of 10.0 cm; 12347 steps, 20.0 s of water in 27 s (163 million cell updates a second, 1.4x slower than real time)
+drag 24.7 ± 112.5 N   vertical 1005 ± 430 N   buoyancy of the mesh at rest 1813 N
+pressure as read 1.2 cells out: drag 4.5 ± 59.1 N   vertical 877 ± 282 N
+water mass change -196.4 kg   max speed 3.80 m/s   surface rms 17.4 mm   (means over the last third)
+fastest cell at the end: x -1.05 y 0.55 z 0.100 m, surface cell, fill 0.56, density-1 0.000, neighbours: 0 water 6 surface 11 air 1 hull
+hull below the still level with no water found beside it 0.0 %; pressure read minus still water's -359 Pa (mean)

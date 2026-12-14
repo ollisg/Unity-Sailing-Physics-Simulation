@@ -19,6 +19,7 @@ public static class GpuFlowRunner
     static readonly string Root = Directory.GetParent(Application.dataPath).FullName;
     static readonly string Dir = Path.Combine(Root, "TestResults/gpu_flow");
     const string Ilca = "Assets/Experiments/GpuFlow/Hulls/ilca_6kn_pose.stl";     // may not hold spaces
+    const string Spheroid = "Assets/Experiments/GpuFlow/Hulls/spheroid_4m.stl";  // 4 x 1.2 x 0.3 m test body
 
     static readonly Queue<Dictionary<string, string>> Cases = new Queue<Dictionary<string, string>>();
     static GpuFlowSim _sim;
@@ -41,6 +42,9 @@ public static class GpuFlowRunner
 
     [MenuItem(Menu + "Tow ILCA 6 kn, 5 cm (about 8 min)")]
     static void TowFine() => Add($"name=tow6_5cm stl={Ilca} kn=6 dx=0.05 seconds=20 waveScale=0.15");
+
+    [MenuItem(Menu + "Check: smooth body far under water, drag should be 0 (about 2 min)")]
+    static void Sunk() => Add($"name=sunk_body stl={Spheroid} kn=6 lower=2.5 depth=5 dx=0.05 seconds=8");
 
     [MenuItem(Menu + "Stop")]
     static void Stop() { Cases.Clear(); Finish("stopped"); }
@@ -105,13 +109,15 @@ public static class GpuFlowRunner
 
         // a relative path is taken from the project folder
         Vector3[][] hull = c.TryGetValue("stl", out string stl) ? GpuFlowSim.ReadStl(Path.Combine(Root, stl)) : new Vector3[0][];
+        float lower = Number("lower", 0f);        // sink the hull (m): deep under, it should have no pressure drag
+        foreach (var t in hull) for (int i = 0; i < 3; i++) t[i].z -= lower;
         var setup = new GpuFlowSim.Setup
         {
             dx = Number("dx", 0.05f), speed = Number("kn", 0f) * 0.514444f, latticeSpeed = Number("ulat", 0.05f),
             xMin = Number("xmin", -6f), xMax = Number("xmax", 12f), width = Number("width", 6f),
             depth = Number("depth", 2.5f), air = Number("air", 0.5f), smagorinsky = Number("cs", 0.25f),
             spongeMetres = new Vector3(Number("sin", 2f), Number("sout", 4f), Number("sside", 2f)),
-            spongeStrength = Number("sponge", 0.1f)
+            spongeStrength = Number("sponge", 0.1f), slip = Number("slip", 1f)
         };
         _sim = new GpuFlowSim(shader, setup, hull);
         _total = Mathf.CeilToInt(Number("seconds", 10f) / _sim.Dt);
@@ -137,14 +143,23 @@ public static class GpuFlowRunner
         var st = _sim.Measure();
         Draw();
         GpuFlowView.Show(_top, _side, $"{_case["name"]}: {_sim.Time:F1} s   drag {st.force.x:F0} N   up {st.force.z:F0} N");
-        _rows.Add(new[] { _sim.Time, st.force.x, st.force.z, (float)(st.waterMass - _startMass), st.maxSpeed, st.surfaceCells });
-        var sb = new StringBuilder("time_s,drag_n,vertical_n,water_mass_change_kg,max_speed_ms,surface_cells\n");
+        _rows.Add(new[] { _sim.Time, st.force.x, st.force.z, (float)(st.waterMass - _startMass), st.maxSpeed, st.surfaceCells,
+                          st.near.x, st.near.z, Ripple() });
+        var sb = new StringBuilder("time_s,drag_n,vertical_n,water_mass_change_kg,max_speed_ms,surface_cells,near_drag_n,near_vertical_n,surface_rms_mm\n");
         foreach (var r in _rows) sb.AppendLine(string.Join(",", Array.ConvertAll(r, v => v.ToString("G6", CultureInfo.InvariantCulture))));
         File.WriteAllText(Path.Combine(Dir, _case["name"] + ".csv"), sb.ToString());
         Status($"running {_case["name"]}: t {_sim.Time:F2} s ({100f * _sim.Steps / _total:F0} %), drag {st.force.x:F1} N, vertical {st.force.z:F0} N, " +
-               $"mass {st.waterMass - _startMass:F1} kg, max speed {st.maxSpeed:F2} m/s");
+               $"mass {st.waterMass - _startMass:F1} kg, max speed {st.maxSpeed:F2} m/s at {st.fastest}");
         if (float.IsNaN(st.maxSpeed) || float.IsNaN(st.force.z)) { Finish("blew up (NaN)"); return; }
         if (_sim.Steps >= _total) Finish("done");
+    }
+
+    // root mean square of the surface height over the tank (mm): the waves, or in an empty tank the noise
+    static float Ripple()
+    {
+        double sum = 0; int count = 0;
+        foreach (float z in _sim.SurfaceHeights()) if (!float.IsNaN(z)) { sum += z * z; count++; }
+        return count > 0 ? (float)(1000 * Math.Sqrt(sum / count)) : 0f;
     }
 
     static void Finish(string how)
@@ -152,11 +167,12 @@ public static class GpuFlowRunner
         if (_sim == null) return;
         _clock.Stop();
         int from = _rows.Count * 2 / 3;
-        var mean = new float[6]; var sd = new float[6]; int n = 0;
-        for (int i = from; i < _rows.Count; i++) { n++; for (int k = 0; k < 6; k++) mean[k] += _rows[i][k]; }
-        for (int k = 0; k < 6; k++) mean[k] /= Mathf.Max(n, 1);
-        for (int i = from; i < _rows.Count; i++) for (int k = 0; k < 6; k++) sd[k] += Mathf.Pow(_rows[i][k] - mean[k], 2);
-        for (int k = 0; k < 6; k++) sd[k] = Mathf.Sqrt(sd[k] / Mathf.Max(n, 1));
+        const int Columns = 9;
+        var mean = new float[Columns]; var sd = new float[Columns]; int n = 0;
+        for (int i = from; i < _rows.Count; i++) { n++; for (int k = 0; k < Columns; k++) mean[k] += _rows[i][k]; }
+        for (int k = 0; k < Columns; k++) mean[k] /= Mathf.Max(n, 1);
+        for (int i = from; i < _rows.Count; i++) for (int k = 0; k < Columns; k++) sd[k] += Mathf.Pow(_rows[i][k] - mean[k], 2);
+        for (int k = 0; k < Columns; k++) sd[k] = Mathf.Sqrt(sd[k] / Mathf.Max(n, 1));
         double wall = _clock.Elapsed.TotalSeconds, mlups = (double)_sim.N * _sim.Steps / wall / 1e6;
         var report = new StringBuilder();
         report.AppendLine($"GPU FLOW {_case["name"]} ({how})  {DateTime.Now:yyyy-MM-dd HH:mm}");
@@ -166,7 +182,13 @@ public static class GpuFlowRunner
                           $"({mlups:F0} million cell updates a second, {wall / Math.Max(_sim.Time, 1e-6f):F1}x slower than real time)");
         report.AppendLine($"drag {mean[1]:F1} ± {sd[1]:F1} N   vertical {mean[2]:F0} ± {sd[2]:F0} N" +
                           (_expected > 0f ? $"   buoyancy of the mesh at rest {_expected:F0} N" : ""));
-        report.AppendLine($"water mass change {mean[3]:F1} kg   max speed {mean[4]:F2} m/s   (means over the last third)");
+        if (_expected > 0f)
+        {
+            report.AppendLine($"pressure as read 1.2 cells out: drag {mean[6]:F1} ± {sd[6]:F1} N   vertical {mean[7]:F0} ± {sd[7]:F0} N");
+        }
+        report.AppendLine($"water mass change {mean[3]:F1} kg   max speed {mean[4]:F2} m/s   surface rms {mean[8]:F1} mm   (means over the last third)");
+        _sim.Read();
+        report.AppendLine($"fastest cell at the end: {_sim.Measure().fastest}");
         if (_expected > 0f)
         {
             _sim.Read();

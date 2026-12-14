@@ -6,12 +6,12 @@ and OpenFOAM ([openfoam-method.md](openfoam-method.md)). Code: `Assets/Experimen
 
 ## Run it
 
-`Tools > Boat > GPU Flow (experiment)`, outside Play: still water with the ILCA at rest, or a 6 kn tow on 10 cm or 5 cm
-cells. A window shows the water surface from above and the flow along the centre plane while it runs. Outputs go to
-`TestResults/gpu_flow/` (`NAME.csv` over time, `NAME_report.txt`, two pictures, `NAME_profile.csv` along the middle).
-Other cases: write lines such as `name=try stl=path.stl kn=4 dx=0.05 seconds=20 cs=0.25` to
-`TestResults/gpu_flow/run.flag` with the Editor open; the keys are those read in `Editor/GpuFlowRunner.cs`. Keep the
-Editor in front, or the run may crawl.
+`Tools > Boat > GPU Flow (experiment)`, outside Play: still water with the ILCA at rest, a 6 kn tow on 10 cm cells (a
+quick look, too coarse for numbers) or 5 cm cells, and the sunk-body check. A window shows the water surface from above
+and the flow along the centre plane while it runs. Outputs go to `TestResults/gpu_flow/` (`NAME.csv` over time,
+`NAME_report.txt`, two pictures, `NAME_profile.csv` along the middle). Other cases: write lines such as
+`name=try stl=path.stl kn=4 dx=0.05 seconds=20 cs=0.25` to `TestResults/gpu_flow/run.flag` with the Editor open; the
+keys are those read in `Editor/GpuFlowRunner.cs`.
 
 ## How it works
 
@@ -21,53 +21,79 @@ Editor in front, or the run may crawl.
   the neighbours and then evens them out inside each cell. Nothing is solved across the whole tank at once, which is
   why a graphics chip is fast at it.
 - **Water surface:** cells are water, air or surface; a surface cell knows how full it is. The air is not simulated,
-  it only presses on the surface.
+  it only presses on the surface, at the height the fill says.
 - **Hull walls:** the walls lie between cell centres where the mesh really is (interpolated bounce-back), not on the
-  cube faces.
+  cube faces. The water **slides** along them (`slip=1`; `slip=0` makes it stick).
 - **Turbulence:** smaller than a cell, stood in for by extra stickiness (Smagorinsky constant 0.25, chosen for
   stability, not measured).
-- **Forces:** water pressure read just outside each triangle of the hull mesh. **Pressure only: no friction** (cells of
+- **Forces:** water pressure read 1.2 and 2.4 cells out from each piece of the hull mesh and carried on to its surface
+  (`drag_n`, `vertical_n`; the plain 1.2-cell reading is `near_drag_n`). **Pressure only: no friction** (cells of
   centimetres cannot resolve the skin layer).
 
-## Results (ILCA half hull from the OpenFOAM 6 kn case: 160 kg tank trim and sinkage, held fixed)
+## Checks with a known answer
 
-Final runs of 2026-12-14, reports and pictures in `TestResults/gpu_flow/`:
+Final runs of 2026-12-14, reports and pictures in `TestResults/gpu_flow/`. All on 5 cm cells.
+
+| Check (`NAME`) | Should give | Gives |
+|---|---|---|
+| ILCA at rest (`still`): upward force | its buoyancy, 1813 N | 1810 ± 5 N |
+| Smooth 4 m body 2.5 m under water, 6 kn (`sunk_body`): pressure drag | 0 N | -3 ± 5 N |
+| The same: upward force | its buoyancy, 7335 N | 7489 ± 24 N (2 % high) |
+| Empty tank, 6 kn (`empty6`) | flat, even 3.09 m/s | 0.6 mm ripple, 3.16 m/s at most, 13 kg of water lost |
+
+## The 6 kn tow (ILCA half hull from the OpenFOAM 6 kn case: tank trim and sinkage, held fixed)
 
 | Case (`NAME`) | Cells | Drag (N) | Upward force (N) |
 |---|---|---|---|
-| ILCA at rest (`still`) | 5 cm, 2.8 million | 0.0 ± 0.2 | 1814 ± 4 (its buoyancy is 1813) |
-| Empty tank, 6 kn (`empty6`) | 10 cm | none | none |
-| Tow 6 kn (`tow6_10cm`) | 10 cm, 0.36 million | 59 ± 40 | 1009 ± 218 |
-| Tow 6 kn (`tow6_5cm`) | 5 cm, 2.8 million | 61 ± 14 | 1093 ± 137 |
-| Tow 6 kn, more damping (`tow6_5cm_cs040`: constant 0.4, 0.08 cell a step) | 5 cm | 56 ± 6 | 1022 ± 57 |
+| `tow6_10cm` | 10 cm, 0.36 million | 25 ± 112 | 1005 ± 430 |
+| `tow6_5cm` | 5 cm, 2.8 million | 64 ± 29 | 1053 ± 166 |
+| `tow6_5cm_stick` (walls the water sticks to) | 5 cm | 87 ± 20 | 1617 ± 207 |
 
-The empty tank should flow evenly at 3.09 m/s; it reaches 3.13 and loses 14 kg of water, so a ripple of about 1 %
-remains.
+The values are means over the last third of 20 s, with the spread of single moments. 10 cm cells are too coarse: the
+ILCA reaches only about 11 cm below the water, one such cell.
 
-Speed on an M1 Max: 150 to 420 million cell updates a second (the reason for the spread was not looked into). 20 s of
-water on 5 cm cells took 3 to 7.5 minutes, so 8 to 22 times slower than real time; on 10 cm cells it is about real
-time.
+Comparison values: tank residuary resistance 72.5 N (the measured part that pressure drag should match), OpenFOAM
+pressure drag 74 to 79 N on 31k to 59k cells, boat weight 1570 N.
 
-Comparison values at 6 kn: tank residuary resistance 72.5 N (the measured part that pressure drag should match),
-OpenFOAM pressure drag 74 to 79 N on 31k to 59k cells, weight 1570 N.
+**The tow is not yet accurate enough to use.** It has no answer of its own that is known exactly, the values swing with
+time, the cell sizes do not agree and the upward force is well under the weight. A finer run (3.3 cm, 9.2 million
+cells, sliding walls, made before the last two fixes and not repeated) read 96 ± 14 N drag and 1151 N upward, against
+83 N on 5 cm cells with that same code: the drag was still rising as the cells shrank.
 
-How to read it:
+## Speed
 
-- Still water is a check of the method and it passes: the water stays at rest (6 cm/s at most) and the upward force
-  on the hull is its buoyancy within 1 %.
-- The tow drag is **below** both references (16 to 23 % under the tank on 5 cm cells) and shifts with the settings:
-  43 to 61 N over the damping settings and cell sizes tried. Do not use these numbers in the sim.
-- The upward force under way is well under the weight. OpenFOAM's is also low (11 to 27 %), this is lower still; the
-  cause is not known.
-- The 6 kn values are time means. Single moments swing by tens of newtons in drag and more than a hundred in the
-  upward force.
-- Two cell sizes are not a grid study.
+On an M1 Max: 160 to 420 million cell updates a second. The spread was not looked into (the slowest runs came after a
+long stretch of load, so heat is a guess). 20 s of water on 5 cm cells (2.8 million) took 3 to 7 minutes.
+
+Against OpenFOAM on the same 6 kn case (59k cells, 4060 iterations, 15 minutes on 2 cores, four such runs at once):
+per cell update this solver is 600 to 1400 times faster, but it needs about 50 times the cells and many more steps, so
+one answer comes 2 to 5 times sooner, and a batch of four no sooner. OpenFOAM packs its cells near the
+hull and jumps to the steady state; here the cells are all the same size and 20 s of water are played out.
+
+## What the accuracy work found (2026-12-14)
+
+The first version read 61 N on 5 cm cells.
+
+| Finding | How it was seen | Now |
+|---|---|---|
+| Reading the pressure 1.2 cells out loses drag | carried to the skin, the same run read about 20 N more | read at two distances |
+| Sticking walls invent pressure drag | smooth body far under water: 58 to 65 N where the truth is 0; sliding: 0 ± 5 N | walls slide |
+| Momentum handed to the walls is no usable drag reading | 366 N on that sliding body with no pressure drag | dropped |
+| Dry hull in a wave trough was sucked down | upward force rose when stopped | no suction with air beside the reading |
+| A drop stranded on the hull ran away to 21 m/s | fastest cell: 25 cm above the water, only air and hull round it | a surface cell with no water beside it becomes air |
+| Less damping is unstable | Smagorinsky 0.1: empty tank ripples 12 mm and reaches 5 m/s | stays 0.25 |
+| Air pressing at the cell centre instead of the fill height | empty tank ripples 8 mm instead of 0.6 mm | not taken |
+
+Sticking walls against sliding ones in the tow: they read more drag (87 against 64 N, the tank's 72.5 N lies between)
+and an upward force near the weight (1617 against 1053 N). Part of that drag is the invented one above, so the check
+with a known answer decided for sliding; the upward force is the strongest sign that something is still missing.
 
 ## Limits
 
 - Pressure only, no friction, no hull motion (no sinkage or trim of its own), flat incoming water, no fins.
 - The tank edges soak up waves in "sponge" layers. At 6 kn the waves are about 6 m long, so the layers must be metres
   wide; with 1 to 2.5 m they bounced back.
+- The fine stripes in the picture from above are numerical noise, not ripples.
 - Halving the cell size costs about 16 times the work (8 times the cells, twice the steps).
 
 ## Faults met while building it (2026-12-14)
@@ -79,6 +105,15 @@ How to read it:
 | Buoyancy 727 N of 1813 N at rest | hull above the waterline read the water below it and was sucked down | no suction above the still level |
 | Empty tank at 6 kn grew waves out of nothing after 2 s | surface cells unstable with little damping and long steps | Smagorinsky 0.25, flow 0.05 cell per step |
 
-The last fix is damping, not a cure: the surface treatment is the weak part. Ideas not tried: a fuller reconstruction
-of the populations at the surface, a collision rule that stays stable with less damping (cumulant), finer cells near
-the hull only, friction from a formula added to the pressure drag.
+## Next (not tried)
+
+1. A wave check with a known answer (a body just under the surface, or a standard test hull with measured resistance).
+2. Small cells only where they matter (the author's idea, 2026-12-14): run coarse until settled, split blocks of cells
+   near the hull, the water surface by it and steep pressure, carry on from the coarse flow, repeat down to about
+   1.25 cm. Record the drag at each stage once it has settled (a running mean that has stopped moving): every run is
+   then its own cell-size study. On paper 2.5 cm at the hull needs about 0.5 million cells against 21 million even.
+   Cell sizes go in halves, small cells take more steps, and the joins between sizes are the hard part (waves bounce,
+   water gets lost). No saving or loading of flows.
+3. A collision rule that stays stable with less damping (hybrid or cumulant).
+4. Let the hull float (sink, rise and trim on its own forces).
+5. Friction from a formula added to the pressure drag.
