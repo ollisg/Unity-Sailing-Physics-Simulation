@@ -1,0 +1,11 @@
+GPU FLOW ilca_tank_d16_w60_0 (done)  2026-12-15 10:30
+free=1  every=0.5  width=6  depth=1.6  kn=6  dx=0.05  xmin=-5  xmax=8  air=0.5  sin=2  sout=4  sside=1.5  waveScale=0.15  rise=-1.4  trim=1.86  seconds=6  
+256x120x44 = 1.35 M cells of 5.0 cm; 7408 steps, 6.0 s of water in 25 s (404 million cell updates a second, 4.1x slower than real time)
+drag 74.3 ± 27.9 N   vertical 887 ± 227 N   buoyancy of the mesh at rest 1812 N
+pressure as read 1.2 cells out: drag 48.4 ± 16.8 N   vertical 782 ± 144 N
+hull in cells: 180.6 litres below the water against the mesh's 184.9 litres; 0 % of the wet skin has less than a cell of hull behind it
+water mass change -122.7 kg   max speed 3.71 m/s   surface rms 13.9 mm   (means over the last half)
+fastest cell at the end: x -0.02 y 0.58 z 0.000 m, surface cell, fill 0.50, density-1 0.001, neighbours: 0 water 6 surface 7 air 5 hull
+hull below the still level with no water found beside it 0.7 %; pressure read minus still water's -370 Pa (mean)
+floating: rise -1.4 mm, trim 1.86 deg (bow up); lift 887 N of 1570 N weight, pitch moment 422 Nm
+next pose: rise -18.0 mm, trim 2.33 deg
