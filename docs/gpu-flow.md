@@ -122,6 +122,31 @@ about 6 s. Means over the last half of the stages (`delft_*_summary.csv`):
 - The ILCA's shallow draught is not the cause: with the Delft coarsened to 2 and 2.6 cells of draught (40 and 30 cm) it
   still sinks only 116 to 122 mm.
 
+## The ILCA floated in four boxes of water (2026-12-15)
+
+The ILCA's tank pose is 5.4 mm sinkage (mm down, at the centre of buoyancy about 1.4 mm) and 1.86° bow up at 6 kn.
+Floated freely on 5 cm cells (4 cm where noted), mean of the last half of 10 stages of 6 s (`ilca_float_*`, `ilca_tank_*`):
+
+| Water box (long x wide x deep) | Sinkage mm | Trim, bow up | Drag N |
+|---|---|---|---|
+| 18 x 6 x 2.5 m (the 2026-12-15 `float_slide` runs, sliding walls) | about 22 | 3.0 to 3.5° | about 100 |
+| 13 x 3.2 x 1.6 m, 0.3 m of air | 4.8 | 5.1° | 123 |
+| same, 4 cm cells | 2.8 | 4.9° | 167 |
+| 13 x 3.2 x 2.5 m, 0.5 m of air | 15 | 4.0° | 120 |
+| 13 x 6 x 1.6 m, 0.5 m of air | 21 | 3.9° | 129 |
+
+- Cell size (5 against 4 cm) moves the sinkage by about 2 mm and the trim by 0.2°, less than the stage-to-stage scatter (up to
+  10 mm in sinkage), so sinkage is not spoiled by finer cells the way drag is.
+- The box matters by 10 to 17 mm, about two scatter widths, and neither the width nor the depth alone brings the small
+  box's 5 mm (the 0.3 m of air above the water also differs). The trim stays 1.3 to 3.2° above the tank's in every box.
+- **The real tank** (Day and Nixon 2014, section 3): 76 x 4.6 m, water 2.15 m deep, a 0.48 scale model in fresh water at 15 °C,
+  resistance scaled to full size with the ITTC 1957 friction line at the static wetted area. At full scale that is a box about 9.6 m
+  wide and 4.5 m deep, bigger than every box above, so the small box that happens to give 5 mm is not the real tank. Matching
+  a box to the sinkage would tune the test to the answer and is not done.
+- The model was free in heave, pitch and roll; the tow point sits at the benchmark centre of gravity (lengthwise) and pulls
+  only horizontally; its height is not stated. A tow point above the centre of gravity pitches the bow down: from the
+  hull's static pitch stiffness about 275 N m per degree, so 0.3 m at 110 N is about 0.12° (an estimate, not run).
+
 ## Why the drag and the sinking look wrong (2026-12-15 study)
 
 **The problem is better put for a floating hull.** With the hull held at the tank's pose, "the lift is a third short" is a

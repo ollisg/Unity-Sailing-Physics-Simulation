@@ -89,7 +89,7 @@ Docs: `docs/design-principles.md` (the aims: general physics before a Laser matc
 
 - GPU water solver (`Assets/Experiments/GpuFlow/`, `docs/gpu-flow.md`, skill `boat-gpu-flow`): the author wants it
   developed (2026-12-14). Passes known-answer checks; held at the tank's pose its drag is right (74 N on 3.3 cm cells),
-  but the free ILCA sits 2 cm too low and 1.5° too far bow up (drag about 100 N) while the free Delft Sysser 1 floats
+  but the free ILCA sinks 5 to 22 mm depending on the water box (tank 5 mm) and trims 3 to 5° bow up (tank 1.86°; drag 100 to 170 N) while the free Delft Sysser 1 floats
   within 10 to 30 % of the tank's sinkage and trim, drag within 10 % of the tank at Froude 0.3, 0.4, 0.5 on 15 cm cells; nothing feeds the sim.
 
 ## Working rules
