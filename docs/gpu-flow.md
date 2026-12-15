@@ -371,6 +371,21 @@ water should carry the weight (1575 N) with no pitching moment.
   zero and no multiplier lifts it. Next (author's plan): heel and leeway runs with this factor, written as a hull force table for
   the sim, as the OpenFOAM one is.
 
+## Full width: the whole hull, for heel and leeway (2026-12-15)
+
+The author's plan: heel and leeway runs, corrected with the ILCA factor, become a hull force matrix for the sim. The half model
+cannot do it (it is mirrored at the centre plane, so the flow is symmetric), so `full=1` puts the whole hull (the half and its
+mirror image) in a tank spanning both sides: `width=` is then the half-width, so the cells double. Keys: `heel=` (deg, + starboard
+down, about the rest waterline's centre line; the hull is then raised or lowered so that in still water it displaces what the
+upright one does at the same rise and trim, printed as "heel rise") and `leeway=` (deg, + the bow turned to port, so the hull
+slides to starboard, about a vertical line through the pivot). The report adds side force (+ to starboard), yaw (+ bow to port)
+and roll (+ starboard up) about the pivot. +y is starboard (the bow is at low x).
+
+Check, ILCA held at the 6 kn tank pose, the same box as the half run (2.1 M cells, about twice as slow): over 4 to 8.75 s
+(the run stopped there when the Editor went idle) drag 62 N, lift 971 N, pitch 437 N m; the half model over 6 to 12 s gave 59 N,
+958 N, 308 N m, with a spread of ±30 N, ±200 N. Side force 9 to 12 N, yaw 3 N m, roll -11 to -17 N m where a straight upright
+hull has none: the error to take off leeway runs (as the OpenFOAM table does with its zero run).
+
 ## Speed
 
 On an M1 Max: 160 to 420 million cell updates a second. The spread was not looked into (the slowest runs came after a

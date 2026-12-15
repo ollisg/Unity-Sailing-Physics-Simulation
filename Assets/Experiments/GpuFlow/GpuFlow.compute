@@ -23,6 +23,7 @@
 #define THREADS [numthreads(8, 8, 4)]
 
 int4 _Dim;                // nx, ny, nz, index of the cell layer whose centres are on the still water level
+int _Full;                // 1: the tank spans both sides of the hull (no centre plane); its near side is a far side too
 int _N;
 float4 _Flow;             // inflow speed, gravity, relaxation time of the fluid, Smagorinsky constant squared
 float4 _Sponge;           // widths (cells): inlet, outlet, far side; strength
@@ -79,8 +80,8 @@ float StreamDev(int i, float rho, float3 u)
     return FeqDev(i, rho, u) - 1.5 * W[i] * E[i].z * rho * _Flow.y;
 }
 
-// the cell at p: -1 past the inlet or outlet, -2 above the box; mirrored at y = 0 (the hull's centre plane), the far
-// side and the bottom. i is turned into the direction to read there.
+// the cell at p: -1 past the inlet or outlet, -2 above the box; mirrored at y = 0 (the hull's centre plane, or with _Full
+// the near side, a slip wall), the far side and the bottom. i is turned into the direction to read there.
 int Neighbour(int3 p, inout int i)
 {
     if (p.z >= _Dim.z) return -2;
@@ -97,6 +98,7 @@ float SpongeAt(int3 p)
     if (_Sponge.x > 0) s = max(s, saturate(1.0 - p.x / _Sponge.x));
     if (_Sponge.y > 0) s = max(s, saturate(1.0 - (_Dim.x - 1 - p.x) / _Sponge.y));
     if (_Sponge.z > 0) s = max(s, saturate(1.0 - (_Dim.y - 1 - p.y) / _Sponge.z));
+    if (_Full != 0 && _Sponge.z > 0) s = max(s, saturate(1.0 - p.y / _Sponge.z));
     return s * s * _Sponge.w;
 }
 

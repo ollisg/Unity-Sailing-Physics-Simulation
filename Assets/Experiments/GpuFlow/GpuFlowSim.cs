@@ -7,8 +7,8 @@ using UnityEngine;
 
 /// <summary>
 /// Experiment: a lattice Boltzmann water tank on the graphics chip (GpuFlow.compute), a hull held still in it and the
-/// water flowing past along +x, as in the OpenFOAM cases (tools/openfoam): half model, bow at low x, z up from the still
-/// water level, y = 0 the hull's centre plane. Not part of the sailing sim (docs/gpu-flow.md).
+/// water flowing past along +x, as in the OpenFOAM cases (tools/openfoam): half model (or whole with Full), bow at low x, z up
+/// from the still water level, y = 0 the hull's centre plane. Not part of the sailing sim (docs/gpu-flow.md).
 /// </summary>
 public sealed class GpuFlowSim : IDisposable
 {
@@ -17,6 +17,13 @@ public sealed class GpuFlowSim : IDisposable
 
     public readonly int Nx, Ny, Nz, Kw, N;
     public readonly float Dx, Dt, Speed, X0, Z0;
+    // Full (2026-12-15): the whole hull in a tank across both sides, y from Y0 = -width to +width (+y = starboard, the bow at
+    // low x), so heel and leeway are possible. Otherwise the half model: y from 0, mirrored at the centre plane.
+    public readonly bool Full;
+    public readonly float Y0;
+    float Halves => Full ? 1f : 2f;
+    float Yc(int j) => Y0 + (j + 0.5f) * Dx;                                  // cell centre across the tank
+    float Gy(float y) => (Full ? y - Y0 : Mathf.Abs(y)) / Dx;                 // across the tank in cells, from the edge
     public readonly int SolidCells, BoundaryCells;
     public int Steps { get; private set; }
     public float Time => Steps * Dt;
@@ -45,6 +52,7 @@ public sealed class GpuFlowSim : IDisposable
         public Vector3 spongeMetres;      // inlet, outlet, far side
         public float spongeStrength;
         public float slip, blocky;
+        public bool full;
     }
 
     public float VoxelVolume;               // m3 of hull cells below the still level (both halves)
@@ -61,7 +69,9 @@ public sealed class GpuFlowSim : IDisposable
         // the step: the flow crosses latticeSpeed of a cell (still water: as if at 3 m/s)
         Dt = s.latticeSpeed * Dx / Mathf.Max(s.speed, 3f);
         Nx = Mathf.RoundToInt((s.xMax - s.xMin) / Dx / 8f) * 8;
-        Ny = Mathf.RoundToInt(s.width / Dx / 8f) * 8;
+        Full = s.full;
+        Ny = Mathf.RoundToInt((Full ? 2f : 1f) * s.width / Dx / 8f) * 8;
+        Y0 = Full ? -0.5f * Ny * Dx : 0f;
         Kw = Mathf.RoundToInt(s.depth / Dx);
         Nz = Mathf.CeilToInt((Kw + 1 + s.air / Dx) / 4f) * 4;
         N = Nx * Ny * Nz;
@@ -102,7 +112,7 @@ public sealed class GpuFlowSim : IDisposable
         BoundaryCells = q.Count / 19;
         for (int k = 0; k <= Kw; k++)                           // the layer at k = Kw is cut by the water level
             for (int c = Nx * Ny * k; c < Nx * Ny * (k + 1); c++)
-                if (flags[c] == Solid) VoxelVolume += (k < Kw ? 2f : 1f) * Dx * Dx * Dx;
+                if (flags[c] == Solid) VoxelVolume += Halves * (k < Kw ? 1f : 0.5f) * Dx * Dx * Dx;
         ThinShare = UnbackedShare(flags);
 
         for (int b = 0; b < 2; b++)
@@ -130,6 +140,7 @@ public sealed class GpuFlowSim : IDisposable
 
         float nu = 1.14e-6f * Dt / (Dx * Dx);          // water, 15 C, in lattice units
         _cs.SetInts("_Dim", Nx, Ny, Nz, Kw);
+        _cs.SetInt("_Full", Full ? 1 : 0);
         _cs.SetInt("_N", N);
         _cs.SetFloat("_Slip", s.slip);
         _cs.SetFloat("_Blocky", s.blocky);
@@ -219,6 +230,7 @@ public sealed class GpuFlowSim : IDisposable
         public Vector3 near;           // the same with the pressure simply as read 1.2 cells out
         public float[] binFx, binFz;   // the pressure force on each 0.25 m of the hull's length (N)
         public float moment;           // bow-up pitching moment of the pressure about Pivot (Nm)
+        public float yaw, roll;        // full width only, about Pivot (Nm): yaw + turns the bow to port, roll + lifts the starboard side
         public double waterMass;       // kg in the half tank
         public float maxSpeed;         // m/s
         public string fastest;         // where that cell is and what is round it
@@ -237,7 +249,7 @@ public sealed class GpuFlowSim : IDisposable
         var st = new State();
         float toPascal = WaterDensity * (Dx / Dt) * (Dx / Dt) / 3f;
         var bx = new double[Bins]; var bz = new double[Bins];
-        double fx = 0, fy = 0, fz = 0, sx = 0, sz = 0, moment = 0, dryArea = 0, wetArea = 0, error = 0;
+        double fx = 0, fy = 0, fz = 0, sx = 0, sy = 0, sz = 0, moment = 0, yaw = 0, roll = 0, dryArea = 0, wetArea = 0, error = 0;
         foreach (var t in _tris)
         {
             Vector3 cross = Vector3.Cross(t[1] - t[0], t[2] - t[0]);
@@ -256,18 +268,23 @@ public sealed class GpuFlowSim : IDisposable
                         if (!Sample(p, n, 1.2f * Dx, toPascal, out float pressure, out bool air)) { if (p.z < 0f) dryArea += piece; continue; }
                         float atSkin = Sample(p, n, 2.4f * Dx, toPascal, out float farther, out _) ? 2f * pressure - farther : pressure;
                         if ((p.z > 0f || air) && atSkin < 0f) atSkin = 0f;
-                        sx -= atSkin * piece * n.x; sz -= atSkin * piece * n.z;
+                        sx -= atSkin * piece * n.x; sy -= atSkin * piece * n.y; sz -= atSkin * piece * n.z;
                         int bin = Mathf.Clamp(Mathf.FloorToInt((p.x + 2.75f) / 0.25f), 0, Bins - 1);
-                        bx[bin] -= 2 * atSkin * piece * n.x; bz[bin] -= 2 * atSkin * piece * n.z;
-                        moment -= atSkin * piece * ((p.z - Pivot.z) * n.x - (p.x - Pivot.x) * n.z);
+                        bx[bin] -= Halves * atSkin * piece * n.x; bz[bin] -= Halves * atSkin * piece * n.z;
+                        Vector3 r = p - Pivot, push = -atSkin * piece * n;
+                        moment -= atSkin * piece * (r.z * n.x - r.x * n.z);
+                        yaw += r.x * push.y - r.y * push.x;
+                        roll += r.y * push.z - r.z * push.y;
                         if (p.z < 0f) { wetArea += piece; error += (pressure + WaterDensity * Gravity * p.z) * piece; }
                         double f = -pressure * piece;
                         fx += f * n.x; fy += f * n.y; fz += f * n.z;
                     }
         }
-        st.near = new Vector3((float)(2 * fx), 0f, (float)(2 * fz));    // the mirrored half: y cancels
-        st.force = new Vector3((float)(2 * sx), 0f, (float)(2 * sz));
-        st.moment = (float)(2 * moment);
+        // the mirrored half: y, yaw and roll cancel
+        st.near = new Vector3((float)(Halves * fx), Full ? (float)fy : 0f, (float)(Halves * fz));
+        st.force = new Vector3((float)(Halves * sx), Full ? (float)sy : 0f, (float)(Halves * sz));
+        st.moment = (float)(Halves * moment);
+        st.yaw = Full ? (float)yaw : 0f; st.roll = Full ? (float)roll : 0f;
         st.binFx = System.Array.ConvertAll(bx, v => (float)v);
         st.binFz = System.Array.ConvertAll(bz, v => (float)v);
         st.drySharePercent = (float)(100 * dryArea / System.Math.Max(dryArea + wetArea, 1e-9));
@@ -309,8 +326,8 @@ public sealed class GpuFlowSim : IDisposable
                     if (p.z >= 0f) continue;
                     wet += piece;
                     Vector3 inside = p - n * Dx;
-                    int i = Mathf.FloorToInt((inside.x - X0) / Dx), j = Mathf.FloorToInt(Mathf.Abs(inside.y) / Dx), k = Mathf.FloorToInt((inside.z - Z0) / Dx);
-                    if (i >= 0 && i < Nx && j < Ny && k >= 0 && k < Nz && flags[i + Nx * (j + Ny * k)] == Solid) continue;
+                    int i = Mathf.FloorToInt((inside.x - X0) / Dx), j = Mathf.FloorToInt(Gy(inside.y)), k = Mathf.FloorToInt((inside.z - Z0) / Dx);
+                    if (i >= 0 && i < Nx && j >= 0 && j < Ny && k >= 0 && k < Nz && flags[i + Nx * (j + Ny * k)] == Solid) continue;
                     thin += piece;
                 }
         }
@@ -329,7 +346,7 @@ public sealed class GpuFlowSim : IDisposable
         Vector4 v = _velData[c];
         return string.Format(CultureInfo.InvariantCulture,
             "x {0:F2} y {1:F2} z {2:F3} m, {3} cell, fill {4:F2}, density-1 {5:F3}, neighbours: {6} water {7} surface {8} air {9} hull",
-            X0 + (i + 0.5f) * Dx, (j + 0.5f) * Dx, Z0 + (k + 0.5f) * Dx, _flagData[c] == Fluid ? "water" : "surface",
+            X0 + (i + 0.5f) * Dx, Yc(j), Z0 + (k + 0.5f) * Dx, _flagData[c] == Fluid ? "water" : "surface",
             _massData[c] / (1f + v.w), v.w, count[0], count[1], count[2], count[3]);
     }
 
@@ -337,13 +354,13 @@ public sealed class GpuFlowSim : IDisposable
     {
         air = false;
         Vector3 s = point + normal * away;
-        float gx = (s.x - X0) / Dx - 0.5f, gy = Mathf.Abs(s.y) / Dx - 0.5f, gz = (s.z - Z0) / Dx - 0.5f;
+        float gx = (s.x - X0) / Dx - 0.5f, gy = Gy(s.y) - 0.5f, gz = (s.z - Z0) / Dx - 0.5f;
         int i0 = Mathf.FloorToInt(gx), j0 = Mathf.FloorToInt(gy), k0 = Mathf.FloorToInt(gz);
         float sum = 0f, weight = 0f;
         for (int d = 0; d < 8; d++)
         {
-            int i = i0 + (d & 1), j = Mathf.Max(j0 + ((d >> 1) & 1), 0), k = k0 + ((d >> 2) & 1);
-            if (i < 0 || i >= Nx || j >= Ny || k < 0 || k >= Nz) continue;
+            int i = i0 + (d & 1), j = Full ? j0 + ((d >> 1) & 1) : Mathf.Max(j0 + ((d >> 1) & 1), 0), k = k0 + ((d >> 2) & 1);
+            if (i < 0 || i >= Nx || j < 0 || j >= Ny || k < 0 || k >= Nz) continue;
             int c = i + Nx * (j + Ny * k);
             uint type = _flagData[c];
             if (type == Gas) air = true;
@@ -367,13 +384,14 @@ public sealed class GpuFlowSim : IDisposable
     /// <summary>Water height, speed and pressure from another run's last Read, on this run's cells.</summary>
     void TakeOver(GpuFlowSim o, float g, uint[] flags, float[] mass, Vector4[] start)
     {
+        if (o.Full != Full) throw new Exception("from=last needs the same full= as the run before");
         float[] h = o.SurfaceHeights();
         float oldPascal = WaterDensity * (o.Dx / o.Dt) * (o.Dx / o.Dt) / 3f, newPascal = WaterDensity * (Dx / Dt) * (Dx / Dt) / 3f;
         for (int j = 0; j < Ny; j++)
             for (int i = 0; i < Nx; i++)
             {
-                float x = X0 + (i + 0.5f) * Dx, y = (j + 0.5f) * Dx;
-                float gx = (x - o.X0) / o.Dx - 0.5f, gy = y / o.Dx - 0.5f;
+                float x = X0 + (i + 0.5f) * Dx, y = Yc(j);
+                float gx = (x - o.X0) / o.Dx - 0.5f, gy = o.Gy(y) - 0.5f;
                 int i0 = Mathf.FloorToInt(gx), j0 = Mathf.FloorToInt(gy);
                 float sum = 0f, weight = 0f;
                 for (int d = 0; d < 4; d++)
@@ -404,7 +422,7 @@ public sealed class GpuFlowSim : IDisposable
     // speed (m/s) and pressure over still water's (Pa) at a point, from the water cells round it
     void Flow(float x, float y, float z, float toPascal, out Vector3 v, out float extra)
     {
-        float gx = (x - X0) / Dx - 0.5f, gy = y / Dx - 0.5f, gz = (z - Z0) / Dx - 0.5f;
+        float gx = (x - X0) / Dx - 0.5f, gy = Gy(y) - 0.5f, gz = (z - Z0) / Dx - 0.5f;
         int i0 = Mathf.FloorToInt(gx), j0 = Mathf.FloorToInt(gy), k0 = Mathf.FloorToInt(gz);
         v = Vector3.zero; extra = 0f;
         float weight = 0f, toSpeed = Dx / Dt;
@@ -479,7 +497,7 @@ public sealed class GpuFlowSim : IDisposable
     public static float SpeedFactor(float froude, float slenderness) =>
         SpeedA * Mathf.Exp(SpeedB * Mathf.Max(0f, slenderness - SpeedLam0) * (froude - SpeedFn0));
 
-    public static void Buoyancy(Vector3[][] tris, out float force, out float x)
+    public static void Buoyancy(Vector3[][] tris, out float force, out float x, bool whole = false)
     {
         double v = 0, m = 0;
         var poly = new List<Vector3>(4);
@@ -499,13 +517,13 @@ public sealed class GpuFlowSim : IDisposable
                 m += dv * (poly[0].x + poly[k].x + poly[k + 1].x) / 4f;
             }
         }
-        force = (float)(2 * v) * WaterDensity * Gravity;
+        force = (float)((whole ? 1 : 2) * v) * WaterDensity * Gravity;
         x = (float)(m / v);
     }
 
     // ---------------------------------------------------------------- the hull in the cells
 
-    /// <summary>Cells whose centre is inside the half hull become solid (ray towards +y; the hull is open at y = 0).</summary>
+    /// <summary>Cells whose centre is inside the hull become solid (ray towards +y; the half hull is open at y = 0).</summary>
     int Voxelise(uint[] flags, float[] mass)
     {
         Bounds(out Vector3 lo, out Vector3 hi);
@@ -517,15 +535,15 @@ public sealed class GpuFlowSim : IDisposable
             for (int i = ia; i <= ib; i++)
             {
                 // one ray per row; a hair off the cell centre so that it does not run along edges
-                var o = new Vector3(X0 + (i + 0.5f) * Dx + 1.3e-4f, -1f, Z0 + (k + 0.5f) * Dx + 0.7e-4f);
+                var o = new Vector3(X0 + (i + 0.5f) * Dx + 1.3e-4f, Y0 - 1f, Z0 + (k + 0.5f) * Dx + 0.7e-4f);
                 hits.Clear();
                 foreach (var t in _tris)
-                    if (Hit(o, Vector3.up, t, out float d) && d - 1f > 0f) hits.Add(d - 1f);
+                    if (Hit(o, Vector3.up, t, out float d) && d > 1f) hits.Add(o.y + d);
                 if (hits.Count == 0) continue;
                 hits.Sort();
                 for (int j = 0; j < Ny; j++)
                 {
-                    float y = (j + 0.5f) * Dx;
+                    float y = Yc(j);
                     int above = 0;
                     foreach (float h in hits) if (h > y) above++;
                     if ((above & 1) == 0) continue;
@@ -544,21 +562,21 @@ public sealed class GpuFlowSim : IDisposable
         if (_tris.Length == 0) return q;
         Bounds(out Vector3 lo, out Vector3 hi);
         int ia = Mathf.Max(0, Mathf.FloorToInt((lo.x - X0) / Dx) - 2), ib = Mathf.Min(Nx - 1, Mathf.CeilToInt((hi.x - X0) / Dx) + 2);
-        int jb = Mathf.Min(Ny - 1, Mathf.CeilToInt(hi.y / Dx) + 2);
+        int ja = Full ? Mathf.Max(0, Mathf.FloorToInt(Gy(lo.y)) - 2) : 0, jb = Mathf.Min(Ny - 1, Mathf.CeilToInt(Full ? Gy(hi.y) : hi.y / Dx) + 2);
         int ka = Mathf.Max(0, Mathf.FloorToInt((lo.z - Z0) / Dx) - 2), kb = Mathf.Min(Nz - 1, Mathf.CeilToInt((hi.z - Z0) / Dx) + 2);
         for (int k = ka; k <= kb; k++)
-            for (int j = 0; j <= jb; j++)
+            for (int j = ja; j <= jb; j++)
                 for (int i = ia; i <= ib; i++)
                 {
                     int c = i + Nx * (j + Ny * k);
                     if (flags[c] == Solid) continue;
                     float[] row = null;
-                    var o = new Vector3(X0 + (i + 0.5f) * Dx, (j + 0.5f) * Dx, Z0 + (k + 0.5f) * Dx);
+                    var o = new Vector3(X0 + (i + 0.5f) * Dx, Yc(j), Z0 + (k + 0.5f) * Dx);
                     for (int d = 1; d < 19; d++)
                     {
                         int si = i - E[d].x, sj = j - E[d].y, sk = k - E[d].z;
-                        if (sj < 0) sj = 0;                                   // mirrored at the centre plane
-                        if (si < 0 || si >= Nx || sj >= Ny || sk < 0 || sk >= Nz) continue;
+                        if (sj < 0 && !Full) sj = 0;                          // mirrored at the centre plane
+                        if (sj < 0 || si < 0 || si >= Nx || sj >= Ny || sk < 0 || sk >= Nz) continue;
                         if (flags[si + Nx * (sj + Ny * sk)] != Solid) continue;
                         if (row == null) { row = new float[19]; for (int a = 0; a < 19; a++) row[a] = 0.5f; }
                         var dir = new Vector3(-E[d].x, -E[d].y, -E[d].z) * Dx;
@@ -642,7 +660,7 @@ public sealed class GpuFlowSim : IDisposable
     {
         var h = SurfaceHeights();
         var sb = new System.Text.StringBuilder("x_m,surface_mm,surface_layer_fill,surface_layer_ux,surface_layer_uz,mid_depth_ux,mid_depth_rho_minus_still\n");
-        int j = Ny / 2;
+        int j = Full ? 3 * Ny / 4 : Ny / 2;          // the same line, half way to the starboard edge
         float toSpeed = Dx / Dt, g = Gravity * Dt * Dt / Dx;
         for (int i = 0; i < Nx; i++)
         {
@@ -662,8 +680,9 @@ public sealed class GpuFlowSim : IDisposable
     public void SetVent(float xFrom, float xTo, float yTo, float zFrom)
     {
         int i0 = Mathf.Max(0, Mathf.CeilToInt((xFrom - X0) / Dx - 0.5f)), i1 = Mathf.Min(Nx - 1, Mathf.FloorToInt((xTo - X0) / Dx - 0.5f));
-        int j1 = Mathf.Min(Ny - 1, Mathf.FloorToInt(yTo / Dx - 0.5f)), k0 = Mathf.Max(0, Mathf.CeilToInt((zFrom - Z0) / Dx - 0.5f));
-        _cs.SetInts("_VentLo", i0, 0, k0, 0);
+        int j0 = Full ? Mathf.Max(0, Mathf.CeilToInt(Gy(-yTo) - 0.5f)) : 0;
+        int j1 = Mathf.Min(Ny - 1, Mathf.FloorToInt((Full ? Gy(yTo) : yTo / Dx) - 0.5f)), k0 = Mathf.Max(0, Mathf.CeilToInt((zFrom - Z0) / Dx - 0.5f));
+        _cs.SetInts("_VentLo", i0, j0, k0, 0);
         _cs.SetInts("_VentHi", i1, j1, Nz - 1, 0);
     }
 
@@ -676,7 +695,7 @@ public sealed class GpuFlowSim : IDisposable
         var sb = new System.Text.StringBuilder("y_m,x_m,hull_bottom_mm,hull_top_mm,water_under_hull_top_mm,pressure_under_hull_pa,still_water_pa,extra_pa,speed_under_hull_ms,cell_under_hull\n");
         foreach (float y in ys)
         {
-            int j = Mathf.Clamp(Mathf.FloorToInt(y / Dx), 0, Ny - 1);
+            int j = Mathf.Clamp(Mathf.FloorToInt(Gy(y)), 0, Ny - 1);
             for (int i = 0; i < Nx; i++)
             {
                 float x = X0 + (i + 0.5f) * Dx;
@@ -731,7 +750,7 @@ public sealed class GpuFlowSim : IDisposable
             for (int k = 1; k < poly.Count - 1; k++)
                 v += Vector3.Dot(poly[0], Vector3.Cross(poly[k], poly[k + 1])) / 6f;
         }
-        return (float)(2 * v) * WaterDensity * Gravity;
+        return (float)(Halves * v) * WaterDensity * Gravity;
     }
 
     // ---------------------------------------------------------------- pictures and files
@@ -768,7 +787,7 @@ public sealed class GpuFlowSim : IDisposable
         for (int k = 0; k < Nz; k++)
             for (int i = 0; i < Nx; i++)
             {
-                int c = i + Nx * Ny * k;
+                int c = i + Nx * ((Full ? Ny / 2 : 0) + Ny * k);
                 uint type = _flagData[c];
                 Color col = Color.black;
                 if (type == Solid) col = Color.grey;
