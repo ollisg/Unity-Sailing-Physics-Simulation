@@ -1,0 +1,12 @@
+GPU FLOW held_ilca_4.5kn (done)  2026-12-15 17:38
+free=1  hold=1  rest=Assets/Experiments/GpuFlow/Hulls/ilca_rest.stl  kn=4.5  rise=-13.2  trim=0.29  dx=0.05  seconds=12  every=0.25  xmin=-5  xmax=8  sout=4  width=4  depth=2  air=0.4  sin=2  sside=1.5  waveScale=0.15  
+256x80x52 = 1.06 M cells of 5.0 cm; 14400 steps, 12.0 s of water in 38 s (399 million cell updates a second, 3.2x slower than real time)
+cell 5.0 cm = 1.32 % of the 3.79 m waterline: cell factor x0.775; Froude 0.380, Lwl/volume^(1/3) 6.98: speed factor x4.546; corrected drag 7.2 N
+drag 2.0 ± 17.0 N   vertical 1693 ± 140 N   buoyancy of the mesh at rest 1986 N
+pressure as read 1.2 cells out: drag 0.9 ± 10.8 N   vertical 1617 ± 98 N
+hull in cells: 201.1 litres below the water against the mesh's 202.7 litres; 0 % of the wet skin has less than a cell of hull behind it
+water mass change -33.4 kg   max speed 2.71 m/s   surface rms 7.3 mm   (means over the last half)
+fastest cell at the end: x 0.28 y 0.48 z -0.050 m, surface cell, fill 1.00, density-1 0.004, neighbours: 0 water 7 surface 2 air 9 hull
+hull below the still level with no water found beside it 0.5 %; pressure read minus still water's -100 Pa (mean)
+floating: rise -13.2 mm, trim 0.29 deg (bow up); lift 1693 N of 1575 N weight, pitch moment -39 Nm (with the tow 0.00 m up, drag 2 N)
+held at this pose (hold=1): lift and moment are what the water gives here
