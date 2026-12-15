@@ -1,0 +1,11 @@
+GPU FLOW ilca_box11_tow0_0 (done)  2026-12-15 10:45
+free=1  every=0.5  towz=0  kn=6  dx=0.054  xmin=-5  xmax=7  width=4.8  depth=4.48  air=0.5  sin=2  sout=4  sside=0  waveScale=0.15  rise=-1.4  trim=1.86  seconds=6  
+224x88x96 = 1.89 M cells of 5.4 cm; 6860 steps, 6.0 s of water in 36 s (356 million cell updates a second, 6.1x slower than real time)
+drag 48.4 ± 17.6 N   vertical 732 ± 144 N   buoyancy of the mesh at rest 1812 N
+pressure as read 1.2 cells out: drag 27.1 ± 11.1 N   vertical 645 ± 102 N
+hull in cells: 185.8 litres below the water against the mesh's 184.9 litres; 0 % of the wet skin has less than a cell of hull behind it
+water mass change -181.4 kg   max speed 3.81 m/s   surface rms 18.2 mm   (means over the last half)
+fastest cell at the end: x 1.78 y 0.19 z -0.108 m, water cell, fill 1.00, density-1 0.000, neighbours: 13 water 0 surface 0 air 5 hull
+hull below the still level with no water found beside it 0.9 %; pressure read minus still water's -425 Pa (mean)
+floating: rise -1.4 mm, trim 1.86 deg (bow up); lift 732 N of 1570 N weight, pitch moment 587 Nm (with the tow 0.00 m up, drag 48 N)
+next pose: rise -20.9 mm, trim 2.60 deg

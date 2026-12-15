@@ -1,0 +1,11 @@
+GPU FLOW ilca_cg60_10 (done)  2026-12-15 11:12
+free=1  every=0.5  cgfwd=0.6  kn=6  dx=0.05  xmin=-5  xmax=8  width=3.2  depth=1.6  air=0.3  sin=2  sout=4  sside=1.5  waveScale=0.15  from=last  seconds=6  
+256x64x40 = 0.66 M cells of 5.0 cm; 7408 steps, 6.0 s of water in 13 s (380 million cell updates a second, 2.1x slower than real time)
+drag 138.5 ± 26.5 N   vertical 1627 ± 145 N   buoyancy of the mesh at rest 2978 N
+pressure as read 1.2 cells out: drag 99.1 ± 16.6 N   vertical 1646 ± 90 N
+hull in cells: 307.1 litres below the water against the mesh's 303.9 litres; 0 % of the wet skin has less than a cell of hull behind it
+water mass change -29.7 kg   max speed 4.48 m/s   surface rms 22.5 mm   (means over the last half)
+fastest cell at the end: x -0.82 y 0.58 z 0.250 m, surface cell, fill 0.57, density-1 0.000, neighbours: 0 water 1 surface 13 air 4 hull
+hull below the still level with no water found beside it 1.0 %; pressure read minus still water's -389 Pa (mean)
+floating: rise -43.2 mm, trim 0.59 deg (bow up); lift 1627 N of 1570 N weight, pitch moment 13 Nm (with the tow 0.00 m up, drag 139 N)
+next pose: rise -41.6 mm, trim 0.68 deg

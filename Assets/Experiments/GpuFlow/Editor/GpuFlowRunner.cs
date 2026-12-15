@@ -134,7 +134,7 @@ public static class GpuFlowRunner
             spongeStrength = Number("sponge", 0.1f), slip = Number("slip", 1f), blocky = Number("blocky", 0f)
         };
         _sim = new GpuFlowSim(shader, setup, hull, c.ContainsKey("from") ? _previous : null);
-        _sim.Pivot = new Vector3(_cgX, 0f, 0f);
+        _sim.Pivot = new Vector3(_cgX - Number("cgfwd", 0f), 0f, 0f);      // cgfwd: the centre of mass this far forward of the rest buoyancy (m), a diagnostic
         _total = Mathf.CeilToInt(Number("seconds", 10f) / _sim.Dt);
         _every = Mathf.Max(1, Mathf.RoundToInt(Number("every", 0.25f) / _sim.Dt));
         _nextRead = 0;
@@ -193,14 +193,17 @@ public static class GpuFlowRunner
 
     // the next pose: where the water's lift would carry the weight with no pitching moment, taking the change of
     // buoyancy with sinkage and trim as the stiffness
-    static string Float(float up, float moment)
+    static string Float(float up, float moment, float drag)
     {
+        // a horizontal tow at towz metres above the waterline pulls forward with the hull's drag: a bow-down moment (no friction)
+        float towz = Number("towz", 0f);
+        moment -= drag * towz;
         float weight = Number("weight", _case.ContainsKey("rest") ? _restForce : 1570f);
         var rest = GpuFlowSim.ReadStl(Path.Combine(Root, RestPath));
         void Still(float rise, float trim, out float force, out float bowUp)
         {
             GpuFlowSim.Buoyancy(Posed(rest, rise, trim), out force, out float x);
-            bowUp = -(x - _cgX) * force;
+            bowUp = -(x - (_cgX - Number("cgfwd", 0f))) * force;
         }
         Still(_rise, _trim, out float f0, out float m0);
         float stepRise = Number("steprise", 0.005f), stepTrim = Number("steptrim", 0.25f);      // the probe steps for the stiffness
@@ -212,7 +215,7 @@ public static class GpuFlowRunner
         float dRise = Mathf.Clamp(0.8f * (ef * d - b * em) / det, -maxRise, maxRise);
         float dTrim = Mathf.Clamp(0.8f * (a * em - ef * c) / det, -maxTrim, maxTrim);
         string text = $"floating: rise {_rise * 1000:F1} mm, trim {_trim:F2} deg (bow up); lift {up:F0} N of {weight:F0} N weight, " +
-                      $"pitch moment {moment:F0} Nm\n";
+                      $"pitch moment {moment:F0} Nm (with the tow {towz:F2} m up, drag {drag:F0} N)\n";
         if (Number("update", 1f) > 0f)
         {
             _rise += dRise; _trim += dTrim;
@@ -267,7 +270,7 @@ public static class GpuFlowRunner
             report.AppendLine($"hull below the still level with no water found beside it {last.drySharePercent:F1} %; " +
                               $"pressure read minus still water's {last.pressureErrorPa:F0} Pa (mean)");
         }
-        if (Number("free", 0f) > 0f) report.Append(Float(mean[2], mean[9]));
+        if (Number("free", 0f) > 0f) report.Append(Float(mean[2], mean[9], mean[1]));
         File.WriteAllText(Path.Combine(Dir, _case["name"] + "_report.txt"), report.ToString());
         Pictures();
         File.WriteAllText(Path.Combine(Dir, _case["name"] + "_profile.csv"), _sim.Profile());
