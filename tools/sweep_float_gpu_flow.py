@@ -32,8 +32,8 @@ def main():
             name = f'{tag}_{kn:g}kn_{cm:g}cm'
             subprocess.run([sys.executable, os.path.join(ROOT, 'tools', 'float_gpu_flow.py'), name,
                             'rest=Assets/Experiments/GpuFlow/Hulls/ilca_rest.stl', f'kn={kn}', f'rise={rise:.1f}', f'trim={trim}',
-                            f'dx={cm / 100}', f'stages={stages}', f'first={seconds}', f'seconds={seconds}', 'xmin=-5', 'xmax=8',
-                            'width=4', 'depth=2', 'air=0.4', 'sin=2', 'sout=4', 'sside=1.5', 'waveScale=0.15'], stdout=subprocess.DEVNULL)
+                            f'dx={cm / 100}', f'stages={stages}', f'first={seconds}', f'seconds={seconds}', 'xmin=-5', 'xmax=8' if kn <= 6.5 else 'xmax=14',
+                            'width=4', 'depth=2', 'air=0.4', 'sin=2', 'sout=4' if kn <= 6.5 else 'sout=6', 'sside=1.5', 'waveScale=0.15'], stdout=subprocess.DEVNULL)
             rows = list(csv.DictReader(open(os.path.join(OUT, name + '_summary.csv'))))
             half = rows[len(rows) // 2:]
             d = [float(r['drag_n']) for r in half]

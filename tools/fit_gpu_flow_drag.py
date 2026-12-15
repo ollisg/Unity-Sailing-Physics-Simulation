@@ -41,7 +41,7 @@ def cases():
 
 
 NOISY = 0.5     # stage-to-stage scatter over the mean drag: above it the drag is not measured and the case is left out
-NOT_FITTED = ('ILCA 7 5 kn', 'ILCA 7 7 kn')     # the floated ILCA trims 0.6 deg (tank 0.0) and 7.2 deg: a pose error, not a cell-size one
+NOT_FITTED = ('ILCA 7 5 kn', 'ILCA 7 7 kn', 'ILCA 7 9 kn')     # the floated ILCA trims 0.6 deg (tank 0.0), 7.2 and 7 deg (3.2): a pose error, not a cell-size one
 
 
 def main():
