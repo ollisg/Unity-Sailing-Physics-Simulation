@@ -29,6 +29,8 @@ keeps the hull at a given pose: only for the data set at a tank's measured poses
 - Float a hull (verified 2026-12-15): `python3 tools/float_gpu_flow.py TAG rest=hull.stl kn=... rise=MM trim=DEG dx=0.2
   stages=12 ...` (example and keys at the top of the tool; Delft at 20 cm needs 0.57 million cells). The weight is the mesh's
   buoyancy at rest unless `weight=` is given. It keeps a summary CSV and the first and last stage's files.
+- Keep the Unity Editor in front while it runs: in the background macOS slows it about tenfold (2026-12-15: 77 s against over
+  10 min for one 12 s case). A script reload drops the run in hand; if status.txt stops moving, look at the GPU Flow window.
 - Whole hull (2026-12-15): `full=1` (the half and its mirror, tank across both sides, `width=` the half-width, cells x2, about 2x
   slower), then `heel=` (+ starboard down) and `leeway=` (+ slides to starboard); reports side force, yaw, roll. `docs/gpu-flow.md`.
 - Keys for tow and mass (2026-12-15): `towz=` (m, horizontal tow at that height above the waterline, no friction), `towdeg=` and `towx=` (a line angled down from a point that far forward of the pivot; 2026-12-15), `cgfwd=` (m,

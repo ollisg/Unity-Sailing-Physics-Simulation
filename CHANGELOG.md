@@ -7,6 +7,8 @@ Modelling and benchmark changes, in the order they were made. Repository houseke
 - `full=1` drops the centre-plane mirror: the whole hull in a tank across both sides, with `heel=` and `leeway=` and side force,
   yaw and roll in the report. Upright at 6 kn it gives the half model's drag and lift within their spread; side force 9 to 12 N
   where there should be none. For the hull force matrix (author's plan). `docs/gpu-flow.md`.
+- First leeway 4° and heel 15° runs at 6 kn: signs right; side force and heeled yaw several times OpenFOAM's, heeled side force the
+  other way. Runs are about ten times faster with the Editor in front.
 
 ## 2026-12-15 GPU flow: ILCA held at the tank's poses (experiment, not in the sim)
 
