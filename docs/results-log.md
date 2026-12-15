@@ -5,6 +5,14 @@ headings). How each test works is in [`test-suite.md`](test-suite.md); the curre
 changes are in [`../CHANGELOG.md`](../CHANGELOG.md). Newest entries are not always last: each section keeps the order
 it had. File names are the ones of the time (outputs were in `BuoyancyTests/` until 2026-12-08, now `TestResults/`).
 
+## ILCA hull table: GPU solver against OpenFOAM (2026-12-15, headless)
+
+With `ILCA7_hull_gpu.csv` in place of `ILCA7_hull_cfd.csv`: speed 95.0 % (16/17) against 97.8 % (17/17). Upwind 6 / 9 / 12 / 15 kn
+3.44 / 4.63 / 4.60 / 4.99 kn against 3.60 / 4.83 / 4.86 / 5.25 (Day 3.70 / 4.90 / 5.25 / 5.25); reaches and runs within 0.3 kn.
+Tack comparison 77.6 % against 78.8 %: entry 1.98 m/s (2.05), weather helm 4.25° (3.52°, study 3.3). Hydrostatics, sail aero and
+hydrodynamics identical. The GPU table's heel drag (+25 to +34 N) is about three times OpenFOAM's: the likely cause of the slower
+upwind legs. `docs/gpu-flow.md`.
+
 ## Sail lift at small angles (2026-12-11, offline)
 
 `python3 -B tools/fit_sail_wing.py`. ORC "low lift" mainsail below its maximum-lift angle (Day 2017 Table 1), not used

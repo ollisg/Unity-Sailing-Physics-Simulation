@@ -1,0 +1,14 @@
+GPU FLOW mx_5kn_h0_y4 (done)  2026-12-15 18:53
+free=1  hold=1  full=1  rest=Assets/Experiments/GpuFlow/Hulls/ilca_rest.stl  kn=5  rise=-12.5  trim=0.74  heel=0  leeway=4  dx=0.05  seconds=30  every=0.25  xmin=-5  xmax=8  sout=4  width=4  depth=2  air=0.4  sin=2  sside=1.5  waveScale=0.15  
+256x160x52 = 2.13 M cells of 5.0 cm; 36000 steps, 30.0 s of water in 188 s (409 million cell updates a second, 6.3x slower than real time)
+cell 5.0 cm = 1.32 % of the 3.79 m waterline: cell factor x0.775; Froude 0.422, Lwl/volume^(1/3) 6.98: speed factor x2.522; corrected drag 35.2 N
+ILCA factor from the held tank-pose runs x1.269: drag 22.9 N
+drag 18.0 ± 15.9 N   vertical 1550 ± 148 N   buoyancy of the mesh at rest 2004 N
+whole hull (full=1), heel 0.0 deg, leeway 4.0 deg, heel rise 0.0 mm: side -36.0 ± 33.8 N (+ to starboard)   yaw 41.6 ± 46.7 Nm (+ bow to port)   roll 24.9 ± 30.8 Nm (+ starboard up)   pitch 26 Nm, about x 0.089 m
+pressure as read 1.2 cells out: drag 6.9 ± 10.0 N   vertical 1478 ± 86 N
+hull in cells: 202.6 litres below the water against the mesh's 204.5 litres; 0 % of the wet skin has less than a cell of hull behind it
+water mass change 57.3 kg   max speed 3.02 m/s   surface rms 10.9 mm   (means over the last half)
+fastest cell at the end: x 0.33 y 0.23 z -0.100 m, surface cell, fill 0.97, density-1 0.001, neighbours: 1 water 10 surface 0 air 7 hull
+hull below the still level with no water found beside it 0.5 %; pressure read minus still water's -189 Pa (mean)
+floating: rise -12.5 mm, trim 0.74 deg (bow up); lift 1550 N of 1575 N weight, pitch moment 26 Nm (with the tow 0.00 m up, drag 18 N)
+held at this pose (hold=1): lift and moment are what the water gives here

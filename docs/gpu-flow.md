@@ -401,6 +401,41 @@ reference, so comparable with `ILCA7_hull_cfd.csv` (OpenFOAM at 5 and 7 kn, hull
   macOS slows the Editor to about a tenth: the same case had reached 8.8 s after 10 minutes. And a script reload in the Editor
   drops the run in hand (`No run yet` in the GPU Flow window): start it again.
 
+## The heel and leeway matrix, and the table the sim uses (2026-12-15)
+
+`python3 tools/matrix_gpu_flow.py mx` (author's request): the whole ILCA held at Day and Nixon's upright pose at 5, 6, 7 kn,
+heel 0 and 15°, leeway 0, 4, 8°, 30 s runs, means of the last 15 s (`mx_matrix.csv`, about 70 min with the Editor in front).
+`python3 tools/make_ilca_gpu_table.py TestResults/gpu_flow/mx_matrix.csv Assets/Resources/HullTables/ILCA7_hull_gpu.csv` takes
+each run less the same speed's upright straight one and multiplies by the ILCA speed factor S(Fn) (fitted on upright drag only;
+using it on side force and yaw too is the author's one-correction-by-speed choice, unchecked). The table (rows the sim reads):
+
+| Speed | Heel | Leeway | Drag added N | Side N to port | Yaw N m bow to port | Roll N m starboard up (raw) |
+|---|---|---|---|---|---|---|
+| 5 kn (S 1.27) | 0 | 4° | +12 | 48 | 39 | |
+| | 0 | 8° | +16 | 43 | 24 | |
+| | 15° | 0 | +26 | 63 | 35 | 420 |
+| | 15° | 4° | +28 | 54 | 110 | 428 |
+| 6 kn (S 0.99) | 0 | 4° | +6 | 49 | -11 | |
+| | 0 | 8° | +14 | 90 | 2 | |
+| | 15° | 0 | +34 | -64 | 128 | 264 |
+| | 15° | 4° | +52 | -16 | 128 | 255 |
+| 7 kn (S 0.82) | 0 | 4° | +1 | 21 | 19 | |
+| | 0 | 8° | +12 | 90 | -3 | |
+| | 15° | 0 | +25 | -78 | 201 | 288 |
+| | 15° | 4° | +36 | -10 | 180 | 325 |
+
+- Spread over time ±30 to ±70 N in side force, ±35 to ±60 N m in yaw: the leeway side force at 4° is the size of the noise, and
+  5 kn gives less at 8° than at 4°. Leeway 8° and heel 15° with leeway 8° were run but the sim reads only these rows.
+- Consistent: heel gives a weather-helm yaw growing with speed (35, 128, 201 N m), a righting roll, and 25 to 34 N more drag.
+  Leeway 8° gives 90 N to port at 6 and 7 kn. The heeled side force changes side between 5 and 6 kn.
+- Against OpenFOAM (`ILCA7_hull_cfd.csv`, same format): leeway side force 2 to 7 times, heeled yaw 4 to 10 times, heel drag
+  about 3 times. Neither is measured.
+
+In the sim (ILCA 7 asset, Hull Force Table = `ILCA7_hull_gpu.csv`; the OpenFOAM one stays beside it as the switch), headless
+2026-12-15: hydrostatics, sail aero, hydrodynamics unchanged (91.9, 94.1, 87.7 %); speed 95.0 % (16/17) against 97.8 % with
+OpenFOAM's: upwind 4 to 6 % slower (12 kn 45° 4.60 kn, -12 %, outside the limit); tack comparison 77.6 % against 78.8 %, weather
+helm before the tack 4.25° against 3.52° (study 3.3 ± 3.0).
+
 ## Speed
 
 On an M1 Max: 160 to 420 million cell updates a second. The spread was not looked into (the slowest runs came after a
