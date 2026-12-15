@@ -27,6 +27,8 @@ public static class GpuFlowRunner
     static float _rise, _trim, _cgX;
     static List<float[]> _bins;
     const string RestHull = "Assets/Experiments/GpuFlow/Hulls/ilca_rest.stl";
+    static string RestPath => _case.TryGetValue("rest", out string p) ? p : RestHull;       // another hull to float: rest=path.stl
+    static float _restForce;                                                                   // its buoyancy at rest: the weight, unless given
     static Dictionary<string, string> _case;
     static List<float[]> _rows;
     static System.Diagnostics.Stopwatch _clock;
@@ -118,8 +120,8 @@ public static class GpuFlowRunner
         foreach (var t in hull) for (int i = 0; i < 3; i++) { t[i].z -= lower; t[i].x += shiftX; }
         if (Number("free", 0f) > 0f)
         {
-            Vector3[][] rest = GpuFlowSim.ReadStl(Path.Combine(Root, RestHull));
-            GpuFlowSim.Buoyancy(rest, out _, out _cgX);              // at rest the centre of mass is over the buoyancy's
+            Vector3[][] rest = GpuFlowSim.ReadStl(Path.Combine(Root, RestPath));
+            GpuFlowSim.Buoyancy(rest, out _restForce, out _cgX);              // at rest the centre of mass is over the buoyancy's
             if (c.ContainsKey("rise")) { _rise = Number("rise", 0f) / 1000f; _trim = Number("trim", 0f); }
             hull = Posed(rest, _rise, _trim);
         }
@@ -193,20 +195,22 @@ public static class GpuFlowRunner
     // buoyancy with sinkage and trim as the stiffness
     static string Float(float up, float moment)
     {
-        float weight = Number("weight", 1570f);
-        var rest = GpuFlowSim.ReadStl(Path.Combine(Root, RestHull));
+        float weight = Number("weight", _case.ContainsKey("rest") ? _restForce : 1570f);
+        var rest = GpuFlowSim.ReadStl(Path.Combine(Root, RestPath));
         void Still(float rise, float trim, out float force, out float bowUp)
         {
             GpuFlowSim.Buoyancy(Posed(rest, rise, trim), out force, out float x);
             bowUp = -(x - _cgX) * force;
         }
         Still(_rise, _trim, out float f0, out float m0);
-        Still(_rise + 0.005f, _trim, out float fr, out float mr);
-        Still(_rise, _trim + 0.25f, out float ft, out float mt);
-        float a = (fr - f0) / 0.005f, b = (ft - f0) / 0.25f, c = (mr - m0) / 0.005f, d = (mt - m0) / 0.25f;
+        float stepRise = Number("steprise", 0.005f), stepTrim = Number("steptrim", 0.25f);      // the probe steps for the stiffness
+        Still(_rise + stepRise, _trim, out float fr, out float mr);
+        Still(_rise, _trim + stepTrim, out float ft, out float mt);
+        float a = (fr - f0) / stepRise, b = (ft - f0) / stepTrim, c = (mr - m0) / stepRise, d = (mt - m0) / stepTrim;
         float det = a * d - b * c, ef = weight - up, em = -moment;
-        float dRise = Mathf.Clamp(0.8f * (ef * d - b * em) / det, -0.025f, 0.025f);
-        float dTrim = Mathf.Clamp(0.8f * (a * em - ef * c) / det, -0.8f, 0.8f);
+        float maxRise = Number("maxrise", 0.025f), maxTrim = Number("maxtrim", 0.8f);
+        float dRise = Mathf.Clamp(0.8f * (ef * d - b * em) / det, -maxRise, maxRise);
+        float dTrim = Mathf.Clamp(0.8f * (a * em - ef * c) / det, -maxTrim, maxTrim);
         string text = $"floating: rise {_rise * 1000:F1} mm, trim {_trim:F2} deg (bow up); lift {up:F0} N of {weight:F0} N weight, " +
                       $"pitch moment {moment:F0} Nm\n";
         if (Number("update", 1f) > 0f)

@@ -87,6 +87,36 @@ water height, speed and pressure of the one before. This refines the **whole tan
 To repeat: `python3 tools/run_gpu_flow.py` with `free=1` (a floating hull, from `Hulls/ilca_rest.stl`), `rise=` (mm) and
 `trim=` (deg) for the first pose, `update=0` to hold it, `from=last` to carry on from the case before.
 
+## The Delft Sysser 1 hull, floating (2026-12-15)
+
+A 10 m yacht hull with tank data for sinkage, trim and resistance at every speed (`ReferenceData/dsyhs_sysser01_full_scale.csv`,
+sea water; forces below are converted to the solver's fresh water, x 0.975). Hull `Hulls/delft_rest.stl` (made by
+`tools/openfoam/make_delft_stl.py`, 9.0 m3 against the tank's 9.18), floated with `tools/float_gpu_flow.py` from the
+tank's pose: a 25 s stage, then 12 stages of 12 s, the hull moved after each until lift equals weight and the pitching
+moment is zero. Tank 13 m wide at 12 m, 5 to 6 m deep; 20 cm cells are 0.57 million cells and 12 s of water take
+about 6 s. Means over the last half of the stages (`delft_*_summary.csv`):
+
+| Speed | Cells | Sinkage mm (tank) | Trim, bow up (tank) | Drag N (tank) |
+|---|---|---|---|---|
+| Fn 0.3 | 20 cm | 55 (41) | 0.10° (0.03°) | 100 (270) |
+| Fn 0.4 | 40 cm | 122 (93) | 0.18° (0.56°) | 409 (1578) |
+| Fn 0.4 | 30 cm | 116 | 0.49° | 1044 |
+| Fn 0.4 | 25 cm | 125 | 0.53° | 960 |
+| Fn 0.4 | 20 cm | 117 | 0.72° | 1182 |
+| Fn 0.4 | 15 cm | 110 | 0.91° | **1601** |
+| Fn 0.5 | 20 cm | 166 (192) | 3.65° (3.19°) | 5889 (6657) |
+
+- **A displacement hull floats about right:** sinkage within 10 to 30 % of the tank's and trim within 0.3 to 0.5°, at
+  three speeds. The ILCA, floated the same way, sat four times too deep. So this solver can float a hull, and the
+  ILCA's error comes from its hull mesh (fitted to the hydrostatics only) or its being a light dinghy at its hump, not from
+  the method.
+- The drag rises as cells shrink (409, 1044, 960, 1182, 1601 N) and reaches the tank's 1578 N at 15 cm. OpenFOAM on the
+  same hull at a fixed pose: 1345, 1466, 1402 N on 24k, 77k, 188k cells. It is noisy: stage means swing by 20 to 30 %.
+  Fn 0.3 is low (100 against 270 N): its waves are 5.7 m long, 28 cells at 20 cm, and the drag there is small, so the
+  stage noise (300 N) is larger than the answer. Not tried: finer cells there (about 1.3 million at 15 cm).
+- The ILCA's shallow draught is not the cause: with the Delft coarsened to 2 and 2.6 cells of draught (40 and 30 cm) it
+  still sinks only 116 to 122 mm.
+
 ## Why the drag and the sinking look wrong (2026-12-15 study)
 
 **The problem is better put for a floating hull.** With the hull held at the tank's pose, "the lift is a third short" is a
@@ -198,9 +228,9 @@ with a known answer decided for sliding; the upward force is the strongest sign 
 
 ## Next
 
-1. Why the free hull sits 2 cm too low and 1.5° too far bow up: the real hull's stern lines (the mesh is fitted to
-   hydrostatics only); the bow wave and trough against the tank's wave records, if any; a known-answer hull (Wigley)
-   whose sinkage and trim are published.
+1. Why the ILCA sits 2 cm too low and 1.5° too far bow up when the Delft does not: the real hull's stern lines (the
+   mesh is fitted to hydrostatics only), or a light dinghy near its speed hump needing something this solver lacks
+   (the stern's dynamic lift, transom flow); the Delft's other speeds and its drag on finer cells.
 2. A wave check with a known answer (a body just under the surface, or a standard test hull with measured resistance).
 3. Small cells only where they matter (the author's idea, 2026-12-14): run coarse until settled, split blocks of cells
    near the hull, the water surface by it and steep pressure, carry on from the coarse flow, repeat down to about

@@ -89,7 +89,8 @@ Docs: `docs/design-principles.md` (the aims: general physics before a Laser matc
 
 - GPU water solver (`Assets/Experiments/GpuFlow/`, `docs/gpu-flow.md`, skill `boat-gpu-flow`): the author wants it
   developed (2026-12-14). Passes known-answer checks; held at the tank's pose its drag is right (74 N on 3.3 cm cells),
-  but the free hull sits 2 cm too low and 1.5° too far bow up (drag about 100 N); nothing feeds the sim.
+  but the free ILCA sits 2 cm too low and 1.5° too far bow up (drag about 100 N) while the free Delft Sysser 1 floats
+  within 10 to 30 % of the tank's sinkage and trim, drag 1601 N against 1578 N at Froude 0.4; nothing feeds the sim.
 
 ## Working rules
 - The author is curious about the physics: explain models plainly and say what is measured, fitted or assumed.

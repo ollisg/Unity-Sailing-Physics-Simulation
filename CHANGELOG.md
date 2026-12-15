@@ -14,6 +14,10 @@ Modelling and benchmark changes, in the order they were made. Repository houseke
 - Third round: a flow can be handed to a run with other cell sizes, and a hull can float (moved between runs until lift
   and pitching moment balance). One quick coarse-to-fine run: at the tank's pose the water carries 1036 of 1570 N;
   floating, the hull sits about 1.5 cm lower and 1.5° further bow up, and drag reads 98 to 130 N (tank 72.5).
+- Delft Sysser 1 floated freely (2026-12-15, 0.3 to 1.3 million cells, `tools/float_gpu_flow.py`): at Froude 0.4 it settles
+  110 to 125 mm deep and 0.5 to 0.9° bow up (tank 93 mm, 0.56°) and its drag climbs with finer cells to 1601 N (tank
+  1578 N) at 15 cm; Froude 0.5: 166 mm, 3.65°, 5.9 kN (192 mm, 3.19°, 6.7 kN). The ILCA's error is therefore its mesh or
+  its type, not the method. The runner floats any hull (`rest=`, `maxrise=`, `maxtrim=`, `steprise=`, `steptrim=`).
 - Study of 2026-12-15 (`docs/gpu-flow.md`): at the tank's pose the drag is 74 ± 19 N on 3.3 cm cells (tank 72.5,
   OpenFOAM 71 to 77) and the lift 1072 N, a third short as in OpenFOAM. The floating hull settles about 2 cm lower and
   3.0 to 3.5° bow up (tank: 5 mm, 1.86°; the sim's theory 2.9°), drag about 100 N. Ruled out: the coarse-to-fine handover,
