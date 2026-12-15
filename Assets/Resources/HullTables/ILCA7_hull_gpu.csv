@@ -1,0 +1,26 @@
+# ILCA 7 hull: pressure forces from the GPU water-flow solver (whole hull, 5 cm cells, held at the tank pose, 30 s runs), corrected. tools/make_ilca_gpu_table.py
+# Upright drag = Day and Nixon (2014) residuary resistance: a calibration. Heel and leeway: GPU solver less its upright run at that speed,
+# times the ILCA speed factor S(Fn) (fitted on upright drag only). Unchecked by any measurement; OpenFOAM (ILCA7_hull_cfd.csv) disagrees.
+# hull_moment_ref_from_bow_m=2.383
+# speed_ms,drag_n
+1.029,0.92
+1.543,3.84
+2.058,13.07
+2.572,38.27
+3.087,72.51
+3.601,101.88
+4.116,115.49
+4.630,132.52
+# attitude,speed_ms,heel_deg,leeway_deg,drag_add_n,side_n,yaw_nm
+attitude,2.572,0,4,12.05,48.20,38.57
+attitude,2.572,0,8,16.24,42.87,23.94
+attitude,2.572,15,0,25.50,63.17,35.11
+attitude,2.572,15,4,27.91,53.91,109.49
+attitude,3.087,0,4,6.26,49.21,-11.33
+attitude,3.087,0,8,14.22,89.48,1.89
+attitude,3.087,15,0,33.80,-63.73,127.81
+attitude,3.087,15,4,52.19,-16.30,127.87
+attitude,3.601,0,4,1.40,20.54,19.17
+attitude,3.601,0,8,11.55,90.32,-2.47
+attitude,3.601,15,0,24.50,-78.03,201.43
+attitude,3.601,15,4,36.21,-9.98,180.27

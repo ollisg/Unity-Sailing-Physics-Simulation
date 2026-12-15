@@ -28,8 +28,9 @@ Docs: `docs/design-principles.md` (the aims: general physics before a Laser matc
   HullBuoyancy -50, BoatIdentity -45 (Awake only), FoilForces -40, Windage -35, HullHydrodynamics -30, HullFaceForces -28, SeabedContact -20,
   RigWaterContact 0, MenuBoatHold 9000 (start menu only), AddedMass 10000 (last). Seabed -300.
 - Hull Force Table (BoatSettings, tick Use Hull Force Table; `Resources/HullTables`): a boat's own forces from OpenFOAM and
-  the tank in place of theory. Delft: drag, lift, pitch against speed. ILCA (2026-12-14, on): upright drag = tank (a
-  calibration), heel and leeway side force, drag and yaw from CFD (unchecked); `openfoam-method.md` §5c.
+  the tank in place of theory. Delft: drag, lift, pitch against speed. ILCA: upright drag = tank (a
+  calibration); heel and leeway side force, drag and yaw from the GPU solver matrix (`ILCA7_hull_gpu.csv`, on since
+  2026-12-15 by the author's request, `gpu-flow.md`) or OpenFOAM (`ILCA7_hull_cfd.csv`, the switch; `openfoam-method.md` §5c). Both unchecked.
 - Hull Model (SimulationSettings): General (default since 2026-12-08, author's choice: from the mesh and thin-ship
   theory, any hull; bow up 1° early at 5 to 7 kn; `hydrodynamics.md` §7) or Tank (Laser tank data, kept for comparison).
 - All-up 167 kg (80 kg sailor, 5 kg clothing). Depowering: sheet, Flat (E / Q), Twist (C / Z). Windage is modelled.
@@ -69,7 +70,8 @@ Docs: `docs/design-principles.md` (the aims: general physics before a Laser matc
   1 all, 2 hydrostatics, 3 sail aero, 4 both buoyancy modes, 5 hydrodynamics, 6 speed, 7 tack, 8 speed variants
   (7 and 8 ungraded), 9 tack comparison with an ILCA 7 study. Probes and held-boat forces have their own menu items.
 - Do not edit files under `Assets/` while in Play. `Logs/Editor.log` holds an access token: do not print it.
-- Baseline grade (within limit), 2026-12-14 headless, ILCA table on (off in brackets): hydrostatics 91.9 % (64/67: Cp,
+- Baseline grade (within limit), 2026-12-14 headless, ILCA OpenFOAM table on (off in brackets; GPU table, 2026-12-15: speed
+  95.0 % 16/17, tack comparison 77.6 %, the rest the same): hydrostatics 91.9 % (64/67: Cp,
   Cm, heel moment), sail aero 94.1 % (51/52; tunnel 91.9 %), hydrodynamics 87.7 % (9/11; 84.8), speed 97.8 % (17/17; 97.3),
   tack comparison 78.8 % (3/5; 79.0; tack sail flat 0.60, sailor steering by the wind and footing 10°, foil dynamic stall).
 - Most checks are calibration (models were built or fitted from the same data). Do not call it validation.

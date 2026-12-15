@@ -2,6 +2,14 @@
 
 Modelling and benchmark changes, in the order they were made. Repository housekeeping is listed at the end.
 
+## 2026-12-15 ILCA hull table from the GPU solver (in the sim)
+
+- `tools/matrix_gpu_flow.py`: 18 whole-hull runs, 5 to 7 kn, heel 0 and 15°, leeway 0 to 8°. `tools/make_ilca_gpu_table.py`
+  makes `Resources/HullTables/ILCA7_hull_gpu.csv` (each run less its speed's upright one, times the ILCA speed factor), and the
+  ILCA 7 asset now uses it (author's request); `ILCA7_hull_cfd.csv` stays as the switch.
+- Headless: speed 95.0 % (97.8 with OpenFOAM's table; upwind 4 to 6 % slower, 12 kn 45° outside its limit), tack comparison
+  77.6 % (78.8), weather helm 4.25° (3.52°); the other categories unchanged. `docs/gpu-flow.md`.
+
 ## 2026-12-15 GPU flow: whole hull, heel and leeway (experiment, not in the sim)
 
 - `full=1` drops the centre-plane mirror: the whole hull in a tank across both sides, with `heel=` and `leeway=` and side force,

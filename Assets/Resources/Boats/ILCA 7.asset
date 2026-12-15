@@ -19,7 +19,7 @@ MonoBehaviour:
   prefab: {fileID: 4063491504494333303, guid: fd6eba134e8444ae989cc612e8543b40, type: 3}
   menuLookHeight: 2.4
   useHullForceTable: 1
-  hullForceTable: {fileID: 4900000, guid: a8c0cd86e2cfd4941980478b41a2d0bf, type: 3}
+  hullForceTable: {fileID: 4900000, guid: efaee4d07f7ff49c2a5ff4065c130c95, type: 3}
   hullTableSideFactor: 1
   hullTableYawFactor: 1
   cannotSail: 
