@@ -28,6 +28,9 @@ Method, settings, results and limits: `docs/gpu-flow.md`. It is not part of the 
 - Keys for tow and mass (2026-12-15): `towz=` (m, horizontal tow at that height above the waterline, no friction), `cgfwd=` (m,
   mass forward of the rest buoyancy). `width=` is the HALF width (the hull is mirrored). Check the hull in the cells with
   `volume=1` first and pick a cell size where it is within 1 % of the mesh (5.4 cm for the 1:1 ILCA box, 6 cm gave +5 %).
+- Another hull: `blender_export_obj.py src.fbx out.obj [ObjectName]` (Blender's own Python), then `tools/openfoam/make_hull_stl.py out.obj
+  hull.stl 0 0` (needs Blender's Python for numpy); pass `weight=` with `rest=`. `stern=1` adds `_stern.csv` (water against the underside
+  near the stern; `sternfrom`, `sternto`). When a launcher ends with `&`, its completion notice is not the job's: wait on the output file.
 - Long sets: run in the background. About 1 min per 5 s of water on 5 cm cells; 10 cm runs take under a minute.
 
 ## Judge a change on known answers first

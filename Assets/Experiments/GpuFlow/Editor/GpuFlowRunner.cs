@@ -274,6 +274,8 @@ public static class GpuFlowRunner
         File.WriteAllText(Path.Combine(Dir, _case["name"] + "_report.txt"), report.ToString());
         Pictures();
         File.WriteAllText(Path.Combine(Dir, _case["name"] + "_profile.csv"), _sim.Profile());
+        if (Number("stern", 0f) > 0f)          // the water against the hull's underside near the stern, at three offsets from the centre line
+            File.WriteAllText(Path.Combine(Dir, _case["name"] + "_stern.csv"), _sim.SternTable(new[] { 0.02f, 0.15f, 0.3f }, Number("sternfrom", 0f), Number("sternto", 2.6f)));
         if (_expected > 0f && n > 0)
         {
             var along = new StringBuilder("x_m,drag_n,vertical_n\n");
