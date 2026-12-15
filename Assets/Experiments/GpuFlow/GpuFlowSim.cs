@@ -469,6 +469,13 @@ public sealed class GpuFlowSim : IDisposable
     // A heavy hull (the Delft, lam 4.83) gets a flat factor; a light slender one (the ILCA, lam 6.97) one that swings with speed.
     // Two hulls fix it exactly: the lam term is a guess for a third. Valid only where it was fitted (ILCA up to 6 kn).
     public const float SpeedA = 1.098f, SpeedB = -6.497f, SpeedLam0 = 4.826f, SpeedFn0 = 0.4812f;
+    // The ILCA 7's own factor, from the hull held at Day and Nixon's measured pose at 3 to 9 kn on 5 cm cells (author's choice
+    // 2026-12-15; held_ilca.csv, 8 kn from an 18 s run): S = exp(0.01 - 2.6 (Fn - 0.5) + 4 (Fn - 0.5)^2), fitted in newtons on all ten
+    // speeds, rms 15.5 N. It multiplies the solver's drag directly (no cell factor): valid for the ILCA on 5 cm cells only. Below
+    // 5 kn the solver's drag is near zero and no multiplier lifts it (errors about -20 N there).
+    public static float IlcaHeldFactor(float froude) =>
+        Mathf.Exp(0.01f - 2.6f * (froude - 0.5f) + 4f * (froude - 0.5f) * (froude - 0.5f));
+
     public static float SpeedFactor(float froude, float slenderness) =>
         SpeedA * Mathf.Exp(SpeedB * Mathf.Max(0f, slenderness - SpeedLam0) * (froude - SpeedFn0));
 

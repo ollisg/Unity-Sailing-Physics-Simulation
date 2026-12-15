@@ -307,6 +307,8 @@ public static class GpuFlowRunner
         float factor = GpuFlowSim.DragFactor(_sim.Dx, lwl), speedFactor = GpuFlowSim.SpeedFactor(froude, lam);
         report.AppendLine($"cell {_sim.Dx * 100:F1} cm = {_sim.Dx / Mathf.Max(lwl, 1e-6f) * 100:F2} % of the {lwl:F2} m waterline: cell factor x{factor:F3}; " +
                           $"Froude {froude:F3}, Lwl/volume^(1/3) {lam:F2}: speed factor x{speedFactor:F3}; corrected drag {mean[1] * factor * speedFactor:F1} N");
+        if (RestPath.EndsWith("ilca_rest.stl") && Mathf.Abs(_sim.Dx - 0.05f) < 0.002f)
+            report.AppendLine($"ILCA factor from the held tank-pose runs x{GpuFlowSim.IlcaHeldFactor(froude):F3}: drag {mean[1] * GpuFlowSim.IlcaHeldFactor(froude):F1} N");
         report.AppendLine($"drag {mean[1]:F1} ± {sd[1]:F1} N   vertical {mean[2]:F0} ± {sd[2]:F0} N" +
                           (_expected > 0f ? $"   buoyancy of the mesh at rest {_expected:F0} N" : ""));
         if (_expected > 0f)
