@@ -464,6 +464,14 @@ public sealed class GpuFlowSim : IDisposable
     public static float DragFactor(float dx, float waterlineLength) =>
         waterlineLength > 0f ? Mathf.Pow(dx / waterlineLength / DragX0, DragPower) : 1f;
 
+    // Speed part of the correction, one formula for any hull (fitted 2026-12-15 by tools/fit_gpu_flow_speed.py on the floating
+    // Delft Sysser 1, Fn 0.3 to 0.6, and ILCA 7, 5.5 and 6 kn): S = A exp(B max(0, lam - Lam0) (Fn - Fn0)), lam = Lwl / volume^(1/3).
+    // A heavy hull (the Delft, lam 4.83) gets a flat factor; a light slender one (the ILCA, lam 6.97) one that swings with speed.
+    // Two hulls fix it exactly: the lam term is a guess for a third. Valid only where it was fitted (ILCA up to 6 kn).
+    public const float SpeedA = 1.098f, SpeedB = -6.497f, SpeedLam0 = 4.826f, SpeedFn0 = 0.4812f;
+    public static float SpeedFactor(float froude, float slenderness) =>
+        SpeedA * Mathf.Exp(SpeedB * Mathf.Max(0f, slenderness - SpeedLam0) * (froude - SpeedFn0));
+
     public static void Buoyancy(Vector3[][] tris, out float force, out float x)
     {
         double v = 0, m = 0;

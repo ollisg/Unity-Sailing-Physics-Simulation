@@ -2,6 +2,14 @@
 
 Modelling and benchmark changes, in the order they were made. Repository housekeeping is listed at the end.
 
+## 2026-12-15 GPU flow: speed correction for any hull (experiment, not in the sim)
+
+- New `GpuFlowSim.SpeedFactor`, printed in each report with the cell factor and the corrected drag: S = 1.098 exp(-6.497
+  max(0, Lwl/vol^(1/3) - 4.826) (Fn - 0.4812)), fitted by `tools/fit_gpu_flow_speed.py` on the floating Delft (Fn 0.3 to 0.6, solver
+  within 2 to 10 % of the tank) and ILCA (5.5 and 6 kn). ILCA runs limited to 6 kn: above it the hull has no balance point.
+- Pose step: heave and pitch separately by the hull's stiffness at rest (`newton=1` keeps the old coupled step, which ran away at 9 kn).
+- `tools/run_gpu_flow.py` resends a case the Editor took but did not start in 3 minutes.
+
 ## 2026-12-15 GPU flow: no fixed hulls, drag corrected by cell size (experiment, not in the sim)
 
 - The runner refuses a hull held at a fixed pose (author's rule: a towed boat floats); hulls run with `free=1`, `update=0`

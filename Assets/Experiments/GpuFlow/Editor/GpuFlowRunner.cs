@@ -224,15 +224,34 @@ public static class GpuFlowRunner
             GpuFlowSim.Buoyancy(Posed(rest, rise, trim), out force, out float x);
             bowUp = -(x - (_cgX - Number("cgfwd", 0f))) * force;
         }
-        Still(_rise, _trim, out float f0, out float m0);
         float stepRise = Number("steprise", 0.005f), stepTrim = Number("steptrim", 0.25f);      // the probe steps for the stiffness
-        Still(_rise + stepRise, _trim, out float fr, out float mr);
-        Still(_rise, _trim + stepTrim, out float ft, out float mt);
-        float a = (fr - f0) / stepRise, b = (ft - f0) / stepTrim, c = (mr - m0) / stepRise, d = (mt - m0) / stepTrim;
-        float det = a * d - b * c, ef = weight - up, em = -moment;
+        float ef = weight - up, em = -moment;
         float maxRise = Number("maxrise", 0.025f), maxTrim = Number("maxtrim", 0.8f);
-        float dRise = Mathf.Clamp(0.8f * (ef * d - b * em) / det, -maxRise, maxRise);
-        float dTrim = Mathf.Clamp(0.8f * (a * em - ef * c) / det, -maxTrim, maxTrim);
+        float dRise, dTrim;
+        if (Number("newton", 0f) > 0f)
+        {
+            // the first scheme (to 2026-12-15): coupled hydrostatic stiffness at the present pose. At 9 kn on the ILCA it ran away
+            // (the water's bow-up moment made it rise and trim further, losing lift each stage: the hull "hung" with half its weight unheld)
+            Still(_rise, _trim, out float f0, out float m0);
+            Still(_rise + stepRise, _trim, out float fr, out float mr);
+            Still(_rise, _trim + stepTrim, out float ft, out float mt);
+            float a = (fr - f0) / stepRise, b = (ft - f0) / stepTrim, c = (mr - m0) / stepRise, d = (mt - m0) / stepTrim;
+            float det = a * d - b * c;
+            dRise = 0.8f * (ef * d - b * em) / det;
+            dTrim = 0.8f * (a * em - ef * c) / det;
+        }
+        else
+        {
+            // heave and pitch each by the hull's own stiffness at rest (level, still water): the lift is put right by sinking or
+            // rising, the moment by trimming. Same balance point as a coupled step where one exists, and it cannot run away.
+            Still(0f, 0f, out float f0, out float m0);
+            Still(stepRise, 0f, out float fr, out float _);
+            Still(0f, stepTrim, out float _, out float mt);
+            dRise = 0.8f * ef / ((fr - f0) / stepRise);
+            dTrim = 0.8f * em / ((mt - m0) / stepTrim);
+        }
+        dRise = Mathf.Clamp(dRise, -maxRise, maxRise);
+        dTrim = Mathf.Clamp(dTrim, -maxTrim, maxTrim);
         string text = $"floating: rise {_rise * 1000:F1} mm, trim {_trim:F2} deg (bow up); lift {up:F0} N of {weight:F0} N weight, " +
                       $"pitch moment {moment:F0} Nm (with the tow {towz:F2} m up, drag {drag:F0} N)\n";
         _rise += dRise; _trim += dTrim;
@@ -266,9 +285,15 @@ public static class GpuFlowRunner
         report.AppendLine();
         report.AppendLine($"{_sim.Nx}x{_sim.Ny}x{_sim.Nz} = {_sim.N / 1e6:F2} M cells of {_sim.Dx * 100:F1} cm; {_sim.Steps} steps, {_sim.Time:F1} s of water in {wall:F0} s " +
                           $"({mlups:F0} million cell updates a second, {wall / Math.Max(_sim.Time, 1e-6f):F1}x slower than real time)");
-        float lwl = GpuFlowSim.WaterlineLength(GpuFlowSim.ReadStl(Path.Combine(Root, Number("free", 0f) > 0f ? RestPath : (_case.TryGetValue("stl", out string s0) ? s0 : RestPath))));
-        float factor = GpuFlowSim.DragFactor(_sim.Dx, lwl);
-        report.AppendLine($"cell {_sim.Dx * 100:F1} cm = {_sim.Dx / Mathf.Max(lwl, 1e-6f) * 100:F2} % of the {lwl:F2} m waterline: drag correction x{factor:F3}, corrected drag {mean[1] * factor:F1} N");
+        var restMesh = GpuFlowSim.ReadStl(Path.Combine(Root, Number("free", 0f) > 0f ? RestPath : (_case.TryGetValue("stl", out string s0) ? s0 : RestPath)));
+        float lwl = GpuFlowSim.WaterlineLength(restMesh);
+        GpuFlowSim.Buoyancy(restMesh, out float restBuoyancy, out float _);
+        float volume = restBuoyancy / (GpuFlowSim.WaterDensity * GpuFlowSim.Gravity);
+        float froude = Number("kn", 0f) * 0.514444f / Mathf.Sqrt(GpuFlowSim.Gravity * Mathf.Max(lwl, 1e-6f));
+        float lam = lwl / Mathf.Pow(Mathf.Max(volume, 1e-9f), 1f / 3f);
+        float factor = GpuFlowSim.DragFactor(_sim.Dx, lwl), speedFactor = GpuFlowSim.SpeedFactor(froude, lam);
+        report.AppendLine($"cell {_sim.Dx * 100:F1} cm = {_sim.Dx / Mathf.Max(lwl, 1e-6f) * 100:F2} % of the {lwl:F2} m waterline: cell factor x{factor:F3}; " +
+                          $"Froude {froude:F3}, Lwl/volume^(1/3) {lam:F2}: speed factor x{speedFactor:F3}; corrected drag {mean[1] * factor * speedFactor:F1} N");
         report.AppendLine($"drag {mean[1]:F1} ± {sd[1]:F1} N   vertical {mean[2]:F0} ± {sd[2]:F0} N" +
                           (_expected > 0f ? $"   buoyancy of the mesh at rest {_expected:F0} N" : ""));
         if (_expected > 0f)
