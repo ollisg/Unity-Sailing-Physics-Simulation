@@ -381,10 +381,25 @@ upright one does at the same rise and trim, printed as "heel rise") and `leeway=
 slides to starboard, about a vertical line through the pivot). The report adds side force (+ to starboard), yaw (+ bow to port)
 and roll (+ starboard up) about the pivot. +y is starboard (the bow is at low x).
 
-Check, ILCA held at the 6 kn tank pose, the same box as the half run (2.1 M cells, about twice as slow): over 4 to 8.75 s
-(the run stopped there when the Editor went idle) drag 62 N, lift 971 N, pitch 437 N m; the half model over 6 to 12 s gave 59 N,
-958 N, 308 N m, with a spread of ±30 N, ±200 N. Side force 9 to 12 N, yaw 3 N m, roll -11 to -17 N m where a straight upright
-hull has none: the error to take off leeway runs (as the OpenFOAM table does with its zero run).
+First runs, ILCA held at the 6 kn tank pose, the same box as the half runs (2.1 M cells, 12 s, means of the last 6 s, about
+80 s each with the Editor in front). Side and yaw less the upright run's (its error), yaw about a point 0.09 m from OpenFOAM's
+reference, so comparable with `ILCA7_hull_cfd.csv` (OpenFOAM at 5 and 7 kn, hull fixed, unchecked by any measurement):
+
+| Case | Drag N | Lift N | Side N (+ starboard) | Yaw N m (+ bow to port) | Roll N m (+ starboard up) | OpenFOAM: drag added, side, yaw |
+|---|---|---|---|---|---|---|
+| upright (half model 59 N, 958 N) | 67 ± 21 | 998 | 11 ± 32 (error) | 5 ± 43 (error) | -14 | |
+| leeway 4° | 79 | 879 | -48 ± 26 | -9 ± 31 | -4 | -1 to -3 N; 13 N to port; +12 to +21 |
+| heel 15° (rise 28 mm) | 106 | 1427 | +56 ± 38 | +118 ± 41 | +251 | +8 to +11 N; 9 to 18 N to port; +12 to +30 |
+| heel 15°, leeway 4° | 127 | 1360 | -17 ± 50 | +133 ± 52 | +270 | +3 to +7 N; 22 to 55 N to port; +22 to +63 |
+
+- Signs: sliding to starboard, the water pushes to port; heeled to starboard, the water rights the hull and turns its bow to port
+  (weather helm), as a real heeled dinghy does.
+- Against OpenFOAM: leeway side force the same way, 3.7 times as big; heeled side force the opposite way; heeled yaw 4 to 10 times
+  as big; added drag from heel 3.5 times. Both solvers are unchecked here, and single 12 s runs swing ±25 to ±50 N in side
+  force, which is the size of the leeway effect at 4°: longer runs and bigger angles next.
+- Speed: with the Editor in front a 12 s run of 2.1 M cells took 77 s (408 million cell updates a second). In the background
+  macOS slows the Editor to about a tenth: the same case had reached 8.8 s after 10 minutes. And a script reload in the Editor
+  drops the run in hand (`No run yet` in the GPU Flow window): start it again.
 
 ## Speed
 
