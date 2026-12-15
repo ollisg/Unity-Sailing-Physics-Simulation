@@ -331,6 +331,14 @@ tank's residuary resistance (Day and Nixon 2014; DSYHS Rr x 0.975):
 - **Pose step changed:** the hull is now moved by heave and pitch separately, each through the hull's stiffness at rest
   (`newton=1` keeps the old coupled step). Same balance point where one exists; the old step ran away at 9 kn.
 - `tools/run_gpu_flow.py` now hands a case over again if the Editor took it and did not start it in 3 minutes (the hang seen once).
+- **Tow at the deck, 7 kn** (`tow7_wl`, `tow7_deck`, 6 short stages from the tank's pose, tow at the waterline against 0.353 m up,
+  the hull's top): the pitching moment differs by drag x height (44 N m at 124 N) and the trim climbs alike, 2.7° to 6.88° and
+  6.78°. The tow height is worth about 0.1°; the solver's extra bow-up moment is 430 N m at 6 kn and 1800 N m at 9 kn.
+- **Why the trim runs off** (tank pose, still-water lift and moment of the mesh against what the water must add for the tank's
+  balance): at 5 kn the solver adds what the real water must (-463 against -428 N, +438 against +373 N m); at 6, 7, 9 kn the real
+  water turns from pulling the hull down to lifting it (-236, +99, +495 N) with its bow-up moment levelling at 780 to 920 N m, while
+  the solver keeps pulling down (-840, -671, -172 N) and its bow-up moment grows (1210, 1777, 2633 N m): the stern is pulled down.
+  The likely cause is the flow leaving the transom (1 to 3.5 cm deep, under one cell), not the tow, the mass or the method.
 - Not tried: a smaller `ulat` (more steps a second) for the ILCA's stern; its compressibility error is under 1 %, so it is not
   expected to matter.
 
