@@ -36,6 +36,10 @@ the runner throws on a hull without it and on `update=0`. `check=1` is only for 
   near the stern; `sternfrom`, `sternto`). When a launcher ends with `&`, its completion notice is not the job's: wait on the output file.
 - `vent=1` holds a box behind the transom's bottom edge as air (`ventlen`, `ventwidth`, `ventdz`): a probe for a dry transom, not a model.
 - Drag correction (2026-12-15): `python3 tools/sweep_float_gpu_flow.py TAG "6" "8,6.5,5,4"` floats the ILCA over cell sizes; `python3 tools/fit_gpu_flow_drag.py` refits `DragX0`/`DragPower` in `GpuFlowSim.cs` from every sweep and Delft summary (change both).
+- Speed correction (2026-12-15): `python3 tools/sweep_float_gpu_flow.py TAG "5.5,6" "5" 12 6` (ILCA, 6 kn at most) and
+  `tools/float_gpu_flow.py` for the Delft (keys in the report headers of `delft_fn0*_15cm_0_report.txt`); `python3 tools/fit_gpu_flow_speed.py`
+  refits `Speed*` in `GpuFlowSim.cs` (change both). Pitfall: a lift or moment correction to hold the ILCA at the tank's pose is the
+  "rope" the author rejected.
 - Long sets: run in the background. About 1 min per 5 s of water on 5 cm cells; 10 cm runs take under a minute.
 
 ## Judge a change on known answers first

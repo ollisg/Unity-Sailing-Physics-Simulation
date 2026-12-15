@@ -29,6 +29,14 @@ for case in sys.argv[1:]:
     if case == 'refresh':
         time.sleep(15)                              # compiling
         continue
+    waited, resent = 0, False
     while not text(status).startswith(('done', 'error', 'blew', 'stopped')):
         time.sleep(2)
+        waited += 2
+        # the Editor once took a flag and never started the case (2026-12-15, cause not found): hand it the case again
+        if waited > 180 and not os.path.exists(status) and not os.path.exists(flag) and not resent:
+            print('The Editor took the case but did not start it in 3 minutes: sending it again', file=sys.stderr, flush=True)
+            with open(flag, 'w') as f:
+                f.write(os.path.expanduser(case) + '\n')
+            resent = True
     print(text(status), flush=True)

@@ -24,15 +24,15 @@ def summarise(tag, new=None):
         g = lambda pat: re.search(pat, t, re.M)
         cells = g(r'= ([\d.]+) M cells of ([\d.]+) cm')
         drag = g(r'^drag (-?[\d.]+) ± ([\d.]+) N\s+vertical (-?[\d.]+) ± ([\d.]+) N')
-        pose = g(r'^floating: rise (-?[\d.]+) mm, trim (-?[\d.]+) deg \(bow up\); lift .* pitch moment (-?[\d.]+) Nm')
+        pose = g(r'^floating: rise (-?[\d.]+) mm, trim (-?[\d.]+) deg \(bow up\); lift -?[\d.]+ N of ([\d.]+) N weight, pitch moment (-?[\d.]+) Nm')
         if not (cells and drag and pose):
             continue
         rows.append([n, cells.group(2), cells.group(1), pose.group(1), pose.group(2), drag.group(1), drag.group(2),
-                     drag.group(3), drag.group(4), pose.group(3)])
+                     drag.group(3), drag.group(4), pose.group(4), pose.group(3)])
     with open(os.path.join(OUT, new + '_summary.csv'), 'w') as f:
         w = csv.writer(f)
         w.writerow(['stage', 'cell_cm', 'million_cells', 'rise_mm_down_is_negative', 'trim_deg_bow_up', 'drag_n',
-                    'drag_sd_n', 'lift_n', 'lift_sd_n', 'pitch_moment_nm'])
+                    'drag_sd_n', 'lift_n', 'lift_sd_n', 'pitch_moment_nm', 'weight_n'])
         w.writerows(rows)
     keep = {0, rows[-1][0]} if rows else set()
     for path in glob.glob(os.path.join(OUT, tag + '_[0-9]*')):
@@ -50,7 +50,8 @@ def summarise(tag, new=None):
     half = rows[len(rows) // 2:] if rows else []
     if half:
         m = lambda i: sum(float(r[i]) for r in half) / len(half)
-        print(f'{new}: {len(rows)} stages, last half: rise {m(3):.1f} mm, trim {m(4):.2f} deg bow up, drag {m(5):.0f} N, lift {m(7):.0f} N')
+        print(f'{new}: {len(rows)} stages, last half: rise {m(3):.1f} mm, trim {m(4):.2f} deg bow up, drag {m(5):.0f} N, lift {m(7):.0f} N'
+              f' of {float(half[-1][10]):.0f} N weight')
     return rows
 
 

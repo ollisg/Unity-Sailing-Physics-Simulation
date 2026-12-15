@@ -1,0 +1,4 @@
+speed_kn,cell_cm,cell_over_lwl,drag_n_last_half,drag_sd_between_stages_n,tank_residuary_n,sinkage_mm,trim_deg,lift_over_weight,tank_sinkage_at_pivot_mm,tank_trim_deg
+4.5,5.0,0.01319,-2.0,8.1,22.62,11.9,0.14,1.001,13.2,0.29
+5.5,5.0,0.01319,51.5,6.7,55.75,18.6,1.75,1.004,8.0,1.31
+6.5,5.0,0.01319,203.5,23.8,88.46,-9.0,6.23,1.085,-6.5,2.32

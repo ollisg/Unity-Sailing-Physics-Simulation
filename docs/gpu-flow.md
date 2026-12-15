@@ -293,6 +293,47 @@ exceeds half its drag is left out as not measured (Delft Fn 0.3 at 20, 25, 30 cm
   the last half), so about half the weight is not held by anything: the solver has no vertical tow force (`towz` is horizontal
   only), so this is a missing-lift failure of the pose, the same shortfall as at the tank's pose, larger at speed.
 
+## Speed correction, one formula for any hull (2026-12-15)
+
+Goal (author): measure the ILCA 7 and the Delft Sysser 1 floating at several speeds against the tank, fit a practical
+correction, and later apply it to the ILCA's leeway and heel runs by speed. Drag is the main quantity.
+
+**corrected drag = solver pressure drag x cell factor x speed factor**
+- cell factor = (dx / Lwl / 0.01756)^0.888 (above; `GpuFlowSim.DragFactor`)
+- speed factor S = 1.098 exp(-6.497 max(0, lam - 4.826) (Fn - 0.4812)), lam = Lwl / volume^(1/3) (`GpuFlowSim.SpeedFactor`;
+  fitted by `tools/fit_gpu_flow_speed.py`, which also fits each boat alone). A heavy hull (Delft, lam 4.83) gets a flat x1.10; a light
+  slender one (ILCA, lam 6.97) gets a factor that falls with speed: x1.40 at 5.5 kn, x0.78 at 6 kn. **Two hulls fix this exactly**:
+  the lam term (and the max(0, ...) for hulls heavier than the Delft) is a guess at a third hull, not a finding.
+
+Floating runs at the production cell size (ILCA 5 cm, small tank, 12 stages of 6 s; Delft 15 cm, 12 stages of 12 s), against the
+tank's residuary resistance (Day and Nixon 2014; DSYHS Rr x 0.975):
+
+| Boat, speed | Solver N | Tank N | Corrected N | Pose (tank) |
+|---|---|---|---|---|
+| Delft Fn 0.30 / 0.35 / 0.40 / 0.45 | 297 / 574 / 1601 / 3889 | 270 / 539 / 1579 / 3690 | 1.05 / 1.01 / 0.96 / 1.00 of tank | |
+| Delft Fn 0.50 / 0.55 / 0.60 | 7033 / 9420 / 11206 | 6659 / 9270 / 10611 | 1.00 / 0.97 / 1.00 of tank | Fn 0.55: 5.9° (4.7°) |
+| ILCA 4.5 kn | -2 ± 8 | 22.6 | not measured (drag below scatter) | 0.14° (0.29°) |
+| ILCA 5 kn | 8.5 ± 15 | 38.3 | not measured | 0.56° (0.74°) |
+| ILCA 5.5 kn | 51.5 ± 7 | 55.8 | 55.8 | 1.75° (1.31°) |
+| ILCA 6 kn | 120.5 ± 10 | 72.5 | 72.5 | 4.0° (1.86°) |
+| ILCA 6.5 kn (not fitted) | 203.5 | 88.5 | 68 | 6.2° (2.32°) |
+
+- **The Delft needs almost nothing:** the solver alone is within 2 to 10 % of the tank from Fn 0.3 to 0.6 on 15 cm cells.
+- **The ILCA is limited to 6 kn** (author, 2026-12-15). Above that it has no balance point in this solver: the water's bow-up
+  moment never goes away, so the trim runs off (9 kn: 3.2° to 13.6° in 14 stages) and the lift is never the weight. That was the
+  "hanging from a rope" look. A correction to lift and moment, adjusted until the hull sat at the tank's pose, was tried and dropped:
+  it needed about 1000 N of lift added at 9 kn, two thirds of the boat (the rope again).
+- **Trim alone barely moves the drag** (6 kn, centre of mass moved forward, `ilca_cg*`): 5.1°, 2.9°, 1.3°, 0.5° read 124, 129, 119,
+  128 N. Every pose the solver can balance the ILCA in at 6 kn sits too low or too tilted (stern lift missing) and costs about 50 N
+  over the tank's. At 5.5 kn the pose is close and so is the drag; that is the most trustworthy speed for side-force runs.
+- At 5 kn and below the ILCA's wave drag is smaller than the solver's stage-to-stage scatter, and the solver reads well under the
+  tank (8.5 N against 38 N at 5 kn). The correction is not defined there: use the tank or theory drag directly.
+- **Pose step changed:** the hull is now moved by heave and pitch separately, each through the hull's stiffness at rest
+  (`newton=1` keeps the old coupled step). Same balance point where one exists; the old step ran away at 9 kn.
+- `tools/run_gpu_flow.py` now hands a case over again if the Editor took it and did not start it in 3 minutes (the hang seen once).
+- Not tried: a smaller `ulat` (more steps a second) for the ILCA's stern; its compressibility error is under 1 %, so it is not
+  expected to matter.
+
 ## Speed
 
 On an M1 Max: 160 to 420 million cell updates a second. The spread was not looked into (the slowest runs came after a
