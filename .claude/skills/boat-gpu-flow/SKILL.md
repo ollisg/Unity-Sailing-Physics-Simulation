@@ -29,6 +29,10 @@ keeps the hull at a given pose: only for the data set at a tank's measured poses
 - Float a hull (verified 2026-12-15): `python3 tools/float_gpu_flow.py TAG rest=hull.stl kn=... rise=MM trim=DEG dx=0.2
   stages=12 ...` (example and keys at the top of the tool; Delft at 20 cm needs 0.57 million cells). The weight is the mesh's
   buoyancy at rest unless `weight=` is given. It keeps a summary CSV and the first and last stage's files.
+- Hull force table for the sim (run 2026-12-15, about 70 min): `python3 tools/matrix_gpu_flow.py TAG` (whole ILCA, 5/6/7 kn x heel
+  0/15 x leeway 0/4/8, 30 s each), then `python3 tools/make_ilca_gpu_table.py TestResults/gpu_flow/TAG_matrix.csv
+  Assets/Resources/HullTables/ILCA7_hull_gpu.csv`, Build Headless Player, `tools/run_headless.sh RunAll`, `Speed`,
+  `TackComparison` and compare with CLAUDE.md's baseline. Pitfall: single runs swing ±30 to ±70 N in side force.
 - Keep the Unity Editor in front while it runs: in the background macOS slows it about tenfold (2026-12-15: 77 s against over
   10 min for one 12 s case). A script reload drops the run in hand; if status.txt stops moving, look at the GPU Flow window.
 - Whole hull (2026-12-15): `full=1` (the half and its mirror, tank across both sides, `width=` the half-width, cells x2, about 2x
