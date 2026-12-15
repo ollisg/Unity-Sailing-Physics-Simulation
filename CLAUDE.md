@@ -29,8 +29,8 @@ Docs: `docs/design-principles.md` (the aims: general physics before a Laser matc
   RigWaterContact 0, MenuBoatHold 9000 (start menu only), AddedMass 10000 (last). Seabed -300.
 - Hull Force Table (BoatSettings, tick Use Hull Force Table; `Resources/HullTables`): a boat's own forces from OpenFOAM and
   the tank in place of theory. Delft: drag, lift, pitch against speed. ILCA: upright drag = tank (a
-  calibration); heel and leeway side force, drag and yaw from the GPU solver matrix (`ILCA7_hull_gpu.csv`, on since
-  2026-12-15 by the author's request, `gpu-flow.md`) or OpenFOAM (`ILCA7_hull_cfd.csv`, the switch; `openfoam-method.md` §5c). Both unchecked.
+  calibration); heel and leeway side force, drag and yaw from OpenFOAM (`ILCA7_hull_cfd.csv`, on; `openfoam-method.md` §5c) or the
+  GPU solver matrix (`ILCA7_hull_gpu.csv`, the switch: tried and set back 2026-12-15 by the author, `gpu-flow.md`). Both unchecked.
 - Hull Model (SimulationSettings): General (default since 2026-12-08, author's choice: from the mesh and thin-ship
   theory, any hull; bow up 1° early at 5 to 7 kn; `hydrodynamics.md` §7) or Tank (Laser tank data, kept for comparison).
 - All-up 167 kg (80 kg sailor, 5 kg clothing). Depowering: sheet, Flat (E / Q), Twist (C / Z). Windage is modelled.
