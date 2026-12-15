@@ -99,12 +99,14 @@ about 6 s. Means over the last half of the stages (`delft_*_summary.csv`):
 | Speed | Cells | Sinkage mm (tank) | Trim, bow up (tank) | Drag N (tank) |
 |---|---|---|---|---|
 | Fn 0.3 | 20 cm | 55 (41) | 0.10° (0.03°) | 100 (270) |
+| Fn 0.3 | 15 cm | 55 | 0.20° | **297** |
 | Fn 0.4 | 40 cm | 122 (93) | 0.18° (0.56°) | 409 (1578) |
 | Fn 0.4 | 30 cm | 116 | 0.49° | 1044 |
 | Fn 0.4 | 25 cm | 125 | 0.53° | 960 |
 | Fn 0.4 | 20 cm | 117 | 0.72° | 1182 |
 | Fn 0.4 | 15 cm | 110 | 0.91° | **1601** |
 | Fn 0.5 | 20 cm | 166 (192) | 3.65° (3.19°) | 5889 (6657) |
+| Fn 0.5 | 15 cm | 151 | 4.11° (still creeping up) | **7033** |
 
 - **A displacement hull floats about right:** sinkage within 10 to 30 % of the tank's and trim within 0.3 to 0.5°, at
   three speeds. The ILCA, floated the same way, sat four times too deep. So this solver can float a hull, and the
@@ -112,8 +114,11 @@ about 6 s. Means over the last half of the stages (`delft_*_summary.csv`):
   the method.
 - The drag rises as cells shrink (409, 1044, 960, 1182, 1601 N) and reaches the tank's 1578 N at 15 cm. OpenFOAM on the
   same hull at a fixed pose: 1345, 1466, 1402 N on 24k, 77k, 188k cells. It is noisy: stage means swing by 20 to 30 %.
-  Fn 0.3 is low (100 against 270 N): its waves are 5.7 m long, 28 cells at 20 cm, and the drag there is small, so the
-  stage noise (300 N) is larger than the answer. Not tried: finer cells there (about 1.3 million at 15 cm).
+  At 15 cm all three speeds are within 10 % of the tank's drag (Fn 0.3 297 against 270 N, Fn 0.4 1601 against 1578 N,
+  Fn 0.5 7033 against 6657 N; OpenFOAM at Fn 0.5: 7592 N). At 20 cm Fn 0.3 was far low (100 N): its waves are 5.7 m long,
+  28 cells, and its drag is small beside the stage noise (300 N). At Fn 0.5 the hull was still rising and trimming at
+  the last stage (142 mm, 4.28°), so its 15 cm equilibrium (151 mm, 4.11°) is not settled; sinkage fell and trim rose
+  from 20 to 15 cm, away from the tank's 192 mm and 3.19°.
 - The ILCA's shallow draught is not the cause: with the Delft coarsened to 2 and 2.6 cells of draught (40 and 30 cm) it
   still sinks only 116 to 122 mm.
 
