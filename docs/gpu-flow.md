@@ -124,16 +124,19 @@ about 6 s. Means over the last half of the stages (`delft_*_summary.csv`):
 
 ## The ILCA floated in four boxes of water (2026-12-15)
 
+(The solver's `width` is the half width, the hull being mirrored: the first version of this table gave half widths.)
 The ILCA's tank pose is 5.4 mm sinkage (mm down, at the centre of buoyancy about 1.4 mm) and 1.86° bow up at 6 kn.
 Floated freely on 5 cm cells (4 cm where noted), mean of the last half of 10 stages of 6 s (`ilca_float_*`, `ilca_tank_*`):
 
-| Water box (long x wide x deep) | Sinkage mm | Trim, bow up | Drag N |
+| Water box (long x full width x deep) | Sinkage mm | Trim, bow up | Drag N |
 |---|---|---|---|
-| 18 x 6 x 2.5 m (the 2026-12-15 `float_slide` runs, sliding walls) | about 22 | 3.0 to 3.5° | about 100 |
-| 13 x 3.2 x 1.6 m, 0.3 m of air | 4.8 | 5.1° | 123 |
+| 18 x 12 x 2.5 m (the 2026-12-15 `float_slide` runs, sliding walls) | about 22 | 3.0 to 3.5° | about 100 |
+| 13 x 6.4 x 1.6 m, 0.3 m of air | 4.8 | 5.1° | 123 |
 | same, 4 cm cells | 2.8 | 4.9° | 167 |
-| 13 x 3.2 x 2.5 m, 0.5 m of air | 15 | 4.0° | 120 |
-| 13 x 6 x 1.6 m, 0.5 m of air | 21 | 3.9° | 129 |
+| 13 x 6.4 x 2.5 m, 0.5 m of air | 15 | 4.0° | 120 |
+| 13 x 12 x 1.6 m, 0.5 m of air | 21 | 3.9° | 129 |
+| **1:1** 12 x 9.6 x 4.48 m, 5.4 cm cells (1.9 M), reflecting side wall, tow at the waterline | **23** | **3.6°** | 88 |
+| same, tow 0.3 m above the waterline | 21 | 3.6° | 95 |
 
 - Cell size (5 against 4 cm) moves the sinkage by about 2 mm and the trim by 0.2°, less than the stage-to-stage scatter (up to
   10 mm in sinkage), so sinkage is not spoiled by finer cells the way drag is.
