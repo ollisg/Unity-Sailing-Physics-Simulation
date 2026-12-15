@@ -28,7 +28,7 @@ the runner throws on a hull without it and on `update=0`. `check=1` is only for 
 - Float a hull (verified 2026-12-15): `python3 tools/float_gpu_flow.py TAG rest=hull.stl kn=... rise=MM trim=DEG dx=0.2
   stages=12 ...` (example and keys at the top of the tool; Delft at 20 cm needs 0.57 million cells). The weight is the mesh's
   buoyancy at rest unless `weight=` is given. It keeps a summary CSV and the first and last stage's files.
-- Keys for tow and mass (2026-12-15): `towz=` (m, horizontal tow at that height above the waterline, no friction), `cgfwd=` (m,
+- Keys for tow and mass (2026-12-15): `towz=` (m, horizontal tow at that height above the waterline, no friction), `towdeg=` and `towx=` (a line angled down from a point that far forward of the pivot; 2026-12-15), `cgfwd=` (m,
   mass forward of the rest buoyancy). `width=` is the HALF width (the hull is mirrored). Check the hull in the cells with
   `volume=1` first and pick a cell size where it is within 1 % of the mesh (5.4 cm for the 1:1 ILCA box, 6 cm gave +5 %).
 - Another hull: `blender_export_obj.py src.fbx out.obj [ObjectName]` (Blender's own Python), then `tools/openfoam/make_hull_stl.py out.obj
