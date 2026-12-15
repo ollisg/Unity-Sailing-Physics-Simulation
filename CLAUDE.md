@@ -88,8 +88,8 @@ Docs: `docs/design-principles.md` (the aims: general physics before a Laser matc
   OpenFOAM on Delft Sysser 1 at 10 m (2026-12-12, 77k-cell grid, tank pose): pressure drag -15 / -9 / +11 / +11 % at Froude 0.3 / 0.4 / 0.5 / 0.6, vertical force within 8 % of the weight; Froude 0.2 +223 N too high (cause not found); at Froude 0.4 drag 1345 / 1466 / 1402 N on 24k / 77k / 188k cells (tank 1619).
 
 - GPU water solver (`Assets/Experiments/GpuFlow/`, `docs/gpu-flow.md`, skill `boat-gpu-flow`): the author wants it
-  developed (2026-12-14). Passes known-answer checks; the ILCA tow is not accurate (moving lift a third short; floating
-  drag 98 to 130 N, tank 72.5) and nothing feeds the sim.
+  developed (2026-12-14). Passes known-answer checks; held at the tank's pose its drag is right (74 N on 3.3 cm cells),
+  but the free hull sits 2 cm too low and 1.5° too far bow up (drag about 100 N); nothing feeds the sim.
 
 ## Working rules
 - The author is curious about the physics: explain models plainly and say what is measured, fitted or assumed.

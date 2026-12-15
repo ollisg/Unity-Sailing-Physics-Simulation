@@ -14,6 +14,11 @@ Modelling and benchmark changes, in the order they were made. Repository houseke
 - Third round: a flow can be handed to a run with other cell sizes, and a hull can float (moved between runs until lift
   and pitching moment balance). One quick coarse-to-fine run: at the tank's pose the water carries 1036 of 1570 N;
   floating, the hull sits about 1.5 cm lower and 1.5° further bow up, and drag reads 98 to 130 N (tank 72.5).
+- Study of 2026-12-15 (`docs/gpu-flow.md`): at the tank's pose the drag is 74 ± 19 N on 3.3 cm cells (tank 72.5,
+  OpenFOAM 71 to 77) and the lift 1072 N, a third short as in OpenFOAM. The floating hull settles about 2 cm lower and
+  3.0 to 3.5° bow up (tank: 5 mm, 1.86°; the sim's theory 2.9°), drag about 100 N. Ruled out: the coarse-to-fine handover,
+  eddy damping and sticking walls. Blockiness measured: hull volume -2.4 % at 5 cm, plain cubes +25 % drag. New report
+  lines and keys, a smaller tank setting (1.1 million cells, same answer). Not repeated: the boat tests (sim unchanged).
 - The 6 kn ILCA tow on 5 cm cells reads 64 ± 29 N drag (tank 72.5 N) and 1053 N upward (weight 1570 N) and has not
   settled with cell size: nothing from it is used by the boat.
 

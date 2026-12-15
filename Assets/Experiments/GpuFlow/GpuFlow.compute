@@ -26,6 +26,7 @@ int4 _Dim;                // nx, ny, nz, index of the cell layer whose centres a
 int _N;
 float4 _Flow;             // inflow speed, gravity, relaxation time of the fluid, Smagorinsky constant squared
 float4 _Sponge;           // widths (cells): inlet, outlet, far side; strength
+float _Blocky;                            // above 0.5: every wall sits half way (plain cubes), to see what the true wall position buys
 float _Slip;              // share of the water's speed along the hull that the wall moves with: 0 sticks, 1 slides
 
 StructuredBuffer<float> fIn;
@@ -145,7 +146,7 @@ THREADS void StreamCollide(uint3 id : SV_DispatchThreadID)
         {
             // the wall sits q of the way to the neighbour; interpolate the returning population (Bouzidi)
             anySolid = true;
-            float q = b >= 0 ? qLink[b * 19 + i] : 0.5;
+            float q = b >= 0 && _Blocky < 0.5 ? qLink[b * 19 + i] : 0.5;
             float back = own[OPP[i]];
             if (q >= 0.5) f[i] = back / (2.0 * q) + (2.0 * q - 1.0) / (2.0 * q) * own[i];
             else

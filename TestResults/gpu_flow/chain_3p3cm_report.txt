@@ -1,0 +1,10 @@
+GPU FLOW chain_3p3cm (done)  2026-12-15 08:30
+free=1  update=0  kn=6  every=0.25  waveScale=0.15  from=last  dx=0.0333333  seconds=6  
+544x184x92 = 9.21 M cells of 3.3 cm; 11112 steps, 6.0 s of water in 241 s (425 million cell updates a second, 40.1x slower than real time)
+drag 68.8 ± 20.5 N   vertical 1057 ± 120 N   buoyancy of the mesh at rest 1812 N
+pressure as read 1.2 cells out: drag 52.3 ± 12.7 N   vertical 981 ± 65 N
+hull in cells: 185.2 litres below the water against the mesh's 184.9 litres; 0 % of the wet skin has less than a cell of hull behind it
+water mass change -90.8 kg   max speed 5.15 m/s   surface rms 12.8 mm   (means over the last half)
+fastest cell at the end: x -0.65 y 0.65 z 0.300 m, surface cell, fill 0.54, density-1 0.000, neighbours: 0 water 1 surface 16 air 1 hull
+hull below the still level with no water found beside it 1.5 %; pressure read minus still water's -351 Pa (mean)
+floating: rise -1.4 mm, trim 1.86 deg (bow up); lift 1057 N of 1570 N weight, pitch moment 299 Nm

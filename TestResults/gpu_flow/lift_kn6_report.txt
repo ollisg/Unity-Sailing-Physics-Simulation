@@ -1,0 +1,9 @@
+GPU FLOW lift_kn6 (done)  2026-12-15 08:24
+kn=6  dx=0.05  seconds=12  every=0.25  waveScale=0.15  
+360x120x64 = 2.76 M cells of 5.0 cm; 14816 steps, 12.0 s of water in 99 s (416 million cell updates a second, 8.2x slower than real time)
+drag 58.8 ± 25.0 N   vertical 992 ± 186 N   buoyancy of the mesh at rest 1813 N
+pressure as read 1.2 cells out: drag 35.3 ± 14.0 N   vertical 917 ± 127 N
+hull in cells: 180.6 litres below the water against the mesh's 185.0 litres; 0 % of the wet skin has less than a cell of hull behind it
+water mass change -212.1 kg   max speed 3.68 m/s   surface rms 13.0 mm   (means over the last third)
+fastest cell at the end: x 1.78 y 0.23 z -0.100 m, surface cell, fill 1.00, density-1 0.000, neighbours: 6 water 7 surface 0 air 5 hull
+hull below the still level with no water found beside it 0.4 %; pressure read minus still water's -386 Pa (mean)
