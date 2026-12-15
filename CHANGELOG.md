@@ -2,6 +2,12 @@
 
 Modelling and benchmark changes, in the order they were made. Repository housekeeping is listed at the end.
 
+## 2026-12-15 GPU flow: ILCA held at the tank's poses (experiment, not in the sim)
+
+- `hold=1` (author's choice) keeps a floating case at the given pose; `tools/held_gpu_flow.py` runs every upright tank point.
+  ILCA 3 to 9 kn on 5 cm: drag 0.6 to 0.8 of the tank at 5.5 to 6 kn, 1.06 to 1.5 times from 6.5 kn; lift half the weight from 6 kn.
+  `towdeg=`, `towx=` for an angled tow line (bow tow at 7 kn: trim 0.5° lower). `docs/gpu-flow.md`.
+
 ## 2026-12-15 GPU flow: speed correction for any hull (experiment, not in the sim)
 
 - New `GpuFlowSim.SpeedFactor`, printed in each report with the cell factor and the corrected drag: S = 1.098 exp(-6.497

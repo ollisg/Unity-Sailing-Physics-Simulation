@@ -4,8 +4,9 @@ A water-flow solver that runs on the graphics chip inside the Unity Editor, buil
 rough method gets on a hull. **It is not part of the sailing sim**: the boat's numbers still come from the tank, theory
 and OpenFOAM ([openfoam-method.md](openfoam-method.md)). Code: `Assets/Experiments/GpuFlow/`.
 
-**Rule (author, 2026-12-15): a hull is never held at a fixed pose.** A towed boat floats, so every hull run is `free=1`
-(heave and pitch found by the water, `rest=` the hull) and the runner refuses a hull without it. The only held bodies left are
+**Rule (author, 2026-12-15): a towed boat floats,** so every hull run is `free=1` (heave and pitch found by the water, `rest=`
+the hull) and the runner refuses a hull without it. **Exception (author, later the same day):** `hold=1` keeps the hull at a
+tank's measured pose, to get both boats into a data set (`tools/held_gpu_flow.py`); it is labelled in every report. The only held bodies left are
 two numerical checks with a known answer (`check=1`: still water, a body far under water), which are not tows. Tables below
 that say "held at the tank's pose" are 2026-12-14 history from before this rule: read them as the record of what was
 learned, not as numbers to compare a floating run with.
@@ -342,6 +343,25 @@ tank's residuary resistance (Day and Nixon 2014; DSYHS Rr x 0.975):
   The likely cause is the flow leaving the transom (1 to 3.5 cm deep, under one cell), not the tow, the mass or the method.
 - Not tried: a smaller `ulat` (more steps a second) for the ILCA's stern; its compressibility error is under 1 %, so it is not
   expected to matter.
+
+## The ILCA held at the tank's pose, every upright tank point (2026-12-15)
+
+The author's choice, to get the ILCA into a data set although it cannot float right above 6 kn: `python3 tools/held_gpu_flow.py
+held ilca` (5 cm cells, small tank, one 12 s run per speed, means of the last 6 s; `held_ilca.csv`). At the tank's own pose the
+water should carry the weight (1575 N) with no pitching moment.
+
+| Speed kn | 3 | 4 | 4.5 | 5 | 5.5 | 6 | 6.5 | 7 | 8 | 9 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Solver drag N | 6 | -4 | 2 | 13 | 35 | 59 | 112 | 140 | 122 | 200 |
+| Tank drag N | 4 | 13 | 23 | 38 | 56 | 73 | 88 | 102 | 115 | 133 |
+| Lift N (weight 1575) | 1773 | 1682 | 1693 | 1557 | 1169 | 958 | 920 | 754 | 781 | 883 |
+| Bow-up moment N m | 41 | -34 | -39 | 61 | 324 | 308 | 581 | 841 | 989 | 1713 |
+
+- Spread over time ±12 to ±73 N in drag, ±140 to ±360 N in lift: single 12 s runs, so read the drag below 5 kn as noise.
+- Drag: below the tank up to 6 kn (0.6 to 0.8 of it at 5.5 and 6 kn), above it from 6.5 kn (1.06 to 1.5 times).
+- Lift: within 13 % of the weight up to 5 kn, then falling to 48 to 61 % of it from 6 kn, with a bow-up moment growing to 1700 N m:
+  the stern-lift shortfall, now at the tank's pose rather than through the trim. A held hull's numbers are only the drag at the
+  right pose; the lift and moment say this solver would not hold the boat there.
 
 ## Speed
 

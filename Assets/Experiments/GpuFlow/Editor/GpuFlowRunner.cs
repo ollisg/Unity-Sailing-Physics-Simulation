@@ -40,7 +40,8 @@ public static class GpuFlowRunner
 
     const string Menu = "Tools/Boat/GPU Flow (experiment)/";
 
-    // A hull is always free to heave and pitch (free=1): a boat under tow floats. A held hull is refused in Begin. The two
+    // A hull is free to heave and pitch (free=1): a boat under tow floats. hold=1 keeps it at the given pose (the tanks' measured
+    // ones, author's choice 2026-12-15, for the data set). A hull without free=1 is refused in Begin. The two
     // numerical checks below (still water, a body far under water) have a known answer and are not tows (check=1).
     [MenuItem(Menu + "Float and tow ILCA 6 kn, 5 cm, 10 stages (about 8 min)")]
     static void FloatTow()
@@ -115,7 +116,7 @@ public static class GpuFlowRunner
         if (c.ContainsKey("stl") && Number("free", 0f) <= 0f && Number("check", 0f) <= 0f)
             throw new Exception("a hull held at a fixed pose is not allowed: a towed boat floats. Use free=1 with rest=hull.stl, or check=1 for a numerical check with a known answer (still water, a body far under water).");
         if (Number("free", 0f) > 0f && Number("update", 1f) <= 0f)
-            throw new Exception("update=0 holds the floating hull still and is not allowed.");
+            throw new Exception("update=0 is gone: to hold the hull at a tank's measured pose, say so with hold=1.");
         var shader = AssetDatabase.LoadAssetAtPath<ComputeShader>(ShaderPath);
         var bad = new StringBuilder();
         foreach (var m in ShaderUtil.GetComputeShaderMessages(shader)) bad.AppendLine($"{m.severity} line {m.line}: {m.message}");
@@ -259,6 +260,13 @@ public static class GpuFlowRunner
         dTrim = Mathf.Clamp(dTrim, -maxTrim, maxTrim);
         string text = $"floating: rise {_rise * 1000:F1} mm, trim {_trim:F2} deg (bow up); lift {up:F0} N of {weight:F0} N weight, " +
                       $"pitch moment {moment:F0} Nm (with the tow {towz:F2} m up, drag {drag:F0} N)\n";
+        if (Number("hold", 0f) > 0f)
+        {
+            // held at the given pose (author's choice 2026-12-15, for the data set at the tanks' measured poses): the force balance is
+            // reported, the hull is not moved
+            text += "held at this pose (hold=1): lift and moment are what the water gives here\n";
+            return text;
+        }
         _rise += dRise; _trim += dTrim;
         text += $"next pose: rise {_rise * 1000:F1} mm, trim {_trim:F2} deg\n";
         return text;

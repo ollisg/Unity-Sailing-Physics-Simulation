@@ -7,8 +7,9 @@ description: Runs and checks the experimental GPU water-flow solver (Assets/Expe
 
 Method, settings, results and limits: `docs/gpu-flow.md`. It is not part of the sailing sim.
 
-**Never hold a hull at a fixed pose** (author's rule, 2026-12-15: a towed boat floats). Hull runs use `free=1` with `rest=`;
-the runner throws on a hull without it and on `update=0`. `check=1` is only for the two known-answer checks below.
+**Hulls float** (author's rule, 2026-12-15): hull runs use `free=1` with `rest=`; the runner throws on a hull without it. `hold=1`
+keeps the hull at a given pose: only for the data set at a tank's measured poses (author's choice later that day,
+`tools/held_gpu_flow.py`). `check=1` is only for the two known-answer checks below.
 
 ## Run (verified 2026-12-14, Editor open, outside Play)
 
