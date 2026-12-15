@@ -217,6 +217,11 @@ public static class GpuFlowRunner
         // a horizontal tow at towz metres above the waterline pulls forward with the hull's drag: a bow-down moment (no friction)
         float towz = Number("towz", 0f);
         moment -= drag * towz;
+        // towdeg: the line runs that many degrees down from the hull toward the tower, attached towx metres forward of the pivot
+        // (the bow): it pulls the hull down by drag x tan(angle) there, a bow-down moment too
+        float towDown = drag * Mathf.Tan(Number("towdeg", 0f) * Mathf.Deg2Rad);
+        up -= towDown;
+        moment -= towDown * Number("towx", 0f);
         float weight = Number("weight", _case.ContainsKey("rest") ? _restForce : 1570f);
         var rest = GpuFlowSim.ReadStl(Path.Combine(Root, RestPath));
         void Still(float rise, float trim, out float force, out float bowUp)

@@ -333,7 +333,8 @@ tank's residuary resistance (Day and Nixon 2014; DSYHS Rr x 0.975):
 - `tools/run_gpu_flow.py` now hands a case over again if the Editor took it and did not start it in 3 minutes (the hang seen once).
 - **Tow at the deck, 7 kn** (`tow7_wl`, `tow7_deck`, 6 short stages from the tank's pose, tow at the waterline against 0.353 m up,
   the hull's top): the pitching moment differs by drag x height (44 N m at 124 N) and the trim climbs alike, 2.7° to 6.88° and
-  6.78°. The tow height is worth about 0.1°; the solver's extra bow-up moment is 430 N m at 6 kn and 1800 N m at 9 kn.
+  6.78°; with the line at the bow (2.0 m forward of the pivot, 0.353 m up) angled 5° down (`towx=`, `towdeg=`, `tow7_bow`), 6.31° by
+  stage 6 (the reported lift and moment there include the line's pull). The tow height is worth about 0.1°, a downward bow line about 0.5°; the solver's extra bow-up moment is 430 N m at 6 kn and 1800 N m at 9 kn.
 - **Why the trim runs off** (tank pose, still-water lift and moment of the mesh against what the water must add for the tank's
   balance): at 5 kn the solver adds what the real water must (-463 against -428 N, +438 against +373 N m); at 6, 7, 9 kn the real
   water turns from pulling the hull down to lifting it (-236, +99, +495 N) with its bow-up moment levelling at 780 to 920 N m, while
