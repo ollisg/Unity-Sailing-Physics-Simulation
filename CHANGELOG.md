@@ -2,6 +2,14 @@
 
 Modelling and benchmark changes, in the order they were made. Repository housekeeping is listed at the end.
 
+## 2026-12-15 GPU flow: no fixed hulls, drag corrected by cell size (experiment, not in the sim)
+
+- The runner refuses a hull held at a fixed pose (author's rule: a towed boat floats); hulls run with `free=1`, `update=0`
+  is gone, `check=1` marks the two known-answer checks. Fixed-pose tow menu items and `tools/tow_sweep_gpu_flow.py` removed.
+- New `GpuFlowSim.DragFactor` = (dx / Lwl / 0.01696)^1.433, printed in each report; fitted by `tools/fit_gpu_flow_drag.py` on
+  floating Delft (Fn 0.3 to 0.5) and ILCA 6 kn runs against the tank's residuary drag. ILCA at 5 and 7 kn not fitted (its trim
+  is wrong there). `docs/gpu-flow.md`.
+
 ## 2026-12-14 GPU water flow experiment (Editor only, not in the sim)
 
 - New: `Assets/Experiments/GpuFlow/`, a lattice Boltzmann water tank on the graphics chip with a free surface, run from
