@@ -134,6 +134,17 @@ public static class GpuFlowRunner
             spongeStrength = Number("sponge", 0.1f), slip = Number("slip", 1f), blocky = Number("blocky", 0f)
         };
         _sim = new GpuFlowSim(shader, setup, hull, c.ContainsKey("from") ? _previous : null);
+        if (Number("vent", 0f) > 0f && hull.Length > 0)
+        {
+            // an air pocket behind the transom: from the transom's bottom edge up, so the water leaves that edge clean
+            float xTop = float.MinValue, zLow = float.MaxValue;
+            foreach (var t in hull) for (int i = 0; i < 3; i++) { xTop = Mathf.Max(xTop, t[i].x); }
+            foreach (var t in hull) for (int i = 0; i < 3; i++) if (t[i].x > xTop - 0.3f) zLow = Mathf.Min(zLow, t[i].z);
+            float xEdge = float.MinValue;
+            foreach (var t in hull) for (int i = 0; i < 3; i++) if (t[i].x > xTop - 0.3f && t[i].z < zLow + 0.03f) xEdge = Mathf.Max(xEdge, t[i].x);
+            _sim.SetVent(xEdge, xEdge + Number("ventlen", 0.8f), Number("ventwidth", 0.45f), zLow + Number("ventdz", 0f));
+            Debug.Log($"vent pocket: from x {xEdge:F2} m, {Number("ventlen", 0.8f):F2} m long, {Number("ventwidth", 0.45f):F2} m wide, above z {zLow + Number("ventdz", 0f):F3} m");
+        }
         _sim.Pivot = new Vector3(_cgX - Number("cgfwd", 0f), 0f, 0f);      // cgfwd: the centre of mass this far forward of the rest buoyancy (m), a diagnostic
         _total = Mathf.CeilToInt(Number("seconds", 10f) / _sim.Dt);
         _every = Mathf.Max(1, Mathf.RoundToInt(Number("every", 0.25f) / _sim.Dt));

@@ -31,6 +31,7 @@ Method, settings, results and limits: `docs/gpu-flow.md`. It is not part of the 
 - Another hull: `blender_export_obj.py src.fbx out.obj [ObjectName]` (Blender's own Python), then `tools/openfoam/make_hull_stl.py out.obj
   hull.stl 0 0` (needs Blender's Python for numpy); pass `weight=` with `rest=`. `stern=1` adds `_stern.csv` (water against the underside
   near the stern; `sternfrom`, `sternto`). When a launcher ends with `&`, its completion notice is not the job's: wait on the output file.
+- `vent=1` holds a box behind the transom's bottom edge as air (`ventlen`, `ventwidth`, `ventdz`): a probe for a dry transom, not a model.
 - Long sets: run in the background. About 1 min per 5 s of water on 5 cm cells; 10 cm runs take under a minute.
 
 ## Judge a change on known answers first

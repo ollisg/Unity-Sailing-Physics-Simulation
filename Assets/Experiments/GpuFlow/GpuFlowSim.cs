@@ -133,6 +133,8 @@ public sealed class GpuFlowSim : IDisposable
         _cs.SetInt("_N", N);
         _cs.SetFloat("_Slip", s.slip);
         _cs.SetFloat("_Blocky", s.blocky);
+        _cs.SetInts("_VentLo", 0, 0, 0, 0);
+        _cs.SetInts("_VentHi", -1, -1, -1, 0);
         _cs.SetVector("_Flow", new Vector4(s.speed * Dt / Dx, g, 0.5f + 3f * nu, s.smagorinsky * s.smagorinsky));
         _cs.SetVector("_Sponge", new Vector4(s.spongeMetres.x / Dx, s.spongeMetres.y / Dx, s.spongeMetres.z / Dx, s.spongeStrength));
 
@@ -617,6 +619,16 @@ public sealed class GpuFlowSim : IDisposable
             }.Select(v => v.ToString("G5", CultureInfo.InvariantCulture))));
         }
         return sb.ToString();
+    }
+
+    /// <summary>Hold a box of cells as air from here on, a ventilated transom (a diagnostic): from xFrom to xTo along the tank, out to
+    /// yTo from the centre line, from zFrom up.</summary>
+    public void SetVent(float xFrom, float xTo, float yTo, float zFrom)
+    {
+        int i0 = Mathf.Max(0, Mathf.CeilToInt((xFrom - X0) / Dx - 0.5f)), i1 = Mathf.Min(Nx - 1, Mathf.FloorToInt((xTo - X0) / Dx - 0.5f));
+        int j1 = Mathf.Min(Ny - 1, Mathf.FloorToInt(yTo / Dx - 0.5f)), k0 = Mathf.Max(0, Mathf.CeilToInt((zFrom - Z0) / Dx - 0.5f));
+        _cs.SetInts("_VentLo", i0, 0, k0, 0);
+        _cs.SetInts("_VentHi", i1, j1, Nz - 1, 0);
     }
 
     /// <summary>Along the hull at the given offsets from the centre line (m): where the water meets the hull's underside, from the
