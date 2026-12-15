@@ -16,7 +16,8 @@ Modelling and benchmark changes, in the order they were made. Repository houseke
   floating, the hull sits about 1.5 cm lower and 1.5° further bow up, and drag reads 98 to 130 N (tank 72.5).
 - Delft Sysser 1 floated freely (2026-12-15, 0.3 to 1.3 million cells, `tools/float_gpu_flow.py`): at Froude 0.4 it settles
   110 to 125 mm deep and 0.5 to 0.9° bow up (tank 93 mm, 0.56°) and its drag climbs with finer cells to 1601 N (tank
-  1578 N) at 15 cm; Froude 0.5: 166 mm, 3.65°, 5.9 kN (192 mm, 3.19°, 6.7 kN). The ILCA's error is therefore its mesh or
+  1578 N) at 15 cm; Froude 0.3 at 15 cm: 55 mm, 0.20°, 297 N (41 mm, 0.03°, 270 N); Froude 0.5 at 15 cm: 151 mm, 4.1° (not
+  settled), 7033 N (192 mm, 3.19°, 6657 N). The ILCA's error is therefore its mesh or
   its type, not the method. The runner floats any hull (`rest=`, `maxrise=`, `maxtrim=`, `steprise=`, `steptrim=`).
 - Study of 2026-12-15 (`docs/gpu-flow.md`): at the tank's pose the drag is 74 ± 19 N on 3.3 cm cells (tank 72.5,
   OpenFOAM 71 to 77) and the lift 1072 N, a third short as in OpenFOAM. The floating hull settles about 2 cm lower and
