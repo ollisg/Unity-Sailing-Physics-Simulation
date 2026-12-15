@@ -619,6 +619,53 @@ public sealed class GpuFlowSim : IDisposable
         return sb.ToString();
     }
 
+    /// <summary>Along the hull at the given offsets from the centre line (m): where the water meets the hull's underside, from the
+    /// last Read. Per column: the hull's lowest and highest solid cell edge, the top of the water cell under it (or the top of the
+    /// water where there is no hull), and the pressure in the cell just under the hull, with still water's and the difference.</summary>
+    public string SternTable(float[] ys, float xFrom, float xTo)
+    {
+        float toPascal = WaterDensity * (Dx / Dt) * (Dx / Dt) / 3f, toSpeed = Dx / Dt;
+        var sb = new System.Text.StringBuilder("y_m,x_m,hull_bottom_mm,hull_top_mm,water_under_hull_top_mm,pressure_under_hull_pa,still_water_pa,extra_pa,speed_under_hull_ms,cell_under_hull\n");
+        foreach (float y in ys)
+        {
+            int j = Mathf.Clamp(Mathf.FloorToInt(y / Dx), 0, Ny - 1);
+            for (int i = 0; i < Nx; i++)
+            {
+                float x = X0 + (i + 0.5f) * Dx;
+                if (x < xFrom || x > xTo) continue;
+                int low = -1, high = -1, wet = -1;
+                for (int k = Nz - 1; k >= 0; k--)
+                {
+                    uint type = _flagData[i + Nx * (j + Ny * k)];
+                    if (type == Solid) { if (high < 0) high = k; low = k; }
+                    else if (type != Gas && wet < 0) wet = k;
+                }
+                string hb = low >= 0 ? (1000f * (Z0 + low * Dx)).ToString("F1", CultureInfo.InvariantCulture) : "";
+                string ht = high >= 0 ? (1000f * (Z0 + (high + 1) * Dx)).ToString("F1", CultureInfo.InvariantCulture) : "";
+                string wt = "", pp = "", sp = "", ex = "", sv = "", kind = "none";
+                int kb = low >= 0 ? low - 1 : wet;
+                if (kb >= 0)
+                {
+                    int c = i + Nx * (j + Ny * kb);
+                    uint type = _flagData[c];
+                    kind = type == Fluid ? "water" : type == Interface ? "surface" : type == Gas ? "air" : "hull";
+                    if (type == Fluid || type == Interface)
+                    {
+                        float fill = type == Interface ? Mathf.Clamp01(_massData[c] / (1f + _velData[c].w)) : 1f;
+                        float zc = Z0 + (kb + 0.5f) * Dx, p = _velData[c].w * toPascal, still = WaterDensity * Gravity * (0f - zc);
+                        wt = (1000f * (Z0 + (kb + fill) * Dx)).ToString("F1", CultureInfo.InvariantCulture);
+                        pp = p.ToString("F0", CultureInfo.InvariantCulture); sp = still.ToString("F0", CultureInfo.InvariantCulture);
+                        ex = (p - still).ToString("F0", CultureInfo.InvariantCulture);
+                        Vector4 v = _velData[c];
+                        sv = (new Vector3(v.x, v.y, v.z).magnitude * toSpeed).ToString("F2", CultureInfo.InvariantCulture);
+                    }
+                }
+                sb.AppendLine(string.Join(",", new[] { y.ToString("F2", CultureInfo.InvariantCulture), x.ToString("F3", CultureInfo.InvariantCulture), hb, ht, wt, pp, sp, ex, sv, kind }));
+            }
+        }
+        return sb.ToString();
+    }
+
     /// <summary>Buoyancy of the whole hull at rest (N), from the mesh's volume below z = 0.</summary>
     public float ExpectedBuoyancy()
     {

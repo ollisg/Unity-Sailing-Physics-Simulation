@@ -14,6 +14,10 @@ Modelling and benchmark changes, in the order they were made. Repository houseke
 - Third round: a flow can be handed to a run with other cell sizes, and a hull can float (moved between runs until lift
   and pitching moment balance). One quick coarse-to-fine run: at the tank's pose the water carries 1036 of 1570 N;
   floating, the hull sits about 1.5 cm lower and 1.5° further bow up, and drag reads 98 to 130 N (tank 72.5).
+- Detailed ILCA hull and the stern (2026-12-15): `Hull1` (6,477 vertices) floats like the simplified physics hull (4.4 mm, 5.5°
+  against 4.8 mm, 5.1° in the same box), its volume along the hull within 1 litre per half metre. New key `stern=1` writes the water
+  against the hull's underside near the stern: behind the transom the solver holds a raised, nearly still pool, not the hollow of a
+  dry transom (transom Froude number 5.3 at the tank pose). Not tested yet: a forced air pocket.
 - ILCA in the real tank's 1:1 box (2026-12-15; 12 x 9.6 x 4.48 m, 5.4 cm cells, tow at the centre of mass, `towz=`, `cgfwd=`):
   23 mm, 3.6° bow up, drag 88 N (tank 5 mm, 1.86°, 72.5 N); the tow height (0 or 0.3 m) changes nothing; the centre of mass is the
   paper's (0.533 against 0.532 of the waterline from the bow) and 0.33 m further forward would be needed for the tank's trim,

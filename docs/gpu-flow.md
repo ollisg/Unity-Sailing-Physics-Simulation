@@ -160,6 +160,37 @@ Floated freely on 5 cm cells (4 cm where noted), mean of the last half of 10 sta
   tank's 1.86° would need the mass about 0.33 m (9 % of the waterline) forward of the paper's, and then the hull sits about 30 mm
   deep: no mass position gives the tank's trim and sinkage together, so the water is short of lift overall, most of it aft.
 
+## The detailed hull and the water behind the stern (2026-12-15)
+
+**The hull mesh is not the cause.** The solver's `ilca_rest.stl` is the 600-triangle simplified physics hull
+(`ILCA7simplifiedhull.fbx`, 286 vertices, committed 2026-12-08, the day after the 2026-12-07 hull-line refit; its hydrostatics
+are worse than the refit hull's: prismatic coefficient 0.58 against 0.54, midship 0.69 against 0.76). The detailed `Hull1` of
+`ILCA7.fbx` (6,477 vertices) gives the same underwater volume along the hull to within 1 litre per half metre at level trim
+(160.7 and 161.4 litres in total). Made with `tools/blender_export_obj.py ... Hull1` and `tools/openfoam/make_hull_stl.py` (this
+pipeline reproduces `ilca_rest.stl` exactly), floated in the 13 x 6.4 x 1.6 m box at 5 cm:
+
+| Hull | Held at the tank pose: lift, bow-up moment | Floated: sinkage, trim, drag |
+|---|---|---|
+| Simplified (`ilca_phys_5cm`, a repeat; the run is repeatable to the digit) | 996 N, 578 N m | 4.8 mm, 5.1°, 123 N |
+| Detailed `Hull1` (`ilca_hull1_5cm`, `Hulls/ilca_hull1_rest.stl`) | 960 N, 618 N m | 4.4 mm, 5.5°, 173 N |
+
+**The water behind the stern** (new `stern=1`: `_stern.csv`, per column the hull's lowest edge, the water under it and its extra
+pressure, at 0.02, 0.15 and 0.3 m from the centre line). The author's thought: a real dinghy at speed leaves a hollow behind
+the transom, the flow leaving the bottom edge clean, so the water does not touch the transom face.
+- In the solver it is the opposite. On the centre line, behind the transom (x 1.93 to 2.6 m), the water stands 10 to 70 mm
+  above the still level and is nearly still against the hull (0.04 to 0.5 m/s of a 3.09 m/s stream): a wet, raised pool, in
+  the held tank pose and in the floated pose, with both hulls.
+- Transom draught: about 3.5 cm at the tank pose, 13 to 14 cm at the floated pose (trim 5°). The transom Froude number
+  U/√(g T) is 5.3 and 2.6. Ship literature puts the dry-transom threshold near 2.5 (model and full scale; older work 4 to 5), so at the
+  tank pose a real transom should be dry. No source on the ILCA's own wake was found; this is ship and catamaran work.
+- Where the lift goes (the earlier still, 3 kn and 6 kn runs): the water takes 485 N from x 0.25 to 1.25 m and 383 N from 1.25 to
+  2 m, so the deficit is spread over the aft 1.7 m, not only the transom end. A dry transom changes the stern wave, and the hollow acts as
+  a longer hull, so it could still matter; not shown.
+- Why the solver may not leave a hollow: the transom draught is about one cell at 5 cm, and the slip wall lets the flow round the
+  sharp bottom edge and on to the transom face, so nothing makes it separate. The Delft hull's transom is high, which fits
+  it floating correctly.
+- The next test is a forced air pocket behind the transom (cells held as air), to see whether trim, sinkage and the lift move.
+
 ## Why the drag and the sinking look wrong (2026-12-15 study)
 
 **The problem is better put for a floating hull.** With the hull held at the tank's pose, "the lift is a third short" is a

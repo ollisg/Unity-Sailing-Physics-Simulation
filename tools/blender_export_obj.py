@@ -2,15 +2,16 @@
 
     /Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup -P tools/blender_export_obj.py -- \\
         Assets/Graphics/Models/ILCA7simplifiedhull.fbx TestResults/ilca_hull.obj
-"""
+
+A third argument keeps only the mesh object of that name (the detailed hull of ILCA7.fbx is "Hull1")."""
 import bpy, sys
-src, dst = sys.argv[sys.argv.index('--')+1:]
+src, dst, *only = sys.argv[sys.argv.index('--')+1:]
 bpy.ops.wm.read_factory_settings(use_empty=True)
 bpy.ops.import_scene.fbx(filepath=src)
 with open(dst,'w') as f:
     n=1
     for o in bpy.data.objects:
-        if o.type!='MESH': continue
+        if o.type!='MESH' or (only and o.name!=only[0]): continue
         me=o.data; me.calc_loop_triangles(); M=o.matrix_world
         for v in me.vertices:
             p=M@v.co; f.write(f"v {p.x:.6f} {p.y:.6f} {p.z:.6f}\n")
