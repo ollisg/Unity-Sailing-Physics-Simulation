@@ -14,6 +14,10 @@ Modelling and benchmark changes, in the order they were made. Repository houseke
 - Third round: a flow can be handed to a run with other cell sizes, and a hull can float (moved between runs until lift
   and pitching moment balance). One quick coarse-to-fine run: at the tank's pose the water carries 1036 of 1570 N;
   floating, the hull sits about 1.5 cm lower and 1.5° further bow up, and drag reads 98 to 130 N (tank 72.5).
+- ILCA in the real tank's 1:1 box (2026-12-15; 12 x 9.6 x 4.48 m, 5.4 cm cells, tow at the centre of mass, `towz=`, `cgfwd=`):
+  23 mm, 3.6° bow up, drag 88 N (tank 5 mm, 1.86°, 72.5 N); the tow height (0 or 0.3 m) changes nothing; the centre of mass is the
+  paper's (0.533 against 0.532 of the waterline from the bow) and 0.33 m further forward would be needed for the tank's trim,
+  then 30 mm deep. Earlier table widths were half widths, corrected.
 - Delft Sysser 1 floated freely (2026-12-15, 0.3 to 1.3 million cells, `tools/float_gpu_flow.py`): at Froude 0.4 it settles
   110 to 125 mm deep and 0.5 to 0.9° bow up (tank 93 mm, 0.56°) and its drag climbs with finer cells to 1601 N (tank
   1578 N) at 15 cm; Froude 0.3 at 15 cm: 55 mm, 0.20°, 297 N (41 mm, 0.03°, 270 N); Froude 0.5 at 15 cm: 151 mm, 4.1° (not
