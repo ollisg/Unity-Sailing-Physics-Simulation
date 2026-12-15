@@ -25,24 +25,28 @@ def cases():
     out = []
     for path in glob.glob(os.path.join(OUT, 'ilca_sweep*_sweep.csv')):
         for r in csv.DictReader(open(path)):
-            out.append(('ILCA 7 %g kn' % float(r['speed_kn']), float(r['cell_cm']) / 100 / 3.791, float(r['drag_n_last_half']), float(r['tank_residuary_n'])))
+            out.append(('ILCA 7 %g kn' % float(r['speed_kn']), float(r['cell_cm']) / 100 / 3.791, float(r['drag_n_last_half']), float(r['tank_residuary_n']),
+                        float(r['drag_sd_between_stages_n']) / float(r['drag_n_last_half'])))
     tank = delft_tank()
     for path in glob.glob(os.path.join(OUT, 'delft_fn0[345]0_*cm_summary.csv')):
         m = re.search(r'fn0(\d)0_(\d+)cm', path)
         fn, cm = int(m.group(1)) / 10, int(m.group(2))
         rows = list(csv.DictReader(open(path)))
         half = rows[len(rows) // 2:]
-        drag = sum(float(r['drag_n']) for r in half) / len(half)
-        out.append(('Delft Fn %.1f' % fn, cm / 100 / DELFT_L, drag, tank[fn]))
+        d = [float(r['drag_n']) for r in half]
+        drag = sum(d) / len(d)
+        sd = (sum((v - drag) ** 2 for v in d) / len(d)) ** 0.5
+        out.append(('Delft Fn %.1f' % fn, cm / 100 / DELFT_L, drag, tank[fn], sd / drag))
     return sorted(out, key=lambda c: (c[0], c[1]))
 
 
+NOISY = 0.5     # stage-to-stage scatter over the mean drag: above it the drag is not measured and the case is left out
 NOT_FITTED = ('ILCA 7 5 kn', 'ILCA 7 7 kn')     # the floated ILCA trims 0.6 deg (tank 0.0) and 7.2 deg: a pose error, not a cell-size one
 
 
 def main():
     all_cases = cases()
-    data = [c for c in all_cases if c[0] not in NOT_FITTED]
+    data = [c for c in all_cases if c[0] not in NOT_FITTED and c[4] <= NOISY]
     xs = [math.log(c[1]) for c in data]
     ys = [math.log(c[3] / c[2]) for c in data]          # log of the wanted factor
     n = len(data)
@@ -51,11 +55,11 @@ def main():
     x0 = math.exp(mx - my / p)
     print(f'{"case":14} {"cell/Lwl %":>10} {"solver N":>9} {"tank N":>8} {"wanted":>7} {"fitted":>7} {"corrected N":>11} {"corr/tank":>9}')
     err = []
-    for name, x, d, t in all_cases:
+    for name, x, d, t, sc in all_cases:
         f = (x / x0) ** p
-        if name not in NOT_FITTED:
+        if name not in NOT_FITTED and sc <= NOISY:
             err.append(math.log(f * d / t))
-        print(f'{name:14} {x * 100:10.2f} {d:9.0f} {t:8.0f} {t / d:7.2f} {f:7.2f} {f * d:11.0f} {f * d / t:9.2f}' + ('   (not fitted)' if name in NOT_FITTED else ''))
+        print(f'{name:14} {x * 100:10.2f} {d:9.0f} {t:8.0f} {t / d:7.2f} {f:7.2f} {f * d:11.0f} {f * d / t:9.2f}' + ('   (not fitted)' if name in NOT_FITTED else '   (too noisy, left out: scatter %.0f %% of the drag)' % (100 * sc) if sc > NOISY else ''))
     rms = math.sqrt(sum(e * e for e in err) / n)
     print(f'\nX0 = {x0:.5f}  P = {p:.3f}   rms error of the corrected drag {100 * (math.exp(rms) - 1):.0f} % ({n} cases)')
 
