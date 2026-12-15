@@ -144,11 +144,21 @@ Floated freely on 5 cm cells (4 cm where noted), mean of the last half of 10 sta
   box's 5 mm (the 0.3 m of air above the water also differs). The trim stays 1.3 to 3.2° above the tank's in every box.
 - **The real tank** (Day and Nixon 2014, section 3): 76 x 4.6 m, water 2.15 m deep, a 0.48 scale model in fresh water at 15 °C,
   resistance scaled to full size with the ITTC 1957 friction line at the static wetted area. At full scale that is a box about 9.6 m
-  wide and 4.5 m deep, bigger than every box above, so the small box that happens to give 5 mm is not the real tank. Matching
-  a box to the sinkage would tune the test to the answer and is not done.
+  wide and 4.5 m deep: deeper than every box above and between the two widths. The 1:1 box (last two rows; hull volume in the
+  cells within 0.5 % of the mesh, which needed 5.4 cm cells: at 6 cm it was 5 % too big, enough to lift the hull by about
+  the whole sinkage) gives 21 to 23 mm and 3.6°, like the big boxes; the small box's 5 mm was a box effect. Matching a box
+  to the sinkage would tune the test to the answer and is not done. The 0.3 m tow height changed nothing (within 2 mm and 0.1°).
 - The model was free in heave, pitch and roll; the tow point sits at the benchmark centre of gravity (lengthwise) and pulls
   only horizontally; its height is not stated. A tow point above the centre of gravity pitches the bow down: from the
-  hull's static pitch stiffness about 275 N m per degree, so 0.3 m at 110 N is about 0.12° (an estimate, not run).
+  hull's static pitch stiffness about 275 N m per degree, so 0.3 m at 110 N is about 0.12° (an estimate; run in the 1:1 box,
+  0 and 0.3 m gave 3.55° and 3.62°).
+- **The centre of mass.** The pivot is the centre of buoyancy of the level hull (`ilca_rest.stl`: waterline 3.793 m against the
+  paper's 3.791 m, centre of buoyancy 0.533 of it from the bow against 0.532, 160.7 litres against 160), which is the paper's
+  benchmark LCG. Held at the tank pose, the water's lift is 730 to 1120 N of the 1570 N and acts 0.3 to 0.6 m forward of it
+  (bow-up moment 290 to 650 N m), so the missing 450 to 800 N is about 1 m aft, at the stern. Moving the mass forward in the
+  13 x 6.4 x 1.6 m box (`cgfwd=`, `ilca_cg*`): 0 m 5.1° / 5 mm, 0.2 m 2.9° / 27 mm, 0.4 m 1.3° / 33 mm, 0.6 m 0.5° / 42 mm. The
+  tank's 1.86° would need the mass about 0.33 m (9 % of the waterline) forward of the paper's, and then the hull sits about 30 mm
+  deep: no mass position gives the tank's trim and sinkage together, so the water is short of lift overall, most of it aft.
 
 ## Why the drag and the sinking look wrong (2026-12-15 study)
 
