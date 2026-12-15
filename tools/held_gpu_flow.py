@@ -4,7 +4,7 @@ Delft Sysser 1 against DSYHS. One run per point; drag, lift and pitching moment 
 pose the water should carry the weight with no pitching moment, so lift and moment are a check as well as the drag.
 Needs the Unity Editor open, outside Play.
 
-    python3 tools/held_gpu_flow.py TAG [ilca] [delft]
+    python3 tools/held_gpu_flow.py TAG [ilca] [delft] [kn=8,9]      (kn= picks the ILCA speeds)
 
 Writes TestResults/gpu_flow/TAG_ilca.csv and TAG_delft.csv and keeps each run's report and hull-force file."""
 import csv, math, os, re, subprocess, sys
@@ -31,13 +31,13 @@ def run(name, case):
             float(pose.group(2)), float(cells.group(1))]
 
 
-def ilca(tag):
+def ilca(tag, speeds=None):
     rows = list(csv.DictReader(open(os.path.join(ROOT, 'ReferenceData', 'day_nixon_2014_reference.csv'))))
     get = lambda kn, q: float([r['value'] for r in rows if r['series'].startswith('level_80kg') and r['x']
                                and abs(float(r['x']) - kn) < 1e-6 and r['quantity'] == q][0])
     out = [['speed_kn', 'froude', 'rise_mm', 'trim_deg', 'drag_n', 'drag_sd_n', 'lift_n', 'lift_sd_n', 'weight_n', 'moment_nm',
             'million_cells', 'tank_residuary_n']]
-    for kn in ILCA_KN:
+    for kn in speeds or ILCA_KN:
         sink, trim, rr = get(kn, 'dynamic_sinkage_over_Lwl_(+down)') * ILCA_LWL * 1000, get(kn, 'dynamic_trim_deg_(+bow_up)'), get(kn, 'Rr_residuary_N')
         rise = -sink + ILCA_ARM * math.tan(math.radians(trim)) * 1000
         box = 'xmin=-5 xmax=8 sout=4' if kn <= 6.5 else 'xmin=-5 xmax=14 sout=6'
@@ -67,8 +67,9 @@ def delft(tag):
 
 
 if __name__ == '__main__':
-    tag, which = sys.argv[1], sys.argv[2:] or ['delft', 'ilca']
+    tag, which = sys.argv[1], [a for a in sys.argv[2:] if not a.startswith('kn=')] or ['delft', 'ilca']
+    picked = [float(v) for a in sys.argv[2:] if a.startswith('kn=') for v in a[3:].split(',')]
     if 'delft' in which:
         delft(tag)
     if 'ilca' in which:
-        ilca(tag)
+        ilca(tag, [int(v) if v == int(v) else v for v in picked] or None)

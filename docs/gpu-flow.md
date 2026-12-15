@@ -362,6 +362,14 @@ water should carry the weight (1575 N) with no pitching moment.
 - Lift: within 13 % of the weight up to 5 kn, then falling to 48 to 61 % of it from 6 kn, with a bow-up moment growing to 1700 N m:
   the stern-lift shortfall, now at the tank's pose rather than through the trim. A held hull's numbers are only the drag at the
   right pose; the lift and moment say this solver would not hold the boat there.
+- **8 kn repeated:** the same setup gives the same numbers to the digit (the solver is deterministic). Run for 18 s instead of 12
+  (`held8_18s`): 136 N over the last 9 s, 148 N over the last 6 s, against 122 N: the 12 s mean caught a low patch (that run swung
+  ±72 N, twice the others). The fit uses 136 N.
+- **The ILCA's own drag factor** (`GpuFlowSim.IlcaHeldFactor`, printed for ILCA runs on 5 cm cells): S = exp(0.01 - 2.6 (Fn - 0.5)
+  + 4 (Fn - 0.5)^2), corrected drag = S x solver drag, fitted in newtons on all ten speeds: rms 15.5 N. Corrected minus tank:
+  +10, -19, -20, -22, -16, -14, +13, +13, -17, +2 N at 3, 4, 4.5, 5, 5.5, 6, 6.5, 7, 8, 9 kn. Below 5 kn the solver's drag is near
+  zero and no multiplier lifts it. Next (author's plan): heel and leeway runs with this factor, written as a hull force table for
+  the sim, as the OpenFOAM one is.
 
 ## Speed
 
