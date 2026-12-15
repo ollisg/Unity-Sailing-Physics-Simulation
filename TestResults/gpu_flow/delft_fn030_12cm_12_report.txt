@@ -1,0 +1,12 @@
+GPU FLOW delft_fn030_12cm_12 (done)  2026-12-15 13:42
+free=1  every=0.5  rest=Assets/Experiments/GpuFlow/Hulls/delft_rest.stl  xmin=-12  xmax=38  width=12  air=2  sside=4  waveScale=0.3  maxrise=0.15  maxtrim=1.5  steprise=0.02  steptrim=0.5  kn=5.779  dx=0.12  depth=5  sin=5  sout=12  from=last  seconds=12  
+416x96x60 = 2.40 M cells of 12.0 cm; 6000 steps, 12.0 s of water in 32 s (445 million cell updates a second, 2.7x slower than real time)
+cell 12.0 cm = 1.19 % of the 10.04 m waterline: drag correction x0.605, corrected drag 149.1 N
+drag 246.4 ± 145.2 N   vertical 88136 ± 691 N   buoyancy of the mesh at rest 100337 N
+pressure as read 1.2 cells out: drag 167.1 ± 63.5 N   vertical 90060 ± 644 N
+hull in cells: 10237.0 litres below the water against the mesh's 10237.2 litres; 0 % of the wet skin has less than a cell of hull behind it
+water mass change -793.1 kg   max speed 3.65 m/s   surface rms 10.0 mm   (means over the last half)
+fastest cell at the end: x -1.38 y 1.38 z 0.000 m, surface cell, fill 0.10, density-1 0.001, neighbours: 0 water 5 surface 4 air 9 hull
+hull below the still level with no water found beside it 0.0 %; pressure read minus still water's -446 Pa (mean)
+floating: rise -55.6 mm, trim 0.19 deg (bow up); lift 88136 N of 88255 N weight, pitch moment -113 Nm (with the tow 0.00 m up, drag 246 N)
+next pose: rise -56.0 mm, trim 0.18 deg

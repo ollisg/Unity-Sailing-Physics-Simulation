@@ -460,7 +460,7 @@ public sealed class GpuFlowSim : IDisposable
 
     // Drag correction for the cell size (fitted 2026-12-15 on floating hulls, docs/gpu-flow.md): the pressure drag this solver
     // reads changes with the cell size, so the drag is multiplied by (dx / waterline length / DragX0) ^ DragPower.
-    public const float DragX0 = 0.01696f, DragPower = 1.433f;
+    public const float DragX0 = 0.01756f, DragPower = 0.888f;
     public static float DragFactor(float dx, float waterlineLength) =>
         waterlineLength > 0f ? Mathf.Pow(dx / waterlineLength / DragX0, DragPower) : 1f;
 

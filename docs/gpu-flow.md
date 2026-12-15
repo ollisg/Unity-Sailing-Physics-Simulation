@@ -269,26 +269,24 @@ New report lines and keys: `hull in cells` (volume against the mesh, thin skin s
 ## Drag correction for the cell size (2026-12-15)
 
 The pressure drag this solver reads depends on the cell size, so it is multiplied by one global factor of the cell size
-measured against the hull's waterline length: **factor = (dx / Lwl / 0.01696) ^ 1.433** (`GpuFlowSim.DragFactor`; the runner
-report prints it and the corrected drag; it feeds nothing). Fitted by `tools/fit_gpu_flow_drag.py` on floating hulls only, against
-the tank's residuary resistance: ILCA 7 at 6 kn on 8, 6.5, 5 and 4 cm cells (`tools/sweep_float_gpu_flow.py`, small tank, 9 stages
-of 6 s, Day and Nixon 72.5 N) and the Delft Sysser 1 at Froude 0.3, 0.4, 0.5 on 15 to 40 cm cells (DSYHS Rr x 0.975).
+measured against the hull's waterline length: **factor = (dx / Lwl / 0.01756) ^ 0.888** (`GpuFlowSim.DragFactor`; the runner
+report prints it and the corrected drag; it feeds nothing). Fitted by `tools/fit_gpu_flow_drag.py` (it also prints the table)
+on floating hulls only, against the tank's residuary resistance: ILCA 7 at 6 kn on 8, 6.5, 5 and 4 cm cells
+(`tools/sweep_float_gpu_flow.py`, small tank, 9 stages of 6 s, Day and Nixon 72.5 N) and the Delft Sysser 1 at Froude 0.3, 0.4,
+0.5 (wave making, speed over the square root of g times length) on 12 to 40 cm cells (DSYHS Rr x 0.975). A case whose stage-to-stage scatter
+exceeds half its drag is left out as not measured (Delft Fn 0.3 at 20, 25, 30 cm, Fn 0.4 at 40 cm).
 
-| Case | Cell / Lwl | Solver N | Tank N | Corrected N |
-|---|---|---|---|---|
-| Delft Fn 0.4, 15 / 20 / 25 / 30 / 40 cm | 1.5 / 2.0 / 2.5 / 3.0 / 4.0 % | 1601 / 1182 / 960 / 1044 / 409 | 1579 | 1335 / 1489 / 1665 / 2351 / 1391 |
-| Delft Fn 0.3, 15 cm; Fn 0.5, 15 cm | 1.5 % | 297; 7033 | 270; 6659 | 248; 5866 |
-| ILCA 7 6 kn, 8 / 6.5 / 5 / 4 cm | 2.1 / 1.7 / 1.3 / 1.1 % | 65 / 91 / 120 / 170 | 73 | 89 / 92 / 84 / 86 |
-
-- One power law covers both hulls: the Delft needs the drag x3 at 4 % and the ILCA x0.4 at 1 %, on the same curve, and the
-  corrected drag is within -15 / +49 % of the tank in every fitted case but the Delft Fn 0.3 at 20 cm (0.47), 31 % rms over 13 cases (run-to-run scatter is 20 to 30 %). The correction
-  is above 1 for coarse cells and below 1 for fine ones.
+- **Second round** (same day) added Delft Fn 0.3 at 12, 25, 30 cm and Fn 0.5 at 12, 25, 30 cm. Below about 1.5 % (15 cm) the
+  Delft's drag stops rising: 285 N (tank 270) at Fn 0.3 and 7505 N (6659, only 8 stages, still creeping) at Fn 0.5 on 12 cm.
+  That flattened the first fit (exponent 1.43, X0 1.70 %, which pulled the factor to 0.5 at 1 %) to 0.89 and 1.76 %: 21 % rms
+  over 15 cases. The Fn 0.5 chain on 12 cm hung after stage 7 (the Editor sat idle for an hour; cause not found) and was
+  stopped, so its mean is over the last 4 of 8 stages.
+- Corrected drag over tank: Delft 0.75 to 1.17 in the 11 fitted cases (Fn 0.3, 0.4, 0.5 alike, no sign of a speed trend);
+  ILCA 6 kn 1.05 to 1.49 (high; worst at the finest cells). The new Fn 0.3 cases show drag of 270 N is below the solver's
+  scatter (200 N) once the waves are under about 25 cells long.
 - **It does not fix the ILCA's pose.** The floated ILCA trims 3.8 to 4.5° at 6 kn (tank 1.86°), 0.6° at 5 kn (tank 0.0°) and 7.2°
   at 7 kn, and its drag follows that: 8 to 14 N at 5 kn (tank 38 N), 199 to 228 N at 7 kn (102 N). Those two speeds are not in
-  the fit and are not fixed by any function of cell size (corrected 0.2 to 0.4 and 1.6 to 2.0 times the tank). At 6 kn the
-  corrected drag is 1.2 to 1.3 times the tank, also pose (the curve is a compromise with the Delft, which it pulls down). The power law itself rests on the Delft (three speeds, seven sizes) and
-  the ILCA's 6 kn cell-size trend.
-- The Delft Fn 0.3 at 20 cm (100 N against 270 N, waves 28 cells long, drag below the stage noise) is the worst fitted case.
+  the fit (corrected 0.2 to 0.4 and 1.7 to 1.9 times the tank).
 
 ## Speed
 
