@@ -431,8 +431,8 @@ using it on side force and yaw too is the author's one-correction-by-speed choic
 - Against OpenFOAM (`ILCA7_hull_cfd.csv`, same format): leeway side force 2 to 7 times, heeled yaw 4 to 10 times, heel drag
   about 3 times. Neither is measured.
 
-In the sim (ILCA 7 asset, Hull Force Table = `ILCA7_hull_gpu.csv`; the OpenFOAM one stays beside it as the switch), headless
-2026-12-15: hydrostatics, sail aero, hydrodynamics unchanged (91.9, 94.1, 87.7 %); speed 95.0 % (16/17) against 97.8 % with
+In the sim (ILCA 7 asset, Hull Force Table = `ILCA7_hull_gpu.csv`; set back to the OpenFOAM one the same day by the author's
+choice, which gives the baseline grades again; the GPU table stays as the switch), headless 2026-12-15: hydrostatics, sail aero, hydrodynamics unchanged (91.9, 94.1, 87.7 %); speed 95.0 % (16/17) against 97.8 % with
 OpenFOAM's: upwind 4 to 6 % slower (12 kn 45° 4.60 kn, -12 %, outside the limit); tack comparison 77.6 % against 78.8 %, weather
 helm before the tack 4.25° against 3.52° (study 3.3 ± 3.0).
 

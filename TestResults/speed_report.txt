@@ -1,42 +1,42 @@
-SPEED TEST  2026-12-15 20:01
+SPEED TEST  2026-12-15 20:14
    flat water, all-up mass 167 kg, wind drag on hull, mast and sailor on, wind the same at every height, sail force from the wing model
    automatic sailor: holds the course over the ground, hikes, sheets for most drive; to hold 8° of heel flattens, twists, then eases the sheet; 18 s to settle (16 s after a turn), then 10 s average
 
    centreboard: down upwind, 25 % up on reaches, 50 % up downwind
 
    wind kn  course   speed kn   Day kn   diff     measured kn   made good kn   heel°  sheet°   hike   leeway°  speed sd   flat  twist  wind drag N  rudder°   trim°  plane lift %   Fn
-         6     45°       3.44     3.70     -7 %             -           2.44     0.0     1.1   0.49       2.9      0.00   1.00   0.00        -11.7     -1.3    -0.2           -12  0.29   (Day at 43.6°)   (Day's best made good 2.68)
-         9     45°       4.63     4.90     -6 %          4.88           3.27     3.7     2.0   1.00       2.7      0.00   1.00   0.00        -25.8     -3.3     0.4           -33  0.39   (Day's best made good 3.50)
-         9    150°       4.25     4.42     -4 %          5.97          -3.67     0.0    69.3   0.17       0.2      0.00   1.00   0.00          4.1     -1.5     0.1           -24  0.36
-        12     45°       4.60     5.25    -12 %          5.31           3.18     8.8     3.3   0.99       5.2      0.09   0.74   0.04        -41.8     -4.0     0.1           -30  0.39   (Day's best made good 3.74)
-        12     90°       8.27        -        -          7.35           0.00     1.7    24.2   1.00       1.1      0.01   1.00   0.00        -27.7     -1.9     1.0            -4  0.70
+         6     45°       3.60     3.70     -3 %             -           2.55     0.0     1.0   0.51       3.0      0.00   1.00   0.00        -12.0     -0.9    -0.2           -13  0.30   (Day at 43.6°)   (Day's best made good 2.68)
+         9     45°       4.83     4.90     -1 %          4.88           3.42     4.8     1.0   1.00       2.9      0.00   1.00   0.00        -26.8     -2.9     0.8           -37  0.41   (Day's best made good 3.50)
+         9    150°       4.27     4.42     -3 %          5.97          -3.69     0.0    69.3   0.16       0.3      0.00   1.00   0.00          4.1     -1.5     0.1           -24  0.36
+        12     45°       4.86     5.25     -7 %          5.31           3.41     8.7     3.0   0.99       4.6      0.08   0.72   0.04        -43.0     -3.8     0.5           -36  0.41   (Day's best made good 3.74)
+        12     90°       8.36        -        -          7.35           0.00     2.0    24.0   1.00       1.1      0.00   1.00   0.00        -28.2     -1.7     1.0            -3  0.70
         12    120°       6.36        -        -          8.20          -3.18     0.0    50.0   0.27       0.2      0.00   1.00   0.00         -0.9     -1.5     1.7           -31  0.54
-        12    150°       5.31     5.44     -2 %          7.36          -4.60     0.0    71.0   0.19       0.4      0.00   1.00   0.00          8.0     -1.6     1.4           -41  0.45
-        15     45°       4.99     5.25     -5 %             -           3.53     8.0     5.7   1.00       2.9      0.00   0.60   0.19        -60.9     -4.1     0.7           -39  0.42   (Day at 43.6°)   (Day's best made good 3.80)
-        15     90°       8.77        -        -             -          -0.03     8.0    25.8   0.99       1.9      0.22   0.79   0.03        -40.5     -3.0     0.2             2  0.74
-        15    120°       8.58        -        -             -          -4.29     0.0    47.5   0.38       0.2      0.01   1.00   0.00         -3.4     -1.4     1.0             0  0.72
-        18    120°      11.61        -        -             -          -5.80     0.0    44.0   0.59       0.3      0.00   1.00   0.00        -10.0     -1.4    -0.6            23  0.98
+        12    150°       5.33     5.44     -2 %          7.36          -4.62     0.0    71.0   0.19       0.5      0.00   1.00   0.00          7.9     -1.6     1.4           -41  0.45
+        15     45°       5.25     5.25      0 %             -           3.71     8.0     7.0   1.00       3.0      0.00   0.60   0.19        -62.3     -3.2     1.1           -40  0.44   (Day at 43.6°)   (Day's best made good 3.80)
+        15     90°       9.03        -        -             -           0.03     7.7    24.9   1.00       1.5      0.14   0.75   0.03        -41.6     -2.3     0.3             4  0.76
+        15    120°       8.59        -        -             -          -4.29     0.0    47.0   0.38       0.3      0.00   1.00   0.00         -3.5     -1.5     1.0             1  0.72
+        18    120°      11.62        -        -             -          -5.81     0.0    44.0   0.59       0.3      0.00   1.00   0.00        -10.0     -1.4    -0.6            23  0.98
 
    Day: flat-water prediction, 80 kg sailor plus 5 kg clothing (a calculation). measured: Binns et al. 2002 on the water (waves present, surfing likely downwind).
    made good: speed towards the wind (negative downwind). heel + = to leeward.
    trim: bow up from the floating pose. plane lift: the hull's planing lift as a share of the boat's weight. Fn: Froude number on the waterline length.
 
  100 %                 6 kn, 45°: course held and boat upright   sailed 45° to the wind, largest heel 0°
-  83 %                 6 kn, 45°: speed within 10 % of Day's flat-water prediction   3.44 kn against 3.70 kn (-7 %)
- 100 %                 9 kn, 45°: course held and boat upright   sailed 45° to the wind, largest heel 4°
-  86 %                 9 kn, 45°: speed within 10 % of Day's flat-water prediction   4.63 kn against 4.90 kn (-6 %)
+  94 %                 6 kn, 45°: speed within 10 % of Day's flat-water prediction   3.60 kn against 3.70 kn (-3 %)
+ 100 %                 9 kn, 45°: course held and boat upright   sailed 45° to the wind, largest heel 5°
+  97 %                 9 kn, 45°: speed within 10 % of Day's flat-water prediction   4.83 kn against 4.90 kn (-1 %)
  100 %                 9 kn, 150°: course held and boat upright   sailed 150° to the wind, largest heel 0°
-  94 %                 9 kn, 150°: speed within 15 % of Day's flat-water prediction   4.25 kn against 4.42 kn (-4 %)
- 100 %                 12 kn, 45°: course held and boat upright   sailed 46° to the wind, largest heel 18°
-  69 %  OUTSIDE LIMIT  12 kn, 45°: speed within 10 % of Day's flat-water prediction   4.60 kn against 5.25 kn (-12 %)
+  94 %                 9 kn, 150°: speed within 15 % of Day's flat-water prediction   4.27 kn against 4.42 kn (-3 %)
+ 100 %                 12 kn, 45°: course held and boat upright   sailed 45° to the wind, largest heel 17°
+  81 %                 12 kn, 45°: speed within 10 % of Day's flat-water prediction   4.86 kn against 5.25 kn (-7 %)
  100 %                 12 kn, 90°: course held and boat upright   sailed 90° to the wind, largest heel 2°
  100 %                 12 kn, 120°: course held and boat upright   sailed 120° to the wind, largest heel 0°
  100 %                 12 kn, 150°: course held and boat upright   sailed 150° to the wind, largest heel 0°
-  96 %                 12 kn, 150°: speed within 15 % of Day's flat-water prediction   5.31 kn against 5.44 kn (-2 %)
+  97 %                 12 kn, 150°: speed within 15 % of Day's flat-water prediction   5.33 kn against 5.44 kn (-2 %)
  100 %                 15 kn, 45°: course held and boat upright   sailed 45° to the wind, largest heel 8°
-  88 %                 15 kn, 45°: speed within 10 % of Day's flat-water prediction   4.99 kn against 5.25 kn (-5 %)
+ 100 %                 15 kn, 45°: speed within 10 % of Day's flat-water prediction   5.25 kn against 5.25 kn (0 %)
  100 %                 15 kn, 90°: course held and boat upright   sailed 90° to the wind, largest heel 15°
  100 %                 15 kn, 120°: course held and boat upright   sailed 120° to the wind, largest heel 0°
  100 %                 18 kn, 120°: course held and boat upright   sailed 120° to the wind, largest heel 0°
 
-RESULT  grade 95.0 %  (16/17 checks within limit)
+RESULT  grade 97.8 %  (17/17 checks within limit)
