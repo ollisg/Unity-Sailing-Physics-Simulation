@@ -1,0 +1,11 @@
+GPU FLOW float_stick_0 (done)  2026-12-15 09:05
+free=1  kn=6  every=0.25  waveScale=0.15  slip=0  rise=-1.4  trim=1.86  dx=0.1  seconds=8  
+176x64x32 = 0.36 M cells of 10.0 cm; 4939 steps, 8.0 s of water in 6 s (323 million cell updates a second, 0.7x slower than real time)
+drag 93.6 ± 45.4 N   vertical 1367 ± 463 N   buoyancy of the mesh at rest 1812 N
+pressure as read 1.2 cells out: drag 61.6 ± 25.7 N   vertical 1146 ± 254 N
+hull in cells: 157.0 litres below the water against the mesh's 184.9 litres; 0 % of the wet skin has less than a cell of hull behind it
+water mass change -27.2 kg   max speed 3.37 m/s   surface rms 12.6 mm   (means over the last half)
+fastest cell at the end: x -0.45 y 0.55 z -0.100 m, surface cell, fill 0.81, density-1 0.001, neighbours: 6 water 10 surface 2 air 0 hull
+hull below the still level with no water found beside it 0.5 %; pressure read minus still water's -164 Pa (mean)
+floating: rise -1.4 mm, trim 1.86 deg (bow up); lift 1367 N of 1570 N weight, pitch moment 346 Nm
+next pose: rise -3.6 mm, trim 2.49 deg

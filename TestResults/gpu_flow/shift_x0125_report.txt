@@ -1,0 +1,9 @@
+GPU FLOW shift_x0125 (done)  2026-12-15 08:42
+kn=6  dx=0.05  seconds=12  every=0.25  waveScale=0.15  shiftx=0.0125  
+360x120x64 = 2.76 M cells of 5.0 cm; 14816 steps, 12.0 s of water in 98 s (418 million cell updates a second, 8.2x slower than real time)
+drag 54.8 ± 35.1 N   vertical 1019 ± 144 N   buoyancy of the mesh at rest 1813 N
+pressure as read 1.2 cells out: drag 33.8 ± 22.3 N   vertical 883 ± 108 N
+hull in cells: 181.0 litres below the water against the mesh's 185.0 litres; 0 % of the wet skin has less than a cell of hull behind it
+water mass change -244.5 kg   max speed 3.56 m/s   surface rms 15.4 mm   (means over the last third)
+fastest cell at the end: x 1.83 y 0.18 z -0.100 m, surface cell, fill 0.96, density-1 0.000, neighbours: 6 water 6 surface 1 air 5 hull
+hull below the still level with no water found beside it 0.7 %; pressure read minus still water's -403 Pa (mean)

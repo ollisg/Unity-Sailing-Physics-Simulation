@@ -87,6 +87,69 @@ water height, speed and pressure of the one before. This refines the **whole tan
 To repeat: `python3 tools/run_gpu_flow.py` with `free=1` (a floating hull, from `Hulls/ilca_rest.stl`), `rise=` (mm) and
 `trim=` (deg) for the first pose, `update=0` to hold it, `from=last` to carry on from the case before.
 
+## Why the drag and the sinking look wrong (2026-12-15 study)
+
+**The problem is better put for a floating hull.** With the hull held at the tank's pose, "the lift is a third short" is a
+state no boat can be in. Freed, it reads: **the hull sinks and trims too much.** Tank (Day and Nixon, 80 kg): 5 mm
+down, 1.86° bow up at 6 kn. The sim's own thin-ship theory: 2.9° and about 1 cm down. This solver, 5 cm cells, final
+code, ten 4 s stages (`float_slide_*`): settles about **2 cm lower and 3.0 to 3.5° bow up** (it dithers by 3 mm and 0.3°
+from stage to stage), lift 1350 to 1650 N around the 1570 N weight, drag 70 to 113 N, about 100 N on average. A 3.3 cm stage at that pose
+carried 1830 N (drag 134 N), so finer cells lift more and the hull would sit higher. So that pose is not the tank's.
+
+**At the tank's pose, held fixed, the drag is right** (6 kn, `lift_kn6`, `tow6_3p3cm`, `small_tank_5cm`):
+
+| Cells | Drag (N) | Upward force (N) |
+|---|---|---|
+| 5 cm, 2.8 million | 58.8 ± 25 | 992 ± 186 |
+| 5 cm, smaller tank, 1.1 million | 68.3 ± 22 | 939 ± 140 |
+| 3.3 cm, 9.2 million, 12 s | **74.0 ± 19** | 1072 ± 107 |
+| 10 cm to 5 cm to 3.3 cm, handed over | 57.5 then 68.8 ± 20 | 969 then 1057 |
+| tank residuary / OpenFOAM, same hull and pose | 72.5 / 58 (5 cm), 71 (2.5 cm), 77 (2.2 cm) | 1111 (5 cm), 1056 (2.5 cm), 1126 (2.2 cm) |
+
+OpenFOAM's drag also rose as its cells shrank, and its lift is 33 % short too: the shortfall is shared by two very
+different solvers (and the sim's own theory squats too far), so it points at the hull mesh or the stern, not at this
+solver. The earlier "drag keeps rising: 64, 83, 96 N" was the code before the stranded-drop fix.
+
+**Why finer cells raise the drag, and what was ruled out**
+
+- Coarse cells smooth the bow wave and the pressure peaks, and the drag is those pressures: it should rise toward the
+  true value as cells shrink (as OpenFOAM's did). The doubling seen with a floating hull is the *pose*, not the cells:
+  a hull 2 cm lower and 1.5° more bow up pushes more water.
+- The coarse-to-fine handover is not to blame: chain 68.8 ± 20 N against 74.0 ± 19 N direct.
+- Eddy damping is not to blame: Smagorinsky 0.18 instead of 0.25 read 58.4 N, lift 1003 N (0.25: 58.8, 992).
+- Friction by sticking walls is not the answer: floating with `slip=0` (`float_stick_*`) the hull rises 4 to 60 mm and
+  trims 2.5 to 5° without settling. Sticking walls give about 40 times the shear of real friction (estimate), so a
+  correct wall-friction model would be close to sliding walls.
+
+**Where the lift goes** (`lift_kn0`, `lift_kn3`, `lift_kn6`, columns of `_hullforce.csv`; the hull's x runs bow at the low
+end): still water 1818 N, 3 kn 1691 N, 6 kn 992 N. Against still water at 6 kn: bow (x below -0.9 m) +174 N, middle -133 N,
+**aft 1.6 m (x above 0.3 m) -867 N**. At 6 kn the boat's wave is about 6 m long, so the stern sits in its trough: less
+water under it. Real hulls do too, and a transom stern's wide flat bottom may carry dynamic lift that this mesh,
+"fitted to the hydrostatics checks", does not. Not tested: the real hull lines.
+
+**Blockiness (the cube grid), measured**
+
+| Cells | Hull volume below the water, in cells against the mesh |
+|---|---|
+| 10 cm | 157 against 185 litres (-15 %) |
+| 5 cm | 180.6 (-2.4 %); sliding the hull by 1/4, 1/2 and 3/4 of a cell: +1.6, +2.7, +1.3 % |
+| 3.3 cm / 2.5 cm | 185.5 / 184.7 (+0.3 / -0.2 %) |
+
+- No part of the wet hull skin is thinner than a cell (0 % by the report's count), so thin features do not vanish at 5 cm
+  or finer; at 10 cm the hull is too small and the 10 cm tows are not worth reading.
+- Sliding the hull by fractions of a cell along the tank (`shift_x*`) changed the 6 kn drag by 59, 55, 47, 63 N and the
+  lift by 992, 1019, 1088, 1025 N: a spread of 16 N and 96 N, the size of the swings in time. At 5 cm blockiness is at
+  most about as big as the noise.
+- What the true wall position buys (`cubes_*`, every wall snapped half way between cells, switch `blocky=1`): drag
+  72.1 N against 58.8 N at 5 cm and 92.4 N against 74.0 N at 3.3 cm (+25 %), lift +110 and +190 N. The cube error does
+  not fall with cell size, so plain cubes would be wrong at any size; the interpolated walls are what keeps it small.
+
+**A smaller tank gives the same answer with fewer cells:** `xmin=-5 xmax=8 width=4 depth=2 air=0.4 sin=2 sout=4 sside=1.5`,
+1.06 million cells at 5 cm, 12 s of water in 41 s, drag and lift within the noise of the big tank (`small_tank_5cm`).
+
+New report lines and keys: `hull in cells` (volume against the mesh, thin skin share), `_hullforce.csv` (force on each
+0.25 m of the hull), `shiftx=` (m), `volume=1` (set-up only), `blocky=1`, `free=1` with `from=last`.
+
 ## Speed
 
 On an M1 Max: 160 to 420 million cell updates a second. The spread was not looked into (the slowest runs came after a
@@ -117,8 +180,8 @@ with a known answer decided for sliding; the upward force is the strongest sign 
 
 ## Limits
 
-- Pressure only, no friction, no hull motion within a run (a floating hull is moved between runs), flat incoming water,
-  no fins.
+- Pressure only, no friction, no hull motion within a run (a floating hull is moved between runs, with 3 mm and 0.3° of
+  dither), flat incoming water, no fins. Runs are 12 s or less, and the means over their last third carry about ±20 N.
 - The tank edges soak up waves in "sponge" layers. At 6 kn the waves are about 6 m long, so the layers must be metres
   wide; with 1 to 2.5 m they bounced back.
 - The fine stripes in the picture from above are numerical noise, not ripples.
@@ -135,7 +198,9 @@ with a known answer decided for sliding; the upward force is the strongest sign 
 
 ## Next
 
-1. Find the missing lift of the moving hull before refining further (not tried).
+1. Why the free hull sits 2 cm too low and 1.5° too far bow up: the real hull's stern lines (the mesh is fitted to
+   hydrostatics only); the bow wave and trough against the tank's wave records, if any; a known-answer hull (Wigley)
+   whose sinkage and trim are published.
 2. A wave check with a known answer (a body just under the surface, or a standard test hull with measured resistance).
 3. Small cells only where they matter (the author's idea, 2026-12-14): run coarse until settled, split blocks of cells
    near the hull, the water surface by it and steep pressure, carry on from the coarse flow, repeat down to about

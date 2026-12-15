@@ -1,0 +1,9 @@
+GPU FLOW cubes_3p3cm (done)  2026-12-15 09:05
+kn=6  dx=0.0333333  seconds=12  every=0.25  waveScale=0.15  blocky=1  
+544x184x92 = 9.21 M cells of 3.3 cm; 22224 steps, 12.0 s of water in 901 s (227 million cell updates a second, 75.1x slower than real time)
+drag 92.4 ± 12.9 N   vertical 1266 ± 136 N   buoyancy of the mesh at rest 1813 N
+pressure as read 1.2 cells out: drag 60.5 ± 9.2 N   vertical 1104 ± 89 N
+hull in cells: 185.5 litres below the water against the mesh's 185.0 litres; 0 % of the wet skin has less than a cell of hull behind it
+water mass change -131.8 kg   max speed 3.59 m/s   surface rms 11.6 mm   (means over the last third)
+fastest cell at the end: x 1.75 y 0.15 z -0.133 m, water cell, fill 1.00, density-1 0.002, neighbours: 18 water 0 surface 0 air 0 hull
+hull below the still level with no water found beside it 1.5 %; pressure read minus still water's -282 Pa (mean)

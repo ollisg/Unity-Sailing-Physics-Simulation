@@ -18,6 +18,10 @@ Method, settings, results and limits: `docs/gpu-flow.md`. It is not part of the 
   `Library/ScriptAssemblies/Sailing.GpuFlow*.dll` are both new and the project's `Logs/Editor.log` has no `error CS` or
   `Shader error` lines (grep only those; never print the log, it holds a token). With an error Unity keeps running the
   old code, and a new compute shader under old C# gives nonsense.
+- A smaller tank is enough and 2.5 times faster: `xmin=-5 xmax=8 width=4 depth=2 air=0.4 sin=2 sout=4 sside=1.5`
+  (1.1 million cells at 5 cm; same drag and lift within the noise, 2026-12-15). Avoid 3.3 cm (9 million cells).
+- Diagnostics: `volume=1` (hull in cells only), `shiftx=` (cube-grid sensitivity), `blocky=1` (plain cube walls),
+  `NAME_hullforce.csv` (force per 0.25 m of hull; compare a `kn=0` run with a `kn=6` one).
 - Long sets: run in the background. About 1 min per 5 s of water on 5 cm cells; 10 cm runs take under a minute.
 
 ## Judge a change on known answers first

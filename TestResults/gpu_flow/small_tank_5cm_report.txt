@@ -1,0 +1,9 @@
+GPU FLOW small_tank_5cm (done)  2026-12-15 09:26
+kn=6  dx=0.05  seconds=12  every=0.25  waveScale=0.15  xmin=-5  xmax=8  width=4  depth=2  air=0.4  sin=2  sout=4  sside=1.5  
+256x80x52 = 1.06 M cells of 5.0 cm; 14816 steps, 12.0 s of water in 41 s (387 million cell updates a second, 3.4x slower than real time)
+drag 68.3 ± 22.0 N   vertical 939 ± 140 N   buoyancy of the mesh at rest 1813 N
+pressure as read 1.2 cells out: drag 43.8 ± 13.8 N   vertical 816 ± 116 N
+hull in cells: 180.6 litres below the water against the mesh's 185.0 litres; 0 % of the wet skin has less than a cell of hull behind it
+water mass change -5.0 kg   max speed 3.60 m/s   surface rms 17.2 mm   (means over the last third)
+fastest cell at the end: x 1.78 y 0.23 z -0.100 m, surface cell, fill 0.97, density-1 0.001, neighbours: 7 water 5 surface 1 air 5 hull
+hull below the still level with no water found beside it 1.1 %; pressure read minus still water's -339 Pa (mean)

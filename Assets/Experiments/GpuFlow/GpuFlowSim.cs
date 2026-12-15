@@ -44,9 +44,12 @@ public sealed class GpuFlowSim : IDisposable
         public float dx, speed, latticeSpeed, xMin, xMax, width, depth, air, smagorinsky;
         public Vector3 spongeMetres;      // inlet, outlet, far side
         public float spongeStrength;
-        public float slip;
+        public float slip, blocky;
     }
 
+    public float VoxelVolume;               // m3 of hull cells below the still level (both halves)
+    public float ThinShare;                 // % of the wet skin with less than a cell of hull behind it
+    public const int Bins = 22;             // the hull's force along its length, 0.25 m bins from x = -2.75
     public Vector3 Pivot;                  // the pitching moment is taken about this point
 
     public GpuFlowSim(ComputeShader shader, Setup s, Vector3[][] hull, GpuFlowSim from = null)
@@ -97,6 +100,10 @@ public sealed class GpuFlowSim : IDisposable
         var normals = new List<Vector4>();
         var q = WallDistances(flags, index, normals);
         BoundaryCells = q.Count / 19;
+        for (int k = 0; k <= Kw; k++)                           // the layer at k = Kw is cut by the water level
+            for (int c = Nx * Ny * k; c < Nx * Ny * (k + 1); c++)
+                if (flags[c] == Solid) VoxelVolume += (k < Kw ? 2f : 1f) * Dx * Dx * Dx;
+        ThinShare = UnbackedShare(flags);
 
         for (int b = 0; b < 2; b++)
         {
@@ -125,6 +132,7 @@ public sealed class GpuFlowSim : IDisposable
         _cs.SetInts("_Dim", Nx, Ny, Nz, Kw);
         _cs.SetInt("_N", N);
         _cs.SetFloat("_Slip", s.slip);
+        _cs.SetFloat("_Blocky", s.blocky);
         _cs.SetVector("_Flow", new Vector4(s.speed * Dt / Dx, g, 0.5f + 3f * nu, s.smagorinsky * s.smagorinsky));
         _cs.SetVector("_Sponge", new Vector4(s.spongeMetres.x / Dx, s.spongeMetres.y / Dx, s.spongeMetres.z / Dx, s.spongeStrength));
 
@@ -207,6 +215,7 @@ public sealed class GpuFlowSim : IDisposable
         public Vector3 force;          // pressure force on the whole hull (N), x downstream, z up; pressure carried to
                                        // the hull's surface from 1.2 and 2.4 cells out
         public Vector3 near;           // the same with the pressure simply as read 1.2 cells out
+        public float[] binFx, binFz;   // the pressure force on each 0.25 m of the hull's length (N)
         public float moment;           // bow-up pitching moment of the pressure about Pivot (Nm)
         public double waterMass;       // kg in the half tank
         public float maxSpeed;         // m/s
@@ -225,6 +234,7 @@ public sealed class GpuFlowSim : IDisposable
     {
         var st = new State();
         float toPascal = WaterDensity * (Dx / Dt) * (Dx / Dt) / 3f;
+        var bx = new double[Bins]; var bz = new double[Bins];
         double fx = 0, fy = 0, fz = 0, sx = 0, sz = 0, moment = 0, dryArea = 0, wetArea = 0, error = 0;
         foreach (var t in _tris)
         {
@@ -245,6 +255,8 @@ public sealed class GpuFlowSim : IDisposable
                         float atSkin = Sample(p, n, 2.4f * Dx, toPascal, out float farther, out _) ? 2f * pressure - farther : pressure;
                         if ((p.z > 0f || air) && atSkin < 0f) atSkin = 0f;
                         sx -= atSkin * piece * n.x; sz -= atSkin * piece * n.z;
+                        int bin = Mathf.Clamp(Mathf.FloorToInt((p.x + 2.75f) / 0.25f), 0, Bins - 1);
+                        bx[bin] -= 2 * atSkin * piece * n.x; bz[bin] -= 2 * atSkin * piece * n.z;
                         moment -= atSkin * piece * ((p.z - Pivot.z) * n.x - (p.x - Pivot.x) * n.z);
                         if (p.z < 0f) { wetArea += piece; error += (pressure + WaterDensity * Gravity * p.z) * piece; }
                         double f = -pressure * piece;
@@ -254,6 +266,8 @@ public sealed class GpuFlowSim : IDisposable
         st.near = new Vector3((float)(2 * fx), 0f, (float)(2 * fz));    // the mirrored half: y cancels
         st.force = new Vector3((float)(2 * sx), 0f, (float)(2 * sz));
         st.moment = (float)(2 * moment);
+        st.binFx = System.Array.ConvertAll(bx, v => (float)v);
+        st.binFz = System.Array.ConvertAll(bz, v => (float)v);
         st.drySharePercent = (float)(100 * dryArea / System.Math.Max(dryArea + wetArea, 1e-9));
         st.pressureErrorPa = (float)(error / System.Math.Max(wetArea, 1e-9));
 
@@ -271,6 +285,34 @@ public sealed class GpuFlowSim : IDisposable
         }
         if (fast >= 0) st.fastest = Around(fast);
         return st;
+    }
+
+    // share of the hull's wet skin (%) with no hull cell a whole cell behind it: parts thinner than about a cell
+    float UnbackedShare(uint[] flags)
+    {
+        double wet = 0, thin = 0;
+        foreach (var t in _tris)
+        {
+            Vector3 cross = Vector3.Cross(t[1] - t[0], t[2] - t[0]);
+            float area = 0.5f * cross.magnitude;
+            if (area < 1e-10f) continue;
+            Vector3 n = cross / (2f * area);
+            float longest = Mathf.Max((t[1] - t[0]).magnitude, (t[2] - t[1]).magnitude, (t[0] - t[2]).magnitude);
+            int m = Mathf.Clamp(Mathf.CeilToInt(longest / Dx), 1, 96);
+            float piece = area / (m * m);
+            for (int a = 0; a < m; a++)
+                for (int b = 0; b < m - a; b++)
+                {
+                    Vector3 p = t[0] + (t[1] - t[0]) * ((a + 1f / 3f) / m) + (t[2] - t[0]) * ((b + 1f / 3f) / m);
+                    if (p.z >= 0f) continue;
+                    wet += piece;
+                    Vector3 inside = p - n * Dx;
+                    int i = Mathf.FloorToInt((inside.x - X0) / Dx), j = Mathf.FloorToInt(Mathf.Abs(inside.y) / Dx), k = Mathf.FloorToInt((inside.z - Z0) / Dx);
+                    if (i >= 0 && i < Nx && j < Ny && k >= 0 && k < Nz && flags[i + Nx * (j + Ny * k)] == Solid) continue;
+                    thin += piece;
+                }
+        }
+        return (float)(100 * thin / System.Math.Max(wet, 1e-9));
     }
 
     string Around(int c)
