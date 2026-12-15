@@ -287,6 +287,11 @@ exceeds half its drag is left out as not measured (Delft Fn 0.3 at 20, 25, 30 cm
 - **It does not fix the ILCA's pose.** The floated ILCA trims 3.8 to 4.5° at 6 kn (tank 1.86°), 0.6° at 5 kn (tank 0.0°) and 7.2°
   at 7 kn, and its drag follows that: 8 to 14 N at 5 kn (tank 38 N), 199 to 228 N at 7 kn (102 N). Those two speeds are not in
   the fit (corrected 0.2 to 0.4 and 1.7 to 1.9 times the tank).
+- **ILCA at 9 kn, the tank's top speed** (tank drag 132.5 N, pose 3.17° bow up, 30 mm up; `ilca_sweep3`, 10 stages of 6 s, box 19 m
+  long): 229 N on 6.5 cm and 199 N on 5 cm cells (1.7 and 1.5 times the tank; corrected 1.62 and 1.11). Not fitted. The floated hull
+  rises 110 to 145 mm and trims 6.9 to 7.5° and never settles; the water carries only 703 to 986 N of the 1570 N weight (mean of
+  the last half), so about half the weight is not held by anything: the solver has no vertical tow force (`towz` is horizontal
+  only), so this is a missing-lift failure of the pose, the same shortfall as at the tank's pose, larger at speed.
 
 ## Speed
 
