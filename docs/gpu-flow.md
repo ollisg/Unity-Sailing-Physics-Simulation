@@ -4,10 +4,16 @@ A water-flow solver that runs on the graphics chip inside the Unity Editor, buil
 rough method gets on a hull. **It is not part of the sailing sim**: the boat's numbers still come from the tank, theory
 and OpenFOAM ([openfoam-method.md](openfoam-method.md)). Code: `Assets/Experiments/GpuFlow/`.
 
+**Rule (author, 2026-12-15): a hull is never held at a fixed pose.** A towed boat floats, so every hull run is `free=1`
+(heave and pitch found by the water, `rest=` the hull) and the runner refuses a hull without it. The only held bodies left are
+two numerical checks with a known answer (`check=1`: still water, a body far under water), which are not tows. Tables below
+that say "held at the tank's pose" are 2026-12-14 history from before this rule: read them as the record of what was
+learned, not as numbers to compare a floating run with.
+
 ## Run it
 
-`Tools > Boat > GPU Flow (experiment)`, outside Play: still water with the ILCA at rest, a 6 kn tow on 10 cm cells (a
-quick look, too coarse for numbers) or 5 cm cells, and the sunk-body check. A window shows the water surface from above
+`Tools > Boat > GPU Flow (experiment)`, outside Play: a floating ILCA tow at 6 kn on 5 cm cells (10 stages), still water
+with the ILCA at rest, and the sunk-body check. A window shows the water surface from above
 and the flow along the centre plane while it runs. Outputs go to `TestResults/gpu_flow/` (`NAME.csv` over time,
 `NAME_report.txt`, two pictures, `NAME_profile.csv` along the middle). Other cases: write lines such as
 `name=try stl=path.stl kn=4 dx=0.05 seconds=20 cs=0.25` to `TestResults/gpu_flow/run.flag` with the Editor open; the
@@ -41,7 +47,7 @@ Final runs of 2026-12-14, reports and pictures in `TestResults/gpu_flow/`. All o
 | The same: upward force | its buoyancy, 7335 N | 7489 ± 24 N (2 % high) |
 | Empty tank, 6 kn (`empty6`) | flat, even 3.09 m/s | 0.6 mm ripple, 3.16 m/s at most, 13 kg of water lost |
 
-## The 6 kn tow (ILCA half hull from the OpenFOAM 6 kn case: tank trim and sinkage, held fixed)
+## The 6 kn tow (2026-12-14 history: held fixed at the tank's pose, no longer allowed)
 
 | Case (`NAME`) | Cells | Drag (N) | Upward force (N) |
 |---|---|---|---|
@@ -85,7 +91,7 @@ water height, speed and pressure of the one before. This refines the **whole tan
   and another start, probably different only in rounding, by 300 N. The runs start alike and drift apart after about 2 s.
 
 To repeat: `python3 tools/run_gpu_flow.py` with `free=1` (a floating hull, from `Hulls/ilca_rest.stl`), `rise=` (mm) and
-`trim=` (deg) for the first pose, `update=0` to hold it, `from=last` to carry on from the case before.
+`trim=` (deg) for the first pose, `from=last` to carry on from the case before.
 
 ## The Delft Sysser 1 hull, floating (2026-12-15)
 
@@ -206,7 +212,7 @@ code, ten 4 s stages (`float_slide_*`): settles about **2 cm lower and 3.0 to 3.
 from stage to stage), lift 1350 to 1650 N around the 1570 N weight, drag 70 to 113 N, about 100 N on average. A 3.3 cm stage at that pose
 carried 1830 N (drag 134 N), so finer cells lift more and the hull would sit higher. So that pose is not the tank's.
 
-**At the tank's pose, held fixed, the drag is right** (6 kn, `lift_kn6`, `tow6_3p3cm`, `small_tank_5cm`):
+**At the tank's pose, held fixed (history; not a legal run now), the drag was right** (6 kn, `lift_kn6`, `tow6_3p3cm`, `small_tank_5cm`):
 
 | Cells | Drag (N) | Upward force (N) |
 |---|---|---|
@@ -259,6 +265,30 @@ water under it. Real hulls do too, and a transom stern's wide flat bottom may ca
 
 New report lines and keys: `hull in cells` (volume against the mesh, thin skin share), `_hullforce.csv` (force on each
 0.25 m of the hull), `shiftx=` (m), `volume=1` (set-up only), `blocky=1`, `free=1` with `from=last`.
+
+## Drag correction for the cell size (2026-12-15)
+
+The pressure drag this solver reads depends on the cell size, so it is multiplied by one global factor of the cell size
+measured against the hull's waterline length: **factor = (dx / Lwl / 0.01696) ^ 1.433** (`GpuFlowSim.DragFactor`; the runner
+report prints it and the corrected drag; it feeds nothing). Fitted by `tools/fit_gpu_flow_drag.py` on floating hulls only, against
+the tank's residuary resistance: ILCA 7 at 6 kn on 8, 6.5, 5 and 4 cm cells (`tools/sweep_float_gpu_flow.py`, small tank, 9 stages
+of 6 s, Day and Nixon 72.5 N) and the Delft Sysser 1 at Froude 0.3, 0.4, 0.5 on 15 to 40 cm cells (DSYHS Rr x 0.975).
+
+| Case | Cell / Lwl | Solver N | Tank N | Corrected N |
+|---|---|---|---|---|
+| Delft Fn 0.4, 15 / 20 / 25 / 30 / 40 cm | 1.5 / 2.0 / 2.5 / 3.0 / 4.0 % | 1601 / 1182 / 960 / 1044 / 409 | 1579 | 1335 / 1489 / 1665 / 2351 / 1391 |
+| Delft Fn 0.3, 15 cm; Fn 0.5, 15 cm | 1.5 % | 297; 7033 | 270; 6659 | 248; 5866 |
+| ILCA 7 6 kn, 8 / 6.5 / 5 / 4 cm | 2.1 / 1.7 / 1.3 / 1.1 % | 65 / 91 / 120 / 170 | 73 | 89 / 92 / 84 / 86 |
+
+- One power law covers both hulls: the Delft needs the drag x3 at 4 % and the ILCA x0.4 at 1 %, on the same curve, and the
+  corrected drag is within -15 / +49 % of the tank in every fitted case but the Delft Fn 0.3 at 20 cm (0.47), 31 % rms over 13 cases (run-to-run scatter is 20 to 30 %). The correction
+  is above 1 for coarse cells and below 1 for fine ones.
+- **It does not fix the ILCA's pose.** The floated ILCA trims 3.8 to 4.5° at 6 kn (tank 1.86°), 0.6° at 5 kn (tank 0.0°) and 7.2°
+  at 7 kn, and its drag follows that: 8 to 14 N at 5 kn (tank 38 N), 199 to 228 N at 7 kn (102 N). Those two speeds are not in
+  the fit and are not fixed by any function of cell size (corrected 0.2 to 0.4 and 1.6 to 2.0 times the tank). At 6 kn the
+  corrected drag is 1.2 to 1.3 times the tank, also pose (the curve is a compromise with the Delft, which it pulls down). The power law itself rests on the Delft (three speeds, seven sizes) and
+  the ILCA's 6 kn cell-size trend.
+- The Delft Fn 0.3 at 20 cm (100 N against 270 N, waves 28 cells long, drag below the stage noise) is the worst fitted case.
 
 ## Speed
 

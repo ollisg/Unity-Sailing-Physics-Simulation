@@ -443,6 +443,27 @@ public sealed class GpuFlowSim : IDisposable
     }
 
     /// <summary>Buoyancy of a half hull's whole boat (N) and where it acts along x, from the mesh below z = 0.</summary>
+    /// <summary>Length of the hull's cut at the still water level (z = 0): the extent along x of every mesh edge that crosses it.</summary>
+    public static float WaterlineLength(Vector3[][] tris)
+    {
+        float lo = float.MaxValue, hi = float.MinValue;
+        foreach (var t in tris)
+            for (int i = 0; i < 3; i++)
+            {
+                Vector3 a = t[i], b = t[(i + 1) % 3];
+                if ((a.z <= 0f) == (b.z <= 0f)) continue;
+                float x = a.x + (b.x - a.x) * (0f - a.z) / (b.z - a.z);
+                lo = Mathf.Min(lo, x); hi = Mathf.Max(hi, x);
+            }
+        return hi > lo ? hi - lo : 0f;
+    }
+
+    // Drag correction for the cell size (fitted 2026-12-15 on floating hulls, docs/gpu-flow.md): the pressure drag this solver
+    // reads changes with the cell size, so the drag is multiplied by (dx / waterline length / DragX0) ^ DragPower.
+    public const float DragX0 = 0.01696f, DragPower = 1.433f;
+    public static float DragFactor(float dx, float waterlineLength) =>
+        waterlineLength > 0f ? Mathf.Pow(dx / waterlineLength / DragX0, DragPower) : 1f;
+
     public static void Buoyancy(Vector3[][] tris, out float force, out float x)
     {
         double v = 0, m = 0;

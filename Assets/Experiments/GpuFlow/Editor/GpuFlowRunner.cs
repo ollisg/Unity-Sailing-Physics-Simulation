@@ -40,17 +40,21 @@ public static class GpuFlowRunner
 
     const string Menu = "Tools/Boat/GPU Flow (experiment)/";
 
-    [MenuItem(Menu + "Still water, ILCA at rest (about 1 min)")]
-    static void Rest() => Add($"name=rest5 stl={Ilca} kn=0 dx=0.05 seconds=8");
+    // A hull is always free to heave and pitch (free=1): a boat under tow floats. A held hull is refused in Begin. The two
+    // numerical checks below (still water, a body far under water) have a known answer and are not tows (check=1).
+    [MenuItem(Menu + "Float and tow ILCA 6 kn, 5 cm, 10 stages (about 8 min)")]
+    static void FloatTow()
+    {
+        const string box = "xmin=-5 xmax=8 width=4 depth=2 air=0.4 sin=2 sout=4 sside=1.5 waveScale=0.15 every=0.5 free=1 kn=6 dx=0.05";
+        Add($"name=float6_0 {box} rise=-1.4 trim=1.86 seconds=6");
+        for (int i = 1; i <= 9; i++) Add($"name=float6_{i} {box} from=last seconds=6");
+    }
 
-    [MenuItem(Menu + "Tow ILCA 6 kn, coarse 10 cm (about half a minute)")]
-    static void TowCoarse() => Add($"name=tow6_10cm stl={Ilca} kn=6 dx=0.1 seconds=20 waveScale=0.15");
-
-    [MenuItem(Menu + "Tow ILCA 6 kn, 5 cm (about 8 min)")]
-    static void TowFine() => Add($"name=tow6_5cm stl={Ilca} kn=6 dx=0.05 seconds=20 waveScale=0.15");
+    [MenuItem(Menu + "Check: still water, ILCA at rest (about 1 min)")]
+    static void Rest() => Add($"name=rest5 stl={Ilca} check=1 kn=0 dx=0.05 seconds=8");
 
     [MenuItem(Menu + "Check: smooth body far under water, drag should be 0 (about 2 min)")]
-    static void Sunk() => Add($"name=sunk_body stl={Spheroid} kn=6 lower=2.5 depth=5 dx=0.05 seconds=8");
+    static void Sunk() => Add($"name=sunk_body stl={Spheroid} check=1 kn=6 lower=2.5 depth=5 dx=0.05 seconds=8");
 
     [MenuItem(Menu + "Stop")]
     static void Stop() { Cases.Clear(); Finish("stopped"); }
@@ -108,6 +112,10 @@ public static class GpuFlowRunner
     static void Begin(Dictionary<string, string> c)
     {
         _case = c;
+        if (c.ContainsKey("stl") && Number("free", 0f) <= 0f && Number("check", 0f) <= 0f)
+            throw new Exception("a hull held at a fixed pose is not allowed: a towed boat floats. Use free=1 with rest=hull.stl, or check=1 for a numerical check with a known answer (still water, a body far under water).");
+        if (Number("free", 0f) > 0f && Number("update", 1f) <= 0f)
+            throw new Exception("update=0 holds the floating hull still and is not allowed.");
         var shader = AssetDatabase.LoadAssetAtPath<ComputeShader>(ShaderPath);
         var bad = new StringBuilder();
         foreach (var m in ShaderUtil.GetComputeShaderMessages(shader)) bad.AppendLine($"{m.severity} line {m.line}: {m.message}");
@@ -227,11 +235,8 @@ public static class GpuFlowRunner
         float dTrim = Mathf.Clamp(0.8f * (a * em - ef * c) / det, -maxTrim, maxTrim);
         string text = $"floating: rise {_rise * 1000:F1} mm, trim {_trim:F2} deg (bow up); lift {up:F0} N of {weight:F0} N weight, " +
                       $"pitch moment {moment:F0} Nm (with the tow {towz:F2} m up, drag {drag:F0} N)\n";
-        if (Number("update", 1f) > 0f)
-        {
-            _rise += dRise; _trim += dTrim;
-            text += $"next pose: rise {_rise * 1000:F1} mm, trim {_trim:F2} deg\n";
-        }
+        _rise += dRise; _trim += dTrim;
+        text += $"next pose: rise {_rise * 1000:F1} mm, trim {_trim:F2} deg\n";
         return text;
     }
 
@@ -261,6 +266,9 @@ public static class GpuFlowRunner
         report.AppendLine();
         report.AppendLine($"{_sim.Nx}x{_sim.Ny}x{_sim.Nz} = {_sim.N / 1e6:F2} M cells of {_sim.Dx * 100:F1} cm; {_sim.Steps} steps, {_sim.Time:F1} s of water in {wall:F0} s " +
                           $"({mlups:F0} million cell updates a second, {wall / Math.Max(_sim.Time, 1e-6f):F1}x slower than real time)");
+        float lwl = GpuFlowSim.WaterlineLength(GpuFlowSim.ReadStl(Path.Combine(Root, Number("free", 0f) > 0f ? RestPath : (_case.TryGetValue("stl", out string s0) ? s0 : RestPath))));
+        float factor = GpuFlowSim.DragFactor(_sim.Dx, lwl);
+        report.AppendLine($"cell {_sim.Dx * 100:F1} cm = {_sim.Dx / Mathf.Max(lwl, 1e-6f) * 100:F2} % of the {lwl:F2} m waterline: drag correction x{factor:F3}, corrected drag {mean[1] * factor:F1} N");
         report.AppendLine($"drag {mean[1]:F1} ± {sd[1]:F1} N   vertical {mean[2]:F0} ± {sd[2]:F0} N" +
                           (_expected > 0f ? $"   buoyancy of the mesh at rest {_expected:F0} N" : ""));
         if (_expected > 0f)

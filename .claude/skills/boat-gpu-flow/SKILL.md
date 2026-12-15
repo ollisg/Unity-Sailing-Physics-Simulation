@@ -7,6 +7,9 @@ description: Runs and checks the experimental GPU water-flow solver (Assets/Expe
 
 Method, settings, results and limits: `docs/gpu-flow.md`. It is not part of the sailing sim.
 
+**Never hold a hull at a fixed pose** (author's rule, 2026-12-15: a towed boat floats). Hull runs use `free=1` with `rest=`;
+the runner throws on a hull without it and on `update=0`. `check=1` is only for the two known-answer checks below.
+
 ## Run (verified 2026-12-14, Editor open, outside Play)
 
 - By hand: `Tools > Boat > GPU Flow (experiment)`; a window shows the run.
@@ -32,13 +35,14 @@ Method, settings, results and limits: `docs/gpu-flow.md`. It is not part of the 
   hull.stl 0 0` (needs Blender's Python for numpy); pass `weight=` with `rest=`. `stern=1` adds `_stern.csv` (water against the underside
   near the stern; `sternfrom`, `sternto`). When a launcher ends with `&`, its completion notice is not the job's: wait on the output file.
 - `vent=1` holds a box behind the transom's bottom edge as air (`ventlen`, `ventwidth`, `ventdz`): a probe for a dry transom, not a model.
+- Drag correction (2026-12-15): `python3 tools/sweep_float_gpu_flow.py TAG "6" "8,6.5,5,4"` floats the ILCA over cell sizes; `python3 tools/fit_gpu_flow_drag.py` refits `DragX0`/`DragPower` in `GpuFlowSim.cs` from every sweep and Delft summary (change both).
 - Long sets: run in the background. About 1 min per 5 s of water on 5 cm cells; 10 cm runs take under a minute.
 
 ## Judge a change on known answers first
 
-1. `kn=0` with the ILCA: upward force equals "buoyancy of the mesh at rest".
+1. `kn=0 check=1` with the ILCA `stl=`: upward force equals "buoyancy of the mesh at rest".
 2. `kn=6` with no `stl`: surface rms and max speed (a flat, even flow).
-3. `Hulls/spheroid_4m.stl kn=6 lower=2.5 depth=5`: pressure drag 0.
+3. `Hulls/spheroid_4m.stl check=1 kn=6 lower=2.5 depth=5`: pressure drag 0.
 
 Only then tow the ILCA, and read the `.csv` too: single moments swing widely, and a `max speed` far above the flow's
 means a cell has run away (the report names it under "fastest cell").
