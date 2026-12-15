@@ -24,7 +24,7 @@ public static class GpuFlowRunner
     static readonly Queue<Dictionary<string, string>> Cases = new Queue<Dictionary<string, string>>();
     static GpuFlowSim _sim, _previous;
     // the floating hull's pose against its rest pose: centre of mass moved up (m), bow up (degrees)
-    static float _rise, _trim, _cgX;
+    static float _rise, _trim, _cgX, _heelRise;
     static List<float[]> _bins;
     const string RestHull = "Assets/Experiments/GpuFlow/Hulls/ilca_rest.stl";
     static string RestPath => _case.TryGetValue("rest", out string p) ? p : RestHull;       // another hull to float: rest=path.stl
@@ -127,12 +127,34 @@ public static class GpuFlowRunner
         float lower = Number("lower", 0f);        // sink the hull (m): deep under, it should have no pressure drag
         float shiftX = Number("shiftx", 0f);       // slide the hull along the tank (m), to see how much the cube grid matters
         foreach (var t in hull) for (int i = 0; i < 3; i++) { t[i].z -= lower; t[i].x += shiftX; }
+        bool full = Number("full", 0f) > 0f;
+        if ((Number("heel", 0f) != 0f || Number("leeway", 0f) != 0f) && !full)
+            throw new Exception("heel= and leeway= need full=1: the half model is mirrored at the centre plane");
+        if (full && Number("free", 0f) <= 0f) hull = Whole(hull);
+        _heelRise = 0f;
         if (Number("free", 0f) > 0f)
         {
             Vector3[][] rest = GpuFlowSim.ReadStl(Path.Combine(Root, RestPath));
             GpuFlowSim.Buoyancy(rest, out _restForce, out _cgX);              // at rest the centre of mass is over the buoyancy's
             if (c.ContainsKey("rise")) { _rise = Number("rise", 0f) / 1000f; _trim = Number("trim", 0f); }
-            hull = Posed(rest, _rise, _trim);
+            if (full)
+            {
+                // heel and leeway (author's plan 2026-12-15, a matrix for the sim): heeled about the waterline's centre line, then
+                // raised or lowered so that in still water it displaces what the upright hull does at the same rise and trim
+                var whole = Whole(rest);
+                float heel = Number("heel", 0f), leeway = Number("leeway", 0f);
+                GpuFlowSim.Buoyancy(Posed(rest, _rise, _trim), out float want, out _);
+                float lo = -0.2f, hi = 0.2f;
+                for (int it = 0; heel != 0f && it < 40; it++)
+                {
+                    float mid = 0.5f * (lo + hi);
+                    GpuFlowSim.Buoyancy(Posed(whole, _rise + mid, _trim, heel), out float f, out _, true);
+                    if (f > want) lo = mid; else hi = mid;
+                }
+                _heelRise = heel != 0f ? 0.5f * (lo + hi) : 0f;
+                hull = Posed(whole, _rise + _heelRise, _trim, heel, leeway);
+            }
+            else hull = Posed(rest, _rise, _trim);
         }
         var setup = new GpuFlowSim.Setup
         {
@@ -140,7 +162,7 @@ public static class GpuFlowRunner
             xMin = Number("xmin", -6f), xMax = Number("xmax", 12f), width = Number("width", 6f),
             depth = Number("depth", 2.5f), air = Number("air", 0.5f), smagorinsky = Number("cs", 0.25f),
             spongeMetres = new Vector3(Number("sin", 2f), Number("sout", 4f), Number("sside", 2f)),
-            spongeStrength = Number("sponge", 0.1f), slip = Number("slip", 1f), blocky = Number("blocky", 0f)
+            spongeStrength = Number("sponge", 0.1f), slip = Number("slip", 1f), blocky = Number("blocky", 0f), full = full
         };
         _sim = new GpuFlowSim(shader, setup, hull, c.ContainsKey("from") ? _previous : null);
         if (Number("vent", 0f) > 0f && hull.Length > 0)
@@ -181,11 +203,11 @@ public static class GpuFlowRunner
         Draw();
         GpuFlowView.Show(_top, _side, $"{_case["name"]}: {_sim.Time:F1} s   drag {st.force.x:F0} N   up {st.force.z:F0} N");
         _rows.Add(new[] { _sim.Time, st.force.x, st.force.z, (float)(st.waterMass - _startMass), st.maxSpeed, st.surfaceCells,
-                          st.near.x, st.near.z, Ripple(), st.moment });
+                          st.near.x, st.near.z, Ripple(), st.moment, st.force.y, st.yaw, st.roll });
         var along = new float[2 * GpuFlowSim.Bins];
         st.binFx.CopyTo(along, 0); st.binFz.CopyTo(along, GpuFlowSim.Bins);
         _bins.Add(along);
-        var sb = new StringBuilder("time_s,drag_n,vertical_n,water_mass_change_kg,max_speed_ms,surface_cells,near_drag_n,near_vertical_n,surface_rms_mm,pitch_moment_nm\n");
+        var sb = new StringBuilder("time_s,drag_n,vertical_n,water_mass_change_kg,max_speed_ms,surface_cells,near_drag_n,near_vertical_n,surface_rms_mm,pitch_moment_nm,side_n,yaw_nm,roll_nm\n");
         foreach (var r in _rows) sb.AppendLine(string.Join(",", Array.ConvertAll(r, v => v.ToString("G6", CultureInfo.InvariantCulture))));
         File.WriteAllText(Path.Combine(Dir, _case["name"] + ".csv"), sb.ToString());
         Status($"running {_case["name"]}: t {_sim.Time:F2} s ({100f * _sim.Steps / _total:F0} %), drag {st.force.x:F1} N, vertical {st.force.z:F0} N, " +
@@ -194,9 +216,13 @@ public static class GpuFlowRunner
         if (_sim.Steps >= _total) Finish("done");
     }
 
-    static Vector3[][] Posed(Vector3[][] rest, float rise, float trim)
+    // heel + puts the starboard side (+y) down, about the rest waterline's centre line; then trim (bow up) about the pivot, the
+    // rise; leeway + last, about a vertical line through the pivot: the bow turns to port, so the hull slides to starboard
+    static Vector3[][] Posed(Vector3[][] rest, float rise, float trim, float heel = 0f, float leeway = 0f)
     {
         float sin = Mathf.Sin(trim * Mathf.Deg2Rad), cos = Mathf.Cos(trim * Mathf.Deg2Rad);
+        float sh = Mathf.Sin(heel * Mathf.Deg2Rad), ch = Mathf.Cos(heel * Mathf.Deg2Rad);
+        float sl = Mathf.Sin(leeway * Mathf.Deg2Rad), cl = Mathf.Cos(leeway * Mathf.Deg2Rad);
         var hull = new Vector3[rest.Length][];
         for (int i = 0; i < rest.Length; i++)
         {
@@ -204,11 +230,22 @@ public static class GpuFlowRunner
             for (int k = 0; k < 3; k++)
             {
                 Vector3 p = rest[i][k];
+                p = new Vector3(p.x, p.y * ch + p.z * sh, -p.y * sh + p.z * ch);
                 float x = p.x - _cgX;
-                hull[i][k] = new Vector3(_cgX + x * cos + p.z * sin, p.y, -x * sin + p.z * cos + rise);
+                p = new Vector3(x * cos + p.z * sin, p.y, -x * sin + p.z * cos + rise);
+                hull[i][k] = new Vector3(_cgX + p.x * cl - p.y * sl, p.x * sl + p.y * cl, p.z);
             }
         }
         return hull;
+    }
+
+    // the half hull (open at the centre plane) and its mirror image, wound outward
+    static Vector3[][] Whole(Vector3[][] half)
+    {
+        var whole = new List<Vector3[]>(half);
+        foreach (var t in half)
+            whole.Add(new[] { new Vector3(t[0].x, -t[0].y, t[0].z), new Vector3(t[2].x, -t[2].y, t[2].z), new Vector3(t[1].x, -t[1].y, t[1].z) });
+        return whole.ToArray();
     }
 
     // the next pose: where the water's lift would carry the weight with no pitching moment, taking the change of
@@ -285,7 +322,7 @@ public static class GpuFlowRunner
         if (_sim == null) return;
         _clock.Stop();
         int from = Number("free", 0f) > 0f ? _rows.Count / 2 : _rows.Count * 2 / 3;
-        const int Columns = 10;
+        const int Columns = 13;
         var mean = new float[Columns]; var sd = new float[Columns]; int n = 0;
         for (int i = from; i < _rows.Count; i++) { n++; for (int k = 0; k < Columns; k++) mean[k] += _rows[i][k]; }
         for (int k = 0; k < Columns; k++) mean[k] /= Mathf.Max(n, 1);
@@ -311,6 +348,10 @@ public static class GpuFlowRunner
             report.AppendLine($"ILCA factor from the held tank-pose runs x{GpuFlowSim.IlcaHeldFactor(froude):F3}: drag {mean[1] * GpuFlowSim.IlcaHeldFactor(froude):F1} N");
         report.AppendLine($"drag {mean[1]:F1} ± {sd[1]:F1} N   vertical {mean[2]:F0} ± {sd[2]:F0} N" +
                           (_expected > 0f ? $"   buoyancy of the mesh at rest {_expected:F0} N" : ""));
+        if (_sim.Full)
+            report.AppendLine($"whole hull (full=1), heel {Number("heel", 0f):F1} deg, leeway {Number("leeway", 0f):F1} deg, heel rise {_heelRise * 1000:F1} mm: " +
+                              $"side {mean[10]:F1} ± {sd[10]:F1} N (+ to starboard)   yaw {mean[11]:F1} ± {sd[11]:F1} Nm (+ bow to port)   " +
+                              $"roll {mean[12]:F1} ± {sd[12]:F1} Nm (+ starboard up)   pitch {mean[9]:F0} Nm, about x {_sim.Pivot.x:F3} m");
         if (_expected > 0f)
         {
             report.AppendLine($"pressure as read 1.2 cells out: drag {mean[6]:F1} ± {sd[6]:F1} N   vertical {mean[7]:F0} ± {sd[7]:F0} N");
@@ -367,7 +408,7 @@ public static class GpuFlowRunner
     {
         var h = _sim.SurfaceHeights();
         float scale = Number("waveScale", 0.1f);
-        _top = Sized(_top, _sim.Nx, _sim.Ny * 2);
+        _top = Sized(_top, _sim.Nx, _sim.Full ? _sim.Ny : _sim.Ny * 2);
         for (int j = 0; j < _sim.Ny; j++)
             for (int i = 0; i < _sim.Nx; i++)
             {
@@ -380,6 +421,7 @@ public static class GpuFlowRunner
                     col = t < 0 ? Color.Lerp(new Color(0.85f, 0.87f, 0.9f), new Color(0.05f, 0.15f, 0.55f), -t)
                                 : Color.Lerp(new Color(0.85f, 0.87f, 0.9f), new Color(0.75f, 0.1f, 0.05f), t);
                 }
+                if (_sim.Full) { _top.SetPixel(i, j, col); continue; }      // starboard (+y) at the top, as in the half model's picture
                 _top.SetPixel(i, _sim.Ny + j, col);
                 _top.SetPixel(i, _sim.Ny - 1 - j, col);       // the mirrored half
             }

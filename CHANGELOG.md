@@ -2,6 +2,12 @@
 
 Modelling and benchmark changes, in the order they were made. Repository housekeeping is listed at the end.
 
+## 2026-12-15 GPU flow: whole hull, heel and leeway (experiment, not in the sim)
+
+- `full=1` drops the centre-plane mirror: the whole hull in a tank across both sides, with `heel=` and `leeway=` and side force,
+  yaw and roll in the report. Upright at 6 kn it gives the half model's drag and lift within their spread; side force 9 to 12 N
+  where there should be none. For the hull force matrix (author's plan). `docs/gpu-flow.md`.
+
 ## 2026-12-15 GPU flow: ILCA held at the tank's poses (experiment, not in the sim)
 
 - `hold=1` (author's choice) keeps a floating case at the given pose; `tools/held_gpu_flow.py` runs every upright tank point.
