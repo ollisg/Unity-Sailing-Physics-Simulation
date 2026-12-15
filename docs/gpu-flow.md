@@ -189,7 +189,13 @@ the transom, the flow leaving the bottom edge clean, so the water does not touch
 - Why the solver may not leave a hollow: the transom draught is about one cell at 5 cm, and the slip wall lets the flow round the
   sharp bottom edge and on to the transom face, so nothing makes it separate. The Delft hull's transom is high, which fits
   it floating correctly.
-- The next test is a forced air pocket behind the transom (cells held as air), to see whether trim, sinkage and the lift move.
+- **Tested: a forced air pocket** (`vent=1`, `ventlen=`, `ventwidth=`, `ventdz=`; a box of cells behind the transom's bottom edge,
+  0.8 m long and 0.45 m wide, held as air each step, so the water there is at atmospheric pressure; a probe, not a model: it
+  removes the water that flows in, 23 kg in the first 6 s). Same box, `ilca_vent_5cm` against `ilca_phys_5cm`: floated 11.5 mm up
+  (4.8 mm down) and trim 5.9° (5.1°), drag 172 N (123); held at the tank pose, 917 N against 996 N, and the aft 0.7 m of the
+  hull carries -234 N instead of -105 N. So the dry transom does not return the lift, it takes a little more away: the pressure
+  at the bottom edge falls to the air's. The wet pool is not what is costing the stern its lift (the pocket is crude, the stages
+  short and the scatter 0.4°, so this rules out little more than that).
 
 ## Why the drag and the sinking look wrong (2026-12-15 study)
 

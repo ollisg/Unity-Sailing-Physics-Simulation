@@ -27,6 +27,8 @@ int _N;
 float4 _Flow;             // inflow speed, gravity, relaxation time of the fluid, Smagorinsky constant squared
 float4 _Sponge;           // widths (cells): inlet, outlet, far side; strength
 float _Blocky;                            // above 0.5: every wall sits half way (plain cubes), to see what the true wall position buys
+int4 _VentLo;               // a box of cells held as air (a ventilated transom): corner cells; _VentHi below _VentLo switches it off
+int4 _VentHi;
 float _Slip;              // share of the water's speed along the hull that the wall moves with: 0 sticks, 1 slides
 
 StructuredBuffer<float> fIn;
@@ -250,6 +252,7 @@ THREADS void StreamCollide(uint3 id : SV_DispatchThreadID)
         else if (m > 1.001 * rho || (!anyGas && m > 0.5 * rho)) markOut[c] = TO_FLUID;
         else if (m < -0.001 * rho || (!anyFluid && !anySolid && m < 0.1 * rho)) markOut[c] = TO_GAS;
     }
+    if (all(x >= _VentLo.xyz) && all(x <= _VentHi.xyz)) markOut[c] = TO_GAS;      // the pocket behind the transom: water in it is turned to air
     massOut[c] = m;
 }
 
