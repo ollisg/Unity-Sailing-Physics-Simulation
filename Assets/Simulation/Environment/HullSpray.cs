@@ -15,7 +15,7 @@ using UnityEngine.Rendering;
 ///   drops         = Drops Per Metre · (v_n − Min Closing Speed) per metre of waterline and second (chosen)
 /// The drops fly under gravity with Unity's particle drag, scaled by their speed (drag on a drop grows with the square of
 /// its speed; coefficient chosen near 3 ρ_air C_d / (8 ρ_water r) for drops of about a millimetre).
-/// Left out: wind on the drops, flare slamming (only the horizontal closing speed counts), spray landing as foam.
+/// Left out: wind on the drops, spray landing as foam. The burst of a hull hitting the water is HullSplash.
 /// </summary>
 public class HullSpray : MonoBehaviour
 {
@@ -75,7 +75,7 @@ public class HullSpray : MonoBehaviour
                      new[] { new GradientAlphaKey(1f, 0f), new GradientAlphaKey(0.8f, 0.7f), new GradientAlphaKey(0f, 1f) });
         col.color = grad;
         var r = go.GetComponent<ParticleSystemRenderer>();
-        r.material = MakeMaterial(sh);
+        r.material = MakeMaterial(sh, Dot());
         r.shadowCastingMode = ShadowCastingMode.Off;
         r.receiveShadows = false;
         _ps.Play();
@@ -89,7 +89,7 @@ public class HullSpray : MonoBehaviour
         _ready = true;
     }
 
-    static Material MakeMaterial(Shader sh)
+    static Texture2D Dot()
     {
         // a soft round dot
         const int n = 32;
@@ -102,6 +102,12 @@ public class HullSpray : MonoBehaviour
             tex.SetPixel(x, y, new Color(1f, 1f, 1f, a * a));
         }
         tex.Apply();
+        return tex;
+    }
+
+    /// <summary>A see-through unlit particle material with this picture.</summary>
+    internal static Material MakeMaterial(Shader sh, Texture2D tex)
+    {
         var m = new Material(sh) { hideFlags = HideFlags.DontSave, renderQueue = (int)RenderQueue.Transparent };
         m.SetFloat("_Surface", 1f);
         m.SetFloat("_Blend", 0f);
@@ -151,7 +157,8 @@ public class HullSpray : MonoBehaviour
                 if (Vector3.Dot(hullV, n) + 1.5f < minClosingSpeed) { _carry[k] = 0f; continue; }   // no wave orbit can make up the rest
                 float h = _waves.SampleWater(p, out Vector3 waterV);
                 float rise = h - p.y;                                       // where the water meets the side, above the resting waterline
-                if (rise < keel || rise > _freeboard) { _carry[k] = 0f; continue; }
+                if (rise < keel) { _carry[k] = 0f; continue; }
+                rise = Mathf.Min(rise, _freeboard);                          // the side buried: the sheet leaves the deck's edge
                 float vn = Vector3.Dot(hullV - waterV, n);
                 float excess = vn - minClosingSpeed;
                 if (excess <= 0f) { _carry[k] = 0f; continue; }
