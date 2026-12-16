@@ -47,7 +47,7 @@ The two boats:
   lines, the mainsail's lift and drag, induced drag and depowering from the **published** ORC VPP method (2025 documentation, section 5), and the same
   assumed boat (mass, centre of mass, 75.2 m2 main, mast). **Chosen** there: boom height, centre of effort at 0.39 of the luff, side force centre at 0.45 of the
   draft, windage, leeway cap 15 degrees, heel cap 30 degrees (the tank's). It writes `TestResults/sysser_vpp_polar.csv`; `tools/sysser_polar_compare.py` sets the
-  yacht speed legs beside it. A prediction, not a measured boat: the comparison is not graded (`results-log.md`, 2026-12-16). With the yacht test's steady helm (yaw damping 3, steering by heading, 2026-12-16) the sim makes 79 to 99 % of it.A second
+  yacht speed legs beside it. A prediction, not a measured boat: the comparison is not graded (`results-log.md`, 2026-12-16). With the yacht test's steady helm (yaw damping 3, steering by heading, 2026-12-16) the sim makes 79 to 99 % of it, 83 to 99 % with the keel's carry-over span (same day).A second
   boat of the same hull: the towed `Delft Sysser 1` above is left as it was (its tow tests build their own hull).
 
 `BoatIdentity`, on each prefab's root, names its `BoatSettings` and applies the settings that are on.

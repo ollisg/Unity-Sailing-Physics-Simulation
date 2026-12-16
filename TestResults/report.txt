@@ -1,9 +1,9 @@
-BUOYANCY TEST  2026-12-14 19:07
+BUOYANCY TEST  2026-12-16 15:34
    buoyancy model: Plane (hull mesh cut by a plane fitted to 5x3 water points; mesh volume 1.180 m³)
 1. STATIC   mass 167.0 kg, water 1025 kg/m³
    displaced volume 0.1629 m³   expected m/ρ 0.1629 m³   error +0.0 %
    draft 9.7 cm   heel 0.00°   pitch 0.72°   drift 0.00 kn   (Day & Nixon 2014: 8.9 cm at 150 kg, 9.4 cm at 160 kg)
-   vertical forces at rest (N, + up; weight m g = 1638):  boom and sail 0.0  mass model 0.0  hull buoyancy +1638.3  centreboard and rudder 0.0  wind drag 0.0  hull hydrodynamics 0.0  added mass 0.0   sum +1638.3;   ρ g V of the displaced volume 1638
+   vertical forces at rest (N, + up; weight m g = 1638):  boom and sail 0.0  mass model 0.0  hull buoyancy +1638.2  centreboard and rudder 0.0  wind drag 0.0  hull hydrodynamics 0.0  added mass 0.0   sum +1638.3;   ρ g V of the displaced volume 1638
    whole-boat centre of mass from the centreline at hike 0: +0.1 cm   98 % (limit 1 cm, about 0.3° of heel per cm)
    waterplane area 2.94 m²   BM 1.297 m   G above B 0.429 m   GM (roll) 0.868 m   GM (pitch) 13.67 m
    DIAG  B sideways of centreline +0.1 cm   G sideways +0.1 cm   mast is +1.14 m along HullForward
@@ -47,8 +47,8 @@ BUOYANCY TEST  2026-12-14 19:07
       wetted area against level at 160 L: -9.6 % (paper -10.3 %)
    160 L stern-down trim        pitch 1.3° stern down (set so that Lwl = 3.603 m)   Bwl 1.120 (1.116)   Aw 2.887 (2.827)   draught 0.098 (0.094)   wetted 2.974 (2.910)   LCB 0.586 (0.592)   LCF 0.566 (0.582)   [Cp 0.570, Cm 0.714: not graded]
       wetted area against level at 160 L: -1.6 % (paper -1.7 %)
-2a. HEAVE   lift 2 cm   period 1.052 s   hydrostatic estimate 0.472 s (+122.6 %)   damping ratio ζ ≈ 0.30   (2 peaks)
-   With 637 kg of added mass and damping ratio 0.30 the expected period is 1.086 s (-3.2 %).
+2a. HEAVE   lift 2 cm   period 1.052 s   hydrostatic estimate 0.472 s (+122.7 %)   damping ratio ζ ≈ 0.30   (2 peaks)
+   With 637 kg of added mass and damping ratio 0.30 the expected period is 1.086 s (-3.1 %).
 3. HEEL     hike   G side shift   heel     predicted (small angle)   righting moment
             0 %       0.0 cm     0.00°     0.00°                       0 N·m
            25 %     -11.0 cm     9.24°     7.22°                      12 N·m
@@ -90,7 +90,7 @@ SCORECARD   each check: 100 % exactly on the reference, 75 % at the limit, 0 % a
     98 %                 Whole-boat centre of mass on the centreline at hike 0
                 measured 0.088   reference 0 cm   error 0.088 cm   limit ≤ 1 cm
     87 %                 Heave period (2 cm drop) vs 2π√((m + added mass) / ρ g A) / √(1 − ζ²)
-                measured 1.052   reference 1.086 s   error 3.2 %   limit ≤ 6 %
+                measured 1.052   reference 1.086 s   error 3.1 %   limit ≤ 6 %
     89 %                 Initial roll stiffness: GM from the curve slope (±2°) vs GM from the waterplane (fine grid)
                 measured 0.849   reference 0.868 m   error 2.2 %   limit ≤ 5 %
     98 %                 Upright balance: sideways gap between centre of buoyancy and centre of mass

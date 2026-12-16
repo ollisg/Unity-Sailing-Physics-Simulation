@@ -1,17 +1,17 @@
-YACHT SPEED  2026-12-16 15:29   (ungraded, nothing here is a reference)
+YACHT SPEED  2026-12-16 15:34   (ungraded, nothing here is a reference)
    flat water, all-up mass 9413 kg, sail 75.2 m², no hiking; sheets for most drive, flattens and eases past 15° of heel
    hull forces: General model, force table Sysser1_full_size_pressure_drag
 
    helm: holds the heading, yaw damping 3.0° of rudder per °/s
 
    wind kn  twa°   speed kn   vmg kn   heel°   leeway°   sheet°   rudder°   drive N   resistance N   awa°
-       10     45       5.53     3.71    14.1       2.7      2.0      -5.1      1024            511     28
-       10     60       6.42     3.04    13.0       1.7      8.8      -6.4      1401            836     37
-       10     90       6.88    -0.09     8.0       0.7     24.2      -6.7      1609           1123     55
-       10    120       6.11    -3.05     3.6       0.8     44.7      -5.8      1000            702     83
-       10    150       5.11    -4.35     2.6       0.9     66.0      -7.3       588            409    124
-       15     45       5.42     3.64    14.0       2.8      5.6      -7.7      1230            484     33
-       15     90       7.31    -0.08     9.2       0.6     30.0     -10.8      2382           1660     64
-       15    135       7.14    -5.03     4.3       0.2     56.6     -10.6      1813           1450    108
+       10     45       5.76     3.89    14.1       2.5      1.7      -4.6      1004            573     28
+       10     60       6.50     3.07    12.9       1.7      8.4      -6.2      1392            873     36
+       10     90       6.89    -0.09     8.0       0.7     24.2      -6.6      1610           1134     55
+       10    120       6.12    -3.05     3.6       0.8     44.6      -5.8      1000            706     83
+       10    150       5.11    -4.36     2.6       0.9     65.9      -7.2       586            411    124
+       15     45       5.66     3.81    14.0       2.6      5.4      -6.9      1215            545     33
+       15     90       7.31    -0.08     9.2       0.6     30.0     -10.8      2382           1667     64
+       15    135       7.14    -5.03     4.3       0.2     56.6     -10.6      1813           1451    108
 
    Not graded: no measured speed or turning data for this boat; its hull force table is the tank's and CFD (docs/openfoam-method.md), the rig and masses are assumed (docs/boats.md).

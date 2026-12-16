@@ -15,7 +15,7 @@ Docs: `docs/design-principles.md` (the aims: general physics before a Laser matc
   `BoatSettings` assets with prefabs in `Assets/Resources/Boats/` (`docs/boats.md`; the author wants to mod them): ILCA 7
   (the scene's `ILCA7` is its prefab's instance), Delft Sysser 1 (full size, a picture, towed only) and
   Delft Sysser 1 (sailing) (yacht, assumed masses and rig, one sail; ungraded stability, speed and turning tests; reference
-  polar `tools/sysser_vpp.py`, Delft tank forces + ORC sail method, not the sim's models: the sim makes 79 to 99 % of it
+  polar `tools/sysser_vpp.py`, Delft tank forces + ORC sail method, not the sim's models: the sim makes 83 to 99 % of it
   with the steady test helm, worst upwind in 15 kn, 2026-12-16, `docs/boats.md`). Esc pauses; Back to
   start menu reloads the scene. Flags and `Tools > Boat > Tests` skip the menu; `Tools > Boat > Start Menu` turns it off.
 - Shared constants (densities, viscosity, gravity, knot): `Utility/Physical.cs`. Folders: `Utility/ProjectPaths.cs`.
@@ -72,10 +72,10 @@ Docs: `docs/design-principles.md` (the aims: general physics before a Laser matc
   1 all, 2 hydrostatics, 3 sail aero, 4 both buoyancy modes, 5 hydrodynamics, 6 speed, 7 tack, 8 speed variants
   (7 and 8 ungraded), 9 tack comparison with an ILCA 7 study. Probes and held-boat forces have their own menu items.
 - Do not edit files under `Assets/` while in Play. `Logs/Editor.log` holds an access token: do not print it.
-- Baseline grade (within limit), 2026-12-14 headless, ILCA OpenFOAM table on (off in brackets; GPU table, 2026-12-15: speed
-  95.0 % 16/17, tack comparison 77.6 %, the rest the same): hydrostatics 91.9 % (64/67: Cp,
-  Cm, heel moment), sail aero 94.1 % (51/52; tunnel 91.9 %), hydrodynamics 87.7 % (9/11; 84.8), speed 97.8 % (17/17; 97.3),
-  tack comparison 78.8 % (3/5; 79.0; tack sail flat 0.60, sailor steering by the wind and footing 10°, foil dynamic stall).
+- Baseline grade (within limit), 2026-12-16 headless, ILCA OpenFOAM table on, carry-over span on (table off, 2026-12-14,
+  before the carry-over span, in brackets): hydrostatics 91.9 % (64/67: Cp,
+  Cm, heel moment), sail aero 94.1 % (51/52; tunnel 91.9 %), hydrodynamics 87.7 % (9/11; 84.8), speed 98.0 % (17/17; 97.3),
+  tack comparison 82.2 % (4/5; 79.0; tack sail flat 0.60, sailor steering by the wind and footing 10°, foil dynamic stall).
 - Most checks are calibration (models were built or fitted from the same data). Do not call it validation.
 - Hull shape is fitted to every hydrostatics check (`Blender/archive/hull_lines_2026-12-07b/`), each near 0.95 of its
   limit. Sailor Reaction (`BoatMassModel`, off): with it on the tack comparison falls (more sideways slide).
@@ -86,7 +86,7 @@ Docs: `docs/design-principles.md` (the aims: general physics before a Laser matc
   stops and slides sideways; weather helm 4.3° at 12° heel against a weak 3.3°; irons and knockdowns by hand; motions in
   waves unvalidated; the author doubts the 14 kn+ wind results. General hull on DSYHS Sysser 1 (independent, `DsyhsTowTest`,
   2026-12-10): Michell wave drag 1.3 to 5× the tank's, hump early. With keel and rudder (2026-12-11): side force right
-  upright, +20 to 24 % heeled, its centre: the hull's slender-body couple is the cause; with CFD hull numbers (couple x0.54, net side force) the full-size Delft is 0.54 m forward upright and 0.1 to 0.35 m aft heeled (with the CFD heel yaw moment too), side force 25 to 29 % high heeled; leeway drag 2.4×.
+  upright, +20 to 24 % heeled, its centre: the hull's slender-body couple is the cause; with CFD hull numbers (couple x0.54, net side force) the full-size Delft is 0.54 m forward upright and 0.1 to 0.35 m aft heeled (with the CFD heel yaw moment too), side force 25 to 29 % high heeled; tow force with leeway −8 % (rms 12 %) since the carry-over span (2026-12-16; was +16 %, up to 2.4×).
   Wave drag: `tools/panel_wave.py` (offline panels, 2026-12-11) beats Michell on six Delft hulls, worse on the ILCA, unusable planing; not in the sim.
   OpenFOAM (`tools/openfoam`, 2026-12-14): ILCA 6 kn pressure drag 74 to 79 N on even 31k to 59k grids run 6000 iterations (tank residuary 72.5); vertical force 11 to 27 % under the weight (unexplained). Fine grids stopped too early, grid convergence unknown (`openfoam-method.md` §5).
   OpenFOAM on Delft Sysser 1 at 10 m (2026-12-12, 77k-cell grid, tank pose): pressure drag -15 / -9 / +11 / +11 % at Froude 0.3 / 0.4 / 0.5 / 0.6, vertical force within 8 % of the weight; Froude 0.2 +223 N too high (cause not found); at Froude 0.4 drag 1345 / 1466 / 1402 N on 24k / 77k / 188k cells (tank 1619).
