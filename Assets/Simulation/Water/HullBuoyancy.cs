@@ -23,7 +23,8 @@ using UnityEngine;
 [RequireComponent(typeof(Rigidbody))]
 [DisallowMultipleComponent]
 [AddComponentMenu("Sailing/Hull Buoyancy")]
-public class HullBuoyancy : MonoBehaviour, GerstnerWaveController.IFoamEmitter, GerstnerWaveController.IWaveEmitter
+public class HullBuoyancy : MonoBehaviour, GerstnerWaveController.IFoamEmitter, GerstnerWaveController.IWaveEmitter,
+                            GerstnerWaveController.IWakeEmitter
 {
     [Tooltip("The hull mesh (found by name 'Hull1' if empty).")]
     public MeshFilter hull;
@@ -81,6 +82,11 @@ public class HullBuoyancy : MonoBehaviour, GerstnerWaveController.IFoamEmitter, 
     [Min(0.05f)] public float waveRadius = 0.6f;
     [Tooltip("Speed through the water (m/s) below which the hull makes no waves.")]
     [Min(0f)] public float waveMinSpeed = 0.3f;
+
+    [Tooltip("Hull Wave Model = Linear: scale of the hull's pressure head (1 = theory, HullWakeSource). Visual only. 0 = off.")]
+    [Min(0f)] public float wakeScale = 1f;
+    [Tooltip("Spray thrown off the hull where its side meets the water fast (HullSpray, added at start). Visual only.")]
+    public bool spray = true;
 
     [Header("Foam")]
     [Tooltip("Foam the hull lays on the water where it cuts the surface (bow wave, wake, splashing). 0 = off.")]
@@ -178,6 +184,10 @@ public class HullBuoyancy : MonoBehaviour, GerstnerWaveController.IFoamEmitter, 
         reserveBuoyancy = Physical.WaterDensity * Physics.gravity.magnitude * hullVolume / Mathf.Max(weight, 1e-3f);
         Debug.Log($"HullBuoyancy ({mode} mode): {columnCount} columns, hull volume {hullVolume:F2} m³. With {_rb.mass:F0} kg " +
                   $"the boat floats {floatingDraft * 100f:F1} cm deep upright (reserve buoyancy {reserveBuoyancy:F1}×).", this);
+
+        if (spray && GetComponent<HullSpray>() == null &&
+            SystemInfo.graphicsDeviceType != UnityEngine.Rendering.GraphicsDeviceType.Null)
+            gameObject.AddComponent<HullSpray>();          // visual only; not in a headless test run
 
         if (placeAtWaterline && waves != null) PlaceAtWaterline();
         if (makeDynamic)
@@ -974,8 +984,53 @@ public class HullBuoyancy : MonoBehaviour, GerstnerWaveController.IFoamEmitter, 
     readonly Vector4[] _foam = new Vector4[128];
     int _foamCount;
 
-    void OnEnable() { GerstnerWaveController.FoamEmitters.Add(this); GerstnerWaveController.WaveEmitters.Add(this); }
-    void OnDisable() { GerstnerWaveController.FoamEmitters.Remove(this); GerstnerWaveController.WaveEmitters.Remove(this); }
+    // ---------- the wake (visual only: the hull wave map's Linear model) ----------
+    HullWakeSource _wakeSrc;
+    bool _wakeTried;
+
+    /// <summary>The hull cut the wake and the spray use (built on first use from the physics hull at its resting waterline;
+    /// null without a hull mesh).</summary>
+    public HullWakeSource WakeSource
+    {
+        get
+        {
+            if (!_wakeTried && _hv != null && _htri != null && floatingDraft > 0f)
+            {
+                _wakeTried = true;
+                float bottom = float.MaxValue;
+                foreach (var v in _hv) bottom = Mathf.Min(bottom, Vector3.Dot(v, LocalUp));
+                var w = new HullWakeSource(_hv, _htri, LocalForward, LocalSide, LocalUp, bottom + floatingDraft);
+                _wakeSrc = w.Valid ? w : null;
+            }
+            return _wakeSrc;
+        }
+    }
+
+    public int CollectWake(Vector4[] dst, int count, float ahead)
+    {
+        if (wakeScale <= 0f || _rb == null || _rb.isKinematic) return count;
+        var w = WakeSource;
+        if (w == null) return count;
+        Vector3 v = _rb.linearVelocity;
+        float speed = new Vector2(v.x, v.z).magnitude;
+        // out of the water (a jump, a capsized hull lifted clear): the head goes with the displaced water
+        float wet = Mathf.Clamp01(submergedVolume / Mathf.Max(w.RestVolume, 1e-4f));
+        if (wet <= 0f) return count;
+        Vector3 shift = new Vector3(v.x, 0f, v.z) * ahead;
+        return w.Collect(dst, count, transform.localToWorldMatrix, LocalForward, LocalUp, shift, speed,
+                         Physics.gravity.magnitude, wakeScale * wet);
+    }
+
+    void OnEnable()
+    {
+        GerstnerWaveController.FoamEmitters.Add(this); GerstnerWaveController.WaveEmitters.Add(this);
+        GerstnerWaveController.WakeEmitters.Add(this);
+    }
+    void OnDisable()
+    {
+        GerstnerWaveController.FoamEmitters.Remove(this); GerstnerWaveController.WaveEmitters.Remove(this);
+        GerstnerWaveController.WakeEmitters.Remove(this);
+    }
 
     public int CollectFoam(Vector4[] dst, int count)
     {

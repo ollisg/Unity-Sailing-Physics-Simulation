@@ -43,6 +43,20 @@ public sealed class ThinShipHull
     /// the range quoted for transom ventilation, about 2 to 5).</summary>
     public const double DryFrom = 2.5, DryAt = 4.5;
     public float TransomDepth => (float)_tT;
+
+    // ---------- the cut itself (read only; for the visual wake, HullWakeSource) ----------
+    double[,] _y;                    // half-breadth [node along X, row up from the keel], as cut from the mesh
+    /// <summary>Nodes along the hull in the cut (cells + 1), and rows (row 0 at the keel, the last at the waterline).</summary>
+    public int CutNodes => _y?.GetLength(0) ?? 0;
+    public int CutRows => _y?.GetLength(1) ?? 0;
+    /// <summary>Half-breadth (m) at node i (along X), row j (cell middle; row 0 is the deepest).</summary>
+    public float HalfBreadth(int i, int j) => (float)_y[i, j];
+    /// <summary>Position of node i along the hull (hull-local X, m), as cut (before any end closure).</summary>
+    public float CutNodeX(int i) => (float)(_cutXmin + i * _cutDx);
+    /// <summary>Depth of row j's middle below the waterline (m, negative).</summary>
+    public float CutRowZ(int j) => (float)(_zmin + (j + 0.5) * _dz);
+    public float CutRowHeight => (float)_dz;
+    double _cutXmin, _cutDx;
     /// <summary>Wetted area of the hull at rest (m²), from the cut.</summary>
     public float WetArea { get; }
     public bool Valid { get; }
@@ -108,6 +122,7 @@ public sealed class ThinShipHull
                 vol += 2.0 * y[i, j] * _dz * _dx;
             }
         }
+        _y = y; _cutXmin = _xmin; _cutDx = _dx;
         // closeEnds: one more cell beyond each end where the half-breadth goes to zero, so a wet transom does not leave the
         // source sheet with a net outflow (water leaving the hull for ever). Tried with the trimmed tables on 2026-12-08
         // and not kept (docs/hydrodynamics.md, section 7). Off: the sheet ends at the transom (a dry transom).

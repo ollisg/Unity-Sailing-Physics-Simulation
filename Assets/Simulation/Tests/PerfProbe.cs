@@ -228,6 +228,13 @@ public class PerfProbe : MonoBehaviour
             float fr = _sea.foamUpdateRate;
             Add("foam_perframe", -1, "foam map advanced every rendered frame instead of at Foam Update Rate", () => _sea.foamUpdateRate = 0f, () => _sea.foamUpdateRate = fr);
             Add("hullwaves_off", -1, "hull wave height field off (foam map stays)", () => _sea.hullWaves = false, () => _sea.hullWaves = hw);
+            var hm = _sea.hullWaveModel;
+            Add("hullwaves_simple", -1, "hull waves with the Simple model (before 2026-12-16)",
+                () => _sea.hullWaveModel = GerstnerWaveController.HullWaveModel.Simple, () => _sea.hullWaveModel = hm);
+            bool al = _sea.airLayer;
+            Add("air_off", -1, "foam map without its air layer", () => _sea.airLayer = false, () => _sea.airLayer = al);
+            var spray = FindAnyObjectByType<HullSpray>();
+            if (spray != null) Add("spray_off", -1, "no spray off the hull", () => spray.enabled = false, () => spray.enabled = true);
         }
         if (light.Length > 0)
         {
