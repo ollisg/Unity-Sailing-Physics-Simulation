@@ -84,7 +84,7 @@ the differences are within run-to-run noise:
 | baseline (Linear waves, air layer, spray) | 29.0 ms | 9.5 ms |
 | hull waves Simple (before 2026-12-16) | 30.2 ms | 9.8 ms |
 | hull waves off | 29.8 ms | 9.6 ms |
-| air layer off | 30.0 ms | 9.6 ms |
+| air layer off (layer removed later the same day) | 30.0 ms | 9.6 ms |
 | spray off | 30.3 ms | 9.5 ms |
 
 The Linear step reads 4 neighbours for each of 7 scales plus the centre per texel (29 reads against the Simple model's 5) on a

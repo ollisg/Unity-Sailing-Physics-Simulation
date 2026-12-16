@@ -19,8 +19,6 @@ CBUFFER_START(UnityPerMaterial)
     float  _FoamTexMix;
     float4 _FoamMapParams; // xy = map origin (world XZ), z = 1 / map size, w = 1 when the map is valid
     float  _FoamTrailAmount;
-    float4 _BubbleColor;    // colour of air under the surface (foam map G, GerstnerWaveController > Air Layer)
-    float  _AirLook;        // how pale a full air layer makes the water (set by GerstnerWaveController; 0 = off)
     float4 _HullWaveParams; // xy = map origin (world XZ), z = 1 / map size, w = 1 when the map is valid
     float4 _HullWaveInfo;   // x = texel size (m), y = height scale
     float  _Smoothness;
@@ -388,18 +386,6 @@ half4 ShadeWater(Varyings IN)
     float3 baseCol = lerp(_DeepColor.rgb, _ShallowColor.rgb, t01);
     baseCol = lerp(baseCol, _SeabedShallowColor.rgb, SeabedTint(IN.positionWS.xz));   // sand showing through shallow water
     float3 diffuse = baseCol * (mainLight.color * ndl + SampleSH(N));
-
-    // Air under the surface (foam map G): bubbles send light back up, so the water under the reflection turns pale.
-    // The light returned saturates as the bubble cloud thickens (1 - e^{-3 air}, chosen).
-    if (_FoamMapParams.w > 0.5 && _AirLook > 0.0)
-    {
-        float2 auv = (IN.flatXZ - _FoamMapParams.xy) * _FoamMapParams.z;
-        float aedge = saturate(min(min(auv.x, 1.0 - auv.x), min(auv.y, 1.0 - auv.y)) * 8.0);
-        float air = SAMPLE_TEXTURE2D(_FoamMap, sampler_FoamMap, auv).g * aedge;
-        float cloud = 1.0 - exp(-3.0 * air);
-        float3 bubbleLit = _BubbleColor.rgb * (mainLight.color * 0.5 + SampleSH(float3(0, 1, 0)));
-        diffuse = lerp(diffuse, bubbleLit, cloud * _AirLook);
-    }
 
     // Fresnel (water F0 ~= 0.02) blended with the sky reflection.
     // Reflection Amount pushes it from physical (0) to an all-reflection, stylized look (1)

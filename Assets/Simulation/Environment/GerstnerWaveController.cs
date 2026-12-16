@@ -138,16 +138,6 @@ public class GerstnerWaveController : MonoBehaviour
     [Range(128, 1024)] public int foamMapResolution = 512;
     [Tooltip("Metres covered by the foam map, centred on the camera. Bigger = more distance with trails but coarser foam.")]
     [Min(10f)] public float foamMapSize = 80f;
-    [Tooltip("Keep the air the hull pulls under the surface apart from the surface foam (since 2026-12-16): it shows as pale " +
-             "water under the reflection and rises into surface foam. Off: all of the hull's foam is surface foam, as before.")]
-    public bool airLayer = true;
-    [Tooltip("Air Layer: seconds for the air to rise (to about a third left under). Assumed: bubbles of a millimetre or two rise " +
-             "at 0.1 to 0.25 m/s through a layer 10 to 25 cm deep.")]
-    [Min(0.05f)] public float airRiseTime = 1f;
-    [Tooltip("Air Layer: share of the hull's foam stamps that is air under the surface (chosen).")]
-    [Range(0f, 1f)] public float hullAirShare = 0.5f;
-    [Tooltip("Air Layer: how pale the water looks over a thick air layer (colour: the water material's Air Under Surface Color).")]
-    [Range(0f, 1f)] public float airLook = 0.6f;
     [Tooltip("Seconds until foam has faded to about a third of its strength.")]
     [Min(0.1f)] public float foamLifetime = 3f;
     [Tooltip("How quickly breaking crests lay down foam. Higher = denser, whiter trails.")]
@@ -269,11 +259,6 @@ public class GerstnerWaveController : MonoBehaviour
     public RenderTexture HullWaveMap => _wvValid ? _wvA : null;
     public Vector2 HullWaveMapOrigin => new Vector2(_wvOriginX, _wvOriginZ) * (_wvSize / Mathf.Max(_wvRes, 1));
     public float HullWaveMapSize => _wvSize;
-    bool _foamAir;
-    static readonly int AirOnId = Shader.PropertyToID("_AirOn");
-    static readonly int AirRiseId = Shader.PropertyToID("_AirRise");
-    static readonly int AirShareId = Shader.PropertyToID("_AirShare");
-    static readonly int AirLookId = Shader.PropertyToID("_AirLook");
 
     static readonly int HwMapId = Shader.PropertyToID("_HullWaveMap");
     static readonly int HwParamsId = Shader.PropertyToID("_HullWaveParams");
@@ -811,11 +796,9 @@ public class GerstnerWaveController : MonoBehaviour
         _foamValid = false;
     }
 
-    RenderTexture MakeFoamRT(int res, bool air)
+    RenderTexture MakeFoamRT(int res)
     {
-        RenderTextureFormat fmt = air
-            ? (SystemInfo.SupportsRenderTextureFormat(RenderTextureFormat.RGHalf) ? RenderTextureFormat.RGHalf : RenderTextureFormat.ARGBHalf)
-            : SystemInfo.SupportsRenderTextureFormat(RenderTextureFormat.RHalf) ? RenderTextureFormat.RHalf : RenderTextureFormat.R8;
+        RenderTextureFormat fmt = SystemInfo.SupportsRenderTextureFormat(RenderTextureFormat.RHalf) ? RenderTextureFormat.RHalf : RenderTextureFormat.R8;
         var rt = new RenderTexture(res, res, 0, fmt, RenderTextureReadWrite.Linear)
         {
             name = "GerstnerFoamMap",
@@ -854,14 +837,13 @@ public class GerstnerWaveController : MonoBehaviour
 
         int res = Mathf.Clamp(foamMapResolution, 64, 2048);
         float size = Mathf.Max(foamMapSize, 5f);
-        if (_foamA == null || _foamRes != res || !Mathf.Approximately(_foamSize, size) || _foamAir != airLayer)
+        if (_foamA == null || _foamRes != res || !Mathf.Approximately(_foamSize, size))
         {
             ReleaseFoamTextures();
-            _foamA = MakeFoamRT(res, airLayer);
-            _foamB = MakeFoamRT(res, airLayer);
+            _foamA = MakeFoamRT(res);
+            _foamB = MakeFoamRT(res);
             _foamRes = res;
             _foamSize = size;
-            _foamAir = airLayer;
             _driftAcc = Vector2.zero;
         }
 
@@ -905,10 +887,6 @@ public class GerstnerWaveController : MonoBehaviour
         _foamMat.SetVectorArray(FmSourcesId, _foamSources);
         _foamMat.SetFloat(FmSourceCountId, srcCount);
         _foamMat.SetFloat(FmSourceDtId, simDt);
-        _foamMat.SetFloat(AirOnId, airLayer ? 1f : 0f);
-        _foamMat.SetFloat(AirRiseId, 1f - Mathf.Exp(-simDt / Mathf.Max(airRiseTime, 0.05f)));
-        _foamMat.SetFloat(AirShareId, hullAirShare);
-        waterMaterial.SetFloat(AirLookId, airLayer ? airLook : 0f);
 
         UpdateHullWaves(simDt, newX, newZ, texel, res, size);
         _foamMat.SetFloat(WaveFoamOnId, (hullWaves && _wvA != null) ? 1f : 0f);

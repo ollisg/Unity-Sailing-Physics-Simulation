@@ -17,8 +17,6 @@ Shader "Custom/URP/GerstnerWater"
         _FoamTexMix     ("Foam Texture Mix (0 smooth noise, 1 texture)", Range(0, 1)) = 0.8
         // Foam that lingers behind crests (Play mode, from the controller's foam map). 0 = off.
         _FoamTrailAmount ("Persistent Foam Amount", Range(0, 1)) = 1
-        _BubbleColor    ("Air Under Surface Color", Color) = (0.72, 0.93, 0.9, 1)
-        [HideInInspector] _AirLook ("Air Look (set by the wave controller)", Float) = 0
 
         [Header(Surface)]
         _Smoothness     ("Smoothness", Range(0, 1)) = 0.95

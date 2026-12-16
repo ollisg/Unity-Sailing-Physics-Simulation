@@ -91,7 +91,7 @@ with forces worked out from the hull mesh alone (`Water/HullFaceForces`, `Water/
 | Moving water | The water inside a wave moves; hull and foils feel it | `Environment/GerstnerWaveController`, hull and foils | Theory | Motions in waves are unvalidated |
 | Shallow water | Waves do not change with depth (shoaling, breaking and refraction tried and removed 2026-12-09); shallow water is only tinted | `Environment/Seabed` | – | – ([`seabed.md`](seabed.md)) |
 | Hull waves (picture only) | Linear free-surface waves under the hull's pressure head, dispersion fitted to g k tanh(kh) (`Linear`; `Simple` the old one) | `Environment/GerstnerWaveController`, `Resources/HullWaveUpdate.shader`, `Water/HullWakeSource` | Theory (thin ship, linear waves); weights fitted | By eye and the 19.47° lines of `Save Hull Wave Map`; no force reads it |
-| Spray and air under foam (picture only) | Drops thrown where the hull closes on the water; air under the surface rising into the foam | `Environment/HullSpray`, `Resources/GerstnerFoamUpdate.shader` | Jet speed and angle assumed, rates chosen | By eye only |
+| Spray (picture only) | Drops thrown where the hull closes on the water | `Environment/HullSpray` | Jet speed and angle assumed, rates chosen | By eye only |
 | Grounding | Hull and foil faces pushed out of the bottom, with friction | `Water/SeabedContact` | Chosen stiffness and damping, assumed friction | By eye only |
 
 ## Not in the sim
