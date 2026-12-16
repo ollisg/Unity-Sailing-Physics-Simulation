@@ -107,6 +107,14 @@ public static class DelftYachtBuilder
         rig.wing.deckBelowBoom = SmsModel.BoomHeight;
         rig.sheetMaxAngle = StartSheet;
 
+        // wind drag on this mast (Windage's own sizes are the ILCA's, and it would add itself with them): a round mast with
+        // the mainsail on a track, so no sleeve fairs it above the boom: the bare mast's drag coefficient all the way (assumed)
+        var windage = root.AddComponent<Windage>();
+        windage.bareLength = SmsModel.BoomHeight;
+        windage.bareDiameter = SmsModel.MeanMastDiameter(0f, SmsModel.BoomHeight);
+        windage.sleeveDiameter = SmsModel.MeanMastDiameter(SmsModel.BoomHeight, SmsModel.MastHeight);
+        windage.sleeveCd = windage.bareCd;
+
         CopyComponent(ilcaPrefab.GetComponent<FoilForces>(), root);
         var foils = root.GetComponent<FoilForces>();
         foils.foils = new[]

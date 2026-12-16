@@ -634,6 +634,7 @@ GameObject:
   - component: {fileID: 6562292460200177886}
   - component: {fileID: 2412471445924002356}
   - component: {fileID: 6432848452183107619}
+  - component: {fileID: 5083121858391265456}
   - component: {fileID: 5857318602420695867}
   - component: {fileID: 2319856447510312880}
   - component: {fileID: 4725019777679350806}
@@ -814,6 +815,42 @@ MonoBehaviour:
   windTorque: 0
   hullReactionTorque: 0
   hullReactionForce: 0
+--- !u!114 &5083121858391265456
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7218333802262261160}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 926e2bdbfc39548868764f7d227bd55a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Sailing.Simulation::Windage
+  apply: 1
+  hullCd: 0.816
+  waterplaneCoefficient: 0.73
+  hullCrossFlow: 0
+  bareCd: 0.8
+  sleeveCd: 0.8
+  bareLength: 1.81
+  bareDiameter: 0.2999997
+  sleeveDiameter: 0.23717615
+  mastFade: {x: 60, y: 120}
+  sailorHeight: 1.829
+  frontalCd: 1.075
+  sideCd: 0.954
+  clothingFactor: 0.9
+  shelterFactor: 0.8
+  sailorFacesAcross: 1
+  hullFreeboard: 0
+  hullLength: 0
+  hullBeam: 0
+  hullDrag: 0
+  mastDrag: 0
+  sailorDrag: 0
+  driveForce: 0
+  sideForce: 0
 --- !u!114 &5857318602420695867
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -960,6 +997,8 @@ MonoBehaviour:
   pushBoomLeftKey: 24
   pushBoomRightKey: 26
   pushBoomAngle: 60
+  gusts: 0
+  gustKey: 21
   rudderLeftKey: 15
   rudderRightKey: 18
   rudderStartRate: 18

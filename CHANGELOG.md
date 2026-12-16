@@ -2,6 +2,17 @@
 
 Modelling and benchmark changes, in the order they were made. Repository housekeeping is listed at the end.
 
+## 2026-12-16 SMS's own mast drag; no dinghy lines on its screen
+
+- `Windage` used the ILCA mast's sizes on SMS. The builder now gives SMS its own: 1.81 m below the boom, 0.30 m across,
+  and 13.5 m above it, 0.24 m on average, with the bare mast's drag coefficient 0.8 all the way (**assumed**: a round
+  mast with the sail on a track, no sleeve). Speed legs, headless: 10 kn 45° 6.10 → 5.92 kn, 15 kn 45° 6.44 → 6.15
+  (7.07 → 6.96 with the helm depowering past 28°), other legs within 0.13 kn. Against the reference polar 89 to 100 %
+  at 15°, 97 to 101 % at 28°. Turning to 90° takes 15.3 / 9.0 / 6.8 s at 8 / 16 / 24° of rudder (was 13.5 / 7.0 / 5.1):
+  the mast stands forward of the centre of gravity, so its drag holds the bow off the wind.
+- The on-screen readout of a boat with no sailor leaves out the hike, seat and auto-sailor lines.
+- The dinghy's speed test is unchanged (98.0 %, 17/17).
+
 ## 2026-12-16 SMS's full sail force, a fixed keel, and gusts in free sail
 
 - **SMS had less than half its sail force in a breeze.** `SailCloth.maxBoatForce`, a 3000 N safety ceiling sized for the

@@ -55,7 +55,8 @@ The two boats:
   yacht speed legs beside it. A prediction, not a measured boat: the comparison is not graded (`results-log.md`, 2026-12-16). With the yacht test's steady helm (yaw damping 3, steering by heading, 2026-12-16) the sim makes 79 to 99 % of it, 83 to 99 % with the keel's carry-over span, and 84 to 100 % as SMS; with the new, lower rig in both sim and reference 83 to 100 % (all 2026-12-16; the reference
   keeps the series' standard rudder). Those four figures were all made under the dinghy's 3000 N force ceiling. Without
   it (2026-12-16) the sim makes **93 to 101 %** of the reference with the test helm depowering past 15 degrees of heel, and
-  **97 to 102 %** with `-heellimit 28`, near the reference's own heel in 15 kn.
+  **97 to 102 %** with `-heellimit 28`, near the reference's own heel in 15 kn. With SMS's own mast drag (later the same
+  day; the ILCA's thin mast had been used): **89 to 100 %** at 15 degrees, **97 to 101 %** at 28.
   **By hand** (headless `-hand yes`, 2026-12-16): under way it holds a beam reach within a few degrees. From rest, steered with A / D and
   the sheet at 45 degrees, it gets going (within 4 to 11 degrees of the reach after 15 s, moving starts included); sheeted hard in from rest it only slides sideways,
   and with the helm let go it rounds up to a close reach. Without the force ceiling: 4 to 5 degrees off the reach from a
