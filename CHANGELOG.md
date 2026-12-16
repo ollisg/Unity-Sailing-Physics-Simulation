@@ -2,6 +2,16 @@
 
 Modelling and benchmark changes, in the order they were made. Repository housekeeping is listed at the end.
 
+## 2026-12-16 Air layer removed; auto-sailor stays off the sail's side
+
+- The air-under-the-surface layer (pale band astern) is gone at the author's request: foam map back to one channel, water
+  shader and material properties as before. Hull waves, spray and foam stay.
+- In-game auto-sailor (H, `BoatControls`): never sits on the sail's side. That side is the boom's once it is 2° (chosen,
+  `sailSideAngle`) off the centreline, else the wind's once it is clearly on one side; head to wind, either side. Before, the
+  boom only decided from 30° (`boomSideAngle`), so close-hauled at low speed the heel controller could move the sailor to
+  leeward and back and rock the boat. Checked in the Editor, free sail at 1 to 2 kn in 8 kn of wind: hike +0.07 to +0.26
+  on the windward side for 30 s, heel −2° to −7°. The tests drive their own sailor (`BoatControls` off), so no grade changes.
+
 ## 2026-12-16 Visual wake, spray and air under the foam (picture only, not physics)
 
 Ideas taken from the MIT-licensed Sierra Water demo (patch.gg/rehan/sierra-water), written anew here (author's request: port and be

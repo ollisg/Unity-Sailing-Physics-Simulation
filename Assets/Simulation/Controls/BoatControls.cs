@@ -77,6 +77,10 @@ public class BoatControls : MonoBehaviour
              "wind: the auto-sailor stays off the boom's side and crosses only when the boom does (a gybe). Dead downwind " +
              "the wind's side flips with every wobble of the heading, which made it cross back and forth.")]
     [Range(10f, 90f)] public float boomSideAngle = 30f;
+    [Tooltip("The auto-sailor never sits on the sail's side, whatever the heel asks: at low speed, hiking to leeward and " +
+             "back rocked the boat (since 2026-12-16). The side is the boom's with the boom at least this far off the " +
+             "centreline (degrees, chosen), else the wind's once it is clearly on one side; head to wind, either side.")]
+    [Range(0f, 10f)] public float sailSideAngle = 2f;
 
     [Header("Auto-trim")]
     [Tooltip("Flat, Twist and the centreboard set themselves (sheet and steering stay with you): the board goes up off the " +
@@ -269,8 +273,13 @@ public class BoatControls : MonoBehaviour
             if (!_autoWas) _autoHikeSum = Mathf.Clamp(sailor.hike - quick, -1f, 1f);   // starts from where the sailor is
             _autoHikeSum = Mathf.Clamp(_autoHikeSum - 0.02f * error * dt, -1f, 1f);
             float wanted = Mathf.Clamp(quick + _autoHikeSum, -1f, 1f);
-            if (boom > 0f) { wanted = Mathf.Min(wanted, 0f); _autoHikeSum = Mathf.Min(_autoHikeSum, -quick); }
-            else if (boom < 0f) { wanted = Mathf.Max(wanted, 0f); _autoHikeSum = Mathf.Max(_autoHikeSum, -quick); }
+            // never on the sail's side (any boom angle off the centreline; hike and boom angle share the boat's +X sign)
+            // With the boom on the centreline (sheet hard in) the sail still lies to leeward: the wind's side decides,
+            // once the wind is clearly on one side (leeward > 0 means the boat heels, and the sail lies, to the − side)
+            float sail = rig != null && Mathf.Abs(rig.Angle) * Mathf.Rad2Deg >= sailSideAngle ? Mathf.Sign(rig.Angle)
+                       : Mathf.Abs(leeward) >= 0.5f ? -Mathf.Sign(leeward) : 0f;
+            if (sail > 0f) { wanted = Mathf.Min(wanted, 0f); _autoHikeSum = Mathf.Min(_autoHikeSum, -quick); }
+            else if (sail < 0f) { wanted = Mathf.Max(wanted, 0f); _autoHikeSum = Mathf.Max(_autoHikeSum, -quick); }
             if (Mathf.Abs(wanted - _hike) > 0.01f) input = Mathf.Clamp(6f * (wanted - _hike), -1f, 1f);
         }
         _autoWas = true;

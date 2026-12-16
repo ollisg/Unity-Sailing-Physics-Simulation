@@ -231,8 +231,6 @@ public class PerfProbe : MonoBehaviour
             var hm = _sea.hullWaveModel;
             Add("hullwaves_simple", -1, "hull waves with the Simple model (before 2026-12-16)",
                 () => _sea.hullWaveModel = GerstnerWaveController.HullWaveModel.Simple, () => _sea.hullWaveModel = hm);
-            bool al = _sea.airLayer;
-            Add("air_off", -1, "foam map without its air layer", () => _sea.airLayer = false, () => _sea.airLayer = al);
             var spray = FindAnyObjectByType<HullSpray>();
             if (spray != null) Add("spray_off", -1, "no spray off the hull", () => spray.enabled = false, () => spray.enabled = true);
         }
