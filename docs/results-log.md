@@ -1960,3 +1960,10 @@ at 10 kn 45°, 6330 N at 15 kn 45°, 4260 N at 15 kn 90°). The ceiling now scal
 
 The reference is a prediction (tank hull and foil forces, ORC sail method), not a measured boat. The earlier heel-limit
 runs that "changed nothing" never reached their limit because of the ceiling.
+
+## 2026-12-16 SMS with its own mast drag (headless)
+
+Mast drag area about 3.0 m² (0.8 x the mast's frontal area), was about 0.1; the reference polar assumes 3.3 m².
+Speed legs, kn, with the helm depowering past 15° (28° in brackets where it differs): 10/45 5.92 (5.96), 10/60 6.63,
+10/90 6.87, 10/120 6.18, 10/150 5.22, 15/45 6.15 (6.96), 15/90 7.86, 15/135 7.21. By hand, steered: 4° to 10° off
+the beam reach (was 4° to 16°). Turning is slower (CHANGELOG).

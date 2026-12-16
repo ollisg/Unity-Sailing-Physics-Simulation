@@ -81,8 +81,7 @@ Findings behind each item are in [`results-log.md`](results-log.md); model chang
 ## SMS (2026-12-16)
 
 - The sail force ceiling and the raised keel found in the test overview are fixed (`results-log.md`).
-- `Windage` keeps the ILCA mast's lengths and diameters (0.06 m) on SMS (0.30 to 0.15 m).
-- The HUD shows the sailor's hike and seat lines for SMS.
+- Its mast drag uses the bare mast's drag coefficient behind the sail too (assumed, no wind-tunnel data for this rig).
 - No crew weight and no reefing; in free sail the sheet is the helm's to ease in a breeze.
 - `DsyhsTowTest`'s bare-hull report calls itself independent, but the hull force table it uses is corrected to the tank.
 

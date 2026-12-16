@@ -430,13 +430,25 @@ public static class SmsModel
     }
 
     // ------------------------------------------------------------------ mast, boom, sail
+    // the mast's radius at a height above the deck: straight to 4 m, then tapering to the top
+    static float MastRadius(float h) => Mathf.Lerp(MastRadiusFoot, MastRadiusTop, Mathf.InverseLerp(4f, MastHeight, h));
+
+    /// <summary>The mast's mean diameter between two heights above the deck (m), for its wind drag.</summary>
+    public static float MeanMastDiameter(float from, float to)
+    {
+        const int N = 100;
+        float sum = 0f;
+        for (int i = 0; i < N; i++) sum += 2f * MastRadius(Mathf.Lerp(from, to, (i + 0.5f) / N));
+        return sum / N;
+    }
+
     public static Rig MakeRig(Transform root, float deckY, float mastZ)
     {
         var materials = Materials();
         float rake = Mathf.Tan(RakeDeg * Mathf.Deg2Rad);
         // z of the mast's centre and its radius at a height above the deck
         float Centre(float h) => mastZ - rake * h;
-        float Radius(float h) => Mathf.Lerp(MastRadiusFoot, MastRadiusTop, Mathf.InverseLerp(4f, MastHeight, h));
+        float Radius(float h) => MastRadius(h);
 
         // ---- mast (its object sits at the deck)
         var mb = new Builder();

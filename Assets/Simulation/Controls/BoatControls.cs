@@ -606,29 +606,35 @@ public class BoatControls : MonoBehaviour
         WindDial();
         if (!showReadout) return;
         if (Event.current.type != EventType.Repaint) return;   // the labels below only draw on repaint
-        var r = new Rect(10, 10, 260, (_foils != null ? 138 : 84) + 54 + 54);
+        // a boat with no sailor (a yacht) has no hike, seat or auto-sailor lines: the rest moves up
+        bool crew = sailor != null;
+        float top = crew ? 0f : -36f;
+        var r = new Rect(10, 10, 260, (_foils != null ? 138 : 84) + 54 + 54 + (crew ? 0 : -54));
         GUI.Box(r, GUIContent.none);
-        float hike = sailor != null ? sailor.hike : 0f;
-        if (_tHike.Stale(Q(hike, 100f))) _tHike.Text = $"Hike  {hike:+0.00;-0.00;0.00}   (← + / → -)";
-        GUI.Label(new Rect(18, 14, 250, 20), _tHike.Text);
-        if (_hydro == null) _hydro = GetComponent<HullHydrodynamics>();
-        float seat = sailor != null ? sailor.ForeAftShown : 0f;
-        float drag = _hydro != null ? (_hydro.TrimDragFactor - 1f) * 100f : 0f;
-        if (_tSeat.Stale(Q(seat, 100f), Q(drag, 1f)))
-            _tSeat.Text = $"Seat  {Mathf.Abs(seat):F2} m {(seat < -0.005f ? "aft" : "fwd")}   hull drag {drag:+0;-0;0} %   (↑ / ↓)";
-        GUI.Label(new Rect(18, 32, 250, 20), _tSeat.Text);
+        if (crew)
+        {
+            float hike = sailor.hike;
+            if (_tHike.Stale(Q(hike, 100f))) _tHike.Text = $"Hike  {hike:+0.00;-0.00;0.00}   (← + / → -)";
+            GUI.Label(new Rect(18, 14, 250, 20), _tHike.Text);
+            if (_hydro == null) _hydro = GetComponent<HullHydrodynamics>();
+            float seat = sailor.ForeAftShown;
+            float drag = _hydro != null ? (_hydro.TrimDragFactor - 1f) * 100f : 0f;
+            if (_tSeat.Stale(Q(seat, 100f), Q(drag, 1f)))
+                _tSeat.Text = $"Seat  {Mathf.Abs(seat):F2} m {(seat < -0.005f ? "aft" : "fwd")}   hull drag {drag:+0;-0;0} %   (↑ / ↓)";
+            GUI.Label(new Rect(18, 32, 250, 20), _tSeat.Text);
+        }
         float sheet = rig != null ? rig.sheetMaxAngle : 0f;
         bool pushing = rig != null && !float.IsNaN(rig.pushToDeg);
         if (_tSheet.Stale(Q(sheet, 1f), pushing ? (rig.pushToDeg < 0f ? 1 : 2) : 0))
             _tSheet.Text = pushing ? $"Sheet {sheet:F0}°   pushing boom {(rig.pushToDeg < 0f ? "left" : "right")}"
                                    : $"Sheet {sheet:F0}°   (W / S,  J / L push boom)";
-        GUI.Label(new Rect(18, 50, 250, 20), _tSheet.Text);
+        GUI.Label(new Rect(18, 50 + top, 250, 20), _tSheet.Text);
         if (_buoy == null) _buoy = GetComponent<HullBuoyancy>();
         if (_buoy != null)
         {
             float heel = _buoy.HeelDeg, pitch = _buoy.PitchDeg;
             if (_tHeel.Stale(Q(heel, 10f), Q(pitch, 10f))) _tHeel.Text = $"Heel  {heel:F1}°   Pitch {pitch:F1}°";
-            GUI.Label(new Rect(18, 68, 250, 20), _tHeel.Text);
+            GUI.Label(new Rect(18, 68 + top, 250, 20), _tHeel.Text);
         }
         if (_foils != null)
         {
@@ -636,17 +642,17 @@ public class BoatControls : MonoBehaviour
             if (rudderStallLimit) _foils.RudderStallRange(maxRudderAngle, rudderMinReach, out lo, out hi);
             if (_tRudder.Stale(Q(_foils.rudderAngle, 1f), Q(lo, 1f), Q(hi, 1f)))
                 _tRudder.Text = rudderStallLimit ? $"Rudder {_foils.rudderAngle:F0}°  (stall at {lo:F0} / +{hi:F0})   (A / D)" : $"Rudder {_foils.rudderAngle:F0}°   (A / D)";
-            GUI.Label(new Rect(18, 86, 360, 20), _tRudder.Text);
+            GUI.Label(new Rect(18, 86 + top, 360, 20), _tRudder.Text);
             if (_tSpeed.Stale(Q(_foils.SpeedKnots, 10f), Q(_foils.LeewayDeg, 1f))) _tSpeed.Text = $"Speed {_foils.SpeedKnots:F1} kn   Leeway {_foils.LeewayDeg:F0}°";
-            GUI.Label(new Rect(18, 104, 250, 20), _tSpeed.Text);
+            GUI.Label(new Rect(18, 104 + top, 250, 20), _tSpeed.Text);
             if (_tBoard.Stale(Q(_foils.boardUp, 100f)))
                 _tBoard.Text = _foils.fixedKeel ? "Keel (fixed)"
                              : $"Board {(_foils.boardUp < 0.005f ? "down" : $"{_foils.boardUp * 100f:F0} % up")}   (R raise / F lower)";
-            GUI.Label(new Rect(18, 122, 250, 20), _tBoard.Text);
+            GUI.Label(new Rect(18, 122 + top, 250, 20), _tBoard.Text);
         }
         if (_cloth == null && rig != null) _cloth = rig.GetComponentInChildren<SailCloth>(true);
         if (_cloth == null) _cloth = GetComponentInChildren<SailCloth>(true);
-        float sy = _foils != null ? 140f : 86f;
+        float sy = (_foils != null ? 140f : 86f) + top;
         if (_cloth != null && _cloth.Ready)
         {
             if (_tSailPush.Stale(Q(_cloth.DriveForce, 1f), Q(_cloth.SideForce, 1f)))
@@ -657,7 +663,7 @@ public class BoatControls : MonoBehaviour
             GUI.Label(new Rect(18, sy + 36, 250, 20), _tSailEff.Text);
         }
         var wx = WeatherController.Instance;
-        float wy = _foils != null ? 140f : 86f;
+        float wy = (_foils != null ? 140f : 86f) + top;
         if (wx != null)
         {
             float windKn = wx.windSpeed / KnotsAttribute.MsPerKnot;
@@ -678,8 +684,8 @@ public class BoatControls : MonoBehaviour
                 _tTrim.Text = $"Flat {rig.wing.flat * 100f:F0} %  twist {rig.wing.twist * 100f:F0} %   (E / Q,  C / Z)";
             GUI.Label(new Rect(18, wy + 54, 250, 20), _tTrim.Text);
         }
-        GUI.Label(new Rect(18, wy + 72, 250, 20), autoSailor ? "Auto-sailor ON   (H)" : "Auto-sailor off   (H)");
-        GUI.Label(new Rect(18, wy + 90, 250, 20), autoTrim ? "Auto-trim ON   (T)" : "Auto-trim off   (T)");
+        if (crew) GUI.Label(new Rect(18, wy + 72, 250, 20), autoSailor ? "Auto-sailor ON   (H)" : "Auto-sailor off   (H)");
+        GUI.Label(new Rect(18, wy + (crew ? 90 : 72), 250, 20), autoTrim ? "Auto-trim ON   (T)" : "Auto-trim off   (T)");
         SpeedMeter(r.yMax + 6f);
     }
 }
