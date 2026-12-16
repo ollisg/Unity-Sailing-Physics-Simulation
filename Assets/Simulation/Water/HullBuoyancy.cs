@@ -188,6 +188,9 @@ public class HullBuoyancy : MonoBehaviour, GerstnerWaveController.IFoamEmitter, 
         if (spray && GetComponent<HullSpray>() == null &&
             SystemInfo.graphicsDeviceType != UnityEngine.Rendering.GraphicsDeviceType.Null)
             gameObject.AddComponent<HullSpray>();          // visual only; not in a headless test run
+        if (spray && GetComponent<HullSplash>() == null &&
+            SystemInfo.graphicsDeviceType != UnityEngine.Rendering.GraphicsDeviceType.Null)
+            gameObject.AddComponent<HullSplash>();         // bursts where the hull hits the water; visual only
 
         if (placeAtWaterline && waves != null) PlaceAtWaterline();
         if (makeDynamic)

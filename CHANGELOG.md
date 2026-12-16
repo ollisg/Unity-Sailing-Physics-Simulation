@@ -2,6 +2,16 @@
 
 Modelling and benchmark changes, in the order they were made. Repository housekeeping is listed at the end.
 
+## 2026-12-16 Splashes where the hull hits the water (picture only)
+
+- New `Environment/HullSplash.cs`: a patch of hull that reaches the water at over 0.7 m/s into it throws drops and mist
+  out from the hull's edge and leaves a patch of foam; landing after being airborne and the bow driving into a wave.
+  Sizes are **chosen** by eye and grow with the boat. Nothing pushes on the boat; the dinghy's speed table is identical.
+- `HullSpray` (the steady sheet off the side) now also sprays when the water is over the deck's edge; before, a buried
+  side made none.
+- Seen in the Editor by dropping both boats onto the water; in ordinary sailing at 18 kn SMS burst every few seconds
+  with a few dozen drops. Cost in the Editor: 0.4 ms per physics step. Not tried: how it looks jumping waves by hand.
+
 ## 2026-12-16 SMS's own mast drag; no dinghy lines on its screen
 
 - `Windage` used the ILCA mast's sizes on SMS. The builder now gives SMS its own: 1.81 m below the boom, 0.30 m across,
