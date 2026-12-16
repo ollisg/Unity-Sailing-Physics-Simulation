@@ -1,7 +1,8 @@
 // Updates the persistent foam map (see GerstnerWaveController, "Persistent Foam").
 // One pass over the map every frame:
 //   new = old (shifted by wind drift / camera movement, whole texels only) * decay
-//         + crest foam injected where the waves are currently breaking
+//         + crest foam injected where the waves are currently breaking (and where the hull's own waves break)
+// The foam the hull lays itself is in a finer map of its own (WakeFoam.shader).
 // Runs only in Play mode. Lives in a Resources folder so it is included in builds.
 Shader "Hidden/GerstnerFoamUpdate"
 {
@@ -52,12 +53,6 @@ Shader "Hidden/GerstnerFoamUpdate"
             float  _Threshold;
             float  _Softness;
             float  _KCut;          // waves with a larger k than this are too fine for the map
-
-            // foam laid down by objects (the hull): xy = world XZ, z = radius (m), w = foam per second
-            #define MAX_SOURCES 128
-            float4 _Sources[MAX_SOURCES];
-            float  _SourceCount;
-            float  _SourceDt;      // seconds since the last update
 
             struct Attributes { float4 positionOS : POSITION; };
             struct Varyings   { float4 positionCS : SV_POSITION; };
@@ -117,18 +112,6 @@ Shader "Hidden/GerstnerFoamUpdate"
 
                 float crest = Crest(wxz);
                 float inject = smoothstep(_Threshold, _Threshold + _Softness, crest) * _Inject;
-
-                float stamped = 0;
-                int sc = (int)_SourceCount;
-                [loop]
-                for (int s = 0; s < sc; s++)
-                {
-                    float4 src = _Sources[s];
-                    float d = distance(wxz, src.xy) / max(src.z, 1e-3);
-                    float fall = saturate(1.0 - d);
-                    stamped += src.w * fall * fall;
-                }
-                inject += stamped * _SourceDt;
 
                 // foam on the hull's own waves: where they are high or steep
                 if (_WaveFoamOn > 0.5)

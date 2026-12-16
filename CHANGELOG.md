@@ -2,6 +2,17 @@
 
 Modelling and benchmark changes, in the order they were made. Repository housekeeping is listed at the end.
 
+## 2026-12-16 Finer wake foam that ages; the boat can be taken by its mast in the menu
+
+- Foam the boats lay has a map of its own (`Environment/WakeFoamMap.cs`, `Resources/WakeFoam.shader`): 12.5 cm texels
+  over 128 m (before: the 62 cm crest-foam map), drawn as small squares under the boat. It ages: fresh froth with holes
+  (about 2 s), then a lacy web that thins (about 18 s), with smoother water in the wake (about 25 s). Times, gains and
+  pattern are **chosen** by eye; picture only. Breaking crests and hull waves stay in the old map. Editor frame time at
+  the same kind of sailing: about 32 ms before and after (not measured side by side).
+- Start menu: the shown boat can be dragged by its mast or lifted out of the water with the mouse (`Menu/MenuGrab.cs`):
+  a spring of 0.8 s period at the point taken, at most 3 times the boat's weight (**chosen**), added as a force like any
+  other. The hold on the spot and the camera wait meanwhile. Tried with both boats in the Editor.
+
 ## 2026-12-16 Splashes where the hull hits the water (picture only)
 
 - New `Environment/HullSplash.cs`: a patch of hull that reaches the water at over 0.7 m/s into it throws drops and mist

@@ -19,6 +19,7 @@ CBUFFER_START(UnityPerMaterial)
     float  _FoamTexMix;
     float4 _FoamMapParams; // xy = map origin (world XZ), z = 1 / map size, w = 1 when the map is valid
     float  _FoamTrailAmount;
+    float4 _WakeMapParams; // xy = map origin (world XZ), z = 1 / map size, w = 1 when the map is valid
     float4 _HullWaveParams; // xy = map origin (world XZ), z = 1 / map size, w = 1 when the map is valid
     float4 _HullWaveInfo;   // x = texel size (m), y = height scale
     float  _Smoothness;
@@ -58,6 +59,10 @@ TEXTURE2D(_FoamTex);
 SAMPLER(sampler_FoamTex);
 TEXTURE2D(_FoamMap);
 SAMPLER(sampler_FoamMap);
+TEXTURE2D(_WakeMap);   // R = fresh foam, G = old foam, B = smooth wake water (WakeFoamMap)
+SAMPLER(sampler_WakeMap);
+TEXTURE2D(_FoamLace);  // the web old foam breaks into
+SAMPLER(sampler_FoamLace);
 TEXTURE2D(_HullWaveMap);
 SAMPLER(sampler_HullWaveMap);
 TEXTURECUBE(_SkyCube);
@@ -349,6 +354,35 @@ float FoamNoise(float2 xz)
 }
 
 // ------------------------------------------------------------------
+// The foam boats leave (WakeFoamMap): dense and white where fresh, then a thinning web of threads.
+// By world position, so it stays where the hull laid it.
+// ------------------------------------------------------------------
+
+float3 SampleWake(float2 xz)
+{
+    if (_WakeMapParams.w < 0.5) return 0;
+    xz += (float2(ValueNoise(xz * 2.3), ValueNoise(xz * 2.3 + 5.2)) - 0.5) * 0.5;   // ragged edges
+    float2 uv = (xz - _WakeMapParams.xy) * _WakeMapParams.z;
+    float edge = saturate(min(min(uv.x, 1.0 - uv.x), min(uv.y, 1.0 - uv.y)) * 12.0);
+    return saturate(SAMPLE_TEXTURE2D(_WakeMap, sampler_WakeMap, uv).rgb) * edge;
+}
+
+float WakeFoam(float3 wake, float2 xz, float fn)
+{
+    // bend the web a little so its cells never look regular
+    float2 p = xz + (float2(ValueNoise(xz * 1.7), ValueNoise(xz * 1.7 + 7.1)) - 0.5) * 0.4;
+    float web = max(SAMPLE_TEXTURE2D(_FoamLace, sampler_FoamLace, p * 0.42 + _WaveTime * 0.003).r,
+                    SAMPLE_TEXTURE2D(_FoamLace, sampler_FoamLace, p * 1.15 - _WaveTime * 0.004).r * 0.85);
+    // fresh foam: a thick froth with holes in it, thickest where the web's threads run
+    float froth = fn * 0.65 + (1.0 - web) * 0.45;
+    float dense = smoothstep(froth, froth + 0.3, wake.x * 1.05) * 0.92;
+    web = smoothstep(1.0 - wake.y * 0.75, 1.2 - wake.y * 0.75, web);       // the threads thin as the foam ages
+    web = lerp(web, wake.y * 0.35, saturate((length(fwidth(xz)) - 0.05) * 5.0));   // too fine to see: its average
+    float patches = lerp(0.3, 1.0, smoothstep(0.3, 0.65, ValueNoise(xz * 0.9 + 3.1)));
+    return max(dense, web * patches * saturate(wake.y * 2.5) * 0.8);
+}
+
+// ------------------------------------------------------------------
 // Detail normals: two scrolling layers of a normal map in world space.
 // They add the small ripples that break up the sky reflection.
 // ------------------------------------------------------------------
@@ -374,7 +408,9 @@ float3 ApplyDetailNormals(float3 N, float2 xz)
 
 half4 ShadeWater(Varyings IN)
 {
+    float3 wake = SampleWake(IN.positionWS.xz);
     float3 N = ApplyDetailNormals(normalize(IN.normalWS), IN.positionWS.xz);
+    N = normalize(lerp(N, normalize(IN.normalWS), wake.z * 0.65));   // the wake's water is smoother
     float3 V = GetWorldSpaceNormalizeViewDir(IN.positionWS);
 
     Light mainLight = GetMainLight();
@@ -385,6 +421,7 @@ half4 ShadeWater(Varyings IN)
     float  t01     = saturate(IN.height * 0.5 + 0.5);
     float3 baseCol = lerp(_DeepColor.rgb, _ShallowColor.rgb, t01);
     baseCol = lerp(baseCol, _SeabedShallowColor.rgb, SeabedTint(IN.positionWS.xz));   // sand showing through shallow water
+    baseCol = lerp(baseCol, _ShallowColor.rgb * 1.5 + 0.04, saturate(wake.x * 0.45 + wake.y * 0.2));   // air in the water
     float3 diffuse = baseCol * (mainLight.color * ndl + SampleSH(N));
 
     // Fresnel (water F0 ~= 0.02) blended with the sky reflection.
@@ -414,6 +451,7 @@ half4 ShadeWater(Varyings IN)
         float edge = saturate(min(min(fuv.x, 1.0 - fuv.x), min(fuv.y, 1.0 - fuv.y)) * 8.0); // fade out at the map border
         foam = max(foam, smoothstep(fn, fn + 0.15, trail * 1.15) * edge);
     }
+    foam = max(foam, WakeFoam(wake, IN.positionWS.xz, fn));
     float3 foamLit = _FoamColor.rgb * (mainLight.color * (ndl * 0.6 + 0.4) + SampleSH(float3(0, 1, 0)));
     col = lerp(col, foamLit, foam * _FoamColor.a);
 
