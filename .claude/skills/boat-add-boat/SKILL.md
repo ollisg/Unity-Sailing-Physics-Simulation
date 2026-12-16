@@ -42,6 +42,12 @@ fix compiled; a copy after it was not made).
   the prefab's own value read in `Read()`, shown in `MenuStage.Measured` and `BoatSettingsEditor`. Not tried yet.
 - New physics belongs on the prefab's components (`boat-model-change`), not in the settings.
 
+## A new sail mesh (SMS, 2026-12-16)
+
+`SailCloth` runs on the modelled vertices and draws a subdivided surface, so model the sail coarse (SMS: 22 x 9 cells).
+At 44 x 18 it jerked constantly. To check without watching, run `tools/run_headless.sh YachtSpeed <boat> -hand yes` and
+read the `flap` column (mean cloth speed, m/s): 0.4 or less was calm, 2 to 20 was the fault.
+
 ## Check
 
 - The menu shows the boat and its facts; a boat that cannot sail has Races and Free Sail greyed with its reason.

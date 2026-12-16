@@ -2,6 +2,24 @@
 
 Modelling and benchmark changes, in the order they were made. Repository housekeeping is listed at the end.
 
+## 2026-12-16 SMS looks like a yacht, with its own mast and sail
+
+- New visual model (`Boat/Editor/SmsModel.cs`, meshes and textures in `Assets/Graphics/SMS/`): the Delft hull painted,
+  with deck, cockpit, coachroof, wheel, rails and portholes. The water still sees the same Delft hull.
+- The scaled-up ILCA rig is replaced by a lower one, **all chosen**: mast 15.3 m above the deck (was 18), raked 3°,
+  boom 7.6 m and 1.81 m above the deck, a square-topped mainsail (luff 13.15 m, foot 7.5 m) with its own texture. Sail
+  area and masses as before. The mast moved from 5 % to 13 % of the length from the bow, so the sail's force stays
+  where it was tested.
+- The sail cloth jerked constantly on the first version of this rig: a 44 x 18 cloth grid moved at up to 20 m/s in the
+  hand runs (cause taken to be the solver's step, not shown). At 22 x 9 it stays at or under 0.43 m/s. The force on the
+  boat comes from the wing model, so speeds did not change.
+- Checked, headless: from rest 4° to 11° off the beam reach (was 4° to 9°); turning test lowest speed 1.2 to 2.1 kn
+  (was 1.5 to 2.1); trim 0.11° bow down, GM 1.35 m (was 1.29), vanishing at 136° (was 134°).
+- The reference polar (`tools/sysser_vpp.py`) now describes this rig too: the sim makes 83 to 100 % of it (84 to 100 %
+  before, against the old rig's reference).
+- Menu: the bare towed hull is hidden until **Show test hulls** (T). The other sailing boats are built as the menu
+  opens, so browsing to SMS no longer stalls (64 ms measured in the Editor; its hull wave tables alone take 1.2 s).
+
 ## 2026-12-16 SMS: the sailing Delft renamed, and made sailable by hand
 
 - "Delft Sysser 1 (sailing)" is now **SMS** (files `SMS.asset`, `SMS.prefab`; `-boat SMS` headless).

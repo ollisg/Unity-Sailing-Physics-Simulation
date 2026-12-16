@@ -67,6 +67,8 @@ public class BoatSettings : ScriptableObject
     [TextArea(3, 8)] public string description;
     [Tooltip("Place in the start menu: lowest first.")]
     public int menuOrder = 100;
+    [Tooltip("A hull for tank comparisons, not a boat to sail: left out of the start menu until Show test hulls (T) is on.")]
+    public bool testHull;
 
     [Header("Model")]
     [Tooltip("The boat. One that sails has HullBuoyancy, a Rigidbody and BoatControls on its root and a rig, as the " +

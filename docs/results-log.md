@@ -5,6 +5,14 @@ headings). How each test works is in [`test-suite.md`](test-suite.md); the curre
 changes are in [`../CHANGELOG.md`](../CHANGELOG.md). Newest entries are not always last: each section keeps the order
 it had. File names are the ones of the time (outputs were in `BuoyancyTests/` until 2026-12-08, now `TestResults/`).
 
+## SMS with its new rig, and the flapping cloth (2026-12-16, headless)
+
+Mean cloth speed relative to the boat (the `flap` column of the `-hand yes` report), worst of 30 runs: 44 x 18 cells
+20 m/s; 22 x 9 0.43; 11 x 6 0.38; 44 x 18 with 24 substeps in place of 8 about 72 (worse). The dinghy's sail: 0.45.
+
+With the new rig: speed legs 5.81 / 6.52 / 6.90 / 6.19 / 5.22 kn at 10 kn, 45 / 60 / 90 / 120 / 150°; 5.73 / 7.38 /
+7.20 at 15 kn, 45 / 90 / 135°. Against the reference polar for the same rig 94 / 97 / 99 / 97 / 100 and 83 / 94 / 99 %.
+
 ## SMS could not be sailed by hand (2026-12-16, headless, `-hand yes`)
 
 Beam reach to start, A / D pressed as a person holding it would; degrees off the reach, mean from 15 to 40 s. Sheet 45°.

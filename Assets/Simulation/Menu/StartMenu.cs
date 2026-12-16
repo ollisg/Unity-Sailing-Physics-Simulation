@@ -39,7 +39,9 @@ public class StartMenu : MonoBehaviour
     [Serializable] class RaceFile { public RaceInfo[] races; }
     [Serializable] class RaceInfo { public int number; public string gunUtc, course; public float windFrom, windKnots; }
 
-    List<BoatSettings> _boats;
+    List<BoatSettings> _boats;      // the ones being browsed
+    List<BoatSettings> _all;        // with the test hulls (BoatSettings.testHull)
+    static bool _showTestHulls;
     // where the menu was when it started something, for coming back to it (ReturnToMenu)
     static string _lastBoat;
     static int _lastMode = -1;
@@ -101,6 +103,9 @@ public class StartMenu : MonoBehaviour
             own.tests.AddRange(new[] { BoatTest.RunAll, BoatTest.Hydrostatics, BoatTest.SailAerodynamics, BoatTest.Hydrodynamics, BoatTest.Speed });
         }
         if (own != null && !_boats.Contains(own)) _boats.Insert(0, own);
+        _all = _boats;
+        if (_lastBoat != null && _all.Exists(b => b.Title == _lastBoat && b.testHull)) _showTestHulls = true;
+        _boats = Browsable();
         if (_boats.Count == 0) { Debug.LogError("Start menu: no boats."); _stage.Exit(null); Destroy(gameObject); return; }
         var json = Resources.Load<TextAsset>("Race/altea_races");
         if (json != null) _races = JsonUtility.FromJson<RaceFile>(json.text).races ?? _races;
@@ -114,6 +119,7 @@ public class StartMenu : MonoBehaviour
             if (_lastMode >= 0 && _lastMode < 3 && ModeItems()[_lastMode].enabled) Open(_lastMode);
         }
         _stage.Show(Boat);
+        _stage.Preload(_all);
     }
 
     // ------------------------------------------------------------------ what each page offers
@@ -238,6 +244,7 @@ public class StartMenu : MonoBehaviour
             if (left) Browse(-1);
             if (right) Browse(+1);
             if (enter) Select();
+            if (k.tKey.wasPressedThisFrame && _all.Exists(b => b.testHull)) ToggleTestHulls();
             return;
         }
         if (!_inSub)
@@ -264,6 +271,17 @@ public class StartMenu : MonoBehaviour
         if (enter && it.enabled && it.act != null) it.act();
         else if (back || left) _inSub = false;
 #endif
+    }
+
+    List<BoatSettings> Browsable() => _all.FindAll(b => _showTestHulls || !b.testHull);
+
+    void ToggleTestHulls()
+    {
+        var current = Boat;
+        _showTestHulls = !_showTestHulls;
+        _boats = Browsable();
+        _boat = Mathf.Max(0, _boats.IndexOf(current));
+        _stage.Show(Boat);
     }
 
     void Browse(int step)
@@ -402,6 +420,11 @@ public class StartMenu : MonoBehaviour
         GUI.Label(sel, $"Select  {Boat.Title}", _primary);
         if (Clicked(sel)) Select();
         Label(x, p.yMax - 24f - 16f, w, "← →  browse      Enter  select", _hint);
+        if (_all.Exists(b => b.testHull))
+        {
+            var t = new Rect(p.xMax - 26f - 132f, p.yMax - 24f - 20f, 132f, 24f);
+            if (SmallButton(t, _showTestHulls ? "Hide test hulls  T" : "Show test hulls  T", true)) ToggleTestHulls();
+        }
     }
 
     void ModesPage(Rect p)

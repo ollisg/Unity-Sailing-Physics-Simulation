@@ -17,9 +17,11 @@ What is what (the author's rule: say what is measured, published, assumed or cho
   of apparent wind, depowering by flat (lift x flat, down to 0.53) and reef (area x reef^2, centre of effort height
   x reef). Read from the document; its own fine print (twist function, cd multiplier, blanketing) is left out.
 - The boat (shared with the sim's 'SMS', ASSUMED there, see docs/boats.md): 9413 kg, centre of mass
-  0.22 m below the water, one 75.2 m2 mainsail, mast 18 m above the deck, boom 8.2 m. Wind the same at every height
-  (as the sim). No crew weight, flat water.
-- CHOSEN here: boom 2.3 m above the deck, centre of effort 0.39 of the luff above the boom (ORC's main formula),
+  0.27 m below the water, one 75.2 m2 square-topped mainsail, mast 15.3 m above the deck, boom 7.6 m long and 1.81 m
+  above the deck, luff 13.15 m (the rig of 2026-12-16; before it 18 m, 8.2 m and a triangle). Wind the same at every
+  height (as the sim). No crew weight, flat water.
+- CHOSEN here: centre of effort 0.436 of the luff above the boom (the drawn sail's area centre; ORC's formula for an
+  ordinary mainsail gives 0.39),
   hydrodynamic side force centre 0.45 of the total draft below the water, windage of mast and hull (Cd 1.0 and 0.8),
   the effective-span base height = the sail head above the water, heel limited to the tank's 30 deg.
 
@@ -38,10 +40,10 @@ LAM = 6.25                                   # model to full size (the 10 m boat
 
 # ---- the boat (shared definition, assumed in the sim; see the docstring)
 MASS = 9412.6
-KG = -0.22                                   # centre of mass height above the water (m), sim stability report 2026-12-14
+KG = -0.27                                   # centre of mass height above the water (m), sim stability report 2026-12-16
 SAIL_AREA = 75.2
-MAST_ABOVE_DECK, BOOM_LENGTH = 18.0, 8.2
-BOOM_ABOVE_DECK = 2.3                        # chosen
+MAST_ABOVE_DECK, BOOM_ABOVE_DECK = 15.3, 1.81
+LUFF, CE_OF_LUFF = 13.15, 0.436
 CLR_SHARE = 0.45                             # chosen: side force centre, share of the total draft below the water
 
 # ---- ORC VPP Documentation 2025, Table 5.1, mainsail, low set (published)
@@ -215,9 +217,7 @@ class Boat:
         canoe_draft = -min(v[1] for v in verts)
         self.draft = canoe_draft + 0.219 * LAM                    # plus the keel's span
         self.z_clr = CLR_SHARE * self.draft
-        luff = 2.0 * SAIL_AREA / BOOM_LENGTH                       # a triangle of the same area
-        luff = min(luff, MAST_ABOVE_DECK - BOOM_ABOVE_DECK - 0.3)
-        self.luff = luff
+        self.luff = LUFF
         self.z_boom = self.deck + BOOM_ABOVE_DECK
         self.span_factor = span_factor
         self.heels = [0, 5, 10, 15, 20, 25, 30, 35, 40]
@@ -236,7 +236,7 @@ class Boat:
         wy_e = wy * math.cos(math.radians(heel))
         va_e = math.hypot(wx, wy_e); awa_e = math.degrees(math.atan2(wy_e, wx))
         area = SAIL_AREA * reef * reef
-        z_ce = self.z_boom + 0.39 * self.luff * reef
+        z_ce = self.z_boom + CE_OF_LUFF * self.luff * reef
         b = self.z_boom + self.luff * reef
         h_eff = SPAN_CORR * kh_eff(awa_e) * b * self.span_factor
         cl = flat * interp(awa_e, BETA, CL_MAIN)

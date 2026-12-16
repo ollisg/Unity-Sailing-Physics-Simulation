@@ -14,10 +14,11 @@ Docs: `docs/design-principles.md` (the aims: general physics before a Laser matc
 - Play opens the start menu (`Menu/`; author's goal 2026-12-11: pick a boat, then races, free sail or tests). Boats are
   `BoatSettings` assets with prefabs in `Assets/Resources/Boats/` (`docs/boats.md`; the author wants to mod them): ILCA 7
   (the scene's `ILCA7` is its prefab's instance), Delft Sysser 1 (full size, a picture, towed only) and
-  SMS (the sailing Delft Sysser 1, built by `DelftYachtBuilder`; yacht, assumed masses and rig, one sail, mast near the stem, rudder deeper
-  than the series'; ungraded stability, speed and turning tests, by-hand check `-hand yes`; reference
-  polar `tools/sysser_vpp.py`, Delft tank forces + ORC sail method, not the sim's models: the sim makes 84 to 100 % of it
-  with the steady test helm, worst upwind in 15 kn, 2026-12-16, `docs/boats.md`). Esc pauses; Back to
+  SMS (the sailing Delft Sysser 1, built by `DelftYachtBuilder`, look and rig by `SmsModel`; assumed masses and rig, one
+  square-topped sail, rudder deeper than the series'; keep its cloth grid coarse; ungraded stability, speed and turning
+  tests, by-hand check `-hand yes`; reference polar `tools/sysser_vpp.py`, Delft tank forces + ORC sail method, not the
+  sim's models: the sim makes 83 to 100 % of it, worst upwind in 15 kn, 2026-12-16, `docs/boats.md`). The towed hull is a
+  test hull, listed after T. The menu builds the other sailing boats when it opens. Esc pauses; Back to
   start menu reloads the scene. Flags and `Tools > Boat > Tests` skip the menu; `Tools > Boat > Start Menu` turns it off.
 - Shared constants (densities, viscosity, gravity, knot): `Utility/Physical.cs`. Folders: `Utility/ProjectPaths.cs`.
 - The water sees `PhysicsHull` (`Graphics/Models/ILCA7simplifiedhull.fbx`, ~600 triangles, invisible); `Hull1` is the

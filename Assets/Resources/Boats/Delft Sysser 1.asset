@@ -16,6 +16,7 @@ MonoBehaviour:
   kind: Yacht hull of the Delft series, at full size
   description: 'The parent hull of the TU Delft systematic yacht hull series (CC0), scaled from the 1.6 m tank model to a 10 m waterline. A bare hull with no keel, rudder or rig: it is towed, to test the General hull model on a hull it was never fitted to.'
   menuOrder: 10
+  testHull: 1
   prefab: {fileID: 6608668302321661768, guid: d00088ccddc054987ac53ceac6998173, type: 3}
   menuLookHeight: 0.5
   hullForceTable: {fileID: 4900000, guid: acc86766f0234eb6a33ad3b9bc5ce7a3, type: 3}

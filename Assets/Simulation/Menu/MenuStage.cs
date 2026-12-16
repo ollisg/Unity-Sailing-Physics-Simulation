@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -157,6 +158,27 @@ public class MenuStage : MonoBehaviour
             if (want.id == null) want.id = want.go.AddComponent<BoatIdentity>();
             want.id.Apply(s);
         }
+    }
+
+    /// <summary>Makes the other boats that sail as the menu opens, so browsing to one does not stall the first time
+    /// (SMS's hull wave tables take about 1.2 s, 2026-12-16). Each is let start up unseen, then put away.</summary>
+    public void Preload(IEnumerable<BoatSettings> boats)
+    {
+        foreach (var s in boats)
+            if (s.prefab != null && Find(s) == null && BoatSettings.PrefabSails(s.prefab))
+                StartCoroutine(PutAway(Make(s)));
+    }
+
+    IEnumerator PutAway(Shown b)
+    {
+        var unseen = new List<Renderer>();
+        foreach (var r in b.go.GetComponentsInChildren<Renderer>())
+            if (r.enabled) { r.enabled = false; unseen.Add(r); }
+        yield return null;                        // its Start has run
+        yield return new WaitForFixedUpdate();    // and a first physics step
+        yield return null;
+        if (b != _shown) b.go.SetActive(false);
+        foreach (var r in unseen) if (r != null) r.enabled = true;
     }
 
     /// <summary>Puts the scene back as it was at Play with the boat to use: the chosen one if it sails, else the scene's.
