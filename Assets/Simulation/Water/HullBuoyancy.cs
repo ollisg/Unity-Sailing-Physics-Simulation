@@ -23,7 +23,7 @@ using UnityEngine;
 [RequireComponent(typeof(Rigidbody))]
 [DisallowMultipleComponent]
 [AddComponentMenu("Sailing/Hull Buoyancy")]
-public class HullBuoyancy : MonoBehaviour, GerstnerWaveController.IFoamEmitter, GerstnerWaveController.IWaveEmitter,
+public class HullBuoyancy : MonoBehaviour, GerstnerWaveController.IWaveEmitter,
                             GerstnerWaveController.IWakeEmitter
 {
     [Tooltip("The hull mesh (found by name 'Hull1' if empty).")]
@@ -89,14 +89,8 @@ public class HullBuoyancy : MonoBehaviour, GerstnerWaveController.IFoamEmitter, 
     public bool spray = true;
 
     [Header("Foam")]
-    [Tooltip("Foam the hull lays on the water where it cuts the surface (bow wave, wake, splashing). 0 = off.")]
+    [Tooltip("Foam, wake and small waves the hull leaves on the water (HullWake, added at start). Visual only. 0 = off.")]
     [Min(0f)] public float foamAmount = 1f;
-    [Tooltip("Speed through the water (m/s) below which the hull makes no foam.")]
-    [Min(0f)] public float foamMinSpeed = 0.5f;
-    [Tooltip("Speed through the water (m/s) at which the foam reaches full strength.")]
-    [Min(0.1f)] public float foamFullSpeed = 3.5f;
-    [Tooltip("Size of the foam spot at each point on the waterline (m).")]
-    [Min(0.05f)] public float foamRadius = 0.5f;
 
     [Header("Start")]
     [Tooltip("Turn the boat's Rigidbody dynamic (not kinematic) at start.")]
@@ -191,6 +185,9 @@ public class HullBuoyancy : MonoBehaviour, GerstnerWaveController.IFoamEmitter, 
         if (spray && GetComponent<HullSplash>() == null &&
             SystemInfo.graphicsDeviceType != UnityEngine.Rendering.GraphicsDeviceType.Null)
             gameObject.AddComponent<HullSplash>();         // bursts where the hull hits the water; visual only
+        if (GetComponent<HullWake>() == null &&
+            SystemInfo.graphicsDeviceType != UnityEngine.Rendering.GraphicsDeviceType.Null)
+            gameObject.AddComponent<HullWake>();           // wake foam and small waves; visual only
 
         if (placeAtWaterline && waves != null) PlaceAtWaterline();
         if (makeDynamic)
@@ -464,7 +461,6 @@ public class HullBuoyancy : MonoBehaviour, GerstnerWaveController.IFoamEmitter, 
         Vector3 up = transform.TransformDirection(_upL);
         float sub = 0f, lift = 0f;
         Vector3 cbSum = Vector3.zero;
-        _foamCount = 0;
         _waveCount = 0;
         LeanForce = Vector3.zero;
         bool plane = mode == BuoyancyMode.Plane && _hv != null;
@@ -502,9 +498,8 @@ public class HullBuoyancy : MonoBehaviour, GerstnerWaveController.IFoamEmitter, 
             if (f <= 0f) continue;
 
             bool columnDrag = !GeneralHull;   // the general hull model does all the drag on the mesh's faces
-            bool foamTurn = f < 1f && foamAmount > 0f && _foamCount < _foam.Length;
             bool waveTurn = waveAmount > 0f && _waveCount < _wave.Length && (waveIdx++ % waveStride) == 0;
-            bool needRel = columnDrag || foamTurn || waveTurn;
+            bool needRel = columnDrag || waveTurn;
             if (plane && !flatWater && needRel) waves.SampleWater(lowP, out waterVel);
 
             // Archimedes, at the middle of the submerged part
@@ -531,16 +526,6 @@ public class HullBuoyancy : MonoBehaviour, GerstnerWaveController.IFoamEmitter, 
                          + side * (Vector3.Dot(rel, side) * sideDrag)
                          + up * (Vector3.Dot(rel, up) * verticalDrag);
                 _rb.AddForceAtPosition(drag * share, p);
-            }
-
-            // foam where the column cuts the surface (the waterline): from speed through the water, and from splashing
-            if (foamTurn)
-            {
-                float flat = new Vector2(rel.x, rel.z).magnitude;
-                float run = Mathf.Clamp01((flat - foamMinSpeed) / Mathf.Max(foamFullSpeed - foamMinSpeed, 0.1f));
-                float slap = Mathf.Clamp01(Mathf.Abs(rel.y) / 1.5f);
-                float strength = foamAmount * (6f * run * run + 3f * slap);
-                if (strength > 0.05f) _foam[_foamCount++] = new Vector4(p.x, p.z, foamRadius, strength);
             }
 
             // waves: push the water up at the bow and down at the stern, in proportion to the speed through it
@@ -984,8 +969,6 @@ public class HullBuoyancy : MonoBehaviour, GerstnerWaveController.IFoamEmitter, 
         return count;
     }
 
-    readonly Vector4[] _foam = new Vector4[128];
-    int _foamCount;
 
     // ---------- the wake (visual only: the hull wave map's Linear model) ----------
     HullWakeSource _wakeSrc;
@@ -1026,19 +1009,13 @@ public class HullBuoyancy : MonoBehaviour, GerstnerWaveController.IFoamEmitter, 
 
     void OnEnable()
     {
-        GerstnerWaveController.FoamEmitters.Add(this); GerstnerWaveController.WaveEmitters.Add(this);
+        GerstnerWaveController.WaveEmitters.Add(this);
         GerstnerWaveController.WakeEmitters.Add(this);
     }
     void OnDisable()
     {
-        GerstnerWaveController.FoamEmitters.Remove(this); GerstnerWaveController.WaveEmitters.Remove(this);
+        GerstnerWaveController.WaveEmitters.Remove(this);
         GerstnerWaveController.WakeEmitters.Remove(this);
-    }
-
-    public int CollectFoam(Vector4[] dst, int count)
-    {
-        for (int i = 0; i < _foamCount && count < dst.Length; i++) dst[count++] = _foam[i];
-        return count;
     }
 
     void OnDrawGizmosSelected()

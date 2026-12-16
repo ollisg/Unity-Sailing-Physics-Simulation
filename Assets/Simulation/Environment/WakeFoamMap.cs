@@ -6,7 +6,8 @@ using UnityEngine.Rendering;
 /// The foam boats lay on the water, in a fine map of its own around the camera (picture only). Each update the last map
 /// is faded and the emitters' stamps (GerstnerWaveController.IFoamEmitter) are drawn on it as small squares, so only the
 /// texels under a boat cost anything. Three things age at their own speeds: fresh white foam, the thin web of old foam it
-/// leaves, and the smooth water of the wake. The water shader draws them (GerstnerWaterCommon.hlsl); the web's pattern
+/// leaves, and the smooth water of the wake; a fourth holds the small waves shown right now, which the shader turns into
+/// slopes. The water shader draws them (GerstnerWaterCommon.hlsl); the web's pattern
 /// is made here. All times, gains and sizes are chosen by eye, none measured. Owned by GerstnerWaveController.
 /// </summary>
 class WakeFoamMap
@@ -16,11 +17,8 @@ class WakeFoamMap
     const float FreshTime = 2f;        // s, to fade to about a third
     const float OldTime = 18f;
     const float SlickTime = 25f;
-    const float FreshGain = 0.55f;      // of the emitters' foam per second (theirs were sized for a coarse map)
-    const float OldGain = 0.35f;        // the same, into the web
-    const float SlickGain = 2f;         // per second under a stamp
-    const float Spread = 0.8f;          // of the emitters' radius (theirs were sized for a coarse map)
-    const int MaxStamps = 512;
+    const float RippleTime = 0.08f;     // short: a moving crest is shown where it is, without a trail
+    const int MaxStamps = 1024;
 
     static readonly int MapId = Shader.PropertyToID("_WakeMap");
     static readonly int ParamsId = Shader.PropertyToID("_WakeMapParams");
@@ -34,7 +32,7 @@ class WakeFoamMap
     int _x, _z;                         // the map's corner, in texels
     bool _valid;
     Vector2 _drift;                     // texels of wind drift not yet applied
-    readonly Vector4[] _stamps = new Vector4[MaxStamps];
+    readonly List<GerstnerWaveController.FoamStamp> _stamps = new List<GerstnerWaveController.FoamStamp>(MaxStamps);
     readonly List<Vector3> _v = new List<Vector3>(4 * MaxStamps);
     readonly List<Vector4> _uv = new List<Vector4>(4 * MaxStamps), _add = new List<Vector4>(4 * MaxStamps);
     readonly List<int> _tri = new List<int>(6 * MaxStamps);
@@ -83,26 +81,28 @@ class WakeFoamMap
 
         _mat.SetFloat("_MapRes", Res);
         _mat.SetVector("_Shift", new Vector4(x - _x - whole.x, z - _z - whole.y, 0f, 0f));
-        _mat.SetVector("_Decay", new Vector4(Mathf.Exp(-dt / FreshTime), Mathf.Exp(-dt / OldTime), Mathf.Exp(-dt / SlickTime), 0f));
+        _mat.SetVector("_Decay", new Vector4(Mathf.Exp(-dt / FreshTime), Mathf.Exp(-dt / OldTime), Mathf.Exp(-dt / SlickTime), Mathf.Exp(-dt / RippleTime)));
         Graphics.Blit(_a, _b, _mat, 0);
         (_a, _b) = (_b, _a);
         _x = x; _z = z; _valid = true;
 
-        int n = 0;
-        foreach (var e in GerstnerWaveController.FoamEmitters) if (e != null) n = e.CollectFoam(_stamps, n);
+        _stamps.Clear();
+        foreach (var e in GerstnerWaveController.FoamEmitters) if (e != null) e.CollectFoam(_stamps);
+        int n = Mathf.Min(_stamps.Count, MaxStamps);
         if (n > 0 && dt > 0f)
         {
+            float shown = 1f - Mathf.Exp(-dt / RippleTime);   // added each update, this holds a still crest at its height
             _v.Clear(); _uv.Clear(); _add.Clear(); _tri.Clear();
             for (int i = 0; i < n; i++)
             {
-                Vector4 s = _stamps[i];   // world x, world z, radius, foam per second
-                float r = Mathf.Max(s.z * Spread, 1.5f * texel);
-                var add = new Vector4(s.w * dt * FreshGain, s.w * dt * OldGain, Mathf.Clamp01(s.w) * dt * SlickGain, 0f);
+                var s = _stamps[i];
+                Vector2 a = s.along * Mathf.Max(s.length, 1.5f * texel), b = new Vector2(-s.along.y, s.along.x) * Mathf.Max(s.width, 1.2f * texel);
+                var add = new Vector4(s.fresh * dt, s.old * dt, s.smooth * dt, s.ripple * shown);
                 int q = _v.Count;
                 for (int c = 0; c < 4; c++)
                 {
                     float u = (c == 1 || c == 2) ? 1f : -1f, v = c >= 2 ? 1f : -1f;
-                    _v.Add(new Vector3(s.x + u * r, s.y + v * r, 0f));
+                    _v.Add(new Vector3(s.at.x + u * a.x + v * b.x, s.at.y + u * a.y + v * b.y, 0f));
                     _uv.Add(new Vector4(u, v, 0f, 0f));
                     _add.Add(add);
                 }

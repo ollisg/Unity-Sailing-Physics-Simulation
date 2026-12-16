@@ -213,11 +213,20 @@ public class GerstnerWaveController : MonoBehaviour
     static readonly int FmSourceCountId = Shader.PropertyToID("_SourceCount");
     static readonly int FmSourceDtId = Shader.PropertyToID("_SourceDt");
 
-    /// <summary>Things that lay foam on the water (the hull): they register here and the foam map asks them every update.</summary>
+    /// <summary>A mark a boat leaves on the water: a soft ellipse on the fine foam map (WakeFoamMap).</summary>
+    public struct FoamStamp
+    {
+        public Vector2 at;              // world X and Z
+        public Vector2 along;           // unit direction of the long side
+        public float length, width;     // half-sizes (m)
+        public float fresh, old, smooth; // white foam, lacy foam and smoothed water laid, per second
+        public float ripple;            // height of a small wave to show now (0..1)
+    }
+
+    /// <summary>Things that mark the water (the hull): they register here and the foam map asks them every update.</summary>
     public interface IFoamEmitter
     {
-        /// <summary>Append foam stamps (x = world X, y = world Z, z = radius in m, w = foam per second) to dst starting at count; return the new count.</summary>
-        int CollectFoam(Vector4[] dst, int count);
+        void CollectFoam(List<FoamStamp> dst);
     }
     public static readonly List<IFoamEmitter> FoamEmitters = new List<IFoamEmitter>();
 

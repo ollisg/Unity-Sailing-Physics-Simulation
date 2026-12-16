@@ -59,7 +59,7 @@ TEXTURE2D(_FoamTex);
 SAMPLER(sampler_FoamTex);
 TEXTURE2D(_FoamMap);
 SAMPLER(sampler_FoamMap);
-TEXTURE2D(_WakeMap);   // R = fresh foam, G = old foam, B = smooth wake water (WakeFoamMap)
+TEXTURE2D(_WakeMap);   // R = fresh foam, G = old foam, B = smooth wake water, A = small waves (WakeFoamMap)
 SAMPLER(sampler_WakeMap);
 TEXTURE2D(_FoamLace);  // the web old foam breaks into
 SAMPLER(sampler_FoamLace);
@@ -358,13 +358,22 @@ float FoamNoise(float2 xz)
 // By world position, so it stays where the hull laid it.
 // ------------------------------------------------------------------
 
-float3 SampleWake(float2 xz)
+// slope = how much the wake's small waves tilt the surface (d height / dx, dz)
+float4 SampleWake(float2 xz, out float2 slope)
 {
+    slope = 0;
     if (_WakeMapParams.w < 0.5) return 0;
-    xz += (float2(ValueNoise(xz * 2.3), ValueNoise(xz * 2.3 + 5.2)) - 0.5) * 0.5;   // ragged edges
+    const float e = 0.25;            // m, the step the slope is taken over
+    const float height = 0.3;        // m of a full small wave (chosen, well above life so it reads from a chase camera)
+    float2 c = (xz - _WakeMapParams.xy) * _WakeMapParams.z;
+    float d = e * _WakeMapParams.z;
+    slope.x = SAMPLE_TEXTURE2D(_WakeMap, sampler_WakeMap, c + float2(d, 0)).a - SAMPLE_TEXTURE2D(_WakeMap, sampler_WakeMap, c - float2(d, 0)).a;
+    slope.y = SAMPLE_TEXTURE2D(_WakeMap, sampler_WakeMap, c + float2(0, d)).a - SAMPLE_TEXTURE2D(_WakeMap, sampler_WakeMap, c - float2(0, d)).a;
+    slope *= height / (2.0 * e) * saturate(1.4 - length(fwidth(xz)) * 4.0);
+    xz += (float2(ValueNoise(xz * 2.3), ValueNoise(xz * 2.3 + 5.2)) - 0.5) * 0.24;   // ragged edges
     float2 uv = (xz - _WakeMapParams.xy) * _WakeMapParams.z;
     float edge = saturate(min(min(uv.x, 1.0 - uv.x), min(uv.y, 1.0 - uv.y)) * 12.0);
-    return saturate(SAMPLE_TEXTURE2D(_WakeMap, sampler_WakeMap, uv).rgb) * edge;
+    return saturate(SAMPLE_TEXTURE2D(_WakeMap, sampler_WakeMap, uv)) * edge;
 }
 
 float WakeFoam(float3 wake, float2 xz, float fn)
@@ -408,9 +417,11 @@ float3 ApplyDetailNormals(float3 N, float2 xz)
 
 half4 ShadeWater(Varyings IN)
 {
-    float3 wake = SampleWake(IN.positionWS.xz);
+    float2 ripple;
+    float4 wake = SampleWake(IN.positionWS.xz, ripple);
     float3 N = ApplyDetailNormals(normalize(IN.normalWS), IN.positionWS.xz);
-    N = normalize(lerp(N, normalize(IN.normalWS), wake.z * 0.65));   // the wake's water is smoother
+    N = normalize(lerp(N, normalize(IN.normalWS), wake.z * 0.85));   // between the foam lines the water is flat
+    N = normalize(N - float3(ripple.x, 0, ripple.y));                 // the small waves at its edges
     float3 V = GetWorldSpaceNormalizeViewDir(IN.positionWS);
 
     Light mainLight = GetMainLight();
@@ -421,7 +432,7 @@ half4 ShadeWater(Varyings IN)
     float  t01     = saturate(IN.height * 0.5 + 0.5);
     float3 baseCol = lerp(_DeepColor.rgb, _ShallowColor.rgb, t01);
     baseCol = lerp(baseCol, _SeabedShallowColor.rgb, SeabedTint(IN.positionWS.xz));   // sand showing through shallow water
-    baseCol = lerp(baseCol, _ShallowColor.rgb * 1.5 + 0.04, saturate(wake.x * 0.45 + wake.y * 0.2));   // air in the water
+    baseCol = lerp(baseCol, _ShallowColor.rgb * 1.5 + 0.04, saturate(wake.x * 0.35 + wake.y * 0.08 + wake.a * 0.3));   // air in the water, and the lit crests
     float3 diffuse = baseCol * (mainLight.color * ndl + SampleSH(N));
 
     // Fresnel (water F0 ~= 0.02) blended with the sky reflection.
@@ -451,7 +462,9 @@ half4 ShadeWater(Varyings IN)
         float edge = saturate(min(min(fuv.x, 1.0 - fuv.x), min(fuv.y, 1.0 - fuv.y)) * 8.0); // fade out at the map border
         foam = max(foam, smoothstep(fn, fn + 0.15, trail * 1.15) * edge);
     }
-    foam = max(foam, WakeFoam(wake, IN.positionWS.xz, fn));
+    foam *= 1.0 - 0.8 * wake.z;                                       // no sea foam left in the smooth middle
+    foam = max(foam, WakeFoam(wake.rgb, IN.positionWS.xz, fn));
+    foam = max(foam, smoothstep(0.4, 0.85, wake.a * (0.4 + 1.2 * ValueNoise(IN.positionWS.xz * 6.0))) * 0.7);  // flecks on the crests
     float3 foamLit = _FoamColor.rgb * (mainLight.color * (ndl * 0.6 + 0.4) + SampleSH(float3(0, 1, 0)));
     col = lerp(col, foamLit, foam * _FoamColor.a);
 
