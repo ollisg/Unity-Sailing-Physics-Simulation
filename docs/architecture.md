@@ -33,6 +33,7 @@ the boat: ONE Rigidbody, 0.02 s step; force scripts run in this order every step
     -20  SeabedContact     hull and foils touching the bottom (only near a Seabed)
       0  RigWaterContact   rig in the water (capsize)
    9000  MenuBoatHold      only while the start menu shows: springs on position and heading (head to wind)
+   9000  MenuGrab          only while the mouse holds the mast in the menu: spring at the point taken
   10000  AddedMass         last: the water's inertia, solved implicitly on the sum of the forces above
   10001  HelmTapAfterAll   diagnostics read what the step added up to (HelmTap*, RigidbodyCheck)
 
@@ -79,12 +80,12 @@ use nor are used by the simulation ([gpu-flow.md](gpu-flow.md)).
 | `Boat/` | `BoatMassModel`, `MassSource`, `MassMath`, `SailorMassModel`, `BoatSettings`, `BoatIdentity` | Mass, centre of mass and inertia of the whole boat; sailor segments (Winter 2009 after Dempster 1955); the boat's settings asset and the link to it ([boats](boats.md)) |
 | `Air/` | `SailWing`, `BoomRig`, `SailCloth`, `SailClothNative`, `Windage` | Sail force (wing model, [notes](sail-model.md)), boom dynamics and sheet, cloth shape, wind drag on hull, mast and sailor |
 | `Water/` | `HullBuoyancy`, `HullHydrodynamics`, `HullFaceForces`, `ThinShipHull`, `HullWakeSource`, `FoilForces`, `AddedMass`, `RigWaterContact` | Buoyancy, hull resistance and motions from tank data ([notes](hydrodynamics.md)) or from the mesh (general model, switch), foils, added mass, rig in the water |
-| `Environment/` | `WeatherController`, `GerstnerWaveController`, `WaterClipmap`, `WaterGridMesh`, `WaterFloater`, `WindParticles`, `HullSpray`, `HullSplash` (impact bursts, picture only) | Wind, sea state and its surface meshes (with the hull wave and foam maps), a test floater, wind streaks, spray off the hull |
+| `Environment/` | `WeatherController`, `GerstnerWaveController`, `WaterClipmap`, `WaterGridMesh`, `WaterFloater`, `WindParticles`, `HullSpray`, `HullSplash` (impact bursts, picture only), `WakeFoamMap` (the boats' own foam, picture only) | Wind, sea state and its surface meshes (with the hull wave and foam maps), a test floater, wind streaks, spray off the hull |
 | `Controls/` | `BoatControls`, `AutoSailor`, `PolarDiagramHUD`, `Minimap`, `HandTackLogger` | Keyboard and gamepad, the automatic sailor, live polar diagram, minimap, hand-tack log |
 | `Diagnostics/` | `RigidbodyCheck`, `RigidbodyCheckStart`, `HelmTap`, `HelmTapAfter*` | Runtime instruments: Unity adds no force of its own; force and moment taps between the force scripts |
 | `Tests/` | `BoatTestSuite`, `TestGrade`, `BuoyancyTest`, `SailWindTest`, `HydroTest`, `SpeedTest`, `TackTest`, probes | Graded tests and diagnostic probes; menu items in `Tests/Editor` |
 | `Levels/` | `LevelLoader`, `LevelData`, `BuoyBuilder`, `BuoyLight`, `CourseProgress`, `RaceDay`, `FleetReplay` | Marks and courses, your next mark, the Altea races and their fleet |
-| `Menu/` | `StartMenu`, `BoatCatalog`, `MenuStage`, `MenuBoatHold`, `PauseMenu` | The start menu: the boats (from `Resources/Boats`) and their test runs, the boat on show (made from its prefab), the camera circling it; the Esc pause with the way back |
+| `Menu/` | `StartMenu`, `BoatCatalog`, `MenuStage`, `MenuBoatHold`, `MenuGrab` (mouse drags the shown boat by its mast), `PauseMenu` | The start menu: the boats (from `Resources/Boats`) and their test runs, the boat on show (made from its prefab), the camera circling it; the Esc pause with the way back |
 | `Utility/` | `Physical`, `ProjectPaths`, `SimulationSettings`, `KnotsAttribute`, `PerfMarkers`, `FrameRateCap`, `StartMenuGate`, `ObjMesh` | Shared constants (densities, viscosity, gravity, knot), result and reference folders, settings asset, knots in the Inspector, whether Play opens the start menu, the OBJ hull reader |
 | (root) | `MainCamera` | Chase camera; its extra targets on the boat (the mast top) follow it to another boat |
 | `Graphics/Character` | `SailorPose` | Sailor pose, the hike variable and its top speed |

@@ -34,6 +34,7 @@ public class MenuStage : MonoBehaviour
         public MenuBoatHold hold;
         public readonly List<Behaviour> paused = new List<Behaviour>();
         public Vector3 size;           // length, beam, draft (m)
+        public bool hasMast; public Vector3 mastFoot, mastHead;   // the boat's frame
     }
 
     readonly List<Shown> _boats = new List<Shown>();
@@ -47,11 +48,58 @@ public class MenuStage : MonoBehaviour
 
     float _orbit, _dist, _distVel, _look, _lookVel, _turn, _turnVel, _y, _yVel;
     bool _snap = true;
+    MenuGrab _grab;                    // the mouse's hand on the mast
+    Vector3 _at, _atVel;               // the spot the camera circles (eased after the boat)
     // the picture's motion on the waves
     float _hy, _hPitch, _hRoll, _hYaw;
 
     /// <summary>The settings asset of the boat the scene came with (its BoatIdentity), or null.</summary>
     public BoatSettings SceneSettings => _sceneOwn;
+
+    public Camera Camera => _cam;
+    /// <summary>The body of the boat on show, or null for a picture.</summary>
+    public Rigidbody ShownBody => _shown != null && _shown.sails ? _shown.rb : null;
+    public float ShownLength => _shown != null ? _shown.size.x : 4f;
+
+    /// <summary>The mast of the boat on show, from the deck to its head, in the world; false if it cannot be taken.</summary>
+    public bool Mast(out Vector3 foot, out Vector3 head, out Rigidbody body)
+    {
+        foot = head = default;
+        body = ShownBody;
+        if (body == null || body.isKinematic || !_shown.hasMast) return false;
+        Transform t = _shown.go.transform;
+        foot = t.TransformPoint(_shown.mastFoot); head = t.TransformPoint(_shown.mastHead);
+        return true;
+    }
+
+    /// <summary>The ends of the mast in the boat's frame, from its mesh (the middle of its lowest and highest twentieth).</summary>
+    static bool MastEnds(Transform mast, Transform boat, out Vector3 foot, out Vector3 head)
+    {
+        foot = head = default;
+        if (mast == null) return false;
+        var points = new List<Vector3>();
+        foreach (var mf in mast.GetComponentsInChildren<MeshFilter>(true))
+            if (mf.sharedMesh != null && mf.sharedMesh.isReadable)
+                foreach (var v in mf.sharedMesh.vertices) points.Add(boat.InverseTransformPoint(mf.transform.TransformPoint(v)));
+        if (points.Count == 0)
+            foreach (var r in mast.GetComponentsInChildren<Renderer>(true))
+            {
+                Bounds b = r.bounds;
+                points.Add(boat.InverseTransformPoint(new Vector3(b.center.x, b.min.y, b.center.z)));
+                points.Add(boat.InverseTransformPoint(new Vector3(b.center.x, b.max.y, b.center.z)));
+            }
+        if (points.Count == 0) return false;
+        float lo = float.MaxValue, hi = float.MinValue;
+        foreach (var p in points) { lo = Mathf.Min(lo, p.y); hi = Mathf.Max(hi, p.y); }
+        int nLo = 0, nHi = 0;
+        foreach (var p in points)
+        {
+            if (p.y <= lo + 0.05f * (hi - lo)) { foot += p; nLo++; }
+            if (p.y >= hi - 0.05f * (hi - lo)) { head += p; nHi++; }
+        }
+        foot /= nLo; head /= nHi;
+        return true;
+    }
 
     public bool Enter()
     {
@@ -72,6 +120,8 @@ public class MenuStage : MonoBehaviour
         foreach (var level in FindObjectsByType<LevelLoader>())
             if (level.gameObject.activeSelf) { level.gameObject.SetActive(false); _hidden.Add(level.gameObject); }
         _orbit = Yaw(hull.transform) + 140f;   // start off the starboard quarter (of the boat now head to wind)
+        _grab = gameObject.AddComponent<MenuGrab>();
+        _grab.stage = this;
         return true;
     }
 
@@ -101,6 +151,7 @@ public class MenuStage : MonoBehaviour
         go.transform.rotation = Quaternion.AngleAxis(Mathf.DeltaAngle(yaw, MenuBoatHold.HeadToWind(yaw)), Vector3.up) * go.transform.rotation;
         if (b.rb != null) { b.rb.rotation = go.transform.rotation; b.rb.angularVelocity = Vector3.zero; }
         b.size = b.hull != null && b.hull.hull != null ? Extent(b.hull.hull.sharedMesh, b.hull.hull.transform, go.transform) : new Vector3(4.2f, 1.4f, 0.5f);
+        b.hasMast = b.rig != null && MastEnds(b.rig.mast, go.transform, out b.mastFoot, out b.mastHead);
         _boats.Add(b);
         return b;
     }
@@ -185,6 +236,7 @@ public class MenuStage : MonoBehaviour
     /// Returns its HullBuoyancy.</summary>
     public HullBuoyancy Exit(BoatSettings chosen)
     {
+        if (_grab != null) { _grab.Release(); Destroy(_grab); _grab = null; }
         Shown c = Find(chosen);
         Shown keep = c != null && c.sails ? c : _scene;
         if (keep == _scene && keep.id != null) keep.id.Apply(c == _scene ? chosen : _sceneOwn);
@@ -251,6 +303,7 @@ public class MenuStage : MonoBehaviour
         if (_shown == null || _cam == null) return;
         float dt = Time.deltaTime;
         if (dt <= 0f) return;
+        if (_grab != null && _grab.Holding) return;   // the camera stands still while the boat is in the hand
         float water = _sea != null ? _sea.BaseHeight : 0f;
         Vector3 centre;
         if (_shown.sails) centre = _shown.go.transform.position;
@@ -266,14 +319,15 @@ public class MenuStage : MonoBehaviour
         float u = 0.5f * (Mathf.Clamp01(coveredLeft) + 1f);   // screen share where the boat sits, from the left
         float tanH = Mathf.Tan(0.5f * _cam.fieldOfView * Mathf.Deg2Rad) * _cam.aspect;
         float wantTurn = Mathf.Atan((2f * u - 1f) * tanH) * Mathf.Rad2Deg;
-        if (_snap) { _dist = wantDist; _look = height; _turn = wantTurn; _y = centre.y; _snap = false; }
+        if (_snap) { _dist = wantDist; _look = height; _turn = wantTurn; _y = centre.y; _at = centre; _snap = false; }
         _dist = Mathf.SmoothDamp(_dist, wantDist, ref _distVel, 0.8f, Mathf.Infinity, dt);
         _look = Mathf.SmoothDamp(_look, height, ref _lookVel, 0.8f, Mathf.Infinity, dt);
         _turn = Mathf.SmoothDamp(_turn, wantTurn, ref _turnVel, 0.35f, Mathf.Infinity, dt);
         _y = Mathf.SmoothDamp(_y, centre.y, ref _yVel, 1.2f, Mathf.Infinity, dt);   // the camera does not bob with the boat
-        _orbit = Mathf.Repeat(_orbit + OrbitRate * dt, 360f);
+        _at = Vector3.SmoothDamp(_at, centre, ref _atVel, 0.6f, Mathf.Infinity, dt);
+        if (_grab == null || !_grab.Hovering) _orbit = Mathf.Repeat(_orbit + OrbitRate * dt, 360f);
 
-        Vector3 look = new Vector3(centre.x, _y + _look, centre.z);
+        Vector3 look = new Vector3(_at.x, _y + _look, _at.z);
         Vector3 pos = look - Quaternion.Euler(Elevation, _orbit, 0f) * Vector3.forward * _dist;
         pos.y = Mathf.Max(pos.y, water + 1.5f);
         _cam.transform.SetPositionAndRotation(pos, Quaternion.LookRotation(look - pos) * Quaternion.Euler(0f, -_turn, 0f));

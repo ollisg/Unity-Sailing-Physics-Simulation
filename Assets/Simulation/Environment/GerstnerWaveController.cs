@@ -281,8 +281,6 @@ public class GerstnerWaveController : MonoBehaviour
     int _wvOriginX, _wvOriginZ;
     bool _wvValid;
     float _wvAcc;
-    const int MaxFoamSources = 128;
-    readonly Vector4[] _foamSources = new Vector4[MaxFoamSources];
 
     static readonly int SkyTexId = Shader.PropertyToID("_SkyTex");
     static readonly int SkyCubeId = Shader.PropertyToID("_SkyCube");
@@ -777,8 +775,11 @@ public class GerstnerWaveController : MonoBehaviour
     // Persistent foam map
     // ------------------------------------------------------------------
 
+    readonly WakeFoamMap _wake = new WakeFoamMap();
+
     void DisableFoamMap()
     {
+        _wake.Release(waterMaterial);
         if (waterMaterial != null)
             waterMaterial.SetVector(FoamMapParamsId, Vector4.zero);
         ReleaseFoamTextures();
@@ -882,12 +883,6 @@ public class GerstnerWaveController : MonoBehaviour
         _foamMat.SetFloat(FmThresholdId, foamInjectThreshold);
         _foamMat.SetFloat(FmSoftnessId, foamInjectSoftness);
         _foamMat.SetFloat(FmKCutId, kcut);
-        int srcCount = 0;
-        foreach (var e in FoamEmitters) if (e != null) srcCount = e.CollectFoam(_foamSources, srcCount);
-        _foamMat.SetVectorArray(FmSourcesId, _foamSources);
-        _foamMat.SetFloat(FmSourceCountId, srcCount);
-        _foamMat.SetFloat(FmSourceDtId, simDt);
-
         UpdateHullWaves(simDt, newX, newZ, texel, res, size);
         _foamMat.SetFloat(WaveFoamOnId, (hullWaves && _wvA != null) ? 1f : 0f);
         if (hullWaves && _wvA != null)
@@ -905,6 +900,10 @@ public class GerstnerWaveController : MonoBehaviour
         _originX = newX;
         _originZ = newZ;
         _foamValid = true;
+
+        // the boats' own foam, in the fine map
+        float windTo = TargetWindDirection * Mathf.Deg2Rad;
+        _wake.Update(waterMaterial, simDt, centre, new Vector2(Mathf.Cos(windTo), Mathf.Sin(windTo)) * (_seaSpeed * foamDrift));
 
         waterMaterial.SetTexture(FoamMapId, _foamA);
         // The leftover (sub-texel) part of the drift is applied here as a smooth offset, so the foam
