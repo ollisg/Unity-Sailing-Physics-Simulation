@@ -2,6 +2,21 @@
 
 Modelling and benchmark changes, in the order they were made. Repository housekeeping is listed at the end.
 
+## 2026-12-16 SMS: the sailing Delft renamed, and made sailable by hand
+
+- "Delft Sysser 1 (sailing)" is now **SMS** (files `SMS.asset`, `SMS.prefab`; `-boat SMS` headless).
+- The author could not sail it: it turned into the wind and ignored A / D. The hand log showed about 1.5 kn, the keel
+  stalled, water meeting the rudder at 65 to 95°, and the rudder's stall limit holding one side at 10°. A new by-hand
+  diagnostic (`-hand yes`, `BoatControls.HandStep`) reproduced it: under way the boat held a beam reach within 3°, but from
+  rest it could not get going (47° to 67° off the reach after 15 s, steered; backwards at sheet 45°). The one mainsail's
+  drive acts about 2 m out to leeward on the 8 m boom, and nothing at low speed held against it.
+- Changes, **all chosen after trying variants** (mast only or rudder only left it 34° to 57° off): mast from 15 % to 5 % of
+  the length from the bow (the fittings further aft to stay level), rudder 2.3 times as deep (0.41 to 0.95 m², 0.6 to
+  1.38 m), sheet starting at 45° instead of hard in. Hull, keel, sail area and masses as before.
+- After: from rest 4° to 9° off; reference polar 84 to 100 % (was 83 to 99 %); turning test lowest speed 1.5 to 2.1 kn
+  (was 0.2 to 0.9); trim 0.00° and righting curve unchanged. The speed legs' rudder stays; the DSYHS tow tests build their
+  own standard blades and are untouched. Not checked by hand in the Editor.
+
 ## 2026-12-16 Keel and board: induced drag of the hull's carried-over lift on a span to the waterline
 
 - `FoilForces` multiplies a keel's or centreboard's lift by the hull carry-over 1 + 1.8 T / b (Keuning and Verwerft). It

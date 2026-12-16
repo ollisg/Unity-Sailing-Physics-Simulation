@@ -1,11 +1,11 @@
-YACHT TURNING  2026-12-14 11:19   (ungraded, nothing here is a reference)
-   flat water, all-up mass 9413 kg, sail 75.2 m², no hiking; the helm holds the course over the ground, sheets for most drive, flattens and eases past 15° of heel
+YACHT TURNING  2026-12-16 16:15   (ungraded, nothing here is a reference)
+   flat water, all-up mass 9413 kg, sail 75.2 m², no hiking; sheets for most drive, flattens and eases past 15° of heel
    hull forces: General model, force table Sysser1_full_size_pressure_drag
 
    steady reach: 12 kn wind, 90° to the wind; then rudder to leeward at 40°/s and held for 45 s
    rudder°   speed before kn   at 90° turned kn   min kn   mean yaw rate to 90° °/s   to 90° s   to 180° s   max heel°
-         8              6.37               5.32     0.22                     7.11       12.7        20.6        13.0
-        16              5.64               4.32     0.93                     7.33       12.3        22.3        15.2
-        24              6.40               4.47     0.39                    14.11        6.4        11.5        12.7
+         8              6.85               5.51     2.10                     7.64       11.8        24.0        15.4
+        16              6.78               5.28     2.05                    13.47        6.7        14.5        17.2
+        24              6.85               4.77     1.51                    17.86        5.0        11.0        16.7
 
    Not graded: no measured speed or turning data for this boat; its hull force table is the tank's and CFD (docs/openfoam-method.md), the rig and masses are assumed (docs/boats.md).

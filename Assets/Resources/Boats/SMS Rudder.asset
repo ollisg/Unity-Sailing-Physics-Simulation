@@ -6,7 +6,7 @@ Mesh:
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_Name: Delft Sysser 1 Sailing Keel
+  m_Name: SMS Rudder
   serializedVersion: 12
   m_SubMeshes:
   - serializedVersion: 2
@@ -17,8 +17,8 @@ Mesh:
     firstVertex: 0
     vertexCount: 8
     localAABB:
-      m_Center: {x: 0, y: -1.3824772, z: 0.25689185}
-      m_Extent: {x: 0.20382279, y: 0.7781249, z: 1.7318921}
+      m_Center: {x: 0, y: -0.8530727, z: -4.6125}
+      m_Extent: {x: 0.046499997, y: 0.69, z: 0.38750005}
   m_Shapes:
     vertices: []
     shapes: []
@@ -97,7 +97,7 @@ Mesh:
       format: 0
       dimension: 0
     m_DataSize: 192
-    _typelessdata: 00000000d3b61abf7990fe3f8ca12c3f3937fb3dca683a3fecb6503ed3b61abf0335963fca3b7f3f3073903de4cc01bd00000000d3b61abf1e963abf2b8738bf898a1b3f66caaabeecb650bed3b61abf0335963f5ac07fbfd466b33cc59c1c3d000000004e470ac05266263e11502bbf242225bf4ee1bc3e1f85fb3d4e470ac0f651a8bef7e47a3f9e9d39be8ecaa63d000000004e470ac0cfccbcbfb614793f64ffb3bc25646bbe1f85fbbd4e470ac0f651a8be32707fbf34c906bd13546bbd
+    _typelessdata: 0000000087fc26be333387c0a3644d3fbd0f243ed332133fc8763e3d87fc26bed7a38ec0efd87f3f715e8a3c22a4f6bc0000000087fc26be0000a0c0db0273bf0068f13d3c4795bec8763ebd87fc26bed7a38ec0aec87fbf9c54863c1d461a3d000000006883c5bf3bc68cc0f29460bf95bf32beb2ede43ebd74133d6883c5bfca8892c0017a7f3fdb1600bd5b51643d000000006883c5bf6ef99fc068b4793fcd0c67bdd62c5abebd7413bd6883c5bfca8892c087bf7fbfb70391bc498b26bd
   m_CompressedMesh:
     m_Vertices:
       m_NumItems: 0
@@ -151,8 +151,8 @@ Mesh:
       m_BitSize: 0
     m_UVInfo: 0
   m_LocalAABB:
-    m_Center: {x: 0, y: -1.3824772, z: 0.25689185}
-    m_Extent: {x: 0.20382279, y: 0.7781249, z: 1.7318921}
+    m_Center: {x: 0, y: -0.8530727, z: -4.6125}
+    m_Extent: {x: 0.046499997, y: 0.69, z: 0.38750005}
   m_CookingOptions: 30
   m_PreBakeConvexCollisionMesh: 0
   m_PreBakeTriangleCollisionMesh: 0

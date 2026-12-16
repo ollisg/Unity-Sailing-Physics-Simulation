@@ -1,4 +1,4 @@
-"""Compare the sim's yacht speed legs (TestResults/yacht_speed.csv, the 'Delft Sysser 1 Sailing' boat) with the
+"""Compare the sim's yacht speed legs (TestResults/yacht_speed.csv, the 'SMS' boat) with the
 reference polar from tools/sysser_vpp.py (TestResults/sysser_vpp_polar.csv). Not a grade: the reference is a prediction
 from the Delft tank data and the ORC sail method, not a measured boat (docs/boats.md). Pure Python.
 

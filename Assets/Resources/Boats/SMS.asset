@@ -10,15 +10,18 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 901a43261f17441a3b01a6f3b39ccd6b, type: 3}
-  m_Name: Delft Sysser 1 Sailing
+  m_Name: SMS
   m_EditorClassIdentifier: Sailing.Simulation::BoatSettings
-  displayName: Delft Sysser 1 (sailing)
+  displayName: SMS
   kind: Cruiser-racer hull of the Delft series with a keel, rudder and one big mainsail
-  description: 'The parent hull of the TU Delft yacht hull series (CC0) at a 10 m waterline and 9.4 t, with the series'' standard keel and rudder and the ILCA''s rig scaled up into one big mainsail (75 m2). The hull''s water forces come from OpenFOAM and the tank (docs/openfoam-method.md); masses, the rig and its position are assumed. A first sailing version: turning is not validated.'
+  description: 'The parent hull of the TU Delft yacht hull series (CC0) at a 10 m waterline and 9.4 t, with the series'' standard keel, a deeper rudder and the ILCA''s rig scaled up into one big mainsail (75 m2). The hull''s water forces come from OpenFOAM and the tank (docs/openfoam-method.md); masses, the rig and its position are assumed. A first sailing version: turning is not validated.'
   menuOrder: 20
-  prefab: {fileID: 2217495162681315051, guid: 5a5fd5dfcb98142ee90f4dc7f976dab1, type: 3}
+  prefab: {fileID: 7218333802262261160, guid: 178d75efca0a1486d91d544262b87509, type: 3}
   menuLookHeight: 4
+  useHullForceTable: 1
   hullForceTable: {fileID: 4900000, guid: acc86766f0234eb6a33ad3b9bc5ce7a3, type: 3}
+  hullTableSideFactor: 1
+  hullTableYawFactor: 1
   cannotSail: 
   stats:
   - label: Hull data
