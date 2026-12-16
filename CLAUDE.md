@@ -83,6 +83,9 @@ Docs: `docs/design-principles.md` (the aims: general physics before a Laser matc
   limit. Sailor Reaction (`BoatMassModel`, off): with it on the tack comparison falls (more sideways slide).
 
 ## Open (detail: `docs/open-questions.md`)
+- **SMS found 2026-12-16, not fixed:** `SailCloth.maxBoatForce` (3000 N, dinghy-sized) caps its sail force (the law gives
+  6330 N close-hauled in 15 kn), so its speeds, turning and by-hand tuning need redoing after the fix; auto-trim (on by
+  default) raises its keel like a centreboard; its mast wind drag uses the ILCA mast's size. ILCA not affected by the cap.
 - Speed 0 to 7 % below Day (table off: 1 to 7 %, General hull +11 to 16 % drag at the hump); 12 kn beam reach
   14 % above its measured point; the tack grade moves with the test sailor's trim and its roll after the tack (foil lift lag off for that); one ungraded flat tack still nearly
   stops and slides sideways; weather helm 4.3° at 12° heel against a weak 3.3°; irons and knockdowns by hand; motions in
