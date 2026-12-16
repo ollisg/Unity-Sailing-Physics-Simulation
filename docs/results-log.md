@@ -5,6 +5,14 @@ headings). How each test works is in [`test-suite.md`](test-suite.md); the curre
 changes are in [`../CHANGELOG.md`](../CHANGELOG.md). Newest entries are not always last: each section keeps the order
 it had. File names are the ones of the time (outputs were in `BuoyancyTests/` until 2026-12-08, now `TestResults/`).
 
+## Keel carry-over span (2026-12-16, headless)
+
+The yacht's leeway drag gap (entry below) was the keel's carried-over lift charged on the keel's own span. With it on a span
+to the waterline (`CHANGELOG.md`), the full-size Delft tow with leeway goes from mean +16.0 % (rms 36.7 %) against the tank
+to −7.9 % (rms 12.2 %). The sailing Delft against its reference polar: 10 kn 93 / 96 / 99 / 96 / 98 % at 45 / 60 / 90 / 120 /
+150°; 15 kn 83 / 93 / 98 % at 45 / 90 / 135° (5.76, 6.50, 6.89, 6.12, 5.11; 5.66, 7.31, 7.14 kn). ILCA: speed 98.0 %,
+tack comparison 82.2 %, the rest unchanged.
+
 ## Yacht speed gap traced: the test's helm (2026-12-16, headless)
 
 The gap in the entry below was mostly the yacht test's automatic helm, not the physics. A per-second log of each leg

@@ -127,6 +127,13 @@ public class FoilForces : MonoBehaviour
     [Tooltip("The hull carries some of the centreboard's lift: C_L × (1 + 1.8 · hull draft / wet span), from tank tests of " +
              "yacht keels (Keuning and Verwerft), as Day (2017) uses it for the Laser. Off = the board alone (before 2026-12-05).")]
     public bool hullCarryOver = true;
+    [Tooltip("The lift the hull carries over is made over the hull's draft too, so its induced drag uses a span that reaches " +
+             "from the board's tip up to the waterline: the aspect ratio × ((wet span + hull draft) / wet span)² (theory, a " +
+             "wing reaching to the free surface; since 2026-12-16). Off = all of it on the board's own span (before 2026-12-16; " +
+             "on the Delft yacht, gain 2.05, that drag was 1.9 to 2.8 times the tank's).")]
+    public bool carryOverSpan = true;
+    // headless "-carryoverspan off" turns Carry Over Span off on every foil, to compare (2026-12-16)
+    static readonly bool CarryOverSpanOff = ProjectPaths.Argument("-carryoverspan") == "off";
     [Tooltip("Water from behind (going astern): the centre of pressure moves to a quarter chord from the trailing edge, which " +
              "now leads, and a centreboard met from behind sends no wake to the rudder. Off = both as for forward flow (before 2026-12-07).")]
     public bool asternFlow = true;
@@ -486,6 +493,8 @@ public class FoilForces : MonoBehaviour
         float arDown = span * span / Mathf.Max(f.AreaBelow(down), 1e-5f) * f.endPlate;
         float ar = Hydro ? Mathf.Max(arWet, 0.5f) : Mathf.Max(arDown, 0.1f);
         float gain = Hydro && hullCarryOver && !f.isRudder ? 1f + 1.8f * _hull.FloatingDraft / Mathf.Max(wetSpan, 0.05f) : 1f;
+        float spanUp = gain > 1f && carryOverSpan && !CarryOverSpanOff ? 1f + _hull.FloatingDraft / Mathf.Max(wetSpan, 0.05f) : 1f;
+        float arInduced = ar * spanUp * spanUp;                          // the induced drag's aspect ratio
         float felt = liftLag && !astern ? LaggedAttack(f, alpha, U, wetChord) : alpha;
         if (!liftLag || astern) f.lagValid = false;
         float cl, cd;
@@ -494,12 +503,12 @@ public class FoilForces : MonoBehaviour
             float steady = SeparationShare(felt, ar);
             if (!f.separationValid) { f.separation = steady; f.separationValid = true; }
             else f.separation += (steady - f.separation) * (1f - Mathf.Exp(-U * Time.fixedDeltaTime / (dynamicStallChords * Mathf.Max(wetChord, 0.02f))));
-            Blend(felt, ar, gain, f.separation, out cl, out cd);
+            Blend(felt, ar, gain, f.separation, out cl, out cd, arInduced);
         }
         else
         {
             f.separationValid = false;
-            Coefficients(felt, ar, gain, out cl, out cd);
+            Coefficients(felt, ar, gain, out cl, out cd, arInduced);
         }
         if (f.isRudder) RudderFlow(f, parent, spanDir, fd, ar, U);
 
@@ -582,8 +591,8 @@ public class FoilForces : MonoBehaviour
         sectionStall ? sectionMaxLift / (2f * Mathf.PI * ar / (ar + 2f)) * Mathf.Rad2Deg : stallAngle;
 
     // Lift and drag coefficients of a symmetric foil, for any angle (flow from behind included).
-    void Coefficients(float alpha, float ar, float gain, out float cl, out float cd) =>
-        Blend(alpha, ar, gain, SeparationShare(alpha, ar), out cl, out cd);
+    void Coefficients(float alpha, float ar, float gain, out float cl, out float cd, float arInduced = 0f) =>
+        Blend(alpha, ar, gain, SeparationShare(alpha, ar), out cl, out cd, arInduced);
 
     // symmetric section: flow from behind behaves like flow from the front (period π)
     static float Fold(float alpha)
@@ -601,13 +610,14 @@ public class FoilForces : MonoBehaviour
     }
 
     // Attached lift and drag blended into the flat plate's by the share of separated flow t.
-    void Blend(float alpha, float ar, float gain, float t, out float cl, out float cd)
+    // arInduced: the aspect ratio for the induced drag (0 = ar)
+    void Blend(float alpha, float ar, float gain, float t, out float cl, out float cd, float arInduced = 0f)
     {
         float a = Fold(alpha);
         float slope = 2f * Mathf.PI * ar / (ar + 2f);
         float most = dynamicMaxLift * sectionMaxLift * gain;   // reached only while the stall is delayed
         float clAtt = Mathf.Clamp(slope * a * gain, -most, most);   // gain: lift carried over by the hull; its induced drag follows
-        float cdAtt = zeroLiftDrag + clAtt * clAtt / (Mathf.PI * spanEfficiency * ar);
+        float cdAtt = zeroLiftDrag + clAtt * clAtt / (Mathf.PI * spanEfficiency * (arInduced > 0f ? arInduced : ar));
         float s = Mathf.Sin(a);
         float clSt = Mathf.Sin(2f * a);
         float cdSt = zeroLiftDrag + 2f * s * s;

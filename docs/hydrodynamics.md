@@ -228,8 +228,14 @@ grow below it). Without it, waves could pump the boat into a stern-standing atti
   AR = 2 b / c = 3.8, is 3.56 per radian, close to the sim's 3.79 (aspect ratio 3.0 with the hull as a 1.6 end plate), so
   only the carry-over was added. *From a yacht regression applied to a dinghy, as Day does; not measured on a Laser.*
   On the Delft series keel it is × 2.05 and the upright side force comes out within a few per cent of the tank's
-  (2026-12-11), not an independent check: the regression was fitted to that series. Its induced drag grows with it on
-  the keel's own aspect ratio, and there the sim's drag from leeway is 2.4 times the tank's.
+  (2026-12-11), not an independent check: the regression was fitted to that series.
+  **Its induced drag** (switch Foil Forces > Carry Over Span, on since 2026-12-16): the carried-over lift is made over the
+  hull's draft as well, so the induced drag takes a span reaching from the board's tip to the waterline, the aspect ratio
+  × ((b + T) / b)² (theory: a lifting surface that meets the free surface; nothing fitted). Before, all of it sat on the
+  board's own span: on the Delft keel (gain 2.05, (b + T) / b = 1.59, span factor 2.5) the drag from leeway was 1.9 to 2.8
+  times the tank's. Full-size Delft tow, the 47 runs with leeway: tow force against the tank mean +16.0 %, rms 36.7 %
+  (largest +97 %) before, −7.9 %, rms 12.2 % after (what is left is mostly the hull's −10 % upright). On the ILCA
+  ((b + T) / b = 1.13) the board's induced drag falls 22 %. The rudder's downwash still uses the board's own span.
 - Foils: aspect ratio now follows the **wet** span (a half-raised rudder is a worse wing), the centreboard's **downwash**
   turns the flow reaching the rudder (60 % of the far-wake value, chosen), and both foils carry added mass.
 - **Where the board's wake goes** (`FoilForces.downwashGeometry`, on since 2026-12-09). The wake trails along the

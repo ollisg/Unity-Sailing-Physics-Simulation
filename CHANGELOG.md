@@ -2,6 +2,22 @@
 
 Modelling and benchmark changes, in the order they were made. Repository housekeeping is listed at the end.
 
+## 2026-12-16 Keel and board: induced drag of the hull's carried-over lift on a span to the waterline
+
+- `FoilForces` multiplies a keel's or centreboard's lift by the hull carry-over 1 + 1.8 T / b (Keuning and Verwerft). It
+  charged the induced drag of all that lift on the blade's own aspect ratio. The carried-over lift is made over the hull's
+  draft, so the induced drag now uses the aspect ratio × ((b + T) / b)²: a span from the blade's tip to the waterline
+  (theory, nothing fitted). Switch: Foil Forces > Carry Over Span (on); headless `-carryoverspan off` turns it off.
+- Delft Sysser 1 full-size tow with keel and rudder (`DelftTowAppended`, both ways on the same build), the 47 runs with
+  leeway: tow force against the tank mean +16.0 %, rms 36.7 %, largest +97.3 % before; mean −7.9 %, rms 12.2 % after.
+  What is left is mostly the hull's own −10 % upright. Side force unchanged (sim / tank 1.10 upright, 1.25 to 1.31 heeled).
+- ILCA ((b + T) / b = 1.13, board induced drag −22 %), headless: hydrostatics 91.9 %, sail aero 94.1 %, hydrodynamics
+  87.7 % (all unchanged); speed 98.0 % 17/17 (was 97.8 %; 9 kn upwind 4.9 against Day's 4.9 kn, was 4.8); tack comparison
+  82.2 % 4/5 (was 78.8 % 3/5; time back to 80 % of the entry speed is still outside).
+- Sailing Delft against its reference polar: 83 to 99 % (was 79 to 99 %); 10 kn 45° 5.76 kn (was 5.53), 15 kn 45° 5.66 kn
+  (was 5.42). The rudder's downwash still uses the board's own span (not changed, to change one thing at a time).
+- Not rerun: both buoyancy modes, speed variants, tack test (diagnostics).
+
 ## 2026-12-16 Yacht test helm: steady instead of weaving (yacht speed legs only)
 
 - The yacht speed legs' helm used the dinghy's yaw damping (0.5° of rudder per °/s) and held the course over the ground.
