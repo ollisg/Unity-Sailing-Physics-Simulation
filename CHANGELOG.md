@@ -2,6 +2,15 @@
 
 Modelling and benchmark changes, in the order they were made. Repository housekeeping is listed at the end.
 
+## 2026-12-16 Auto-sailor: the sail-side clamp was backwards
+
+- Hike + puts the sailor on the boat's −X side and boom angle + puts the sail on +X (measured in the Editor: sailor bones
+  at x −0.77 / +0.77 for hike ±1, sail centre at x +1.09 for boom +89°). The code assumed they shared a sign, so the clamp
+  put the sailor ON the sail's side, both in the older off-wind rule (boom ≥ 30°) and in the entry below, whose check did
+  not measure sides. Clamp reversed; the heel controller itself had the right sign.
+- Checked with the boom at ±89° on both tacks: hike ≥ 0 with the sail at +X, ≤ 0 with the sail at −X; sheet in, sailor on
+  the windward side. Tests drive their own sailor, so no grade changes.
+
 ## 2026-12-16 Air layer removed; auto-sailor stays off the sail's side
 
 - The air-under-the-surface layer (pale band astern) is gone at the author's request: foam map back to one channel, water
