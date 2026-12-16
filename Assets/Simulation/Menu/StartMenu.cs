@@ -163,10 +163,10 @@ public class StartMenu : MonoBehaviour
         {
             list.Add(new Item { title = "Sample island", tag = "as the scene",
                                 detail = "Windward-leeward marks, an island with shallows 150 m north",
-                                act = () => Launch(null, "free sail, sample island") });
+                                act = () => Launch(Gusts, "free sail, sample island") });
             list.Add(new Item { title = "Open water", tag = "no seabed",
                                 detail = "The same marks, deep water everywhere",
-                                act = () => Launch(_ => OpenWater(), "free sail, open water") });
+                                act = () => Launch(h => { OpenWater(); Gusts(h); }, "free sail, open water") });
         }
         else if (_mode == Tests)
         {
@@ -188,6 +188,13 @@ public class StartMenu : MonoBehaviour
     static void OpenWater()
     {
         foreach (var s in FindObjectsByType<Seabed>()) s.gameObject.SetActive(false);
+    }
+
+    // free sail has gusts and wind shifts (G switches); races keep their recorded wind, tests a steady one
+    static void Gusts(HullBuoyancy hull)
+    {
+        var controls = hull != null ? hull.GetComponent<BoatControls>() : null;
+        if (controls != null) controls.gusts = true;
     }
 
     void Launch(Action<HullBuoyancy> start, string what)

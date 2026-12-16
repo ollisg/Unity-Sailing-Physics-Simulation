@@ -21,16 +21,41 @@ public class WeatherController : MonoBehaviour
              "Same convention as the waves.")]
     [Range(0f, 360f)] public float windDirection = 0f;
 
+    [Header("Gusts and shifts (free sail, G)")]
+    [Tooltip("How far gusts and lulls take the wind speed from the set wind, at most, as a share of it (chosen).")]
+    [Range(0f, 0.5f)] public float gustShare = 0.25f;
+    [Tooltip("How far the wind direction swings to either side of the set wind, at most, in degrees (chosen).")]
+    [Range(0f, 30f)] public float shiftDegrees = 10f;
+
+    /// <summary>0 = the set wind, steady; 1 = full gusts and shifts. Only the boat's controls raise it (BoatControls.gusts),
+    /// and they put it back when a test switches them off, so every test meets a steady wind. Gusts change the wind with
+    /// time only, the same over the whole water; windSpeed and windDirection stay the mean that the sea follows.</summary>
+    [System.NonSerialized] public float gustLevel;
+    float _seed;
+
     public float WindSpeed => windSpeed;
     public float WindDirection => windDirection;
 
-    /// <summary>The wind as a world-space vector (metres per second, Y = 0), the same at every height.</summary>
+    /// <summary>The wind speed at this moment (m/s), gusts and lulls included.</summary>
+    public float SpeedNow => gustLevel <= 0f ? windSpeed : windSpeed * (1f + gustLevel * gustShare * Wander(35f, 9f, _seed));
+    /// <summary>The direction the wind blows towards at this moment (degrees), shifts included.</summary>
+    public float DirectionNow => gustLevel <= 0f ? windDirection : windDirection + gustLevel * shiftDegrees * Wander(150f, 40f, _seed + 17.3f);
+
+    // smooth noise between -1 and 1: a slow swing and a quicker, smaller one (their periods in seconds, chosen)
+    static float Wander(float slow, float quick, float seed)
+    {
+        float t = Time.time;
+        float n = 0.75f * (Mathf.PerlinNoise(t / slow, seed) * 2f - 1f) + 0.25f * (Mathf.PerlinNoise(t / quick, seed + 5.7f) * 2f - 1f);
+        return Mathf.Clamp(1.6f * n, -1f, 1f);
+    }
+
+    /// <summary>The wind now as a world-space vector (metres per second, Y = 0), the same at every height.</summary>
     public Vector3 WindVector
     {
         get
         {
-            float r = windDirection * Mathf.Deg2Rad;
-            return new Vector3(Mathf.Cos(r), 0f, Mathf.Sin(r)) * windSpeed;
+            float r = DirectionNow * Mathf.Deg2Rad;
+            return new Vector3(Mathf.Cos(r), 0f, Mathf.Sin(r)) * SpeedNow;
         }
     }
 
@@ -44,6 +69,7 @@ public class WeatherController : MonoBehaviour
     void OnEnable()
     {
         Instance = this;
+        _seed = (System.Environment.TickCount & 1023) * 0.137f;   // other gusts each time
     }
 
     void OnDisable()

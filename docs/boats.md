@@ -41,6 +41,8 @@ The two boats:
   (`Boat/Editor/SmsModel.cs`, since 2026-12-16; assets in `Graphics/SMS/`): painted hull, deck, cockpit and coachroof (picture only), a mast 15.3 m above the deck, a 7.6 m boom 1.81 m above it and a
   square-topped mainsail of 75 m2, mast at 13 % of the length from the bow, sheet starting eased to 45 degrees. Before that it carried the ILCA's rig scaled 3.0 times (mast 18 m, boom 8.2 m, mast at 5 %).
   **Sail cloth mesh:** keep it coarse (22 x 9 cells here); at 44 x 18 `SailCloth` jerked constantly (2026-12-16).
+  The keel is fixed (`FoilForces.fixedKeel`), and the ceiling on the sail's force (`SailCloth.maxBoatForce`, 3000 N for
+  the ILCA) grows with the sail's area; until 2026-12-16 it did not, and SMS sailed on less than half its force in 15 kn.
   It has the settings of the ILCA's `HullBuoyancy`, `BoomRig` (rigid mast, no bend; the wing's plate force on this sail's area), `FoilForces` and `BoatControls`
   (no sailor: no hiking), and the Delft hull force table (`Resources/HullTables`). **Assumed, not measured:** the masses (hull 2900, keel 3600, mast 250, rudder 60, boom 80, sail 35 kg,
   2488 kg of fittings, aft so it floats level: 9413 kg, the DSYHS displacement), the rig and its position, the centre of gravity. Menu: free sail, races and three ungraded tests (stability, speed legs, turning; `Tests/YachtTest.cs`; stability 2026-12-16: GM 1.35 m, vanishing at 136 degrees, trim 0.11 degrees bow down).
@@ -51,10 +53,13 @@ The two boats:
   assumed boat (mass, centre of mass, 75.2 m2 main, mast). **Chosen** there: boom height, centre of effort at 0.39 of the luff, side force centre at 0.45 of the
   draft, windage, leeway cap 15 degrees, heel cap 30 degrees (the tank's). It writes `TestResults/sysser_vpp_polar.csv`; `tools/sysser_polar_compare.py` sets the
   yacht speed legs beside it. A prediction, not a measured boat: the comparison is not graded (`results-log.md`, 2026-12-16). With the yacht test's steady helm (yaw damping 3, steering by heading, 2026-12-16) the sim makes 79 to 99 % of it, 83 to 99 % with the keel's carry-over span, and 84 to 100 % as SMS; with the new, lower rig in both sim and reference 83 to 100 % (all 2026-12-16; the reference
-  keeps the series' standard rudder).
+  keeps the series' standard rudder). Those four figures were all made under the dinghy's 3000 N force ceiling. Without
+  it (2026-12-16) the sim makes **93 to 101 %** of the reference with the test helm depowering past 15 degrees of heel, and
+  **97 to 102 %** with `-heellimit 28`, near the reference's own heel in 15 kn.
   **By hand** (headless `-hand yes`, 2026-12-16): under way it holds a beam reach within a few degrees. From rest, steered with A / D and
-  the sheet at 45 degrees, it gets going (within 4 to 11 degrees of the reach after 15 s); sheeted hard in from rest it only slides sideways,
-  and with the helm let go it rounds up to a close reach. A second
+  the sheet at 45 degrees, it gets going (within 4 to 11 degrees of the reach after 15 s, moving starts included); sheeted hard in from rest it only slides sideways,
+  and with the helm let go it rounds up to a close reach. Without the force ceiling: 4 to 5 degrees off the reach from a
+  moving start, 9 to 16 from rest. A second
   boat of the same hull: the towed `Delft Sysser 1` above is left as it was (its tow tests build their own hull).
 
 `BoatIdentity`, on each prefab's root, names its `BoatSettings` and applies the settings that are on.

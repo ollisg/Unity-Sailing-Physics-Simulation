@@ -17,7 +17,7 @@ Docs: `docs/design-principles.md` (the aims: general physics before a Laser matc
   SMS (the sailing Delft Sysser 1, built by `DelftYachtBuilder`, look and rig by `SmsModel`; assumed masses and rig, one
   square-topped sail, rudder deeper than the series'; keep its cloth grid coarse; ungraded stability, speed and turning
   tests, by-hand check `-hand yes`; reference polar `tools/sysser_vpp.py`, Delft tank forces + ORC sail method, not the
-  sim's models: the sim makes 83 to 100 % of it, worst upwind in 15 kn, 2026-12-16, `docs/boats.md`). The towed hull is a
+  sim's models: the sim makes 97 to 102 % of it at the reference's heel, 2026-12-16, `docs/boats.md`). The towed hull is a
   test hull, listed after T. The menu builds the other sailing boats when it opens. Esc pauses; Back to
   start menu reloads the scene. Flags and `Tools > Boat > Tests` skip the menu; `Tools > Boat > Start Menu` turns it off.
 - Shared constants (densities, viscosity, gravity, knot): `Utility/Physical.cs`. Folders: `Utility/ProjectPaths.cs`.
@@ -45,7 +45,8 @@ Docs: `docs/design-principles.md` (the aims: general physics before a Laser matc
 - Seabed (2026-12-09, `seabed.md`): a Terrain read as depth; the boat can ground, shallow water is tinted, the waves
   ignore the depth (shoaling, breaking, refraction removed 2026-12-09). Sample island north of the start (z ≥ 150 m); the test suite switches the Seabed off.
 - Wind Speed is the same at every height (gradient removed 2026-12-05 by the author's choice), shown in knots
-  (`[Knots]`, HUD), stored and used in m/s. Benchmarks are mostly in knots.
+  (`[Knots]`, HUD), stored and used in m/s. Benchmarks are mostly in knots. Gusts and shifts (2026-12-16, chosen sizes,
+  in time only): free sail, G; `BoatControls.gusts` raises `WeatherController.gustLevel`, so tests and races have none.
 - `Air/SailWing.cs` and `tools/fit_sail_wing.py` hold the same force law: change both. The force is on the 8.35 m² cloth
   area (Simulation Settings > Sail Area, since 2026-12-10); the tunnel-fitted plate keeps its 7.06 m² newtons.
 - Tests sail with one `Controls/AutoSailor` (2026-12-08; was five drifting copies). Its gains are chosen; the tack grade
@@ -83,9 +84,8 @@ Docs: `docs/design-principles.md` (the aims: general physics before a Laser matc
   limit. Sailor Reaction (`BoatMassModel`, off): with it on the tack comparison falls (more sideways slide).
 
 ## Open (detail: `docs/open-questions.md`)
-- **SMS found 2026-12-16, not fixed:** `SailCloth.maxBoatForce` (3000 N, dinghy-sized) caps its sail force (the law gives
-  6330 N close-hauled in 15 kn), so its speeds, turning and by-hand tuning need redoing after the fix; auto-trim (on by
-  default) raises its keel like a centreboard; its mast wind drag uses the ILCA mast's size. ILCA not affected by the cap.
+- SMS: its mast wind drag still uses the ILCA mast's size; no crew weight or reefing (`docs/open-questions.md`). A force
+  ceiling or size meant for the dinghy can cut a bigger boat (found with `SailCloth.maxBoatForce`, 2026-12-16).
 - Speed 0 to 7 % below Day (table off: 1 to 7 %, General hull +11 to 16 % drag at the hump); 12 kn beam reach
   14 % above its measured point; the tack grade moves with the test sailor's trim and its roll after the tack (foil lift lag off for that); one ungraded flat tack still nearly
   stops and slides sideways; weather helm 4.3° at 12° heel against a weak 3.3°; irons and knockdowns by hand; motions in

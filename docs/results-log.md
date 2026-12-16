@@ -1940,3 +1940,23 @@ square to a bow-up hull, pushed it forward by 20 to 30 N and the table's drag di
 Held to the water's normal: worst tow error 6.1 % (13.7 before), speed 97.8 % (17/17), tack comparison 78.8 % (3/5).
 The same day the Delft speed test (headless, flat water) gave different numbers on two runs of the same
 player (15 kn, 135°: 7.17 then 5.28 kn): it does not repeat exactly, cause not looked for.
+
+## 2026-12-16 SMS without the dinghy's sail force ceiling (headless)
+
+Found in the test overview: `SailCloth.maxBoatForce` = 3000 N cut SMS's sail force (law at the logged states: 3630 N
+at 10 kn 45°, 6330 N at 15 kn 45°, 4260 N at 15 kn 90°). The ceiling now scales with sail area. Speed legs, kn
+(heel), against the reference polar:
+
+| TWS / TWA | before | after, depower past 15° | after, past 28° | reference |
+| --- | --- | --- | --- | --- |
+| 10 / 45 | 5.81 (12.8°) | 6.10 (15.0°) | 6.14 (15.5°) | 6.15 (15.2°) |
+| 10 / 60 | 6.52 (11.8°) | 6.76 (13.3°) | 6.76 | 6.73 |
+| 10 / 90 | 6.90 | 6.90 | 6.90 | 6.95 |
+| 10 / 120 | 6.19 | 6.19 | 6.19 | 6.39 |
+| 10 / 150 | 5.22 | 5.22 | 5.22 | 5.22 |
+| 15 / 45 | 5.73 (12.7°) | 6.44 (15.0°) | 7.07 (27.4°) | 6.90 (28.7°) |
+| 15 / 90 | 7.38 (8.5°) | 7.89 (11.3°) | 7.89 | 7.83 (13.6°) |
+| 15 / 135 | 7.20 | 7.20 | 7.21 | 7.26 |
+
+The reference is a prediction (tank hull and foil forces, ORC sail method), not a measured boat. The earlier heel-limit
+runs that "changed nothing" never reached their limit because of the ceiling.

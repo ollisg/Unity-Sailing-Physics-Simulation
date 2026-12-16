@@ -2,6 +2,23 @@
 
 Modelling and benchmark changes, in the order they were made. Repository housekeeping is listed at the end.
 
+## 2026-12-16 SMS's full sail force, a fixed keel, and gusts in free sail
+
+- **SMS had less than half its sail force in a breeze.** `SailCloth.maxBoatForce`, a 3000 N safety ceiling sized for the
+  dinghy, held for every boat; the wing law gives 6330 N close-hauled in 15 kn. The ceiling now grows with the sail's
+  area (27 kN on SMS; unchanged on the ILCA). Speed legs, headless: 15 kn 45° 5.73 → 6.44 kn and heel 12.7° → 15°,
+  15 kn 90° 7.38 → 7.89, 10 kn 45° 5.81 → 6.10, 10 kn 60° 6.52 → 6.76; other legs as before. Against the reference
+  polar 93 to 101 % with the test helm depowering past 15°, **97 to 102 % at 28°**, the reference's own heel
+  (was 83 to 100 %: the shortfall was the ceiling). Turning lowest speed 1.3 to 2.0 kn (was 1.2 to 2.1). By hand
+  (`-hand yes`): from a moving start it holds 4° to 5° off the beam reach, from rest 9° to 16° (was 4° to 11° together).
+- **SMS's keel is fixed** (`FoilForces.fixedKeel`): auto-trim raised it like a centreboard on reaches and downwind, and
+  R / F moved it.
+- **Gusts and wind shifts in free sail** (G switches them): up to ±25 % of the set speed and ±10° of the set
+  direction, smooth noise with swings of about 35 s and 150 s (all **chosen**, not measured). They change the wind with
+  time only, the same everywhere: no gust patches on the water, and the sea follows the set wind. Races and tests have
+  none: only the boat's controls turn them on, and a test switches those off. The dinghy's grades and speed table are
+  unchanged.
+
 ## 2026-12-16 SMS looks like a yacht, with its own mast and sail
 
 - New visual model (`Boat/Editor/SmsModel.cs`, meshes and textures in `Assets/Graphics/SMS/`): the Delft hull painted,
