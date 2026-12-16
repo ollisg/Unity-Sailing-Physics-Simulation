@@ -35,6 +35,11 @@ public class YachtTest : MonoBehaviour
 
     [Tooltip("Time to settle on a new leg (s). A 9.4 t yacht gets up to speed slowly.")] [Min(10f)] public float settle = 75f;
     [Min(5f)] public float average = 30f;
+    [Tooltip("Speed legs: the helm's rudder (degrees) per degree a second of yaw rate. 0.5 (a dinghy's, the AutoSailor's) let the 9.4 t " +
+             "yacht weave 40 to 115 degrees on a leg; 3 holds it within a few degrees (chosen 2026-12-16 after seeing that, docs/results-log.md).")]
+    [Min(0f)] public float yawDamping = 3f;
+    [Tooltip("Speed legs: hold the heading (off: the course over the ground, as before 2026-12-16; with the leeway it kept pointing up into a stall).")]
+    public bool steerByHeading = true;
     [Tooltip("Leeward heel (degrees) above which the helm flattens the sail, twists it, then eases the sheet.")] [Range(0f, 30f)] public float heelLimit = 15f;
     [Tooltip("Turning test: wind (knots) and true wind angle of the steady reach it starts from.")] public Vector2 turnLeg = new Vector2(12f, 90f);
     [Tooltip("Turning test: rudder angles (degrees to leeward).")] public float[] rudderAngles = { 8f, 16f, 24f };
@@ -233,7 +238,7 @@ public class YachtTest : MonoBehaviour
         if (sea != null) sea.forceFlatSea = true;
         KeepRunning();
         float oldRudder = _foils.rudderAngle, oldSheet = _rig.sheetMaxAngle, oldFlat = _rig.wing.flat, oldTwist = _rig.wing.twist, oldBoard = _foils.boardUp;
-        rep.AppendLine($"   flat water, all-up mass {_rb.mass:F0} kg, sail {_rig.sailArea:F1} m², no hiking; the helm holds the course over the ground, sheets for most drive, flattens and eases past {heelLimit:F0}° of heel");
+        rep.AppendLine($"   flat water, all-up mass {_rb.mass:F0} kg, sail {_rig.sailArea:F1} m², no hiking; sheets for most drive, flattens and eases past {heelLimit:F0}° of heel");
         rep.AppendLine($"   hull forces: {(_hull.GeneralHull ? "General" : "Tank")} model, force table {(GetComponent<HullFaceForces>() != null && GetComponent<HullFaceForces>().forceTable != null ? GetComponent<HullFaceForces>().forceTable.name : "none (Michell)")}");
         rep.AppendLine("");
         var csv = new StringBuilder();
@@ -243,8 +248,23 @@ public class YachtTest : MonoBehaviour
 
         if (!_turning)
         {
-            rep.AppendLine("   wind kn  twa°   speed kn   vmg kn   heel°   leeway°   sheet°   rudder°   drive N   resistance N   awa°");
             csv.AppendLine("wind_kn,twa_deg,speed_kn,vmg_kn,heel_lee_deg,leeway_deg,sheet_deg,rudder_deg,drive_N,resistance_N,awa_deg");
+            series.AppendLine("wind_kn,twa_deg,t,speed_kn,heading_to_wind_deg,track_to_wind_deg,leeway_deg,awa_deg,heel_lee_deg,rudder_deg,sheet_deg,drive_N,resistance_N");
+            // diagnostics (headless arguments, 2026-12-16): "-startspeed 0.6" starts every leg at that share of the wind speed;
+            // "-steer ground" holds the course over the ground, "-steer water" the heading (Steer By Heading otherwise)
+            float startShare = float.TryParse(ProjectPaths.Argument("-startspeed"), NumberStyles.Float, Inv, out float ss) ? ss : float.NaN;
+            string steerArg = ProjectPaths.Argument("-steer");
+            bool overGround = steerArg == "ground" || (steerArg != "water" && !steerByHeading);
+            // "-yawdamping 0.5" sets the helm's rudder per degree a second of yaw rate (Yaw Damping otherwise)
+            float yawDamp = float.TryParse(ProjectPaths.Argument("-yawdamping"), NumberStyles.Float, Inv, out float yd) ? yd : yawDamping;
+            if (!float.IsNaN(startShare))
+                rep.AppendLine($"   diagnostic run: every leg started at {startShare:F2} of the wind speed");
+            // "-heellimit 25" sets the heel past which the helm depowers (Heel Limit otherwise)
+            if (float.TryParse(ProjectPaths.Argument("-heellimit"), NumberStyles.Float, Inv, out float hlim))
+            { heelLimit = hlim; rep.AppendLine($"   diagnostic run: depowering from {hlim:F0}° of heel"); }
+            rep.AppendLine($"   helm: holds the {(overGround ? "course over the ground" : "heading")}, yaw damping {yawDamp:F1}° of rudder per °/s");
+            rep.AppendLine("");
+            rep.AppendLine("   wind kn  twa°   speed kn   vmg kn   heel°   leeway°   sheet°   rudder°   drive N   resistance N   awa°");
             float windNow = float.NaN;
             foreach (var leg in SpeedLegs)
             {
@@ -259,7 +279,7 @@ public class YachtTest : MonoBehaviour
                 Vector3 course = Quaternion.AngleAxis(-leg.twa, Vector3.up) * from;
                 _foils.rudderAngle = 0f; _rig.wing.flat = 1f; _rig.wing.twist = 0f; _foils.boardUp = 0f;
                 _rig.sheetMaxAngle = BestSheet(leg.twa * 0.7f, tws) + 5f;
-                PutOnCourse(course, StartSpeed(leg) * Knot);
+                PutOnCourse(course, (float.IsNaN(startShare) ? StartSpeed(leg) : startShare * leg.wind) * Knot);
                 sailor.Reset(_hull.HeelDeg);
                 Stage = $"{leg.wind:F0} kn, {leg.twa:F0}° to the wind";
                 var speed = new Sum(); var vmg = new Sum(); var heelS = new Sum(); var leeS = new Sum(); var sheetS = new Sum(); var rudS = new Sum();
@@ -270,10 +290,14 @@ public class YachtTest : MonoBehaviour
                     yield return new WaitForFixedUpdate();
                     float dt = Time.fixedDeltaTime, t = Time.fixedTime - t0;
                     Vector3 f = Flat(_hull.HullForward).normalized, v = Flat(_rb.linearVelocity);
-                    _foils.rudderAngle = sailor.Steer(f, v, course, _rb.angularVelocity.y, dt, overGround: true, limit: 30f, damping: 0.5f);
+                    _foils.rudderAngle = sailor.Steer(f, v, course, _rb.angularVelocity.y, dt, overGround: overGround, limit: 30f, damping: yawDamp);
                     float heel = AutoSailor.LeewardHeel(_hull.HullUp, f, from);
                     Vector3 apparent = Flat(_weather.WindVector - v);
                     float awa = Mathf.Abs(Vector3.SignedAngle(f, -apparent, Vector3.up));
+                    if (step % 50 == 0)   // once a second
+                        series.AppendLine(string.Join(",", F(leg.wind, "F0"), F(leg.twa, "F0"), F(t, "F1"), F(v.magnitude / Knot), F(Vector3.Angle(f, from), "F1"),
+                                                      F(Vector3.Angle(v, from), "F1"), F(_foils.LeewayDeg, "F1"), F(awa, "F1"), F(heel, "F1"), F(_foils.rudderAngle, "F1"),
+                                                      F(_rig.sheetMaxAngle, "F1"), F(Vector3.Dot(_cloth.SailForce, f), "F0"), F(_hydro != null ? _hydro.ResistanceN : 0f, "F0")));
                     if (step++ % 5 == 0) best = BestSheet(awa, apparent.magnitude);
                     float ease = sailor.EaseFor(heel, heelLimit, dt, 70f + AutoSailor.FlattenEffort + AutoSailor.TwistEffort);
                     float extra = AutoSailor.Depower(_rig.wing, ease);
@@ -362,7 +386,7 @@ public class YachtTest : MonoBehaviour
         rep.AppendLine("   Not graded: no measured speed or turning data for this boat; its hull force table is the tank's and CFD (docs/openfoam-method.md), the rig and masses are assumed (docs/boats.md).");
         File.WriteAllText(Path.Combine(dir, stem + "_report.txt"), rep.ToString());
         File.WriteAllText(Path.Combine(dir, stem + ".csv"), csv.ToString());
-        if (_turning) File.WriteAllText(Path.Combine(dir, stem + "_series.csv"), series.ToString());
+        File.WriteAllText(Path.Combine(dir, stem + "_series.csv"), series.ToString());
         Debug.Log(rep.ToString());
         _foils.rudderAngle = oldRudder; _rig.sheetMaxAngle = oldSheet; _rig.wing.flat = oldFlat; _rig.wing.twist = oldTwist; _foils.boardUp = oldBoard;
         if (_controls != null) _controls.enabled = _origControls;

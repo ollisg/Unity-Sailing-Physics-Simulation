@@ -187,7 +187,7 @@ tools/run_headless.sh YachtSpeed "Delft Sysser 1 Sailing"
 ```
 
 The first name is a `BoatTest` value, the second a boat asset in `Assets/Resources/Boats` (none: the scene's ILCA 7). Outputs go to `TestResults/` as usual (tracked files are overwritten), the log to
-`Logs/headless_<test>.log`. Extra arguments reach the player: `-frames N` (drawn frames per physics step), `-interpolation off`. Several runs can go at once, but two of the same test write the same
+`Logs/headless_<test>.log`. Extra arguments reach the player: `-frames N` (drawn frames per physics step), `-interpolation off`. YachtSpeed also takes `-steer ground|water`, `-yawdamping X`, `-startspeed X` (share of the wind speed) and `-heellimit X` (diagnostics, 2026-12-16; the report names any used). Several runs can go at once, but two of the same test write the same
 files (give the player another `-project` folder, with `Assets` and `ReferenceData` linked in). Probes and hand sailing are not covered.
 
 ## What was cut or merged, and why

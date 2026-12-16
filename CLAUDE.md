@@ -15,8 +15,8 @@ Docs: `docs/design-principles.md` (the aims: general physics before a Laser matc
   `BoatSettings` assets with prefabs in `Assets/Resources/Boats/` (`docs/boats.md`; the author wants to mod them): ILCA 7
   (the scene's `ILCA7` is its prefab's instance), Delft Sysser 1 (full size, a picture, towed only) and
   Delft Sysser 1 (sailing) (yacht, assumed masses and rig, one sail; ungraded stability, speed and turning tests; reference
-  polar `tools/sysser_vpp.py`, Delft tank forces + ORC sail method, not the sim's models: the sim makes 22 to 99 % of it,
-  worst upwind, 2026-12-16, `docs/boats.md`). Esc pauses; Back to
+  polar `tools/sysser_vpp.py`, Delft tank forces + ORC sail method, not the sim's models: the sim makes 79 to 99 % of it
+  with the steady test helm, worst upwind in 15 kn, 2026-12-16, `docs/boats.md`). Esc pauses; Back to
   start menu reloads the scene. Flags and `Tools > Boat > Tests` skip the menu; `Tools > Boat > Start Menu` turns it off.
 - Shared constants (densities, viscosity, gravity, knot): `Utility/Physical.cs`. Folders: `Utility/ProjectPaths.cs`.
 - The water sees `PhysicsHull` (`Graphics/Models/ILCA7simplifiedhull.fbx`, ~600 triangles, invisible); `Hull1` is the
