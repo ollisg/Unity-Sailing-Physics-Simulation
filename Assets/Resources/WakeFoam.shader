@@ -1,5 +1,6 @@
 // The fine map of the foam that boats lay on the water (see Simulation/Environment/WakeFoamMap.cs).
-// R = fresh foam (gone in seconds), G = old foam (the lacy web that lasts), B = the smooth water of the wake.
+// R = fresh foam (gone in seconds), G = old foam (the lacy web that lasts), B = the smooth water of the wake,
+// A = the height of the small waves shown right now.
 // Pass 0 fades last update's map (shifted by whole texels as the map follows the camera), pass 1 adds the new stamps,
 // drawing only the texels they cover. Lives in a Resources folder so it is included in builds.
 Shader "Hidden/WakeFoam"
@@ -26,7 +27,7 @@ Shader "Hidden/WakeFoam"
             TEXTURE2D(_MainTex);
             float  _MapRes;
             float4 _Shift;    // xy: where each texel's old content sits, in texels (integer valued)
-            float4 _Decay;    // multiplier per update for R, G, B
+            float4 _Decay;    // multiplier per update for each channel
 
             float4 vert(float4 positionOS : POSITION) : SV_POSITION { return TransformObjectToHClip(positionOS.xyz); }
 
@@ -34,10 +35,9 @@ Shader "Hidden/WakeFoam"
             {
                 int2 src = int2(positionCS.xy) + int2(_Shift.xy);
                 if (any(src < 0) || any(src >= (int)_MapRes)) return 0;
-                float3 prev = LOAD_TEXTURE2D(_MainTex, src).rgb;
+                float4 prev = LOAD_TEXTURE2D(_MainTex, src);
                 // capped so a boat lying still does not store up minutes of foam; the small step lets it end at zero
-                prev = max(min(prev, 1.3) * _Decay.rgb - 0.0001, 0.0);
-                return float4(prev, 0);
+                return max(min(prev, 1.3) * _Decay - 0.0001, 0.0);
             }
             ENDHLSL
         }
@@ -56,7 +56,7 @@ Shader "Hidden/WakeFoam"
             float  _MapSize;     // metres covered
 
             struct Attributes { float3 positionOS : POSITION; float4 uv : TEXCOORD0; float4 add : TEXCOORD1; };
-            struct Varyings   { float4 positionCS : SV_POSITION; float2 uv : TEXCOORD0; float3 add : TEXCOORD1; };
+            struct Varyings   { float4 positionCS : SV_POSITION; float2 uv : TEXCOORD0; float4 add : TEXCOORD1; };
 
             Varyings vert(Attributes IN)
             {
@@ -68,14 +68,14 @@ Shader "Hidden/WakeFoam"
                 #endif
                 o.positionCS = float4(ndc, 0.5, 1);
                 o.uv = IN.uv.xy;
-                o.add = IN.add.rgb;
+                o.add = IN.add;
                 return o;
             }
 
             float4 frag(Varyings IN) : SV_Target
             {
                 float fall = saturate(1.0 - dot(IN.uv, IN.uv));
-                return float4(IN.add * fall * fall, 0);
+                return IN.add * fall * fall;
             }
             ENDHLSL
         }

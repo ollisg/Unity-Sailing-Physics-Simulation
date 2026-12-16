@@ -154,10 +154,14 @@ public class HullSplash : MonoBehaviour, GerstnerWaveController.IFoamEmitter
         if (_mist != null) Destroy(_mist.gameObject);
     }
 
-    public int CollectFoam(Vector4[] dst, int count)
+    public void CollectFoam(List<GerstnerWaveController.FoamStamp> dst)
     {
-        for (int i = 0; i < _foam.Count && count < dst.Length; i++) dst[count++] = _foam[i].stamp;
-        return count;
+        foreach (var f in _foam)
+            dst.Add(new GerstnerWaveController.FoamStamp
+            {
+                at = new Vector2(f.stamp.x, f.stamp.y), along = Vector2.right, length = f.stamp.z, width = f.stamp.z,
+                fresh = 0.55f * f.stamp.w, old = 0.3f * f.stamp.w, smooth = 1f
+            });
     }
 
     void FixedUpdate()
@@ -215,7 +219,7 @@ public class HullSplash : MonoBehaviour, GerstnerWaveController.IFoamEmitter
             ep.velocity = carried + way * speed;
             ep.startLifetime = 2f * speed * Mathf.Sin(rise) / g + 0.15f;
             ep.startSize = dropSize * _scale * Rnd(0.5f, 1.6f);
-            ep.startColor = new Color(0.95f, 0.97f, 1f, Rnd(0.6f, 0.95f));
+            ep.startColor = HullSpray.Lit(Rnd(0.6f, 0.95f));
             _drops.Emit(ep, 1);
         }
         int puffs = 1 + count / 14;
@@ -226,7 +230,7 @@ public class HullSplash : MonoBehaviour, GerstnerWaveController.IFoamEmitter
             ep.velocity = carried + (away + Vector3.up * Rnd(0.5f, 1.3f)).normalized * speed;
             ep.startLifetime = Rnd(0.5f, 1.0f) * _scale;
             ep.startSize = mistSize * _scale * Rnd(0.7f, 1.4f);
-            ep.startColor = new Color(0.93f, 0.96f, 1f, Rnd(0.3f, 0.6f));
+            ep.startColor = HullSpray.Lit(Rnd(0.3f, 0.6f));
             ep.rotation = Rnd(0f, 360f);
             _mist.Emit(ep, 1);
         }
@@ -241,7 +245,7 @@ public class HullSplash : MonoBehaviour, GerstnerWaveController.IFoamEmitter
     readonly System.Random _rnd = new System.Random(2);
     float Rnd(float lo, float hi) => lo + (hi - lo) * (float)_rnd.NextDouble();
 
-    ParticleSystem MakeSystem(string name, Shader sh, Texture2D tex, int max, float gravity, float air)
+    internal static ParticleSystem MakeSystem(string name, Shader sh, Texture2D tex, int max, float gravity, float air)
     {
         var go = new GameObject(name) { hideFlags = HideFlags.DontSave };
         var ps = go.AddComponent<ParticleSystem>();
@@ -273,7 +277,7 @@ public class HullSplash : MonoBehaviour, GerstnerWaveController.IFoamEmitter
     static Texture2D Dot() => Disc(32, (dx, dy, r) => Mathf.Clamp01((1f - r) * 1.6f));
 
     // a ragged cloud of fine droplets rather than a smooth round blob
-    static Texture2D Puff() => Disc(64, (dx, dy, r) =>
+    internal static Texture2D Puff() => Disc(64, (dx, dy, r) =>
     {
         float noise = 0.65f * Mathf.PerlinNoise(dx * 3.1f + 7.3f, dy * 3.1f + 1.9f) + 0.35f * Mathf.PerlinNoise(dx * 9.7f + 2.1f, dy * 9.7f + 5.3f);
         float fall = Mathf.Clamp01(1f - r);

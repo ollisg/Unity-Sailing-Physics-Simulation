@@ -93,6 +93,7 @@ with forces worked out from the hull mesh alone (`Water/HullFaceForces`, `Water/
 | Shallow water | Waves do not change with depth (shoaling, breaking and refraction tried and removed 2026-12-09); shallow water is only tinted | `Environment/Seabed` | – | – ([`seabed.md`](seabed.md)) |
 | Hull waves (picture only) | Linear free-surface waves under the hull's pressure head, dispersion fitted to g k tanh(kh) (`Linear`; `Simple` the old one) | `Environment/GerstnerWaveController`, `Resources/HullWaveUpdate.shader`, `Water/HullWakeSource` | Theory (thin ship, linear waves); weights fitted | By eye and the 19.47° lines of `Save Hull Wave Map`; no force reads it |
 | Spray (picture only) | Drops thrown where the hull closes on the water | `Environment/HullSpray` | Jet speed and angle assumed, rates chosen | By eye only |
+| Wake foam (picture only) | Smooth middle, foam from the stern corners and widest part, small crests at 35° | `Environment/HullWake`, `WakeFoamMap` | Shape, sizes and times chosen | By eye only |
 | Grounding | Hull and foil faces pushed out of the bottom, with friction | `Water/SeabedContact` | Chosen stiffness and damping, assumed friction | By eye only |
 
 ## Not in the sim

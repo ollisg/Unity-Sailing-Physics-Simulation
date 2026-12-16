@@ -2,6 +2,21 @@
 
 Modelling and benchmark changes, in the order they were made. Repository housekeeping is listed at the end.
 
+## 2026-12-16 Wake with a smooth middle and foam at its edges; spray that shows at low speed (picture only)
+
+- **The wake was one even carpet of foam:** every waterline column laid foam across the hull's full width. New
+  `Environment/HullWake.cs` in its place: the middle, the width of the stern, is left smooth; foam trails from the two
+  stern corners and, weaker, from the widest part, breaks into patches and drifts outward; small crests leave the hull
+  at about 35° to its course (a fourth channel of the fine map, drawn as slopes and flecks by the water shader). A side
+  lifted out of the water leaves none. All of it **chosen** by eye from what a planing dinghy leaves; no flow
+  calculation behind it.
+- **Spray did not show on a slow boat:** it needed 0.8 m/s of closing speed (about 4 kn of boat speed) and its drops
+  were heavily damped. Now from 0.35 m/s, each drop with at least 0.5 m/s of throw and a start clear of the hull, less
+  drag, streaked drops, mist in the harder sheets, and foam where the drops land (**chosen**).
+- Seen in the Editor with the boat towed upright at set speeds (ILCA 2.7, 5.5 and 10 kn; SMS 7.8 kn). The dinghy's
+  speed table is identical. Not seen: heeled sailing and turns with this wake, tried by hand. Frame times read 20 to
+  33 ms, as before (not measured side by side).
+
 ## 2026-12-16 Finer wake foam that ages; the boat can be taken by its mast in the menu
 
 - Foam the boats lay has a map of its own (`Environment/WakeFoamMap.cs`, `Resources/WakeFoam.shader`): 12.5 cm texels

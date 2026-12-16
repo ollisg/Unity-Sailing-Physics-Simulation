@@ -54,7 +54,7 @@ Docs: `docs/design-principles.md` (the aims: general physics before a Laser matc
 
 ## Skills
 - Procedures live in `.claude/skills/`: use `boat-tests` (run and compare), `boat-model-change` (change or investigate
-  physics), `boat-add-test` (new check or probe), `boat-add-boat` (add, copy or change a boat), `boat-record-change`
+  physics), `boat-add-test` (new check or probe), `boat-add-boat` (add, copy or change a boat), `boat-check-visuals` (wake and spray in Play), `boat-record-change`
   (changelog, docs, commit) before such work.
 - When a multi-step task that is likely to recur has been confirmed to work (by its output or by the author), add it
   to a skill in the same change, or create `.claude/skills/<name>/SKILL.md`, and say so in the reply. Do not write
