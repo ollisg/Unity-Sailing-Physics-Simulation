@@ -2,6 +2,23 @@
 
 Modelling and benchmark changes, in the order they were made. Repository housekeeping is listed at the end.
 
+## 2026-12-16 Reference polar for the sailing Delft Sysser 1 (offline, nothing in the sim changed)
+
+- The author wanted the yacht to be a real boat with a polar. No real boat has this exact hull and a public polar: the
+  First 40.7 polar (Farr VPP, copyrighted) and ORC certificates are for other hulls and may not be republished, and the
+  Sysser 1 parent (Standfast 43) has none. Author's choice: keep the exact Sysser 1 hull with one sail and predict the polar.
+- `tools/sysser_vpp.py`, a small VPP using none of the sim's force models. Hull, keel and rudder forces are **measured** (Delft
+  tank, Sysser 1 with its standard keel and rudder: upright, and heel 0 to 30° over leeway sweeps, Froude-scaled with ITTC
+  1957 friction; above Fn 0.45 the bare hull's measured rise, **extrapolated**). The righting arm comes from the hull lines.
+  The mainsail's lift and drag table, induced drag and depowering are from the **published** ORC VPP documentation (2025,
+  section 5). The boat is the sim's **assumed** one, and the rest is **chosen** (`docs/boats.md`). Output:
+  `TestResults/sysser_vpp_polar.csv`, 4 to 20 kn.
+- `tools/sysser_polar_compare.py` sets the yacht speed legs beside it. A fresh headless run gives 22 to 99 % of the
+  reference speed, worst upwind (10 kn, 45°: 2.42 against 6.18 kn), with far more leeway and, off the wind, more heel and
+  rudder than predicted (`results-log.md`).
+  With 20 % less effective sail span the reference drops only 2 to 3 % upwind.
+- Not graded, and not a validation: the reference is a prediction. Only the yacht speed legs were rerun.
+
 ## 2026-12-16 Auto-sailor: the sail-side clamp was backwards
 
 - Hike + puts the sailor on the boat's −X side and boom angle + puts the sail on +X (measured in the Editor: sailor bones

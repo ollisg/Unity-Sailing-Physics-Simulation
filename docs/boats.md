@@ -40,7 +40,14 @@ The two boats:
   ILCA's mast, boom and sail copied and scaled 3.0 times (mast 18 m above the deck, boom 8.2 m, cloth 75 m2, mast at 15 % of the length from the bow; 2.3 times, 44 m2 and 20 % until 2026-12-14; the helm is still heavy).
   It has the settings of the ILCA's `HullBuoyancy`, `BoomRig` (rigid mast, no bend; the wing's plate force rescaled to this sail), `FoilForces` and `BoatControls`
   (no sailor: no hiking), and the Delft hull force table (`Resources/HullTables`). **Assumed, not measured:** the masses (hull 2900, keel 3600, mast 250, rudder 60, boom 80, sail 35 kg,
-  2488 kg of fittings, 1.45 m aft so it floats level: 9413 kg, the DSYHS displacement), the rig and its position, the centre of gravity. Menu: free sail, races and three ungraded tests (stability, speed legs, turning; `Tests/YachtTest.cs`; stability 2026-12-14: GM 1.29 m, vanishing at 134 degrees). A second
+  2488 kg of fittings, 1.45 m aft so it floats level: 9413 kg, the DSYHS displacement), the rig and its position, the centre of gravity. Menu: free sail, races and three ungraded tests (stability, speed legs, turning; `Tests/YachtTest.cs`; stability 2026-12-14: GM 1.29 m, vanishing at 134 degrees).
+  **Reference polar** (2026-12-16, author's choice: this exact hull, one sail): no real boat with this hull has a published polar (its parent, the Standfast 43,
+  is only "closely related"), so `tools/sysser_vpp.py` predicts one offline with none of the sim's force models: hull, keel and rudder forces **measured**
+  (the Delft tank's Sysser 1 with its keel and rudder, upright and at heel 0 to 30 degrees over leeway sweeps, Froude-scaled), the righting arm from the hull
+  lines, the mainsail's lift and drag, induced drag and depowering from the **published** ORC VPP method (2025 documentation, section 5), and the same
+  assumed boat (mass, centre of mass, 75.2 m2 main, mast). **Chosen** there: boom height, centre of effort at 0.39 of the luff, side force centre at 0.45 of the
+  draft, windage, leeway cap 15 degrees, heel cap 30 degrees (the tank's). It writes `TestResults/sysser_vpp_polar.csv`; `tools/sysser_polar_compare.py` sets the
+  yacht speed legs beside it. A prediction, not a measured boat: the comparison is not graded (`results-log.md`, 2026-12-16).A second
   boat of the same hull: the towed `Delft Sysser 1` above is left as it was (its tow tests build their own hull).
 
 `BoatIdentity`, on each prefab's root, names its `BoatSettings` and applies the settings that are on.
