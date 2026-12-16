@@ -78,6 +78,17 @@ Findings behind each item are in [`results-log.md`](results-log.md); model chang
   at 17.9 kn and 20°; either change alone gives 77 to 80 %. Which matches the study's day is not known (wind height
   unstated, no sheet angle logged). Not adopted.
 
+## SMS (found 2026-12-16, headless and offline; nothing changed yet)
+
+- The sail force on the boat is capped at 3000 N (`SailCloth.maxBoatForce`, a safety ceiling sized for the dinghy). The
+  wing law at the logged state gives 3630 N (10 kn, 45 degrees), 6330 N (15 kn, 45) and 4260 N (15 kn, 90); the drive
+  capped to 3000 N matches the speed test's log within 3 %. Every SMS speed, heel, turning and hand result so far was
+  made under the cap, including the reference-polar comparison.
+- Auto-trim raises any boat's non-rudder foil 25 % on reaches and 50 % downwind (`BoatControls.AutoTrim`), SMS's keel too.
+- `Windage` keeps the ILCA mast's lengths and diameters (0.06 m) on SMS (0.30 to 0.15 m).
+- The HUD shows the sailor and centreboard lines for SMS.
+- `DsyhsTowTest`'s bare-hull report calls itself independent, but the hull force table it uses is corrected to the tank.
+
 ## Helm
 
 - Weather helm at 14 kn and 12° of heel is 4.3° with the General hull (2026-12-09, after heel stopped tipping the
