@@ -95,6 +95,10 @@ public class FoilForces : MonoBehaviour
     [Tooltip("Share of the centreboard pulled up (0 = fully down). Real sailors raise it about half way downwind.")]
     [Range(0f, MaxBoardUp)] public float boardUp;
     public const float MaxBoardUp = 0.75f;
+    [Tooltip("The main foil is a fixed keel: it cannot be raised (R / F and auto-trim leave it down).")]
+    public bool fixedKeel;
+    /// <summary>How far up the main foil can be pulled (share of its span).</summary>
+    public float MaxRaise => fixedKeel ? 0f : MaxBoardUp;
 
     [Header("Section")]
     [Tooltip("Angle of attack where the foil stalls (degrees).")]
@@ -421,7 +425,7 @@ public class FoilForces : MonoBehaviour
         Transform parent = f.part.parent != null ? f.part.parent : transform;
         Quaternion turn = f.isRudder ? Quaternion.AngleAxis(-rudderAngle, (f.leTop - f.leBottom).normalized) : Quaternion.identity;
 
-        float down = f.isRudder ? 1f : 1f - Mathf.Clamp(boardUp, 0f, MaxBoardUp);   // share of the span left below the hull
+        float down = f.isRudder ? 1f : 1f - Mathf.Clamp(boardUp, 0f, MaxRaise);   // share of the span left below the hull
         Vector3 top = parent.TransformPoint(f.leTop), bot = Vector3.Lerp(top, parent.TransformPoint(f.leBottom), down);
         float span = f.span * down;
         Vector3 spanDir = (top - bot).normalized;                       // pointing up the foil
@@ -633,7 +637,7 @@ public class FoilForces : MonoBehaviour
     {
         foreach (var f in foils)
             if (f != null && f.ready && !f.isRudder)
-                f.part.localPosition = f.basePos + (f.leTop - f.leBottom) * Mathf.Clamp(boardUp, 0f, MaxBoardUp);
+                f.part.localPosition = f.basePos + (f.leTop - f.leBottom) * Mathf.Clamp(boardUp, 0f, MaxRaise);
     }
 
     void UpdateRudderPose()

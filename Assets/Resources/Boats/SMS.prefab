@@ -855,6 +855,7 @@ MonoBehaviour:
     drag: {x: 0, y: 0, z: 0}
   rudderAngle: 0
   boardUp: 0
+  fixedKeel: 1
   stallAngle: 14
   sectionStall: 1
   sectionMaxLift: 1.1

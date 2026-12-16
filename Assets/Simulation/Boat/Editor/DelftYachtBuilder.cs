@@ -114,7 +114,7 @@ public static class DelftYachtBuilder
             new FoilForces.Foil { name = "Keel", part = keel, endPlate = 1.6f },
             new FoilForces.Foil { name = "Rudder", part = rudder, isRudder = true, endPlate = 1.3f },
         };
-        foils.rudderAngle = 0f; foils.boardUp = 0f;
+        foils.rudderAngle = 0f; foils.boardUp = 0f; foils.fixedKeel = true;
 
         var mass = root.AddComponent<BoatMassModel>();
         float fittings = TotalMass - HullMass - KeelMass - MastMass - RudderMass - BoomMass - SailMass;

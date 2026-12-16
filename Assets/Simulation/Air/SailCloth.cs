@@ -101,7 +101,7 @@ public class SailCloth : MonoBehaviour
     public bool applyToBoat = true;
     [Tooltip("Scales the force on the boat (1 = as computed).")]
     [Min(0f)] public float boatForceScale = 1f;
-    [Tooltip("Safety ceiling for the force on the boat (N).")]
+    [Tooltip("Safety ceiling for the force on the boat (N) with the ILCA's 8.35 m² sail; it grows with the sail's area.")]
     [Min(10f)] public float maxBoatForce = 3000f;
     [Tooltip("Flow this close to the sail's surface (sine of the angle) counts as luffing: the air runs along the cloth instead of pushing it.")]
     [Range(0.02f, 0.4f)] public float luffSinAngle = 0.12f;
@@ -868,7 +868,9 @@ public class SailCloth : MonoBehaviour
         // with the wing model on, the force on the boat comes from there; the cloth below it is then only the picture
         bool wing = _rig != null && _rig.WingActive;
         Vector3 fW = wing ? _rig.WingForce : _root.TransformDirection(totalR);
-        if (fW.magnitude > maxBoatForce) fW = fW.normalized * maxBoatForce;
+        // until 2026-12-16 the ILCA's ceiling held for every boat and cut SMS's force by half in 15 kn
+        float ceiling = maxBoatForce * Mathf.Max(1f, _rig != null ? _rig.sailArea / BoomRig.ClothArea : 1f);
+        if (fW.magnitude > ceiling) fW = fW.normalized * ceiling;
         sailForce = fW;
         if (_hullB == null && _rb != null) _hullB = _rb.GetComponent<HullBuoyancy>();
         if (_hullB != null) { driveForce = Vector3.Dot(fW, _hullB.HullForward); sideForce = Vector3.Dot(fW, _hullB.HullSide); }
