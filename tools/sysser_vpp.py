@@ -16,7 +16,7 @@ What is what (the author's rule: say what is measured, published, assumed or cho
   factor, induced drag CL^2 A / (pi heff^2) with the effective span factor easing from 1.45 at 20 deg to 0.80 at 80 deg
   of apparent wind, depowering by flat (lift x flat, down to 0.53) and reef (area x reef^2, centre of effort height
   x reef). Read from the document; its own fine print (twist function, cd multiplier, blanketing) is left out.
-- The boat (shared with the sim's 'Delft Sysser 1 Sailing', ASSUMED there, see docs/boats.md): 9413 kg, centre of mass
+- The boat (shared with the sim's 'SMS', ASSUMED there, see docs/boats.md): 9413 kg, centre of mass
   0.22 m below the water, one 75.2 m2 mainsail, mast 18 m above the deck, boom 8.2 m. Wind the same at every height
   (as the sim). No crew weight, flat water.
 - CHOSEN here: boom 2.3 m above the deck, centre of effort 0.39 of the luff above the boom (ORC's main formula),

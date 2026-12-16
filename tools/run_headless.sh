@@ -1,7 +1,7 @@
 #!/bin/bash
 # Runs one boat test in the built player, with no window (docs/test-suite.md). Build the player first in Unity:
 # Tools > Boat > Tests > Build Headless Player (again after any change under Assets/).
-#   tools/run_headless.sh YachtSpeed "Delft Sysser 1 Sailing"
+#   tools/run_headless.sh YachtSpeed SMS
 #   tools/run_headless.sh RunAll            (no boat given: the scene's ILCA 7)
 # Anything after the boat goes to the player: -frames 3 (drawn frames per physics step), -interpolation off.
 root="$(cd "$(dirname "$0")/.." && pwd)"

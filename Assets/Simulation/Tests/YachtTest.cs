@@ -220,7 +220,7 @@ public class YachtTest : MonoBehaviour
         _cloth = GetComponentInChildren<SailCloth>(true); _foils = GetComponent<FoilForces>(); _weather = WeatherController.Instance;
         _hydro = GetComponent<HullHydrodynamics>(); _controls = GetComponent<BoatControls>();
         var dir = ProjectPaths.Results; Directory.CreateDirectory(dir);
-        string stem = _turning ? "yacht_turning" : "yacht_speed";
+        string stem = _turning ? "yacht_turning" : ProjectPaths.Argument("-hand") != null ? "yacht_hand" : "yacht_speed";
         var rep = new StringBuilder((_turning ? "YACHT TURNING  " : "YACHT SPEED  ") + System.DateTime.Now.ToString("yyyy-MM-dd HH:mm") + "   (ungraded, nothing here is a reference)\n");
         if (_rig == null || _cloth == null || _foils == null || _weather == null || _hull == null)
         {
@@ -246,7 +246,7 @@ public class YachtTest : MonoBehaviour
         var sailor = new AutoSailor();
         Vector3 from = Vector3.forward;
 
-        if (!_turning)
+        if (!_turning && ProjectPaths.Argument("-hand") == null)
         {
             csv.AppendLine("wind_kn,twa_deg,speed_kn,vmg_kn,heel_lee_deg,leeway_deg,sheet_deg,rudder_deg,drive_N,resistance_N,awa_deg");
             series.AppendLine("wind_kn,twa_deg,t,speed_kn,heading_to_wind_deg,track_to_wind_deg,leeway_deg,awa_deg,heel_lee_deg,rudder_deg,sheet_deg,drive_N,resistance_N");
@@ -314,6 +314,10 @@ public class YachtTest : MonoBehaviour
                 csv.AppendLine(string.Join(",", F(leg.wind, "F0"), F(leg.twa, "F0"), F(speed.Mean), F(vmg.Mean), F(heelS.Mean, "F1"), F(leeS.Mean, "F1"), F(sheetS.Mean, "F1"),
                                            F(rudS.Mean, "F1"), F(driveS.Mean, "F0"), F(resS.Mean, "F0"), F(awaS.Mean, "F0")));
             }
+        }
+        else if (ProjectPaths.Argument("-hand") != null)
+        {
+            yield return HandRuns(rep, csv);
         }
         else
         {
@@ -386,7 +390,7 @@ public class YachtTest : MonoBehaviour
         rep.AppendLine("   Not graded: no measured speed or turning data for this boat; its hull force table is the tank's and CFD (docs/openfoam-method.md), the rig and masses are assumed (docs/boats.md).");
         File.WriteAllText(Path.Combine(dir, stem + "_report.txt"), rep.ToString());
         File.WriteAllText(Path.Combine(dir, stem + ".csv"), csv.ToString());
-        File.WriteAllText(Path.Combine(dir, stem + "_series.csv"), series.ToString());
+        if (series.Length > 0) File.WriteAllText(Path.Combine(dir, stem + "_series.csv"), series.ToString());
         Debug.Log(rep.ToString());
         _foils.rudderAngle = oldRudder; _rig.sheetMaxAngle = oldSheet; _rig.wing.flat = oldFlat; _rig.wing.twist = oldTwist; _foils.boardUp = oldBoard;
         if (_controls != null) _controls.enabled = _origControls;
@@ -395,6 +399,65 @@ public class YachtTest : MonoBehaviour
         if (sea != null) sea.forceFlatSea = oldFlatSea;
         LetPause();
         Stage = ""; Done = true;
+    }
+
+    // Diagnostic (headless "-hand yes" with YachtSpeed): the boat sailed as by the keys (BoatControls.HandStep: the rudder with
+    // its stall limit, auto-trim), from rest or moving, a beam reach to start; "steered" presses A / D as a person holding the reach would.
+    // Writes to yacht_hand_report.txt and yacht_hand.csv. Added 2026-12-16: the other tests start moving and steer with their own helm.
+    IEnumerator HandRuns(StringBuilder rep, StringBuilder csv)
+    {
+        csv.AppendLine("wind_kn,case,t,speed_kn,forward_kn,leeway_deg,twa_deg,yaw_rate_deg_s,heel_deg,rudder_deg,rudder_attack_deg,keel_attack_deg,sheet_deg,boom_deg,flat");
+        rep.AppendLine("   wind  case                      speed 10/20/40 s kn    twa 10/20/40 s°     max leeway°  mean rudder°  mean |rudder attack|°");
+        float[] winds = { 8f, 12f, 16f };
+        var cases = new (string name, float start, float sheet, float key)[]
+        {
+            ("rest sheet0 no key", 0f, 0f, 0f), ("rest sheet0 A", 0f, 0f, -1f), ("rest sheet45 no key", 0f, 45f, 0f), ("rest sheet45 A", 0f, 45f, -1f),
+            ("moving sheet0 no key", 0.45f, 0f, 0f), ("moving sheet0 A", 0.45f, 0f, -1f), ("moving sheet40 no key", 0.45f, 40f, 0f), ("moving sheet40 D", 0.45f, 40f, 1f),
+            ("rest sheet45 steered", 0f, 45f, 2f), ("moving sheet40 steered", 0.45f, 40f, 2f),
+        };
+        _controls.autoTrim = true;
+        foreach (float kn in winds)
+            foreach (var c in cases)
+            {
+                float tws = kn * Knot;
+                Vector3 now = Flat(_hull.HullForward).normalized;
+                Vector3 from = Quaternion.AngleAxis(90f, Vector3.up) * now;
+                _weather.SetWind(tws, Mathf.Atan2(-from.z, -from.x) * Mathf.Rad2Deg);
+                _foils.rudderAngle = 0f; _rig.wing.flat = 1f; _rig.wing.twist = 0f; _foils.boardUp = 0f;
+                _rig.sheetMaxAngle = c.sheet;
+                PutOnCourse(Quaternion.AngleAxis(-90f, Vector3.up) * from, c.start * tws);
+                Stage = $"hand: {kn:F0} kn, {c.name}";
+                float t0 = Time.fixedTime, maxLee = 0f; int n = 0; float sumRud = 0f, sumAtt = 0f;
+                float lastTwa = 90f, offSum = 0f;
+                float[] sp = new float[3], tw = new float[3]; float[] at = { 10f, 20f, 40f }; int k = 0, step = 0;
+                while (Time.fixedTime - t0 < 40f)
+                {
+                    yield return new WaitForFixedUpdate();
+                    float dt = Time.fixedDeltaTime, t = Time.fixedTime - t0;
+                    float key = c.key;
+                    if (key == 2f)   // as a person steers: A / D to hold a beam reach, watching how fast the bow swings
+                    {
+                        float a = Vector3.Angle(Flat(_hull.HullForward), from), ahead = a + 1.5f * (a - lastTwa) / dt;
+                        lastTwa = a; key = ahead < 85f ? -1f : ahead > 95f ? 1f : 0f;
+                        if (t > 15f) offSum += Mathf.Abs(a - 90f) * dt / 25f;
+                    }
+                    _controls.HandStep(key, dt);
+                    Vector3 f = Flat(_hull.HullForward).normalized, v = Flat(_rb.linearVelocity);
+                    float speed = v.magnitude / Knot, fwd = Vector3.Dot(v, f) / Knot;
+                    float leeway = v.magnitude > 0.2f ? Vector3.Angle(f, v) : 0f;
+                    float twa = Vector3.Angle(f, from);
+                    FoilForces.Foil keel = null, rud = null;
+                    foreach (var fo in _foils.foils) if (fo.isRudder) rud = fo; else keel = fo;
+                    maxLee = Mathf.Max(maxLee, leeway);
+                    sumRud += _foils.rudderAngle; sumAtt += Mathf.Abs(rud.angleOfAttackDeg); n++;
+                    if (k < 3 && t >= at[k] - 0.02f) { sp[k] = speed; tw[k] = twa; k++; }
+                    if (step++ % 25 == 0)
+                        csv.AppendLine(string.Join(",", F(kn, "F0"), c.name, F(t, "F1"), F(speed), F(fwd), F(leeway, "F0"), F(twa, "F0"), F(_rb.angularVelocity.y * Mathf.Rad2Deg, "F1"),
+                                                   F(_hull.HeelDeg, "F1"), F(_foils.rudderAngle, "F1"), F(rud.angleOfAttackDeg, "F0"), F(keel.angleOfAttackDeg, "F0"),
+                                                   F(_rig.sheetMaxAngle, "F0"), F(_rig.Angle * Mathf.Rad2Deg, "F0"), F(_rig.wing.flat)));
+                }
+                rep.AppendLine($"   {kn,4:F0}  {c.name,-24} {sp[0],5:F2} {sp[1],5:F2} {sp[2],5:F2}   {tw[0],5:F0} {tw[1],4:F0} {tw[2],4:F0}   {maxLee,8:F0}   {sumRud / n,10:F1}   {sumAtt / n,14:F0}{(c.key == 2f ? $"   off course after 15 s {offSum:F0}°" : "")}");
+            }
     }
 
     // a speed to start a leg at, near what the boat should do, so the keel works from the first second (kn)

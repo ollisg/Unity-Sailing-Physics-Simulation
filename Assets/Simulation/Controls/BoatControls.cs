@@ -303,6 +303,15 @@ public class BoatControls : MonoBehaviour
         return best;
     }
 
+    /// <summary>One physics step of hand sailing with the rudder key held (+1 = D, -1 = A, 0 = none): the rudder as the keys
+    /// move it, with its stall limit, and the auto-trim. For test runs that switch these controls off.</summary>
+    public void HandStep(float rudderInput, float dt)
+    {
+        if (_foils == null) _foils = GetComponent<FoilForces>();
+        if (_foils != null) MoveRudder(rudderInput, dt);
+        if (autoTrim) AutoTrim(dt);
+    }
+
     void MoveRudder(float input, float dt)
     {
         float r = _foils.rudderAngle, side = input > 0f ? 1f : input < 0f ? -1f : 0f;

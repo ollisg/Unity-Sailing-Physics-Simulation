@@ -24,6 +24,17 @@ Pitfalls met: the copy tool once warned about unapplied changes on the scene's `
 reference (`HullBuoyancy.waves`, a scene object); `BoatAssetsSetup.Unapplied` now leaves such references out (that
 fix compiled; a copy after it was not made).
 
+## Rename or vary a boat that a script builds (run 2026-12-16, SMS)
+
+- SMS comes from `Boat/Editor/DelftYachtBuilder.cs` (`Tools > Boat > Boats > Build SMS`): change its constants, not the
+  prefab. To rename: change `Name`, `displayName` and the menu item, `git rm` the old files, build, and update `-boat`
+  uses in `tools/` and `docs/`.
+- To compare designs, add a temporary menu item that sets the constants (made `static`) and calls `Build()` once per
+  variant under its own name, build the headless player once, run each boat (they share report files: copy each out),
+  then delete the variants and the temporary code.
+- Sailing by hand headless: `tools/run_headless.sh YachtSpeed SMS -hand yes` (`yacht_hand_report.txt`), from rest and
+  under way. The speed and turning tests start moving and do not show a boat that cannot get going.
+
 ## Change what a boat offers
 
 - Tests: the asset's Tests list (`BoatTest`); a new run needs the `boat-add-test` skill (step A7).

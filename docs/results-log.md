@@ -5,6 +5,22 @@ headings). How each test works is in [`test-suite.md`](test-suite.md); the curre
 changes are in [`../CHANGELOG.md`](../CHANGELOG.md). Newest entries are not always last: each section keeps the order
 it had. File names are the ones of the time (outputs were in `BuoyancyTests/` until 2026-12-08, now `TestResults/`).
 
+## SMS could not be sailed by hand (2026-12-16, headless, `-hand yes`)
+
+Beam reach to start, A / D pressed as a person holding it would; degrees off the reach, mean from 15 to 40 s. Sheet 45°.
+
+| variant (mast from bow, rudder span, rig scale) | from rest, 8 / 12 / 16 kn | under way |
+|---|---|---|
+| 15 %, standard, 3.0 (before) | 67 / 65 / 47 | 2 to 3 |
+| 5 %, standard, 3.0 | 47 / 57 / 40 | 2 to 5 |
+| 15 %, × 2.3, 3.0 | 36 / 34 / 36 | 4 to 5 |
+| 5 %, × 2.3, 3.0 (SMS now) | 9 / 4 / 7 | 5 |
+| 2 %, × 2.3, 3.0 | 5 / 4 / 5 | 5 |
+| 5 %, × 2.3, 2.6 | 5 / 4 / 4 | 5 |
+
+Sheeted hard in from rest the boat slides sideways in every variant (no drive on a beam reach: expected). Full A or D held
+from rest does not steer it in any: the blades have no flow yet.
+
 ## Keel carry-over span (2026-12-16, headless)
 
 The yacht's leeway drag gap (entry below) was the keel's carried-over lift charged on the keel's own span. With it on a span

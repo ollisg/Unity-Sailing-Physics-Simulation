@@ -34,20 +34,24 @@ The two boats:
   child, and the tank's runs are Froude-scaled to it. Scale the prefab and the tows follow; swap its picture for another
   hull and they still tow Sysser 1. The 1.6 m tank model runs only from `Tools > Boat > Tests`.
 
-- **Delft Sysser 1 (sailing)** (`Delft Sysser 1 Sailing.prefab`, 2026-12-12): a first sailing version of the same hull, built by `Tools > Boat > Boats > Build
-  Delft Sysser 1 Sailing` (`Boat/Editor/DelftYachtBuilder.cs`; it rewrites the prefab, the settings asset and the two blade meshes each time) from parts that
-  exist: the Delft hull (the DSYHS OBJ x 6.25, the water's hull and the picture), the series' standard keel and rudder as lofted blades (`FoilForces`), and the
-  ILCA's mast, boom and sail copied and scaled 3.0 times (mast 18 m above the deck, boom 8.2 m, cloth 75 m2, mast at 15 % of the length from the bow; 2.3 times, 44 m2 and 20 % until 2026-12-14; the helm is still heavy).
+- **SMS** (`SMS.prefab`; "Delft Sysser 1 (sailing)" from 2026-12-12 until renamed 2026-12-16): a sailing version of the same hull, built by `Tools > Boat > Boats > Build
+  SMS` (`Boat/Editor/DelftYachtBuilder.cs`; it rewrites the prefab, the settings asset and the two blade meshes each time) from parts that
+  exist: the Delft hull (the DSYHS OBJ x 6.25, the water's hull and the picture), the series' standard keel and a rudder 2.3 times as deep as the series' as lofted blades (`FoilForces`), and the
+  ILCA's mast, boom and sail copied and scaled 3.0 times (mast 18 m above the deck, boom 8.2 m, cloth 75 m2, mast at 5 % of the length from the bow, sheet starting eased to 45 degrees; 2.3 times, 44 m2 and 20 % until 2026-12-14, mast at 15 % and the standard rudder until 2026-12-16, when it could not be got going by hand).
   It has the settings of the ILCA's `HullBuoyancy`, `BoomRig` (rigid mast, no bend; the wing's plate force rescaled to this sail), `FoilForces` and `BoatControls`
   (no sailor: no hiking), and the Delft hull force table (`Resources/HullTables`). **Assumed, not measured:** the masses (hull 2900, keel 3600, mast 250, rudder 60, boom 80, sail 35 kg,
-  2488 kg of fittings, 1.45 m aft so it floats level: 9413 kg, the DSYHS displacement), the rig and its position, the centre of gravity. Menu: free sail, races and three ungraded tests (stability, speed legs, turning; `Tests/YachtTest.cs`; stability 2026-12-14: GM 1.29 m, vanishing at 134 degrees).
+  2488 kg of fittings, aft so it floats level: 9413 kg, the DSYHS displacement), the rig and its position, the centre of gravity. Menu: free sail, races and three ungraded tests (stability, speed legs, turning; `Tests/YachtTest.cs`; stability 2026-12-14: GM 1.29 m, vanishing at 134 degrees).
   **Reference polar** (2026-12-16, author's choice: this exact hull, one sail): no real boat with this hull has a published polar (its parent, the Standfast 43,
   is only "closely related"), so `tools/sysser_vpp.py` predicts one offline with none of the sim's force models: hull, keel and rudder forces **measured**
   (the Delft tank's Sysser 1 with its keel and rudder, upright and at heel 0 to 30 degrees over leeway sweeps, Froude-scaled), the righting arm from the hull
   lines, the mainsail's lift and drag, induced drag and depowering from the **published** ORC VPP method (2025 documentation, section 5), and the same
   assumed boat (mass, centre of mass, 75.2 m2 main, mast). **Chosen** there: boom height, centre of effort at 0.39 of the luff, side force centre at 0.45 of the
   draft, windage, leeway cap 15 degrees, heel cap 30 degrees (the tank's). It writes `TestResults/sysser_vpp_polar.csv`; `tools/sysser_polar_compare.py` sets the
-  yacht speed legs beside it. A prediction, not a measured boat: the comparison is not graded (`results-log.md`, 2026-12-16). With the yacht test's steady helm (yaw damping 3, steering by heading, 2026-12-16) the sim makes 79 to 99 % of it, 83 to 99 % with the keel's carry-over span (same day).A second
+  yacht speed legs beside it. A prediction, not a measured boat: the comparison is not graded (`results-log.md`, 2026-12-16). With the yacht test's steady helm (yaw damping 3, steering by heading, 2026-12-16) the sim makes 79 to 99 % of it, 83 to 99 % with the keel's carry-over span, and 84 to 100 % as SMS (all 2026-12-16; the reference
+  keeps the series' standard rudder).
+  **By hand** (headless `-hand yes`, 2026-12-16): under way it holds a beam reach within a few degrees. From rest, steered with A / D and
+  the sheet at 45 degrees, it gets going (within 4 to 9 degrees of the reach after 15 s); sheeted hard in from rest it only slides sideways,
+  and with the helm let go it rounds up to a close reach. A second
   boat of the same hull: the towed `Delft Sysser 1` above is left as it was (its tow tests build their own hull).
 
 `BoatIdentity`, on each prefab's root, names its `BoatSettings` and applies the settings that are on.
