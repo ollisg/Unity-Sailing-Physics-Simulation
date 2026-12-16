@@ -2,6 +2,39 @@
 
 Modelling and benchmark changes, in the order they were made. Repository housekeeping is listed at the end.
 
+## 2026-12-16 Visual wake, spray and air under the foam (picture only, not physics)
+
+Ideas taken from the MIT-licensed Sierra Water demo (patch.gg/rehan/sierra-water), written anew here (author's request: port and be
+ready to revert; one commit, `git revert` takes it all out). No force reads any of it: headless hydrostatics 91.9 %, sail aero
+94.1 %, hydrodynamics 87.7 %, speed 97.8 %, with every report and CSV equal to the previous commit apart from timestamps
+(headless runs before the two fixes below, which touch only the picture).
+
+- Hull waves, new model `Linear` (`GerstnerWaveController.hullWaveModel`; `Simple` = the old one, the switch). The map now solves
+  d²η/dt² = −ω²(k)(η + head) under the hull's pressure head: Kelvin's wave pattern comes out of it, it is not drawn. ω² = g k tanh(kh)
+  from a 7-scale Laplacian (hops 1, 2, 5, 8, 13, 21, 34 texels) whose weights are fitted by `tools/fit_hull_wave_stencil.py`
+  (phase speed within about 5 % of g/k for waves 3 to 126 texels long, fitted; the error is mostly direction). Longer waves
+  run at the stencil's long-wave limit (10.7 m/s on the scene's 0.625 m texels). Waves die over `linearWaveLifetime` (15 s, chosen). Map: R height, G vertical speed,
+  B head, A depth.
+- The head comes from the hull itself: `HullWakeSource` cuts the physics hull at its resting waterline with `ThinShipHull`'s
+  cut (32 stations, 12 rows; read-only accessors added) and weights each row by e^{k₀z}, k₀ = g/U² (thin-ship theory). Blobs
+  are at least 1.5 texels wide (chosen), so on the scene's 0.625 m texels the hull's beam is not resolved. `HullBuoyancy.wakeScale`
+  (1 = theory, 0 = off). Wave steps take the hull's position at their own time (no 50 Hz / 60 Hz jitter).
+- Depth (`hullWaveDepth`): with a Seabed each scale's ω² is scaled by tanh(kh). Dry land is a wall; waves lose 5 % per step
+  in very shallow water (chosen).
+- Air under the surface (`airLayer`): the foam map's G channel holds air under the surface. It rises into the surface foam
+  over `airRiseTime` (1 s, assumed) and is drawn as a pale cloud (`airLook`, material colour `Air Under Surface Color`).
+  `hullAirShare` (0.5, chosen) of the hull's foam goes under the surface first. With the Linear model, breaking foam from the
+  hull waves is laid only on crests clear of the hull.
+- Spray (`HullSpray`, added at Start when `HullBuoyancy.spray` is on, never in a headless player): drops leave the
+  waterline where the hull closes on the water faster than 0.8 m/s (chosen), at twice that speed (assumed) and 35° up (assumed),
+  then fly under gravity and drag. Light: on flat water at 5 to 8 kn about 10 drops in the air at once.
+- Fixes during the Editor check: `tanh` on Metal returned NaN for large arguments and one NaN filled the whole map (argument now
+  capped at 10, NaN texels reset). The wake source read the keel row as the waterline (cut rows run up from the keel), which gave
+  no spray at all.
+- Cost: not measurable in the Editor at 34 fps (CPU bound; GPU 9.5 to 9.8 ms in every scenario). `docs/performance.md`.
+- `Tools > Boat > Save Hull Wave Map (diagnostic)`: picture of the map with the 19.47° Kelvin lines, plus heights and bad texels
+  in the Console.
+
 ## 2026-12-15 ILCA hull table from the GPU solver (in the sim)
 
 - `tools/matrix_gpu_flow.py`: 18 whole-hull runs, 5 to 7 kn, heel 0 and 15°, leeway 0 to 8°. `tools/make_ilca_gpu_table.py`

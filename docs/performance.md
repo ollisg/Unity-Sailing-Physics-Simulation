@@ -73,6 +73,23 @@ What helps, without changing the look:
 - Hide the Scene view tab during Play (about 1.5 ms per frame) and do not keep the Ocean object selected (its Inspector repaints every frame).
 - Fewer `WaterClipmap` rings or cells would cut the tessellated draws, but changes the far water (not measured).
 
+## Visual wake, air layer and spray (2026-12-16)
+
+Measured in the Editor, in Play, Game view and Scene view both visible, PerfProbe Editor route, 10 s per scenario, uncapped. The
+boat sails slowly in the probe's sea (1.1 to 1.7 kn), so the wake is small. The Editor was CPU bound (main thread 26 to 27 ms) and
+the differences are within run-to-run noise:
+
+| Scenario | Frame | GPU per frame |
+|---|---|---|
+| baseline (Linear waves, air layer, spray) | 29.0 ms | 9.5 ms |
+| hull waves Simple (before 2026-12-16) | 30.2 ms | 9.8 ms |
+| hull waves off | 29.8 ms | 9.6 ms |
+| air layer off | 30.0 ms | 9.6 ms |
+| spray off | 30.3 ms | 9.5 ms |
+
+The Linear step reads 4 neighbours for each of 7 scales plus the centre per texel (29 reads against the Simple model's 5) on a
+128² map, 60 times a second, plus one pass that draws the hull's head. Not measured in a player.
+
 ## Result
 
 The player measurements of 2026-12-02. Same scene, same autopilot, development player (Mono, not IL2CPP). Before = the code

@@ -5,6 +5,13 @@ headings). How each test works is in [`test-suite.md`](test-suite.md); the curre
 changes are in [`../CHANGELOG.md`](../CHANGELOG.md). Newest entries are not always last: each section keeps the order
 it had. File names are the ones of the time (outputs were in `BuoyancyTests/` until 2026-12-08, now `TestResults/`).
 
+## Visual wake check (2026-12-16, Editor)
+
+Speed test in the Editor, `Tools > Boat > Save Hull Wave Map`. 4.8 kn upwind: height −5.8 to +2.9 cm, head up to 3.2 cm.
+8.3 kn reach: −6.0 to +3.6 cm, a clean V with transverse and diverging waves whose edges lie on the 19.47° lines. No bad texels
+after the NaN fix (before it the whole map sat at the −60 cm clamp). Spray: about 10 drops in the air at 4.8 kn upwind, none
+on a run (the closing speed stays under 0.8 m/s). Headless suite and speed test unchanged (`CHANGELOG.md`).
+
 ## ILCA hull table: GPU solver against OpenFOAM (2026-12-15, headless)
 
 With `ILCA7_hull_gpu.csv` in place of `ILCA7_hull_cfd.csv`: speed 95.0 % (16/17) against 97.8 % (17/17). Upwind 6 / 9 / 12 / 15 kn

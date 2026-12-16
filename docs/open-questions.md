@@ -109,6 +109,14 @@ Findings behind each item are in [`results-log.md`](results-log.md); model chang
   the shore, cause not found). Open-sea waves run up to the beach.
 - The hull's own wave-making and the foils assume deep water; grounding stiffness and friction are chosen, not measured.
 
+## Visual wake and spray (2026-12-16, picture only)
+
+- The scene's foam and wave map is 128 texels over 80 m (0.625 m): a 5 kn hull wave (4 m long) gets about 6 texels and the
+  hull's beam less than two. A finer map costs GPU time not measured yet.
+- Spray rates, jet speed and angle are not compared with anything; spray in waves at speed not looked at.
+- The wave picture is linear: no breaking bow wave, no wave from the hull's heave and pitch, no wake on the CPU water the
+  physics samples (by design: picture only).
+
 ## General hull model
 
 - Trim: with thin-ship sinkage and trim the bow comes up about 1° too early at 5 to 7 kn (right at 9 kn); resistance is
