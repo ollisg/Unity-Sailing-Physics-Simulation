@@ -2,6 +2,22 @@
 
 Modelling and benchmark changes, in the order they were made. Repository housekeeping is listed at the end.
 
+## 2026-12-16 Yacht test helm: steady instead of weaving (yacht speed legs only)
+
+- The yacht speed legs' helm used the dinghy's yaw damping (0.5° of rudder per °/s) and held the course over the ground.
+  A new per-second log (`TestResults/yacht_speed_series.csv`) shows the 9.4 t boat weaving 40° to 130° of heading on most
+  legs. Upwind it passed head to wind and luffed. Holding the track against leeway made it point higher, slow down and
+  slide more.
+- New defaults, **chosen after seeing that**: `YachtTest.yawDamping` 3 and `steerByHeading` on. The heading now stays
+  within ±6° and the speed within 0.1 kn. Headless options for diagnosis: `-steer ground|water`, `-yawdamping`,
+  `-startspeed` (share of the wind speed), `-heellimit`.
+- Against the reference polar the sim now makes 79 to 99 % (was 22 to 99 %): 10 kn 45° 5.53 kn (was 2.42), 15 kn 45°
+  5.42 (was 1.50), reaches and runs 93 to 99 %. Left upwind: the keel's leeway drag (carry-over lift with the keel's own
+  aspect ratio, 1.9 to 2.8 times the tank's), sail drive 5 to 15 % low, and in 15 kn half the reference's heel. Not fixed
+  (`results-log.md`).
+- Only the yacht speed legs were rerun. The ILCA's tests use their own sailor and the yacht tests are not graded, so no
+  grade changes. The turning test keeps its own helm.
+
 ## 2026-12-16 Reference polar for the sailing Delft Sysser 1 (offline, nothing in the sim changed)
 
 - The author wanted the yacht to be a real boat with a polar. No real boat has this exact hull and a public polar: the

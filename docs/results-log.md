@@ -5,6 +5,49 @@ headings). How each test works is in [`test-suite.md`](test-suite.md); the curre
 changes are in [`../CHANGELOG.md`](../CHANGELOG.md). Newest entries are not always last: each section keeps the order
 it had. File names are the ones of the time (outputs were in `BuoyancyTests/` until 2026-12-08, now `TestResults/`).
 
+## Yacht speed gap traced: the test's helm (2026-12-16, headless)
+
+The gap in the entry below was mostly the yacht test's automatic helm, not the physics. A per-second log of each leg
+(`yacht_speed_series.csv`, new) showed the 9.4 t boat weaving instead of sailing a course. Over the 30 s average the heading
+swung 10° to 54° on the 10 kn 45° leg, passing head to wind with the sail luffing and drive at −144 N, and 36° to 168° on
+the 150° leg with the rudder at its 30° limit. The causes were the dinghy helm's yaw damping (0.5° of rudder per °/s) and
+holding the course over the ground: with leeway, the helm pointed higher, slowed, slid more and pointed higher still.
+
+Diagnostic runs (headless options `-steer`, `-yawdamping`, `-startspeed`, `-heellimit`; sim kn at 10 kn 45° / 15 kn 45° / 10 kn 150°):
+
+| helm | 10 kn 45° | 15 kn 45° | 10 kn 150° |
+|---|---|---|---|
+| course over the ground, damping 0.5 (before) | 2.42 | 1.50 | 3.52 |
+| same, started at 0.62 of the wind speed | 2.44 | 1.86 | 4.16 |
+| heading, damping 0.5 | 3.88 | 4.39 | 4.64 |
+| course over the ground, damping 3 | 4.06 | 4.62 | 5.15 |
+| heading, damping 3 (new default) | 5.53 | 5.42 | 5.11 |
+| reference (`sysser_vpp.py`) | 6.18 | 6.85 | 5.21 |
+
+With the new helm the heading stays within ±6° and the speed within 0.1 kn. Against the reference the sim now makes:
+
+| wind kn | TWA | sim kn | reference kn | sim / ref | heel sim / ref | leeway sim / ref |
+|---|---|---|---|---|---|---|
+| 10 | 45 | 5.53 | 6.18 | 89 % | 14.1 / 17.0 | 2.7 / 3.7 |
+| 10 | 60 | 6.42 | 6.75 | 95 % | 13.0 / 15.1 | 1.7 / 2.7 |
+| 10 | 90 | 6.88 | 6.97 | 99 % | 8.0 / 8.5 | 0.7 / 1.3 |
+| 10 | 120 | 6.11 | 6.40 | 95 % | 3.6 / 3.2 | 0.8 / 0.6 |
+| 10 | 150 | 5.11 | 5.21 | 98 % | 2.6 / 0.9 | 0.9 / 0.3 |
+| 15 | 45 | 5.42 | 6.85 | 79 % | 14.0 / 27.8 | 2.8 / 5.6 |
+| 15 | 90 | 7.31 | 7.84 | 93 % | 9.2 / 14.6 | 0.6 / 1.7 |
+| 15 | 135 | 7.14 | 7.25 | 98 % | 4.3 / 3.6 | 0.2 / 0.5 |
+
+What is left, upwind (not fixed):
+- Leeway drag. The sim's keel multiplies its lift by the hull carry-over 1 + 1.8 T / b (2.05 on this yacht, about 1.24 on
+  the ILCA) and takes the induced drag of that lift on the keel's own aspect ratio, 1.04 (`FoilForces.Blend`). In the tow
+  report (2026-12-12) drag per side force squared is 2.8 times the tank's at 1.98 m/s and 1.9 times at 3.47 m/s, upright.
+  The tank's figure implies an effective span of about 2.8 m, 1.3 times the total draft. Put into the reference, 2 to 2.8
+  times its leeway drag costs 4 to 7 % upwind.
+- Sail drive. Offline, the sim's trimmed wing law (`tools/fit_sail_wing.py`) gives 5 to 15 % less drive than the
+  reference's ORC coefficients at the same apparent wind angle, and about the same side force.
+- 15 kn upwind: the sim heels 14° at full power, the reference 28°. With the depowering limit at 28° (`-heellimit 28`) every
+  number was the same, so the limit is not the cause. Not traced.
+
 ## Sailing Delft Sysser 1 against its reference polar (2026-12-16, headless and offline)
 
 Reference: `tools/sysser_vpp.py` (Delft tank forces for this hull, ORC's published mainsail method; `docs/boats.md`). Sim:
