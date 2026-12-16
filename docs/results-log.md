@@ -5,6 +5,32 @@ headings). How each test works is in [`test-suite.md`](test-suite.md); the curre
 changes are in [`../CHANGELOG.md`](../CHANGELOG.md). Newest entries are not always last: each section keeps the order
 it had. File names are the ones of the time (outputs were in `BuoyancyTests/` until 2026-12-08, now `TestResults/`).
 
+## Sailing Delft Sysser 1 against its reference polar (2026-12-16, headless and offline)
+
+Reference: `tools/sysser_vpp.py` (Delft tank forces for this hull, ORC's published mainsail method; `docs/boats.md`). Sim:
+`tools/run_headless.sh YachtSpeed "Delft Sysser 1 Sailing"` on a fresh player (flat water, General hull with the Delft table).
+
+| wind kn | TWA | sim kn | reference kn | sim / ref | heel sim / ref | leeway sim / ref |
+|---|---|---|---|---|---|---|
+| 10 | 45 | 2.42 | 6.18 | 39 % | 10.2 / 17.0 | 9.6 / 3.7 |
+| 10 | 60 | 3.61 | 6.75 | 53 % | 10.7 / 15.1 | 4.5 / 2.7 |
+| 10 | 90 | 5.50 | 6.97 | 79 % | 7.5 / 8.5 | 3.6 / 1.3 |
+| 10 | 120 | 4.15 | 6.40 | 65 % | 7.6 / 3.2 | 5.1 / 0.6 |
+| 10 | 150 | 3.52 | 5.21 | 68 % | 7.8 / 0.9 | 6.3 / 0.3 |
+| 15 | 45 | 1.50 | 6.85 | 22 % | 14.9 / 27.8 | 35.5 / 5.6 |
+| 15 | 90 | 5.48 | 7.84 | 70 % | 12.1 / 14.6 | 3.1 / 1.7 |
+| 15 | 135 | 7.16 | 7.25 | 99 % | 4.4 / 3.6 | 0.5 / 0.5 |
+
+Sensitivity: with the sail's effective span cut by 20 % (`--span 0.8`, more induced drag) the reference drops only 2 to 3 %
+upwind (10 kn, 45°: 6.01 kn; 15 kn, 45°: 6.72 kn) and under 1 % on a reach, so the gap is not that assumption.
+
+The sim is 1 to 78 % slower, worst upwind. Two signs stand out. Upwind it heels less than the reference yet slides 2.6 to
+6 times as far sideways (35° in 15 kn: stalled). Off the wind it heels 7 to 8° with 5 to 6° of leeway and 20° of rudder
+where the reference sails almost upright. That points first at the helm balance and the sail's side force in the sim, which
+the speed legs show as rudder drag and leeway (already noted: heavy weather helm). Not yet traced to a cause. The righting
+arm from the hull lines agrees with the sim's stability test (0.23 / 0.44 / 0.63 m at 10 / 20 / 30°, sim 0.23 / 0.43 / 0.62).
+That agreement checks only the arithmetic: both use the same lines and centre of mass.
+
 ## Visual wake check (2026-12-16, Editor)
 
 Speed test in the Editor, `Tools > Boat > Save Hull Wave Map`. 4.8 kn upwind: height −5.8 to +2.9 cm, head up to 3.2 cm.
