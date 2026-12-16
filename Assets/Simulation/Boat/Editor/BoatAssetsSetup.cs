@@ -73,6 +73,7 @@ public static class BoatAssetsSetup
             float lam = DsyhsTowTest.FullScale;
             float tonnes = Physical.WaterDensity * DsyhsTowTest.ModelVolume * lam * lam * lam / 1000f;
             s.displayName = "Delft Sysser 1";
+            s.testHull = true;
             s.kind = "Yacht hull of the Delft series, at full size";
             s.description = "The parent hull of the TU Delft systematic yacht hull series (CC0), scaled from the 1.6 m tank model " +
                             "to a 10 m waterline. A bare hull with no keel, rudder or rig: it is towed, to test the General hull " +

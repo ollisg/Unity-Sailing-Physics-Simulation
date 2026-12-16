@@ -428,7 +428,7 @@ public class YachtTest : MonoBehaviour
                 PutOnCourse(Quaternion.AngleAxis(-90f, Vector3.up) * from, c.start * tws);
                 Stage = $"hand: {kn:F0} kn, {c.name}";
                 float t0 = Time.fixedTime, maxLee = 0f; int n = 0; float sumRud = 0f, sumAtt = 0f;
-                float lastTwa = 90f, offSum = 0f;
+                float lastTwa = 90f, offSum = 0f, flapSum = 0f; int flapN = 0;
                 float[] sp = new float[3], tw = new float[3]; float[] at = { 10f, 20f, 40f }; int k = 0, step = 0;
                 while (Time.fixedTime - t0 < 40f)
                 {
@@ -442,6 +442,7 @@ public class YachtTest : MonoBehaviour
                         if (t > 15f) offSum += Mathf.Abs(a - 90f) * dt / 25f;
                     }
                     _controls.HandStep(key, dt);
+                    if (t > 5f) { flapSum += _cloth.FlapSpeed; flapN++; }
                     Vector3 f = Flat(_hull.HullForward).normalized, v = Flat(_rb.linearVelocity);
                     float speed = v.magnitude / Knot, fwd = Vector3.Dot(v, f) / Knot;
                     float leeway = v.magnitude > 0.2f ? Vector3.Angle(f, v) : 0f;
@@ -456,7 +457,7 @@ public class YachtTest : MonoBehaviour
                                                    F(_hull.HeelDeg, "F1"), F(_foils.rudderAngle, "F1"), F(rud.angleOfAttackDeg, "F0"), F(keel.angleOfAttackDeg, "F0"),
                                                    F(_rig.sheetMaxAngle, "F0"), F(_rig.Angle * Mathf.Rad2Deg, "F0"), F(_rig.wing.flat)));
                 }
-                rep.AppendLine($"   {kn,4:F0}  {c.name,-24} {sp[0],5:F2} {sp[1],5:F2} {sp[2],5:F2}   {tw[0],5:F0} {tw[1],4:F0} {tw[2],4:F0}   {maxLee,8:F0}   {sumRud / n,10:F1}   {sumAtt / n,14:F0}{(c.key == 2f ? $"   off course after 15 s {offSum:F0}°" : "")}");
+                rep.AppendLine($"   {kn,4:F0}  {c.name,-24} {sp[0],5:F2} {sp[1],5:F2} {sp[2],5:F2}   {tw[0],5:F0} {tw[1],4:F0} {tw[2],4:F0}   {maxLee,8:F0}   {sumRud / n,10:F1}   {sumAtt / n,14:F0}{(c.key == 2f ? $"   off course after 15 s {offSum:F0}°" : "")}   flap {flapSum / Mathf.Max(1, flapN):F3} m/s");
             }
     }
 
