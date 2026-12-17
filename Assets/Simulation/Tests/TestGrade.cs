@@ -65,6 +65,11 @@ public static class TestGrade
         public void Merge(Tally o) { n += o.n; within += o.within; sum += o.sum; weight += o.weight; }
     }
 
+    /// <summary>The limit of every derivative check: 5 % of the reference value (the author's rule, 2026-12-17; before it each check had
+    /// its own, chosen by hand: 3 to 15 %, or an absolute number). Where a reference passes through zero (a trim against speed) the
+    /// error is read against the largest reference in the series. Assertive checks keep their own tolerances.</summary>
+    public const float DerivativeLimit = 0.05f;
+
     /// <summary>Errors allowed for, as a multiple of the limit, before the grade reaches zero.</summary>
     const float ZeroAt = 4f;
 

@@ -1,15 +1,14 @@
-BOAT TEST SUITE  2026-12-17 12:58   (TackPaper, 12 s)
+BOAT TEST SUITE  2026-12-17 14:17   (Tack, 24 s)
    editor wind was 4.1 m/s towards 34°: replaced by each category's environment, now put back
    model: hull General, buoyancy Plane, hull force table on
 
-TACK      DERIVATIVE 81.5 % (5/7: iterated against 4/5 82.2 %, untouched 1/2 79.7 %)   grade 81.5 %, 5/7 within limit; 3/3 clean tacks on flat water, 2/2 in waves   environment 3/3
+TACK   diagnostic, not graded      5/5 clean tacks on flat water, 4/4 in waves   environment 3/3
  100 %                 environment set: sea flat (0 m waves), hull on flat water, boat free, automatic sailor, wind drag on hull, mast and sailor; the cases in waves follow   wind 0.00 m/s, wave height 0.00 cm
  100 %                 sea stayed flat   wave height 0.00 cm
  100 %                 hull stayed on flat water   nothing was changed during the run
 
-DERIVATIVE  mean 81.5 % over 1 categories (5/7 within limit): the answer comes from published data through the model; this is how good the physics is. By what we did with the data: iterated against 4/5 82.2 %, untouched 1/2 79.7 %.
    Derivative checks in the suite: hull form, towing, the sail tunnel and ORC table (tuned to), the speed against Day's calculation and the tack comparison (iterated against: the sailor's settings were chosen after seeing it), Taylor's restoring moment (untouched, weight 0.5). The Delft series tow (untouched, limits fixed before the first run) is in its own run: Tools > Boat > Tests > Tow Delft series; TestResults/dsyhs_series_report.txt
 
 Details: TestResults/report.txt (hydrostatics), sail_wind_report.txt (sail aerodynamics), hydro_report.txt (hydrodynamics), speed_report.txt (speed), tack_report.txt (tack), tack_paper_report.txt (tack comparison)
-   last run (2026-12-17 12:44): assertive 100.0 % (11/11), derivative 88.0 % (11/13)
+   last run (2026-12-17 14:16): assertive 100.0 % (11/11), derivative 73.5 % (8/13)
 Not part of Run All: the speed test (Tools > Boat > Tests > Run Speed Test), the tack test (Run Tack Test) and the capsize drill (video comparison, Tools > Boat > Run Capsize Drill).

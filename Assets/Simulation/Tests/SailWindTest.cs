@@ -238,11 +238,12 @@ public class SailWindTest : MonoBehaviour
                 var m = new Meas();
                 yield return Case("W", $"{b.tag} AWA {b.awa:F0}°, sheet {b.sheet[i]:F0}°", b.awa, b.speed, b.sheet[i], m);
                 string id = $"W {b.speed:F0} m/s AWA {b.awa:F0}° sheet {b.sheet[i]:F0}°";
-                BenchCheck(id + " drive CFx", m.drive / q, b.cfx[i], benchCfxTol);
+                float magRef = Mathf.Sqrt(b.cfx[i] * b.cfx[i] + b.cfy[i] * b.cfy[i]);   // 5 % of the tunnel's force, for both components (a side coefficient can be near 0)
+                BenchCheck(id + " drive CFx", m.drive / q, b.cfx[i], TestGrade.DerivativeLimit * magRef);
                 // the tunnel's CFy is negative towards the lee side, i.e. towards the side the sail is on: measured the same way, so
                 // it does not depend on which tack the wind angle puts the boat on (AWA 190 deg is the mirror of 170, 180 deg has no side)
                 float cfyModel = -m.side * Mathf.Sign(m.lateral) / q;
-                BenchCheck(id + " side CFy", cfyModel, b.cfy[i], benchCfyTol);
+                BenchCheck(id + " side CFy", cfyModel, b.cfy[i], TestGrade.DerivativeLimit * magRef);
             }
         }
         BenchPassed = _pass - p0; BenchTotal = _count - c0;
@@ -487,10 +488,11 @@ public class SailWindTest : MonoBehaviour
                 yield return Case("D", $"AWA {awa:F0}°, sheet {sheet:F1}°", awa, windSpeed, sheet, m);
                 float q = 0.5f * Physical.AirDensity * windSpeed * windSpeed * _rig.sailArea;
                 float drag = m.along, lift = Mathf.Sqrt(Mathf.Max(0f, m.drive * m.drive + m.side * m.side - drag * drag));
-                Check($"D AWA {awa:F0}° lift coefficient (±0.12)", Mathf.Abs(lift / q - refCl) <= 0.12f, $"sim {lift / q:F2}, ORC {refCl:F2}  (drag sim {drag / q:F2}, ORC {refCd:F2})",
-                      TestGrade.FromError(lift / q - refCl, 0.12f), TestGrade.Tuned);   // fitted to the ORC table
-                Check($"D AWA {awa:F0}° drive coefficient (±0.08)", Mathf.Abs(m.drive / q - refDrive) <= 0.08f, $"sim {m.drive / q:F2}, ORC {refDrive:F2}  (side {Mathf.Abs(m.side) / q:F2})",
-                      TestGrade.FromError(m.drive / q - refDrive, 0.08f), TestGrade.Tuned);
+                float limCl = TestGrade.DerivativeLimit * refCl, limDr = TestGrade.DerivativeLimit * Mathf.Abs(refDrive);   // 5 % of the ORC value
+                Check($"D AWA {awa:F0}° lift coefficient (±{limCl:F2}, 5 %)", Mathf.Abs(lift / q - refCl) <= limCl, $"sim {lift / q:F2}, ORC {refCl:F2}  (drag sim {drag / q:F2}, ORC {refCd:F2})",
+                      TestGrade.FromError(lift / q - refCl, limCl), TestGrade.Tuned);   // fitted to the ORC table
+                Check($"D AWA {awa:F0}° drive coefficient (±{limDr:F2}, 5 %)", Mathf.Abs(m.drive / q - refDrive) <= limDr, $"sim {m.drive / q:F2}, ORC {refDrive:F2}  (side {Mathf.Abs(m.side) / q:F2})",
+                      TestGrade.FromError(m.drive / q - refDrive, limDr), TestGrade.Tuned);
             }
 
             Check("boat stayed upright and at its height while held", _moved == 0,

@@ -2068,3 +2068,12 @@ with heel, and the centre of the side force got worse (0.54 → 0.72 m). What re
 the tank's total 0.90 / 0.83 / 0.62; and the hull's part is 560 to 630 units at 10 and 20° heel (87 upright), from the faces' cross-flow and the CFD heel table (295 and 196 N). The tank has no bare-hull heeled
 run to split these. **Kept:** the net side force coefficient set to 0 in the Delft table (confirmed on the upright side force; the heeled side is better but not within 15 %). Sailing: SMS speed
 legs move by 0.01 kn or less. Open: why a heeled keel plus hull loses 10 to 38 % of its side force (tank) when the sim's loses 5 to 27 %.
+
+## 2026-12-17: every derivative check set to 5 %
+
+The author asked for one limit, 5 % of the reference, on every derivative check. Rerun headless (RunAll, Speed, TackComparison, DelftSeries, DelftTowAppended). Derivative grade and checks
+within limit, with the old figure: hydrostatics 84.6 % (48/57, was 90.9 %), sail aero 88.5 % (27/30, 90.6 %), hydrodynamics 34.9 % (0/2, 49.9 %), speed 73.5 % (8/13, 88.0 %), tack
+comparison 36.0 % (2/7, 81.5 %), Delft series 9.5 % (0/13, 42.2 %), SMS appended tow 40.1 % (1/7, 80.5 %). Hydrostatics has nine misses, the largest: Taylor's restoring moment (15 % off), the hull's level
+pitch (0.2° against 0.03° allowed), the growth with displacement and Cp and Cm. The ILCA speed legs inside 5 % of Binns and Day: 6, 9, 15 kn upwind and the 9 and 15 kn reaches; outside: 12 kn upwind
+(−7 and −8 %) and the 12 kn reaches (+14, −22 %). The tack comparison: speeds through the tack 13 to 15 % low, time back to 80 % of entry speed 20 % long, so a tack costs more speed
+than Semb's sailors lose; Clark's settling time is the one untouched check within 5 %. The limits are the author's; the grades earlier today are not comparable. No model changed.

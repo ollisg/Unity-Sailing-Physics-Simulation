@@ -1,4 +1,4 @@
-DSYHS TOW WITH KEEL AND RUDDER  2026-12-17 13:35
+DSYHS TOW WITH KEEL AND RUDDER  2026-12-17 14:15
    Sysser 1, Delft Sysser 1, model × 6.25: Lwl 10 m, 9412.58 kg in sea water (canoe body; the keel's volume and weight left out, as the tank's model floated at its lines).
    Hull model General, buoyancy Plane; floating trim 0.05° (bow up +).
    Keel (DSYHS standard): root 2.588 m, tip 1.638 m, span 1.369 m, sweep 45° (quarter chord, assumed), leading edge 6.769 m forward of the aft end of the waterline.
@@ -87,11 +87,11 @@ SUMMARY
    centre of the side force: sim -65 mm from the tank's on average (+ = sim further forward), largest -1442 mm; Lwl 10000 mm
 
 GRADED  SMS hull with the standard keel and rudder against the Delft tank (derivative; limits fixed before coding, docs/evidence-ledger.md)
-     80 %                 derivative [iterated against]  upright tow force, no leeway, Fn 0.13 to 0.38, worst difference: -12.0 % (11 runs)  (limit 15 %)
-     79 %                 derivative [tuned to]  tow force with heel and leeway, rms difference: 12.5 % rms, mean -10.1 % (49 runs)  (limit 15 %)
-    100 %                 derivative [iterated against]  side force at 0° heel, mean sim / tank: 1.00 (6 runs)  (limit 0.2 of the tank's)
-     78 %                 derivative [iterated against]  side force at 10° heel, mean sim / tank: 1.18 (15 runs)  (limit 0.2 of the tank's)
-     80 %                 derivative [iterated against]  side force at 20° heel, mean sim / tank: 1.16 (15 runs)  (limit 0.2 of the tank's)
-     74 %  OUTSIDE LIMIT  derivative [iterated against]  side force at 30° heel, mean sim / tank: 1.21 (11 runs)  (limit 0.2 of the tank's)
+     40 %  OUTSIDE LIMIT  derivative [iterated against]  upright tow force, no leeway, Fn 0.13 to 0.38, worst difference: -12.0 % (11 runs)  (limit 5 %)
+     37 %  OUTSIDE LIMIT  derivative [tuned to]  tow force with heel and leeway, rms difference: 12.5 % rms, mean -10.1 % (49 runs)  (limit 5 %)
+     98 %                 derivative [iterated against]  side force at 0° heel, mean sim / tank: 1.00 (6 runs)  (limit 0.05 of the tank's)
+     10 %  OUTSIDE LIMIT  derivative [iterated against]  side force at 10° heel, mean sim / tank: 1.18 (15 runs)  (limit 0.05 of the tank's)
+     22 %  OUTSIDE LIMIT  derivative [iterated against]  side force at 20° heel, mean sim / tank: 1.16 (15 runs)  (limit 0.05 of the tank's)
+      0 %  OUTSIDE LIMIT  derivative [iterated against]  side force at 30° heel, mean sim / tank: 1.21 (11 runs)  (limit 0.05 of the tank's)
      73 %  OUTSIDE LIMIT  derivative [iterated against]  centre of the side force, mean absolute difference: 0.54 m (47 runs; Lwl 10 m)  (limit 0.5 m)
-RESULT  DERIVATIVE 80.5 % (5/7 within limit; iterated against 4/6 80.7 %, tuned to 1/1 79.1 %)
+RESULT  DERIVATIVE 40.1 % (1/7 within limit; iterated against 1/6 40.5 %, tuned to 0/1 37.3 %)

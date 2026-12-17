@@ -658,9 +658,15 @@ public class BuoyancyTest : MonoBehaviour
     public int AssertivePassed { get; private set; }
     public int AssertiveTotal { get; private set; }
 
+    // Derivative checks all use the one limit, 5 % of the reference (TestGrade.DerivativeLimit, the author's rule 2026-12-17); the tol given
+    // at each call (3 to 15 %, or an absolute number) is kept only for the assertive checks.
     void Add(string group, string name, float measured, float reference, float tol, bool relative, string unit, float weight = 1f, string note = "", string data = null)
-        => _checks.Add(new Check { group = group, name = name, measured = measured, reference = reference, tol = tol,
-                                   relative = relative, unit = unit, weight = weight, note = note, data = data });
+    {
+        bool derivative = group.StartsWith("DERIVATIVE");
+        _checks.Add(new Check { group = group, name = name, measured = measured, reference = reference,
+                                tol = derivative ? TestGrade.DerivativeLimit : tol, relative = derivative || relative,
+                                unit = derivative ? (relative ? unit : unit + " (read against the reference)") : unit, weight = weight, note = note, data = data });
+    }
 
     // linear table lookup between the three displacements (150, 160, 170 kg) in Day 2017 Table 2, extrapolated outside
     static float TableAt(float massKg, float a150, float a160, float a170)
