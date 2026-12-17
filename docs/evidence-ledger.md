@@ -82,6 +82,14 @@ against the sim.
 | Upwind VMG at 6, 10 and 15 kn | Pan and Sun 2022, fleet average of 63 races by wind band (below 8, 8 to 12, above 12 kn: mid-band used) | Speed test legs at 45° (10 kn: the 9 and 12 kn legs interpolated) | One standard deviation across the races and sailors, from the data: 0.4, 0.4, 0.6 kn. The race average includes 14 to 18 tacks, so the steady sim should come out at or above it | iterated against |
 | Tack duration | Clark 2014, 12 upwind tacks, wind 12.5 kn, flat lake: tack initiation to steady heading 5.75 s | Tack comparison, rudder 49° (his mean maximum), wind 12.5 kn, close-hauled 40° (his course change is not given; the study's convention) | One standard deviation of his 12 tacks: ±2.18 s | untouched |
 
+**Added 2026-12-17 (afternoon), before coding:** a second Clark check with his definition, because the first one measures something
+else (the sim stops at the bow within 10° of the new course; he stops at a steady heading). **Settling time** = from the rudder
+moving until the bow's angle to the true wind stays within ±5° of the value it has at the end of the run (mean of the last
+2 s, 10 s after the turn); target 5.75 s, limit ±2.18 s (his sd), untouched. The ±5° is chosen: his "steady desired heading"
+was read from the rudder trace and has no stated tolerance. The sim's footing after the tack (bearing away up to 10° while
+slow) is part of its sailor and counts. The earlier check (time to the bow within 10° of the new course) stays, as a measure
+of the turn alone.
+
 Not graded, and why: downwind VMG (the races sail the deeper angle with surfing and pumping; the speed test sails 150° in flat
 water), reaching VMG (the race's course angle is not given), Binns downwind (surfing), Clark's speeds (one subject of unknown
 skill, an upper envelope from a 0.5 Hz GPS).
