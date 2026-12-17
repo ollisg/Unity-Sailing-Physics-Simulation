@@ -76,13 +76,14 @@ Docs: `docs/design-principles.md` (the aims: general physics before a Laser matc
   (7 and 8 ungraded), 9 tack comparison with an ILCA 7 study. Probes and held-boat forces have their own menu items. Delft series
   (independent, graded 2026-12-17): `tools/run_headless.sh DelftSeries`, or 7 in `run_dsyhs.flag`.
 - Do not edit files under `Assets/` while in Play. `Logs/Editor.log` holds an access token: do not print it.
-- Baseline grade (within limit), 2026-12-16 headless, ILCA OpenFOAM table on, carry-over span on (table off, 2026-12-14,
-  before the carry-over span, in brackets): hydrostatics 91.9 % (64/67: Cp,
-  Cm, heel moment), sail aero 94.1 % (51/52; tunnel 91.9 %), hydrodynamics 87.7 % (9/11; 84.8), speed 98.0 % (17/17; 97.3),
-  tack comparison 82.2 % (4/5; 79.0; tack sail flat 0.60, sailor steering by the wind and footing 10°, foil dynamic stall).
-- Most checks are calibration (models were built or fitted from the same data). Do not call it validation. The one independent
-  graded test (2026-12-17, `DelftSeries`: four Delft hulls, limits set before the first run): 42.2 %, 3/13 within limit; bow up
-  1.7 to 2.1° too early on three hulls, force +14 to +51 % at the hump on deep hulls (`results-log.md`).
+- Baseline, 2026-12-17 headless (two kinds since that day, `docs/evidence-ledger.md`; ILCA OpenFOAM table on). **Prediction**
+  (the headline): speed against Day 94.4 % (6/6), tack comparison 82.2 % (4/5; the sailor's settings were chosen after seeing
+  it), Taylor's restoring moment 74.8 % (0/1, weight 0.5, a rounded figure), Delft series tow 42.2 % (3/13, own run).
+  **Construction** (built as intended, high by design): hydrostatics 91.2 % (54/56), sail aero 94.1 % (51/52; tunnel 91.9 %),
+  hydrodynamics 87.7 % (9/11), course held 100 % (11/11). Before the split: hydrostatics 91.9 % (64/67), speed 98.0 % (17/17).
+- Only predictions are validation; construction checks (models built or fitted from the same data) are not, so do not call
+  them that. Delft series (2026-12-17, four hulls, limits set before the first run): bow up 1.7 to 2.1° too early on three hulls,
+  force +14 to +51 % at the hump on deep hulls (`results-log.md`).
 - Hull shape is fitted to every hydrostatics check (`Blender/archive/hull_lines_2026-12-07b/`), each near 0.95 of its
   limit. Sailor Reaction (`BoatMassModel`, off): with it on the tack comparison falls (more sideways slide).
 

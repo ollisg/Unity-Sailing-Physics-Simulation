@@ -2,6 +2,24 @@
 
 Modelling and benchmark changes, in the order they were made. Repository housekeeping is listed at the end.
 
+## 2026-12-17 (night, later) Tests split into prediction and construction
+
+- **Benchmark change:** every check is now one of two kinds, as the author asked: **prediction** (real inputs in, something the
+  model was not told out, compared with data it was not fitted to) is the headline; **construction** (the mesh and masses against
+  the numbers they were built from, the models against the data they were fitted to, the test sailor holding its course) is
+  shown beside it and is not averaged with it. `TestGrade.Tally`; report lines say `PREDICTION` or `construction`.
+- **Removed (identities that hold by construction):** displaced volume = mass / density, level float (heel and pitch), centre of
+  mass on the centreline, upright balance, the two heave-period checks. **Self-checks** (pass or fail, no grade): GM from the
+  curve slope against the waterplane, settled heel against the static curve, mirror symmetry.
+- Baseline, headless: hydrostatics prediction 74.8 % (0/1: Taylor's restoring moment, 170 against about 200 N·m, weight 0.5),
+  construction 91.2 % (54/56), self-checks 5/5; sail aero construction 94.1 % (51/52); hydrodynamics construction 87.7 % (9/11);
+  speed prediction 94.4 % (6/6 speeds against Day), construction 100 % (11/11 course held); tack comparison prediction 82.2 % (4/5).
+  The model and the physics did not change: same numbers, regrouped (speed was 98.0 % over all 17 checks).
+- `suite_history.csv` and `history.csv` changed meaning: the old rows are in `suite_history_before_2026-12-17.csv` and the
+  `history.csv` rows; the new files are `suite_history.csv` (new columns) and `hydrostatics_history.csv`. `speed_history.csv`
+  gained construction columns; its grade column is the prediction from this date.
+- Not repeated: the Delft series (unchanged), speed variants, tack test.
+
 ## 2026-12-17 (night) Evidence ledger and patch audit (documentation only)
 
 - New `docs/evidence-ledger.md`: for the ILCA 7 and the SMS, each model's basis, the check that covers it and its evidence class

@@ -1,4 +1,4 @@
-SPEED TEST  2026-12-16 15:35
+SPEED TEST  2026-12-17 11:57
    flat water, all-up mass 167 kg, wind drag on hull, mast and sailor on, wind the same at every height, sail force from the wing model
    automatic sailor: holds the course over the ground, hikes, sheets for most drive; to hold 8° of heel flattens, twists, then eases the sheet; 18 s to settle (16 s after a turn), then 10 s average
 
@@ -21,22 +21,22 @@ SPEED TEST  2026-12-16 15:35
    made good: speed towards the wind (negative downwind). heel + = to leeward.
    trim: bow up from the floating pose. plane lift: the hull's planing lift as a share of the boat's weight. Fn: Froude number on the waterline length.
 
- 100 %                 6 kn, 45°: course held and boat upright   sailed 45° to the wind, largest heel 0°
-  96 %                 6 kn, 45°: speed within 10 % of Day's flat-water prediction   3.64 kn against 3.70 kn (-2 %)
- 100 %                 9 kn, 45°: course held and boat upright   sailed 45° to the wind, largest heel 5°
-  98 %                 9 kn, 45°: speed within 10 % of Day's flat-water prediction   4.86 kn against 4.90 kn (-1 %)
- 100 %                 9 kn, 150°: course held and boat upright   sailed 150° to the wind, largest heel 0°
-  94 %                 9 kn, 150°: speed within 15 % of Day's flat-water prediction   4.27 kn against 4.42 kn (-3 %)
- 100 %                 12 kn, 45°: course held and boat upright   sailed 45° to the wind, largest heel 17°
-  83 %                 12 kn, 45°: speed within 10 % of Day's flat-water prediction   4.90 kn against 5.25 kn (-7 %)
- 100 %                 12 kn, 90°: course held and boat upright   sailed 90° to the wind, largest heel 2°
- 100 %                 12 kn, 120°: course held and boat upright   sailed 120° to the wind, largest heel 0°
- 100 %                 12 kn, 150°: course held and boat upright   sailed 150° to the wind, largest heel 0°
-  97 %                 12 kn, 150°: speed within 15 % of Day's flat-water prediction   5.33 kn against 5.44 kn (-2 %)
- 100 %                 15 kn, 45°: course held and boat upright   sailed 45° to the wind, largest heel 8°
-  98 %                 15 kn, 45°: speed within 10 % of Day's flat-water prediction   5.29 kn against 5.25 kn (+1 %)
- 100 %                 15 kn, 90°: course held and boat upright   sailed 90° to the wind, largest heel 15°
- 100 %                 15 kn, 120°: course held and boat upright   sailed 120° to the wind, largest heel 0°
- 100 %                 18 kn, 120°: course held and boat upright   sailed 120° to the wind, largest heel 0°
+ 100 %                 construction 6 kn, 45°: course held and boat upright   sailed 45° to the wind, largest heel 0°
+  96 %                 PREDICTION  6 kn, 45°: speed within 10 % of Day's flat-water prediction   3.64 kn against 3.70 kn (-2 %)
+ 100 %                 construction 9 kn, 45°: course held and boat upright   sailed 45° to the wind, largest heel 5°
+  98 %                 PREDICTION  9 kn, 45°: speed within 10 % of Day's flat-water prediction   4.86 kn against 4.90 kn (-1 %)
+ 100 %                 construction 9 kn, 150°: course held and boat upright   sailed 150° to the wind, largest heel 0°
+  94 %                 PREDICTION  9 kn, 150°: speed within 15 % of Day's flat-water prediction   4.27 kn against 4.42 kn (-3 %)
+ 100 %                 construction 12 kn, 45°: course held and boat upright   sailed 45° to the wind, largest heel 17°
+  83 %                 PREDICTION  12 kn, 45°: speed within 10 % of Day's flat-water prediction   4.90 kn against 5.25 kn (-7 %)
+ 100 %                 construction 12 kn, 90°: course held and boat upright   sailed 90° to the wind, largest heel 2°
+ 100 %                 construction 12 kn, 120°: course held and boat upright   sailed 120° to the wind, largest heel 0°
+ 100 %                 construction 12 kn, 150°: course held and boat upright   sailed 150° to the wind, largest heel 0°
+  97 %                 PREDICTION  12 kn, 150°: speed within 15 % of Day's flat-water prediction   5.33 kn against 5.44 kn (-2 %)
+ 100 %                 construction 15 kn, 45°: course held and boat upright   sailed 45° to the wind, largest heel 8°
+  98 %                 PREDICTION  15 kn, 45°: speed within 10 % of Day's flat-water prediction   5.29 kn against 5.25 kn (+1 %)
+ 100 %                 construction 15 kn, 90°: course held and boat upright   sailed 90° to the wind, largest heel 15°
+ 100 %                 construction 15 kn, 120°: course held and boat upright   sailed 120° to the wind, largest heel 0°
+ 100 %                 construction 18 kn, 120°: course held and boat upright   sailed 120° to the wind, largest heel 0°
 
-RESULT  grade 98.0 %  (17/17 checks within limit)
+RESULT  PREDICTION grade 94.4 %  (6/6 speeds within limit of Day's prediction, a calculation built from the same tank and tunnel data); construction 100.0 % (11/11)

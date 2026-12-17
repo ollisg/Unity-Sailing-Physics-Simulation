@@ -507,7 +507,7 @@ public class SailWindTest : MonoBehaviour
         }
 
         // ---------------- output ----------------
-        Line(""); Line($"RESULT  grade {TestGrade.Percent(Grade)}  ({_pass} / {_count} checks within limit)");
+        Line(""); Line($"RESULT  CONSTRUCTION grade {TestGrade.Percent(Grade)}  ({_pass} / {_count} checks within limit; the sail law was fitted to this data: no prediction checks here)");
         File.WriteAllText(Path.Combine(_dir, "sail_wind_report.txt"), _report.ToString());
         File.WriteAllText(Path.Combine(_dir, "sail_wind.csv"), _csv.ToString());
         File.WriteAllText(Path.Combine(_dir, "sail_wind_series.csv"), _series.ToString());

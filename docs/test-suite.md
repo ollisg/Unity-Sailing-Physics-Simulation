@@ -47,16 +47,17 @@ One rule for every check (`Assets/Simulation/Tests/TestGrade.cs`):
 - A category's grade is the mean of its checks (hydrostatics weighted 0.5, 1 or 2). Environment checks are shown, not
   counted. Requirements pull the mean up.
 - Hydrostatics and tunnel grades can be compared only from 2026-12-03 19:04 on (the rule changed then).
-- **Most checks are calibration**: the models were built or fitted from the same data. A grade says how much of a
-  hand-chosen limit is used, not that the model is validated.
-- **What a grade rests on (2026-12-17).** The suite report now ends with three lines: CALIBRATION (hydrostatics, sail
-  aerodynamics, hydrodynamics towing, speed against Day's prediction: a regression guard, it says nothing broke),
-  STUDY-BASED (the tack comparison: nothing fitted to it, but it moves about 30 points with the test sailor) and
-  INDEPENDENT (the Delft series tow below: hulls the model was not built from). Read them separately: a falling
-  calibration grade means a change broke something; the independent grade is the one that says how far the physics
-  can be trusted on a boat with no tank data.
-
-Which check is calibration, held-out, cross-model or study, per boat: [`evidence-ledger.md`](evidence-ledger.md).
+- **Two kinds of check (2026-12-17, the author's split).** **Prediction** is the headline: real inputs in, something the
+  model was not told out, compared with a measurement or study it was not fitted to (speed against Day's prediction, the tack
+  comparison, Taylor's restoring moment, the Delft series). **Construction** shows the boat was built as intended: the mesh and
+  masses against the published numbers they were made from, the models against the data they were fitted to (towing, the sail
+  tunnel and ORC table), the test sailor holding its course. It is high by design. A report line says which kind each
+  check is; the two grades are never averaged. What holds by construction (displaced volume = mass / density, heave period
+  from its own formula) is no longer tested; consistency checks between two ways of computing one thing are **self-checks**,
+  pass or fail with no grade. A cross-model reference (Day's VPP, CFD) is a note on a prediction and may lower its weight.
+  A prediction used afterwards to tune the model becomes construction. Code: `TestGrade.Tally`.
+  Baseline, per test, in [`evidence-ledger.md`](evidence-ledger.md). The category grades before this date mixed the kinds
+  (hydrostatics 91.9 % was about 50 mesh checks, 10 identities and 1 prediction).
 
 ## Environments (enforced and reported every run)
 
@@ -98,15 +99,17 @@ test sailor as much as the boat. The tack itself (rudder, crossing, sheet throug
 
 ### Hydrostatics (`BuoyancyTest`)
 
-The boat floating at rest, heeled and trimmed: displaced volume, trim at rest, righting moments at heel and hike, heave
-period, mass symmetry, and the hull's form coefficients (waterline length and beam, centre of buoyancy, Cp, Cm, LCB/LCF,
+**Mostly construction** (since 2026-12-17: 56 checks of the mesh and masses against the numbers they were built from, one
+prediction, five self-checks; the identities were removed). The boat floating at rest, heeled and trimmed: trim at rest, righting
+moments at heel and hike, and the hull's form coefficients (waterline length and beam, centre of buoyancy, Cp, Cm, LCB/LCF,
 waterplane area, draft) against Day (2017) and published Laser figures. Form checks are measured at level trim, as the
 published data are. The trim-at-rest target is the transom just touching the water (the definition of Day and Nixon's
 "level trim"), about +0.25° bow up, ±0.5°. The static stage first stops the boat; its report line shows the drift, and
 the vertical force at rest split by script (read by force taps between the scripts).
 
-The 2 cm heave drop is compared with `2π√((m + added mass) / ρgA) / √(1 − ζ²)` (limit 6 %). Checks marked "single
-figure, boat condition not stated" are weak references. Write 4 to run it once with columns and once with plane
+The one prediction is the hull's restoring moment at 7.5° of heel against Taylor's rounded 200 N·m (weight 0.5: "single
+figure, boat condition not stated"). The 2 cm heave drop is still run and shown, no longer graded. The self-checks (GM from the
+curve slope against the waterplane, settled heel against the static curve, mirror symmetry) are pass or fail. Write 4 to run it once with columns and once with plane
 buoyancy; the suite restores the mode from `Assets/Resources/SimulationSettings.asset`.
 
 ### Sail aerodynamics (`SailWindTest`)
@@ -118,7 +121,7 @@ same state (boom on the centreline, cloth at rest), because a luffing sail has m
 - **Test W**, the ILCA 7 wind tunnel (Magnander and Larsson 2023), apparent wind 150 to 190°: drive and side
   coefficients, 22 values. CFy is measured towards the side the sail is on.
 - **Test D**, apparent wind 28 / 60 / 90 / 120°, at the sheet angle of most drive: lift (±0.12) and drive (±0.08) against
-  the ORC mainsail table quoted by Day (2017). The wing was fitted to this table: calibration.
+  the ORC mainsail table quoted by Day (2017). The wing was fitted to this table: construction.
 
 `sail_wind_benchmark.csv` is what `tools/fit_sail_wing.py` compares against (`sail-model.md`).
 

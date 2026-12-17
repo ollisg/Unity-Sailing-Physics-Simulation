@@ -56,11 +56,17 @@ public class SpeedTest : MonoBehaviour
     [Range(0.02f, 0.5f)] public float upwindTolerance = 0.10f;
     [Range(0.02f, 0.5f)] public float downwindTolerance = 0.15f;
 
+    /// <summary>The prediction checks (speed against Day's flat-water prediction): the headline. Passed, Total, Grade.</summary>
     public int Passed { get; private set; }
     public int Total { get; private set; }
-    /// <summary>Mean grade of the checks, 0..1.</summary>
+    /// <summary>Mean grade of the prediction checks, 0..1.</summary>
     public float Grade => Total > 0 ? _gradeSum / Total : float.NaN;
     float _gradeSum;
+    /// <summary>The construction checks (the automatic sailor holds its course, the boat stays upright).</summary>
+    public int BuiltPassed { get; private set; }
+    public int BuiltTotal { get; private set; }
+    public float BuiltGrade => BuiltTotal > 0 ? _builtSum / BuiltTotal : float.NaN;
+    float _builtSum;
     public string Stage { get; private set; } = "";
     public string Summary { get; private set; } = "";
 
@@ -119,12 +125,12 @@ public class SpeedTest : MonoBehaviour
     void Line(string s) { _rep.AppendLine(s); }
 
     // without a grade the check is a requirement (100 % or 0 %); see TestGrade
-    void Check(string name, bool ok, string detail, float? grade = null)
+    void Check(string name, bool ok, string detail, float? grade = null, bool prediction = false)
     {
         float g = grade ?? TestGrade.Met(ok);
-        Total++; if (ok) Passed++;
-        _gradeSum += g;
-        Line($"{TestGrade.Tag(g, ok)}  {name}   {detail}");
+        if (prediction) { Total++; if (ok) Passed++; _gradeSum += g; }
+        else { BuiltTotal++; if (ok) BuiltPassed++; _builtSum += g; }
+        Line($"{TestGrade.Tag(g, ok)}  {(prediction ? "PREDICTION  " : "construction ")}{name}   {detail}");
     }
 
     static string F(float v, string fmt = "F2") => float.IsNaN(v) ? "" : v.ToString(fmt, Inv);
@@ -226,7 +232,7 @@ public class SpeedTest : MonoBehaviour
         _hydro = GetComponent<HullHydrodynamics>(); _windage = GetComponent<Windage>();
         _dir = ProjectPaths.Results;
         Directory.CreateDirectory(_dir);
-        Passed = Total = 0; _gradeSum = 0f; Summary = ""; _rep.Clear();
+        Passed = Total = 0; _gradeSum = 0f; BuiltPassed = BuiltTotal = 0; _builtSum = 0f; Summary = ""; _rep.Clear();
         LoadReference();
         if (_rig == null || _cloth == null || _foils == null || _sailor == null || _ref.Count == 0)
         {
@@ -252,7 +258,7 @@ public class SpeedTest : MonoBehaviour
         Line("   wind kn  course   speed kn   Day kn   diff     measured kn   made good kn   heel°  sheet°   hike   leeway°  speed sd   flat  twist  wind drag N  rudder°   trim°  plane lift %   Fn");
         var table = new StringBuilder("wind_kn,twa_target_deg,twa_sailed_deg,speed_kn,day_vpp_kn,measured_kn,vmg_kn,day_best_vmg_kn,heel_lee_deg,sheet_deg,hike,leeway_deg,drive_N,resistance_N,speed_sd_kn,flat,twist,windage_drive_N,rudder_deg,mast_bend_aft_m,trim_deg,planing_lift_share,froude\n");
         var series = new StringBuilder("wind_kn,twa_target_deg,t,twa_sailed_deg,speed_kn,heel_lee_deg,sheet_deg,hike,rudder_deg,awa_deg,drive_N,flat,twist,windage_drive_N\n");
-        var checks = new List<(string name, bool ok, string detail, float? grade)>();
+        var checks = new List<(string name, bool ok, string detail, float? grade, bool prediction)>();
         var summary = new List<string>();
 
         Vector3 from = Vector3.forward;
@@ -379,12 +385,12 @@ public class SpeedTest : MonoBehaviour
 
             string id = $"{leg.wind:F0} kn, {leg.twa:F0}°";
             checks.Add(($"{id}: course held and boat upright", Mathf.Abs(sailed.Mean - leg.twa) < 6f && heelS.max < 45f && speed.n > 0,
-                        $"sailed {sailed.Mean:F0}° to the wind, largest heel {heelS.max:F0}°", null));
+                        $"sailed {sailed.Mean:F0}° to the wind, largest heel {heelS.max:F0}°", null, false));
             if (!float.IsNaN(predicted))
             {
                 float tol = leg.twa < 100f ? upwindTolerance : downwindTolerance;
                 checks.Add(($"{id}: speed within {tol * 100f:F0} % of Day's flat-water prediction", Mathf.Abs(diff) <= tol,
-                            $"{speed.Mean:F2} kn against {predicted:F2} kn ({diff * 100f:+0;-0;0} %)", TestGrade.FromError(diff, tol)));
+                            $"{speed.Mean:F2} kn against {predicted:F2} kn ({diff * 100f:+0;-0;0} %)", TestGrade.FromError(diff, tol), true));
                 summary.Add($"{id}: {speed.Mean:F1}/{predicted:F1} kn");
             }
         }
@@ -403,7 +409,7 @@ public class SpeedTest : MonoBehaviour
             alt.AppendLine();
             alt.AppendLine("   change: speed against the model as it is, same leg (knots). hull drag: the tank resistance, without foils. wind drag: along the boat, - = holding back.");
             File.WriteAllText(Path.Combine(_dir, "speed_variants.txt"), alt.ToString());
-            Passed = Total = 0; Summary = "speed variants (ungraded): speed_variants.txt";
+            Passed = Total = BuiltPassed = BuiltTotal = 0; Summary = "speed variants (ungraded): speed_variants.txt";
             Debug.Log(alt.ToString());
             Stage = "";
             yield break;
@@ -413,9 +419,9 @@ public class SpeedTest : MonoBehaviour
         Line("   made good: speed towards the wind (negative downwind). heel + = to leeward.");
         Line("   trim: bow up from the floating pose. plane lift: the hull's planing lift as a share of the boat's weight. Fn: Froude number on the waterline length.");
         Line("");
-        foreach (var c in checks) Check(c.name, c.ok, c.detail, c.grade);
+        foreach (var c in checks) Check(c.name, c.ok, c.detail, c.grade, c.prediction);
         Line("");
-        Line($"RESULT  grade {TestGrade.Percent(Grade)}  ({Passed}/{Total} checks within limit)");
+        Line($"RESULT  PREDICTION grade {TestGrade.Percent(Grade)}  ({Passed}/{Total} speeds within limit of Day's prediction, a calculation built from the same tank and tunnel data); construction {TestGrade.Percent(BuiltGrade)} ({BuiltPassed}/{BuiltTotal})");
         Summary = string.Join("; ", summary);
         _foils.rudderAngle = oldRudder; _rig.sheetMaxAngle = oldSheet; _sailor.hike = oldHike; _foils.boardUp = oldBoard;
         _rig.wing.flat = oldFlat; _rig.wing.twist = oldTwist;
@@ -425,8 +431,10 @@ public class SpeedTest : MonoBehaviour
         File.WriteAllText(Path.Combine(_dir, "speed.csv"), table.ToString());
         File.WriteAllText(Path.Combine(_dir, "speed_series.csv"), series.ToString());
         string hist = Path.Combine(_dir, "speed_history.csv");
-        TestGrade.AppendHistory(hist, "time,checks_passed,checks,speeds,grade_pct",
-            string.Format(Inv, "{0:yyyy-MM-dd HH:mm},{1},{2},\"{3}\",{4:F1}", System.DateTime.Now, Passed, Total, Summary, Grade * 100f));
+        // from 2026-12-17 the first three columns and grade_pct are the PREDICTION checks (speeds against Day); earlier rows counted
+        // the course-held checks too (all 17, 98.0 % on 2026-12-16). construction_* are the course-held checks.
+        TestGrade.AppendHistory(hist, "time,checks_passed,checks,speeds,grade_pct,construction_passed,construction_checks,construction_grade_pct",
+            string.Format(Inv, "{0:yyyy-MM-dd HH:mm},{1},{2},\"{3}\",{4:F1},{5},{6},{7:F1}", System.DateTime.Now, Passed, Total, Summary, Grade * 100f, BuiltPassed, BuiltTotal, BuiltGrade * 100f));
         Debug.Log(_rep.ToString());
         Stage = "";
     }

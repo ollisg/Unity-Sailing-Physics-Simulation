@@ -493,6 +493,6 @@ public class TackTest : MonoBehaviour
         float g = TestGrade.FromError(value - target, limit);
         bool within = Mathf.Abs(value - target) <= limit;
         _gradeSum += g; _gradeN++; if (within) _within++;
-        Line($"      {TestGrade.Tag(g, within)} {name}: {D(value, "F2")} {unit}  (study {target:F2} ± {limit:F2})");
+        Line($"      {TestGrade.Tag(g, within)} PREDICTION {name}: {D(value, "F2")} {unit}  (study {target:F2} ± {limit:F2})");
     }
 }

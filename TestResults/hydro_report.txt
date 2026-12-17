@@ -1,4 +1,4 @@
-HYDRODYNAMICS  2026-12-17 11:21
+HYDRODYNAMICS  2026-12-17 11:57
 
 1. TOWING, flat water   displaced 0.1629 m³, floating trim 0.72° bow up
    reference: Day & Nixon (2014) hull-only resistance at this volume (scaled to the sim's water density) and dynamic trim.
@@ -29,4 +29,4 @@ HYDRODYNAMICS  2026-12-17 11:21
  100 %                 push, 8 m/s sea: the boat never nearly stops (lowest speed above 35 % of the flat-water speed)   lowest 3.28 kn of 5 kn
  100 %                 push, 8 m/s sea: mean speed at least 70 % of the flat-water speed   mean 4.87 kn
 
-RESULT  grade 87.7 %  (9/11 checks within limit)
+RESULT  CONSTRUCTION grade 87.7 %  (9/11 checks within limit; towing was fitted to the tank, decay and push are guards: no prediction checks here)

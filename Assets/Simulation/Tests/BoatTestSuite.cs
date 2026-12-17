@@ -40,8 +40,11 @@ public class BoatTestSuite : MonoBehaviour
     class Result
     {
         public string name, extra = "";
-        public int pass, total;
+        public int pass, total;                 // PREDICTION checks: the headline
         public float grade = float.NaN;
+        public int builtPass, builtTotal;       // CONSTRUCTION checks: built as intended, fitted data
+        public float builtGrade = float.NaN;
+        public int selfPass, selfTotal;         // self-checks: pass or fail, no grade
         public readonly List<string> envLines = new List<string>();
         public int envPass, envTotal;
     }
@@ -150,6 +153,8 @@ public class BoatTestSuite : MonoBehaviour
         _buoy.ApplySuiteProfile();
         yield return StartCoroutine(_buoy.Run());
         _cur.pass = _buoy.Passed; _cur.total = _buoy.Total; _cur.grade = _buoy.LastScore / 100f;
+        _cur.builtPass = _buoy.BuiltPassed; _cur.builtTotal = _buoy.BuiltTotal; _cur.builtGrade = _buoy.BuiltScore / 100f;
+        _cur.selfPass = _buoy.SelfPassed; _cur.selfTotal = _buoy.SelfTotal;
         LeaveEnvironment(env);
     }
 
@@ -176,7 +181,7 @@ public class BoatTestSuite : MonoBehaviour
                 foreach (var l in File.ReadAllLines(card)) rows.Add(SplitCsv(l));
             }
             cards.Add(rows);
-            summary.Add($"{md,-8} {_buoy.Passed}/{_buoy.Total} checks within limit, grade {_buoy.LastScore:F1} %");
+            summary.Add($"{md,-8} prediction {_buoy.Passed}/{_buoy.Total}, construction {_buoy.BuiltPassed}/{_buoy.BuiltTotal} within limit (grade {_buoy.BuiltScore:F1} %), self-checks {_buoy.SelfPassed}/{_buoy.SelfTotal}");
         }
         _hull.mode = origMode;
 
@@ -229,7 +234,7 @@ public class BoatTestSuite : MonoBehaviour
         _stage = env.name;
         _aero.ApplySuiteProfile();
         yield return StartCoroutine(_aero.Run());
-        _cur.pass = _aero.Passed; _cur.total = _aero.Total; _cur.grade = _aero.Grade;
+        _cur.builtPass = _aero.Passed; _cur.builtTotal = _aero.Total; _cur.builtGrade = _aero.Grade;   // all fitted data: construction
         _cur.extra = $"wind tunnel benchmark grade {_aero.BenchScore * 100f:F1} % ({_aero.BenchPassed}/{_aero.BenchTotal} within tolerance)";
         LeaveEnvironment(env);
     }
@@ -246,7 +251,7 @@ public class BoatTestSuite : MonoBehaviour
         _stage = env.name + ": waves";
         yield return StartCoroutine(_hydro.RunWaves());     // its own sea and wind, the same for both models
         _hydro.Finish();
-        _cur.pass = _hydro.Passed; _cur.total = _hydro.Total; _cur.grade = _hydro.Grade; _cur.extra = "(towing, decay and head-sea speed checks)";
+        _cur.builtPass = _hydro.Passed; _cur.builtTotal = _hydro.Total; _cur.builtGrade = _hydro.Grade; _cur.extra = "(towing, decay and head-sea speed checks)";
     }
 
     IEnumerator SpeedRuns(bool variants)
@@ -257,7 +262,9 @@ public class BoatTestSuite : MonoBehaviour
         _stage = env.name;
         _speed.variants = variants;
         yield return StartCoroutine(_speed.Run());
-        _cur.pass = _speed.Passed; _cur.total = _speed.Total; _cur.grade = _speed.Grade; _cur.extra = _speed.Summary + (variants ? "" : " (sim / Day 2017)");
+        _cur.pass = _speed.Passed; _cur.total = _speed.Total; _cur.grade = _speed.Grade;
+        _cur.builtPass = _speed.BuiltPassed; _cur.builtTotal = _speed.BuiltTotal; _cur.builtGrade = _speed.BuiltGrade;
+        _cur.extra = _speed.Summary + (variants ? "" : " (sim / Day 2017)");
         LeaveEnvironment(env);
     }
 
@@ -375,41 +382,41 @@ public class BoatTestSuite : MonoBehaviour
         foreach (var r in _results)
         {
             Line("");
-            string score = r.total > 0 ? $"grade {TestGrade.Percent(r.grade)}   {r.pass}/{r.total} checks within limit" : "diagnostic, not graded";
-            Line($"{r.name.ToUpperInvariant()}   {score}{(r.extra.Length > 0 ? "   " + r.extra : "")}   environment {r.envPass}/{r.envTotal}");
+            string pr = r.total > 0 ? $"PREDICTION {TestGrade.Percent(r.grade)} ({r.pass}/{r.total} within limit)" : "no prediction checks";
+            string co = r.builtTotal > 0 ? $"construction {TestGrade.Percent(r.builtGrade)} ({r.builtPass}/{r.builtTotal})" : "";
+            string sc = r.selfTotal > 0 ? $"self-checks {r.selfPass}/{r.selfTotal}" : "";
+            if (r.total == 0 && r.builtTotal == 0) pr = "diagnostic, not graded";
+            Line($"{r.name.ToUpperInvariant()}   {pr}   {co}   {sc}{(r.extra.Length > 0 ? "   " + r.extra : "")}   environment {r.envPass}/{r.envTotal}");
             foreach (var l in r.envLines) Line(l);
         }
         Line("");
-        // what each grade rests on (2026-12-17): the author's question was whether the numbers mean anything
-        float calSum = 0f, indSum = 0f; int calN = 0, indN = 0;
+        // the two kinds of check (2026-12-17, the author's split; TestGrade.Tally)
+        float prSum = 0f, coSum = 0f; int prN = 0, coN = 0;
         foreach (var r in _results)
         {
-            if (r.total <= 0 || float.IsNaN(r.grade)) continue;
-            if (r.name.StartsWith("Tack")) { indSum += r.grade; indN++; } else { calSum += r.grade; calN++; }
+            if (r.total > 0 && !float.IsNaN(r.grade)) { prSum += r.grade; prN++; }
+            if (r.builtTotal > 0 && !float.IsNaN(r.builtGrade)) { coSum += r.builtGrade; coN++; }
         }
-        if (calN > 0) Line($"CALIBRATION   mean {TestGrade.Percent(calSum / calN)} over {calN} categories: built or fitted from the same data (hydrostatics, sail aerodynamics, hydrodynamics towing, speed against Day's prediction). A regression guard: it says nothing broke, not that the physics is right.");
-        if (indN > 0) Line($"STUDY-BASED   mean {TestGrade.Percent(indSum / indN)}: the tack comparison against a measured ILCA 7 study; nothing was fitted to it, but it moves about 30 points with the test sailor's gains.");
-        Line("INDEPENDENT  the Delft series tow (hulls the model was not built from), graded in its own run: Tools > Boat > Tests > Tow Delft series; TestResults/dsyhs_series_report.txt");
+        Line(prN > 0 ? $"PREDICTION   mean {TestGrade.Percent(prSum / prN)} over {prN} categories: real inputs in, something the model was not told out, against measurements or studies it was not fitted to. The headline."
+                     : "PREDICTION   no prediction category was run.");
+        if (coN > 0) Line($"CONSTRUCTION  mean {TestGrade.Percent(coSum / coN)} over {coN} categories: the boat built as intended (mesh and masses against the numbers they were made from, models against the data they were fitted to, the test sailor holding its course). High by design; it shows nothing broke, not that the physics is right.");
+        Line("   Predictions in the suite: Taylor's restoring moment (weight 0.5, a rounded figure), the speed against Day's prediction (Day's is a calculation from the same tank and tunnel data), the tack comparison (the test sailor's settings were chosen after seeing it). The Delft series tow is the other, in its own run: Tools > Boat > Tests > Tow Delft series; TestResults/dsyhs_series_report.txt");
         Line("");
         Line("Details: TestResults/report.txt (hydrostatics), sail_wind_report.txt (sail aerodynamics), hydro_report.txt (hydrodynamics), speed_report.txt (speed), tack_report.txt (tack), tack_paper_report.txt (tack comparison)");
-        if (hy != null && prev != null && prev.Length >= 4 && prev[1].Length > 0)
-            Line($"   hydrostatics last time: grade {prev[3]} %, {prev[1]}/{prev[2]} checks within limit");
-        if (ae != null && prev != null && prev.Length >= 6 && prev[4].Length > 0)
-            Line("   sail aerodynamics last time: " + (prev.Length >= 12 && prev[11].Length > 0 ? $"grade {prev[11]} %, " : "") + $"{prev[4]}/{prev[5]} checks within limit"
-                 + (prev.Length >= 11 && prev[10].Length > 0 ? $", wind tunnel grade {prev[10]} %" : ""));
+        if (prev != null && prev.Length >= 9 && prev[0].Length > 0)
+            Line($"   last run ({prev[0]}): prediction {prev[1]} % ({prev[2]}/{prev[3]}), construction {prev[4]} % ({prev[5]}/{prev[6]}), self-checks {prev[7]}/{prev[8]}");
         Line("Not part of Run All: the speed test (Tools > Boat > Tests > Run Speed Test), the tack test (Run Tack Test) and the capsize drill (video comparison, Tools > Boat > Run Capsize Drill).");
 
         string report = _rep.ToString();
         File.WriteAllText(Path.Combine(dir, "suite_report.txt"), report);
         if (cmp) { Debug.Log(report); return; }   // the mode comparison has its own files; the history stays for normal runs
         int ep = 0, et = 0; foreach (var r in _results) { ep += r.envPass; et += r.envTotal; }
-        string h1 = hy != null ? $"{hy.pass},{hy.total},{_buoy.LastScore.ToString("0.0", Inv)}" : ",,";
-        string a1 = ae != null ? $"{ae.pass},{ae.total}" : ",";
-        string t1 = ae != null ? $"{_aero.BenchPassed},{_aero.BenchTotal},{(_aero.BenchScore * 100f).ToString("0.0", Inv)}" : ",,";
-        Result hd = _results.Find(r => r.name == "Hydrodynamics");
-        string g1 = ae != null ? (_aero.Grade * 100f).ToString("0.0", Inv) : "", g2 = hd != null ? (hd.grade * 100f).ToString("0.0", Inv) : "";
-        TestGrade.AppendHistory(hist, "time,hydro_pass,hydro_total,hydro_accuracy_pct,aero_pass,aero_total,env_pass,env_total,tunnel_pass,tunnel_total,tunnel_score_pct,aero_grade_pct,hydrodynamics_grade_pct",
-            $"{System.DateTime.Now:yyyy-MM-dd HH:mm},{h1},{a1},{ep},{et},{t1},{g1},{g2}");
+        // the old suite_history.csv (grades that mixed the kinds) is suite_history_before_2026-12-17.csv; this one starts that day
+        int pw = 0, pt = 0, cw = 0, ct = 0, sp = 0, st2 = 0;
+        foreach (var r in _results) { pw += r.pass; pt += r.total; cw += r.builtPass; ct += r.builtTotal; sp += r.selfPass; st2 += r.selfTotal; }
+        string P(float v) => float.IsNaN(v) ? "" : (v * 100f).ToString("0.0", Inv);
+        TestGrade.AppendHistory(hist, "time,prediction_pct,prediction_within,prediction_checks,construction_pct,construction_within,construction_checks,self_pass,self_checks,env_pass,env_total",
+            $"{System.DateTime.Now:yyyy-MM-dd HH:mm},{(prN > 0 ? P(prSum / prN) : "")},{pw},{pt},{(coN > 0 ? P(coSum / coN) : "")},{cw},{ct},{sp},{st2},{ep},{et}");
         Debug.Log(report);
     }
 
