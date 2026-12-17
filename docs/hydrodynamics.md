@@ -502,6 +502,17 @@ off the sinkage axis. They now come from the marker positions in the paper's PDF
 model uses them: the hull sinks up to 14 mm at 4.5 to 5 kn and rises 30 mm at 9 kn. The paper already shows 5 mm of
 sinkage at 2 kn, its lowest speed; the model goes linearly to zero at rest (assumed).
 
+## Accepted limit of the General hull model (2026-12-17)
+
+Thin-ship theory assumes a hull whose beam is small against its length. A dinghy's is not (beam over length 0.22 to 0.25 on the ILCA and the four
+Delft hulls tested). Result, from the independent Delft series (42.2 %, 3 of 13 within limits set beforehand): the bow-up pitch moment of the free-surface
+part is about 1.7 times what the tank's trim implies from Fn 0.5 to 0.7, so the trim peaks at 3.4 to 4.2° where the tanks give 1.6 to 2.5°, and the force
+at the hump is 14 to 51 % high on the deeper hulls. The theory's own switches do not cure it (Trim Feedback and Dry Transom: 9.3 and 19.7 %).
+So **the General model is a theory for slender hulls used outside its range**: it works out the friction and cross-flow from the mesh, and gives the
+right size and shape of wave drag and trim, not their right values. Both boats therefore take the hull's forces that matter from measured tables
+(Hull Force Table: ILCA upright drag from the tank, heel and leeway from OpenFOAM; Delft Sysser 1 from the Delft tank and OpenFOAM), and the General
+model is the fall-back for a hull with no table. A proper fix would be a panel method in place of the thin-ship sources; not planned.
+
 ## Still missing
 
 - Wave-making resistance changes with heel; any resistance change with leeway, the trimming push of the sail, and in a

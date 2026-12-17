@@ -152,7 +152,8 @@ honest derivative checks are the Delft tank's heel and leeway forces on its hull
 3. **The heel ladder:** link 3 (where the sail force acts) and link 5 (heel from wind).
 4. **Uncertainty budgets** for the limits of the derivative checks.
 5. **Patch audit** (below): decide each item.
-6. **The early bow-up** and the hump drag in the General hull model: the model error both boats inherit.
+6. ~~The early bow-up and hump drag in the General hull model~~ investigated 2026-12-17 and **accepted as a limit** (author): thin-ship theory
+   out of its range (beam over length 0.22 to 0.25); the boats' hull forces come from measured tables. Unseen hulls 3, 23, 27, 39 for any later fix.
 
 ## Patch audit
 
