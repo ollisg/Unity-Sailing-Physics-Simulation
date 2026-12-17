@@ -2,6 +2,21 @@
 
 Modelling and benchmark changes, in the order they were made. Repository housekeeping is listed at the end.
 
+## 2026-12-17 (later) Boats dropped onto the water in the start menu, no mast grab, smaller foam, splashes at low speed (picture only)
+
+- **Start menu:** every time a boat is shown (first, or by browsing to it) it is put upright, head to wind, at rest and
+  lifted 0.35 m per metre of its length (0.8 to 2.5 m: ILCA 1.5 m, SMS 2.5 m) above its floating height, and let fall:
+  it lands with the splash, foam and waves of the water code. A picture-only hull (the towed test hull) falls the same
+  way but makes no splash, as no physics acts on it. A boat leaving the menu for a race or test is put at its floating height at rest.
+- **Removed `MenuGrab`** (dragging the shown boat by its mast with the mouse), by the author's choice; the camera now
+  always circles. `MenuStage.Mast`, `ShownBody` and `ShownLength` went with it.
+- **Contact foam smaller:** gain 1.1 -> 1.0, width 0.17 -> 0.12 m, out 0.85 -> 0.8 (chosen by eye).
+- **Splashes at low speed** (`HullSplash`): entry speed that starts a splash 0.7 -> 0.3 m/s, and a slow entry throws a few
+  drops (count from `excess + 0.15`). Chosen by eye; the speed limits of the sprays are otherwise as before.
+- Seen in the Editor: the ILCA 7 and SMS falling in as the menu opens and when browsed to, and the SMS sailing at about
+  7.8 kn with the smaller foam. Not seen: the Delft Sysser 1 test hull falling, low-speed splashes isolated at a set speed.
+  Headless tests not run (no graphics).
+
 ## 2026-12-17 Foam where the hull touches the water, and water that gives way to the hull (picture only)
 
 - **Contact foam** (`HullWake`): a thin line of foam at every point of the waterline where the hull touches the water,

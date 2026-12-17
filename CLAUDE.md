@@ -30,7 +30,7 @@ Docs: `docs/design-principles.md` (the aims: general physics before a Laser matc
   Hull forces per face of a simple mesh, one velocity per face, no motion-split formulas. Keep fitted models as switches.
 - One boat Rigidbody, 0.02 s step. Script order (attributes only): BoomRig -200, SailCloth -150, BoatMassModel -100,
   HullBuoyancy -50, BoatIdentity -45 (Awake only), FoilForces -40, Windage -35, HullHydrodynamics -30, HullFaceForces -28, SeabedContact -20,
-  RigWaterContact 0, MenuBoatHold and MenuGrab 9000 (start menu only), AddedMass 10000 (last). Seabed -300.
+  RigWaterContact 0, MenuBoatHold 9000 (start menu only), AddedMass 10000 (last). Seabed -300.
 - Hull Force Table (BoatSettings, tick Use Hull Force Table; `Resources/HullTables`): a boat's own forces from OpenFOAM and
   the tank in place of theory. Delft: drag, lift, pitch against speed. ILCA: upright drag = tank (a
   calibration); heel and leeway side force, drag and yaw from OpenFOAM (`ILCA7_hull_cfd.csv`, on; `openfoam-method.md` §5c) or the

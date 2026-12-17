@@ -30,11 +30,11 @@ public class HullWake : MonoBehaviour, GerstnerWaveController.IFoamEmitter, Gers
              "a second. 0 = none.")]
     [Min(0f)] public float contactFoam = 1f;
     [Tooltip("Contact foam: strength laid per second at the busiest point (chosen).")]
-    [Min(0f)] public float contactGain = 1.1f;
+    [Min(0f)] public float contactGain = 1f;
     [Tooltip("Contact foam: half-width of the band on a dinghy (m, chosen).")]
-    [Min(0.01f)] public float contactWidth = 0.17f;
+    [Min(0.01f)] public float contactWidth = 0.12f;
     [Tooltip("Contact foam: how far out from the waterline the band sits, in band half-widths (chosen).")]
-    [Min(0f)] public float contactOut = 0.85f;
+    [Min(0f)] public float contactOut = 0.8f;
     [Tooltip("How much the hull shapes the water around it: the bow heap, side troughs and the calmed sea (1 = as tuned, picture " +
              "only). 0 = none.")]
     [Min(0f)] public float displacement = 1f;

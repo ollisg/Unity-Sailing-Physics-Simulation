@@ -20,7 +20,7 @@ using UnityEngine.Rendering;
 public class HullSplash : MonoBehaviour, GerstnerWaveController.IFoamEmitter
 {
     [Tooltip("Speed into the water (m/s) below which a patch of hull makes no splash (chosen).")]
-    [Min(0f)] public float minEntrySpeed = 0.7f;
+    [Min(0f)] public float minEntrySpeed = 0.3f;
     [Tooltip("Jet speed / entry speed (assumed).")]
     [Min(0f)] public float jetFactor = 2f;
     [Tooltip("Fastest a drop leaves the hull (m/s, chosen).")]
@@ -197,7 +197,7 @@ public class HullSplash : MonoBehaviour, GerstnerWaveController.IFoamEmitter
     void Burst(Patch p, Vector3 fwdL, Vector3 sideL, Vector3 upL, Vector3 n, float entry, float water, Vector3 waterV, Vector3 hullRun)
     {
         float excess = Mathf.Min(entry - minEntrySpeed, 5f);
-        int count = Mathf.Min(Mathf.RoundToInt(dropsPerArea * p.area * excess), 500);
+        int count = Mathf.Min(Mathf.RoundToInt(dropsPerArea * p.area * (excess + 0.15f)), 500);   // + 0.15: a slow entry still throws a few
         if (count <= 0) return;
 
         Vector3 right = transform.TransformDirection(sideL), along = transform.TransformDirection(fwdL);
