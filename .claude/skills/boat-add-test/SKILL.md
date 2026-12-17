@@ -16,8 +16,13 @@ Speed up by cutting or reusing steps, never by hiding the boat: tests are watche
 - Report lines: `TestGrade.Tag(grade, within)`. History files: `TestGrade.AppendHistory(path, header, row)`, which pads
   old rows when columns are added.
 - Each test class has a local `Check(...)` helper; copy the pattern from `HydroTest.cs` or `SpeedTest.cs`.
-- A limit is chosen by hand and most references are the data a model was built from. Say in the report and docs
-  whether a check is calibration or an independent comparison.
+- **Say which kind each check is** (author's split, 2026-12-17; `TestGrade.Tally`, `docs/evidence-ledger.md`):
+  **prediction** (real inputs in, something the model was not told out, against data it was not fitted to; the headline,
+  limit fixed before the first run) or **construction** (the boat built as intended, models against their own fitting
+  data). Put the word in the report line (`PREDICTION` / `construction`), keep the two tallies apart, never average them.
+  Do not test what holds by construction (displaced volume = mass / density). Two ways of computing one thing are a
+  pass-or-fail self-check. A cross-model reference is a note, and may lower the check's weight. A prediction later used to
+  tune the model becomes construction: record the date.
 
 ## A. Standalone diagnostic (ungraded)
 

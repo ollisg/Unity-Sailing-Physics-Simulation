@@ -14,6 +14,24 @@ using UnityEngine;
 /// </summary>
 public static class TestGrade
 {
+    /// <summary>
+    /// Two kinds of check (2026-12-17, the author's split):
+    /// CONSTRUCTION: the boat was built as intended: its mesh and masses match the published numbers it was made from, the
+    ///   models reproduce the data they were fitted to, and the test sailor holds its course. Shown, with its own grade, but it is
+    ///   not the headline: a model built from data scores well on that data by design.
+    /// PREDICTION: the model was given real inputs and must predict something it was not told, compared with a measurement or
+    ///   study it was not fitted to. This is the headline. A check that is later used to tune the model moves to construction.
+    /// Identities that hold by construction (displaced volume = mass / density) are not tested at all. Checks that compare two
+    /// ways of computing the same thing are self-checks: pass or fail, no grade.
+    /// </summary>
+    public class Tally
+    {
+        public int n, within; public float sum, weight;
+        public void Add(float grade, bool ok, float w = 1f) { n++; if (ok) within++; sum += grade * w; weight += w; }
+        public float Grade => weight > 0f ? sum / weight : float.NaN;
+        public bool Any => n > 0;
+    }
+
     /// <summary>Errors allowed for, as a multiple of the limit, before the grade reaches zero.</summary>
     const float ZeroAt = 4f;
 

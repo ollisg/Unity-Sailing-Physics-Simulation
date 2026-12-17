@@ -94,7 +94,7 @@ public class HydroTest : MonoBehaviour
     public void Finish()
     {
         Line("");
-        Line($"RESULT  grade {TestGrade.Percent(Grade)}  ({Passed}/{Total} checks within limit)");
+        Line($"RESULT  CONSTRUCTION grade {TestGrade.Percent(Grade)}  ({Passed}/{Total} checks within limit; towing was fitted to the tank, decay and push are guards: no prediction checks here)");
         File.WriteAllText(Path.Combine(_dir, "hydro_report.txt"), _rep.ToString());
         Debug.Log(_rep.ToString());
         Restore();

@@ -191,23 +191,20 @@ public class BuoyancyTest : MonoBehaviour
         }
 
         // ---- scorecard: static checks ----
-        Add(GLaw, "Archimedes: displaced volume = mass / water density", st.volume, vExpected, 0.005f, true, "m³", 2f);
-        Add(GLaw, "Floats level in flat water: heel at hike 0", Mathf.Abs(st.heel), 0f, 0.25f, false, "°");
+        // Not tested (2026-12-17, the author's call): displaced volume = mass / density and a symmetric boat floating level hold by
+        // construction. The numbers are still printed.
+        Line($"   displaced volume {st.volume:F4} m³ (mass / density {vExpected:F4}), heel at hike 0 {st.heel:+0.00;-0.00}°");
         // Trim at rest: Day and Nixon (2014) define the Laser's level trim as the attitude where the transom just touches the
         // water (chosen from sailing experience; no measured trim at rest exists). The target is that attitude at this boat's
         // displaced volume, found on the hull alone (before 2026-12-07 the target was 0°, i.e. the hull mesh's own axes).
         float touchPitch = TransomTouchPitch(vExpected, out float depthFloating);
-        if (float.IsNaN(touchPitch))
-            Add(GLaw, "Floats level in flat water: pitch", Mathf.Abs(st.pitch), 0f, 0.5f, false, "°");
-        else
+        if (!float.IsNaN(touchPitch))
         {
             Line($"   trim at rest {st.pitch:+0.00;-0.00}° bow up; the transom just touches the water at {touchPitch:+0.00;-0.00}° (Day & Nixon's level trim); " +
                  $"transom {depthFloating * 100f:+0.0;-0.0} cm below the water as it floats (the rounded corner into the transom spans about 2.5 cm of height, " +
                  "about ±0.5° of trim: the target is no sharper than that)");
-            Add(GLaw, "Floats at Day & Nixon's level trim (transom just touching): pitch", st.pitch, touchPitch, 0.5f, false, "°");
+            Add(GLaser, "Floats at Day & Nixon's level trim (transom just touching): pitch", st.pitch, touchPitch, 0.5f, false, "°");
         }
-        if (_mass != null)
-            Add(GLaw, "Whole-boat centre of mass on the centreline at hike 0", Mathf.Abs(_mass.LateralCentreOfMass) * 100f, 0f, 1f, false, "cm");
 
         // The Laser data (Day & Nixon 2014, Day 2017) were measured on the hull at LEVEL trim. The boat floats with its centre of buoyancy
         // under its centre of mass, so at its own floating trim the centre of buoyancy only shows where the weights are. Compare the hull
@@ -304,12 +301,12 @@ public class BuoyancyTest : MonoBehaviour
             float zSet = hh.heaveDampingRatio;
             float Tadded = Tth * Mathf.Sqrt((m + hh.HeaveAddedMass) / m) / Mathf.Sqrt(1f - zSet * zSet);
             Line($"   With {hh.HeaveAddedMass:F0} kg of added mass and damping ratio {zSet:F2} the expected period is {Tadded:F3} s ({Pct(tSmall, Tadded)}).");
-            Add(GLaw, "Heave period (2 cm drop) vs 2π√((m + added mass) / ρ g A) / √(1 − ζ²)", tSmall, Tadded, 0.06f, true, "s", 2f);
+            // not tested: the period follows from the formula the model is written from (2026-12-17)
         }
         else
         {
             Line("   The estimate has no added mass (water moving with the hull), so a real hull bounces a bit slower.");
-            Add(GLaw, "Heave period (2 cm drop) vs hydrostatic estimate 2π√(m / ρ g A)", tSmall, Tth, 0.03f, true, "s", 2f);
+            // not tested: as above
         }
 
         // ---------- 3. heel ----------
@@ -456,13 +453,14 @@ public class BuoyancyTest : MonoBehaviour
             Line($"   righting arm at exactly upright {offArm * 100f:+0.0;-0.0;0.0} cm (zero if the buoyancy is laterally centred)");
             float gm2 = (gz[0][i0 + 1] - gz[0][i0 - 1]) / (4f * Mathf.Deg2Rad);   // ±2°: closest to the small-angle definition of GM
             Line($"   initial roll stiffness check: GM from the curve slope at ±2° {gm2:F3} m vs waterplane estimate on the fine 40x16 grid {GMfine:F3} m (coarse 10x4 grid: {GM:F3} m)");
-            Add(GLaw, "Initial roll stiffness: GM from the curve slope (±2°) vs GM from the waterplane (fine grid)", gm2, GMfine, 0.05f, true, "m", 2f);
-            Add(GLaw, "Upright balance: sideways gap between centre of buoyancy and centre of mass", Mathf.Abs(offArm) * 100f, 0f, 0.5f, false, "cm");
+            Add(GSelf, "Initial roll stiffness: GM from the curve slope (±2°) vs GM from the waterplane (fine grid)", gm2, GMfine, 0.05f, true, "m", 2f);
             // hull restoring moment at 7.5° of heel, averaged over both sides so the sideways offset above does not count twice
             float rm75 = W * 0.5f * (ArmAt(gz[0], 7.5f, Step) - ArmAt(gz[0], -7.5f, Step));
             Line($"   hull restoring moment at 7.5° heel {rm75:F0} N·m (Taylor 2021: about 200 N·m for a Laser)");
             // Taylor's introduction gives one rounded figure with no boat mass, crew position or hull condition stated, so it counts for less
-            Add(GLaser, "Hull restoring moment at 7.5° of heel (Taylor thesis: about 200 N·m, rough figure, conditions not stated)", rm75, 200f, 0.15f, true, "N·m", 1f,
+            // the one hydrostatics check the model was not built from: the hull lines were fitted to Day's form numbers, not to this.
+            // Weight 0.5 because the reference is a rounded figure with no conditions (the cross-check note lowers the weight).
+            Add(GPred, "Hull restoring moment at 7.5° of heel (Taylor thesis: about 200 N·m, rough figure, conditions not stated)", rm75, 200f, 0.15f, true, "N·m", 0.5f,
                 "single rounded figure, boat mass and crew not stated");
 
             Line("   hike   static equilibrium heel   dynamic test heel");
@@ -482,7 +480,7 @@ public class BuoyancyTest : MonoBehaviour
                     }
                 }
                 if (!float.IsNaN(eq) && !float.IsNaN(dynHeels[k]) && Mathf.Abs(eq) < 40f)
-                    Add(GLaw, $"Settled heel matches the static curve at {hikeSteps[k]:P0} hike", Mathf.Abs(dynHeels[k]), Mathf.Abs(eq), 1.5f, false, "°");
+                    Add(GSelf, $"Settled heel matches the static curve at {hikeSteps[k]:P0} hike", Mathf.Abs(dynHeels[k]), Mathf.Abs(eq), 1.5f, false, "°");
                 Line($"   {hikeSteps[k],4:P0}   {(float.IsNaN(eq) ? "none" : Mathf.Abs(eq).ToString("F1") + "°"),20}   {(float.IsNaN(dynHeels[k]) ? "not run" : Mathf.Abs(dynHeels[k]).ToString("F1") + "°"),12}");
             }
             for (int i = 0; i < n; i++)
@@ -523,9 +521,9 @@ public class BuoyancyTest : MonoBehaviour
                 yield return hn.wait;
                 float latN = _mass != null ? _mass.LateralCentreOfMass : 0f;
                 float grade = Mathf.Min(TestGrade.FromError(latP + latN, 0.01f), TestGrade.FromError(heelP + hn.heel, 1f));
-                Add(GLaw, $"Mirror symmetry at ±{hs:P0} hike: centre of mass", Mathf.Abs(latP + latN) * 100f, 0f, 1f, false, "cm");
+                Add(GSelf, $"Mirror symmetry at ±{hs:P0} hike: centre of mass", Mathf.Abs(latP + latN) * 100f, 0f, 1f, false, "cm");
                 if (Mathf.Abs(heelP) < 30f && Mathf.Abs(hn.heel) < 30f)   // steeper than that the curve is too sensitive to compare
-                    Add(GLaw, $"Mirror symmetry at ±{hs:P0} hike: heel", Mathf.Abs(heelP + hn.heel), 0f, 1f, false, "°");
+                    Add(GSelf, $"Mirror symmetry at ±{hs:P0} hike: heel", Mathf.Abs(heelP + hn.heel), 0f, 1f, false, "°");
                 Line($"           {hs,6:P0}   {latP * 100f,6:F1} / {latN * 100f,6:F1} cm      {heelP,6:F2} / {hn.heel,6:F2}°   {grade * 100f,3:F0} %");
                 sym.Append(F(hs)).Append(',').Append(F(latP)).Append(',').Append(F(latN)).Append(',')
                    .Append(F(heelP)).Append(',').Append(F(hn.heel)).Append('\n');
@@ -552,7 +550,7 @@ public class BuoyancyTest : MonoBehaviour
             var h2 = Measure(1.5f); yield return h2.wait;
             Line($"4. GRID     {L}x{W} -> {L * 2}x{W * 2} columns");
             Line($"   volume {st.volume:F4} -> {s2.volume:F4} m³ ({Pct(s2.volume, st.volume)})   heel at {gridHike:P0} hike {heelCoarse:F2}° -> {h2.heel:F2}°");
-            Add(GLaw, $"Column grid independence: heel at {gridHike:P0} hike, {L}x{W} vs {L * 2}x{W * 2} columns", Mathf.Abs(heelCoarse), Mathf.Abs(h2.heel), 0.03f, true, "°");
+            Add(GSelf, $"Column grid independence: heel at {gridHike:P0} hike, {L}x{W} vs {L * 2}x{W * 2} columns", Mathf.Abs(heelCoarse), Mathf.Abs(h2.heel), 0.03f, true, "°");
             _b.lengthColumns = L; _b.widthColumns = W; _b.Rebuild();
         }
 
@@ -634,10 +632,20 @@ public class BuoyancyTest : MonoBehaviour
     }
 
     readonly List<Check> _checks = new List<Check>();
-    const string GLaw = "Physics laws (the model against theory and against itself)";
-    const string GLaser = "Real Laser (the model against published Laser data: Day & Nixon 2014, Day 2017, Taylor 2021)";
-    const string GHull = "Laser hull form at the paper's displacements and trims (Day & Nixon 2014 Tables 1-2)";
+    // Groups (2026-12-17): GPred is the only prediction. GLaser and GHull are construction (the hull lines were fitted to these
+    // published numbers, the masses are Day's). GSelf compares two ways of computing one thing: pass or fail, no grade.
+    const string GPred = "PREDICTION: a hull quantity the model was not built from (Taylor 2021)";
+    const string GLaser = "CONSTRUCTION: the boat against the published Laser numbers it was built from (Day & Nixon 2014, Day 2017, Taylor 2021)";
+    const string GHull = "CONSTRUCTION: Laser hull form at the paper's displacements and trims (Day & Nixon 2014 Tables 1-2; the hull lines were fitted to these)";
+    const string GSelf = "SELF-CHECKS: two ways of computing the same thing agree (pass or fail, not graded)";
+    /// <summary>The prediction checks: grade (per cent), within limit, count. The headline.</summary>
     public float LastScore { get; private set; }
+    /// <summary>The construction checks, as a grade in per cent.</summary>
+    public float BuiltScore { get; private set; }
+    public int BuiltPassed { get; private set; }
+    public int BuiltTotal { get; private set; }
+    public int SelfPassed { get; private set; }
+    public int SelfTotal { get; private set; }
 
     void Add(string group, string name, float measured, float reference, float tol, bool relative, string unit, float weight = 1f, string note = "")
         => _checks.Add(new Check { group = group, name = name, measured = measured, reference = reference, tol = tol,
@@ -956,10 +964,12 @@ public class BuoyancyTest : MonoBehaviour
     {
         Line("");
         Line("SCORECARD   each check: 100 % exactly on the reference, 75 % at the limit, 0 % at 4 x the limit; weights 0.5, 1 or 2");
-        float totalW = 0f, totalS = 0f, lawPct = 0f, laserPct = 0f, hullPct = 0f; int pass = 0, count = 0;
+        Line("   PREDICTION is the headline; CONSTRUCTION shows the boat was built as intended; SELF-CHECKS are pass or fail (TestGrade.Tally).");
+        var pred = new TestGrade.Tally(); var built = new TestGrade.Tally(); var self = new TestGrade.Tally();
         var csv = new StringBuilder("group,check,measured,reference,error,limit,unit,relative,score,weight\n");
-        foreach (string grp in new[] { GLaw, GLaser, GHull })
+        foreach (string grp in new[] { GPred, GLaser, GHull, GSelf })
         {
+            var tally = grp == GPred ? pred : grp == GSelf ? self : built;
             float gw = 0f, gs = 0f; int gp = 0, gn = 0;
             Line("  " + grp);
             foreach (var c in _checks)
@@ -967,28 +977,29 @@ public class BuoyancyTest : MonoBehaviour
                 if (c.group != grp) continue;
                 bool ok = c.Error <= c.tol; float sc = c.Score;
                 gw += c.weight; gs += sc * c.weight; gn++; if (ok) gp++;
+                tally.Add(sc, ok, c.weight);
                 string err = c.relative ? (c.Error * 100f).ToString("0.0", Inv) + " %" : N(c.Error) + " " + c.unit;
                 string lim = "≤ " + (c.relative ? (c.tol * 100f).ToString("0.#", Inv) + " %" : N(c.tol) + " " + c.unit);
-                Line($"  {TestGrade.Tag(sc, ok)}  {c.name}");
+                Line(grp == GSelf ? $"  {(ok ? "pass" : "FAIL")}  {c.name}" : $"  {TestGrade.Tag(sc, ok)}  {c.name}");
                 Line($"                measured {N(c.measured)}   reference {N(c.reference)} {c.unit}   error {err}   limit {lim}{(c.note.Length > 0 ? "   " + c.note : "")}");
                 csv.Append('"').Append(grp).Append("\",\"").Append(c.name).Append("\",").Append(F(c.measured)).Append(',').Append(F(c.reference)).Append(',')
                    .Append(F(c.Error)).Append(',').Append(F(c.tol)).Append(',').Append(c.unit).Append(',').Append(c.relative ? 1 : 0).Append(',')
                    .Append(F(sc)).Append(',').Append(F(c.weight)).Append('\n');
             }
-            float pct = gw > 0f ? gs / gw * 100f : 0f;
-            if (grp == GLaw) lawPct = pct; else if (grp == GLaser) laserPct = pct; else hullPct = pct;
-            Line($"    -> grade {pct:F1} %  ({gp}/{gn} checks within limit)");
-            totalW += gw; totalS += gs; pass += gp; count += gn;
+            if (grp == GSelf) Line($"    -> {gp}/{gn} pass");
+            else Line($"    -> grade {(gw > 0f ? gs / gw * 100f : 0f):F1} %  ({gp}/{gn} checks within limit)");
         }
-        float overall = totalW > 0f ? totalS / totalW * 100f : 0f;
-        LastScore = overall; Passed = pass; Total = count;
-        Line($"  OVERALL BUOYANCY GRADE  {overall:F1} %   ({pass}/{count} checks within limit)   physics laws {lawPct:F1} %   real Laser {laserPct:F1} %   Laser hull form {hullPct:F1} %");
+        LastScore = pred.Any ? pred.Grade * 100f : float.NaN; Passed = pred.within; Total = pred.n;
+        BuiltScore = built.Any ? built.Grade * 100f : float.NaN; BuiltPassed = built.within; BuiltTotal = built.n;
+        SelfPassed = self.within; SelfTotal = self.n;
+        Line($"  HYDROSTATICS   PREDICTION {TestGrade.Percent(pred.Grade)} ({pred.within}/{pred.n})   construction {TestGrade.Percent(built.Grade)} ({built.within}/{built.n}: mesh and masses against the numbers they were built from)   self-checks {self.within}/{self.n}");
         Line("  Not graded yet because there is no reference number in the thesis folder: the shape of the righting curve beyond 10°,");
         Line("  heave damping and added mass (estimates, no measurement of an ILCA), wave response. Towing resistance and trim: hydro_report.txt.");
         File.WriteAllText(Path.Combine(_dir, "scorecard.csv"), csv.ToString());
-        string hist = Path.Combine(_dir, "history.csv");
-        if (!File.Exists(hist)) File.WriteAllText(hist, "time,overall_pct,physics_laws_pct,real_laser_pct,checks_within_limit,checks\n");
-        File.AppendAllText(hist, $"{System.DateTime.Now:yyyy-MM-dd HH:mm},{F(overall)},{F(lawPct)},{F(laserPct)},{pass},{count}\n");
+        // history.csv (overall, laws, laser, hull) ended on 2026-12-17: its columns meant something else
+        string hist = Path.Combine(_dir, "hydrostatics_history.csv");
+        TestGrade.AppendHistory(hist, "time,prediction_pct,prediction_within,prediction_checks,construction_pct,construction_within,construction_checks,self_pass,self_checks",
+            $"{System.DateTime.Now:yyyy-MM-dd HH:mm},{F(LastScore)},{pred.within},{pred.n},{F(BuiltScore)},{built.within},{built.n},{self.within},{self.n}");
     }
 
     class Sample { public float volume, heel, pitch; public float[] up; public IEnumerator wait; }

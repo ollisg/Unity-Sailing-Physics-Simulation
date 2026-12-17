@@ -1,24 +1,26 @@
-BOAT TEST SUITE  2026-12-17 11:21   (All, 14 s)
+BOAT TEST SUITE  2026-12-17 11:57   (All, 14 s)
    editor wind was 4.1 m/s towards 34°: replaced by each category's environment, now put back
    model: hull General, buoyancy Plane, hull force table on
 
-HYDROSTATICS   grade 91.9 %   64/67 checks within limit   environment 3/3
+HYDROSTATICS   PREDICTION 74.8 % (0/1 within limit)   construction 91.2 % (54/56)   self-checks 5/5   environment 3/3
  100 %                 environment set: wind 0 m/s, sea flat (0 m waves), hull on flat water, boat free, no sail force   wind 0.00 m/s, wave height 0.00 cm
  100 %                 sea stayed flat   wave height 0.00 cm
  100 %                 wind stayed 0 and the hull stayed on flat water   nothing was changed during the run
 
-SAIL AERODYNAMICS   grade 94.1 %   51/52 checks within limit   wind tunnel benchmark grade 91.9 % (22/22 within tolerance)   environment 3/3
+SAIL AERODYNAMICS   no prediction checks   construction 94.1 % (51/52)      wind tunnel benchmark grade 91.9 % (22/22 within tolerance)   environment 3/3
  100 %                 environment set: sea flat (0 m waves), hull on flat water, boat held still, wind set by each test case, uniform over height   wind 0.00 m/s, wave height 0.00 cm
  100 %                 sea stayed flat   wave height 0.00 cm
  100 %                 hull stayed on flat water   nothing was changed during the run
 
-HYDRODYNAMICS   grade 87.7 %   9/11 checks within limit   (towing, decay and head-sea speed checks)   environment 3/3
+HYDRODYNAMICS   no prediction checks   construction 87.7 % (9/11)      (towing, decay and head-sea speed checks)   environment 3/3
  100 %                 environment set: wind 0 m/s, sea flat (0 m waves), hull on flat water, boat towed, foils and sail force off   wind 0.00 m/s, wave height 0.00 cm
  100 %                 sea stayed flat   wave height 0.00 cm
  100 %                 wind stayed 0 and the hull stayed on flat water   nothing was changed during the run
 
-CALIBRATION   mean 91.2 % over 3 categories: built or fitted from the same data (hydrostatics, sail aerodynamics, hydrodynamics towing, speed against Day's prediction). A regression guard: it says nothing broke, not that the physics is right.
-INDEPENDENT  the Delft series tow (hulls the model was not built from), graded in its own run: Tools > Boat > Tests > Tow Delft series; TestResults/dsyhs_series_report.txt
+PREDICTION   mean 74.8 % over 1 categories: real inputs in, something the model was not told out, against measurements or studies it was not fitted to. The headline.
+CONSTRUCTION  mean 91.0 % over 3 categories: the boat built as intended (mesh and masses against the numbers they were made from, models against the data they were fitted to, the test sailor holding its course). High by design; it shows nothing broke, not that the physics is right.
+   Predictions in the suite: Taylor's restoring moment (weight 0.5, a rounded figure), the speed against Day's prediction (Day's is a calculation from the same tank and tunnel data), the tack comparison (the test sailor's settings were chosen after seeing it). The Delft series tow is the other, in its own run: Tools > Boat > Tests > Tow Delft series; TestResults/dsyhs_series_report.txt
 
 Details: TestResults/report.txt (hydrostatics), sail_wind_report.txt (sail aerodynamics), hydro_report.txt (hydrodynamics), speed_report.txt (speed), tack_report.txt (tack), tack_paper_report.txt (tack comparison)
+   last run (2026-12-17 11:57): prediction 82.2 % (4/5), construction  % (0/0), self-checks 0/0
 Not part of Run All: the speed test (Tools > Boat > Tests > Run Speed Test), the tack test (Run Tack Test) and the capsize drill (video comparison, Tools > Boat > Run Capsize Drill).
