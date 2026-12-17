@@ -112,6 +112,14 @@ public class SpeedTest : MonoBehaviour
         new Leg { wind = 18f, twa = 120f, newWind = true },
     };
 
+    /// <summary>The number after key= in a comma-separated option string, or NaN.</summary>
+    static float OptValue(string opts, string key)
+    {
+        int i = opts.IndexOf("," + key + "=", System.StringComparison.Ordinal);
+        if (i < 0) return float.NaN;
+        i += key.Length + 2; int j = opts.IndexOf(',', i); if (j < 0) j = opts.Length;
+        return float.TryParse(opts.Substring(i, j - i), NumberStyles.Float, Inv, out float v) ? v : float.NaN;
+    }
     GerstnerWaveController _sea;   // only with -speedopt waves
     public static bool DiagnosticWaves;   // read by the suite's environment guard
     HullBuoyancy _hull; Rigidbody _rb; BoomRig _rig; SailCloth _cloth; SailorPose _sailor; FoilForces _foils; Windage _windage;
@@ -266,6 +274,10 @@ public class SpeedTest : MonoBehaviour
         _sea = optWaves ? FindFirstObjectByType<GerstnerWaveController>() : null;
         if (optWaves && _sea != null) { _hull.flatWater = false; _sea.forceFlatSea = false; }
         if (speedOpt.Contains(",tank,")) _hull.hullModel = HullModel.Tank;
+        //   heel=N: the test sailor's heel limit in degrees (default 8); plate=K: the sail's separated-flow plate force times K (default 1)
+        float optHeel = OptValue(speedOpt, "heel"), optPlate = OptValue(speedOpt, "plate");
+        if (!float.IsNaN(optHeel)) heelLimit = optHeel;
+        if (!float.IsNaN(optPlate) && _rig != null) _rig.wing.plateForce *= optPlate;
         Passed = Total = 0; _gradeSum = 0f; Book.Clear(); Summary = ""; _rep.Clear();
         LoadReference();
         if (_rig == null || _cloth == null || _foils == null || _sailor == null || _ref.Count == 0)
@@ -281,7 +293,7 @@ public class SpeedTest : MonoBehaviour
         var alt = new StringBuilder();
         alt.AppendLine("SPEED VARIANTS  " + System.DateTime.Now.ToString("yyyy-MM-dd HH:mm") + "   (diagnostic, nothing is graded)");
         alt.AppendLine($"   flat water, all-up mass {_rb.mass:F0} kg; the speed test's automatic sailor, with one thing changed at a time");
-        Line("SPEED TEST  " + System.DateTime.Now.ToString("yyyy-MM-dd HH:mm") + (speedOpt.Length > 2 ? $"   DIAGNOSTIC -speedopt {speedOpt.Trim(',')}: hull {_hull.hullModel}, {(_sea != null ? "in waves" : "flat water")}" : ""));
+        Line("SPEED TEST  " + System.DateTime.Now.ToString("yyyy-MM-dd HH:mm") + (speedOpt.Length > 2 ? $"   DIAGNOSTIC -speedopt {speedOpt.Trim(',')}: hull {_hull.hullModel}, {(_sea != null ? "in waves" : "flat water")}, plate force {_rig.wing.plateForce:F3}" : ""));
         Line($"   flat water, all-up mass {_rb.mass:F0} kg, wind drag on hull, mast and sailor {(_windage != null && _windage.apply ? "on" : "off")}, wind the same at every height, " +
              $"sail force from {(_rig.wing.useWingModel ? "the wing model" : "the cloth (earlier model)")}");
         Line($"   automatic sailor: holds the course over the ground, hikes, sheets for most drive; to hold {heelLimit:F0}° of heel flattens, twists, then eases the sheet; " +
