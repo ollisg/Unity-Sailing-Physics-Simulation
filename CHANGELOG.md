@@ -2,6 +2,19 @@
 
 Modelling and benchmark changes, in the order they were made. Repository housekeeping is listed at the end.
 
+## 2026-12-17 (night, last+1) On-water checks graded: Binns, Pan and Sun, Clark
+
+- **Benchmark change:** three ILCA 7 on-water datasets are now derivative checks, with limits written down and committed
+  (`ca8277d`) before the first run: Binns et al. 2002 speeds (4 checks, iterated against), Pan and Sun 2022 upwind race VMG (3,
+  limit one race sd, iterated against) and Clark 2014 tack duration (1, untouched; a fifth flat-water tack case, rudder 49°,
+  12.5 kn). Iterated against because the first two were compared by hand on 2026-12-09 and 10.
+- Results, headless: speed 94.4 % (6/6) becomes 88.0 % (11/13): upwind VMG +3, +7, +1 % of the fleet, Binns upwind 0 and −8 %,
+  but the reaches miss (90° +14 %, 120° −22 %). Tack comparison 82.2 % (4/5) becomes 78.7 % (4/6): Clark's 5.75 ± 2.18 s against
+  the sim's 2.36 s (outside; the sim's measure stops at the bow within 10° of the new course, Clark's at a steady heading).
+  Physics unchanged.
+- Downwind and reaching race VMG and Binns downwind stay ungraded (surfing, deeper angles, no course angle given).
+- Not repeated: Run All, speed variants, the tack test.
+
 ## 2026-12-17 (night, last) Two kinds of check: assertive and derivative, with a note on the data
 
 - **Benchmark change** (replaces the prediction / construction split of the entry below, same day, at the author's insistence on two

@@ -212,6 +212,33 @@ public class SpeedTest : MonoBehaviour
         _rb.linearVelocity = course * speed; _rb.angularVelocity = Vector3.zero;
     }
 
+    // Pan and Sun 2022: leg-average VMG of 63 Laser races by wind band (fleet average). Upwind only, one standard deviation across
+    // races and sailors as the limit, the band's middle as the wind (6, 10, 15 kn; 10 kn from the 9 and 12 kn legs). The race
+    // average includes 14 to 18 tacks, so the steady sim should come out at or above it. Limits fixed 2026-12-17, before the
+    // first run; the numbers had been compared by hand on 2026-12-09 (docs/evidence-ledger.md). Downwind and reaching are not
+    // graded: the races sail the deeper angle with surfing and pumping, and the reaching course angle is not given.
+    void AddRaceChecks(List<(string name, bool ok, string detail, float? grade, bool prediction)> checks, Dictionary<(int wind, int twa), float> vmg)
+    {
+        string path = Path.Combine(ProjectPaths.Reference, "pan_sun_2022_race_vmg.csv");
+        if (!File.Exists(path)) return;
+        foreach (var line in File.ReadAllLines(path))
+        {
+            var p = line.Split(',');
+            if (line.StartsWith("#") || p.Length < 5 || p[1] != "upwind" || p[2] != "avg") continue;
+            if (!float.TryParse(p[3], NumberStyles.Float, Inv, out float race) || !float.TryParse(p[4], NumberStyles.Float, Inv, out float sd)) continue;
+            float wind = p[0] == "<8" ? 6f : p[0] == "8-12" ? 10f : 15f, sim;
+            if (wind == 10f)
+            {
+                if (!vmg.TryGetValue((9, 45), out float a) || !vmg.TryGetValue((12, 45), out float b)) continue;
+                sim = a + (b - a) / 3f;
+            }
+            else if (!vmg.TryGetValue(((int)wind, 45), out sim)) continue;
+            float diff = sim - race;
+            checks.Add(($"race upwind VMG, wind {p[0]} kn ({wind:F0} kn leg): within one race standard deviation ({sd:F1} kn)", Mathf.Abs(diff) <= sd,
+                        $"{sim:F2} kn against the fleet's {race:F1} kn ({(diff / race) * 100f:+0;-0;0} %)", TestGrade.FromError(diff, sd), true));
+        }
+    }
+
     class Sum
     {
         public int n; double s, s2; public float max = float.MinValue;
@@ -261,6 +288,7 @@ public class SpeedTest : MonoBehaviour
         Vector3 from = Vector3.forward;
         var sailor = new AutoSailor();
         var asItIs = new Dictionary<int, float>();
+        var legVmg = new Dictionary<(int wind, int twa), float>();    // made-good speed of each leg, for the race comparison
         float windNow = float.NaN;
         foreach (var variant in variants ? Variants : new[] { new Variant() })
         {
@@ -381,6 +409,15 @@ public class SpeedTest : MonoBehaviour
             }
 
             string id = $"{leg.wind:F0} kn, {leg.twa:F0}°";
+            legVmg[((int)leg.wind, (int)leg.twa)] = vmg.Mean;
+            // Binns et al. 2002, measured on the water with waves (limits fixed 2026-12-17 before this check was first run, docs/evidence-ledger.md):
+            // upwind within 8 %, reaches within 12 %. Not downwind (150°: surfing).
+            if (!variants && !float.IsNaN(measured) && leg.twa < 130f)
+            {
+                float tolB = leg.twa < 60f ? 0.08f : 0.12f, dB = (speed.Mean - measured) / measured;
+                checks.Add(($"{id}: speed within {tolB * 100f:F0} % of Binns's measurement on the water", Mathf.Abs(dB) <= tolB,
+                            $"{speed.Mean:F2} kn against {measured:F2} kn ({dB * 100f:+0;-0;0} %)", TestGrade.FromError(dB, tolB), true));
+            }
             checks.Add(($"{id}: course held and boat upright", Mathf.Abs(sailed.Mean - leg.twa) < 6f && heelS.max < 45f && speed.n > 0,
                         $"sailed {sailed.Mean:F0}° to the wind, largest heel {heelS.max:F0}°", null, false));
             if (!float.IsNaN(predicted))
@@ -397,6 +434,7 @@ public class SpeedTest : MonoBehaviour
         if (_hydro != null) _hydro.dayYawMoment = oldYaw;
         _rig.wing.bentRakeDeg = oldRake;
         _sailor.foreAft = oldFore;
+        if (!variants) AddRaceChecks(checks, legVmg);
         if (variants)
         {
             _foils.rudderAngle = oldRudder; _rig.sheetMaxAngle = oldSheet; _sailor.hike = oldHike; _foils.boardUp = oldBoard;
@@ -418,7 +456,7 @@ public class SpeedTest : MonoBehaviour
         Line("");
         foreach (var c in checks) Check(c.name, c.ok, c.detail, c.grade, c.prediction);   // the tuple's last item says derivative
         Line("");
-        Line($"RESULT  ASSERTIVE {TestGrade.Percent(Book.assertive.Grade)} ({Book.assertive.within}/{Book.assertive.n} course held and upright)   DERIVATIVE {TestGrade.Percent(Book.derivative.Grade)} ({Book.derivative.within}/{Book.derivative.n} speeds against Day's prediction, a calculation: {Book.NoteText()})");
+        Line($"RESULT  ASSERTIVE {TestGrade.Percent(Book.assertive.Grade)} ({Book.assertive.within}/{Book.assertive.n} course held and upright)   DERIVATIVE {TestGrade.Percent(Book.derivative.Grade)} ({Book.derivative.within}/{Book.derivative.n} speeds against Day (a calculation), Binns (on the water) and the race VMG:{Book.NoteText()})");
         Summary = string.Join("; ", summary);
         _foils.rudderAngle = oldRudder; _rig.sheetMaxAngle = oldSheet; _sailor.hike = oldHike; _foils.boardUp = oldBoard;
         _rig.wing.flat = oldFlat; _rig.wing.twist = oldTwist;
