@@ -81,6 +81,14 @@ public class BoatControls : MonoBehaviour
              "back rocked the boat (since 2026-12-16). The side is the boom's with the boom at least this far off the " +
              "centreline (degrees, chosen), else the wind's once it is clearly on one side; head to wind, either side.")]
     [Range(0f, 10f)] public float sailSideAngle = 2f;
+    [Tooltip("How much of its normal reaction the auto-sailor keeps when the boat is (nearly) stopped (2026-12-17, chosen). " +
+             "It scales both how fast the sailor moves across and how fast the slow, built-up part grows. 1 = no slow-down; " +
+             "0.1 = a tenth of the speed. The multiplier rises smoothly to 1 between Slow Speed and Full Speed.")]
+    [Range(0.02f, 1f)] public float slowReaction = 0.1f;
+    [Tooltip("Boat speed (knots) at and below which the auto-sailor reacts at Slow Reaction. Chosen.")]
+    [Knots] public float slowSpeed = 0.5f * Physical.Knot;
+    [Tooltip("Boat speed (knots) from which the auto-sailor reacts at full speed. Chosen: about when the foils and sail bite.")]
+    [Knots(0.5f)] public float fullSpeed = 3f * Physical.Knot;
 
     [Header("Auto-trim")]
     [Tooltip("Flat, Twist and the centreboard set themselves (sheet and steering stay with you): the board goes up off the " +
@@ -235,10 +243,18 @@ public class BoatControls : MonoBehaviour
         }
     }
 
-    // Hike: proportional to the heel error and the roll rate, plus a slowly built-up part that finds the hike the wind
-    // asks for. The sailor moves at the same limited speed as with the keys. Gains are chosen, as in the test sailors.
+    /// <summary>The auto-sailor's share of its normal reaction at a boat speed (m/s): Slow Reaction at and below Slow Speed,
+    /// 1 from Full Speed, a smooth rise between.</summary>
+    public float ReactionAt(float speed)
+    {
+        float t = Mathf.Clamp01(Mathf.InverseLerp(slowSpeed, Mathf.Max(fullSpeed, slowSpeed + 1e-3f), speed));
+        return Mathf.Lerp(slowReaction, 1f, t * t * (3f - 2f * t));
+    }
+
     bool BoomOut() => rig != null && Mathf.Abs(rig.Angle) * Mathf.Rad2Deg >= boomSideAngle;
 
+    // Hike: proportional to the heel error and the roll rate, plus a slowly built-up part that finds the hike the wind
+    // asks for. The sailor moves at the same limited speed as with the keys. Gains are chosen, as in the test sailors.
     void AutoSail(float dt)
     {
         if (_rb == null) _rb = GetComponent<Rigidbody>();
@@ -277,9 +293,10 @@ public class BoatControls : MonoBehaviour
             }
             float error = _buoy.HeelDeg + leeward * autoHeel;
             float rollRate = Vector3.Dot(_rb.angularVelocity, _buoy.HullForward) * Mathf.Rad2Deg;
+            float react = ReactionAt(_foils != null ? _foils.SpeedKnots * Physical.Knot : fullSpeed);   // slower when stopped
             float quick = -0.04f * error - 0.015f * rollRate;
             if (!_autoWas) _autoHikeSum = Mathf.Clamp(sailor.hike - quick, -1f, 1f);   // starts from where the sailor is
-            _autoHikeSum = Mathf.Clamp(_autoHikeSum - 0.02f * error * dt, -1f, 1f);
+            _autoHikeSum = Mathf.Clamp(_autoHikeSum - react * 0.02f * error * dt, -1f, 1f);
             float wanted = Mathf.Clamp(quick + _autoHikeSum, -1f, 1f);
             // never on the sail's side. With the boom on the centreline (sheet hard in) the sail still lies to leeward:
             // the wind's side decides once the wind is clearly on one side (leeward > 0: the sail lies to the +X side)
@@ -287,7 +304,7 @@ public class BoatControls : MonoBehaviour
                        : Mathf.Abs(leeward) >= 0.5f ? Mathf.Sign(leeward) : 0f;
             if (sail > 0f) { wanted = Mathf.Max(wanted, 0f); _autoHikeSum = Mathf.Max(_autoHikeSum, -quick); }
             else if (sail < 0f) { wanted = Mathf.Min(wanted, 0f); _autoHikeSum = Mathf.Min(_autoHikeSum, -quick); }
-            if (Mathf.Abs(wanted - _hike) > 0.01f) input = Mathf.Clamp(6f * (wanted - _hike), -1f, 1f);
+            if (Mathf.Abs(wanted - _hike) > 0.01f) input = react * Mathf.Clamp(6f * (wanted - _hike), -1f, 1f);
         }
         _autoWas = true;
         MoveHike(input, dt);
@@ -592,7 +609,7 @@ public class BoatControls : MonoBehaviour
     }
     readonly HudText _tGust = new HudText(), _tDial = new HudText(), _tHike = new HudText(), _tSheet = new HudText(), _tHeel = new HudText(), _tRudder = new HudText(),
                      _tSpeed = new HudText(), _tSailPush = new HudText(), _tSailEff = new HudText(), _tWind = new HudText(),
-                     _tMeterNow = new HudText(), _tMeterAvg = new HudText(), _tMeterBest = new HudText(), _tSeat = new HudText(), _tBoard = new HudText(), _tTrim = new HudText();
+                     _tMeterNow = new HudText(), _tMeterAvg = new HudText(), _tMeterBest = new HudText(), _tSeat = new HudText(), _tAuto = new HudText(), _tBoard = new HudText(), _tTrim = new HudText();
     SeabedContact _contact;
     GUIStyle _label10, _bold22;
     GUIStyle Label10() => _label10 ?? (_label10 = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontSize = 10 });
@@ -684,7 +701,14 @@ public class BoatControls : MonoBehaviour
                 _tTrim.Text = $"Flat {rig.wing.flat * 100f:F0} %  twist {rig.wing.twist * 100f:F0} %   (E / Q,  C / Z)";
             GUI.Label(new Rect(18, wy + 54, 250, 20), _tTrim.Text);
         }
-        if (crew) GUI.Label(new Rect(18, wy + 72, 250, 20), autoSailor ? "Auto-sailor ON   (H)" : "Auto-sailor off   (H)");
+        if (crew)
+        {
+            float react = autoSailor ? ReactionAt(_foils != null ? _foils.SpeedKnots * Physical.Knot : fullSpeed) : 1f;
+            if (_tAuto.Stale(autoSailor ? 1 : 0, Q(react, 100f)))
+                _tAuto.Text = !autoSailor ? "Auto-sailor off   (H)"
+                            : react < 0.995f ? $"Auto-sailor ON   (H)   slow: {react * 100f:F0} %" : "Auto-sailor ON   (H)";
+            GUI.Label(new Rect(18, wy + 72, 250, 20), _tAuto.Text);
+        }
         GUI.Label(new Rect(18, wy + (crew ? 90 : 72), 250, 20), autoTrim ? "Auto-trim ON   (T)" : "Auto-trim off   (T)");
         SpeedMeter(r.yMax + 6f);
     }
