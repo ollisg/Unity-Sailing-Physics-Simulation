@@ -94,6 +94,23 @@ Not graded, and why: downwind VMG (the races sail the deeper angle with surfing 
 water), reaching VMG (the race's course angle is not given), Binns downwind (surfing), Clark's speeds (one subject of unknown
 skill, an upper envelope from a 0.5 Hz GPS).
 
+## SMS checks: limits fixed 2026-12-17, before coding
+
+The SMS is the sailing Delft Sysser 1: no real boat exists, so its derivative checks are the Delft tank's own appended runs (hull, standard keel and
+rudder, heel 0 to 30°, leeway sweep, 10 m size, Froude-scaled; the existing `DsyhsTowTest` appended run, full size, hull force table on). **All are
+noted iterated against, one tuned to: the numbers of these runs were seen on 2026-12-11 and 2026-12-16, and the keel's carry-over span, the CFD hull
+side-force and couple were set after seeing them. None can be called validation.** Limits (chosen, the same 15 % as the Delft series for forces):
+
+| Check | Measure | Limit | Note |
+| --- | --- | --- | --- |
+| Upright tow force, no leeway | Worst difference, 1.25 to 3.75 m/s (Fn 0.13 to 0.38) | 15 % | iterated against |
+| Tow force with heel and leeway | Root mean square of the difference over all heeled and yawed runs | 15 % | tuned to (carry-over span) |
+| Side force, heel 0°, 10°, 20°, 30° (four checks) | Mean sim / tank over runs with more than 2 λ³ N in the tank, against 1 | ±20 % | iterated against |
+| Centre of the side force | Mean absolute difference of the centre, all runs with a tank value | 0.5 m (5 % of the waterline) | iterated against |
+
+Not graded: the offline polar (`tools/sysser_vpp.py`) comparison stays a by-hand check; it shares the tank data and the assumed mass and rig with the
+sim, so it checks the assembly, not the inputs. Assumed masses and rig, crew weight and reefing have nothing to be checked against.
+
 ## The heel ladder (an example of testing a long chain)
 
 Steady heel is the sail's heeling moment against the hull's righting moment and the sailor's hiking. Links, each a derivative
