@@ -2077,3 +2077,17 @@ comparison 36.0 % (2/7, 81.5 %), Delft series 9.5 % (0/13, 42.2 %), SMS appended
 pitch (0.2° against 0.03° allowed), the growth with displacement and Cp and Cm. The ILCA speed legs inside 5 % of Binns and Day: 6, 9, 15 kn upwind and the 9 and 15 kn reaches; outside: 12 kn upwind
 (−7 and −8 %) and the 12 kn reaches (+14, −22 %). The tack comparison: speeds through the tack 13 to 15 % low, time back to 80 % of entry speed 20 % long, so a tack costs more speed
 than Semb's sailors lose; Clark's settling time is the one untouched check within 5 %. The limits are the author's; the grades earlier today are not comparable. No model changed.
+
+## 2026-12-17: what holds back the ILCA 12 kn speeds? Two variants, predictions written before running
+
+Context: with 5 % limits the speed test is 8/13 (73.5 %). Misses: 12 kn upwind −7 / −8 %, 12 kn at 90° +14 %, at 120° −22 %, the 10 kn race VMG +7 % (interpolated from the 12 kn leg).
+A correction to the first idea offered: the ILCA hull force table is already on in these runs, so "use the ILCA table" is not a test; the comparison is the old **Tank** hull model
+(the laser tank's own forces), which is also in the sim as a switch.
+
+Variants (headless, graded legs, one thing changed each; `-speedopt waves`, `-speedopt tank`):
+1. **Waves**: the legs sailed in the sea the wind builds (Binns's boats sailed in waves). Question: how much of the −22 % at 120° is the flat water? **Predicted:** waves cost the sim speed
+   (added resistance, pitching) and do not close the reaches: 12 kn 120° stays at least 15 % under Binns (5.8 to 6.6 kn, was 6.36), 90° falls (7.6 to 8.4 kn, was 8.37), 12 kn upwind 4.5 to 4.9 kn (was 4.90).
+   If the 120° gap closes, the sim's reaches were a flat-water artefact and the comparison needs waves from now on.
+2. **Tank hull model**: the 12 kn upwind leg (and the others) with the hull model Tank. Question: is the 12 kn upwind gap the General hull's extra drag near the hump?
+   **Predicted:** 12 kn 45° rises towards Day: 5.0 to 5.2 kn (Day 5.25, now 4.90), but not fully, because the 8° heel limit and the flattened sail also hold it (open-questions.md);
+   6 and 9 kn upwind rise by about 0.1 kn (the earlier offline balance reached Day there), the 90° and 120° legs change by under 3 %.
