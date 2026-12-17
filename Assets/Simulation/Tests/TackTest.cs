@@ -297,6 +297,7 @@ public class TackTest : MonoBehaviour
             Vector3 vPrev = Flat(_rb.linearVelocity);
             int step = 0;
             var imp = new double[12];        // N·s along the velocity since 1 s before the rudder moves, in the columns' order
+            var settleTrack = new System.Collections.Generic.List<Vector2>();   // (time from the rudder moving, bow angle to the wind °), for Clark's settling time
             var track = new System.Collections.Generic.List<Vector3>();   // (time from the rudder moving, speed over ground m/s, course °)
             var before = new Mean(); float helmLow = float.MaxValue, helmHigh = float.MinValue;
 
@@ -312,6 +313,7 @@ public class TackTest : MonoBehaviour
                 if (Vector3.Dot(lee, -from) < 0f) lee = -lee;
                 float heel = Mathf.Asin(Mathf.Clamp(Vector3.Dot(_hull.HullUp, lee), -1f, 1f)) * Mathf.Rad2Deg;   // + to leeward
 
+                if (paper && turning) settleTrack.Add(new Vector2(t - tTurn, twa));
                 if (paper && t >= start - 6f) track.Add(new Vector3(t - start, v.magnitude, Mathf.Atan2(v.x, v.z) * Mathf.Rad2Deg));
                 if (paper && !turning && t >= start - 4f)
                 {
@@ -459,6 +461,14 @@ public class TackTest : MonoBehaviour
                 // here from the rudder moving to the bow within 10° of the new close-hauled course. Limit: one standard deviation.
                 Line("      Clark 2014 (lake, 12.5 kn, 12 tacks; the course change is not given, the study's 40° is used):");
                 Check("tack duration, rudder moving to the new course", tDone, ClarkTackS, ClarkTackSd, "s", TestGrade.Untouched);
+                // settling: the last moment the bow is more than 5° from where it ends up (mean of the last 2 s), counted from the rudder moving
+                float tLast = settleTrack.Count > 0 ? settleTrack[settleTrack.Count - 1].x : float.NaN, fin = 0f; int nFin = 0;
+                foreach (var s in settleTrack) if (s.x >= tLast - 2f) { fin += s.y; nFin++; }
+                fin = nFin > 0 ? fin / nFin : float.NaN;
+                float settled = float.NaN;
+                if (nFin > 0) { settled = 0f; foreach (var s in settleTrack) if (Mathf.Abs(s.y - fin) > 5f) settled = s.x; }
+                Line($"      bow ends {D(fin, "F1")}° off the wind on the new tack; last more than 5° from that {D(settled)} s after the rudder moved");
+                Check("settling time, rudder moving to a steady heading (±5°)", settled, ClarkTackS, ClarkTackSd, "s", TestGrade.Untouched);
             }
             else if (paper) Compare(track, tAcross, before.Value, helmLow, helmHigh, !c.waves && c.rudder == PaperRudder);
         }

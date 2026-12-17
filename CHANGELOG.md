@@ -2,6 +2,13 @@
 
 Modelling and benchmark changes, in the order they were made. Repository housekeeping is listed at the end.
 
+## 2026-12-17 (night, last+2) Clark's settling time
+
+- **Benchmark change:** a second Clark check with his definition (rudder moving to a steady heading, ±5° chosen; limit one sd, 2.18 s;
+  definition committed before coding, `ac05aa8`; untouched). Sim 5.6 s against 5.75 s (98 %); tack comparison 78.7 % (4/6)
+  becomes 81.5 % (5/7). The turn-only check (2.36 s) stays and still fails. Sensitivity to the tolerance, from the series: ±2° 6.5 s,
+  ±3° 6.2 s, ±5° 5.7 s, ±8° 2.7 s. Physics unchanged. Not repeated: Run All, speed, the tack test.
+
 ## 2026-12-17 (night, last+1) On-water checks graded: Binns, Pan and Sun, Clark
 
 - **Benchmark change:** three ILCA 7 on-water datasets are now derivative checks, with limits written down and committed
