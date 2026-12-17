@@ -2136,3 +2136,27 @@ Two more variants of the graded speed legs (`-speedopt heel=N` and `-speedopt pl
   `heel=10` lies between.
 - `plate=1.15` (plate force × 1.15, about what the ORC table asks at 120°): 12 kn 120° rises to 6.5 to 6.8 kn (was 6.36; Binns 8.20, so still 17 to 21 % under), 12 kn 90° rises to 8.4 to 8.8 kn (**worse**, was +14 % over Binns),
   15 kn 120° +0.2 to +0.5 kn, upwind legs move by under 0.05 kn (the plate is a small part of the force there). So scaling the plate to the ORC table cannot be the fix of the reaches: it helps one and hurts the other.
+
+**Results** (headless `Speed`, flat water, General hull, one run each; kn):
+
+| leg | base | heel limit 10° | heel limit 12° | plate × 1.15 |
+| --- | --- | --- | --- | --- |
+| 12 kn, 45° | 4.90 | 4.88 | 4.90 (heel 12.0°, leeway 5.3°) | 4.92 |
+| 15 kn, 45° | 5.29 | 5.29 | 5.25 (heel 12.0°) | 5.28 |
+| 12 kn, 90° | 8.37 | 8.37 | 8.37 | 8.40 |
+| 12 kn, 120° | 6.36 | 6.36 | 6.36 | 6.50 |
+| 15 kn, 90° | 9.03 | 9.13 | 9.22 (heel 10.9°) | 8.83 |
+| 15 kn, 120° | 8.59 | 8.59 | 8.59 | 8.85 |
+| 18 kn, 120° | 11.62 | 11.62 | 11.62 | 12.03 |
+
+Checks within 5 %: 8/13 in all three (73.2, 74.0 and 74.9 % against 73.5 %).
+
+**Against the predictions.**
+- *Heel limit*: **wrong**. Letting the sailor heel 12° instead of 8° leaves 12 kn upwind unchanged (4.90, predicted 5.05 to 5.25) and 15 kn upwind at 5.25 (predicted 5.45 to 5.75): the extra heel costs
+  (leeway 4.5 → 5.3°) what the extra sail power gives. So the 8° heel limit is not what holds the 12 kn upwind leg back, and it does not hide an overshoot at 15 kn either.
+- *Plate × 1.15*: the direction and the small upwind change were right (upwind +0.02 kn, 12 kn 120° 6.50 = the bottom of 6.5 to 6.8, 90° 8.40 = the bottom of 8.4 to 8.8, 15 kn 120° +0.26 kn).
+  The size is the finding: **+15 % sail force at 120° buys +2 % speed**, so closing −22 % by sail force alone would take about twice the force. The 120° leg is at Froude 0.54 (6.4 kn on 3.76 m), on the
+  drag hump of the hull, where speed hardly follows force; Binns's 8.2 kn is past it.
+
+**Next prediction, written before running**: plate × 1.5 and × 2.0 (a step test of speed against sail force at 120°, not a fix: it shows whether the boat jumps over the hump).
+12 kn 120°: × 1.5 gives 6.8 to 7.6 kn, × 2.0 gives 8.0 kn or more (a jump to planing, Fn above 0.7 as at 90°). If there is no jump, the hull's resistance is steep all the way to 8 kn and the gap is not a hump.
