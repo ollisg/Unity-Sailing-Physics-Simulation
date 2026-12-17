@@ -1,4 +1,4 @@
-TACK COMPARISON with Semb et al. 2025  2026-12-17 12:58   (flat water, rudder 42° graded; the rest shown)
+TACK COMPARISON with Semb et al. 2025  2026-12-17 14:13   (flat water, rudder 42° graded; the rest shown)
    wind 17.9 kn, the same at every height, boat 167 kg, close-hauled 40° off the wind over ground, board down
    sail held flat 0.60, twist 0.19 (set before the tack; 1.00 and 0 = the sail as full as before)
    rudder to the case's angle at 60°/s and held; weight across at 1.8/s; rudder reversed if the boat goes backwards
@@ -14,11 +14,11 @@ FLAT WATER
       mean yaw moment then (+ helps the turn): rudder 17, centreboard 83, sail -9 N·m
       as the study measures it: entry 2.06 m/s, exit 1.62, mean 1.56, lowest 0.51;  course changed 78° (study 80 ± 7);  back to 80 % of entry speed 9.1 s into the window;  rudder before the tack 3.4° weather (3.4 to 3.5)
       speed last below 80 % of entry 9.1 s into the window (not graded; the window ends at 10 s)
-        80 %                derivative [iterated against] entry speed over ground: 2.06 m/s  (study 2.43 ± 0.45)
-        83 %                derivative [iterated against] exit speed / entry speed: 0.79   (study 0.92 ± 0.20)
-        76 %                derivative [iterated against] mean speed over the 10 s / entry speed: 0.76   (study 0.87 ± 0.12)
-        73 %  OUTSIDE LIMIT derivative [iterated against] time back to 80 % of entry speed: 9.10 s  (study 7.60 ± 1.40)
-        99 %                derivative [iterated against] steady weather helm before the tack: 3.44 °  (study 3.30 ± 3.00)
+        24 %  OUTSIDE LIMIT derivative [iterated against] entry speed over ground: 2.06 m/s  (study 2.43 ± 0.12)
+        27 %  OUTSIDE LIMIT derivative [iterated against] exit speed / entry speed: 0.79   (study 0.92 ± 0.05)
+        34 %  OUTSIDE LIMIT derivative [iterated against] mean speed over the 10 s / entry speed: 0.76   (study 0.87 ± 0.04)
+         1 %  OUTSIDE LIMIT derivative [iterated against] time back to 80 % of entry speed: 9.10 s  (study 7.60 ± 0.38)
+        78 %                derivative [iterated against] steady weather helm before the tack: 3.44 °  (study 3.30 ± 0.17)
 
    2: rudder 30°, sheet trimmed:  CLEAN TACK, went backwards
       head to wind after 1.8 s, new course after 3.9 s, furthest 26° (0 = head to wind), peak turn rate 25°/s
@@ -34,9 +34,9 @@ FLAT WATER
       speed lost in the first 1.7 s: 1.01 kn = hull 0.19 + rudder -0.01 + centreboard 0.63 + sail -0.60 + other 0.81
       mean yaw moment then (+ helps the turn): rudder 32, centreboard 52, sail -12 N·m
       Clark 2014 (lake, 12.5 kn, 12 tacks; the course change is not given, the study's 40° is used):
-        61 %  OUTSIDE LIMIT derivative [untouched] tack duration, rudder moving to the new course: 2.36 s  (study 5.75 ± 2.18)
+         0 %  OUTSIDE LIMIT derivative [untouched] tack duration, rudder moving to the new course: 2.36 s  (study 5.75 ± 0.29)
       bow ends 34.8° off the wind on the new tack; last more than 5° from that 5.6 s after the rudder moved
-        98 %                derivative [untouched] settling time, rudder moving to a steady heading (±5°): 5.60 s  (study 5.75 ± 2.18)
+        87 %                derivative [untouched] settling time, rudder moving to a steady heading (±5°): 5.60 s  (study 5.75 ± 0.29)
 
 IN THE WAVES OF THIS WIND
 
@@ -56,4 +56,4 @@ IN THE WAVES OF THIS WIND
       as the study measures it: entry 1.72 m/s, exit 1.35, mean 1.31, lowest 0.01;  course changed 98° (study 80 ± 7);  back to 80 % of entry speed 8.4 s into the window;  rudder before the tack 3.8° weather (0.8 to 7.1)
       speed last below 80 % of entry 9.8 s into the window (not graded; the window ends at 10 s)
 
-RESULT  grade 81.5 %, 5/7 within limit; 3/3 clean tacks on flat water, 2/2 in waves
+RESULT  grade 36.0 %, 2/7 within limit; 3/3 clean tacks on flat water, 2/2 in waves

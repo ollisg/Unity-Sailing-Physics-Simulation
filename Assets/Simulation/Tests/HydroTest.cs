@@ -186,7 +186,7 @@ public class HydroTest : MonoBehaviour
         Line("   The model is built from these data: a calibration check, not an independent validation.");
         Line("   kn    tow N    tank N    diff     trim°   tank°    rise cm   pitch sd°  heave sd mm");
         var csv = new StringBuilder("model,speed_kn,speed_reached_kn,tow_N,tank_N,trim_deg,tank_trim_deg,rise_cm,pitch_sd_deg,heave_sd_mm,model_resistance_N,planing_lift_N\n");
-        float worstR = 0f, worstT = 0f, worstP = 0f, worstH = 0f;
+        float worstR = 0f, worstT = 0f, worstP = 0f, worstH = 0f, peakT = 0f;
         float integral = 0f;
         for (int model = 0; model < (compareOldModel ? 2 : 1); model++)
         {
@@ -219,14 +219,16 @@ public class HydroTest : MonoBehaviour
                                            F(rise.Mean * 100f), F(trim.Sd, "F4"), F(rise.Sd * 1000f, "F2"), F(resisting.Mean, "F1"), F(lift.Mean, "F1")));
                 if (old) continue;
                 if (kn >= 2.9f) worstR = Mathf.Max(worstR, Mathf.Abs(diff));
-                worstT = Mathf.Max(worstT, Mathf.Abs(trim.Mean - refT));
+                worstT = Mathf.Max(worstT, Mathf.Abs(trim.Mean - refT)); peakT = Mathf.Max(peakT, Mathf.Abs(refT));
                 worstP = Mathf.Max(worstP, trim.Sd); worstH = Mathf.Max(worstH, rise.Sd);
             }
         }
         _hull.useHydrodynamics = true;
         File.WriteAllText(Path.Combine(_dir, "hydro_tow.csv"), csv.ToString());
-        Check("tow force within 6 % of the tank resistance, 4 to 9 kn", worstR < 0.06f, $"worst {worstR * 100f:F1} %", TestGrade.FromError(worstR, 0.06f), TestGrade.Tuned);   // fitted to the tank; the table replays its upright drag
-        Check("dynamic trim within 0.35° of the tank, 2 to 9 kn", worstT < 0.35f, $"worst {worstT:F2}°", TestGrade.FromError(worstT, 0.35f), TestGrade.Tuned);
+        float lim = TestGrade.DerivativeLimit;
+        Check($"tow force within {lim * 100f:F0} % of the tank resistance, 4 to 9 kn", worstR < lim, $"worst {worstR * 100f:F1} %", TestGrade.FromError(worstR, lim), TestGrade.Tuned);   // fitted to the tank; the table replays its upright drag
+        // trim passes through zero at low speed, so its 5 % is of the tank's largest trim in the range (3.2° at 9 kn)
+        Check($"dynamic trim within {lim * 100f:F0} % of the tank's largest trim ({lim * peakT:F2}°), 2 to 9 kn", worstT < lim * peakT, $"worst {worstT:F2}° ({worstT / Mathf.Max(peakT, 1e-6f) * 100f:F0} % of {peakT:F2}°)", TestGrade.FromError(worstT / Mathf.Max(peakT, 1e-6f), lim), TestGrade.Tuned);
         Check("no porpoising: pitch steady in flat water (sd below 0.15°)", worstP < 0.15f, $"worst sd {worstP:F3}°", TestGrade.FromError(worstP, 0.15f));
         Check("no bouncing: heave steady in flat water (sd below 4 mm)", worstH < 0.004f, $"worst sd {worstH * 1000f:F1} mm", TestGrade.FromError(worstH, 0.004f));
     }

@@ -49,21 +49,32 @@ Rules:
    righting moment, hiking). Test each link alone, then the whole, so a fail points somewhere: see the heel ladder below.
    Limits should come from an uncertainty budget (the reference's scatter and the inputs'), not be chosen by hand. Not done yet.
 
-## Baseline, 2026-12-17 (headless)
+## One limit for every derivative check: 5 % (author's rule, 2026-12-17, after the runs below were first made)
 
-| Test | Assertive | Derivative, by note |
+Until now each derivative check had a limit chosen by hand (3 to 15 %, an absolute number, a study's standard deviation). The author's rule: **every
+derivative check is within 5 % of its reference value** (`TestGrade.DerivativeLimit`). Assertive checks keep their own tolerances (they are exact or
+near exact). Where the reference passes through zero or is a percentage or ratio, 5 % is read as follows, since 5 % of zero is nothing:
+trim (hydrodynamics, Delft series): 5 % of the tank's largest trim in the range; hydrostatics checks in per cent points ("pp"): 5 % of the reference;
+tunnel and ORC force coefficients: 5 % of the force coefficient's size (the drive and side coefficients share it); the side force centre: 0.5 m, which is 5 % of Lwl 10 m;
+the side force ratio: ±0.05. Because the limits changed after the first runs, the grades before and after are **not comparable**, and the old "limits fixed before the first run"
+notes in the sections below describe the old limits, which no longer apply.
+
+## Baseline, 2026-12-17 (headless), 5 % limits
+
+| Test | Assertive | Derivative, by note (before the 5 % rule in brackets) |
 | --- | --- | --- |
-| Hydrostatics | 100 % (8/8: mass 167 kg, Rigidbody mass, sail area, 5 self-checks) | 90.9 % (54/57): tuned to 91.0 % (52/54), iterated against 93.6 % (2/2: hiking moment, crew arm), untouched 74.8 % (0/1: Taylor's restoring moment, 170 against about 200 N·m, weight 0.5) |
-| Sail aerodynamics | 100 % (22/22: boom, symmetry, luffing, ceiling) | 90.6 % (29/30), tuned to: the tunnel (22 values) and the ORC table; the one miss is D at 120°, drive 1.09 against 1.24 |
-| Hydrodynamics | 100 % (9/9: decay, no porpoising or bouncing, head-sea push) | **49.9 % (0/2)**, tuned to: tow force 6.1 % off (limit 6 %), trim 1.05° off (limit 0.35°) |
-| Speed | 100 % (11/11 course held) | 88.0 % (11/13), iterated against: Day 6/6, Binns 2/4 (reaches out), race VMG 3/3 |
-| Tack comparison | none | 78.7 % (4/6): Semb 4/5 iterated against (the sailor's settings were chosen after seeing it); Clark's tack duration 0/1 untouched |
-| Delft series tow (own run) | none | **42.2 % (3/13)**, untouched |
+| Hydrostatics | 100 % (8/8: mass 167 kg, Rigidbody mass, sail area, 5 self-checks) | **84.6 % (48/57)** [90.9 %, 54/57]: tuned to 85.6 % (46/54), iterated against 88.8 % (2/2), untouched 24.5 % (0/1: Taylor's restoring moment 170 against about 200 N·m, 15 % off) |
+| Sail aerodynamics | 100 % (22/22: boom, symmetry, luffing, ceiling) | **88.5 % (27/30)** [90.6 %, 29/30], tuned to: the misses are the ORC table at 90° (lift and drive 1.05 against 1.13) and the drive at 120° (1.09 against 1.24) |
+| Hydrodynamics | 100 % (9/9: decay, no porpoising or bouncing, head-sea push) | **34.9 % (0/2)** [49.9 %], tuned to: tow force 6.1 % off, trim 1.05° off against 0.16° allowed |
+| Speed | 100 % (11/11 course held) | **73.5 % (8/13)** [88.0 %, 11/13], iterated against; out: 12 kn upwind (Day −7 %, Binns −8 %), the 12 kn reaches at 90° (+14 %) and 120° (−22 %), the 10 kn race VMG (+7 %) |
+| Tack comparison | none | **36.0 % (2/7)** [81.5 %, 5/7]: Semb 1/5 iterated against (entry speed −15 %, exit −14 %, mean −13 %, time to 80 % 20 % late all out; only the helm is within); Clark's settling time 1/1 untouched (5.6 against 5.75 s ± 0.29), tack duration 0/1 |
+| Delft series tow (own run) | none | **9.5 % (0/13)** [42.2 %, 3/13], untouched |
+| SMS hull, keel and rudder (appended tow) | none | **40.1 % (1/7)** [80.5 %, 5/7]: iterated against 1/6 (centre 0.54 m against 0.5 m is the only miss that is close), tuned to 0/1 (tow force with leeway 12.5 % rms) |
 
-What it shows: the assertive side is 100 % everywhere, as it should be. Every derivative check that was tuned or iterated
-scores 82 to 94 % except towing, which misses its own fitting data (the General model with the ILCA table is less fitted
-than the old Tank model). The two untouched derivative groups score 42 and 75 %. That gap is the honest picture of how far
-the physics reaches beyond the data it was tuned on.
+What it shows: the assertive side is 100 % everywhere, as it should be. At 5 % the model is inside its reference on about 4 checks in 5 where
+the geometry was fitted (hydrostatics 84 %, sail tunnel 90 %) and on far fewer where the physics had to carry it: nothing in the water or the tack is
+within 5 %, and the speed legs are within 5 % in 8 of 13 places. The untouched checks are 25 % (Taylor), 50 % (Clark) and 10 % (Delft series).
+Treat the old limits' 82 to 94 % as the figure for what a person would call "close", and these as the figure for "agrees with the data".
 
 Before this date the suite's "91.9 %" (64/67) was about 50 mesh-against-published-numbers checks, 10 identities and
 consistency checks, and 1 untouched check, averaged together. Old history: `TestResults/suite_history_before_2026-12-17.csv`, `history.csv`.

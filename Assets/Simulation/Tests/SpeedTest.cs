@@ -233,9 +233,9 @@ public class SpeedTest : MonoBehaviour
                 sim = a + (b - a) / 3f;
             }
             else if (!vmg.TryGetValue(((int)wind, 45), out sim)) continue;
-            float diff = sim - race;
-            checks.Add(($"race upwind VMG, wind {p[0]} kn ({wind:F0} kn leg): within one race standard deviation ({sd:F1} kn)", Mathf.Abs(diff) <= sd,
-                        $"{sim:F2} kn against the fleet's {race:F1} kn ({(diff / race) * 100f:+0;-0;0} %)", TestGrade.FromError(diff, sd), true));
+            float diff = sim - race, limRace = TestGrade.DerivativeLimit * race;   // 5 % (the fleet's spread, one sd = {sd}, is shown but no longer the limit)
+            checks.Add(($"race upwind VMG, wind {p[0]} kn ({wind:F0} kn leg): within {TestGrade.DerivativeLimit * 100f:F0} % (the fleet's sd is {sd:F1} kn)", Mathf.Abs(diff) <= limRace,
+                        $"{sim:F2} kn against the fleet's {race:F1} kn ({(diff / race) * 100f:+0;-0;0} %)", TestGrade.FromError(diff, limRace), true));
         }
     }
 
@@ -414,7 +414,7 @@ public class SpeedTest : MonoBehaviour
             // upwind within 8 %, reaches within 12 %. Not downwind (150°: surfing).
             if (!variants && !float.IsNaN(measured) && leg.twa < 130f)
             {
-                float tolB = leg.twa < 60f ? 0.08f : 0.12f, dB = (speed.Mean - measured) / measured;
+                float tolB = TestGrade.DerivativeLimit, dB = (speed.Mean - measured) / measured;
                 checks.Add(($"{id}: speed within {tolB * 100f:F0} % of Binns's measurement on the water", Mathf.Abs(dB) <= tolB,
                             $"{speed.Mean:F2} kn against {measured:F2} kn ({dB * 100f:+0;-0;0} %)", TestGrade.FromError(dB, tolB), true));
             }
@@ -422,7 +422,7 @@ public class SpeedTest : MonoBehaviour
                         $"sailed {sailed.Mean:F0}° to the wind, largest heel {heelS.max:F0}°", null, false));
             if (!float.IsNaN(predicted))
             {
-                float tol = leg.twa < 100f ? upwindTolerance : downwindTolerance;
+                float tol = TestGrade.DerivativeLimit;   // 5 % everywhere (was upwindTolerance / downwindTolerance)
                 checks.Add(($"{id}: speed within {tol * 100f:F0} % of Day's flat-water prediction", Mathf.Abs(diff) <= tol,
                             $"{speed.Mean:F2} kn against {predicted:F2} kn ({diff * 100f:+0;-0;0} %)", TestGrade.FromError(diff, tol), true));
                 summary.Add($"{id}: {speed.Mean:F1}/{predicted:F1} kn");

@@ -2,6 +2,16 @@
 
 Modelling and benchmark changes, in the order they were made. Repository housekeeping is listed at the end.
 
+## 2026-12-17 (night, last+6) Benchmark change: one 5 % limit for every derivative check
+
+- **Benchmark change (the author's rule, applied after the runs of the same day).** Each derivative check had a hand-set limit (3 to 15 %, an absolute number, a study's
+  standard deviation). Now all use `TestGrade.DerivativeLimit` = 5 % of the reference, read as `docs/evidence-ledger.md` says where the reference is zero or a ratio.
+  Assertive checks keep their tolerances. No model changed; the grades are **not comparable** with any earlier ones.
+- Headless, derivative grade (within limit), before → after: hydrostatics 90.9 % (54/57) → 84.6 % (48/57); sail aero 90.6 % (29/30) → 88.5 % (27/30); hydrodynamics 49.9 % (0/2) → 34.9 % (0/2);
+  speed 88.0 % (11/13) → 73.5 % (8/13); tack comparison 81.5 % (5/7) → 36.0 % (2/7); Delft series 42.2 % (3/13) → 9.5 % (0/13); SMS appended tow 80.5 % (5/7) → 40.1 % (1/7).
+  Assertive: 100 % everywhere (unchanged). Tack (ungraded) and speed variants not repeated beyond what ran.
+- Untouched checks now: Taylor 24.5 % (0/1), Clark 1/2, Delft series 0/13.
+
 ## 2026-12-17 (night, last+5) SMS: hull's own net side force set to 0
 
 - **Model change (Delft Sysser 1 / SMS hull table, `hull_side_force_coeff` 0.14 → 0; switch: put 0.14 back in `Sysser1_full_size_pressure_drag.csv`).** The coefficient was

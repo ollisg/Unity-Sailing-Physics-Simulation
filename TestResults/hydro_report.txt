@@ -1,4 +1,4 @@
-HYDRODYNAMICS  2026-12-17 12:29
+HYDRODYNAMICS  2026-12-17 14:13
 
 1. TOWING, flat water   displaced 0.1629 m³, floating trim 0.72° bow up
    reference: Day & Nixon (2014) hull-only resistance at this volume (scaled to the sim's water density) and dynamic trim.
@@ -10,8 +10,8 @@ HYDRODYNAMICS  2026-12-17 12:29
      6    117.3    119.6    -1.9 %    2.91    1.86     -1.10      0.000         0.0
      7    157.0    164.3    -4.4 %    3.17    2.70      0.07      0.000         0.0
      9    214.5    228.3    -6.1 %    3.02    3.17      1.55      0.000         0.0
-  75 %  OUTSIDE LIMIT  derivative tow force within 6 % of the tank resistance, 4 to 9 kn   worst 6.1 %   [tuned to]
-  25 %  OUTSIDE LIMIT  derivative dynamic trim within 0.35° of the tank, 2 to 9 kn   worst 1.05°   [tuned to]
+  70 %  OUTSIDE LIMIT  derivative tow force within 5 % of the tank resistance, 4 to 9 kn   worst 6.1 %   [tuned to]
+   0 %  OUTSIDE LIMIT  derivative dynamic trim within 5 % of the tank's largest trim (0.16°), 2 to 9 kn   worst 1.05° (33 % of 3.17°)   [tuned to]
  100 %                 assertive  no porpoising: pitch steady in flat water (sd below 0.15°)   worst sd 0.001°
  100 %                 assertive  no bouncing: heave steady in flat water (sd below 4 mm)   worst sd 0.0 mm
 
@@ -29,4 +29,4 @@ HYDRODYNAMICS  2026-12-17 12:29
  100 %                 assertive  push, 8 m/s sea: the boat never nearly stops (lowest speed above 35 % of the flat-water speed)   lowest 3.28 kn of 5 kn
  100 %                 assertive  push, 8 m/s sea: mean speed at least 70 % of the flat-water speed   mean 4.87 kn
 
-RESULT  ASSERTIVE 100.0 % (9/9: guards and agreement with the model's own settings)   DERIVATIVE 49.9 % (0/2: tuned to 0/2 49.9 %)
+RESULT  ASSERTIVE 100.0 % (9/9: guards and agreement with the model's own settings)   DERIVATIVE 34.9 % (0/2: tuned to 0/2 34.9 %)

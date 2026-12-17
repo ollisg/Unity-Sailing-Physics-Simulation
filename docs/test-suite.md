@@ -43,6 +43,10 @@ One rule for every check (`Assets/Simulation/Tests/TestGrade.cs`):
 | A requirement with no target (stays upright, speed floor in waves) | 100 % if met, 0 % if not |
 
 - Under 75 % is outside the limit, and the report line says **OUTSIDE LIMIT**.
+- **Limits (2026-12-17, the author's rule): every derivative check is within 5 % of its reference** (`TestGrade.DerivativeLimit`); the per-check limits named in
+  the sections below (6 %, 0.35°, 10 %, 15 %, one standard deviation ...) are the old ones, kept as history. Trim is read against the tank's largest trim,
+  per cent points against the reference, the sail coefficients against the force coefficient's size, the SMS side force centre is 0.5 m (5 % of Lwl).
+  Assertive checks keep their own tolerances.
 - Example: 13 % slower than Day with 15 % allowed gives 1 − 13 / (4 × 15) = 78 %. It is not "78 % of Day's speed".
 - A category's grade is the mean of its checks (hydrostatics weighted 0.5, 1 or 2). Environment checks are shown, not
   counted. Requirements pull the mean up.

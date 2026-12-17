@@ -136,9 +136,10 @@ public class DsyhsTowTest : MonoBehaviour
     public static readonly int[] SeriesHulls = { 26, 33, 24, 28 };
     /// <summary>Shown beside them, not graded: the deep, beamy parent hull the General model is known to over-predict.</summary>
     public const int SeriesReferenceHull = 1;
-    // Limits fixed BEFORE the first run (2026-12-17): the tank repeats itself within a few per cent, the ILCA's own tow check allows
-    // 6 % and 0.35° against data it was built from; for hulls it was not built from, 15 % and 0.5° were chosen.
-    public const float SeriesForceLimit = 15f, SeriesTrimLimit = 0.5f, SeriesFnLow = 0.25f, SeriesFnHigh = 0.76f;
+    // Limits: 15 % and 0.5° were fixed before the first run (2026-12-17); the author then set one rule for every derivative check, 5 % of the
+    // reference (same day, after the first run: the grades are not comparable with the first run's). Trim passes through zero, so its 5 % is of the
+    // tank's largest trim in the band, per hull (SeriesTrimShare).
+    public const float SeriesForceLimit = 5f, SeriesTrimShare = 0.05f, SeriesFnLow = 0.25f, SeriesFnHigh = 0.76f;
     /// <summary>The heeled bare-hull tows (the tank's runs are all at 20°; added the same day, the limit again set before the first run):
     /// tow force within SeriesForceLimit over Fn SeriesFnLow to SeriesHeelFnHigh.</summary>
     public const float SeriesHeel = 20f, SeriesHeelFnHigh = 0.55f;
@@ -181,7 +182,7 @@ public class DsyhsTowTest : MonoBehaviour
                 _heel = 0f;
             }
             bool graded = n != SeriesReferenceHull;
-            float worstF = 0f, worstT = 0f, worstHi = 0f, maxFn = 0f, worstHeel = 0f; int inBand = 0, inHi = 0, inHeel = 0;
+            float worstF = 0f, worstT = 0f, peakT = 0f, worstHi = 0f, maxFn = 0f, worstHeel = 0f; int inBand = 0, inHi = 0, inHeel = 0;
             tables.AppendLine($"   Sysser {n}  (Lwl {_spec.lwl:0.##} m, Bwl {_spec.bwl:0.###} m, {_spec.volume * 1000f:F1} L, tank towing point {_spec.towHeight * 100f:F1} cm up)" + (graded ? "" : "   reference case, not graded"));
             tables.AppendLine("      Fn     sim N   tank N    diff    trim°  tank°   trim err");
             foreach (var r in upRows)
@@ -189,7 +190,7 @@ public class DsyhsTowTest : MonoBehaviour
                 float te = r.simTrim - r.tankTrim;
                 maxFn = Mathf.Max(maxFn, r.fn);
                 bool band = r.fn >= SeriesFnLow && r.fn <= SeriesFnHigh, hi = r.fn > SeriesFnHigh;
-                if (band) { worstF = Mathf.Max(worstF, Mathf.Abs(r.diffPct)); worstT = Mathf.Max(worstT, Mathf.Abs(te)); inBand++; }
+                if (band) { worstF = Mathf.Max(worstF, Mathf.Abs(r.diffPct)); worstT = Mathf.Max(worstT, Mathf.Abs(te)); peakT = Mathf.Max(peakT, Mathf.Abs(r.tankTrim)); inBand++; }
                 if (hi) { worstHi = Mathf.Max(worstHi, Mathf.Abs(r.diffPct)); inHi++; }
                 tables.AppendLine($"      {r.fn,5:F3}  {r.simN,7:F2}  {r.tankN,7:F2}  {r.diffPct,6:F1} %  {r.simTrim,5:F2}  {r.tankTrim,5:F2}  {te,6:F2}{(band ? "" : hi ? "  (above the band)" : "  (below the band)")}");
                 csv.AppendLine(string.Join(",", n.ToString(), graded ? "1" : "0", F3(r.fn), F3(r.simN), F3(r.tankN), F3(r.diffPct), F3(r.simTrim), F3(r.tankTrim), F3(te)));
@@ -221,7 +222,7 @@ public class DsyhsTowTest : MonoBehaviour
                 sum += g; total++; if (ok) pass++;
             }
             Check($"tow force within {SeriesForceLimit:0} % of the tank, Fn {SeriesFnLow:0.00} to {SeriesFnHigh:0.00}", worstF, SeriesForceLimit, $"worst {worstF:F1} %");
-            Check($"trim within {SeriesTrimLimit:0.0}° of the tank, Fn {SeriesFnLow:0.00} to {SeriesFnHigh:0.00}", worstT, SeriesTrimLimit, $"worst {worstT:F2}°");
+            Check($"trim within {SeriesTrimShare * 100f:0} % of the tank's largest trim ({SeriesTrimShare * peakT:F2}° of {peakT:F2}°), Fn {SeriesFnLow:0.00} to {SeriesFnHigh:0.00}", worstT, SeriesTrimShare * peakT, $"worst {worstT:F2}°");
             if (inHi > 0) Check($"tow force within {SeriesForceLimit:0} % of the tank, Fn above {SeriesFnHigh:0.00} to {maxFn:0.00}", worstHi, SeriesForceLimit, $"worst {worstHi:F1} %");
             if (inHeel > 0) Check($"heeled {SeriesHeel:0}°: tow force within {SeriesForceLimit:0} % of the tank, Fn {SeriesFnLow:0.00} to {SeriesHeelFnHigh:0.00}", worstHeel, SeriesForceLimit, $"worst {worstHeel:F1} %");
         }
@@ -231,7 +232,7 @@ public class DsyhsTowTest : MonoBehaviour
         rep.AppendLine("   Dinghy-like hulls of the Delft Systematic Yacht Hull Series (model scale, 2 m waterline), towed upright, free to heave and pitch,");
         rep.AppendLine("   yaw and sway held, at the tank's speeds, flat water, no wind. Tank data: TU Delft (CC0) in sea water with ITTC 1957 friction.");
         rep.AppendLine("   DERIVATIVE, data untouched: nothing in the sim was built or fitted from these hulls (the General hull model takes the mesh and the volume only).");
-        rep.AppendLine($"   Limits chosen before the first run: tow force {SeriesForceLimit:0} %, trim {SeriesTrimLimit:0.0}° (the heeled {SeriesHeel:0}° runs, added later the same day: force {SeriesForceLimit:0} %, also set before their first run). Hulls chosen as nearest the ILCA (slenderness about 7, B/T about 12):");
+        rep.AppendLine($"   Limits: 5 % of the tank's value for every check (the author's one rule, set 2026-12-17 after the first run at 15 % and 0.5°): tow force {SeriesForceLimit:0} %, trim {SeriesTrimShare * 100f:0} % of the largest tank trim, heeled {SeriesHeel:0}° runs force {SeriesForceLimit:0} %. Hulls chosen as nearest the ILCA (slenderness, beam over draught); the rest of the series is a hold-out.");
         rep.AppendLine("   26 (B/T 12.9), 33 (10.9), 24 (11.0, tank to Fn 1.15), 28 (6.8, to Fn 1.10). Meshes from the IGES surfaces, volume within 1 to 3 % of the hydrostatics.");
         rep.AppendLine();
         rep.Append(checks);
@@ -734,20 +735,20 @@ public class DsyhsTowTest : MonoBehaviour
             AppendedBook.Derive(g, ok, data);
             rep.AppendLine($"   {TestGrade.Tag(g, ok)}  derivative [{data}]  {what}: {detail}  (limit {limit:0.##} {unit})");
         }
-        if (upright.Count > 0) Judge("upright tow force, no leeway, Fn 0.13 to 0.38, worst difference", Mathf.Abs(MaxAbs(upright)), 15f, "%", TestGrade.Iterated, $"{MaxAbs(upright):+0.0;-0.0} % ({upright.Count} runs)");
+        if (upright.Count > 0) Judge("upright tow force, no leeway, Fn 0.13 to 0.38, worst difference", Mathf.Abs(MaxAbs(upright)), 5f, "%", TestGrade.Iterated, $"{MaxAbs(upright):+0.0;-0.0} % ({upright.Count} runs)");
         if (yawed.Count > 0)
         {
             float s2 = 0f; foreach (var d in yawed) s2 += d * d;
             float rms = Mathf.Sqrt(s2 / yawed.Count);
-            Judge("tow force with heel and leeway, rms difference", rms, 15f, "%", TestGrade.Tuned, $"{rms:F1} % rms, mean {Mean(yawed):+0.0;-0.0} % ({yawed.Count} runs)");
+            Judge("tow force with heel and leeway, rms difference", rms, 5f, "%", TestGrade.Tuned, $"{rms:F1} % rms, mean {Mean(yawed):+0.0;-0.0} % ({yawed.Count} runs)");
         }
         var heels = new List<float>(side.Keys); heels.Sort();
         foreach (float h in heels)
-            Judge($"side force at {h:F0}° heel, mean sim / tank", Mean(side[h]) - 1f, 0.2f, "of the tank's", TestGrade.Iterated, $"{Mean(side[h]):F2} ({side[h].Count} runs)");
+            Judge($"side force at {h:F0}° heel, mean sim / tank", Mean(side[h]) - 1f, 0.05f, "of the tank's", TestGrade.Iterated, $"{Mean(side[h]):F2} ({side[h].Count} runs)");
         if (clr.Count > 0)
         {
             float sa = 0f; foreach (var d in clr) sa += Mathf.Abs(d);
-            Judge("centre of the side force, mean absolute difference", sa / clr.Count, 0.5f, "m", TestGrade.Iterated, $"{sa / clr.Count:F2} m ({clr.Count} runs; Lwl 10 m)");
+            Judge("centre of the side force, mean absolute difference", sa / clr.Count, 0.05f * 10f /* 5 % of Lwl 10 m */, "m", TestGrade.Iterated, $"{sa / clr.Count:F2} m ({clr.Count} runs; Lwl 10 m)");
         }
         rep.AppendLine($"RESULT  DERIVATIVE {TestGrade.Percent(AppendedBook.derivative.Grade)} ({AppendedBook.derivative.within}/{AppendedBook.derivative.n} within limit; {AppendedBook.NoteText()})");
         TestGrade.AppendHistory(Path.Combine(ProjectPaths.Results, "dsyhs_appended_full_history.csv"), "time,derivative_pct,within,checks",
