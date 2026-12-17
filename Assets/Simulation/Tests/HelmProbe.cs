@@ -1,8 +1,8 @@
 using System.Collections;
-using System.Globalization;
 using System.IO;
 using System.Text;
 using UnityEngine;
+using static SimFormat;
 
 /// <summary>
 /// Diagnostic, not graded: what turns the boat, and can the rudder hold it, at 14 kn of wind on flat water.
@@ -32,7 +32,6 @@ public class HelmProbe : MonoBehaviour
 {
     public const string RequestKey = "HelmProbe.RunOnce";
     const float Knot = Physical.Knot;
-    static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
 
     [Min(3f)] public float windKnots = 14f;
     [Min(2f)] public float settle = 10f;
@@ -144,7 +143,6 @@ public class HelmProbe : MonoBehaviour
     readonly StringBuilder _rep = new StringBuilder(), _table = new StringBuilder(), _series = new StringBuilder();
 
     static string F(float v, string fmt = "F1") => float.IsNaN(v) ? "" : v.ToString(fmt, Inv);
-    static Vector3 Flat(Vector3 v) => Vector3.ProjectOnPlane(v, Vector3.up);
     void Line(string s) { _rep.AppendLine(s); }
 
     T Tap<T>() where T : HelmTap { var t = GetComponent<T>(); return t != null ? t : gameObject.AddComponent<T>(); }

@@ -1,8 +1,8 @@
 using System.Collections;
-using System.Globalization;
 using System.IO;
 using System.Text;
 using UnityEngine;
+using static SimFormat;
 
 /// <summary>
 /// What happens in a tack, and what takes the speed away. Run by BoatTestSuite (Tools > Boat > Tests > Run Tack Test); not
@@ -104,7 +104,6 @@ public class TackTest : MonoBehaviour
     public string Summary { get; private set; } = "";
 
     const float Knot = Physical.Knot;
-    static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
 
     static readonly Case[] Cases =
     {
@@ -158,8 +157,6 @@ public class TackTest : MonoBehaviour
 
     void Line(string s) { _rep.AppendLine(s); }
     static string F(float v, string fmt = "F2") => float.IsNaN(v) ? "" : v.ToString(fmt, Inv);
-    static string D(float v, string fmt = "F1") => float.IsNaN(v) ? "-" : v.ToString(fmt, Inv);
-    static Vector3 Flat(Vector3 v) => Vector3.ProjectOnPlane(v, Vector3.up);
 
     /// <summary>Finds the parts of the boat; false (with a note in the report) if something is missing.</summary>
     public bool Begin()

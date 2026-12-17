@@ -1,8 +1,8 @@
 using System.Collections.Generic;
-using System.Globalization;
 using System.IO;
 using System.Text;
 using UnityEngine;
+using static SimFormat;
 
 /// <summary>
 /// Records the boat when sailed by hand each time its bow comes within <see cref="nearWindDeg"/> of the wind: a tack, or
@@ -25,7 +25,6 @@ public class HandTackLogger : MonoBehaviour
     [Min(10f)] public float maxSeconds = 90f;
 
     const float Knot = Physical.Knot, Every = 0.1f;
-    static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
     const string Header = "tack,t_s,time,twa_deg,speed_kn,forward_kn,yaw_rate_deg_s,rudder_deg,rudder_attack_deg,board_attack_deg,heel_deg,hike," +
                           "sheet_deg,boom_deg,sail_fill,flat,twist,auto_sailor,auto_trim," +
                           "yaw_Nm_rig,yaw_Nm_sail_force,yaw_Nm_mass_model,yaw_Nm_hull_crossflow,yaw_Nm_rudder,yaw_Nm_board,yaw_Nm_wind_drag,yaw_Nm_hull_hydro,yaw_Nm_added_mass,yaw_Nm_all," +

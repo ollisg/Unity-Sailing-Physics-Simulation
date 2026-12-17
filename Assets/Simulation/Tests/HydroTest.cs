@@ -4,6 +4,7 @@ using System.Globalization;
 using System.IO;
 using System.Text;
 using UnityEngine;
+using static SimFormat;
 
 /// <summary>
 /// Hydrodynamics checks, run by BoatTestSuite (Tools > Boat > Tests). The boat is towed with foils and sail force off,
@@ -51,7 +52,6 @@ public class HydroTest : MonoBehaviour
     public string Stage { get; private set; } = "";
 
     const float Knot = Physical.Knot;
-    static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
 
     HullBuoyancy _hull; HullHydrodynamics _hydro; Rigidbody _rb; FoilForces _foils; SailCloth _cloth;
     GerstnerWaveController _sea; WeatherController _weather;

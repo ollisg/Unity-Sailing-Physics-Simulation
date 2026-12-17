@@ -4,6 +4,7 @@ using System.Globalization;
 using System.IO;
 using System.Text;
 using UnityEngine;
+using static SimFormat;
 
 /// <summary>
 /// How fast the whole boat sails, against published ILCA 7 / Laser figures. Run by BoatTestSuite
@@ -95,7 +96,6 @@ public class SpeedTest : MonoBehaviour
     };
 
     const float Knot = Physical.Knot;
-    static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
 
     static readonly Leg[] Legs =
     {
@@ -205,7 +205,6 @@ public class SpeedTest : MonoBehaviour
         return sheet;
     }
 
-    static Vector3 Flat(Vector3 v) => Vector3.ProjectOnPlane(v, Vector3.up);
 
     // upright, heading along the course, already moving
     void PutOnCourse(Vector3 course, float speed)
@@ -271,7 +270,7 @@ public class SpeedTest : MonoBehaviour
         string speedOpt = "," + (ProjectPaths.Argument("-speedopt") ?? "") + ",";
         bool optWaves = speedOpt.Contains(",waves,");
         DiagnosticWaves = optWaves;
-        _sea = optWaves ? FindFirstObjectByType<GerstnerWaveController>() : null;
+        _sea = optWaves ? FindAnyObjectByType<GerstnerWaveController>() : null;
         if (optWaves && _sea != null) { _hull.flatWater = false; _sea.forceFlatSea = false; }
         if (speedOpt.Contains(",tank,")) _hull.hullModel = HullModel.Tank;
         //   heel=N: the test sailor's heel limit in degrees (default 8); plate=K: the sail's separated-flow plate force times K (default 1)

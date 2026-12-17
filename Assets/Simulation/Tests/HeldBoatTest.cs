@@ -1,9 +1,9 @@
 using System.Collections;
 using System.Collections.Generic;
-using System.Globalization;
 using System.IO;
 using System.Text;
 using UnityEngine;
+using static SimFormat;
 
 /// <summary>
 /// Diagnostic, not graded: the boat is held at a chosen speed, heel and leeway and the forces are read one part at a
@@ -25,7 +25,6 @@ public class HeldBoatTest : MonoBehaviour
 {
     public const string RequestKey = "HeldBoatTest.RunOnce";
     const float Knot = Physical.Knot;
-    static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
 
     [Min(1f)] public float settle = 3f;
     [Min(1f)] public float sailSettle = 6f;
@@ -77,7 +76,6 @@ public class HeldBoatTest : MonoBehaviour
     readonly StringBuilder _rep = new StringBuilder(), _table = new StringBuilder();
 
     static string F(float v, string fmt = "F1") => float.IsNaN(v) || float.IsInfinity(v) ? "" : v.ToString(fmt, Inv);
-    static Vector3 Flat(Vector3 v) => Vector3.ProjectOnPlane(v, Vector3.up);
     void Line(string s) { _rep.AppendLine(s); }
     T Tap<T>() where T : HelmTap { var t = GetComponent<T>(); return t != null ? t : gameObject.AddComponent<T>(); }
     Vector3 Lee(int side) => side * Vector3.Cross(Vector3.up, _heading).normalized;

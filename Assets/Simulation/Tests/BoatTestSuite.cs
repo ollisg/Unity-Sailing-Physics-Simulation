@@ -4,6 +4,7 @@ using System.Globalization;
 using System.IO;
 using System.Text;
 using UnityEngine;
+using static SimFormat;
 
 public enum TestCategory { All = 0, Hydrostatics = 1, SailAerodynamics = 2, BuoyancyModes = 3, Hydrodynamics = 4, Speed = 5, Tack = 6, SpeedVariants = 7, TackPaper = 8 }
 
@@ -34,7 +35,6 @@ public enum TestCategory { All = 0, Hydrostatics = 1, SailAerodynamics = 2, Buoy
 public class BoatTestSuite : MonoBehaviour
 {
     public const string RequestKey = "BoatTestSuite.RunOnce";
-    static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
 
     class Env { public string name, text; public bool calmWind, windage; }
     class Result

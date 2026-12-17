@@ -1,4 +1,4 @@
-BUOYANCY TEST  2026-12-17 14:13
+BUOYANCY TEST  2026-12-17 15:16
    buoyancy model: Plane (hull mesh cut by a plane fitted to 5x3 water points; mesh volume 1.180 m³)
 1. STATIC   mass 167.0 kg, water 1025 kg/m³
    displaced volume 0.1629 m³   expected m/ρ 0.1629 m³   error +0.0 %

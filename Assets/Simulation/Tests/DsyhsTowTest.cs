@@ -4,6 +4,7 @@ using System.Globalization;
 using System.IO;
 using System.Text;
 using UnityEngine;
+using static SimFormat;
 
 /// <summary>
 /// Tows a Delft Systematic Yacht Hull Series hull (Sysser 1, model scale: 1.6 m waterline, 38.6 kg in sea water) in
@@ -102,7 +103,6 @@ public class DsyhsTowTest : MonoBehaviour
     /// <summary>The rows of the last bare tow (Run), for the series grade.</summary>
     public readonly List<TowRow> Rows = new List<TowRow>();
 
-    static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Bootstrap()

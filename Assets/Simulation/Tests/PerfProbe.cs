@@ -198,7 +198,7 @@ public class PerfProbe : MonoBehaviour
         var list = new List<Scenario>();
         var cam = Camera.main;
         var urp = UniversalRenderPipeline.asset;
-        var light = FindObjectsByType<Light>(FindObjectsSortMode.None);
+        var light = FindObjectsByType<Light>();
         var controls = _hull.GetComponent<BoatControls>();
         var polar = _hull.GetComponent<PolarDiagramHUD>();
         var cloth = _hull.GetComponentInChildren<SailCloth>(true);

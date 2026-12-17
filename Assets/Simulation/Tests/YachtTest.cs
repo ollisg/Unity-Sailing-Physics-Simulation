@@ -4,6 +4,7 @@ using System.Globalization;
 using System.IO;
 using System.Text;
 using UnityEngine;
+using static SimFormat;
 
 /// <summary>
 /// Ungraded speed and turning runs for a keel yacht (the sailing Delft Sysser 1; no reference data for its speed or its turning).
@@ -58,7 +59,6 @@ public class YachtTest : MonoBehaviour
     void KeepRunning() { _origRunInBackground = Application.runInBackground; Application.runInBackground = true; _runningInBackground = true; }
     void LetPause() { if (_runningInBackground) Application.runInBackground = _origRunInBackground; _runningInBackground = false; }
     void OnDestroy() => LetPause();
-    static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
     const float Knot = Physical.Knot;
 
     /// <summary>Starts the run on this boat now (the start menu calls it): the speed legs, or the turning runs.</summary>
@@ -204,7 +204,6 @@ public class YachtTest : MonoBehaviour
     }
 
     static string F(float v, string fmt = "F2") => float.IsNaN(v) ? "" : v.ToString(fmt, Inv);
-    static Vector3 Flat(Vector3 v) => Vector3.ProjectOnPlane(v, Vector3.up);
 
     class Sum
     {

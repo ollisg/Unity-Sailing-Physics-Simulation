@@ -1,9 +1,9 @@
 using System.Collections;
 using System.Collections.Generic;
-using System.Globalization;
 using System.IO;
 using System.Text;
 using UnityEngine;
+using static SimFormat;
 
 /// <summary>
 /// Recreates the zero-wind capsize filmed in "0windilca7fall.gif" and logs how the boat heels over time, so
@@ -54,7 +54,6 @@ public class CapsizeDrill : MonoBehaviour
     SailorPose _sailor;
     BoomRig _rig;
     BoatMassModel _mass;
-    static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
 
     void Start()
     {

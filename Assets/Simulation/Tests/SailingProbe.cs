@@ -3,6 +3,7 @@ using System.Globalization;
 using System.IO;
 using System.Text;
 using UnityEngine;
+using static SimFormat;
 
 /// <summary>
 /// Diagnostic, not a pass/fail test: sails the boat on its own (rudder holds heading, hike holds heel level) on a
@@ -16,8 +17,6 @@ public class SailingProbe : MonoBehaviour
     public const string RequestKey = "SailingProbe.RunOnce";
     public float windSpeed = 6f, windFromDeg = 100f, duration = 40f, sheetDeg = 45f;
     public bool flatSea = false;
-    static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
-    string _stage = "idle";
     static float _vdOverride = -1f;
     static string _modeOverride = null;   // third word of the flag: columns or plane
     // TestResults/run_probe.flag: "<1 waves | 2 flat> [verticalDrag, -1 = keep] [columns|plane] [wind m/s] [from deg] [sheet deg] [old|new hydrodynamics] [wing|cloth sail] [hold|trim sheet]"
