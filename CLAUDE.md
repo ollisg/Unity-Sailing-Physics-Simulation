@@ -91,6 +91,8 @@ Docs: `docs/design-principles.md` (the aims: general physics before a Laser matc
 ## Open (detail: `docs/open-questions.md`)
 - SMS: no crew weight or reefing (`docs/open-questions.md`). A force ceiling or size meant for the dinghy can cut or
   starve a bigger boat (found with `SailCloth.maxBoatForce` and `Windage`'s mast sizes, 2026-12-16).
+- General hull model, accepted limit (2026-12-17, `docs/hydrodynamics.md`): thin-ship theory on dinghy beams gives about 1.7 times the tank's
+  pitch moment (bow up 1.7 to 2.1° too early on three Delft hulls) and +14 to +51 % hump drag; both boats take their hull forces from tables.
 - Speed 0 to 7 % below Day (table off: 1 to 7 %, General hull +11 to 16 % drag at the hump); 12 kn beam reach
   14 % above its measured point; the tack grade moves with the test sailor's trim and its roll after the tack (foil lift lag off for that); one ungraded flat tack still nearly
   stops and slides sideways; weather helm 4.3° at 12° heel against a weak 3.3°; irons and knockdowns by hand; motions in

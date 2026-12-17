@@ -2,7 +2,7 @@
 
 Modelling and benchmark changes, in the order they were made. Repository housekeeping is listed at the end.
 
-## 2026-12-17 (night, last+3) Early bow-up investigated, not fixed
+## 2026-12-17 (night, last+3) Early bow-up investigated, not fixed; accepted as a limit (author's decision)
 
 - No model change. Findings in `results-log.md`: the General hull model's bow-up pitch moment is about 1.7 times the tank's at Fn 0.5 to 0.7 and the
   trim overshoots (3.4° against 1.6° on hull 26); the existing Trim Feedback and Dry Transom switches make the Delft series worse (9.3 % and
