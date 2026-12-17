@@ -68,6 +68,24 @@ the physics reaches beyond the data it was tuned on.
 Before this date the suite's "91.9 %" (64/67) was about 50 mesh-against-published-numbers checks, 10 identities and
 consistency checks, and 1 untouched check, averaged together. Old history: `TestResults/suite_history_before_2026-12-17.csv`, `history.csv`.
 
+## On-water checks: limits fixed 2026-12-17, before the first run
+
+Written before the checks were coded or run. Three datasets, all derivative. All three notes are **iterated against**
+except Clark, because the Binns and Pan and Sun numbers were compared by hand against the sim on 2026-12-09 and 2026-12-10
+(`results-log.md`), and the sim has been changed since; their limits are therefore *not* blind. Clark's was never looked at
+against the sim.
+
+| Check | Data | Sim | Limit (why) | Note |
+| --- | --- | --- | --- | --- |
+| Upwind speed, 9 kn and 12 kn | Binns et al. 2002, measured with waves, read from Day's plots, interpolated to 45° | Speed test legs 9 and 12 kn at 45° | ±8 % (plot reading ±0.2 kn is 4 %; the wind bin and waves the rest) | iterated against |
+| Reach speed, 12 kn at 90° and 120° | Binns, as above | Speed test legs | ±12 % (reaches have more spread; Day says waves speed reaches up). **Seen before: 90° was +12 to +14 %, 120° about −22 %, so these two are expected to fail** | iterated against |
+| Upwind VMG at 6, 10 and 15 kn | Pan and Sun 2022, fleet average of 63 races by wind band (below 8, 8 to 12, above 12 kn: mid-band used) | Speed test legs at 45° (10 kn: the 9 and 12 kn legs interpolated) | One standard deviation across the races and sailors, from the data: 0.4, 0.4, 0.6 kn. The race average includes 14 to 18 tacks, so the steady sim should come out at or above it | iterated against |
+| Tack duration | Clark 2014, 12 upwind tacks, wind 12.5 kn, flat lake: tack initiation to steady heading 5.75 s | Tack comparison, rudder 49° (his mean maximum), wind 12.5 kn, close-hauled 40° (his course change is not given; the study's convention) | One standard deviation of his 12 tacks: ±2.18 s | untouched |
+
+Not graded, and why: downwind VMG (the races sail the deeper angle with surfing and pumping; the speed test sails 150° in flat
+water), reaching VMG (the race's course angle is not given), Binns downwind (surfing), Clark's speeds (one subject of unknown
+skill, an upper envelope from a 0.5 Hz GPS).
+
 ## The heel ladder (an example of testing a long chain)
 
 Steady heel is the sail's heeling moment against the hull's righting moment and the sailor's hiking. Links, each a derivative
