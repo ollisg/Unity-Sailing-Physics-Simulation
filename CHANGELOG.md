@@ -2,6 +2,11 @@
 
 Modelling and benchmark changes, in the order they were made. Repository housekeeping is listed at the end.
 
+## 2026-12-17 (night, last+8) Speed test: `-speedopt heel=N,plate=K`
+
+- No model change. Heel limit 10 and 12° leave 12 kn upwind at 4.88 to 4.90 kn (predicted a rise: wrong); sail plate × 1.15 gives +0.14 kn at 120° (6.36 to 6.50), × 1.5 6.86, × 2.0 7.46 (no jump; Binns 8.20).
+  The 120° gap is not the sail, hull model, waves or heel limit; predictions and table in `results-log.md`. Tracked speed outputs restored.
+
 ## 2026-12-17 (night, last+7) Speed test: diagnostic `-speedopt waves,tank`
 
 - No model change. The speed legs can be sailed in waves or with the Tank hull model (headless argument). Result: the flat water is not why the 120° reach is 21 % under Binns (6.45 kn in waves),

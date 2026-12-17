@@ -2160,3 +2160,13 @@ Checks within 5 %: 8/13 in all three (73.2, 74.0 and 74.9 % against 73.5 %).
 
 **Next prediction, written before running**: plate × 1.5 and × 2.0 (a step test of speed against sail force at 120°, not a fix: it shows whether the boat jumps over the hump).
 12 kn 120°: × 1.5 gives 6.8 to 7.6 kn, × 2.0 gives 8.0 kn or more (a jump to planing, Fn above 0.7 as at 90°). If there is no jump, the hull's resistance is steep all the way to 8 kn and the gap is not a hump.
+
+**Step test result** (12 kn, 120°, plate force × K, flat water; kn): × 1.0 6.36, × 1.15 6.50, × 1.5 6.86 (Froude 0.58), × 2.0 7.46 (Froude 0.63). Other legs at × 2.0: 12 kn 90° 7.61 (heel 7.9°, flat 0.79), 15 kn 120° 10.51, 18 kn 120° 11.70.
+Prediction: × 1.5 gave 6.8 to 7.6 (**right**, at the low edge); × 2.0 gave 8.0 or more (**wrong**: 7.46, no jump). Speed follows sail force smoothly and slowly, so the hull has no hump to climb at this speed; to reach
+Binns's 8.20 kn the plate would need about × 2.7, against the 12 % (× 1.12) that separates the ILCA tunnel from the ORC table. The sail is therefore **not** the explanation of the 120° miss, and neither is the hull model (Tank: 6.32),
+the flat water (waves: 6.45), the heel limit, or the plate.
+
+**What the three days of variants say** (2026-12-17 speed work): the 12 kn upwind gap shrinks only by the hull model (a third of it, Tank) and does not move with waves, heel limit or sail plate: it is about −5 to −7 % whatever is tried, which is the
+size of the accumulated uncertainty of the chain (sail law, mast bend, hull drag, test sailor), not one error. The reaches at 90° (+14 %) and 120° (−22 %) do not respond to any of these either. **A likely reading, not shown:** Binns's boats were sailed
+in waves by people who pump and surf (his 150° speeds are 35 % above Day's flat-water calculation; the sim in waves gains only 11 % there), so the 120° figure of 8.2 kn at 12 kn of wind may include surfing the sim does not reproduce; the check is graded against it
+anyway because its limits were fixed before the first run (evidence-ledger.md). Whether to keep, loosen or drop the Binns reach checks is a decision for the author; I have not changed them.
