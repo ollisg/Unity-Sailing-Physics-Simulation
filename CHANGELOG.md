@@ -2,6 +2,13 @@
 
 Modelling and benchmark changes, in the order they were made. Repository housekeeping is listed at the end.
 
+## 2026-12-17 (night) Evidence ledger and patch audit (documentation only)
+
+- New `docs/evidence-ledger.md`: for the ILCA 7 and the SMS, each model's basis, the check that covers it and its evidence class
+  (C calibration, H held-out, X cross-model, S study), what a pass can and cannot say, rules for labelling, and an audit of
+  patches (tables, carry-over span, chosen constants, test-sailor settings) with a proposed decision for each. Nothing in the
+  code or the grades changed; no test was run.
+
 ## 2026-12-17 (evening) Independent benchmark: Delft series tows of four dinghy-like hulls; grade split by what it rests on
 
 - **Benchmark change:** the test suite's report now groups the grade (CALIBRATION: built or fitted from the same data; STUDY-BASED:
