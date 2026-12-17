@@ -73,13 +73,16 @@ Docs: `docs/design-principles.md` (the aims: general physics before a Laser matc
   visible Editor only when the author wants to watch, and for probes and hand sailing, which headless does not cover.
 - Start tests only through the start menu (boat > Tests), `Tools > Boat > Tests`, or a number in `TestResults/run_suite.flag` and Play:
   1 all, 2 hydrostatics, 3 sail aero, 4 both buoyancy modes, 5 hydrodynamics, 6 speed, 7 tack, 8 speed variants
-  (7 and 8 ungraded), 9 tack comparison with an ILCA 7 study. Probes and held-boat forces have their own menu items.
+  (7 and 8 ungraded), 9 tack comparison with an ILCA 7 study. Probes and held-boat forces have their own menu items. Delft series
+  (independent, graded 2026-12-17): `tools/run_headless.sh DelftSeries`, or 7 in `run_dsyhs.flag`.
 - Do not edit files under `Assets/` while in Play. `Logs/Editor.log` holds an access token: do not print it.
 - Baseline grade (within limit), 2026-12-16 headless, ILCA OpenFOAM table on, carry-over span on (table off, 2026-12-14,
   before the carry-over span, in brackets): hydrostatics 91.9 % (64/67: Cp,
   Cm, heel moment), sail aero 94.1 % (51/52; tunnel 91.9 %), hydrodynamics 87.7 % (9/11; 84.8), speed 98.0 % (17/17; 97.3),
   tack comparison 82.2 % (4/5; 79.0; tack sail flat 0.60, sailor steering by the wind and footing 10°, foil dynamic stall).
-- Most checks are calibration (models were built or fitted from the same data). Do not call it validation.
+- Most checks are calibration (models were built or fitted from the same data). Do not call it validation. The one independent
+  graded test (2026-12-17, `DelftSeries`: four Delft hulls, limits set before the first run): 42.2 %, 3/13 within limit; bow up
+  1.7 to 2.1° too early on three hulls, force +14 to +51 % at the hump on deep hulls (`results-log.md`).
 - Hull shape is fitted to every hydrostatics check (`Blender/archive/hull_lines_2026-12-07b/`), each near 0.95 of its
   limit. Sailor Reaction (`BoatMassModel`, off): with it on the tack comparison falls (more sideways slide).
 

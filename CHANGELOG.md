@@ -2,6 +2,22 @@
 
 Modelling and benchmark changes, in the order they were made. Repository housekeeping is listed at the end.
 
+## 2026-12-17 (evening) Independent benchmark: Delft series tows of four dinghy-like hulls; grade split by what it rests on
+
+- **Benchmark change:** the test suite's report now groups the grade (CALIBRATION: built or fitted from the same data; STUDY-BASED:
+  the tack comparison; INDEPENDENT: the new Delft series) and its header names the hull model, buoyancy mode and force table.
+  Category grades are unchanged (Run All headless: hydrostatics 91.9, sail aero 94.1, hydro 87.7 %).
+- **New graded test, `DelftSeries`** (`DsyhsTowTest.LaunchSeries`; start menu for ILCA 7 and Delft Sysser 1, `Tools > Boat > Tests`,
+  `tools/run_headless.sh DelftSeries`, flag `7` in `run_dsyhs.flag`): bare-hull tows of DSYHS hulls 26, 33, 24 and 28 (the nearest the ILCA in
+  slenderness and B/T), upright and held heeled 20°, against the tank (CC0). The sim sees the mesh and the volume only: nothing was fitted to
+  these hulls. Limits chosen **before** the first run: force 15 %, trim 0.5° over Fn 0.25 to 0.76; force 15 % over Fn 0.25 to 0.55 heeled.
+  Result: grade 42.2 %, 3 of 13 within limit (force within limit only on hull 26 and above Fn 0.76 on 24 and 28; trim outside on all).
+  Details and triage in `results-log.md`; the model was not changed.
+- Tools: `tools/dsyhs_hull.py` now finds the along-hull surface parameter itself (hulls 28 and 33 had no deck or transom before; the
+  existing meshes are unchanged); `tools/dsyhs_reference.py` writes a `# spec:` line (size, volume, LCB, tank towing-point height) and reads
+  sheets with a per-row temperature. New meshes `Assets/Graphics/Models/DSYHS/Sysser24/26/28/33.obj`, references `ReferenceData/dsyhs_sysser*_bare_hull.csv`.
+- Not repeated: speed, tack and tack comparison tests (no model change).
+
 ## 2026-12-17 (later) Boats dropped onto the water in the start menu, no mast grab, smaller foam, splashes at low speed (picture only)
 
 - **Start menu:** every time a boat is shown (first, or by browsing to it) it is put upright, head to wind, at rest and

@@ -55,9 +55,13 @@ def main(folder, number, out, full=False):
             if cells and isinstance(cells[0], str) and not cells[0].startswith('V ['): delft.append(('title', cells[0].lower()))
             elif cells and isinstance(cells[0], float) and len(cells) >= 4: delft.append(('row', cells[1]))
     sheet = xlsx_read.sheets(os.path.join(folder, 'DSYHS_all_measurements_modelscale.xlsx'))[f'Sys {number}']
+    # the tank's towing point above the waterline, bare hull (differs by hull: 0.255 m on Sysser 1, 0.225 m on 24)
+    tow = next((c_[-1] / 1000.0 for r_ in sheet for c_ in [[x for x in r_ if x is not None]]
+                if c_ and isinstance(c_[0], str) and c_[0].startswith('Vertical center of towing point above waterline bare hull')), 0.255)
     lines = [f'# Delft Systematic Yacht Hull Series, Sysser {number}, bare hull (no keel or rudder), model scale.',
              '# Source: TU Delft, 4TU.ResearchData: measurements doi 10.4121/21501402, hydrostatics doi 10.4121/21501375 (CC0).',
              f'# Hull at rest: Lwl {L} m, wetted area {S} m2, displaced volume {vol} m3 (canoe body).',
+             f'# spec: lwl={L},bwl={h["bwl0"]},volume={vol},lcb={h["lcb0"]},wetted={S},draft={h["tc0"]},towheight={tow}   (read by DsyhsTowTest; lcb from mid waterline, + forward)',
              '# Measured: V, Rt (towed, free to heave and pitch), sinkage z (+down, mm), pitch theta (+bow down, deg).',
              '# Converted to sea water (1025 kg/m3, nu 1.19e-6) with ITTC 1957 friction, no form factor: tools/dsyhs_reference.py.',
              'condition,heel_deg,V_m_s,Fn,water_C,Rt_tank_N,z_tank_mm_down,theta_tank_deg_bow_down,Rf_fresh_N,Rr_N,Rt_sea_N']
@@ -75,13 +79,15 @@ def main(folder, number, out, full=False):
     picks = {'upright': [v for v, c in zip(full_rows, full_cond) if c == 'upright'],
              'heeled': [v for v, c in zip(full_rows, full_cond) if c == 'heeled']}
     used = {'upright': 0, 'heeled': 0}
-    cond, temp, heel = None, None, 0.0
+    cond, temp, heel, tcol = None, None, 0.0, None
     for r in sheet:
         cells = [c for c in r if c is not None]
         if not cells: continue
         first = cells[0]
         if isinstance(first, str):
-            if first.startswith('V ['): continue          # the column names under a section title
+            if first.startswith('V ['):                   # the column names under a section title
+                tcol = cells.index('T [°C]') if 'T [°C]' in cells else None   # some sheets give the water temperature per row
+                continue
             low = first.lower()
             cond = None
             if low.startswith('bare hull upright'): cond, heel = 'upright', 0.0
@@ -92,6 +98,7 @@ def main(folder, number, out, full=False):
             continue
         if cond is None or not isinstance(first, float) or len(cells) < 4: continue
         V, Rt, z, th = cells[0], cells[1], cells[2], cells[3]
+        if tcol is not None and isinstance(cells[tcol], float): temp = cells[tcol]
         rho_f, nu_f = fresh_water(temp)
         rf_f = 0.5 * rho_f * V * V * S * cf(V * L / nu_f)
         rr = Rt - rf_f

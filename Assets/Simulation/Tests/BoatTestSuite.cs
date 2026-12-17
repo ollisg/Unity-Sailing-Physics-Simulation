@@ -371,6 +371,7 @@ public class BoatTestSuite : MonoBehaviour
 
         Line("BOAT TEST SUITE  " + System.DateTime.Now.ToString("yyyy-MM-dd HH:mm") + $"   ({which}, {secs:F0} s)");
         Line($"   editor wind was {_origSpeed:F1} m/s towards {_origDir:F0}°: replaced by each category's environment, now put back");
+        if (_hull != null) Line($"   model: hull {_hull.hullModel}, buoyancy {_hull.mode}, hull force table {(_hull.hullForceTable != null ? "on" : "off")}");   // reports did not say which until 2026-12-17
         foreach (var r in _results)
         {
             Line("");
@@ -378,6 +379,17 @@ public class BoatTestSuite : MonoBehaviour
             Line($"{r.name.ToUpperInvariant()}   {score}{(r.extra.Length > 0 ? "   " + r.extra : "")}   environment {r.envPass}/{r.envTotal}");
             foreach (var l in r.envLines) Line(l);
         }
+        Line("");
+        // what each grade rests on (2026-12-17): the author's question was whether the numbers mean anything
+        float calSum = 0f, indSum = 0f; int calN = 0, indN = 0;
+        foreach (var r in _results)
+        {
+            if (r.total <= 0 || float.IsNaN(r.grade)) continue;
+            if (r.name.StartsWith("Tack")) { indSum += r.grade; indN++; } else { calSum += r.grade; calN++; }
+        }
+        if (calN > 0) Line($"CALIBRATION   mean {TestGrade.Percent(calSum / calN)} over {calN} categories: built or fitted from the same data (hydrostatics, sail aerodynamics, hydrodynamics towing, speed against Day's prediction). A regression guard: it says nothing broke, not that the physics is right.");
+        if (indN > 0) Line($"STUDY-BASED   mean {TestGrade.Percent(indSum / indN)}: the tack comparison against a measured ILCA 7 study; nothing was fitted to it, but it moves about 30 points with the test sailor's gains.");
+        Line("INDEPENDENT  the Delft series tow (hulls the model was not built from), graded in its own run: Tools > Boat > Tests > Tow Delft series; TestResults/dsyhs_series_report.txt");
         Line("");
         Line("Details: TestResults/report.txt (hydrostatics), sail_wind_report.txt (sail aerodynamics), hydro_report.txt (hydrodynamics), speed_report.txt (speed), tack_report.txt (tack), tack_paper_report.txt (tack comparison)");
         if (hy != null && prev != null && prev.Length >= 4 && prev[1].Length > 0)

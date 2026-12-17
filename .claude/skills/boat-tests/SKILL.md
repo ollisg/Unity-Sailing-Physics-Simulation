@@ -45,6 +45,7 @@ Do not edit anything under `Assets/` while Unity is in Play.
 | 7 | Tack (ungraded) | about 5 min | `tack_report.txt` |
 | 8 | Speed variants (ungraded) | 748 s (2026-12-09) | `speed_variants.txt` |
 | 9 | Tack comparison | 2 min | `tack_paper_report.txt` |
+| (headless `DelftSeries`; flag 7 in `run_dsyhs.flag`) | Delft series tows, independent | 41 to 59 s headless (2026-12-17) | `dsyhs_series_report.txt` |
 
 Only flag 1 was run while writing this skill. Other times come from earlier logs and reports; 7 has not
 been run since later code changes on 2026-12-04. Probes: see [references/probes.md](references/probes.md).
@@ -86,7 +87,11 @@ been run since later code changes on 2026-12-04. Probes: see [references/probes.
 3. Checked against the Editor: Run All and yacht stability (identical), speed (one leeway value 0.1° apart). Tack
    comparison has run headless but was not compared; tack test and DSYHS tows are untried.
 4. Comparing a BoatSettings switch (2026-12-14): set it in the asset, cmd+R in Unity, rebuild (seconds), run, and set it back.
-5. The Delft speed test does not repeat exactly from run to run (seen 2026-12-14): run it twice before blaming a change.
+5. `DelftSeries` ran headless 2026-12-17 (about a minute); it overwrites `dsyhs_tow.csv` with the parent hull's run. A new series hull:
+   unzip its IGES from `geometriesIGSmodelscale.zip` (`unzip -j '*SYSSERnn_surface.igs'`), `tools/dsyhs_hull.py` for the OBJ,
+   `tools/dsyhs_reference.py` for the CSV (see `docs/test-suite.md`), let Unity import, rebuild the player. Check the OBJ gives
+   columns (a mesh with no deck stops the run with "couldn't find the hull's bottom and deck").
+6. The Delft speed test does not repeat exactly from run to run (seen 2026-12-14): run it twice before blaming a change.
 
 ## Finish
 
