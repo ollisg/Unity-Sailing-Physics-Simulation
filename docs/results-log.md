@@ -2040,3 +2040,10 @@ run and would be.
   lift the low-speed force, which is 5 to 11 % low on hulls 24, 26 and 28, not the trim).
 - The thin-ship assumption (beam small against length) fails here: B/L is 0.22 to 0.25 on these hulls (the ILCA 0.24). That is the likely root, with no
   hull in the series thin enough to show the trend.
+
+## 2026-12-17 SMS checks graded (Delft keel-and-rudder tow, full size)
+
+Limits committed first (`ff9b317`). Headless `DelftTowAppended "Delft Sysser 1"`, hull force table on: 73.3 %, 3 of 7 within limit. Upright tow force worst
+−12.0 % (Fn 0.13 to 0.38; the whole upright set is −3 to −16 %, the appendages' drag 20 to 30 % low), tow force with heel and leeway 12.2 % rms, side force sim / tank
+1.10, 1.29, 1.25, 1.31 at 0, 10, 20, 30° heel, centre of the side force 0.56 m mean absolute difference. The heeled side force being 25 to 31 % high is the same
+finding as 2026-12-11 and 12-16; the new part is that it now has a number that can be watched. All seven are iterated against or tuned to, none validation.

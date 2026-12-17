@@ -2,6 +2,14 @@
 
 Modelling and benchmark changes, in the order they were made. Repository housekeeping is listed at the end.
 
+## 2026-12-17 (night, last+4) SMS checks graded
+
+- **Benchmark change:** the full-size keel-and-rudder Delft tow (the SMS's hull, standard keel and rudder, hull force table on) now grades seven
+  derivative checks with limits committed before coding (`ff9b317`): upright tow force worst −12.0 % (limit 15 %, iterated against), tow force with heel
+  and leeway 12.2 % rms (15 %, tuned to: the carry-over span), side force sim / tank 1.10 / 1.29 / 1.25 / 1.31 at 0 / 10 / 20 / 30° heel (±20 %, iterated against),
+  centre of the side force 0.56 m mean absolute difference (0.5 m). 73.3 %, 3/7 within limit. Nothing is called validation: all of these numbers had been
+  seen. Physics unchanged. Not repeated: Run All, speed, tack, YachtSpeed (the polar comparison stays by hand).
+
 ## 2026-12-17 (night, last+3) Early bow-up investigated, not fixed; accepted as a limit (author's decision)
 
 - No model change. Findings in `results-log.md`: the General hull model's bow-up pitch moment is about 1.7 times the tank's at Fn 0.5 to 0.7 and the
