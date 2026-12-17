@@ -615,6 +615,7 @@ public class DsyhsTowTest : MonoBehaviour
         Vector3 windward = -side;
         string group = null; float groupHeel = float.NaN;
         var sumRt = new List<float>(); var sumSide = new Dictionary<float, List<float>>(); var sumClr = new List<float>();
+        var sumUpright = new List<float>(); var sumYawed = new List<float>();   // graded tow force differences (SMS checks)
         foreach (var c in cases)
         {
             string g = $"{c.yawed}/{c.heel:F0}/{Mathf.RoundToInt(c.vm * 10f)}";
@@ -691,6 +692,7 @@ public class DsyhsTowTest : MonoBehaviour
                                        F3((float)(sKa / n)), F3((float)(sRa / n)), float.IsNaN(tankApp) ? "" : F3(tankApp), F3(kd + rd),
                                        F3((float)(-sRise / n * 1000.0)), F3((float)(sTrim / n))));
             sumRt.Add(diff);
+            if (!c.yawed) { if (c.v <= 3.76f) sumUpright.Add(diff); } else sumYawed.Add(diff);
             if (c.side > 2f * l3)
             {
                 if (!sumSide.TryGetValue(c.heel, out var l)) sumSide[c.heel] = l = new List<float>();
@@ -705,6 +707,7 @@ public class DsyhsTowTest : MonoBehaviour
             rep.AppendLine($"   side force at {kv.Key:F0}° heel: sim / tank {Mean(kv.Value):F2} on average ({kv.Value.Count} runs with over {2f * l3:0.#} N in the tank)");
         if (sumClr.Count > 0)
             rep.AppendLine($"   centre of the side force: sim {Mean(sumClr) * 1000f:F0} mm from the tank's on average (+ = sim further forward), largest {MaxAbs(sumClr) * 1000f:F0} mm; Lwl {Lwl * 1000f:F0} mm");
+        if (full) GradeAppended(rep, sumUpright, sumYawed, sumSide, sumClr);
         string dir = ProjectPaths.Results;
         Directory.CreateDirectory(dir);
         string name = (full ? "dsyhs_appended_full" : "dsyhs_appended") + (_noHullSideLift ? "_nosidelift" : "");
@@ -713,6 +716,42 @@ public class DsyhsTowTest : MonoBehaviour
         Debug.Log(rep.ToString());
         Destroy(boat);
         stage.Restore();
+    }
+
+    /// <summary>The SMS's derivative checks (limits fixed 2026-12-17 before this was written, docs/evidence-ledger.md): the Delft tank's appended runs at
+    /// full size with the hull force table on. Every one is iterated against (the numbers were seen and the carry-over span, the CFD side force and couple were
+    /// set afterwards); the tow force with heel and leeway is tuned to (the carry-over span was chosen to fix its drag).</summary>
+    public readonly TestGrade.Book AppendedBook = new TestGrade.Book();
+
+    void GradeAppended(StringBuilder rep, List<float> upright, List<float> yawed, Dictionary<float, List<float>> side, List<float> clr)
+    {
+        AppendedBook.Clear();
+        rep.AppendLine();
+        rep.AppendLine("GRADED  SMS hull with the standard keel and rudder against the Delft tank (derivative; limits fixed before coding, docs/evidence-ledger.md)");
+        void Judge(string what, float err, float limit, string unit, string data, string detail)
+        {
+            float g = TestGrade.FromError(err, limit); bool ok = Mathf.Abs(err) <= limit;
+            AppendedBook.Derive(g, ok, data);
+            rep.AppendLine($"   {TestGrade.Tag(g, ok)}  derivative [{data}]  {what}: {detail}  (limit {limit:0.##} {unit})");
+        }
+        if (upright.Count > 0) Judge("upright tow force, no leeway, Fn 0.13 to 0.38, worst difference", Mathf.Abs(MaxAbs(upright)), 15f, "%", TestGrade.Iterated, $"{MaxAbs(upright):+0.0;-0.0} % ({upright.Count} runs)");
+        if (yawed.Count > 0)
+        {
+            float s2 = 0f; foreach (var d in yawed) s2 += d * d;
+            float rms = Mathf.Sqrt(s2 / yawed.Count);
+            Judge("tow force with heel and leeway, rms difference", rms, 15f, "%", TestGrade.Tuned, $"{rms:F1} % rms, mean {Mean(yawed):+0.0;-0.0} % ({yawed.Count} runs)");
+        }
+        var heels = new List<float>(side.Keys); heels.Sort();
+        foreach (float h in heels)
+            Judge($"side force at {h:F0}° heel, mean sim / tank", Mean(side[h]) - 1f, 0.2f, "of the tank's", TestGrade.Iterated, $"{Mean(side[h]):F2} ({side[h].Count} runs)");
+        if (clr.Count > 0)
+        {
+            float sa = 0f; foreach (var d in clr) sa += Mathf.Abs(d);
+            Judge("centre of the side force, mean absolute difference", sa / clr.Count, 0.5f, "m", TestGrade.Iterated, $"{sa / clr.Count:F2} m ({clr.Count} runs; Lwl 10 m)");
+        }
+        rep.AppendLine($"RESULT  DERIVATIVE {TestGrade.Percent(AppendedBook.derivative.Grade)} ({AppendedBook.derivative.within}/{AppendedBook.derivative.n} within limit; {AppendedBook.NoteText()})");
+        TestGrade.AppendHistory(Path.Combine(ProjectPaths.Results, "dsyhs_appended_full_history.csv"), "time,derivative_pct,within,checks",
+            string.Format(CultureInfo.InvariantCulture, "{0:yyyy-MM-dd HH:mm},{1:F1},{2},{3}", System.DateTime.Now, AppendedBook.derivative.Grade * 100f, AppendedBook.derivative.within, AppendedBook.derivative.n));
     }
 
     static float Mean(List<float> l) { if (l.Count == 0) return float.NaN; float s = 0f; foreach (var x in l) s += x; return s / l.Count; }
