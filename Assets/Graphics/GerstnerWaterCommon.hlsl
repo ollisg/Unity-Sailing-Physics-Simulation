@@ -77,6 +77,15 @@ float4 _SkyCube_HDR;
 float4 _GerstnerWaveA[MAX_WAVES];
 float4 _GerstnerWaveB[MAX_WAVES];
 
+// The hulls' own shape in the water (GerstnerWaveController.HullShape; picture only), up to MAX_HULLS:
+// _HullDispA = (centre X, centre Z, forward X, forward Z)    _HullDispB = (half length, half beam, plane Y, speed)
+// _HullDispC = (plane slope along X, along Z, strength, unused)
+#define MAX_HULLS 4
+float4 _HullDispA[MAX_HULLS];
+float4 _HullDispB[MAX_HULLS];
+float4 _HullDispC[MAX_HULLS];
+float  _HullDispCount;
+
 // Seabed (globals set by Seabed; all zero without one): only tints shallow water, the waves do not change with depth.
 // _SeabedTex: bottom world Y per terrain sample. _SeabedParams: xy = world XZ of the first sample, zw = 1 / extent.
 // _SeabedLook: x = 1 / shallow colour depth, y = calm water Y, z = samples per side, w = 1 when on.
@@ -167,6 +176,45 @@ float3 GerstnerWaves(float2 p, float t, out float3 normal, out float crest)
     return offset;
 }
 
+// ------------------------------------------------------------------
+// The water pushed aside by a hull (chosen by eye, not a flow solution; the hull wave map is the real wake):
+//  - a heap along the bow's outline, the water piling up against the stem and climbing its sides, about the stagnation
+//    head u²/2g scaled down and capped;
+//  - a shallow trough along the sides amidships, where the water runs fast past the hull;
+//  - the sea's waves calmed to the hull's own water plane around the hull and in its lee, since the hull breaks them up:
+//    the crests that reach it do not pass through it.
+// e = 1 on an ellipse through the waterline's ends and widest point.
+// ------------------------------------------------------------------
+void HullCoords(float2 p, float4 A, float4 B, out float a, out float b)
+{
+    float2 f = A.zw, s = float2(-f.y, f.x), d = p - A.xy;
+    a = dot(d, f) / max(B.x, 0.1);    // in half lengths, + towards the bow
+    b = dot(d, s) / max(B.y, 0.05);   // in half beams
+}
+
+float HullHeap(float2 p, float4 A, float4 B, float4 C)
+{
+    float a, b;
+    HullCoords(p, A, B, a, b);
+    float r = sqrt(a * a + b * b) - 1.0;                                  // metres-ish outside the outline, in outline units
+    float heap = min(0.03 * B.w * B.w * (B.x / 2.15), 0.24) * C.z;        // m
+    float bow = smoothstep(-0.2, 0.9, a);                                  // 1 at the stem, 0 amidships and aft
+    float ridge = exp(-pow((r - 0.12) / 0.36, 2.0)) * smoothstep(-0.35, 0.0, r);
+    float side = smoothstep(-0.9, -0.2, a) * (1.0 - smoothstep(0.1, 0.6, a));
+    float trough = exp(-pow((r - 0.9) / 0.5, 2.0));
+    return heap * (bow * ridge - 0.15 * side * trough);
+}
+
+// 0 = the sea as it is, 1 = flattened to the hull's plane
+float HullCalm(float2 p, float4 A, float4 B, float4 C)
+{
+    float a, b;
+    HullCoords(p, A, B, a, b);
+    float around = 1.0 - smoothstep(0.55, 1.0, length(float2(a / 1.35, b / 2.4)));
+    float lee = 1.0 - smoothstep(0.2, 1.0, length(float2((a + 2.0) / 2.0, b / 2.4)));
+    return max(0.7 * around, 0.6 * lee) * saturate(C.z);
+}
+
 // Takes the flat (undisplaced) world position of a surface point and returns
 // the displaced, ready-to-rasterize vertex.
 Varyings BuildWaterVertex(float3 flatPosWS)
@@ -176,6 +224,29 @@ Varyings BuildWaterVertex(float3 flatPosWS)
     // Time is 0: the controller bakes the motion into each wave's phase (b.z), so waves can change
     // wavelength and direction over time without jumping. _WaveTime only drives the foam/detail scrolling.
     float3 offset = GerstnerWaves(flatPosWS.xz, 0.0, normal, crest);
+    // The hulls' shape in the water: calm the sea to each hull's plane, then add the heap and troughs
+    int hulls = (int)_HullDispCount;
+    [loop]
+    for (int hi = 0; hi < hulls; hi++)
+    {
+        float4 hA = _HullDispA[hi], hB = _HullDispB[hi], hC = _HullDispC[hi];
+        float calm = HullCalm(flatPosWS.xz, hA, hB, hC);
+        if (calm > 0.0)
+        {
+            float2 d = flatPosWS.xz - hA.xy;
+            float target = hB.z - flatPosWS.y + clamp(hC.x * d.x + hC.y * d.y, -0.25, 0.25);
+            offset.xz *= 1.0 - calm;
+            offset.y = lerp(offset.y, target, calm);
+            normal = normalize(lerp(normal, normalize(float3(-hC.x, 1.0, -hC.y)), calm));
+            crest *= 1.0 - calm;
+        }
+        float h0 = HullHeap(flatPosWS.xz, hA, hB, hC);
+        const float e = 0.1;
+        float hx = HullHeap(flatPosWS.xz + float2(e, 0), hA, hB, hC) - HullHeap(flatPosWS.xz - float2(e, 0), hA, hB, hC);
+        float hz = HullHeap(flatPosWS.xz + float2(0, e), hA, hB, hC) - HullHeap(flatPosWS.xz - float2(0, e), hA, hB, hC);
+        offset.y += h0;
+        normal = normalize(float3(normal.x - hx / (2.0 * e) * normal.y, normal.y, normal.z - hz / (2.0 * e) * normal.y));
+    }
     // Waves made by the hull (height-field simulation, see HullWaveUpdate.shader)
     if (_HullWaveParams.w > 0.5)
     {

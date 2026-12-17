@@ -5,22 +5,37 @@ description: Looks at the boat's water visuals (wake foam, crests, spray, splash
 
 # Check water visuals in Play
 
-Headless runs draw nothing, so these are looked at in the Editor. Steps run 2026-12-16; the script in
-[references/TempWakeProbe.cs](references/TempWakeProbe.cs) is a tidied copy of the one used (it compiles; its menu
-items were not run again after tidying).
+Headless runs draw nothing, so these are looked at in the Editor. Steps run 2026-12-16 and again 2026-12-17 (contact
+foam and hull displacement); the script in [references/TempWakeProbe.cs](references/TempWakeProbe.cs) is the one used on
+2026-12-17 (views 5 and 6, Tune, contact diagnostics; it compiled and its menu items ran).
 
 1. Ask for Unity access. Copy the script to `Assets/Simulation/Editor/`, then Assets > Refresh and wait for the compile.
 2. Write `Temp/wake_probe.txt`: `wind_kn speed_ms view`, for example `14 5.2 3`. Dinghy speeds used: 1.4 (slow),
    2.8 (medium), 5.2 (planing); SMS 4.
-3. Play, click through the menu (screenshot first), Tools > Temp > Go. The boat is towed upright, so heel is not seen.
+3. Play, click through the menu (screenshot first; keys worked: Return, Down Return, Down Return = ILCA 7, Free Sail,
+   open water), Tools > Temp > Go. The boat is towed upright, so heel is not seen. Without Go it sails itself
+   (auto-sailor), heeled; View then still works.
 4. Let it run 10 s, change the view number in the file, Tools > Temp > View (pauses), screenshot and zoom. Change the
-   number to 3 and View again to resume.
+   number to 3 and View again to resume. Views: 1 from above, 4 close at the bow, 5 low from the side (shows the
+   waterline, heap and foam line best), 6 low from ahead.
+   The Temp submenu lists Go, Tune, View: click Tools, click Temp, key Right, then Down for Tune, Down Down for View.
+   Tune applies `Temp/wake_tune.txt` (`gain width out foam displacement`) to the boat's HullWake at once and resumes,
+   so foam strength can be tried without a recompile; put the chosen values in the code afterwards.
+   Maximise the Game view (mouse over it, shift+space) for a larger picture; zoom into the hull.
 5. Finish: stop Play, delete the script, the `Editor` folder and both `.meta` files, Refresh. It compiles into
    `Sailing.Simulation`, so a player build would fail with it there.
 
 ## Pitfalls met
 
-- The fine foam map covers 64 m round the camera and only updates while running. A camera moved while paused, or one
+- Foam laid at the waterline is **hidden from above**: a dinghy flares out above it, so the deck covers the first
+  0.25 m. Lay it a hand's width outside the line (`HullWake.contactOut`). 2026-12-17.
+- The shader shows fresh foam only where the map holds about 1 or more (the froth threshold) and the map caps at 1.3.
+  Gains that look sensible on paper (steady value gain x 2 s) can read as no foam at all, as the first try did; the
+  stern trails are 10 to 20 times stronger per second. Raise the gain until a band shows, then back off. 2026-12-17.
+- A side trough in the water beside the hull made the hull look to hover; keep it shallow (now 15 % of the heap).
+- Do not edit files under `Assets/` while in Play: stop Play first, edit, Refresh, Play again (a menu pick takes
+  about 35 s end to end).
+- The fine foam map covers 128 m round the camera and only updates while running. A camera moved while paused, or one
   that does not follow, shows **no foam** where the map never was; the emitter is not at fault.
 - A camera view applied outside Play switches the follow script off in the open scene (not saved). Reopen the scene
   without saving. The script now refuses outside Play.
