@@ -2062,3 +2062,9 @@ net side force `hull_side_force_coeff = 0.14`, lift coefficient on wet length ×
 The sim's hull part is still 580 and 650 units at 10 and 20° heel against 87 upright, so a second hull term rises with heel: the slender-body side lift (the
 CFD heel table is only 295 and 196 N). **Second prediction, written before running** (`-hullopt nosidelift` added too, with the first off): heeled sim / tank falls to
 about 1.07 to 1.10 at 10 and 20°, about 1.17 at 30° (the keel alone is 0.69 against the tank's total 0.62 there), upright unchanged at 1.00.
+
+**Result of the second test** (`-hullopt nosidecoeff,nosidelift`): prediction **failed**. Heeled sim / tank 1.17 / 1.15 / 1.20 (first test 1.17 / 1.16 / 1.21): the slender-body hull side lift is not what grows
+with heel, and the centre of the side force got worse (0.54 → 0.72 m). What remains: the keel's side force per (speed² × leeway) falls 0.98 / 0.86 / 0.69 of upright against
+the tank's total 0.90 / 0.83 / 0.62; and the hull's part is 560 to 630 units at 10 and 20° heel (87 upright), from the faces' cross-flow and the CFD heel table (295 and 196 N). The tank has no bare-hull heeled
+run to split these. **Kept:** the net side force coefficient set to 0 in the Delft table (confirmed on the upright side force; the heeled side is better but not within 15 %). Sailing: SMS speed
+legs move by 0.01 kn or less. Open: why a heeled keel plus hull loses 10 to 38 % of its side force (tank) when the sim's loses 5 to 27 %.
