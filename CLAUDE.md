@@ -76,13 +76,14 @@ Docs: `docs/design-principles.md` (the aims: general physics before a Laser matc
   (7 and 8 ungraded), 9 tack comparison with an ILCA 7 study. Probes and held-boat forces have their own menu items. Delft series
   (independent, graded 2026-12-17): `tools/run_headless.sh DelftSeries`, or 7 in `run_dsyhs.flag`.
 - Do not edit files under `Assets/` while in Play. `Logs/Editor.log` holds an access token: do not print it.
-- Baseline, 2026-12-17 headless (two kinds since that day, `docs/evidence-ledger.md`; ILCA OpenFOAM table on). **Prediction**
-  (the headline): speed against Day 94.4 % (6/6), tack comparison 82.2 % (4/5; the sailor's settings were chosen after seeing
-  it), Taylor's restoring moment 74.8 % (0/1, weight 0.5, a rounded figure), Delft series tow 42.2 % (3/13, own run).
-  **Construction** (built as intended, high by design): hydrostatics 91.2 % (54/56), sail aero 94.1 % (51/52; tunnel 91.9 %),
-  hydrodynamics 87.7 % (9/11), course held 100 % (11/11). Before the split: hydrostatics 91.9 % (64/67), speed 98.0 % (17/17).
-- Only predictions are validation; construction checks (models built or fitted from the same data) are not, so do not call
-  them that. Delft series (2026-12-17, four hulls, limits set before the first run): bow up 1.7 to 2.1° too early on three hulls,
+- Baseline, 2026-12-17 headless (two kinds, `docs/evidence-ledger.md`; ILCA OpenFOAM table on). **Assertive** (a spec, a
+  symmetry; pass or fail): 100 % in every test, as it must be. **Derivative** (data through the model; note in brackets):
+  hydrostatics 90.9 % (54/57; tuned 91.0, iterated 93.6, untouched Taylor 74.8), sail aero 90.6 % (29/30, tuned), hydrodynamics
+  49.9 % (0/2: tow 6.1 %, trim 1.05°, tuned), speed against Day 94.4 % (6/6, iterated), tack comparison 82.2 % (4/5, iterated;
+  the sailor's settings were chosen after seeing it), Delft series 42.2 % (3/13, untouched, own run). Before: hydrostatics 91.9 %
+  (64/67), hydrodynamics 87.7 % (9/11), speed 98.0 % (17/17).
+- Only derivative checks marked untouched are validation; the others (tuned to, iterated against) are calibration, so do not
+  call them that. Assertive checks (a spec, a symmetry) say nothing about the physics. Delft series (2026-12-17, four hulls, limits set before the first run): bow up 1.7 to 2.1° too early on three hulls,
   force +14 to +51 % at the hump on deep hulls (`results-log.md`).
 - Hull shape is fitted to every hydrostatics check (`Blender/archive/hull_lines_2026-12-07b/`), each near 0.95 of its
   limit. Sailor Reaction (`BoatMassModel`, off): with it on the tack comparison falls (more sideways slide).

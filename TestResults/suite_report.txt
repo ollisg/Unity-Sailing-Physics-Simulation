@@ -1,26 +1,26 @@
-BOAT TEST SUITE  2026-12-17 11:57   (All, 14 s)
+BOAT TEST SUITE  2026-12-17 12:29   (All, 15 s)
    editor wind was 4.1 m/s towards 34°: replaced by each category's environment, now put back
    model: hull General, buoyancy Plane, hull force table on
 
-HYDROSTATICS   PREDICTION 74.8 % (0/1 within limit)   construction 91.2 % (54/56)   self-checks 5/5   environment 3/3
+HYDROSTATICS   ASSERTIVE 100.0 % (8/8)   DERIVATIVE 90.9 % (54/57: iterated against 2/2 93.6 %, tuned to 52/54 91.0 %, untouched 0/1 74.8 %)   environment 3/3
  100 %                 environment set: wind 0 m/s, sea flat (0 m waves), hull on flat water, boat free, no sail force   wind 0.00 m/s, wave height 0.00 cm
  100 %                 sea stayed flat   wave height 0.00 cm
  100 %                 wind stayed 0 and the hull stayed on flat water   nothing was changed during the run
 
-SAIL AERODYNAMICS   no prediction checks   construction 94.1 % (51/52)      wind tunnel benchmark grade 91.9 % (22/22 within tolerance)   environment 3/3
+SAIL AERODYNAMICS   ASSERTIVE 100.0 % (22/22)   DERIVATIVE 90.6 % (29/30: tuned to 29/30 90.6 %)   wind tunnel benchmark grade 91.9 % (22/22 within tolerance)   environment 3/3
  100 %                 environment set: sea flat (0 m waves), hull on flat water, boat held still, wind set by each test case, uniform over height   wind 0.00 m/s, wave height 0.00 cm
  100 %                 sea stayed flat   wave height 0.00 cm
  100 %                 hull stayed on flat water   nothing was changed during the run
 
-HYDRODYNAMICS   no prediction checks   construction 87.7 % (9/11)      (towing, decay and head-sea speed checks)   environment 3/3
+HYDRODYNAMICS   ASSERTIVE 100.0 % (9/9)   DERIVATIVE 49.9 % (0/2: tuned to 0/2 49.9 %)   (towing, decay and head-sea speed checks)   environment 3/3
  100 %                 environment set: wind 0 m/s, sea flat (0 m waves), hull on flat water, boat towed, foils and sail force off   wind 0.00 m/s, wave height 0.00 cm
  100 %                 sea stayed flat   wave height 0.00 cm
  100 %                 wind stayed 0 and the hull stayed on flat water   nothing was changed during the run
 
-PREDICTION   mean 74.8 % over 1 categories: real inputs in, something the model was not told out, against measurements or studies it was not fitted to. The headline.
-CONSTRUCTION  mean 91.0 % over 3 categories: the boat built as intended (mesh and masses against the numbers they were made from, models against the data they were fitted to, the test sailor holding its course). High by design; it shows nothing broke, not that the physics is right.
-   Predictions in the suite: Taylor's restoring moment (weight 0.5, a rounded figure), the speed against Day's prediction (Day's is a calculation from the same tank and tunnel data), the tack comparison (the test sailor's settings were chosen after seeing it). The Delft series tow is the other, in its own run: Tools > Boat > Tests > Tow Delft series; TestResults/dsyhs_series_report.txt
+ASSERTIVE   mean 100.0 % over 3 categories (39/39 within limit): the answer is known (a spec, a symmetry, two ways of computing one thing, a guard). About 100 % or something is broken; it says nothing about the physics.
+DERIVATIVE  mean 77.1 % over 3 categories (83/89 within limit): the answer comes from published data through the model; this is how good the physics is. By what we did with the data: iterated against 2/2 93.6 %, tuned to 81/86 89.7 %, untouched 0/1 74.8 %.
+   Derivative checks in the suite: hull form, towing, the sail tunnel and ORC table (tuned to), the speed against Day's calculation and the tack comparison (iterated against: the sailor's settings were chosen after seeing it), Taylor's restoring moment (untouched, weight 0.5). The Delft series tow (untouched, limits fixed before the first run) is in its own run: Tools > Boat > Tests > Tow Delft series; TestResults/dsyhs_series_report.txt
 
 Details: TestResults/report.txt (hydrostatics), sail_wind_report.txt (sail aerodynamics), hydro_report.txt (hydrodynamics), speed_report.txt (speed), tack_report.txt (tack), tack_paper_report.txt (tack comparison)
-   last run (2026-12-17 11:57): prediction 82.2 % (4/5), construction  % (0/0), self-checks 0/0
+   last run (2026-12-17 12:27): assertive  % (0/0), derivative 82.2 % (4/5)
 Not part of Run All: the speed test (Tools > Boat > Tests > Run Speed Test), the tack test (Run Tack Test) and the capsize drill (video comparison, Tools > Boat > Run Capsize Drill).

@@ -9,99 +9,124 @@ Read from the docs and spot-checked in the code on 2026-12-17; baselines are fro
 
 ## Two kinds of check
 
-The author's split (2026-12-17): one kind says the boat was **constructed** as intended, the other says how the finished
-boat **behaves** against the real world.
+The author's split (2026-12-17). Two categories, no more.
 
-| Kind | What it is | A pass says | A pass cannot say |
+| Kind | The expected answer comes from | Should score | A fail means |
 | --- | --- | --- | --- |
-| **Construction** | The mesh and masses match the published numbers they were made from; a model reproduces the data it was fitted to (tank towing, the sail tunnel, the ORC table); the test sailor holds its course | The boat was built as intended and nothing broke | That the physics is right: the data is what the model was made from, so it scores high by design |
-| **Prediction** | Real inputs go in (wind, speed, a hull, a manoeuvre), the sim predicts something it was not told, and it is compared with a measurement or study it was not fitted to | The model works on something new. Only this may be called validation | Anything outside that case; one boat, one day |
+| **Assertive** | A spec, a definition, a symmetry, or two ways of computing one thing | 100 %: pass or fail, the tolerance is the spec's | A bug, or an asset or setting was changed |
+| **Derivative** | Nature (a tank, a tunnel, a study, a race), through a chain of modelled steps | Whatever it honestly is | Some link in the chain is off; deeper chains say less about which |
 
-**Not tested at all:** what holds by construction (displaced volume = mass / density, a symmetric boat floats level, the
-heave period equals the formula it is written from). Removed from the suite 2026-12-17: they could not fail unless the code
-was wrong in a way the other checks would show, and they filled the grade with 100 %s.
-**Self-checks** compare two ways of computing one thing (GM from the righting curve against GM from the waterplane; the
-settled heel against the static curve; mirror symmetry). They are pass or fail, never graded, and catch a bug in the
-implementation.
+Examples. Assertive: the all-up mass is the specified 167 kg, the sail area is 8.35 m², a boat heeled either way mirrors,
+two ways of computing GM agree, the automatic sailor holds its course. Derivative: heel, speed, a tow force, a sail's lift
+coefficient.
 
-**Cross-model comparisons** (Day's speed prediction, the offline polar, CFD) are not a kind. They are a prediction with a
-note: the reference is another model, so it may share inputs with the sim. A note may lower a check's weight; the only weight
-in use is 0.5 on Taylor's restoring moment (a rounded figure with no conditions).
+**Comparing with data while building does not make a check non-derivative.** The sim was not built *from* the data; the
+data was feedback. So there is no "fitted" category. Instead each derivative check carries a note, in its report line, of
+what we did with the data:
+
+| Note | Meaning | Example |
+| --- | --- | --- |
+| **untouched** | Never used to adjust anything; the limit was fixed before the first run | The Delft series tows; Taylor's restoring moment |
+| **iterated against** | Looked at while developing, and the model or the test sailor changed after seeing it | Speed against Day, the tack comparison |
+| **tuned to** | A parameter or the geometry was set to match it | The sail law against the tunnel and ORC table, the hull lines against Day's form numbers, towing against the tank |
+| **replays** | The model looks the data up. A check against it is really assertive (it should be 100 %) | none today; the ILCA hull table's upright drag is the nearest |
+
+The note changes nothing in the score by default. The report shows the derivative grade split by note, so a grade built on
+tuned checks is visible as such. A note may lower a check's weight (only Taylor's restoring moment, 0.5, a rounded figure
+with no conditions). A cross-model reference (Day's VPP, CFD) is likewise a remark on the check, not a category.
+
+**Not tested at all:** what cannot fail because it holds by definition (displaced volume = mass / density, heave period from
+the formula the model is written from).
 
 Rules:
-1. Every check says its kind in the report line. A prediction's limit is fixed before the first run and written in the
-   report and docs, as the Delft series' was.
-2. A prediction that is then used to tune something becomes construction from that date. Record it in `results-log.md`.
-3. The two kinds are never averaged together. The headline is the prediction grade; construction is shown beside it.
-4. Say "validation" only for predictions.
+1. Every check says its kind and, if derivative, its note in the report line. A derivative check's limit is fixed before
+   its first run.
+2. A check marked untouched that is later used to adjust the model becomes iterated against, from that date; record it in
+   `results-log.md`.
+3. Assertive and derivative are never averaged together. Assertive below 100 % means something is broken.
+4. Say "validation" only for derivative checks marked untouched; the others are calibration.
+5. The chain behind a derivative check matters. Heel is far more of a chain than weight (sail force, its height, mast bend,
+   righting moment, hiking). Test each link alone, then the whole, so a fail points somewhere: see the heel ladder below.
+   Limits should come from an uncertainty budget (the reference's scatter and the inputs'), not be chosen by hand. Not done yet.
 
-## Baseline, 2026-12-17 (headless, the new split)
+## Baseline, 2026-12-17 (headless)
 
-| Test | Prediction | Construction | Self-checks |
-| --- | --- | --- | --- |
-| Hydrostatics | 74.8 % (0/1): Taylor's restoring moment at 7.5°, 170 against about 200 N·m, weight 0.5 | 91.2 % (54/56) | 5/5 |
-| Sail aerodynamics | none | 94.1 % (51/52; tunnel 91.9 %) | - |
-| Hydrodynamics | none | 87.7 % (9/11) | - |
-| Speed | 94.4 % (6/6 speeds against Day's prediction) | 100 % (11/11 course held) | - |
-| Tack comparison | 82.2 % (4/5) | - | - |
-| Delft series tow (own run) | 42.2 % (3/13) | - | - |
+| Test | Assertive | Derivative, by note |
+| --- | --- | --- |
+| Hydrostatics | 100 % (8/8: mass 167 kg, Rigidbody mass, sail area, 5 self-checks) | 90.9 % (54/57): tuned to 91.0 % (52/54), iterated against 93.6 % (2/2: hiking moment, crew arm), untouched 74.8 % (0/1: Taylor's restoring moment, 170 against about 200 N·m, weight 0.5) |
+| Sail aerodynamics | 100 % (22/22: boom, symmetry, luffing, ceiling) | 90.6 % (29/30), tuned to: the tunnel (22 values) and the ORC table; the one miss is D at 120°, drive 1.09 against 1.24 |
+| Hydrodynamics | 100 % (9/9: decay, no porpoising or bouncing, head-sea push) | **49.9 % (0/2)**, tuned to: tow force 6.1 % off (limit 6 %), trim 1.05° off (limit 0.35°) |
+| Speed | 100 % (11/11 course held) | 94.4 % (6/6 against Day's prediction), iterated against |
+| Tack comparison | none | 82.2 % (4/5), iterated against (the sailor's settings were chosen after seeing it) |
+| Delft series tow (own run) | none | **42.2 % (3/13)**, untouched |
 
-Before this date the suite's "91.9 %" (64/67) mixed everything: about 50 mesh-against-published-numbers checks, 10 identities
-and self-checks, and 1 prediction. Old history is in `TestResults/suite_history_before_2026-12-17.csv` and `history.csv`.
+What it shows: the assertive side is 100 % everywhere, as it should be. Every derivative check that was tuned or iterated
+scores 82 to 94 % except towing, which misses its own fitting data (the General model with the ILCA table is less fitted
+than the old Tank model). The two untouched derivative groups score 42 and 75 %. That gap is the honest picture of how far
+the physics reaches beyond the data it was tuned on.
+
+Before this date the suite's "91.9 %" (64/67) was about 50 mesh-against-published-numbers checks, 10 identities and
+consistency checks, and 1 untouched check, averaged together. Old history: `TestResults/suite_history_before_2026-12-17.csv`, `history.csv`.
+
+## The heel ladder (an example of testing a long chain)
+
+Steady heel is the sail's heeling moment against the hull's righting moment and the sailor's hiking. Links, each a derivative
+check on its own:
+
+1. Hull righting moment alone: Taylor's 7.5° figure (weak, untouched). Still missing: a righting curve with a better source.
+2. Sail force alone: the tunnel (tuned to).
+3. Where the sail force acts (centre of effort height, mast bend, assumed 300 N): **nothing checks this**.
+4. Hiking moment: Taylor (iterated against).
+5. The whole: heel predicted from the wind. **No test does this**: the speed test and helm probe hold a heel the sailor sets.
+
+If 1, 2 and 4 pass and 5 fails, link 3 is the suspect. The same idea works backward: if a measurement gives wind, speed and sail
+force, the drag is known and the hull's alone can be compared.
 
 ## ILCA 7
 
-| Part | Basis | Check (where) | Kind | What it can say |
+| Part | Basis | Check (where) | Kind and note | What it can say |
 | --- | --- | --- | --- | --- |
-| Hull lines, volume, form coefficients, trim at rest | Measured (Day 2017), **fitted**: the hull shape was fitted to every one of these numbers, each near 0.95 of its limit | Hydrostatics, 56 checks | Construction | The mesh reproduces Day's form numbers. Nothing about the water |
-| Masses, centre of mass, sailor's hiking moment | Measured (Day 2017; Winter after Dempster), fitted to Day's swing test; seat position assumed | Hydrostatics (hiking moment against Taylor) | Construction (to verify whether the seat was adjusted to it) | The masses are as specified |
-| Hull restoring moment at 7.5° | Buoyancy on the fitted mesh | Hydrostatics, against Taylor's rounded 200 N·m | **Prediction**, weight 0.5 | 170 N·m, 15 % low, just outside its limit; a weak reference |
-| Upright resistance, trim and rise, 2 to 9 kn | **Fitted** (Day and Nixon tank). The hull force table's upright drag is the tank's | Hydrodynamics towing | Construction | The tow force at 9 kn is 6.1 % off, trim up to 1.05° off (limit 0.35°). Not a prediction |
-| Heel and leeway forces on the hull | OpenFOAM (`ILCA7_hull_cfd.csv`), table on; no tank data | Held-boat forces (by hand, ungraded) | none | A CFD with unknown grid convergence; its vertical force is 11 to 27 % under the weight |
-| General hull model with no table | Theory (friction, Michell, thin ship) | Delft series (4 hulls) | **Prediction** | 3 of 13 within limits set beforehand; bow up 1.7 to 2.1° too early on three hulls, hump drag +14 to +51 % on deep hulls |
-| Foil lift, drag, stall | Theory; sizes measured on the meshes; stall peak assumed | Rudder force within 2 to 4 % of Finn tank data (one-off, to verify it is a suite check); tack comparison | one-off prediction | The rudder's size is right |
-| Sail force law | **Fitted** (ORC mainsail table via Day; the ILCA 7 wind tunnel) | Sail aerodynamics, 52 checks | Construction | The wing law reproduces its own data |
-| Sail force position, depowering, mast bend, luffing | Flat-plate data, Day's model, assumed 300 N bend, chosen 10° to 0° and 0.3 s | Speed test | Prediction (via speed) | See speed |
-| Speed upwind and reaching, 6 to 18 kn | The sum of the above | Speed against Day's prediction, 94.4 % | **Prediction**, noted: Day's is a calculation from the same tank and tunnel data | The assembly (force balance, heel, leeway, depowering) agrees with Day's VPP. Not a measurement |
-| Speed on the water | - | Binns et al. 2002 (measured, in waves): 12 kn beam reach 14 % above it. Shown, not graded | **Prediction candidate** | The only on-water speed measurement |
-| Race leg speeds | - | Pan and Sun 2022, 63 races, wind only as a band, ±10 to 20 % (by hand) | **Prediction candidate**, weak | Right range or not |
-| Tack | Added mass in turns, foil dynamic stall, cross-flow; the test sailor's settings | Tack comparison against Semb et al. 2025: 82.2 % (4/5) | **Prediction**, noted: the sailor's settings (flat 0.60, footing 10°) were chosen after seeing it | The grade moves about 30 points with the sailor's gains |
-| Tack, per tack | - | Clark 2014 (local PDF; only its summary figures are in `ilca_manoeuvre_reference.csv`) | **Prediction candidate** | Not used yet |
-| Motions in waves, above 9 kn, heeled and yawed hull | Theory | none | - | Unvalidated (`open-questions.md`) |
-
-**Reading the ILCA's numbers.** Of everything graded, the predictions are the speed against Day (a calculation), the tack
-comparison, Taylor's rounded figure and the Delft series. The 90 %s were construction. The on-water evidence (Binns, Pan and
-Sun, Clark) is not graded yet.
+| All-up mass, sail area | Specified | Hydrostatics | Assertive | The boat is as specified |
+| Hull lines, volume, form coefficients, trim at rest | Measured (Day 2017); the hull shape was fitted to every number, each near 0.95 of its limit | Hydrostatics, 54 checks | Derivative, tuned to | The mesh reproduces Day's numbers; nothing about the water |
+| Hull restoring moment at 7.5° | Buoyancy on the fitted mesh | Hydrostatics against Taylor's rounded 200 N·m | Derivative, untouched, weight 0.5 | 170 N·m, 15 % low, just outside its limit; a weak reference |
+| Sailor's hiking moment and crew arm | Winter and Dempster; seat assumed | Hydrostatics against Taylor and Day | Derivative, iterated against | Not recorded whether the seat was adjusted to these |
+| Upright resistance, trim and rise, 2 to 9 kn | Tank data; the hull table's upright drag is the tank's | Hydrodynamics towing | Derivative, tuned to | Misses its own data: 6.1 % and 1.05° off |
+| Heel and leeway forces on the hull | OpenFOAM, no tank data | Held-boat forces (ungraded) | none | CFD with unknown grid convergence |
+| General hull model with no table | Theory | Delft series, 4 hulls | Derivative, untouched | 3 of 13; bow up 1.7 to 2.1° too early on three hulls, hump drag +14 to +51 % on deep hulls |
+| Foil lift, drag, stall | Theory; sizes measured; stall peak assumed | Rudder force within 2 to 4 % of Finn tank data (one-off) | Derivative, untouched, once | The rudder's size is right |
+| Sail force law | Fitted (ORC table via Day; the ILCA 7 tunnel) | Sail aerodynamics | Derivative, tuned to | 29 of 30; the wing law reproduces its own data |
+| Speed upwind and reaching | The sum of the above | Speed against Day (a calculation from the same tank and tunnel data) | Derivative, iterated against | The assembly agrees with Day's VPP |
+| Speed on the water | - | Binns 2002, measured, in waves: 12 kn beam reach 14 % above it; shown, not graded | Derivative candidate | The only on-water speed measurement |
+| Race leg speeds | - | Pan and Sun 2022, wind as a band, ±10 to 20 % (by hand) | Derivative candidate, weak | Right range or not |
+| Tack | Added mass in turns, dynamic stall, cross-flow; test sailor | Tack comparison against Semb 2025 | Derivative, iterated against | The grade moves about 30 points with the sailor's gains |
+| Tack, per tack | - | Clark 2014 (local PDF) | Derivative candidate | Not used yet |
+| Motions in waves, above 9 kn, heeled and yawed hull | Theory | none | - | Unvalidated |
 
 ## SMS
 
-| Part | Basis | Check | Kind | What it can say |
+| Part | Basis | Check | Kind and note | What it can say |
 | --- | --- | --- | --- | --- |
-| Hull geometry | Measured (DSYHS Sysser 1 IGES, CC0) | Sysser 1 mesh volume 1.7 % under the hydrostatics | Construction | The mesh is the hull |
-| Hull resistance, lift, pitch, 10 m | The hull force table: Delft tank and OpenFOAM pressure drag, full size only. Without it the General model is +18 to 175 % high | Tows of Sysser 1 (ungraded) | Construction | Reproduces what the table holds |
-| Keel (series' standard) | Measured geometry, lofted blades | Delft tow with keel and rudder, heel 0 to 30° and leeway (ungraded) | Prediction, until the carry-over span was chosen on 2026-12-16 | Side force upright -5 to +7 %, heeled +25 to 29 % |
-| Keel carry-over span | Theory (lifting line): the carried-over lift charged on a span to the waterline; the choice was made after seeing the leeway drag (+16 %, up to 2.4×) | The same Delft tow | **Construction** | The leeway drag is right where it was chosen to be (-8 %, rms 12 %) |
-| Rudder | The series' rudder 2.3 times deeper (chosen); mass 60 kg assumed | Yacht turning test (ungraded) | none | - |
-| Masses, centre of gravity, rig (mast 15.3 m, boom 7.6 m, 75 m2) | **Assumed**; the displacement is the DSYHS one | Stability: GM 1.35 m, vanishing at 136° (ungraded) | none | There is no real boat to check |
-| Sail force | The dinghy's wing law on the yacht's area; rigid mast, no crew | Speed legs against the offline polar | Prediction, noted | See below |
-| Speed | The sum of the above | `tools/sysser_vpp.py` polar: sim 97 to 101 % at the reference heel (ungraded) | Prediction, **noted**: the polar is another model | The sim's assembly agrees with an offline solver |
-| Handling | - | Hand check (`-hand yes`, ungraded) | none | A beam reach holds; the helm let go rounds up |
+| Hull geometry | Measured (DSYHS Sysser 1, CC0) | Sysser 1 mesh volume 1.7 % under the hydrostatics | Derivative, tuned to (the mesh is built to match) | The mesh is the hull |
+| Hull resistance, lift, pitch, 10 m | The hull force table: Delft tank and OpenFOAM pressure drag. Without it +18 to 175 % | Tows of Sysser 1 (ungraded) | Would be assertive: the table replays | Reproduces what the table holds |
+| Keel (series' standard) | Measured geometry, lofted blades | Delft tow with keel and rudder, heel 0 to 30°, leeway (ungraded) | Derivative, untouched until 2026-12-16, then iterated against | Side force upright -5 to +7 %, heeled +25 to 29 % |
+| Keel carry-over span | Theory (lifting line); chosen after seeing the leeway drag (+16 %, up to 2.4×) | The same Delft tow | Derivative, tuned to | The leeway drag is right where it was chosen to be (-8 %, rms 12 %) |
+| Masses, centre of gravity, rig | **Assumed**; displacement is the DSYHS one | Stability (ungraded) | none | No real boat to check |
+| Sail force | The dinghy's wing law on the yacht's area | Speed legs against the offline polar | Derivative, with a note: the polar is another model sharing inputs | The assembly agrees with an offline solver |
+| Speed | The sum of the above | `tools/sysser_vpp.py` polar, sim 97 to 101 % (ungraded) | Derivative, weak | As above |
 
-**Reading the SMS's 97 to 101 %.** The polar is not a measured boat and shares inputs with the sim: hull and keel forces
-come from the same Delft tank data as the table, the mainsail's lift and drag from the ORC method the sail law was fitted
-to (to verify in `tools/sysser_vpp.py`), and the same assumed mass and rig. It checks that the force balance and helm are
-assembled correctly, not that the inputs are right, so its weight should be low (the note). The SMS has no held-out speed
-evidence, and none can exist for an assumed boat; the honest prediction is the Delft tank's heel and leeway forces on its
-hull and keel, which the span choice already touched.
+The polar shares inputs with the sim (tank forces, the ORC method the sail law was fitted to, the same assumed mass and rig:
+to verify in `tools/sysser_vpp.py`), so it checks the assembly, not the inputs. The SMS has no real boat to compare with; its
+honest derivative checks are the Delft tank's heel and leeway forces on its hull and keel, which the span choice already touched.
 
 ## Gaps, in the order proposed
 
-1. **ILCA predictions graded:** Binns, Pan and Sun and Clark, limits fixed first, with the sim's conditions stated (wave
-   height, wind height, sailor weight). No fitting to them afterwards.
-2. **SMS predictions graded:** the Delft tow with keel and rudder (heel and leeway) with its current numbers, labelled
-   construction for the span; the polar as a noted prediction with a low weight. Rig and masses marked assumed.
-3. **Patch audit** (below): decide each item.
-4. **The early bow-up** (and the hump drag) in the General hull model: the one model error both boats inherit.
+1. **ILCA derivative checks from on-water data:** Binns, Pan and Sun and Clark, limits fixed first, the sim's conditions
+   stated (wave height, wind height, sailor weight).
+2. **SMS derivative checks:** the Delft tow with keel and rudder (heel and leeway), the polar with a low weight.
+3. **The heel ladder:** link 3 (where the sail force acts) and link 5 (heel from wind).
+4. **Uncertainty budgets** for the limits of the derivative checks.
+5. **Patch audit** (below): decide each item.
+6. **The early bow-up** and the hump drag in the General hull model: the model error both boats inherit.
 
 ## Patch audit
 
@@ -117,7 +142,7 @@ suggestion for the author to decide. All entries are from the docs and a few cod
 | Table side and yaw factors | `BoatSettings.hullTableSideFactor` / `...YawFactor` | A tuning knob on the CFD | Both are 1 on ILCA 7 and SMS (checked 2026-12-17): **keep at 1**, remove if never used |
 | Tank hull model | `SimulationSettings > Hull Model` | The fitted comparison | **Keep as a switch** (the design principle) |
 | GPU hull table | `ILCA7_hull_gpu.csv` | Tried and set back by the author 2026-12-15 | **Keep, off** |
-| Carry-over span | `FoilForces.carryOverSpan` (default on) | Fixed the Delft leeway drag, +16 % to -8 % | **Keep, label as construction**; find whether lifting-line theory fixes the span without the Delft data |
+| Carry-over span | `FoilForces.carryOverSpan` (default on) | Fixed the Delft leeway drag, +16 % to -8 % | **Keep, noted as tuned to**; find whether lifting-line theory fixes the span without the Delft data |
 | Slender-body vertical lift | `HullFaceForces` | Destabilising | Off already; **remove the code if it stays unused** |
 | Michell wave drag, thin-ship sinkage and trim | `ThinShipHull` | The theory | Not a patch. This is the model to **fix** (gap 4) |
 
@@ -145,7 +170,7 @@ These move the tack grade by about 30 points, so they are part of what is graded
 | Item | Value | Proposed |
 | --- | --- | --- |
 | AutoSailor gains | chosen | Keep; report them in every sailing test |
-| Tack: sail flat 0.60, steer by the wind, footing 10°, stiff hiking before the tack | chosen after seeing results (2026-12-10) | **Note on the tack comparison** (it stays a prediction, with this note), as rule 2 says: the settings were chosen after seeing the result says; the grade is S plus tuning |
+| Tack: sail flat 0.60, steer by the wind, footing 10°, stiff hiking before the tack | chosen after seeing results (2026-12-10) | **Keep; the tack comparison is noted as iterated against** (rule 2). These settings move the grade about 30 points, so they are reported with it |
 | Yacht test helm (yaw damping 3, steer by heading) | chosen 2026-12-16 | Keep; it fixed the test, not the physics (`results-log.md`) |
 | Yacht heel limit 28 | a run option | Keep as an option; say which value a number used |
 

@@ -217,7 +217,7 @@ public class DsyhsTowTest : MonoBehaviour
             void Check(string what, float err, float limit, string detail)
             {
                 float g = TestGrade.FromError(err, limit); bool ok = g >= 0.75f;
-                checks.AppendLine($"   {TestGrade.Tag(g, ok)}  Sysser {n}: {what}   {detail}");
+                checks.AppendLine($"   {TestGrade.Tag(g, ok)}  derivative [{TestGrade.Untouched}]  Sysser {n}: {what}   {detail}");
                 sum += g; total++; if (ok) pass++;
             }
             Check($"tow force within {SeriesForceLimit:0} % of the tank, Fn {SeriesFnLow:0.00} to {SeriesFnHigh:0.00}", worstF, SeriesForceLimit, $"worst {worstF:F1} %");
@@ -230,7 +230,7 @@ public class DsyhsTowTest : MonoBehaviour
         rep.AppendLine("DSYHS SERIES TOW  " + System.DateTime.Now.ToString("yyyy-MM-dd HH:mm"));
         rep.AppendLine("   Dinghy-like hulls of the Delft Systematic Yacht Hull Series (model scale, 2 m waterline), towed upright, free to heave and pitch,");
         rep.AppendLine("   yaw and sway held, at the tank's speeds, flat water, no wind. Tank data: TU Delft (CC0) in sea water with ITTC 1957 friction.");
-        rep.AppendLine("   INDEPENDENT: nothing in the sim was built or fitted from these hulls (the General hull model takes the mesh and the volume only).");
+        rep.AppendLine("   DERIVATIVE, data untouched: nothing in the sim was built or fitted from these hulls (the General hull model takes the mesh and the volume only).");
         rep.AppendLine($"   Limits chosen before the first run: tow force {SeriesForceLimit:0} %, trim {SeriesTrimLimit:0.0}° (the heeled {SeriesHeel:0}° runs, added later the same day: force {SeriesForceLimit:0} %, also set before their first run). Hulls chosen as nearest the ILCA (slenderness about 7, B/T about 12):");
         rep.AppendLine("   26 (B/T 12.9), 33 (10.9), 24 (11.0, tank to Fn 1.15), 28 (6.8, to Fn 1.10). Meshes from the IGES surfaces, volume within 1 to 3 % of the hydrostatics.");
         rep.AppendLine();

@@ -1,3 +1,2 @@
-time,prediction_pct,prediction_within,prediction_checks,construction_pct,construction_within,construction_checks,self_pass,self_checks
-2026-12-17 11:56,74.8302,0,1,91.15147,54,56,5,5
-2026-12-17 11:57,74.8302,0,1,91.15147,54,56,5,5
+time,assertive_pct,assertive_within,assertive_checks,derivative_pct,derivative_within,derivative_checks
+2026-12-17 12:28,100,8,8,90.94746,54,57

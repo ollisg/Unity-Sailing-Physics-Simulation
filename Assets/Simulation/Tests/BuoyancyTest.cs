@@ -194,6 +194,14 @@ public class BuoyancyTest : MonoBehaviour
         // Not tested (2026-12-17, the author's call): displaced volume = mass / density and a symmetric boat floating level hold by
         // construction. The numbers are still printed.
         Line($"   displaced volume {st.volume:F4} m³ (mass / density {vExpected:F4}), heel at hike 0 {st.heel:+0.00;-0.00}°");
+        // the boat is as specified (assertive: about 100 %). The ILCA 7's own figures; other boats have their own settings.
+        var ident = GetComponent<BoatIdentity>();
+        if (ident != null && ident.settings != null && ident.settings.Title.StartsWith("ILCA"))
+        {
+            Add(GSpec, "All-up mass is the specified 167 kg (boat, 80 kg sailor, 5 kg clothing)", _rb.mass, 167f, 0.002f, true, "kg");
+            if (_mass != null) Add(GSpec, "The Rigidbody's mass is the mass model's total", _rb.mass, _mass.TotalMass, 0.001f, true, "kg");
+            if (_rig != null) Add(GSpec, "Sail area is the ILCA 7's cloth area, 8.35 m²", _rig.sailArea, BoomRig.ClothArea, 0.001f, true, "m²");
+        }
         // Trim at rest: Day and Nixon (2014) define the Laser's level trim as the attitude where the transom just touches the
         // water (chosen from sailing experience; no measured trim at rest exists). The target is that attitude at this boat's
         // displaced volume, found on the hull alone (before 2026-12-07 the target was 0°, i.e. the hull mesh's own axes).
@@ -372,7 +380,7 @@ public class BuoyancyTest : MonoBehaviour
             float ourMass = who != null ? who.TotalMass : taylorMass, taylor = 712f * ourMass / taylorMass;
             Line($"   hiking moment at full hike {hikeMoment:F0} N·m with a {ourMass:F0} kg sailor, clothes included (Taylor: 712 ± 38 N·m at about {taylorMass:F1} kg, so {taylor:F0} N·m at ours)");
             Add(GLaser, "Hiking moment at full hike, per sailor mass (Taylor: 712 ± 38 N·m at 79.4 kg)", hikeMoment, taylor, 0.08f, true, "N·m", 1f,
-                "same pose family; the subject's height differs");
+                "same pose family; the subject's height differs", TestGrade.Iterated);   // seat position assumed; not recorded whether it was adjusted to this
         }
         var sailorMass = GetComponentInChildren<SailorMassModel>(true);
         if (sailorMass != null && !float.IsNaN(fullHikeShift))
@@ -381,7 +389,7 @@ public class BuoyancyTest : MonoBehaviour
             float crewArm = fullHikeShift * m / sailorMass.TotalMass;
             const float dayArm = 0.95f * 0.55f * 1.829f;   // Day 2017 section 4: crew CG at most 95 % of the standing CG height (55 % of 1.829 m)
             Line($"   crew centre of mass at full hike {crewArm:F3} m from the centreline (Day 2017 upper limit for a 1.83 m sailor {dayArm:F3} m)");
-            Add(GLaser, "Crew lever arm at full hike (Day 2017 limit: 0.95 x 0.55 x 1.829 m)", crewArm, dayArm, 0.10f, true, "m");
+            Add(GLaser, "Crew lever arm at full hike (Day 2017 limit: 0.95 x 0.55 x 1.829 m)", crewArm, dayArm, 0.10f, true, "m", 1f, "", TestGrade.Iterated);
         }
 
         // ---------- 3c. righting curve (static) ----------
@@ -461,7 +469,7 @@ public class BuoyancyTest : MonoBehaviour
             // the one hydrostatics check the model was not built from: the hull lines were fitted to Day's form numbers, not to this.
             // Weight 0.5 because the reference is a rounded figure with no conditions (the cross-check note lowers the weight).
             Add(GPred, "Hull restoring moment at 7.5° of heel (Taylor thesis: about 200 N·m, rough figure, conditions not stated)", rm75, 200f, 0.15f, true, "N·m", 0.5f,
-                "single rounded figure, boat mass and crew not stated");
+                "single rounded figure, boat mass and crew not stated", TestGrade.Untouched);
 
             Line("   hike   static equilibrium heel   dynamic test heel");
             var rc = new StringBuilder("heel_deg,gz_ducked_m");
@@ -624,6 +632,7 @@ public class BuoyancyTest : MonoBehaviour
     {
         public string group, name, unit, note;
         public float measured, reference, tol, weight;
+        public string data;     // derivative checks: what we did with the data (TestGrade.Untouched / Iterated / Tuned / Replays)
         public bool relative;   // error as a fraction of the reference (true) or as an absolute difference in `unit` (false)
         public float Error => float.IsNaN(measured) || float.IsNaN(reference) ? float.PositiveInfinity
             : relative ? Mathf.Abs(measured - reference) / Mathf.Max(Mathf.Abs(reference), 1e-9f)
@@ -632,24 +641,26 @@ public class BuoyancyTest : MonoBehaviour
     }
 
     readonly List<Check> _checks = new List<Check>();
-    // Groups (2026-12-17): GPred is the only prediction. GLaser and GHull are construction (the hull lines were fitted to these
-    // published numbers, the masses are Day's). GSelf compares two ways of computing one thing: pass or fail, no grade.
-    const string GPred = "PREDICTION: a hull quantity the model was not built from (Taylor 2021)";
-    const string GLaser = "CONSTRUCTION: the boat against the published Laser numbers it was built from (Day & Nixon 2014, Day 2017, Taylor 2021)";
-    const string GHull = "CONSTRUCTION: Laser hull form at the paper's displacements and trims (Day & Nixon 2014 Tables 1-2; the hull lines were fitted to these)";
-    const string GSelf = "SELF-CHECKS: two ways of computing the same thing agree (pass or fail, not graded)";
-    /// <summary>The prediction checks: grade (per cent), within limit, count. The headline.</summary>
+    // Groups (2026-12-17, the author's two kinds, TestGrade.Book). Assertive: GSpec (the boat is as specified) and GSelf (two ways of
+    // computing one thing agree). Derivative, against data: GPred (Taylor's restoring moment, untouched), GLaser and GHull (published
+    // Laser numbers; the hull lines were fitted to them, so "tuned to"), each check's `data` note overriding the group's.
+    const string GSpec = "ASSERTIVE: the boat is as specified (should be about 100 %)";
+    const string GPred = "DERIVATIVE: a hull quantity the model was not built from (Taylor 2021)";
+    const string GLaser = "DERIVATIVE: the boat against published Laser numbers (Day & Nixon 2014, Day 2017, Taylor 2021)";
+    const string GHull = "DERIVATIVE: Laser hull form at the paper's displacements and trims (Day & Nixon 2014 Tables 1-2; the hull lines were fitted to these)";
+    const string GSelf = "ASSERTIVE: two ways of computing the same thing agree";
+    /// <summary>The two kinds of check for the suite: tallies and the derivative ones by note.</summary>
+    public readonly TestGrade.Book Book = new TestGrade.Book();
+    /// <summary>The derivative checks' grade (per cent); Passed and Total count them.</summary>
     public float LastScore { get; private set; }
-    /// <summary>The construction checks, as a grade in per cent.</summary>
-    public float BuiltScore { get; private set; }
-    public int BuiltPassed { get; private set; }
-    public int BuiltTotal { get; private set; }
-    public int SelfPassed { get; private set; }
-    public int SelfTotal { get; private set; }
+    /// <summary>The assertive checks' grade (per cent).</summary>
+    public float AssertiveScore { get; private set; }
+    public int AssertivePassed { get; private set; }
+    public int AssertiveTotal { get; private set; }
 
-    void Add(string group, string name, float measured, float reference, float tol, bool relative, string unit, float weight = 1f, string note = "")
+    void Add(string group, string name, float measured, float reference, float tol, bool relative, string unit, float weight = 1f, string note = "", string data = null)
         => _checks.Add(new Check { group = group, name = name, measured = measured, reference = reference, tol = tol,
-                                   relative = relative, unit = unit, weight = weight, note = note });
+                                   relative = relative, unit = unit, weight = weight, note = note, data = data });
 
     // linear table lookup between the three displacements (150, 160, 170 kg) in Day 2017 Table 2, extrapolated outside
     static float TableAt(float massKg, float a150, float a160, float a170)
@@ -964,42 +975,44 @@ public class BuoyancyTest : MonoBehaviour
     {
         Line("");
         Line("SCORECARD   each check: 100 % exactly on the reference, 75 % at the limit, 0 % at 4 x the limit; weights 0.5, 1 or 2");
-        Line("   PREDICTION is the headline; CONSTRUCTION shows the boat was built as intended; SELF-CHECKS are pass or fail (TestGrade.Tally).");
-        var pred = new TestGrade.Tally(); var built = new TestGrade.Tally(); var self = new TestGrade.Tally();
-        var csv = new StringBuilder("group,check,measured,reference,error,limit,unit,relative,score,weight\n");
-        foreach (string grp in new[] { GPred, GLaser, GHull, GSelf })
+        Line("   ASSERTIVE: the answer is known (a spec, a symmetry, two ways of computing one thing); about 100 % or a bug.");
+        Line("   DERIVATIVE: the answer comes from published data through the model; [note] says what we did with that data. Never averaged together.");
+        Book.Clear();
+        var csv = new StringBuilder("group,check,measured,reference,error,limit,unit,relative,score,weight,data\n");
+        foreach (string grp in new[] { GSpec, GSelf, GPred, GLaser, GHull })
         {
-            var tally = grp == GPred ? pred : grp == GSelf ? self : built;
+            bool assertive = grp == GSpec || grp == GSelf;
+            string groupNote = grp == GPred ? TestGrade.Untouched : TestGrade.Tuned;
             float gw = 0f, gs = 0f; int gp = 0, gn = 0;
             Line("  " + grp);
             foreach (var c in _checks)
             {
                 if (c.group != grp) continue;
                 bool ok = c.Error <= c.tol; float sc = c.Score;
+                string note = assertive ? null : (c.data ?? groupNote);
                 gw += c.weight; gs += sc * c.weight; gn++; if (ok) gp++;
-                tally.Add(sc, ok, c.weight);
+                if (assertive) { sc = ok ? 1f : 0f; Book.Assert(ok, c.weight); } else Book.Derive(sc, ok, note, c.weight);   // assertive: pass or fail
                 string err = c.relative ? (c.Error * 100f).ToString("0.0", Inv) + " %" : N(c.Error) + " " + c.unit;
                 string lim = "≤ " + (c.relative ? (c.tol * 100f).ToString("0.#", Inv) + " %" : N(c.tol) + " " + c.unit);
-                Line(grp == GSelf ? $"  {(ok ? "pass" : "FAIL")}  {c.name}" : $"  {TestGrade.Tag(sc, ok)}  {c.name}");
+                Line(assertive ? $"  {(ok ? "pass" : "FAIL")}  {c.name}" : $"  {TestGrade.Tag(sc, ok)}  {c.name}   [{note}]");
                 Line($"                measured {N(c.measured)}   reference {N(c.reference)} {c.unit}   error {err}   limit {lim}{(c.note.Length > 0 ? "   " + c.note : "")}");
                 csv.Append('"').Append(grp).Append("\",\"").Append(c.name).Append("\",").Append(F(c.measured)).Append(',').Append(F(c.reference)).Append(',')
                    .Append(F(c.Error)).Append(',').Append(F(c.tol)).Append(',').Append(c.unit).Append(',').Append(c.relative ? 1 : 0).Append(',')
-                   .Append(F(sc)).Append(',').Append(F(c.weight)).Append('\n');
+                   .Append(F(sc)).Append(',').Append(F(c.weight)).Append(',').Append(note ?? "assertive").Append('\n');
             }
-            if (grp == GSelf) Line($"    -> {gp}/{gn} pass");
-            else Line($"    -> grade {(gw > 0f ? gs / gw * 100f : 0f):F1} %  ({gp}/{gn} checks within limit)");
+            Line(assertive ? $"    -> {gp}/{gn} pass" : $"    -> grade {(gw > 0f ? gs / gw * 100f : 0f):F1} %  ({gp}/{gn} checks within limit)");
         }
+        var pred = Book.derivative; var self = Book.assertive;
         LastScore = pred.Any ? pred.Grade * 100f : float.NaN; Passed = pred.within; Total = pred.n;
-        BuiltScore = built.Any ? built.Grade * 100f : float.NaN; BuiltPassed = built.within; BuiltTotal = built.n;
-        SelfPassed = self.within; SelfTotal = self.n;
-        Line($"  HYDROSTATICS   PREDICTION {TestGrade.Percent(pred.Grade)} ({pred.within}/{pred.n})   construction {TestGrade.Percent(built.Grade)} ({built.within}/{built.n}: mesh and masses against the numbers they were built from)   self-checks {self.within}/{self.n}");
+        AssertiveScore = self.Any ? self.Grade * 100f : float.NaN; AssertivePassed = self.within; AssertiveTotal = self.n;
+        Line($"  HYDROSTATICS   ASSERTIVE {TestGrade.Percent(self.Grade)} ({self.within}/{self.n})   DERIVATIVE {TestGrade.Percent(pred.Grade)} ({pred.within}/{pred.n}: {Book.NoteText()})");
         Line("  Not graded yet because there is no reference number in the thesis folder: the shape of the righting curve beyond 10°,");
         Line("  heave damping and added mass (estimates, no measurement of an ILCA), wave response. Towing resistance and trim: hydro_report.txt.");
         File.WriteAllText(Path.Combine(_dir, "scorecard.csv"), csv.ToString());
         // history.csv (overall, laws, laser, hull) ended on 2026-12-17: its columns meant something else
         string hist = Path.Combine(_dir, "hydrostatics_history.csv");
-        TestGrade.AppendHistory(hist, "time,prediction_pct,prediction_within,prediction_checks,construction_pct,construction_within,construction_checks,self_pass,self_checks",
-            $"{System.DateTime.Now:yyyy-MM-dd HH:mm},{F(LastScore)},{pred.within},{pred.n},{F(BuiltScore)},{built.within},{built.n},{self.within},{self.n}");
+        TestGrade.AppendHistory(hist, "time,assertive_pct,assertive_within,assertive_checks,derivative_pct,derivative_within,derivative_checks",
+            $"{System.DateTime.Now:yyyy-MM-dd HH:mm},{F(AssertiveScore)},{self.within},{self.n},{F(LastScore)},{pred.within},{pred.n}");
     }
 
     class Sample { public float volume, heel, pitch; public float[] up; public IEnumerator wait; }

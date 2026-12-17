@@ -137,6 +137,8 @@ public class TackTest : MonoBehaviour
     float After => paper ? Mathf.Max(afterTime, 10f) : afterTime;
     string Stem => paper ? "tack_paper" : "tack";
     float _gradeSum; int _gradeN, _within;
+    /// <summary>The graded tack comparison checks are derivative, against a study; the test sailor's settings were chosen after seeing the result: iterated against.</summary>
+    public readonly TestGrade.Book Book = new TestGrade.Book();
     public int Passed => _within; public int Total => _gradeN; public float Grade => _gradeN > 0 ? _gradeSum / _gradeN : 0f;
 
     HullBuoyancy _hull; Rigidbody _rb; BoomRig _rig; SailCloth _cloth; SailorPose _sailor; FoilForces _foils;
@@ -167,7 +169,7 @@ public class TackTest : MonoBehaviour
         Directory.CreateDirectory(_dir);
         _rep.Clear(); _table.Clear(); _series.Clear(); Summary = "";
         _flatDone = _flatTotal = _wavesDone = _wavesTotal = 0;
-        _gradeSum = 0f; _gradeN = _within = 0;
+        _gradeSum = 0f; _gradeN = _within = 0; Book.Clear();
         _rudder = _board = null;
         if (_foils != null && _foils.foils != null)
             foreach (var f in _foils.foils) if (f != null) { if (f.isRudder) _rudder = f; else _board = f; }
@@ -493,6 +495,7 @@ public class TackTest : MonoBehaviour
         float g = TestGrade.FromError(value - target, limit);
         bool within = Mathf.Abs(value - target) <= limit;
         _gradeSum += g; _gradeN++; if (within) _within++;
-        Line($"      {TestGrade.Tag(g, within)} PREDICTION {name}: {D(value, "F2")} {unit}  (study {target:F2} ± {limit:F2})");
+        Book.Derive(g, within, TestGrade.Iterated);
+        Line($"      {TestGrade.Tag(g, within)} derivative [{TestGrade.Iterated}] {name}: {D(value, "F2")} {unit}  (study {target:F2} ± {limit:F2})");
     }
 }

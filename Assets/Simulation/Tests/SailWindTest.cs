@@ -143,12 +143,15 @@ public class SailWindTest : MonoBehaviour
     }
 
     // without a grade the check is a requirement (100 % or 0 %); see TestGrade
-    void Check(string name, bool pass, string detail, float? grade = null)
+    // data: null = an assertive check (a behaviour, a symmetry, a requirement); a note = a derivative check against data (TestGrade.Book)
+    public readonly TestGrade.Book Book = new TestGrade.Book();
+    void Check(string name, bool pass, string detail, float? grade = null, string data = null)
     {
-        float g = grade ?? TestGrade.Met(pass);
+        float g = data == null ? TestGrade.Met(pass) : grade ?? TestGrade.Met(pass);   // assertive: pass or fail
         _count++; if (pass) _pass++;
         _gradeSum += g;
-        Line($"{TestGrade.Tag(g, pass)}  {name}   {detail}");
+        if (data == null) Book.Assert(pass); else Book.Derive(g, pass, data);
+        Line($"{TestGrade.Tag(g, pass)}  {(data == null ? "assertive  " : "derivative ")}{name}   {detail}{(data != null ? $"   [{data}]" : "")}");
     }
     float _gradeSum;
 
@@ -197,7 +200,7 @@ public class SailWindTest : MonoBehaviour
         float err = Mathf.Abs(model - reference);
         float score = TestGrade.FromError(err, tol);
         _benchScoreSum += score; _benchN++;
-        Check(name, err <= tol, $"model {model:F2}, tunnel {reference:F2} (±{tol:F2})", score);
+        Check(name, err <= tol, $"model {model:F2}, tunnel {reference:F2} (±{tol:F2})", score, TestGrade.Tuned);   // the sail law was fitted to this tunnel
         _benchCsv.AppendLine(string.Format(Inv, "{0},{1:F3},{2:F3},{3:F3},{4:F3},{5:F3}", name.Replace(',', ';'), model, reference, err, tol, score));
     }
 
@@ -286,7 +289,7 @@ public class SailWindTest : MonoBehaviour
 
         _dir = ProjectPaths.Results;
         Directory.CreateDirectory(_dir);
-        _report.Clear(); _csv.Clear(); _series.Clear(); _pass = 0; _count = 0; _gradeSum = 0f; BenchPassed = 0; BenchTotal = 0; BenchScore = 0f;
+        _report.Clear(); _csv.Clear(); _series.Clear(); _pass = 0; _count = 0; _gradeSum = 0f; Book.Clear(); BenchPassed = 0; BenchTotal = 0; BenchScore = 0f;
         _csv.AppendLine("test,case,wind_from_deg,wind_ms,sheet_deg,drive_N,side_N,force_N,along_wind_N,efficiency,luff_fraction,boom_deg,sail_lateral_m,boom_signed_deg");
         _series.AppendLine("test,t,wind_ms,wind_from_deg,boom_deg_signed,sail_lateral_m,drive_N,side_N,force_N");
         Line("SAIL WIND TEST  " + System.DateTime.Now.ToString("yyyy-MM-dd HH:mm"));
@@ -485,9 +488,9 @@ public class SailWindTest : MonoBehaviour
                 float q = 0.5f * Physical.AirDensity * windSpeed * windSpeed * _rig.sailArea;
                 float drag = m.along, lift = Mathf.Sqrt(Mathf.Max(0f, m.drive * m.drive + m.side * m.side - drag * drag));
                 Check($"D AWA {awa:F0}° lift coefficient (±0.12)", Mathf.Abs(lift / q - refCl) <= 0.12f, $"sim {lift / q:F2}, ORC {refCl:F2}  (drag sim {drag / q:F2}, ORC {refCd:F2})",
-                      TestGrade.FromError(lift / q - refCl, 0.12f));
+                      TestGrade.FromError(lift / q - refCl, 0.12f), TestGrade.Tuned);   // fitted to the ORC table
                 Check($"D AWA {awa:F0}° drive coefficient (±0.08)", Mathf.Abs(m.drive / q - refDrive) <= 0.08f, $"sim {m.drive / q:F2}, ORC {refDrive:F2}  (side {Mathf.Abs(m.side) / q:F2})",
-                      TestGrade.FromError(m.drive / q - refDrive, 0.08f));
+                      TestGrade.FromError(m.drive / q - refDrive, 0.08f), TestGrade.Tuned);
             }
 
             Check("boat stayed upright and at its height while held", _moved == 0,
@@ -507,7 +510,7 @@ public class SailWindTest : MonoBehaviour
         }
 
         // ---------------- output ----------------
-        Line(""); Line($"RESULT  CONSTRUCTION grade {TestGrade.Percent(Grade)}  ({_pass} / {_count} checks within limit; the sail law was fitted to this data: no prediction checks here)");
+        Line(""); Line($"RESULT  ASSERTIVE {TestGrade.Percent(Book.assertive.Grade)} ({Book.assertive.within}/{Book.assertive.n})   DERIVATIVE {TestGrade.Percent(Book.derivative.Grade)} ({Book.derivative.within}/{Book.derivative.n}: {Book.NoteText()})");
         File.WriteAllText(Path.Combine(_dir, "sail_wind_report.txt"), _report.ToString());
         File.WriteAllText(Path.Combine(_dir, "sail_wind.csv"), _csv.ToString());
         File.WriteAllText(Path.Combine(_dir, "sail_wind_series.csv"), _series.ToString());

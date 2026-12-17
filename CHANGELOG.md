@@ -2,7 +2,24 @@
 
 Modelling and benchmark changes, in the order they were made. Repository housekeeping is listed at the end.
 
-## 2026-12-17 (night, later) Tests split into prediction and construction
+## 2026-12-17 (night, last) Two kinds of check: assertive and derivative, with a note on the data
+
+- **Benchmark change** (replaces the prediction / construction split of the entry below, same day, at the author's insistence on two
+  categories): every check is **assertive** (the answer is known from a spec, a symmetry or two ways of computing one thing; pass or
+  fail, 100 % or a bug) or **derivative** (the answer comes from published data through the model). Fitting is not a category:
+  each derivative check carries a note, `untouched`, `iterated against`, `tuned to` or `replays`, and the report splits the
+  derivative grade by note. `TestGrade.Book` replaces `Tally` use in the tests.
+- New assertive spec checks (ILCA only): all-up mass 167 kg, Rigidbody mass = mass model total, sail area 8.35 m². Sail aero's
+  boom, symmetry and luff requirements, hydro's decay, porpoising and push guards, and the speed test's course-held checks are
+  assertive, pass or fail.
+- Baseline, headless: assertive 100 % in every test; derivative hydrostatics 90.9 % (54/57), sail aero 90.6 % (29/30),
+  hydrodynamics **49.9 % (0/2)** (tow 6.1 %, trim 1.05°: the two checks that carried hydrodynamics' 87.7 % are now shown for what they are),
+  speed 94.4 % (6/6), tack comparison 82.2 % (4/5), Delft series 42.2 % (3/13). Physics unchanged; the numbers are regrouped.
+- `suite_history.csv` and `hydrostatics_history.csv` start 2026-12-17 with assertive / derivative columns (the earlier same-day
+  prediction / construction rows were removed); `speed_history.csv` keeps its old columns and adds assertive and derivative ones.
+- Not repeated: speed variants, the tack test.
+
+## 2026-12-17 (night, later) Tests split into prediction and construction (superseded by the entry above)
 
 - **Benchmark change:** every check is now one of two kinds, as the author asked: **prediction** (real inputs in, something the
   model was not told out, compared with data it was not fitted to) is the headline; **construction** (the mesh and masses against
