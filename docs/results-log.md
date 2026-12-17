@@ -2056,3 +2056,9 @@ net side force `hull_side_force_coeff = 0.14`, lift coefficient on wet length ×
 (×2.05, Keuning and Verwerft's regression of hull plus keel) is a factor on the whole appended hull's lift, so the hull's side force may be counted twice.
 **Prediction, before running** with the hull's net side force coefficient set to 0 (`-hullopt nosidecoeff`): upright sim / tank falls from 1.10 to about 1.00
 (the hull's 10 %), and heeled from 1.25 to 1.31 to about 1.05 to 1.15. If it falls by much less, the double count is not the cause.
+
+**Result of the first test** (`-hullopt nosidecoeff`, headless `DelftTowAppended "Delft Sysser 1"`): upright sim / tank 1.10 → **1.00** (as predicted); heeled 1.27 / 1.25 / 1.31 →
+1.17 / 1.16 / 1.21 (predicted 1.05 to 1.15: only partly). Tow force with leeway rms 12.2 → 12.5 %, mean −8.0 → −10.1 % (less side force, less induced drag).
+The sim's hull part is still 580 and 650 units at 10 and 20° heel against 87 upright, so a second hull term rises with heel: the slender-body side lift (the
+CFD heel table is only 295 and 196 N). **Second prediction, written before running** (`-hullopt nosidelift` added too, with the first off): heeled sim / tank falls to
+about 1.07 to 1.10 at 10 and 20°, about 1.17 at 30° (the keel alone is 0.69 against the tank's total 0.62 there), upright unchanged at 1.00.
