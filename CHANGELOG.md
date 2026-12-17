@@ -10,7 +10,9 @@ Modelling and benchmark changes, in the order they were made. Repository houseke
   way but makes no splash, as no physics acts on it. A boat leaving the menu for a race or test is put at its floating height at rest.
 - **Removed `MenuGrab`** (dragging the shown boat by its mast with the mouse), by the author's choice; the camera now
   always circles. `MenuStage.Mast`, `ShownBody` and `ShownLength` went with it.
-- **Contact foam smaller:** gain 1.1 -> 1.0, width 0.17 -> 0.12 m, out 0.85 -> 0.8 (chosen by eye).
+- **Contact foam smaller:** gain 1.1 -> 1.0, width 0.17 -> 0.12 m, out 0.85 -> 0.8 (chosen by eye). Then tighter again, as the
+  author asked: gain 0.85, width 0.10 m. A lower gain also drops below the shader's froth level sooner (the fresh foam's
+  2 s fade is shared with the wake, so it was not changed). Gain 0.7 / width 0.09 left almost no line at the waterline.
 - **Splashes at low speed** (`HullSplash`): entry speed that starts a splash 0.7 -> 0.3 m/s, and a slow entry throws a few
   drops (count from `excess + 0.15`). Chosen by eye; the speed limits of the sprays are otherwise as before.
 - Seen in the Editor: the ILCA 7 and SMS falling in as the menu opens and when browsed to, and the SMS sailing at about
