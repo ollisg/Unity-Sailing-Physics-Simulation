@@ -2047,3 +2047,12 @@ Limits committed first (`ff9b317`). Headless `DelftTowAppended "Delft Sysser 1"`
 −12.0 % (Fn 0.13 to 0.38; the whole upright set is −3 to −16 %, the appendages' drag 20 to 30 % low), tow force with heel and leeway 12.2 % rms, side force sim / tank
 1.10, 1.29, 1.25, 1.31 at 0, 10, 20, 30° heel, centre of the side force 0.56 m mean absolute difference. The heeled side force being 25 to 31 % high is the same
 finding as 2026-12-11 and 12-16; the new part is that it now has a number that can be watched. All seven are iterated against or tuned to, none validation.
+
+## 2026-12-17 Heeled side force of the SMS: hypothesis written before the test
+
+Side force per (speed² × leeway) from the appended run, relative to upright: tank 1.00 / 0.90 / 0.83 / 0.62 at heel 0 / 10 / 20 / 30°, sim 1.00 / 1.05 / 0.94 / 0.73.
+The sim's keel alone falls 0.95 / 0.85 / 0.70 (about cos²), but the hull's own part rises with heel (0.64 to 0.72 units upright, 0.9 to 1.65 heeled; the CFD
+net side force `hull_side_force_coeff = 0.14`, lift coefficient on wet length × draught, from OpenFOAM drift runs of the bare hull). The keel's hull carry-over
+(×2.05, Keuning and Verwerft's regression of hull plus keel) is a factor on the whole appended hull's lift, so the hull's side force may be counted twice.
+**Prediction, before running** with the hull's net side force coefficient set to 0 (`-hullopt nosidecoeff`): upright sim / tank falls from 1.10 to about 1.00
+(the hull's 10 %), and heeled from 1.25 to 1.31 to about 1.05 to 1.15. If it falls by much less, the double count is not the cause.
