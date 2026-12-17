@@ -1,5 +1,4 @@
-time,prediction_pct,prediction_within,prediction_checks,construction_pct,construction_within,construction_checks,self_pass,self_checks,env_pass,env_total
-2026-12-17 11:56,74.8,0,1,91.0,114,119,5,5,9,9
-2026-12-17 11:57,94.4,6,6,100.0,11,11,0,0,3,3
-2026-12-17 11:57,82.2,4,5,,0,0,0,0,3,3
-2026-12-17 11:57,74.8,0,1,91.0,114,119,5,5,9,9
+time,assertive_pct,assertive_within,assertive_checks,derivative_pct,derivative_within,derivative_checks,env_pass,env_total
+2026-12-17 12:27,100.0,11,11,94.4,6,6,3,3
+2026-12-17 12:27,,0,0,82.2,4,5,3,3
+2026-12-17 12:29,100.0,39,39,77.1,83,89,9,9

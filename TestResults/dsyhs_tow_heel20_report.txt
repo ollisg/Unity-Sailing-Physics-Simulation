@@ -1,4 +1,4 @@
-DSYHS TOW  2026-12-17 11:20
+DSYHS TOW  2026-12-17 12:28
    Sysser 1 bare hull, model scale: Lwl 1.6 m, 38.55 kg in sea water (0.0376 m³), held heeled 20° (roll spring and damper), free to heave and pitch.
    Mesh 1510 triangles; hull model General, buoyancy Plane; floating trim 0.05° (bow up +).
    Reference: TU Delft towing tank (DSYHS, CC0), fresh water converted to sea water with ITTC 1957 friction.

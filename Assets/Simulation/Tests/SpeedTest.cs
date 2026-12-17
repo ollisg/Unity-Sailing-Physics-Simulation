@@ -56,17 +56,13 @@ public class SpeedTest : MonoBehaviour
     [Range(0.02f, 0.5f)] public float upwindTolerance = 0.10f;
     [Range(0.02f, 0.5f)] public float downwindTolerance = 0.15f;
 
-    /// <summary>The prediction checks (speed against Day's flat-water prediction): the headline. Passed, Total, Grade.</summary>
     public int Passed { get; private set; }
     public int Total { get; private set; }
-    /// <summary>Mean grade of the prediction checks, 0..1.</summary>
+    /// <summary>Mean grade of all the checks, 0..1.</summary>
     public float Grade => Total > 0 ? _gradeSum / Total : float.NaN;
     float _gradeSum;
-    /// <summary>The construction checks (the automatic sailor holds its course, the boat stays upright).</summary>
-    public int BuiltPassed { get; private set; }
-    public int BuiltTotal { get; private set; }
-    public float BuiltGrade => BuiltTotal > 0 ? _builtSum / BuiltTotal : float.NaN;
-    float _builtSum;
+    /// <summary>Course held and upright are assertive; speed against Day's prediction is derivative (iterated against).</summary>
+    public readonly TestGrade.Book Book = new TestGrade.Book();
     public string Stage { get; private set; } = "";
     public string Summary { get; private set; } = "";
 
@@ -125,12 +121,13 @@ public class SpeedTest : MonoBehaviour
     void Line(string s) { _rep.AppendLine(s); }
 
     // without a grade the check is a requirement (100 % or 0 %); see TestGrade
-    void Check(string name, bool ok, string detail, float? grade = null, bool prediction = false)
+    void Check(string name, bool ok, string detail, float? grade = null, bool derivative = false)
     {
-        float g = grade ?? TestGrade.Met(ok);
-        if (prediction) { Total++; if (ok) Passed++; _gradeSum += g; }
-        else { BuiltTotal++; if (ok) BuiltPassed++; _builtSum += g; }
-        Line($"{TestGrade.Tag(g, ok)}  {(prediction ? "PREDICTION  " : "construction ")}{name}   {detail}");
+        float g = derivative ? grade ?? TestGrade.Met(ok) : TestGrade.Met(ok);   // assertive: pass or fail
+        Total++; if (ok) Passed++; _gradeSum += g;
+        // Day's prediction is a calculation from the same tank and tunnel data, and the sim was iterated while looking at this test
+        if (derivative) Book.Derive(g, ok, TestGrade.Iterated); else Book.Assert(ok);
+        Line($"{TestGrade.Tag(g, ok)}  {(derivative ? "derivative " : "assertive  ")}{name}   {detail}{(derivative ? $"   [{TestGrade.Iterated}]" : "")}");
     }
 
     static string F(float v, string fmt = "F2") => float.IsNaN(v) ? "" : v.ToString(fmt, Inv);
@@ -232,7 +229,7 @@ public class SpeedTest : MonoBehaviour
         _hydro = GetComponent<HullHydrodynamics>(); _windage = GetComponent<Windage>();
         _dir = ProjectPaths.Results;
         Directory.CreateDirectory(_dir);
-        Passed = Total = 0; _gradeSum = 0f; BuiltPassed = BuiltTotal = 0; _builtSum = 0f; Summary = ""; _rep.Clear();
+        Passed = Total = 0; _gradeSum = 0f; Book.Clear(); Summary = ""; _rep.Clear();
         LoadReference();
         if (_rig == null || _cloth == null || _foils == null || _sailor == null || _ref.Count == 0)
         {
@@ -409,7 +406,7 @@ public class SpeedTest : MonoBehaviour
             alt.AppendLine();
             alt.AppendLine("   change: speed against the model as it is, same leg (knots). hull drag: the tank resistance, without foils. wind drag: along the boat, - = holding back.");
             File.WriteAllText(Path.Combine(_dir, "speed_variants.txt"), alt.ToString());
-            Passed = Total = BuiltPassed = BuiltTotal = 0; Summary = "speed variants (ungraded): speed_variants.txt";
+            Passed = Total = 0; Book.Clear(); Summary = "speed variants (ungraded): speed_variants.txt";
             Debug.Log(alt.ToString());
             Stage = "";
             yield break;
@@ -419,9 +416,9 @@ public class SpeedTest : MonoBehaviour
         Line("   made good: speed towards the wind (negative downwind). heel + = to leeward.");
         Line("   trim: bow up from the floating pose. plane lift: the hull's planing lift as a share of the boat's weight. Fn: Froude number on the waterline length.");
         Line("");
-        foreach (var c in checks) Check(c.name, c.ok, c.detail, c.grade, c.prediction);
+        foreach (var c in checks) Check(c.name, c.ok, c.detail, c.grade, c.prediction);   // the tuple's last item says derivative
         Line("");
-        Line($"RESULT  PREDICTION grade {TestGrade.Percent(Grade)}  ({Passed}/{Total} speeds within limit of Day's prediction, a calculation built from the same tank and tunnel data); construction {TestGrade.Percent(BuiltGrade)} ({BuiltPassed}/{BuiltTotal})");
+        Line($"RESULT  ASSERTIVE {TestGrade.Percent(Book.assertive.Grade)} ({Book.assertive.within}/{Book.assertive.n} course held and upright)   DERIVATIVE {TestGrade.Percent(Book.derivative.Grade)} ({Book.derivative.within}/{Book.derivative.n} speeds against Day's prediction, a calculation: {Book.NoteText()})");
         Summary = string.Join("; ", summary);
         _foils.rudderAngle = oldRudder; _rig.sheetMaxAngle = oldSheet; _sailor.hike = oldHike; _foils.boardUp = oldBoard;
         _rig.wing.flat = oldFlat; _rig.wing.twist = oldTwist;
@@ -431,10 +428,11 @@ public class SpeedTest : MonoBehaviour
         File.WriteAllText(Path.Combine(_dir, "speed.csv"), table.ToString());
         File.WriteAllText(Path.Combine(_dir, "speed_series.csv"), series.ToString());
         string hist = Path.Combine(_dir, "speed_history.csv");
-        // from 2026-12-17 the first three columns and grade_pct are the PREDICTION checks (speeds against Day); earlier rows counted
-        // the course-held checks too (all 17, 98.0 % on 2026-12-16). construction_* are the course-held checks.
-        TestGrade.AppendHistory(hist, "time,checks_passed,checks,speeds,grade_pct,construction_passed,construction_checks,construction_grade_pct",
-            string.Format(Inv, "{0:yyyy-MM-dd HH:mm},{1},{2},\"{3}\",{4:F1},{5},{6},{7:F1}", System.DateTime.Now, Passed, Total, Summary, Grade * 100f, BuiltPassed, BuiltTotal, BuiltGrade * 100f));
+        // grade_pct is over all 17 checks as before; from 2026-12-17 the two kinds are also given apart (assertive: course held,
+        // derivative: speed against Day's prediction)
+        TestGrade.AppendHistory(hist, "time,checks_passed,checks,speeds,grade_pct,assertive_passed,assertive_checks,assertive_grade_pct,derivative_passed,derivative_checks,derivative_grade_pct",
+            string.Format(Inv, "{0:yyyy-MM-dd HH:mm},{1},{2},\"{3}\",{4:F1},{5},{6},{7:F1},{8},{9},{10:F1}", System.DateTime.Now, Passed, Total, Summary, Grade * 100f,
+                          Book.assertive.within, Book.assertive.n, Book.assertive.Grade * 100f, Book.derivative.within, Book.derivative.n, Book.derivative.Grade * 100f));
         Debug.Log(_rep.ToString());
         Stage = "";
     }

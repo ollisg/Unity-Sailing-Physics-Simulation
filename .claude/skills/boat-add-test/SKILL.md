@@ -16,13 +16,14 @@ Speed up by cutting or reusing steps, never by hiding the boat: tests are watche
 - Report lines: `TestGrade.Tag(grade, within)`. History files: `TestGrade.AppendHistory(path, header, row)`, which pads
   old rows when columns are added.
 - Each test class has a local `Check(...)` helper; copy the pattern from `HydroTest.cs` or `SpeedTest.cs`.
-- **Say which kind each check is** (author's split, 2026-12-17; `TestGrade.Tally`, `docs/evidence-ledger.md`):
-  **prediction** (real inputs in, something the model was not told out, against data it was not fitted to; the headline,
-  limit fixed before the first run) or **construction** (the boat built as intended, models against their own fitting
-  data). Put the word in the report line (`PREDICTION` / `construction`), keep the two tallies apart, never average them.
-  Do not test what holds by construction (displaced volume = mass / density). Two ways of computing one thing are a
-  pass-or-fail self-check. A cross-model reference is a note, and may lower the check's weight. A prediction later used to
-  tune the model becomes construction: record the date.
+- **Say which kind each check is** (author's split, 2026-12-17; `TestGrade.Book`, `docs/evidence-ledger.md`):
+  **assertive** (the answer is known from a spec, a symmetry or two ways of computing one thing; pass or fail, tight
+  tolerance, `Book.Assert(ok)`) or **derivative** (the answer comes from data through the model; graded;
+  `Book.Derive(grade, ok, note)`). A derivative check carries a note of what we did with its data: `TestGrade.Untouched`
+  (limit fixed before the first run), `Iterated`, `Tuned` or `Replays`; fitting is a note, not a category. Put the kind in the
+  report line, keep the tallies apart, never average them. Do not test what cannot fail (displaced volume = mass / density).
+  A check marked untouched that is later used to tune the model becomes iterated: record the date. A cross-model reference is
+  a remark and may lower the weight.
 
 ## A. Standalone diagnostic (ungraded)
 

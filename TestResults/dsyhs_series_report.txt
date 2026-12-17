@@ -1,23 +1,23 @@
-DSYHS SERIES TOW  2026-12-17 11:20
+DSYHS SERIES TOW  2026-12-17 12:28
    Dinghy-like hulls of the Delft Systematic Yacht Hull Series (model scale, 2 m waterline), towed upright, free to heave and pitch,
    yaw and sway held, at the tank's speeds, flat water, no wind. Tank data: TU Delft (CC0) in sea water with ITTC 1957 friction.
-   INDEPENDENT: nothing in the sim was built or fitted from these hulls (the General hull model takes the mesh and the volume only).
+   DERIVATIVE, data untouched: nothing in the sim was built or fitted from these hulls (the General hull model takes the mesh and the volume only).
    Limits chosen before the first run: tow force 15 %, trim 0.5° (the heeled 20° runs, added later the same day: force 15 %, also set before their first run). Hulls chosen as nearest the ILCA (slenderness about 7, B/T about 12):
    26 (B/T 12.9), 33 (10.9), 24 (11.0, tank to Fn 1.15), 28 (6.8, to Fn 1.10). Meshes from the IGES surfaces, volume within 1 to 3 % of the hydrostatics.
 
-     77 %                 Sysser 26: tow force within 15 % of the tank, Fn 0.25 to 0.76   worst 14.1 %
-      0 %  OUTSIDE LIMIT  Sysser 26: trim within 0.5° of the tank, Fn 0.25 to 0.76   worst 2.04°
-     12 %  OUTSIDE LIMIT  Sysser 33: tow force within 15 % of the tank, Fn 0.25 to 0.76   worst 53.0 %
-     47 %  OUTSIDE LIMIT  Sysser 33: trim within 0.5° of the tank, Fn 0.25 to 0.76   worst 1.07°
-      0 %  OUTSIDE LIMIT  Sysser 33: heeled 20°: tow force within 15 % of the tank, Fn 0.25 to 0.55   worst 65.2 %
-     54 %  OUTSIDE LIMIT  Sysser 24: tow force within 15 % of the tank, Fn 0.25 to 0.76   worst 27.4 %
-      0 %  OUTSIDE LIMIT  Sysser 24: trim within 0.5° of the tank, Fn 0.25 to 0.76   worst 2.07°
-     81 %                 Sysser 24: tow force within 15 % of the tank, Fn above 0.76 to 1.15   worst 11.3 %
-     60 %  OUTSIDE LIMIT  Sysser 24: heeled 20°: tow force within 15 % of the tank, Fn 0.25 to 0.55   worst 24.0 %
-     66 %  OUTSIDE LIMIT  Sysser 28: tow force within 15 % of the tank, Fn 0.25 to 0.76   worst 20.4 %
-      2 %  OUTSIDE LIMIT  Sysser 28: trim within 0.5° of the tank, Fn 0.25 to 0.76   worst 1.97°
-     82 %                 Sysser 28: tow force within 15 % of the tank, Fn above 0.76 to 1.10   worst 10.8 %
-     68 %  OUTSIDE LIMIT  Sysser 28: heeled 20°: tow force within 15 % of the tank, Fn 0.25 to 0.55   worst 19.1 %
+     77 %                 derivative [untouched]  Sysser 26: tow force within 15 % of the tank, Fn 0.25 to 0.76   worst 14.1 %
+      0 %  OUTSIDE LIMIT  derivative [untouched]  Sysser 26: trim within 0.5° of the tank, Fn 0.25 to 0.76   worst 2.04°
+     12 %  OUTSIDE LIMIT  derivative [untouched]  Sysser 33: tow force within 15 % of the tank, Fn 0.25 to 0.76   worst 53.0 %
+     47 %  OUTSIDE LIMIT  derivative [untouched]  Sysser 33: trim within 0.5° of the tank, Fn 0.25 to 0.76   worst 1.07°
+      0 %  OUTSIDE LIMIT  derivative [untouched]  Sysser 33: heeled 20°: tow force within 15 % of the tank, Fn 0.25 to 0.55   worst 65.2 %
+     54 %  OUTSIDE LIMIT  derivative [untouched]  Sysser 24: tow force within 15 % of the tank, Fn 0.25 to 0.76   worst 27.4 %
+      0 %  OUTSIDE LIMIT  derivative [untouched]  Sysser 24: trim within 0.5° of the tank, Fn 0.25 to 0.76   worst 2.07°
+     81 %                 derivative [untouched]  Sysser 24: tow force within 15 % of the tank, Fn above 0.76 to 1.15   worst 11.3 %
+     60 %  OUTSIDE LIMIT  derivative [untouched]  Sysser 24: heeled 20°: tow force within 15 % of the tank, Fn 0.25 to 0.55   worst 24.0 %
+     66 %  OUTSIDE LIMIT  derivative [untouched]  Sysser 28: tow force within 15 % of the tank, Fn 0.25 to 0.76   worst 20.4 %
+      2 %  OUTSIDE LIMIT  derivative [untouched]  Sysser 28: trim within 0.5° of the tank, Fn 0.25 to 0.76   worst 1.97°
+     82 %                 derivative [untouched]  Sysser 28: tow force within 15 % of the tank, Fn above 0.76 to 1.10   worst 10.8 %
+     68 %  OUTSIDE LIMIT  derivative [untouched]  Sysser 28: heeled 20°: tow force within 15 % of the tank, Fn 0.25 to 0.55   worst 19.1 %
     -  not graded  Sysser 1 (parent hull, beamy and deep): tow force worst 169.8 %, trim worst 1.81° over Fn 0.25 to 0.76; heeled 20° force worst 158.2 %
 
 RESULT  grade 42.2 %  (3/13 checks within limit)

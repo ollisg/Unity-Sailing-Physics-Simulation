@@ -70,7 +70,7 @@ public class HydroTest : MonoBehaviour
         _sea = _hull.waves; _weather = WeatherController.Instance;
         _dir = ProjectPaths.Results;
         Directory.CreateDirectory(_dir);
-        Passed = Total = 0; _gradeSum = 0f; _rep.Clear();
+        Passed = Total = 0; _gradeSum = 0f; Book.Clear(); _rep.Clear();
         _origHydro = _hull.useHydrodynamics;
         _origFoils = _foils != null && _foils.enabled;
         _origCloth = _cloth != null && _cloth.applyToBoat;
@@ -94,7 +94,7 @@ public class HydroTest : MonoBehaviour
     public void Finish()
     {
         Line("");
-        Line($"RESULT  CONSTRUCTION grade {TestGrade.Percent(Grade)}  ({Passed}/{Total} checks within limit; towing was fitted to the tank, decay and push are guards: no prediction checks here)");
+        Line($"RESULT  ASSERTIVE {TestGrade.Percent(Book.assertive.Grade)} ({Book.assertive.within}/{Book.assertive.n}: guards and agreement with the model's own settings)   DERIVATIVE {TestGrade.Percent(Book.derivative.Grade)} ({Book.derivative.within}/{Book.derivative.n}: {Book.NoteText()})");
         File.WriteAllText(Path.Combine(_dir, "hydro_report.txt"), _rep.ToString());
         Debug.Log(_rep.ToString());
         Restore();
@@ -103,12 +103,15 @@ public class HydroTest : MonoBehaviour
     void Line(string s) { _rep.AppendLine(s); }
 
     // without a grade the check is a requirement (100 % or 0 %); see TestGrade
-    void Check(string name, bool ok, string detail, float? grade = null)
+    // data: null = an assertive check (a guard, or agreement with the model's own settings); a note = derivative, against data (TestGrade.Book)
+    public readonly TestGrade.Book Book = new TestGrade.Book();
+    void Check(string name, bool ok, string detail, float? grade = null, string data = null)
     {
-        float g = grade ?? TestGrade.Met(ok);
+        float g = data == null ? TestGrade.Met(ok) : grade ?? TestGrade.Met(ok);   // assertive: pass or fail
         Total++; if (ok) Passed++;
         _gradeSum += g;
-        Line($"{TestGrade.Tag(g, ok)}  {name}   {detail}");
+        if (data == null) Book.Assert(ok); else Book.Derive(g, ok, data);
+        Line($"{TestGrade.Tag(g, ok)}  {(data == null ? "assertive  " : "derivative ")}{name}   {detail}{(data != null ? $"   [{data}]" : "")}");
     }
 
     static string F(float v, string fmt = "F3") => v.ToString(fmt, Inv);
@@ -222,8 +225,8 @@ public class HydroTest : MonoBehaviour
         }
         _hull.useHydrodynamics = true;
         File.WriteAllText(Path.Combine(_dir, "hydro_tow.csv"), csv.ToString());
-        Check("tow force within 6 % of the tank resistance, 4 to 9 kn", worstR < 0.06f, $"worst {worstR * 100f:F1} %", TestGrade.FromError(worstR, 0.06f));
-        Check("dynamic trim within 0.35° of the tank, 2 to 9 kn", worstT < 0.35f, $"worst {worstT:F2}°", TestGrade.FromError(worstT, 0.35f));
+        Check("tow force within 6 % of the tank resistance, 4 to 9 kn", worstR < 0.06f, $"worst {worstR * 100f:F1} %", TestGrade.FromError(worstR, 0.06f), TestGrade.Tuned);   // fitted to the tank; the table replays its upright drag
+        Check("dynamic trim within 0.35° of the tank, 2 to 9 kn", worstT < 0.35f, $"worst {worstT:F2}°", TestGrade.FromError(worstT, 0.35f), TestGrade.Tuned);
         Check("no porpoising: pitch steady in flat water (sd below 0.15°)", worstP < 0.15f, $"worst sd {worstP:F3}°", TestGrade.FromError(worstP, 0.15f));
         Check("no bouncing: heave steady in flat water (sd below 4 mm)", worstH < 0.004f, $"worst sd {worstH * 1000f:F1} mm", TestGrade.FromError(worstH, 0.004f));
     }

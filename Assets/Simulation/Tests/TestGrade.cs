@@ -15,21 +15,54 @@ using UnityEngine;
 public static class TestGrade
 {
     /// <summary>
-    /// Two kinds of check (2026-12-17, the author's split):
-    /// CONSTRUCTION: the boat was built as intended: its mesh and masses match the published numbers it was made from, the
-    ///   models reproduce the data they were fitted to, and the test sailor holds its course. Shown, with its own grade, but it is
-    ///   not the headline: a model built from data scores well on that data by design.
-    /// PREDICTION: the model was given real inputs and must predict something it was not told, compared with a measurement or
-    ///   study it was not fitted to. This is the headline. A check that is later used to tune the model moves to construction.
-    /// Identities that hold by construction (displaced volume = mass / density) are not tested at all. Checks that compare two
-    /// ways of computing the same thing are self-checks: pass or fail, no grade.
+    /// Two kinds of check (2026-12-17, the author's split, replacing the earlier prediction / construction):
+    /// ASSERTIVE: the expected answer is known from a spec, a definition, a symmetry or two ways of computing one thing
+    ///   (the mass is what was set, a symmetric boat heels the same both ways, Unity adds no force). It should score about
+    ///   100 % with a tight tolerance; a fail means a bug or a changed asset. Not a measure of the physics.
+    /// DERIVATIVE: the expected answer comes from nature (a tank, a tunnel, a study, a race), and the sim's answer comes
+    ///   through a chain of modelled steps. Whatever it scores is how good the physics is. Whether the data was used while
+    ///   building the model is not a category but a note on the check: untouched, iterated against, tuned to, replays.
+    /// The two kinds are never averaged together. What holds by definition and could not fail (displaced volume = mass /
+    /// density) is not tested.
     /// </summary>
+    public const string Untouched = "untouched", Iterated = "iterated against", Tuned = "tuned to", Replays = "replays";
+
+    /// <summary>The two kinds of check, with the derivative ones also sorted by their note.</summary>
+    public class Book
+    {
+        public readonly Tally assertive = new Tally(), derivative = new Tally();
+        public readonly SortedDictionary<string, Tally> notes = new SortedDictionary<string, Tally>();
+        /// <summary>Assertive checks are pass or fail (100 % or 0 %): the tolerance is the spec's, there is no sliding scale.</summary>
+        public void Assert(bool ok, float w = 1f) => assertive.Add(ok ? 1f : 0f, ok, w);
+        public void Derive(float grade, bool ok, string note, float w = 1f)
+        {
+            derivative.Add(grade, ok, w);
+            if (!notes.TryGetValue(note, out var t)) notes[note] = t = new Tally();
+            t.Add(grade, ok, w);
+        }
+        public void Clear() { assertive.Clear(); derivative.Clear(); notes.Clear(); }
+        public void Merge(Book o)
+        {
+            assertive.Merge(o.assertive); derivative.Merge(o.derivative);
+            foreach (var kv in o.notes) { if (!notes.TryGetValue(kv.Key, out var t)) notes[kv.Key] = t = new Tally(); t.Merge(kv.Value); }
+        }
+        /// <summary>"untouched 3/4 82 %, tuned to 20/26 91 %": the derivative checks by note.</summary>
+        public string NoteText()
+        {
+            var parts = new List<string>();
+            foreach (var kv in notes) parts.Add($"{kv.Key} {kv.Value.within}/{kv.Value.n} {Percent(kv.Value.Grade)}");
+            return string.Join(", ", parts);
+        }
+    }
+
     public class Tally
     {
         public int n, within; public float sum, weight;
         public void Add(float grade, bool ok, float w = 1f) { n++; if (ok) within++; sum += grade * w; weight += w; }
         public float Grade => weight > 0f ? sum / weight : float.NaN;
         public bool Any => n > 0;
+        public void Clear() { n = within = 0; sum = weight = 0f; }
+        public void Merge(Tally o) { n += o.n; within += o.within; sum += o.sum; weight += o.weight; }
     }
 
     /// <summary>Errors allowed for, as a multiple of the limit, before the grade reaches zero.</summary>
