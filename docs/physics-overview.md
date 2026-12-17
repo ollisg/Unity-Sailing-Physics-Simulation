@@ -3,6 +3,7 @@
 Every model in the sim, in one table: what it does, where it lives, what its numbers rest on, and what checks it.
 The aims behind them (general physics that extrapolates to other boats, forces from the hull's faces):
 [`design-principles.md`](design-principles.md).
+How independent each check is, and the list of patches: [`evidence-ledger.md`](evidence-ledger.md).
 Details: [`hydrodynamics.md`](hydrodynamics.md) (hull and foils), [`sail-model.md`](sail-model.md) (sail and wind
 drag), [`architecture.md`](architecture.md) (how the scripts fit together), [`test-suite.md`](test-suite.md) (the checks).
 

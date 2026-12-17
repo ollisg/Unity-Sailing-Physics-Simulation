@@ -56,6 +56,8 @@ One rule for every check (`Assets/Simulation/Tests/TestGrade.cs`):
   calibration grade means a change broke something; the independent grade is the one that says how far the physics
   can be trusted on a boat with no tank data.
 
+Which check is calibration, held-out, cross-model or study, per boat: [`evidence-ledger.md`](evidence-ledger.md).
+
 ## Environments (enforced and reported every run)
 
 | Category | Wind | Sea | Boat |
