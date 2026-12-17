@@ -1,4 +1,4 @@
-SPEED TEST  2026-12-17 14:16
+SPEED TEST  2026-12-17 15:16
    flat water, all-up mass 167 kg, wind drag on hull, mast and sailor on, wind the same at every height, sail force from the wing model
    automatic sailor: holds the course over the ground, hikes, sheets for most drive; to hold 8° of heel flattens, twists, then eases the sheet; 18 s to settle (16 s after a turn), then 10 s average
 

@@ -1,9 +1,9 @@
 using System.Collections;
 using System.Collections.Generic;
-using System.Globalization;
 using System.IO;
 using System.Text;
 using UnityEngine;
+using static SimFormat;
 
 /// <summary>
 /// Wind tests for the sail, run in Play mode (Tools > Boat > Run Sail Wind Tests). The boat is held still (upright,
@@ -63,7 +63,6 @@ public class SailWindTest : MonoBehaviour
     readonly StringBuilder _series = new StringBuilder();
     int _pass, _count;
     string _dir;
-    static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
 
     class Meas { public float drive, side, mag, along, eff, luff, boomAbs, boomSigned, lateral; }
 

@@ -1,7 +1,7 @@
 using System.Collections.Generic;
-using System.Globalization;
 using System.IO;
 using UnityEngine;
+using static SimFormat;
 
 /// <summary>
 /// Reads a hull OBJ written by tools/dsyhs_hull.py into a Mesh in Unity's axes (that file negates x and reverses the
@@ -10,7 +10,6 @@ using UnityEngine;
 /// </summary>
 public static class ObjMesh
 {
-    static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
 
     /// <summary>The mesh at <paramref name="path"/>, every length multiplied by <paramref name="scale"/>; null if the file is missing.</summary>
     public static Mesh Read(string path, float scale, string name = null)

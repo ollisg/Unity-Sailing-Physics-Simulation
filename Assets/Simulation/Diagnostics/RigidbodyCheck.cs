@@ -1,7 +1,7 @@
-using System.Globalization;
 using System.IO;
 using System.Text;
 using UnityEngine;
+using static SimFormat;
 
 /// <summary>
 /// Does Unity's Rigidbody do anything besides F = m·a? Diagnostic, applies no force, on while the boat is dynamic.
@@ -25,7 +25,6 @@ public class RigidbodyCheck : MonoBehaviour
     [Tooltip("A hidden force above this (N) is taken as the boat being placed from outside and left out.")]
     [Min(1f)] public float resetForce = 100f;
 
-    static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
     Rigidbody _rb;
     bool _have; Vector3 _f, _tau, _v0, _w0, _g; float _m, _dt; Quaternion _q; Vector3 _I;
 

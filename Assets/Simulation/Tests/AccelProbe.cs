@@ -1,8 +1,8 @@
 using System.Collections;
-using System.Globalization;
 using System.IO;
 using System.Text;
 using UnityEngine;
+using static SimFormat;
 
 /// <summary>
 /// Diagnostic, not graded: how the boat gets going again close-hauled from nearly stopped, as after a slow tack, and which
@@ -29,7 +29,6 @@ public class AccelProbe : MonoBehaviour
 {
     public const string RequestKey = "AccelProbe.RunOnce";
     const float Knot = Physical.Knot;
-    static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
 
     [Min(3f)] public float windKnots = 9.2f / Knot;
     [Range(35f, 60f)] public float heading = 45f;
@@ -97,8 +96,6 @@ public class AccelProbe : MonoBehaviour
     readonly StringBuilder _rep = new StringBuilder(), _table = new StringBuilder(), _series = new StringBuilder();
 
     static string F(float v, string fmt = "F2") => float.IsNaN(v) ? "" : v.ToString(fmt, Inv);
-    static string D(float v, string fmt = "F1") => float.IsNaN(v) ? "-" : v.ToString(fmt, Inv);
-    static Vector3 Flat(Vector3 v) => Vector3.ProjectOnPlane(v, Vector3.up);
     void Line(string s) { _rep.AppendLine(s); }
 
     void OnGUI()

@@ -1,4 +1,4 @@
-DSYHS TOW WITH KEEL AND RUDDER  2026-12-17 14:15
+DSYHS TOW WITH KEEL AND RUDDER  2026-12-17 15:18
    Sysser 1, Delft Sysser 1, model × 6.25: Lwl 10 m, 9412.58 kg in sea water (canoe body; the keel's volume and weight left out, as the tank's model floated at its lines).
    Hull model General, buoyancy Plane; floating trim 0.05° (bow up +).
    Keel (DSYHS standard): root 2.588 m, tip 1.638 m, span 1.369 m, sweep 45° (quarter chord, assumed), leading edge 6.769 m forward of the aft end of the waterline.

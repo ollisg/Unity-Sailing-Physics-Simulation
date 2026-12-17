@@ -1,4 +1,4 @@
-SAIL WIND TEST  2026-12-17 14:13
+SAIL WIND TEST  2026-12-17 15:16
    boat held still (upright, kinematic, flat water), wind 6.0 m/s, settle 2.5 s, average 1 s
    wind the same at every height, as in the wind tunnel
    sail force and boom torque: wing model (SailWing); the cloth is only the picture

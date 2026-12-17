@@ -92,19 +92,12 @@ Docs: `docs/design-principles.md` (the aims: general physics before a Laser matc
   starve a bigger boat (found with `SailCloth.maxBoatForce` and `Windage`'s mast sizes, 2026-12-16).
 - General hull model, accepted limit (2026-12-17, `docs/hydrodynamics.md`): thin-ship theory on dinghy beams gives about 1.7 times the tank's
   pitch moment (bow up 1.7 to 2.1° too early on three Delft hulls) and +14 to +51 % hump drag; both boats take their hull forces from tables.
-- Speed 0 to 7 % below Day (table off: 1 to 7 %, General hull +11 to 16 % drag at the hump); 12 kn beam reach
-  14 % above its measured point; the tack grade moves with the test sailor's trim and its roll after the tack (foil lift lag off for that); one ungraded flat tack still nearly
-  stops and slides sideways; weather helm 4.3° at 12° heel against a weak 3.3°; irons and knockdowns by hand; motions in
-  waves unvalidated; the author doubts the 14 kn+ wind results. General hull on DSYHS Sysser 1 (independent, `DsyhsTowTest`,
-  2026-12-10): Michell wave drag 1.3 to 5× the tank's, hump early. With keel and rudder (2026-12-11): side force right
-  upright, +20 to 24 % heeled, its centre: the hull's slender-body couple is the cause; with CFD hull numbers (couple x0.54, net side force) the full-size Delft is 0.54 m forward upright and 0.1 to 0.35 m aft heeled (with the CFD heel yaw moment too), side force 1.00 of the tank's upright and 16 to 21 % high heeled since the hull's own net side force was set to 0 (2026-12-17; the keel carry-over already holds the hull's lift; the slender-body side lift is not the cause); tow force with leeway −8 % (rms 12 %) since the carry-over span (2026-12-16; was +16 %, up to 2.4×).
-  Wave drag: `tools/panel_wave.py` (offline panels, 2026-12-11) beats Michell on six Delft hulls, worse on the ILCA, unusable planing; not in the sim.
-  OpenFOAM (`tools/openfoam`, 2026-12-14): ILCA 6 kn pressure drag 74 to 79 N on even 31k to 59k grids run 6000 iterations (tank residuary 72.5); vertical force 11 to 27 % under the weight (unexplained). Fine grids stopped too early, grid convergence unknown (`openfoam-method.md` §5).
-  OpenFOAM on Delft Sysser 1 at 10 m (2026-12-12, 77k-cell grid, tank pose): pressure drag -15 / -9 / +11 / +11 % at Froude 0.3 / 0.4 / 0.5 / 0.6, vertical force within 8 % of the weight; Froude 0.2 +223 N too high (cause not found); at Froude 0.4 drag 1345 / 1466 / 1402 N on 24k / 77k / 188k cells (tank 1619).
+- Speed (2026-12-17, 5 % limits, `docs/evidence-ledger.md`): 8 of 13 within; 12 kn upwind 5 to 7 % low, 12 kn reaches +14 % at 90° and −22 % at 120° (not the sail, hull model, waves or heel limit: `results-log.md` 2026-12-17);
+  the tack grade moves with the test sailor; weather helm 4.3° at 12° heel against a weak 3.3°; irons and knockdowns by hand; motions in waves unvalidated; the author doubts the 14 kn+ wind results.
+  General hull on the Delft hulls, panel wave drag and OpenFOAM numbers: `docs/open-questions.md` ("Moved out of CLAUDE.md"), `hydrodynamics.md`, `openfoam-method.md`.
 
-- GPU water solver (`Assets/Experiments/GpuFlow/`, `docs/gpu-flow.md`, skill `boat-gpu-flow`): the author wants it
-  developed (2026-12-14). Passes known-answer checks; hulls float (`free=1`); `hold=1` keeps one at a tank's measured pose for the data set (author, 2026-12-15; ILCA held 3 to 9 kn: drag 0.6 to 1.5 of the tank, lift half the weight from 6 kn; `IlcaHeldFactor` corrects its drag, rms 15.5 N). `full=1` (whole hull) allows `heel=` and `leeway=`, for a hull force matrix (author's plan). Drag is corrected by cell size (`DragFactor`) and speed (`SpeedFactor`, one formula with Lwl/vol^(1/3), 2026-12-15): Delft Fn 0.3 to 0.6 within 4 %, ILCA only 5.5 to 6 kn (no balance point above 6 kn, author's limit; wave drag below the noise under 5.5 kn). The free ILCA, also in the real tank's 1:1 box, sinks 21 to 23 mm and trims 3.6° bow up (tank 5 mm, 1.86°; drag 90 to 170 N; the centre of mass is the paper's, the detailed hull gives the same, the stern lacks lift; the water behind the transom is a wet pool, but forcing an air pocket there makes trim worse, 5.9°) while the free Delft Sysser 1 floats
-  within 10 to 30 % of the tank's sinkage and trim, drag within 10 % of the tank at Froude 0.3, 0.4, 0.5 on 15 cm cells; nothing feeds the sim.
+- GPU water solver (`Assets/Experiments/GpuFlow/`, `docs/gpu-flow.md`, skill `boat-gpu-flow`): the author wants it developed (2026-12-14). Passes known-answer checks, hulls float,
+  `hold=1` / `full=1` runs feed the hull force matrix idea; nothing feeds the sim. Details and numbers: `docs/gpu-flow.md` and `docs/open-questions.md` ("Moved out of CLAUDE.md").
 
 ## Working rules
 - The author is curious about the physics: explain models plainly and say what is measured, fitted or assumed.

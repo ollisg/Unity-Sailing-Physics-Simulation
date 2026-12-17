@@ -1,4 +1,4 @@
-HYDRODYNAMICS  2026-12-17 14:13
+HYDRODYNAMICS  2026-12-17 15:16
 
 1. TOWING, flat water   displaced 0.1629 m³, floating trim 0.72° bow up
    reference: Day & Nixon (2014) hull-only resistance at this volume (scaled to the sim's water density) and dynamic trim.
