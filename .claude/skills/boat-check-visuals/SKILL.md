@@ -44,3 +44,9 @@ foam and hull displacement); the script in [references/TempWakeProbe.cs](referen
 - A compile error leaves the old code running or Play refusing; look for `error CS` in `Logs/Editor.log` (grep only:
   the log holds a token).
 - Sun glint on the sea looks like foam. Compare a view from above before tuning it away.
+- Quicker than the probe for a first look (2026-12-17): in Play, select the boat, scroll the Inspector to the bottom, then up:
+  the runtime-added `HullSplash` and `HullWake` show their settings and the splash counters (Turn Bursts, Entry Bursts, Turns Seen),
+  and a value typed there takes effect at once (lost on stop). Typing into the Inspector during a run once ended with a thrown boat
+  (49 kn, a null reference): restart Play after such edits and look again.
+- When Unity is not in front it may not compile an edit: Assets > Refresh (or `open -a` the Editor) before Play, and check that a
+  new field shows in the Inspector. Holding keys (the sheet: S in, W out) needs full-screen control; a mouse moved by the user stops the batch.

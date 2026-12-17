@@ -26,11 +26,15 @@ public class HullWake : MonoBehaviour, GerstnerWaveController.IFoamEmitter, Gers
     [Min(0.1f)] public float fullSpeed = 3.8f;
     [Tooltip("Height of the small crests (1 = as tuned). 0 = none.")]
     [Min(0f)] public float crestAmount = 1f;
+    [Tooltip("How much of the white water trails from the stern and the hull's widest part: the edge lines, the foam " +
+             "that drifts out from them and the specks in the middle (1 = as before 2026-12-17, picture only; chosen by eye " +
+             "after the author found the foam too much). 0 = none. The small crests and the contact foam have their own settings.")]
+    [Min(0f)] public float wakeFoam = 0.55f;
     [Tooltip("Foam along every part of the hull that touches the water, also at rest (1 = as tuned). It fades in about " +
              "a second. 0 = none.")]
     [Min(0f)] public float contactFoam = 1f;
     [Tooltip("Contact foam: strength laid per second at the busiest point (chosen).")]
-    [Min(0f)] public float contactGain = 0.85f;
+    [Min(0f)] public float contactGain = 0.65f;
     [Tooltip("Contact foam: half-width of the band on a dinghy (m, chosen).")]
     [Min(0.01f)] public float contactWidth = 0.10f;
     [Tooltip("Contact foam: how far out from the waterline the band sits, in band half-widths (chosen).")]
@@ -233,6 +237,7 @@ public class HullWake : MonoBehaviour, GerstnerWaveController.IFoamEmitter, Gers
         }
         float amount = _hull.foamAmount;
         if (_rb.isKinematic || amount <= 0f) return;
+        float foam = amount * wakeFoam;                 // the edge lines, drifts and specks; the crests keep 'amount'
 
         Vector3 fwdL = _hull.LocalForward, sideL = _hull.LocalSide, upL = _hull.LocalUp;
         float level = _hull.WakeSource.Waterline;
@@ -263,14 +268,14 @@ public class HullWake : MonoBehaviour, GerstnerWaveController.IFoamEmitter, Gers
             {
                 at = new Vector2(stern.x, stern.z), along = ahead, length = len, width = 0.95f * _edgeHalf,
                 smooth = Rate(1.2f * Mathf.Clamp01(u / 1.2f), len),
-                old = speck > 0.55f ? Rate(0.5f * amount * _run * (speck - 0.55f) * 3f, len) : 0f
+                old = speck > 0.55f ? Rate(0.5f * foam * _run * (speck - 0.55f) * 3f, len) : 0f
             });
         }
 
         for (int s = -1; s <= 1; s += 2)
         {
             float wander = (Mathf.PerlinNoise(_travel * 0.8f, s * 5.1f + 9f) - 0.5f) * 0.55f * _scale;
-            float clump = Mathf.Max(2.6f * Mathf.PerlinNoise(_travel * 1.7f, s * 2.3f + 4f) - 0.55f, 0f);   // patches, never a ruled line
+            float clump = Mathf.Max(2.6f * Mathf.PerlinNoise(_travel * 1.7f, s * 2.3f + 4f) - 0.8f, 0f);   // patches, never a ruled line
             Vector3 edge = Local(_edgeX, s * _edgeHalf), wide = Local(_wideX, s * _wideHalf);
             if (_run > 0f && Wet(edge))
             {
@@ -279,7 +284,7 @@ public class HullWake : MonoBehaviour, GerstnerWaveController.IFoamEmitter, Gers
                 {
                     at = new Vector2(edge.x, edge.z) + right * (s * (wander + 0.1f * _scale)), along = ahead,
                     length = len, width = (0.22f + 0.1f * _run) * _scale,
-                    fresh = Rate(1.8f * amount * _run * clump, len), old = Rate(1.2f * amount * _run * clump, len)
+                    fresh = Rate(1.8f * foam * _run * clump, len), old = Rate(1.2f * foam * _run * clump, len)
                 });
             }
             if (_run > 0f && Wet(wide))
@@ -289,7 +294,7 @@ public class HullWake : MonoBehaviour, GerstnerWaveController.IFoamEmitter, Gers
                 {
                     at = new Vector2(wide.x, wide.z) + right * (s * (wander + 0.08f * _scale)), along = ahead,
                     length = len, width = 0.24f * _scale,
-                    fresh = Rate(1.0f * amount * _run * clump, len), old = Rate(0.6f * amount * _run * clump, len)
+                    fresh = Rate(1.0f * foam * _run * clump, len), old = Rate(0.6f * foam * _run * clump, len)
                 });
             }
         }
@@ -306,7 +311,7 @@ public class HullWake : MonoBehaviour, GerstnerWaveController.IFoamEmitter, Gers
                 _drifts.Add(new Drift
                 {
                     at = new Vector2(edge.x, edge.z), way = right * s,
-                    speed = Mathf.Min(0.22f * u, 1f) * (0.4f + 1.3f * chance), amp = amount * _run * (0.3f + 1.4f * chance)
+                    speed = Mathf.Min(0.22f * u, 1f) * (0.4f + 1.3f * chance), amp = foam * _run * (0.3f + 1.4f * chance)
                 });
         }
 
