@@ -2091,3 +2091,33 @@ Variants (headless, graded legs, one thing changed each; `-speedopt waves`, `-sp
 2. **Tank hull model**: the 12 kn upwind leg (and the others) with the hull model Tank. Question: is the 12 kn upwind gap the General hull's extra drag near the hump?
    **Predicted:** 12 kn 45° rises towards Day: 5.0 to 5.2 kn (Day 5.25, now 4.90), but not fully, because the 8° heel limit and the flattened sail also hold it (open-questions.md);
    6 and 9 kn upwind rise by about 0.1 kn (the earlier offline balance reached Day there), the 90° and 120° legs change by under 3 %.
+
+**Results** (headless, `Speed`, all 11 legs, one run each; speeds in kn; flat / waves (speed sd in waves) / Tank hull; Binns where it exists):
+
+| wind, course | flat (General) | waves | Tank hull | Binns |
+| --- | --- | --- | --- | --- |
+| 6 kn, 45° | 3.64 | 3.70 | 3.71 | - |
+| 9 kn, 45° | 4.86 | 4.80 | 4.96 | 4.88 |
+| 9 kn, 150° | 4.27 | 4.44 | 4.32 | 5.97 |
+| 12 kn, 45° | 4.90 | 5.01 (0.32) | 4.99 | 5.31 |
+| 12 kn, 90° | 8.37 | 8.12 (0.48) | 8.28 | 7.35 |
+| 12 kn, 120° | 6.36 | 6.45 (0.60) | 6.32 | 8.20 |
+| 12 kn, 150° | 5.33 | 5.90 (0.79) | 5.35 | 7.36 |
+| 15 kn, 45° | 5.29 | 5.26 | 5.27 | - |
+| 15 kn, 90° | 9.03 | 9.09 | 9.15 | - |
+| 15 kn, 120° | 8.59 | 10.84 (1.68) | 8.47 | - |
+| 18 kn, 120° | 11.62 | 11.45 | 10.93 | - |
+
+Derivative checks within 5 %: flat 8/13 (73.5 %), waves 8/13 (74.6 %), Tank hull 7/13 (74.3 %). Both variants were one run each, so differences of about 0.1 kn are inside the run-to-run spread
+(the speed sd in waves is 0.3 to 0.8 kn).
+
+**Against the predictions.**
+- *Waves*: 12 kn at 120° stays 21 % under Binns (6.45, predicted 5.8 to 6.6: **right**); at 90° it falls to 8.12 (predicted 7.6 to 8.4: **right**); 12 kn upwind did not fall but rose a little, 5.01 (predicted 4.5 to 4.9: **wrong**).
+  So the flat water is **not** why the 120° reach is slow. Waves do speed up some other legs: 15 kn at 120° surfs to 10.84 (+26 %), 12 kn at 150° gains 0.57 kn (+11 %, now 8 % above Day's flat-water number).
+  Leeway upwind grows by about 2° in waves (2.8 to 4.7° at 9 kn, 4.5 to 6.3° at 12 kn), which the sim's pointing pays for.
+- *Tank hull*: 12 kn upwind 4.99 (predicted 5.0 to 5.2: **borderline, just under**), 6 and 9 kn up by 0.07 and 0.10 kn (**right**), 90° and 120° change by 1.1 and 0.6 % (**right**).
+  The 12 kn upwind gap to Day goes from −7 % to −5 %: the General hull's extra drag is about a third of it, and the rest is not the hull model. The 10 kn and 6 kn race VMG go from within to outside 5 % (+10 %, +5 %): with Tank drag the boat is faster than the fleet.
+
+**What is left.** 12 kn upwind: the boat heels 7.7 to 8.7° and holds its flat at 0.72, so the test sailor's 8° heel limit is the next suspect (a choice, not physics). The 120° reach: not the hull (Tank changes it by 0.6 %), not
+the flat water; the sail test's ORC drive coefficient at 120° is 12 % low (1.09 against 1.24, tuned-to check), which is the same direction and about the size of the gap in speed terms. 90° too fast: neither variant moves it (8.12 to 8.37).
+Not run: the other speed variants, and no sail change made.
