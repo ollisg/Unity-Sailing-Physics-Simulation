@@ -2,6 +2,25 @@
 
 Modelling and benchmark changes, in the order they were made. Repository housekeeping is listed at the end.
 
+## 2026-12-17 Foam where the hull touches the water, and water that gives way to the hull (picture only)
+
+- **Contact foam** (`HullWake`): a thin line of foam at every point of the waterline where the hull touches the water,
+  also at rest and when sailing heeled, laid on the fine foam map next to the waterline (a dinghy flares out above it,
+  so foam at the line itself is hidden from above). Stronger where the water runs fast past that point (the hull's
+  point velocity against the water's), where the side closes on the water and where a wave climbs it. It is laid weakly,
+  so it dissolves within about a second or two, much sooner than the wake's foam. A side lifted clear lays none.
+  Settings on `HullWake`: Contact Foam, Contact Gain / Width / Out, **chosen** by eye (gain 1.1, width 0.17 m, out 0.85).
+- **Water displaced by the hull** (`HullWake.GetHullShape`, `GerstnerWaveController.HullShape`, water shader): the
+  vertex stage now (a) raises a heap of water along the bow's outline, about the stagnation head u²/2g scaled down and
+  capped at 0.24 m; (b) lowers the water slightly beside the hull amidships; (c) calms the sea's waves to the hull's own
+  water plane (`SampleFootprint`, the plane the buoyancy uses) near the hull and in its lee, so the crests that reach the
+  hull no longer pass through it, and takes the crest foam out of that patch. Setting: Displacement (0 = off). All
+  **chosen** by eye; the CPU water the physics samples is unchanged. Up to 4 boats.
+- Seen in the Editor, boat towed upright at 0.5 and 2.8 m/s and sailing free in 7.9 kn. Not seen: SMS, planing speed
+  with the new heap, turns, a race start with several boats. Headless tests are unaffected (no graphics, not run).
+- The visuals skill's probe gained views 5 and 6, a `Tune` item that sets the foam knobs without a recompile, and
+  contact diagnostics.
+
 ## 2026-12-16 Wake with a smooth middle and foam at its edges; spray that shows at low speed (picture only)
 
 - **The wake was one even carpet of foam:** every waterline column laid foam across the hull's full width. New

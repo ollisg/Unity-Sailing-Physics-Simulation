@@ -123,6 +123,12 @@ Findings behind each item are in [`results-log.md`](results-log.md); model chang
 - Spray rates, jet speed and angle are not compared with anything; spray in waves at speed not looked at.
 - The wave picture is linear: no breaking bow wave, no wave from the hull's heave and pitch, no wake on the CPU water the
   physics samples (by design: picture only).
+- Since 2026-12-17 the hull also shapes the water in the picture (`HullWake.GetHullShape`): a bow heap, a shallow trough
+  beside it, the sea calmed to the hull's plane near and behind it, and contact foam along the waterline. Sizes are
+  chosen by eye, not compared with a hull's real bow wave or with the OpenFOAM free surface. The heap and calm zone are
+  ellipses through the waterline's ends, so they are blunter than the dinghy's bow; the calm zone does not follow heel,
+  and the contact line is taken at the resting waterline (it does not move out with heel). Not looked at: SMS, planing,
+  several boats close together, the Scene view.
 
 ## General hull model
 

@@ -230,6 +230,49 @@ public class GerstnerWaveController : MonoBehaviour
     }
     public static readonly List<IFoamEmitter> FoamEmitters = new List<IFoamEmitter>();
 
+    /// <summary>How a hull shapes the water seen around it (picture only; the CPU water the physics samples is not changed):
+    /// a heap at the bow, troughs along its sides, and the sea's waves calmed to the hull's own water plane near and behind it.</summary>
+    public struct HullShape
+    {
+        public Vector2 centre, forward;     // world XZ of the waterline's middle, unit direction of the bow
+        public float halfLength, halfBeam;  // waterline half-sizes (m)
+        public float planeY, slopeX, slopeZ; // the water plane under the hull: world Y at the centre, rise per metre along X and Z
+        public float speed;                 // through the water (m/s)
+        public float strength;              // 0..1+, scales the heap and the calming
+    }
+
+    /// <summary>Things that displace the water around them (the hull): asked once a frame.</summary>
+    public interface IHullShape
+    {
+        bool GetHullShape(out HullShape shape);
+    }
+    public static readonly List<IHullShape> HullShapes = new List<IHullShape>();
+
+    const int MaxHullShapes = 4;
+    static readonly int HullDispAId = Shader.PropertyToID("_HullDispA");
+    static readonly int HullDispBId = Shader.PropertyToID("_HullDispB");
+    static readonly int HullDispCId = Shader.PropertyToID("_HullDispC");
+    static readonly int HullDispCountId = Shader.PropertyToID("_HullDispCount");
+    readonly Vector4[] _hdA = new Vector4[MaxHullShapes], _hdB = new Vector4[MaxHullShapes], _hdC = new Vector4[MaxHullShapes];
+
+    void PushHullShapes()
+    {
+        int n = 0;
+        if (Application.isPlaying)
+            foreach (var e in HullShapes)
+            {
+                if (e == null || n >= MaxHullShapes || !e.GetHullShape(out HullShape s)) continue;
+                _hdA[n] = new Vector4(s.centre.x, s.centre.y, s.forward.x, s.forward.y);
+                _hdB[n] = new Vector4(s.halfLength, s.halfBeam, s.planeY, s.speed);
+                _hdC[n] = new Vector4(s.slopeX, s.slopeZ, s.strength, 0f);
+                n++;
+            }
+        waterMaterial.SetVectorArray(HullDispAId, _hdA);
+        waterMaterial.SetVectorArray(HullDispBId, _hdB);
+        waterMaterial.SetVectorArray(HullDispCId, _hdC);
+        waterMaterial.SetFloat(HullDispCountId, n);
+    }
+
     /// <summary>Things that push the water (the hull): the wave map asks them every update.</summary>
     public interface IWaveEmitter
     {
@@ -827,6 +870,7 @@ public class GerstnerWaveController : MonoBehaviour
     void UpdateFoamMap(float simDt)
     {
         if (waterMaterial == null) return;
+        PushHullShapes();
 
         // Edit mode (nothing moves) or switched off: no foam map, the water shows crest foam only.
         if (!Application.isPlaying || !persistentFoam)
