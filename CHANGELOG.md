@@ -2,6 +2,18 @@
 
 Modelling and benchmark changes, in the order they were made. Repository housekeeping is listed at the end.
 
+## 2026-12-17 (night, last+5) SMS: hull's own net side force set to 0
+
+- **Model change (Delft Sysser 1 / SMS hull table, `hull_side_force_coeff` 0.14 → 0; switch: put 0.14 back in `Sysser1_full_size_pressure_drag.csv`).** The coefficient was
+  the bare hull's net side force from OpenFOAM drift runs; the keel's hull carry-over (×2.05, Keuning and Verwerft's regression of hull plus keel) already holds the hull's
+  lift, so it was counted twice. Predicted before the test (`results-log.md`) and confirmed: side force sim / tank upright 1.10 → 1.00; heeled 1.27 / 1.25 / 1.31 → 1.18 / 1.16 / 1.21 at 10 / 20 / 30°
+  (predicted 1.05 to 1.15: only partly). Delft appended checks 73.3 % (3/7) → 80.5 % (5/7); tow force with leeway mean −8.0 → −10.1 % (rms 12.2 → 12.5 %); centre of the side force 0.56 → 0.54 m.
+  SMS speed legs move by 0.01 kn or less (leeway +0.2°). Nothing else changed; the ILCA's table has its own coefficient and was not touched.
+- A second prediction failed: switching off the hull's slender-body side lift as well changed the heeled ratios by 0.01 and made the side force centre worse (0.72 m). The remaining
+  16 to 21 % heeled excess is the keel falling less with heel than the tank's total (0.98 / 0.86 / 0.69 of its upright slope against the tank's 0.90 / 0.83 / 0.62) plus
+  a hull part of 560 to 630 units at 10 and 20° (face cross-flow and the CFD heel table), cause not found.
+- New diagnostic `-hullopt` words `nosidecoeff` and `nosidelift`. Not repeated: Run All, speed, tack.
+
 ## 2026-12-17 (night, last+4) SMS checks graded
 
 - **Benchmark change:** the full-size keel-and-rudder Delft tow (the SMS's hull, standard keel and rudder, hull force table on) now grades seven

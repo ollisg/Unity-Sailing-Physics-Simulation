@@ -108,7 +108,7 @@ side-force and couple were set after seeing them. None can be called validation.
 | Side force, heel 0°, 10°, 20°, 30° (four checks) | Mean sim / tank over runs with more than 2 λ³ N in the tank, against 1 | ±20 % | iterated against |
 | Centre of the side force | Mean absolute difference of the centre, all runs with a tank value | 0.5 m (5 % of the waterline) | iterated against |
 
-**Result, headless 2026-12-17:** 73.3 % (3/7 within limit). Upright tow force worst −12.0 % (within), tow force with heel and leeway 12.2 % rms (within),
+**Result, headless 2026-12-17, first run:** 73.3 % (3/7 within limit). After the table change below (hull net side force 0): 80.5 % (5/7), side force 1.00 / 1.18 / 1.16 / 1.21, centre 0.54 m, tow force rms 12.5 %, mean −10.1 %. First-run numbers: Upright tow force worst −12.0 % (within), tow force with heel and leeway 12.2 % rms (within),
 side force sim / tank 1.10 upright (within), 1.29, 1.25 and 1.31 at 10, 20 and 30° heel (outside), centre of the side force 0.56 m mean absolute
 difference (outside, by 0.06 m). The heeled hull and keel push about 25 to 30 % too much side force; the sail's heeling moment on the SMS is
 therefore balanced against too much water side force.

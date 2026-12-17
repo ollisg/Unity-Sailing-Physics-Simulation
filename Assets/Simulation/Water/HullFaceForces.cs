@@ -167,12 +167,13 @@ public class HullFaceForces : MonoBehaviour
     float[] _sMin, _sMax, _dMax, _aSum;
     Vector3[] _cSum;
 
+    bool _noSideCoeff;      // diagnostic (-hullopt nosidecoeff): the table's hull net side force coefficient set to 0 after the table is read
     void Awake() { _rb = GetComponent<Rigidbody>(); _hull = GetComponent<HullBuoyancy>(); }
 
     void Start()
     {
         if (_hull.LocalVertices == null) { enabled = false; return; }
-        // Player argument for comparing switches in headless runs: -hullopt trimfeedback,drytransom,notrim (diagnostic)
+        // Player argument for comparing switches in headless runs: -hullopt trimfeedback,drytransom,notrim,nosidecoeff (diagnostic)
         var cl = System.Environment.GetCommandLineArgs();
         for (int i = 0; i + 1 < cl.Length; i++)
             if (cl[i] == "-hullopt")
@@ -181,6 +182,8 @@ public class HullFaceForces : MonoBehaviour
                 if (o.Contains(",trimfeedback,")) trimFeedback = true;
                 if (o.Contains(",drytransom,")) dryTransom = true;
                 if (o.Contains(",notrim,")) waveTrim = false;
+                if (o.Contains(",nosidecoeff,")) _noSideCoeff = true;
+                if (o.Contains(",nosidelift,")) sideLift = false;
             }
         // the resting waterline: the hull's lowest point plus the floating draught, upright
         Vector3 up = _hull.LocalUp;
@@ -249,6 +252,7 @@ public class HullFaceForces : MonoBehaviour
         Debug.Log(log.ToString(), this);
         _restWetted = wet[k0];
         SetUpAttitudeTable();
+        if (_noSideCoeff) sideForceCoeff = 0f;
         Ready = true;
     }
 
