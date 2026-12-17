@@ -2,6 +2,13 @@
 
 Modelling and benchmark changes, in the order they were made. Repository housekeeping is listed at the end.
 
+## 2026-12-17 (night, last+3) Early bow-up investigated, not fixed
+
+- No model change. Findings in `results-log.md`: the General hull model's bow-up pitch moment is about 1.7 times the tank's at Fn 0.5 to 0.7 and the
+  trim overshoots (3.4° against 1.6° on hull 26); the existing Trim Feedback and Dry Transom switches make the Delft series worse (9.3 % and
+  19.7 % against 42.2 %). New diagnostic player argument `-hullopt trimfeedback,drytransom,notrim` (`docs/test-suite.md`). Hulls 3, 23, 27 and 39
+  noted as an unseen hold-out for any later fix.
+
 ## 2026-12-17 (night, last+2) Clark's settling time
 
 - **Benchmark change:** a second Clark check with his definition (rudder moving to a steady heading, ±5° chosen; limit one sd, 2.18 s;

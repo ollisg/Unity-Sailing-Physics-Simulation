@@ -172,6 +172,16 @@ public class HullFaceForces : MonoBehaviour
     void Start()
     {
         if (_hull.LocalVertices == null) { enabled = false; return; }
+        // Player argument for comparing switches in headless runs: -hullopt trimfeedback,drytransom,notrim (diagnostic)
+        var cl = System.Environment.GetCommandLineArgs();
+        for (int i = 0; i + 1 < cl.Length; i++)
+            if (cl[i] == "-hullopt")
+            {
+                string o = "," + cl[i + 1].ToLowerInvariant() + ",";
+                if (o.Contains(",trimfeedback,")) trimFeedback = true;
+                if (o.Contains(",drytransom,")) dryTransom = true;
+                if (o.Contains(",notrim,")) waveTrim = false;
+            }
         // the resting waterline: the hull's lowest point plus the floating draught, upright
         Vector3 up = _hull.LocalUp;
         float bottom = float.MaxValue;
