@@ -1,4 +1,4 @@
-SPEED TEST  2026-12-17 12:27
+SPEED TEST  2026-12-17 12:44
    flat water, all-up mass 167 kg, wind drag on hull, mast and sailor on, wind the same at every height, sail force from the wing model
    automatic sailor: holds the course over the ground, hikes, sheets for most drive; to hold 8° of heel flattens, twists, then eases the sheet; 18 s to settle (16 s after a turn), then 10 s average
 
@@ -23,13 +23,17 @@ SPEED TEST  2026-12-17 12:27
 
  100 %                 assertive  6 kn, 45°: course held and boat upright   sailed 45° to the wind, largest heel 0°
   96 %                 derivative 6 kn, 45°: speed within 10 % of Day's flat-water prediction   3.64 kn against 3.70 kn (-2 %)   [iterated against]
+  99 %                 derivative 9 kn, 45°: speed within 8 % of Binns's measurement on the water   4.86 kn against 4.88 kn (0 %)   [iterated against]
  100 %                 assertive  9 kn, 45°: course held and boat upright   sailed 45° to the wind, largest heel 5°
   98 %                 derivative 9 kn, 45°: speed within 10 % of Day's flat-water prediction   4.86 kn against 4.90 kn (-1 %)   [iterated against]
  100 %                 assertive  9 kn, 150°: course held and boat upright   sailed 150° to the wind, largest heel 0°
   94 %                 derivative 9 kn, 150°: speed within 15 % of Day's flat-water prediction   4.27 kn against 4.42 kn (-3 %)   [iterated against]
+  76 %                 derivative 12 kn, 45°: speed within 8 % of Binns's measurement on the water   4.90 kn against 5.31 kn (-8 %)   [iterated against]
  100 %                 assertive  12 kn, 45°: course held and boat upright   sailed 45° to the wind, largest heel 17°
   83 %                 derivative 12 kn, 45°: speed within 10 % of Day's flat-water prediction   4.90 kn against 5.25 kn (-7 %)   [iterated against]
+  71 %  OUTSIDE LIMIT  derivative 12 kn, 90°: speed within 12 % of Binns's measurement on the water   8.37 kn against 7.35 kn (+14 %)   [iterated against]
  100 %                 assertive  12 kn, 90°: course held and boat upright   sailed 90° to the wind, largest heel 2°
+  53 %  OUTSIDE LIMIT  derivative 12 kn, 120°: speed within 12 % of Binns's measurement on the water   6.36 kn against 8.20 kn (-22 %)   [iterated against]
  100 %                 assertive  12 kn, 120°: course held and boat upright   sailed 120° to the wind, largest heel 0°
  100 %                 assertive  12 kn, 150°: course held and boat upright   sailed 150° to the wind, largest heel 0°
   97 %                 derivative 12 kn, 150°: speed within 15 % of Day's flat-water prediction   5.33 kn against 5.44 kn (-2 %)   [iterated against]
@@ -38,5 +42,8 @@ SPEED TEST  2026-12-17 12:27
  100 %                 assertive  15 kn, 90°: course held and boat upright   sailed 90° to the wind, largest heel 15°
  100 %                 assertive  15 kn, 120°: course held and boat upright   sailed 120° to the wind, largest heel 0°
  100 %                 assertive  18 kn, 120°: course held and boat upright   sailed 120° to the wind, largest heel 0°
+  95 %                 derivative race upwind VMG, wind <8 kn (6 kn leg): within one race standard deviation (0.4 kn)   2.58 kn against the fleet's 2.5 kn (+3 %)   [iterated against]
+  85 %                 derivative race upwind VMG, wind 8-12 kn (10 kn leg): within one race standard deviation (0.4 kn)   3.44 kn against the fleet's 3.2 kn (+7 %)   [iterated against]
+  98 %                 derivative race upwind VMG, wind >12 kn (15 kn leg): within one race standard deviation (0.6 kn)   3.74 kn against the fleet's 3.7 kn (+1 %)   [iterated against]
 
-RESULT  ASSERTIVE 100.0 % (11/11 course held and upright)   DERIVATIVE 94.4 % (6/6 speeds against Day's prediction, a calculation: iterated against 6/6 94.4 %)
+RESULT  ASSERTIVE 100.0 % (11/11 course held and upright)   DERIVATIVE 88.0 % (11/13 speeds against Day (a calculation), Binns (on the water) and the race VMG:iterated against 11/13 88.0 %)

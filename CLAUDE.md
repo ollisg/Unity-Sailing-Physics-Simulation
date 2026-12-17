@@ -79,8 +79,8 @@ Docs: `docs/design-principles.md` (the aims: general physics before a Laser matc
 - Baseline, 2026-12-17 headless (two kinds, `docs/evidence-ledger.md`; ILCA OpenFOAM table on). **Assertive** (a spec, a
   symmetry; pass or fail): 100 % in every test, as it must be. **Derivative** (data through the model; note in brackets):
   hydrostatics 90.9 % (54/57; tuned 91.0, iterated 93.6, untouched Taylor 74.8), sail aero 90.6 % (29/30, tuned), hydrodynamics
-  49.9 % (0/2: tow 6.1 %, trim 1.05°, tuned), speed against Day 94.4 % (6/6, iterated), tack comparison 82.2 % (4/5, iterated;
-  the sailor's settings were chosen after seeing it), Delft series 42.2 % (3/13, untouched, own run). Before: hydrostatics 91.9 %
+  49.9 % (0/2: tow 6.1 %, trim 1.05°, tuned), speed 88.0 % (11/13, iterated: Day 6/6, Binns 2/4, race VMG 3/3), tack comparison 78.7 % (4/6: Semb 4/5 iterated, Clark
+  tack duration 0/1 untouched; the sailor's settings were chosen after seeing it), Delft series 42.2 % (3/13, untouched, own run). Before: hydrostatics 91.9 %
   (64/67), hydrodynamics 87.7 % (9/11), speed 98.0 % (17/17).
 - Only derivative checks marked untouched are validation; the others (tuned to, iterated against) are calibration, so do not
   call them that. Assertive checks (a spec, a symmetry) say nothing about the physics. Delft series (2026-12-17, four hulls, limits set before the first run): bow up 1.7 to 2.1° too early on three hulls,

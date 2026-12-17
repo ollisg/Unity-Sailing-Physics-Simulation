@@ -47,6 +47,7 @@ public class TackTest : MonoBehaviour
         public bool weightLeft;     // leave the weight hiked out on the old side until head to wind
         public bool waves;
         public float extraSettle;   // in waves: a different moment gives different waves
+        public float wind;          // knots; 0 = the test's wind (the Clark case: 12.5)
     }
 
     [Tooltip("Wind at 10 m (knots).")]
@@ -124,10 +125,13 @@ public class TackTest : MonoBehaviour
         new Case { rudder = 30f, trimSheet = true },
         new Case { rudder = PaperRudder, trimSheet = true, waves = true },
         new Case { rudder = PaperRudder, trimSheet = true, waves = true, extraSettle = 3.7f },
+        // Clark (2014): 12 upwind tacks on a lake, wind 12.5 kn, mean largest rudder angle 49°; graded on the tack's duration
+        new Case { rudder = ClarkRudder, trimSheet = true, wind = ClarkWind },
     };
 
     /// <summary>Set before Begin: compare with the on-water study instead of the usual cases.</summary>
     [System.NonSerialized] public bool paper;
+    const float ClarkWind = 12.5f, ClarkRudder = 49.13f, ClarkTackS = 5.75f, ClarkTackSd = 2.18f;   // Clark 2014, Table 2-4: all 12 tacks
     const float PaperWind = 9.2f / Knot, PaperRudder = 42f;      // knots; degrees (mean peak read from their figures)
     const float PaperCloseHauled = 40f;                          // degrees over ground: half their mean course change
     float CloseHauled => paper ? PaperCloseHauled : closeHauled;
@@ -253,7 +257,6 @@ public class TackTest : MonoBehaviour
     /// <summary>Runs the flat-water cases or the cases in waves; the caller has set the sea.</summary>
     public IEnumerator RunCases(GerstnerWaveController sea, bool waves)
     {
-        float tws = WindKnots * Knot;
         Line("");
         Line(waves ? "IN THE WAVES OF THIS WIND" : "FLAT WATER");
         for (int index = 0; index < Active.Length; index++)
@@ -267,6 +270,7 @@ public class TackTest : MonoBehaviour
             // the same layout whatever heading the boat has: the wind comes from the close-hauled angle to starboard of where it points now
             Vector3 now = Flat(_hull.HullForward).normalized;
             Vector3 from = Quaternion.AngleAxis(CloseHauled, Vector3.up) * now;
+            float tws = (c.wind > 0f ? c.wind : WindKnots) * Knot;
             _weather.SetWind(tws, Mathf.Atan2(-from.z, -from.x) * Mathf.Rad2Deg);
             if (waves) { sea.SnapToWeather(); sea.ResetPhases(); }
             Vector3 oldCourse = Quaternion.AngleAxis(-CloseHauled, Vector3.up) * from;   // wind on the starboard side
@@ -449,7 +453,14 @@ public class TackTest : MonoBehaviour
                                           knocked ? (downToWindward ? "windward" : "leeward") : "", F(tDown), backwards ? "1" : "0", F(tAcross), F(tDone), F(speedStart), F(speedAcross), F(lowest), F(speedAfter),
                                           F(maxHeelUp, "F1"), F(maxHeel, "F1"), F(peakYaw, "F1"), F(furthest, "F1"), F(attack.Value, "F1"), F(window), F(total), F(lHull), F(lRudder), F(lBoard), F(lSail), F(other),
                                           F(mRudder.Value, "F0"), F(mBoard.Value, "F0"), F(mSail.Value, "F0")));
-            if (paper) Compare(track, tAcross, before.Value, helmLow, helmHigh, !c.waves && c.rudder == PaperRudder);
+            if (paper && c.wind == ClarkWind)
+            {
+                // Clark's measure: tack initiation to a steady desired heading (his Table 2-4, mean 5.75 s, sd 2.18 s over 12 tacks);
+                // here from the rudder moving to the bow within 10° of the new close-hauled course. Limit: one standard deviation.
+                Line("      Clark 2014 (lake, 12.5 kn, 12 tacks; the course change is not given, the study's 40° is used):");
+                Check("tack duration, rudder moving to the new course", tDone, ClarkTackS, ClarkTackSd, "s", TestGrade.Untouched);
+            }
+            else if (paper) Compare(track, tAcross, before.Value, helmLow, helmHigh, !c.waves && c.rudder == PaperRudder);
         }
     }
 
@@ -490,12 +501,13 @@ public class TackTest : MonoBehaviour
         Check("steady weather helm before the tack", helm, 3.3f, 3.0f, "°");
     }
 
-    void Check(string name, float value, float target, float limit, string unit)
+    void Check(string name, float value, float target, float limit, string unit, string data = null)
     {
+        data = data ?? TestGrade.Iterated;
         float g = TestGrade.FromError(value - target, limit);
         bool within = Mathf.Abs(value - target) <= limit;
         _gradeSum += g; _gradeN++; if (within) _within++;
-        Book.Derive(g, within, TestGrade.Iterated);
-        Line($"      {TestGrade.Tag(g, within)} derivative [{TestGrade.Iterated}] {name}: {D(value, "F2")} {unit}  (study {target:F2} ± {limit:F2})");
+        Book.Derive(g, within, data);
+        Line($"      {TestGrade.Tag(g, within)} derivative [{data}] {name}: {D(value, "F2")} {unit}  (study {target:F2} ± {limit:F2})");
     }
 }

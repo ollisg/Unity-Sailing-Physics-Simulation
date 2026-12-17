@@ -56,8 +56,8 @@ Rules:
 | Hydrostatics | 100 % (8/8: mass 167 kg, Rigidbody mass, sail area, 5 self-checks) | 90.9 % (54/57): tuned to 91.0 % (52/54), iterated against 93.6 % (2/2: hiking moment, crew arm), untouched 74.8 % (0/1: Taylor's restoring moment, 170 against about 200 N·m, weight 0.5) |
 | Sail aerodynamics | 100 % (22/22: boom, symmetry, luffing, ceiling) | 90.6 % (29/30), tuned to: the tunnel (22 values) and the ORC table; the one miss is D at 120°, drive 1.09 against 1.24 |
 | Hydrodynamics | 100 % (9/9: decay, no porpoising or bouncing, head-sea push) | **49.9 % (0/2)**, tuned to: tow force 6.1 % off (limit 6 %), trim 1.05° off (limit 0.35°) |
-| Speed | 100 % (11/11 course held) | 94.4 % (6/6 against Day's prediction), iterated against |
-| Tack comparison | none | 82.2 % (4/5), iterated against (the sailor's settings were chosen after seeing it) |
+| Speed | 100 % (11/11 course held) | 88.0 % (11/13), iterated against: Day 6/6, Binns 2/4 (reaches out), race VMG 3/3 |
+| Tack comparison | none | 78.7 % (4/6): Semb 4/5 iterated against (the sailor's settings were chosen after seeing it); Clark's tack duration 0/1 untouched |
 | Delft series tow (own run) | none | **42.2 % (3/13)**, untouched |
 
 What it shows: the assertive side is 100 % everywhere, as it should be. Every derivative check that was tuned or iterated
@@ -114,10 +114,10 @@ force, the drag is known and the hull's alone can be compared.
 | Foil lift, drag, stall | Theory; sizes measured; stall peak assumed | Rudder force within 2 to 4 % of Finn tank data (one-off) | Derivative, untouched, once | The rudder's size is right |
 | Sail force law | Fitted (ORC table via Day; the ILCA 7 tunnel) | Sail aerodynamics | Derivative, tuned to | 29 of 30; the wing law reproduces its own data |
 | Speed upwind and reaching | The sum of the above | Speed against Day (a calculation from the same tank and tunnel data) | Derivative, iterated against | The assembly agrees with Day's VPP |
-| Speed on the water | - | Binns 2002, measured, in waves: 12 kn beam reach 14 % above it; shown, not graded | Derivative candidate | The only on-water speed measurement |
-| Race leg speeds | - | Pan and Sun 2022, wind as a band, ±10 to 20 % (by hand) | Derivative candidate, weak | Right range or not |
+| Speed on the water | - | Binns 2002, measured, in waves, graded since 2026-12-17: 9 kn upwind 0 %, 12 kn upwind −8 % (limit 8 %), 12 kn 90° +14 % and 120° −22 % (limit 12 %) | Derivative, iterated against | Upwind right; the reaches are not: faster than measured at 90°, much slower at 120° |
+| Race upwind VMG | - | Pan and Sun 2022, by wind band, limit one race sd: +3, +7, +1 % | Derivative, iterated against | Upwind VMG matches the fleet (the steady sim sits at or above it, as expected) |
 | Tack | Added mass in turns, dynamic stall, cross-flow; test sailor | Tack comparison against Semb 2025 | Derivative, iterated against | The grade moves about 30 points with the sailor's gains |
-| Tack, per tack | - | Clark 2014 (local PDF) | Derivative candidate | Not used yet |
+| Tack duration | - | Clark 2014, 12 tacks, 12.5 kn: sim 2.36 s against 5.75 ± 2.18 s (61 %, outside) | Derivative, untouched | Fails as defined; Clark's "steady desired heading" includes the rudder coming back and the heading settling, the sim's time stops when the bow is within 10° of the new course, so part of the gap is the measure. A settling-time check, defined before running, would be the fair one |
 | Motions in waves, above 9 kn, heeled and yawed hull | Theory | none | - | Unvalidated |
 
 ## SMS
@@ -138,8 +138,8 @@ honest derivative checks are the Delft tank's heel and leeway forces on its hull
 
 ## Gaps, in the order proposed
 
-1. **ILCA derivative checks from on-water data:** Binns, Pan and Sun and Clark, limits fixed first, the sim's conditions
-   stated (wave height, wind height, sailor weight).
+1. ~~ILCA derivative checks from on-water data~~ done 2026-12-17 (Binns, Pan and Sun, Clark; downwind and reaching VMG
+   still ungraded). Next in this line: Clark's settling time with a matching definition.
 2. **SMS derivative checks:** the Delft tow with keel and rudder (heel and leeway), the polar with a low weight.
 3. **The heel ladder:** link 3 (where the sail force acts) and link 5 (heel from wind).
 4. **Uncertainty budgets** for the limits of the derivative checks.

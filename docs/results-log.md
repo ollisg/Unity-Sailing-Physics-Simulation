@@ -1996,3 +1996,16 @@ Mast drag area about 3.0 m² (0.8 x the mast's frontal area), was about 0.1; the
 Speed legs, kn, with the helm depowering past 15° (28° in brackets where it differs): 10/45 5.92 (5.96), 10/60 6.63,
 10/90 6.87, 10/120 6.18, 10/150 5.22, 15/45 6.15 (6.96), 15/90 7.86, 15/135 7.21. By hand, steered: 4° to 10° off
 the beam reach (was 4° to 16°). Turning is slower (CHANGELOG).
+
+## 2026-12-17 On-water data graded (Binns, Pan and Sun, Clark)
+
+Limits written and committed before the first run (`docs/evidence-ledger.md`, "On-water checks"). Headless, ILCA 7, flat water.
+
+- Binns 2002 (measured with waves): 9 kn upwind 4.86 against 4.88 kn (0 %), 12 kn upwind 4.90 against 5.31 (−8 %, at its 8 % limit),
+  12 kn 90° 8.37 against 7.35 (+14 %), 120° 6.36 against 8.20 (−22 %); the two reaches were known to miss.
+- Pan and Sun 2022, upwind VMG against the fleet average: 6 kn 2.58 against 2.5 (+3 %), 10 kn 3.44 against 3.2 (+7 %), 15 kn 3.74
+  against 3.7 (+1 %); all within one race standard deviation. The sim sails steadily and the races include 14 to 18 tacks, so being
+  at or above them is expected; the 2026-12-09 hand comparison (−8 to +6 %) had a lower sim.
+- Clark 2014: tack duration 2.36 s against 5.75 ± 2.18 s. Different definitions (sim: bow within 10° of the new course; Clark: steady
+  heading, rudder back to centre), so part of the gap is the measure, not the physics.
+- The reaches are the sim's open question: 90° too fast and 120° too slow by a similar amount, the opposite order to the measurement.

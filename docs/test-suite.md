@@ -156,11 +156,12 @@ hull 26 has no heeled data). Start: start menu (ILCA 7 or Delft Sysser 1 > Tests
 Eleven legs on flat water, 6 to 18 kn of wind, with the automatic sailor holding 8° of heel. The centreboard goes 25 % up
 from 60° (a guess) and 50 % from 120° (Day's assumption). Each leg settles 18 s (16 s after a turn), then averages 10 s.
 Graded against Day's (2017) flat-water prediction for a Laser with an 80 kg sailor and 5 kg of clothing (limit 10 %
-upwind, 15 % downwind), plus "course held" requirements. On-water measurements (Binns et al. 2002) are shown, not graded:
-they are in waves and far above both Day and the sim downwind. Reaching legs have no graded reference. Reference rows:
-`ReferenceData/ilca_speed_reference.csv` (read from figures, about ±0.1 kn).
-Race leg VMG by wind band (Pan and Sun 2022, 63 Laser races, ungraded; compared by hand in `results-log.md`):
-`ReferenceData/pan_sun_2022_race_vmg.csv`.
+upwind, 15 % downwind), plus "course held" requirements (assertive). Since 2026-12-17 also graded, derivative and iterated
+against (limits in `evidence-ledger.md`, written before the first run): Binns et al. (2002) on the water, upwind 9 and 12 kn
+within 8 %, 12 kn at 90° and 120° within 12 % (downwind not graded: waves and surfing); and Pan and Sun (2022) race VMG
+upwind at 6, 10 and 15 kn, within one standard deviation of the 63 races (0.4, 0.4, 0.6 kn). Reference rows:
+`ReferenceData/ilca_speed_reference.csv` (read from figures, about ±0.1 kn) and `ReferenceData/pan_sun_2022_race_vmg.csv`
+(downwind and reaching shown by hand in `results-log.md`, not graded).
 
 **Speed variants** (flag 8, ungraded): some legs again with one assumption changed at a time (no wind drag, hull
 cross-flow wind drag, more heel, no yaw top-up, no mast bend, depowering with the sheet alone, the sailor 0.3 m forward
@@ -178,7 +179,8 @@ two standard deviations of the study's tacks. The test sailor holds the sail fla
 the true wind (40° less 5° leeway; `Steer By Wind`, since 2026-12-10: steering the track over the ground could slide
 into a stall) after a 24 s approach. After the tack it foots: up to 10° below that heading while slower than the entry
 speed (`Foot Deg`, chosen, 2026-12-10). Course change over the ground is reported, not graded. The study's rows
-and Clark's (2014) summary figures: `ReferenceData/ilca_manoeuvre_reference.csv`.
+and Clark's (2014) summary figures: `ReferenceData/ilca_manoeuvre_reference.csv`. Clark (lake, 12.5 kn, 12 tacks) is a fifth
+flat-water case (rudder 49°) graded on the tack's duration, 5.75 ± 2.18 s (untouched; since 2026-12-17).
 
 Read it with care: one sailor on one day; the study's wind height, waves, sail trim and rudder zero are not given; the
 helm target is weak (standard error about 1.1°); and the grade depends strongly on the test sailor.
