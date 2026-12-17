@@ -328,6 +328,7 @@ public class BoatTestSuite : MonoBehaviour
     {
         if (_env == null || _weather == null || _hull == null) return;
         if (_env.calmWind && _weather.windSpeed > 1e-4f) { _weather.SetWind(0f, _origDir); _violations++; }
+        if (SpeedTest.DiagnosticWaves) return;    // -speedopt waves: the speed legs are sailed in the sea on purpose
         if (!_hull.flatWater) { _hull.flatWater = true; _violations++; }
         if (_sea != null && !_sea.forceFlatSea) { _sea.forceFlatSea = true; _violations++; }
     }

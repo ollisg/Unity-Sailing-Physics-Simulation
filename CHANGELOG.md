@@ -2,6 +2,11 @@
 
 Modelling and benchmark changes, in the order they were made. Repository housekeeping is listed at the end.
 
+## 2026-12-17 (night, last+7) Speed test: diagnostic `-speedopt waves,tank`
+
+- No model change. The speed legs can be sailed in waves or with the Tank hull model (headless argument). Result: the flat water is not why the 120° reach is 21 % under Binns (6.45 kn in waves),
+  and the Tank hull closes about a third of the 12 kn upwind gap (4.90 to 4.99 kn); `results-log.md` has the table and the predictions made before. Graded outputs not changed (restored).
+
 ## 2026-12-17 (night, last+6) Benchmark change: one 5 % limit for every derivative check
 
 - **Benchmark change (the author's rule, applied after the runs of the same day).** Each derivative check had a hand-set limit (3 to 15 %, an absolute number, a study's

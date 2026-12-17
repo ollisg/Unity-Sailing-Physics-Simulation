@@ -112,6 +112,8 @@ public class SpeedTest : MonoBehaviour
         new Leg { wind = 18f, twa = 120f, newWind = true },
     };
 
+    GerstnerWaveController _sea;   // only with -speedopt waves
+    public static bool DiagnosticWaves;   // read by the suite's environment guard
     HullBuoyancy _hull; Rigidbody _rb; BoomRig _rig; SailCloth _cloth; SailorPose _sailor; FoilForces _foils; Windage _windage;
     WeatherController _weather; HullHydrodynamics _hydro;
     readonly StringBuilder _rep = new StringBuilder();
@@ -256,6 +258,14 @@ public class SpeedTest : MonoBehaviour
         _hydro = GetComponent<HullHydrodynamics>(); _windage = GetComponent<Windage>();
         _dir = ProjectPaths.Results;
         Directory.CreateDirectory(_dir);
+        // diagnostic player argument for comparing switches on the graded legs (2026-12-17): -speedopt waves,tank
+        //   waves: the legs sailed in the sea the wind builds (Binns's boats had waves); tank: hull model Tank instead of General
+        string speedOpt = "," + (ProjectPaths.Argument("-speedopt") ?? "") + ",";
+        bool optWaves = speedOpt.Contains(",waves,");
+        DiagnosticWaves = optWaves;
+        _sea = optWaves ? FindFirstObjectByType<GerstnerWaveController>() : null;
+        if (optWaves && _sea != null) { _hull.flatWater = false; _sea.forceFlatSea = false; }
+        if (speedOpt.Contains(",tank,")) _hull.hullModel = HullModel.Tank;
         Passed = Total = 0; _gradeSum = 0f; Book.Clear(); Summary = ""; _rep.Clear();
         LoadReference();
         if (_rig == null || _cloth == null || _foils == null || _sailor == null || _ref.Count == 0)
@@ -271,7 +281,7 @@ public class SpeedTest : MonoBehaviour
         var alt = new StringBuilder();
         alt.AppendLine("SPEED VARIANTS  " + System.DateTime.Now.ToString("yyyy-MM-dd HH:mm") + "   (diagnostic, nothing is graded)");
         alt.AppendLine($"   flat water, all-up mass {_rb.mass:F0} kg; the speed test's automatic sailor, with one thing changed at a time");
-        Line("SPEED TEST  " + System.DateTime.Now.ToString("yyyy-MM-dd HH:mm"));
+        Line("SPEED TEST  " + System.DateTime.Now.ToString("yyyy-MM-dd HH:mm") + (speedOpt.Length > 2 ? $"   DIAGNOSTIC -speedopt {speedOpt.Trim(',')}: hull {_hull.hullModel}, {(_sea != null ? "in waves" : "flat water")}" : ""));
         Line($"   flat water, all-up mass {_rb.mass:F0} kg, wind drag on hull, mast and sailor {(_windage != null && _windage.apply ? "on" : "off")}, wind the same at every height, " +
              $"sail force from {(_rig.wing.useWingModel ? "the wing model" : "the cloth (earlier model)")}");
         Line($"   automatic sailor: holds the course over the ground, hikes, sheets for most drive; to hold {heelLimit:F0}° of heel flattens, twists, then eases the sheet; " +
@@ -316,6 +326,7 @@ public class SpeedTest : MonoBehaviour
                 Vector3 now = Flat(_hull.HullForward).normalized;
                 from = Quaternion.AngleAxis(leg.twa, Vector3.up) * now;
                 _weather.SetWind(tws, Mathf.Atan2(-from.z, -from.x) * Mathf.Rad2Deg);
+                if (_sea != null) _sea.SnapToWeather();   // -speedopt waves: the sea of this wind at once
             }
             Vector3 course = Quaternion.AngleAxis(-leg.twa, Vector3.up) * from;      // wind on the starboard side
             if (newWind)
