@@ -2121,3 +2121,18 @@ Derivative checks within 5 %: flat 8/13 (73.5 %), waves 8/13 (74.6 %), Tank hull
 **What is left.** 12 kn upwind: the boat heels 7.7 to 8.7° and holds its flat at 0.72, so the test sailor's 8° heel limit is the next suspect (a choice, not physics). The 120° reach: not the hull (Tank changes it by 0.6 %), not
 the flat water; the sail test's ORC drive coefficient at 120° is 12 % low (1.09 against 1.24, tuned-to check), which is the same direction and about the size of the gap in speed terms. 90° too fast: neither variant moves it (8.12 to 8.37).
 Not run: the other speed variants, and no sail change made.
+
+## 2026-12-17: the test sailor's heel limit and the sail plate at 120°, predictions written before running
+
+Two more variants of the graded speed legs (`-speedopt heel=N` and `-speedopt plate=K`, flat water, General hull, one run each).
+
+**Why these two.** (a) 12 kn upwind: the boat heels 8.7° with the sail's flat at 0.72; the test sailor's heel limit is 8° (`SpeedTest.heelLimit`, chosen 2026-12-07 for the dinghy, not a measurement).
+(b) 120° and 90°: the sail is mostly the separated-flow plate there, fitted to the ILCA tunnel in newtons (7.06 m² triangle) while the attached wing is fitted to the ORC table on the cloth area (8.35 m²),
+`sail-model.md` records the two sources disagreeing by about 12 % at 120°. So the sail has two areas inside one model.
+
+**Predictions.**
+- `heel=12` (limit 8 to 12°): 12 kn 45° rises to 5.05 to 5.25 kn (was 4.90; Day 5.25); 15 kn 45° **overshoots**, 5.45 to 5.75 kn (was 5.29, Day 5.25: today within 1 %, so this leg would leave its limit);
+  9 kn 45° unchanged within 0.05 kn (heel 5° is under the limit); leeway upwind +0.3 to +0.8°. Net checks within 5 %: no better than now (the 12 kn gain is paid for by the 15 kn leg).
+  `heel=10` lies between.
+- `plate=1.15` (plate force × 1.15, about what the ORC table asks at 120°): 12 kn 120° rises to 6.5 to 6.8 kn (was 6.36; Binns 8.20, so still 17 to 21 % under), 12 kn 90° rises to 8.4 to 8.8 kn (**worse**, was +14 % over Binns),
+  15 kn 120° +0.2 to +0.5 kn, upwind legs move by under 0.05 kn (the plate is a small part of the force there). So scaling the plate to the ORC table cannot be the fix of the reaches: it helps one and hurts the other.
