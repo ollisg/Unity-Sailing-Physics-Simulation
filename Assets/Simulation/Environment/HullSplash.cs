@@ -16,6 +16,10 @@ using UnityEngine.Rendering;
 ///   way    = out from the hull and up at 25 to 65 degrees, with half the boat's own velocity (chosen)
 /// with a few soft puffs of mist, and a patch of foam left on the water. All sizes are chosen by eye and grow with the
 /// boat's length.
+///
+/// A second trigger (2026-12-17, the author's request): a wet patch whose vertical velocity against the water turns from
+/// going down to going up has just stopped a plunge, so it throws a burst there, sized by the fastest it went down since
+/// the plunge began (Turn Speed and above). That is the moment a bow stops in a wave and the bottom slams.
 /// </summary>
 public class HullSplash : MonoBehaviour, GerstnerWaveController.IFoamEmitter
 {
@@ -34,10 +38,16 @@ public class HullSplash : MonoBehaviour, GerstnerWaveController.IFoamEmitter
     [Tooltip("Air drag on the drops (Unity's particle drag, scaled by speed). Low: water leaves a hull in clumps that fly " +
              "further than single small drops (chosen).")]
     [Min(0f)] public float drag = 0.08f;
-    [Tooltip("Foam laid per second on the water at an impact (0 = none).")]
-    [Min(0f)] public float foamStrength = 7f;
+    [Tooltip("A wet patch of hull that stops going down against the water and starts going up throws a splash if it went " +
+             "down at least this fast (m/s, chosen; low, so nearly every plunge ends in one). 0 = turn off this trigger.")]
+    [Min(0f)] public float turnSpeed = 0.12f;
+    [Tooltip("Foam laid per second on the water at the hardest impacts; softer ones lay less and smaller patches (0 = none). 7 for every impact until 2026-12-17: the author found the foam too much.")]
+    [Min(0f)] public float foamStrength = 5f;
     [Tooltip("Most drops in the air at once.")]
     [Min(10)] public int maxDrops = 8000;
+
+    /// <summary>Diagnostics: bursts thrown at the bottom of a plunge and at a dry patch reaching the water; plunges ended in the water (also those too slow for a burst).</summary>
+    public int turnBursts, entryBursts, turnsSeen;
 
     const int Stations = 16;
     const float DryMargin = 0.03f;      // a patch counts as dry again this far out of the water (m)
@@ -49,7 +59,7 @@ public class HullSplash : MonoBehaviour, GerstnerWaveController.IFoamEmitter
         public Vector3 centre, normal;  // root-local
         public float area, x, up, side, lateral, halfBeam;
         public bool wet;
-        public float wait;
+        public float wait, turnWait, dive;   // dive: the fastest down against the water in this plunge (m/s)
     }
 
     struct Foam { public Vector4 stamp; public float until; }
@@ -176,27 +186,45 @@ public class HullSplash : MonoBehaviour, GerstnerWaveController.IFoamEmitter
         float dt = Time.fixedDeltaTime;
         foreach (var p in _patches)
         {
-            p.wait -= dt;
+            p.wait -= dt; p.turnWait -= dt;
             Vector3 at = transform.TransformPoint(p.centre);
             float h = _waves.SampleWater(at, out Vector3 waterV);
             float depth = h - at.y;
             bool was = p.wet;
             if (depth >= 0f) p.wet = true;
             else if (depth < -DryMargin) p.wet = false;
-            if (!_primed || was || !p.wet || p.wait > 0f) continue;
-
             Vector3 n = transform.TransformDirection(p.normal);
+
+            // the bottom of a plunge: going down, then going up, in the water
+            if (p.wet && turnSpeed > 0f)
+            {
+                float vy = (_rb.GetPointVelocity(at) - waterV).y;
+                if (vy < 0f) p.dive = Mathf.Max(p.dive, -vy);
+                else if (p.dive > 0f)
+                {
+                    float dive = p.dive;
+                    p.dive = 0f;
+                    if (_primed && dive >= 0.05f) turnsSeen++;
+                    if (_primed && dive >= turnSpeed && p.turnWait <= 0f)
+                    {
+                        p.turnWait = Again; turnBursts++;
+                        Burst(p, fwdL, sideL, upL, n, dive, Mathf.Min(dive - turnSpeed, 5f), h, waterV, hullRun);
+                    }
+                }
+            }
+            else p.dive = 0f;
+
+            if (!_primed || was || !p.wet || p.wait > 0f) continue;
             float entry = Vector3.Dot(_rb.GetPointVelocity(at) - waterV, n);
             if (entry <= minEntrySpeed) continue;
-            p.wait = Again;
-            Burst(p, fwdL, sideL, upL, n, entry, h, waterV, hullRun);
+            p.wait = Again; entryBursts++;
+            Burst(p, fwdL, sideL, upL, n, entry, Mathf.Min(entry - minEntrySpeed, 5f), h, waterV, hullRun);
         }
         _primed = true;
     }
 
-    void Burst(Patch p, Vector3 fwdL, Vector3 sideL, Vector3 upL, Vector3 n, float entry, float water, Vector3 waterV, Vector3 hullRun)
+    void Burst(Patch p, Vector3 fwdL, Vector3 sideL, Vector3 upL, Vector3 n, float entry, float excess, float water, Vector3 waterV, Vector3 hullRun)
     {
-        float excess = Mathf.Min(entry - minEntrySpeed, 5f);
         int count = Mathf.Min(Mathf.RoundToInt(dropsPerArea * p.area * (excess + 0.15f)), 500);   // + 0.15: a slow entry still throws a few
         if (count <= 0) return;
 
@@ -234,10 +262,13 @@ public class HullSplash : MonoBehaviour, GerstnerWaveController.IFoamEmitter
             ep.rotation = Rnd(0f, 360f);
             _mist.Emit(ep, 1);
         }
-        if (foamStrength > 0f && _foam.Count < 64)
+        // foam in proportion to how hard the hit was: a slow entry or a gentle turn leaves a small, faint patch, a slam a big one
+        // (before 2026-12-17 every burst laid the same full-strength patch, 0.6 m or more, which piled up into a white band)
+        float hard = Mathf.Clamp01(excess / 1.2f);
+        if (foamStrength > 0f && hard > 0.05f && _foam.Count < 64)
         {
             Vector3 at = edge + away * (0.3f * _scale);
-            _foam.Add(new Foam { stamp = new Vector4(at.x, at.z, (0.6f + 0.25f * excess) * _scale, foamStrength), until = Time.time + FoamTime });
+            _foam.Add(new Foam { stamp = new Vector4(at.x, at.z, (0.3f + 0.3f * Mathf.Min(excess, 3f)) * _scale, foamStrength * hard), until = Time.time + FoamTime });
         }
     }
 

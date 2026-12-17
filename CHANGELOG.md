@@ -2,6 +2,19 @@
 
 Modelling and benchmark changes, in the order they were made. Repository housekeeping is listed at the end.
 
+## 2026-12-17 (night, last+10) Less foam, and splashes at the bottom of every plunge (picture only)
+
+- **Foam, the author's request ("just too much").** All chosen by eye: `HullWake` has a new `Wake Foam` (0.55) that scales the stern and beam edge lines, the foam drifting out from them and the specks in the middle (it was 1);
+  those lines are also patchier (clump threshold 0.55 -> 0.8); `Contact Gain` 0.85 -> 0.65. `HullSplash`: the impact foam now scales with how hard the hit was (before, every burst laid the same
+  7-strength, 0.6 m or larger patch, so a slow entry foamed as much as a slam): size 0.3 + 0.3 per m/s over the threshold, strength `Foam Strength` (7 -> 5) times min(1, excess / 1.2). A burst with
+  excess under 0.06 m/s lays none. The sea's own whitecaps (water material) were not touched.
+- **Splash trigger** (`HullSplash`, new `Turn Speed` 0.12 m/s): a wet patch of hull whose vertical velocity against the water turns from going down to going up throws a burst, sized by the fastest it
+  went down in that plunge; the old trigger (a dry patch reaching the water) is kept. Counters on the component (`Turns Seen`, `Turn Bursts`, `Entry Bursts`): in about a minute of free sail at 2 to 4 kn
+  in 7.9 kn of wind, 1230 of 1502 plunges ended in a splash (82 %; the rest were slower than Turn Speed or inside the 0.3 s wait of that patch) and 181 bursts came from the old trigger.
+- Seen in Play (free sail, open water, 1.9 to 3.9 kn): two clean foam lines off the stern and small flecks, where an earlier run of the same night showed a solid white band behind the stern; that band
+  was not traced to one emitter (it stayed with Foam Amount and Contact Foam at 0 in the Inspector, so it was the splash or spray foam), and I did not see it again after the splash foam was scaled.
+  The tests do not draw: no grade changed, none repeated.
+
 ## 2026-12-17 (night, last+9) Hand sailing: the auto-sailor reacts slowly at low boat speed
 
 - No model change, hand sailing only (Boat Controls, H). New `Slow Reaction` (0.1), `Slow Speed` (0.5 kn) and `Full Speed` (3 kn): below Slow Speed the auto-sailor keeps a tenth of its normal reaction,
