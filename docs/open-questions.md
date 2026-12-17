@@ -29,6 +29,10 @@ Findings behind each item are in [`results-log.md`](results-log.md); model chang
 
 ## The General hull on other hulls
 
+- **Four dinghy-like hulls** (2026-12-17, `results-log.md`, graded 3 of 13 within limits chosen beforehand): bow up 1.7 to 2.1° too early on
+  hulls 26, 24, 28 at Fn 0.45 to 0.75 (so it is the model, not the ILCA's reference), force +14 to +51 % at the hump on the deeper hulls,
+  heeled 20° +19 to +65 %, within limits above Fn 0.76. Next: find what makes the bow rise early (sinkage and trim columns of the tow
+  tables), then rerun `tools/run_headless.sh DelftSeries`; keel-and-rudder runs on these hulls are not done.
 - DSYHS Sysser 1 towed (2026-12-10, `results-log.md`): Michell's wave-making 1.3 to 5 times the tank's residuary
   resistance, hump at Fn 0.35 to 0.45 instead of 0.45 to 0.55, bow up early, too little sinkage past the hump. The
   Laser shows the same (+11 to 16 % at its hump while sailing). Full size (10 m, 2026-12-10): the same, +18 to +175 %. Unchecked: the heeled 20° run, other series hulls,

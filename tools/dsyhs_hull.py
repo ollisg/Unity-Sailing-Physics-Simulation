@@ -25,9 +25,22 @@ def cosine(n):
 
 
 def build(surf):
-    us = [surf.u0 + a * (surf.u1 - surf.u0) for a in cosine(ROUND)]
-    vs = [surf.v0 + b * (surf.v1 - surf.v0) for b in cosine(ALONG)]
-    grid = [[surf.at(u, v) for u in us] for v in vs]           # grid[along][round]: round 0 = sheer, ROUND = centreline
+    # Which surface parameter runs along the hull differs by hull (v on Sysser 1, 24, 26; u on 28 and 33, found 2026-12-17: the
+    # transom and deck came out missing there). Take the one that changes x more, then order the grid bow to transom (x rising)
+    # with round 0 at the sheer (the largest |y|) and the last at the centreline.
+    a = surf.at(surf.u0, surf.v0)
+    along_is_v = abs(surf.at(surf.u0, surf.v1)[0] - a[0]) >= abs(surf.at(surf.u1, surf.v0)[0] - a[0])
+    if along_is_v:
+        us = [surf.u0 + t * (surf.u1 - surf.u0) for t in cosine(ROUND)]
+        vs = [surf.v0 + t * (surf.v1 - surf.v0) for t in cosine(ALONG)]
+        grid = [[surf.at(u, v) for u in us] for v in vs]       # grid[along][round]
+    else:
+        us = [surf.u0 + t * (surf.u1 - surf.u0) for t in cosine(ALONG)]
+        vs = [surf.v0 + t * (surf.v1 - surf.v0) for t in cosine(ROUND)]
+        grid = [[surf.at(u, v) for v in vs] for u in us]
+    mid = grid[len(grid) // 2]
+    if abs(mid[0][1]) < abs(mid[-1][1]): grid = [list(reversed(r)) for r in grid]      # round 0 = sheer
+    if grid[0][-1][0] > grid[-1][-1][0]: grid = list(reversed(grid))                    # x rising along the grid
     return grid
 
 

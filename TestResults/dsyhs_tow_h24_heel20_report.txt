@@ -1,0 +1,15 @@
+DSYHS TOW  2026-12-17 11:20
+   Sysser 24 bare hull, model scale: Lwl 2 m, 24.58 kg in sea water (0.024 m³), held heeled 20° (roll spring and damper), free to heave and pitch.
+   Mesh 1511 triangles; hull model General, buoyancy Plane; floating trim 0.00° (bow up +).
+   Reference: TU Delft towing tank (DSYHS, CC0), fresh water converted to sea water with ITTC 1957 friction.
+   Independent: nothing in the sim was fitted to this hull. Tank sinkage read as negative = down (matches the sim at low speed; results-log.md).
+   V m/s  reached  Fn     tow N    tank N    diff    friction  wave   cross   sink mm  tank   trim°   tank°
+   0.443  0.443  0.100     0.37     0.30    24.4 %    0.32    0.02    0.00   -16.4   -19.7   -0.76   -1.05   yaw ≤ 0.3°
+   0.664  0.664  0.150     0.79     0.74     6.9 %    0.67    0.07    0.00   -16.0   -19.6   -0.78   -1.12   yaw ≤ 0.3°
+   0.886  0.886  0.200     1.47     1.35     9.3 %    1.13    0.23    0.00   -15.3   -18.2   -0.77   -1.08   yaw ≤ 0.3°
+   1.109  1.109  0.250     2.49     2.22    11.8 %    1.71    0.58    0.00   -14.1   -17.6   -0.73   -1.19   yaw ≤ 0.3°
+   1.330  1.330  0.300     3.95     3.38    16.9 %    2.42    1.23    0.00   -12.3   -15.5   -0.65   -1.14   yaw ≤ 0.3°
+   1.549  1.548  0.350     6.64     5.36    24.0 %    3.31    3.07    0.00    -9.4   -13.0   -0.32   -1.08   yaw ≤ 0.3°
+   1.769  1.768  0.399    11.24     9.22    21.9 %    4.63    8.02    0.00    -4.3    -9.8    0.94   -0.80   yaw ≤ 0.3°
+   1.990  1.990  0.449    14.52    15.08    -3.7 %    5.99   12.51   -0.05    -3.9    -7.2    2.28   -0.10   yaw ≤ 0.4°
+   2.219  2.219  0.501    17.60    20.75   -15.2 %    7.27   15.42   -0.16    -7.4    -6.3    3.20    0.63   yaw ≤ 0.5°

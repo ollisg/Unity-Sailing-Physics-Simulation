@@ -21,6 +21,8 @@ public enum BoatTest
     DelftTowModelScale = 101,
     /// <summary>Tows the boat's prefab at its size with the series' standard keel and rudder, upright and heeled at leeway.</summary>
     DelftTowAppended = 102,
+    /// <summary>Bare tows of dinghy-like Delft series hulls (26, 33, 24, 28) at model scale, graded against the tank: an independent check of the General hull model (DsyhsTowTest.LaunchSeries); whatever the boat.</summary>
+    DelftSeries = 103,
     /// <summary>Ungraded speed legs for a keel yacht, sailed by an automatic helm (YachtTest).</summary>
     YachtSpeed = 110,
     /// <summary>Ungraded turning runs for a keel yacht: rudder put over from a steady beam reach (YachtTest).</summary>

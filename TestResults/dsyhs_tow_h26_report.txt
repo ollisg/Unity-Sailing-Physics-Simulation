@@ -1,0 +1,20 @@
+DSYHS TOW  2026-12-17 11:19
+   Sysser 26 bare hull, model scale: Lwl 2 m, 16.20 kg in sea water (0.0158 m³), upright, free to heave and pitch.
+   Mesh 1511 triangles; hull model General, buoyancy Plane; floating trim 0.68° (bow up +).
+   Reference: TU Delft towing tank (DSYHS, CC0), fresh water converted to sea water with ITTC 1957 friction.
+   Independent: nothing in the sim was fitted to this hull. Tank sinkage read as negative = down (matches the sim at low speed; results-log.md).
+   V m/s  reached  Fn     tow N    tank N    diff    friction  wave   cross   sink mm  tank   trim°   tank°
+   0.442  0.442  0.100     0.35     0.33     5.5 %    0.35    0.01    0.00     0.2     0.0   -0.02    0.00   yaw ≤ 0.0°
+   0.664  0.664  0.150     0.73     0.78    -7.1 %    0.73    0.03    0.00     0.5     0.0   -0.03    0.03   yaw ≤ 0.0°
+   0.885  0.885  0.200     1.26     1.41   -10.7 %    1.23    0.10    0.00     0.9     0.0   -0.05    0.04   yaw ≤ 0.0°
+   1.107  1.107  0.250     1.97     2.23   -11.5 %    1.86    0.24    0.00     1.7    -0.1   -0.05   -0.07   yaw ≤ 0.0°
+   1.328  1.328  0.300     2.92     3.25   -10.4 %    2.61    0.52    0.00     2.9    -0.2   -0.01   -0.14   yaw ≤ 0.0°
+   1.550  1.550  0.350     4.43     4.60    -3.7 %    3.52    1.41    0.00     5.1    -0.2    0.23   -0.19   yaw ≤ 0.0°
+   1.771  1.771  0.400     6.72     6.71     0.1 %    4.63    3.68   -0.02     8.9    -0.1    1.04   -0.12   yaw ≤ 0.0°
+   1.993  1.993  0.450     8.71     9.69   -10.1 %    5.76    5.75   -0.07    10.2     0.3    1.93    0.28   yaw ≤ 0.0°
+   2.214  2.214  0.500    10.71    12.46   -14.1 %    6.85    7.07   -0.15     9.0     0.7    2.57    0.74   yaw ≤ 0.0°
+   2.436  2.436  0.550    13.09    15.12   -13.5 %    7.92    8.04   -0.25     6.4     1.0    2.98    0.96   yaw ≤ 0.0°
+   2.657  2.657  0.600    15.52    17.67   -12.1 %    9.01    8.83   -0.37     3.6     1.3    3.30    1.26   yaw ≤ 0.0°
+   2.879  2.879  0.650    18.16    20.08    -9.5 %   10.15    9.57   -0.47     0.9     1.6    3.45    1.56   yaw ≤ 0.0°
+   3.100  3.100  0.700    20.89    22.56    -7.4 %   11.33   10.30   -0.53    -1.3     1.7    3.39    1.70   yaw ≤ 0.0°
+   3.322  3.322  0.750    23.59    24.94    -5.4 %   12.60   11.03   -0.56    -3.1     1.7    3.26    1.70   yaw ≤ 0.0°

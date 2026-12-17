@@ -49,6 +49,12 @@ One rule for every check (`Assets/Simulation/Tests/TestGrade.cs`):
 - Hydrostatics and tunnel grades can be compared only from 2026-12-03 19:04 on (the rule changed then).
 - **Most checks are calibration**: the models were built or fitted from the same data. A grade says how much of a
   hand-chosen limit is used, not that the model is validated.
+- **What a grade rests on (2026-12-17).** The suite report now ends with three lines: CALIBRATION (hydrostatics, sail
+  aerodynamics, hydrodynamics towing, speed against Day's prediction: a regression guard, it says nothing broke),
+  STUDY-BASED (the tack comparison: nothing fitted to it, but it moves about 30 points with the test sailor) and
+  INDEPENDENT (the Delft series tow below: hulls the model was not built from). Read them separately: a falling
+  calibration grade means a change broke something; the independent grade is the one that says how far the physics
+  can be trusted on a boat with no tank data.
 
 ## Environments (enforced and reported every run)
 
@@ -68,7 +74,7 @@ the water or the sail alone. The wind is the same at every height everywhere (si
 
 `Assets/Resources/SimulationSettings.asset` > **Hull Model**: General (default since 2026-12-08; forces from the hull mesh,
 `hydrodynamics.md` section 7) or Tank (the Laser's tank data, the baseline until then). Write `hullModel: 0` there, or set
-it in the Inspector, before Play to run the tank model; put it back afterwards. Reports do not yet say which model ran: name archived outputs after it.
+it in the Inspector, before Play to run the tank model; put it back afterwards. The suite report's header says which model ran (since 2026-12-17); older outputs do not: name archived outputs after it.
 
 ## The automatic sailor
 
@@ -125,6 +131,23 @@ same state (boom on the centreline, cloth at rest), because a luffing sail has m
 - **Compare Old Model** on `HydroTest` adds the earlier model's tows and towed waves (`hydro_waves.csv`).
 
 The model: [`hydrodynamics.md`](hydrodynamics.md).
+
+### Delft series tow (`DsyhsTowTest.LaunchSeries`, independent, graded; 2026-12-17)
+
+Bare tows of dinghy-like hulls of the Delft Systematic Yacht Hull Series at model scale (2 m waterline), upright, free to
+heave and pitch, yaw and sway held, flat water, at the tank's speeds; the sim's General hull model sees the mesh and the
+volume only. Hulls 26 (B/T 12.9), 33 (10.9), 24 (11.0, tank runs to Fn 1.15) and 28 (6.8, to Fn 1.10) are the nearest
+to the ILCA (slenderness Lwl / volume^(1/3) about 7, B/T about 12); the parent hull 1 (deep and beamy) is towed last
+and shown, not graded. Checks per graded hull: tow force within 15 % and trim within 0.5° of the tank over Fn 0.25 to
+0.76 (the sailing range), and for 24 and 28 the force again above Fn 0.76 (the planing end the ILCA's own tow check does
+not reach independently). **The limits were fixed before the first run.** Meshes: `tools/dsyhs_hull.py` from the IGES
+surfaces (volume within 1 to 3 % of the hydrostatics, waterline beam within 5 %); reference CSVs `ReferenceData/dsyhs_sysserNN_bare_hull.csv`
+(`tools/dsyhs_reference.py`; each has a `# spec:` line with the hull's size, LCB and the tank's towing-point height, which
+differs by hull). Hulls 24, 28 and 33 (and 1, shown) also have the tank's runs **held heeled 20°** (the only heel the tank used): the
+tow adds a stiff roll spring and checks tow force within 15 % over Fn 0.25 to 0.55 (that limit also fixed before its first run;
+hull 26 has no heeled data). Start: start menu (ILCA 7 or Delft Sysser 1 > Tests), `Tools > Boat > Tests > Tow Delft series`, headless
+`tools/run_headless.sh DelftSeries`, or `7` in `TestResults/run_dsyhs.flag`. Output `dsyhs_series_report.txt`, `dsyhs_series.csv`,
+`dsyhs_series_history.csv` and one `dsyhs_tow_hNN_*` pair per hull.
 
 ### Speed test (`SpeedTest`, flag 6)
 

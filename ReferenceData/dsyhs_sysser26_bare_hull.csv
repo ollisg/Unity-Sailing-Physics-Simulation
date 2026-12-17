@@ -1,0 +1,21 @@
+# Delft Systematic Yacht Hull Series, Sysser 26, bare hull (no keel or rudder), model scale.
+# Source: TU Delft, 4TU.ResearchData: measurements doi 10.4121/21501402, hydrostatics doi 10.4121/21501375 (CC0).
+# Hull at rest: Lwl 2.0 m, wetted area 0.68652 m2, displaced volume 0.0158 m3 (canoe body).
+# spec: lwl=2.0,bwl=0.5008,volume=0.0158,lcb=-0.041,wetted=0.68652,draft=0.0388,towheight=0.254   (read by DsyhsTowTest; lcb from mid waterline, + forward)
+# Measured: V, Rt (towed, free to heave and pitch), sinkage z (+down, mm), pitch theta (+bow down, deg).
+# Converted to sea water (1025 kg/m3, nu 1.19e-6) with ITTC 1957 friction, no form factor: tools/dsyhs_reference.py.
+condition,heel_deg,V_m_s,Fn,water_C,Rt_tank_N,z_tank_mm_down,theta_tank_deg_bow_down,Rf_fresh_N,Rr_N,Rt_sea_N
+upright,0,0.442,0.100,19,0.3129,0.002,0.0020,0.3245,-0.0116,0.3321
+upright,0,0.664,0.150,19,0.7416,-0.030,-0.0250,0.6707,0.0709,0.7829
+upright,0,0.885,0.200,19,1.3434,-0.030,-0.0434,1.1223,0.2211,1.4141
+upright,0,1.107,0.250,19,2.1208,0.060,0.0683,1.6781,0.4428,2.2283
+upright,0,1.328,0.300,19,3.1014,0.150,0.1449,2.3292,0.7722,3.2535
+upright,0,1.550,0.350,19,4.3906,0.199,0.1932,3.0786,1.3120,4.5979
+upright,0,1.771,0.400,19,6.4221,0.099,0.1244,3.9172,2.5049,6.7063
+upright,0,1.993,0.450,19,9.3000,-0.278,-0.2779,4.8506,4.4495,9.6859
+upright,0,2.214,0.500,19,11.9803,-0.704,-0.7354,5.8685,6.1118,12.4647
+upright,0,2.436,0.550,19,14.5400,-0.978,-0.9572,6.9789,7.5611,15.1220
+upright,0,2.657,0.600,19,16.9871,-1.268,-1.2648,8.1702,8.8169,17.6656
+upright,0,2.879,0.650,19,19.3026,-1.550,-1.5585,9.4523,9.8503,20.0763
+upright,0,3.100,0.700,19,21.6876,-1.693,-1.7000,10.8124,10.8752,22.5603
+upright,0,3.322,0.750,19,23.9738,-1.705,-1.7036,12.2618,11.7120,24.9449

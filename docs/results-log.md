@@ -5,6 +5,35 @@ headings). How each test works is in [`test-suite.md`](test-suite.md); the curre
 changes are in [`../CHANGELOG.md`](../CHANGELOG.md). Newest entries are not always last: each section keeps the order
 it had. File names are the ones of the time (outputs were in `BuoyancyTests/` until 2026-12-08, now `TestResults/`).
 
+## Delft series tow, four dinghy-like hulls the model was not built from (2026-12-17, headless)
+
+Limits fixed before the first run (tow force 15 %, trim 0.5° over Fn 0.25 to 0.76; heeled 20°: force 15 % over Fn 0.25 to 0.55).
+Grade 42.2 %, 3 of 13 checks within limit. The General hull model, ILCA scene, no force table on the towed hull. Sim minus tank:
+
+| Hull (B/T) | Tow force, worst in Fn 0.25 to 0.76 | Where | Trim, worst | Above Fn 0.76 | Heeled 20° force, worst |
+| --- | --- | --- | --- | --- | --- |
+| 26 (12.9) | 14.1 % (within) | low, -10 to -13 % at Fn 0.45 to 0.55 | 2.04° (bow up early, Fn 0.45 to 0.75) | no data | no data |
+| 33 (10.9) | 53.0 % | high, +29 to +51 % at Fn 0.25 to 0.45 | 1.07° | no data | 65.2 % (Fn 0.25 to 0.35) |
+| 24 (11.0) | 27.4 % | high at the hump, +18 % at Fn 0.35 | 2.07° | 11.3 % (within), low at Fn 1.15 | 24.0 % (hump) |
+| 28 (6.8) | 20.4 % | high at the hump, +14 % at Fn 0.35 | 1.97° | 10.8 % (within), low at Fn 1.05 | 19.1 % (hump) |
+| 1, parent (not graded) | 169.8 % | the hump | 1.81° | - | 158.2 % |
+
+Triage (model error, weak reference or test effect):
+- **Trim is a model error, not the ILCA's reference.** Three independent hulls (26, 24, 28) are 1.7 to 2.1° too far bow up
+  from Fn 0.45 to 0.75, the sim at 3.3° against the tank's 1.3° on hull 26 at Fn 0.6. The ILCA's own hydro check (worst 1.05° against 0.35°) is the same
+  behaviour. The tank's towing-point height is in each reference's spec line, so the tow geometry is the tank's. Cause not found.
+- **Force at the hump** is high on every deep hull (Michell's wave drag, known since 2026-12-10); hull 33 is the worst (+51 %), the hull with the most
+  aft LCB (-0.131 m). Hull 26, the shallow one, reads low past the hump (-10 to -13 %). Heeled it is the same shape, +19 to +24 % at the hump (65 % on 33).
+- **Above Fn 0.76** the force is within limit and low at the very top (-11 % at Fn 1.15, hull 24): where a planing correction would act.
+- The meshes are IGES-built canoe bodies (volume -1 to -4 %, waterline beam -1 to -5 %): a small part of a 15 % limit but not nothing;
+  its effect was not separated. Tank scatter is not given for these sheets, so the limit is a choice.
+- Nothing was changed in the model for this result; it is a baseline for the next change (`dsyhs_series_history.csv`).
+- Pitfall met: hulls 28 and 33 first failed to start (`HullBuoyancy: couldn't find the hull's bottom and deck`): their IGES surfaces run
+  along u not v, so `tools/dsyhs_hull.py` built no deck or transom. It now picks the along-hull parameter and orders the grid itself;
+  the meshes of 1, 24 and 26 did not change.
+
+Not repeated: speed, tack, tack comparison, sail aero beyond the suite. Run All (headless) gave the same grades as the baseline.
+
 ## SMS with its new rig, and the flapping cloth (2026-12-16, headless)
 
 Mean cloth speed relative to the boat (the `flap` column of the `-hand yes` report), worst of 30 runs: 44 x 18 cells
