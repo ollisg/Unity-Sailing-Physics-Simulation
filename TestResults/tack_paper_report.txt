@@ -1,4 +1,4 @@
-TACK COMPARISON with Semb et al. 2025  2026-12-17 12:40   (flat water, rudder 42° graded; the rest shown)
+TACK COMPARISON with Semb et al. 2025  2026-12-17 12:58   (flat water, rudder 42° graded; the rest shown)
    wind 17.9 kn, the same at every height, boat 167 kg, close-hauled 40° off the wind over ground, board down
    sail held flat 0.60, twist 0.19 (set before the tack; 1.00 and 0 = the sail as full as before)
    rudder to the case's angle at 60°/s and held; weight across at 1.8/s; rudder reversed if the boat goes backwards
@@ -35,6 +35,8 @@ FLAT WATER
       mean yaw moment then (+ helps the turn): rudder 32, centreboard 52, sail -12 N·m
       Clark 2014 (lake, 12.5 kn, 12 tacks; the course change is not given, the study's 40° is used):
         61 %  OUTSIDE LIMIT derivative [untouched] tack duration, rudder moving to the new course: 2.36 s  (study 5.75 ± 2.18)
+      bow ends 34.8° off the wind on the new tack; last more than 5° from that 5.6 s after the rudder moved
+        98 %                derivative [untouched] settling time, rudder moving to a steady heading (±5°): 5.60 s  (study 5.75 ± 2.18)
 
 IN THE WAVES OF THIS WIND
 
@@ -54,4 +56,4 @@ IN THE WAVES OF THIS WIND
       as the study measures it: entry 1.72 m/s, exit 1.35, mean 1.31, lowest 0.01;  course changed 98° (study 80 ± 7);  back to 80 % of entry speed 8.4 s into the window;  rudder before the tack 3.8° weather (0.8 to 7.1)
       speed last below 80 % of entry 9.8 s into the window (not graded; the window ends at 10 s)
 
-RESULT  grade 78.7 %, 4/6 within limit; 3/3 clean tacks on flat water, 2/2 in waves
+RESULT  grade 81.5 %, 5/7 within limit; 3/3 clean tacks on flat water, 2/2 in waves

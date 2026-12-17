@@ -2009,3 +2009,11 @@ Limits written and committed before the first run (`docs/evidence-ledger.md`, "O
 - Clark 2014: tack duration 2.36 s against 5.75 ± 2.18 s. Different definitions (sim: bow within 10° of the new course; Clark: steady
   heading, rudder back to centre), so part of the gap is the measure, not the physics.
 - The reaches are the sim's open question: 90° too fast and 120° too slow by a similar amount, the opposite order to the measurement.
+
+## 2026-12-17 Clark's settling time
+
+Definition and limit committed before coding (`ac05aa8`). ILCA 7, 12.5 kn, rudder 49°, 40° close-hauled, flat water: the bow settles
+within ±5° of its final angle (34.8° off the wind) 5.6 s after the rudder moves; Clark's 12 tacks: 5.75 ± 2.18 s. Within limit.
+Tolerance sensitivity (from `tack_paper_series.csv`): ±2° 6.5 s, ±3° 6.2 s, ±5° 5.7 s, ±8° 2.7 s. Within limit from 2 to 5°. The result
+includes the sailor's footing after the tack and one chosen rudder angle (his mean), so it tests the turn and recovery together, not a
+free prediction of how a sailor tacks.
