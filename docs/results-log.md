@@ -2017,3 +2017,26 @@ within ±5° of its final angle (34.8° off the wind) 5.6 s after the rudder mov
 Tolerance sensitivity (from `tack_paper_series.csv`): ±2° 6.5 s, ±3° 6.2 s, ±5° 5.7 s, ±8° 2.7 s. Within limit from 2 to 5°. The result
 includes the sailor's footing after the tack and one chosen rudder angle (his mean), so it tests the turn and recovery together, not a
 free prediction of how a sailor tacks.
+
+## 2026-12-17 Early bow-up in the General hull model: what was found (no fix yet)
+
+Question: why the General hull model (thin-ship theory) trims three Delft hulls 1.7 to 2.1° too far bow up from Fn 0.45 to 0.75. Nothing in the
+model changed; the Delft series baseline stays 42.2 % (3/13). Because I looked at hulls 24, 26, 28 and 33 for this, they are no longer a clean
+hold-out for any change tried against them; hulls 3, 23, 27 and 39 (IGES in `ResearchMaterial/dsyhs/igs`, B/T 5.3, 4.1, 2.5, 7.0) have not been
+run and would be.
+
+- **It is an overshoot as well as early.** Hull 26: trim peaks at 3.45° at Fn 0.65 against the tank's 1.7° (hulls 24 and 28 the same, 3.8 and 4.2°
+  against 2.3 and 2.5°), and at Fn 0.4 to 0.5 the sim is 1 to 2° ahead of the tank.
+- **The pitch moment is about 1.7 times too large.** The thin-ship table for hull 26 gives a bow-up moment of 62 N·m from 5 kn (Fn 0.58) up. The
+  hull's own pitch stiffness, from its waterline (second moment of area 0.136 m⁴, ρ g I = 24 N·m per degree, computed from the mesh), turns that into
+  2.6°; the tank's 1.56° needs about 37 N·m. The sim reaches 3.45°, so something beyond the table adds a little too (not found). It is the
+  free-surface (wave) part that does it: the rigid-wall part is −7 N·m.
+- **Trim feedback and dry transom make it worse, not better** (the existing switches, `-hullopt trimfeedback`, `-hullopt trimfeedback,drytransom`):
+  Delft series 9.3 % and 19.7 % (0/13 within limit both) against 42.2 %, trim worst 2.3 to 3.7° and tow force worst 60 to 130 %. The moment table
+  grows with bow-up trim, so the feedback is positive here (as found on the ILCA on 2026-12-08, where it was put down to the wet transom; the dry
+  transom did not cure it on these hulls either). Not kept.
+- **Not tried:** a scale on the moment (it would be a fit to these hulls, so no); a panel method in place of the thin-ship sources (`tools/panel_wave.py`
+  gives better wave drag offline on six Delft hulls; nothing for the moment yet; a large change); a viscous form factor (`formFactor`, 0 now; it would
+  lift the low-speed force, which is 5 to 11 % low on hulls 24, 26 and 28, not the trim).
+- The thin-ship assumption (beam small against length) fails here: B/L is 0.22 to 0.25 on these hulls (the ILCA 0.24). That is the likely root, with no
+  hull in the series thin enough to show the trend.
