@@ -2,6 +2,13 @@
 
 Modelling and benchmark changes, in the order they were made. Repository housekeeping is listed at the end.
 
+## 2026-12-17 (night, last+9) Hand sailing: the auto-sailor reacts slowly at low boat speed
+
+- No model change, hand sailing only (Boat Controls, H). New `Slow Reaction` (0.1), `Slow Speed` (0.5 kn) and `Full Speed` (3 kn): below Slow Speed the auto-sailor keeps a tenth of its normal reaction,
+  rising smoothly (smoothstep) to all of it at Full Speed. It scales how fast the sailor moves across and how fast the slow, built-up hike grows; the heel and roll-rate gains are unchanged, so where it
+  ends up is the same, only how soon. All three values are chosen (author's request, 2026-12-17), not measured. Set Slow Reaction to 1 for the old behaviour. The HUD shows `slow: N %` while it applies.
+- The tests use `AutoSailor`, not this code: no grade changed, no test repeated. Not compiled or tried in Play at the time of writing (the Editor was not focused).
+
 ## 2026-12-17 (night, last+8) Speed test: `-speedopt heel=N,plate=K`
 
 - No model change. Heel limit 10 and 12° leave 12 kn upwind at 4.88 to 4.90 kn (predicted a rise: wrong); sail plate × 1.15 gives +0.14 kn at 120° (6.36 to 6.50), × 1.5 6.86, × 2.0 7.46 (no jump; Binns 8.20).
