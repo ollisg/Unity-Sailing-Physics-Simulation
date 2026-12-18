@@ -77,6 +77,18 @@ public class BoatControls : MonoBehaviour
              "wind: the auto-sailor stays off the boom's side and crosses only when the boom does (a gybe). Dead downwind " +
              "the wind's side flips with every wobble of the heading, which made it cross back and forth.")]
     [Range(10f, 90f)] public float boomSideAngle = 30f;
+    [Tooltip("Roll tack (2026-12-18, chosen, as TackTest's sailor): when you head up fast into a tack (bow within 50° of the wind, " +
+             "turning towards it at Roll Turn Rate or more, sheet in) the auto-sailor stays out on the old side so the boat rolls " +
+             "to windward, coming in as the roll passes Roll Heel; once the bow is through the wind it crosses and hikes hard to " +
+             "bring the boat flat, which swings the rig through the air (up to 3 s). Off: it balances the boat all through.")]
+    public bool rollTack = true;
+    [Tooltip("Roll tack: windward heel (degrees) before head to wind at which the sailor starts coming in (full in at 10° more). Chosen.")]
+    [Range(0f, 30f)] public float rollHeel = 10f;
+    [Tooltip("Roll tack: turn rate towards the wind (degrees per second) that counts as starting a tack, with the rudder at Roll Rudder or more. Chosen.")]
+    [Range(2f, 30f)] public float rollTurnRate = 8f;
+    [Tooltip("Roll tack: rudder angle (degrees, either side) that counts as putting the helm over for a tack, so a wave that " +
+             "swings the bow up does not start one. Chosen.")]
+    [Range(5f, 35f)] public float rollRudder = 15f;
     [Tooltip("The auto-sailor never sits on the sail's side, whatever the heel asks: at low speed, hiking to leeward and " +
              "back rocked the boat (since 2026-12-16). The side is the boom's with the boom at least this far off the " +
              "centreline (degrees, chosen), else the wind's once it is clearly on one side; head to wind, either side.")]
@@ -196,6 +208,8 @@ public class BoatControls : MonoBehaviour
     float _windSide;   // which side the wind was last clearly on (+1 / -1, 0 = not known), for the auto-sailor's tack
     float _boomSide;   // which side the boom was last well out on (+1 = boat +X, -1, 0 = in), for its gybe
     bool _autoWas, _trimWas;
+    int _rollPhase;      // roll tack: 0 none, 1 heading up (weight held out), 2 flattening on the new tack
+    float _rollTime;     // seconds in the current roll phase
     Rigidbody _rb;
     HullHydrodynamics _hydro;
     FoilForces _foils;
@@ -212,7 +226,7 @@ public class BoatControls : MonoBehaviour
     }
 
     // a test run switches the controls off and moves the sailor itself: no leftover motion afterwards
-    void OnDisable() { if (rig != null) rig.pushToDeg = float.NaN; _hikeVelocity = 0f; _rudderRate = 0f; _rudderSide = 0f; _autoWas = false; _trimWas = false; _windSide = 0f; if (WeatherController.Instance != null) WeatherController.Instance.gustLevel = 0f; }
+    void OnDisable() { if (rig != null) rig.pushToDeg = float.NaN; _hikeVelocity = 0f; _rudderRate = 0f; _rudderSide = 0f; _autoWas = false; _trimWas = false; _windSide = 0f; _rollPhase = 0; if (WeatherController.Instance != null) WeatherController.Instance.gustLevel = 0f; }
 
     // Flat and Twist from one depowering effort, built up while the boat heels past depowerHeel and let off below it
     // (AutoSailor.Depower: flatten to 0.6, then twist to 0.19; the sheet part is left to you). The board by the true wind angle.
@@ -263,7 +277,8 @@ public class BoatControls : MonoBehaviour
         if (_buoy != null && _rb != null && dt > 0f)
         {
             // leeward side from the wind: fades out head to wind and dead downwind, and in a calm
-            float leeward = 0f;
+            float leeward = 0f, windwardHeel = 0f;
+            bool headingUp = false, crossed = false;
             var weather = WeatherController.Instance;
             if (weather != null && weather.windSpeed > 0.5f)
             {
@@ -277,8 +292,20 @@ public class BoatControls : MonoBehaviour
                 if (Mathf.Abs(side) > 0.1f && !BoomOut())
                 {
                     float now = Mathf.Sign(side);
-                    if (crossOnTack && _autoWas && _windSide != 0f && now != _windSide) _autoHikeSum = -_autoHikeSum;
+                    if (crossOnTack && _autoWas && _windSide != 0f && now != _windSide) { _autoHikeSum = -_autoHikeSum; crossed = true; }
                     _windSide = now;
+                }
+                // roll tack: is the bow heading up fast near the wind? (turn rate towards the side the wind is on)
+                Vector3 fFlat = Vector3.ProjectOnPlane(_buoy.HullForward, Vector3.up).normalized;
+                Vector3 windTo = Vector3.ProjectOnPlane(weather.WindVector, Vector3.up);
+                if (windTo.sqrMagnitude > 0.25f)
+                {
+                    Vector3 windFrom = -windTo.normalized;
+                    windwardHeel = -AutoSailor.LeewardHeel(_buoy.HullUp, fFlat, windFrom);
+                    float towards = Vector3.SignedAngle(fFlat, windFrom, Vector3.up);          // + : the wind is to the right of the bow
+                    float yawDeg = _rb.angularVelocity.y * Mathf.Rad2Deg;                      // + : turning right
+                    headingUp = Vector3.Dot(fFlat, windFrom) > Mathf.Cos(50f * Mathf.Deg2Rad) && Mathf.Sign(towards) * yawDeg > rollTurnRate && !BoomOut()
+                              && _foils != null && Mathf.Abs(_foils.rudderAngle) >= rollRudder;
                 }
             }
             // off the wind the boom says which side is which: a gybe (the boom crossing) moves the sailor across, and the
@@ -304,6 +331,28 @@ public class BoatControls : MonoBehaviour
                        : Mathf.Abs(leeward) >= 0.5f ? Mathf.Sign(leeward) : 0f;
             if (sail > 0f) { wanted = Mathf.Max(wanted, 0f); _autoHikeSum = Mathf.Max(_autoHikeSum, -quick); }
             else if (sail < 0f) { wanted = Mathf.Min(wanted, 0f); _autoHikeSum = Mathf.Min(_autoHikeSum, -quick); }
+            // roll tack: hold the weight out on the way up, then flatten hard on the new tack (the sail-side clamp above is
+            // overridden: the boat is rolled on purpose; the sailor moves at full speed, not the slow-boat speed)
+            if (rollTack)
+            {
+                _rollTime += dt;
+                if (_rollPhase == 0 && headingUp) { _rollPhase = 1; _rollTime = 0f; }
+                else if (_rollPhase == 1 && crossed) { _rollPhase = 2; _rollTime = 0f; }
+                else if (_rollPhase == 1 && (_rollTime > 6f || (!headingUp && _rollTime > 1f && windwardHeel < 2f))) _rollPhase = 0;   // gave up or bore away
+                else if (_rollPhase == 2 && (_rollTime > 3f || (_rollTime > 0.5f && Mathf.Abs(_buoy.HeelDeg) < 2f && Mathf.Abs(rollRate) < 5f))) _rollPhase = 0;
+                if (_rollPhase == 1)
+                {
+                    float balance = Mathf.Clamp(-0.03f * _buoy.HeelDeg - 0.01f * rollRate, -1f, 1f);
+                    wanted = Mathf.Lerp(_hike, balance, Mathf.Clamp01((windwardHeel - rollHeel) / 10f));
+                    react = 1f;
+                }
+                else if (_rollPhase == 2)
+                {
+                    wanted = Mathf.Clamp(-0.10f * _buoy.HeelDeg - 0.02f * rollRate, -1f, 1f);
+                    _autoHikeSum = Mathf.Clamp(wanted - quick, -1f, 1f);   // hand back to the normal hiking without a jump
+                    react = 1f;
+                }
+            }
             if (Mathf.Abs(wanted - _hike) > 0.01f) input = react * Mathf.Clamp(6f * (wanted - _hike), -1f, 1f);
         }
         _autoWas = true;

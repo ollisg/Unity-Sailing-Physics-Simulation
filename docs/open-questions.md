@@ -87,7 +87,7 @@ The grade moves with the test sailor's gains, sail trim and technique, so it gra
 - **Clark's settling time is now 4.98 s against 5.75 s**, outside the 5 % rule. With the roll tack the boat settles sooner than Clark's sailors did; his measure includes the rudder coming back.
 - **The roll is chosen, not measured:** the 10° windward roll limit and the flatten gain. The boat rolls up to 33° to the new leeward side mid-turn. No roll angle or rate from a real Laser tack is in the repo to check this against.
 - **Wind drag** and the centreboard each cost about 1 kn up to head to wind.
-- **The hand-sailing auto-sailor** (H / T) does not roll-tack.
+- **The hand-sailing auto-sailor** (H) roll-tacks since 2026-12-18. It was checked in two hand tacks in 7.9 kn only, not in a breeze.
 - **Dynamic stall on the foils:** its cap of 2 × peak lift is assumed. No dinghy data check it.
 - **The test's conditions.** The study gives neither the wind's height nor the sheet angle, so which conditions match its day is not known.
 - **Hand tacks at 16 kn can stick in irons.** What holds the boat at head to wind is the sail's moment. Backing the sail (J / L) gets out.
