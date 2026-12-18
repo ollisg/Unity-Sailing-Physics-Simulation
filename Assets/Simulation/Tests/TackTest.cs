@@ -99,6 +99,20 @@ public class TackTest : MonoBehaviour
     [Range(0f, 20f)] public float footDeg = 10f;
     [Tooltip("Off: no wind drag on hull, mast and sailor from the rudder moving until the new course (a diagnostic bracket).")]
     public bool windDragInTurn = true;
+    [Tooltip("Roll tack (2026-12-18, chosen technique, as coaches teach; no measured sizes): the sailor stays hiked on the old " +
+             "side until head to wind, so the boat rolls to windward as the sail empties, then crosses and hikes hard to bring the " +
+             "boat flat on the new tack, which swings the rig to windward through the air. On by default, chosen after seeing it: tack " +
+             "comparison 35.6 -> 53.0 %, the course over ground 69 to 91° instead of 78 to 130° (no more sideways slide), Clark's " +
+             "settling time 5.60 -> 4.98 s. Off: the sailor balances the boat on the way up and hikes only as the heel asks once " +
+             "across (the sailor before).")]
+    public bool rollTack = true;
+    [Tooltip("Roll tack: windward heel before head to wind at which the sailor starts coming in (full in at 10° more; chosen).")]
+    [Range(0f, 30f)] public float rollHeel = 10f;
+    [Tooltip("After the tack the sheet stays eased by Exit Ease, less as the speed comes back to the entry speed, as the foot " +
+             "does (2026-12-18, chosen). Off: the sheet goes straight back to the close-hauled angle at the new course, which at " +
+             "1 kn asks more side force than the board can give, so it stalls and the boat slides. Off by default: on its own it made " +
+             "the tack worse (35.6 -> 19.3 %; the eased sail lost more drive than the side force it saved).")]
+    public bool easeUntilSpeed = false;
 
     public string Stage { get; private set; } = "";
     public string Summary { get; private set; } = "";
@@ -186,6 +200,10 @@ public class TackTest : MonoBehaviour
         _oldRudder = _foils.rudderAngle; _oldSheet = _rig.sheetMaxAngle; _oldHike = _sailor.hike; _oldBoard = _foils.boardUp;
         _oldFlat = _rig.wing.flat; _oldTwist = _rig.wing.twist;
         _rig.wing.flat = sailFlat; _rig.wing.twist = sailTwist;
+        // diagnostic player argument (2026-12-18): -tackopt roll,ease,noroll,noease switches Roll Tack and Ease Until Speed for this run
+        string opt = "," + (ProjectPaths.Argument("-tackopt") ?? "") + ",";
+        if (opt.Contains(",roll,")) rollTack = true; if (opt.Contains(",noroll,")) rollTack = false;
+        if (opt.Contains(",ease,")) easeUntilSpeed = true; if (opt.Contains(",noease,")) easeUntilSpeed = false;
         _begun = true;
         _tHull = Tap<HelmTapAfterHull>(); _tFoils = Tap<HelmTapAfterFoils>(); _tWind = Tap<HelmTapAfterWindage>();
         _tHydro = Tap<HelmTapAfterHydro>(); _tAll = Tap<HelmTapAfterAll>();
@@ -193,6 +211,7 @@ public class TackTest : MonoBehaviour
         Line($"   sail held flat {sailFlat:F2}, twist {sailTwist:F2} (set before the tack; 1.00 and 0 = the sail as full as before)");
         Line($"   rudder to the case's angle at {rudderRate:F0}°/s and held; weight across at {hikeRate:F1}/s; rudder reversed if the boat goes backwards");
         Line($"   completed = bow reaches {CloseHauled - 10f:F0}° off the wind on the new tack within {tackTimeout:F0} s{(paper ? $" (seen {Lead:F2} s ahead by the turn rate)" : "")}");
+        Line($"   sailor: roll tack {(rollTack ? "on" : "off")}, sheet eased after the tack until the speed returns {(easeUntilSpeed ? "on" : "off")}");
         if (exitEase != 12f || !windDragInTurn) Line($"   VARIANT: sheet eased {exitEase:F0}° past the held angle after head to wind (12° normally){(windDragInTurn ? "" : "; no wind drag on hull, mast and sailor during the turn")}");
         Line($"   knockdown = heel past {knockdownDeg:F0}°; clean = new course reached and no knockdown up to {After:F0} s after the turn");
         _table.AppendLine("case,sea,rudder_deg,sheet,weight,clean,through_wind,new_course,knockdown,t_knockdown_s,went_backwards,t_head_to_wind_s,t_new_course_s,speed_start_kn,speed_head_to_wind_kn,speed_lowest_forward_kn," +
@@ -394,6 +413,10 @@ public class TackTest : MonoBehaviour
                     float balance = -0.03f * _hull.HeelDeg - 0.01f * sailor.HeelRate;   // 0.08 and 0.03 until 2026-12-07 (pumped the roll; chosen)
                     float hikeWant = across ? Mathf.Clamp(-oldSide * 0.15f + balance, -1f, 1f)
                                    : c.weightLeft ? oldHike : Mathf.Clamp(balance, -1f, 1f);
+                    // roll tack: hold the weight out until head to wind, then flatten the boat hard (gain chosen)
+                    // before head to wind the weight comes in as the windward roll passes Roll Heel, so a slow turn does not lie down to windward
+                    if (rollTack) hikeWant = across ? Mathf.Clamp(-0.10f * _hull.HeelDeg - 0.02f * sailor.HeelRate, -1f, 1f)
+                                                    : Mathf.Lerp(oldHike, Mathf.Clamp(balance, -1f, 1f), Mathf.Clamp01((-heel - rollHeel) / 10f));
                     _sailor.hike = Mathf.MoveTowards(_sailor.hike, hikeWant, hikeRate * dt);
                     float sheetTurn = !c.trimSheet ? heldSheet : across ? heldSheet + exitEase : turnSheet;
                     if (across) sheetTurn += 2f * Mathf.Max(0f, heel - heelLimit);      // ease if the new tack heels the boat
@@ -416,7 +439,8 @@ public class TackTest : MonoBehaviour
                         : new AutoSailor.HikeGains { heel = hiking.heel, rollRate = hiking.rollRate, integral = hiking.integral, rate = hikeRate };
                     _sailor.hike = sailor.Hike(_sailor.hike, _hull.HeelDeg, dt, gains);
                     float ease = sailor.EaseFor(heel, heelLimit, dt, 60f);
-                    float sheetWant = Mathf.Min(closeHauledSheet + ease + AutoSailor.Overshoot(heel, heelLimit), 90f);
+                    float slowEase = easeUntilSpeed && done && speedStart > 0.1f ? exitEase * Mathf.Clamp01(1f - kn / speedStart) : 0f;
+                    float sheetWant = Mathf.Min(closeHauledSheet + ease + slowEase + AutoSailor.Overshoot(heel, heelLimit), 90f);
                     _rig.sheetMaxAngle = Mathf.MoveTowards(_rig.sheetMaxAngle, sheetWant, 30f * dt);
                 }
 

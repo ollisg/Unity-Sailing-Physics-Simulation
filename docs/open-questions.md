@@ -11,6 +11,7 @@ This file lists what is not yet understood or not yet checked, with what is know
 - *The 0.3 m forward seat in 6 kn.* The 6 kn leg is now −2 %, within its limit.
 - *The SMS sail force ceiling and raised keel.* Both were fixed on 2026-12-16.
 - *Old grade numbers for the tack test.* These were from before the 5 % rule and can't be compared with today's grades.
+- *The sideways slide in the tack.* The test sailor now roll-tacks (see Tacking).
 
 ## Speed (ILCA 7)
 
@@ -73,24 +74,23 @@ The latest graded run is 2026-12-18, headless, flat water. In the speed test, 8 
 
 ## Tacking
 
-The latest tack comparison is 36.0 % (2/7):
-- Semb: 1/5, the steady helm only;
-- Clark settling time: 1/1;
+The latest tack comparison is 53.0 % (3/7, 2026-12-18, with the roll tack):
+- Semb: 3/5 (the mean speed, the time to 80 % and the helm are within);
+- Clark settling time: 0/1;
 - tack turn: 0/1.
 
-The grade moves about 30 points with the test sailor's gains and sail trim alone, so it grades the test sailor too.
+The grade moves with the test sailor's gains, sail trim and technique, so it grades the test sailor too.
 
-- **Slow after head to wind.** The boat nearly stops, slides sideways with the board stalled, and its course over the ground changes by more than the study's 80°.
-  - It is not a steering overshoot: the bow peaks 4 to 5° past the new course.
-  - Wind drag and the centreboard each cost about 1 kn up to head to wind.
-- **No roll tack.** The study's sailor roll-tacks; the test sailor does not. A scripted roll tack was tried and not kept, because the test sailor crossed too slowly.
-- **From very low speed** (0.5 kn at 25° off the wind), the boat slides sideways (leeway 49°, board stalled) for about 10 s. Luffing, the foil stall angle and the sheet are not the cause.
-- **After the tack the boat rolls 5 to 7° to windward** and points about 6° high. With the foils' lift lag on, that keeps the speed under 80 % of entry, so the lift lag stays off until the sailor's swing is fixed.
+- **Answered 2026-12-18: the sideways slide after head to wind.** The sailor came in early, crossed slowly and sheeted in at 1 kn, which stalled the board. The roll tack fixes it: the track turns 59 to 90° (study 80°).
+- **Entry speed is 15 % low** (2.07 against 2.43 m/s). It is set before the tack, so it is the same question as 12 kn upwind being slow in the speed test. The tack is sailed in 17.9 kn with the sail flat 0.60.
+- **Exit speed is still 9 % low** (0.84 against 0.92 of entry).
+- **Clark's settling time is now 4.98 s against 5.75 s**, outside the 5 % rule. With the roll tack the boat settles sooner than Clark's sailors did; his measure includes the rudder coming back.
+- **The roll is chosen, not measured:** the 10° windward roll limit and the flatten gain. The boat rolls up to 33° to the new leeward side mid-turn. No roll angle or rate from a real Laser tack is in the repo to check this against.
+- **Wind drag** and the centreboard each cost about 1 kn up to head to wind.
+- **The hand-sailing auto-sailor** (H / T) does not roll-tack.
 - **Dynamic stall on the foils:** its cap of 2 × peak lift is assumed. No dinghy data check it.
-- **The test's conditions.** 15 kn with the sheet at 10° grades better than the study's 17.9 kn with the sheet at 20°. The study gives neither the wind's height nor the sheet angle, so which matches its day is not known. Not adopted.
-- **Hand tacks at 16 kn can stick in irons.**
-  - What holds the boat at head to wind is the sail's moment: it refills with the sheet in and turns the bow back up at no speed.
-  - Backing the sail (J / L) gets out.
+- **The test's conditions.** The study gives neither the wind's height nor the sheet angle, so which conditions match its day is not known.
+- **Hand tacks at 16 kn can stick in irons.** What holds the boat at head to wind is the sail's moment. Backing the sail (J / L) gets out.
 
 ## Helm
 
