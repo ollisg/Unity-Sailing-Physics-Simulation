@@ -295,9 +295,9 @@ public class SpeedTest : MonoBehaviour
         if (optWaves && _sea != null) { _hull.flatWater = false; _sea.forceFlatSea = false; }
         if (speedOpt.Contains(",tank,")) _hull.hullModel = HullModel.Tank;
         var legs = speedOpt.Contains(",strong,") ? StrongLegs : Legs;
-        //   heel=N: the test sailor's heel limit in degrees (default 8); plate=K: the sail's separated-flow plate force times K (default 1)
+        //   heel=N: the test sailor's heel limit in degrees (default 8, at least 1); plate=K: the sail's separated-flow plate force times K (default 1)
         float optHeel = OptValue(speedOpt, "heel"), optPlate = OptValue(speedOpt, "plate");
-        if (!float.IsNaN(optHeel)) heelLimit = optHeel;
+        if (!float.IsNaN(optHeel)) heelLimit = Mathf.Max(1f, optHeel);   // at 0° the boat never heels below the limit, so the depowering never winds back
         if (!float.IsNaN(optPlate) && _rig != null) _rig.wing.plateForce *= optPlate;
         Passed = Total = 0; _gradeSum = 0f; Book.Clear(); Summary = ""; _rep.Clear();
         LoadReference();
