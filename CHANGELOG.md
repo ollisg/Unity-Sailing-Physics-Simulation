@@ -2,6 +2,14 @@
 
 Modelling and benchmark changes, in the order they were made. Repository housekeeping is listed at the end.
 
+## 2026-12-18 Benchmark change: a 15 kn downwind leg graded against Day (untouched)
+
+- New speed test leg, 15 kn at 179.4° (Day's best downwind angle; Day gives no 15 kn polar, only this point: VMG 6.30 kn, `ilca_speed_reference.csv`), board half up as Day assumes.
+  Its limit (the 5 % rule) was committed to `evidence-ledger.md` before the leg was coded or run (499c22a), so it is the speed test's first **untouched** check. `SpeedTest.Check` now takes a note per check.
+- First run, headless: **6.02 kn against 6.30 kn (−4.4 %), within**; steady (sd 0.00 kn), sheet 85°, heel 0°. Every other leg unchanged. Speed derivative 79.7 % (8/12) -> **79.6 % (9/13)**
+  (iterated 8/12 79.7 %, untouched 1/1 78.1 %); assertive 12/12. Grades not comparable with before. The planing legs are still ungraded; nothing above 15 kn is graded.
+- Speed variants: leg indices moved (18 kn now leg 11); not rerun.
+
 ## 2026-12-18 Hand sailing: the auto-sailor roll-tacks too
 
 - `BoatControls.rollTack` (on; chosen, the same moves as `TackTest.rollTack`): when you put the helm over to tack (rudder at `Roll Rudder` 15° or more, the bow turning towards the wind

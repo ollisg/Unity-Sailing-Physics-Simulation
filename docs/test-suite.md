@@ -157,7 +157,7 @@ hull 26 has no heeled data). Start: start menu (ILCA 7 or Delft Sysser 1 > Tests
 
 ### Speed test (`SpeedTest`, flag 6)
 
-Eleven legs on flat water, 6 to 18 kn of wind, with the automatic sailor holding 8° of heel. The centreboard goes 25 % up
+Twelve legs on flat water, 6 to 18 kn of wind (15 kn at 179.4°, Day's best downwind angle, since 2026-12-18; untouched), with the automatic sailor holding 8° of heel. The centreboard goes 25 % up
 from 60° (a guess) and 50 % from 120° (Day's assumption). Each leg settles 18 s (16 s after a turn), then averages 10 s.
 Graded against Day's (2017) flat-water prediction for a Laser with an 80 kg sailor and 5 kg of clothing (limit 10 %
 upwind, 15 % downwind), plus "course held" requirements (assertive). Since 2026-12-17 also graded, derivative and iterated

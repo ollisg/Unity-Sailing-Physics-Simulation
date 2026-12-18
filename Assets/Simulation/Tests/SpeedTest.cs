@@ -39,6 +39,7 @@ public class SpeedTest : MonoBehaviour
     {
         public float wind, twa;     // true wind (knots at 10 m), true wind angle of the course over ground (degrees)
         public bool newWind;        // the boat is put back on course at the reference speed; otherwise it just turns
+        public bool untouched;      // its check against Day had its limit fixed before the first run (evidence-ledger.md)
     }
 
     [Min(5f)] public float firstSettle = 18f;
@@ -80,12 +81,12 @@ public class SpeedTest : MonoBehaviour
         public int[] legs;          // which of Legs are sailed (null = all)
     }
 
-    // legs 1, 2 and 7: 9 kn upwind, 9 kn at 150 degrees, 15 kn upwind; 0: 6 kn upwind; 4, 5, 8, 10: the planing reaches.
+    // legs 1, 2 and 7: 9 kn upwind, 9 kn at 150 degrees, 15 kn upwind; 0: 6 kn upwind; 4, 5, 8, 11: the planing reaches.
     // The sailor's seat (2026-12-09, chosen, not measured): 0.3 m forward in light air upwind and 0.45 m aft on the
     // planing reaches, where dinghy sailors move to; the test sailor otherwise stays at the starting spot.
     static readonly Variant[] Variants =
     {
-        new Variant { legs = new[] { 0, 1, 2, 4, 5, 7, 8, 10 } },
+        new Variant { legs = new[] { 0, 1, 2, 4, 5, 7, 8, 11 } },
         new Variant { name = "no wind drag on hull, mast and sailor", noWindage = true, legs = new[] { 1, 2, 7 } },
         new Variant { name = "hull wind drag by cross flow instead of Day's blend", hullCrossFlow = true, legs = new[] { 1, 2, 7 } },
         new Variant { name = "sailor holds 10° of heel to windward", heel = -10f, legs = new[] { 1, 2 } },
@@ -93,7 +94,7 @@ public class SpeedTest : MonoBehaviour
         new Variant { name = "sail force not carried aft by mast bend", noMastBend = true, legs = new[] { 1, 7 } },
         new Variant { name = "depowering with the sheet alone", sheetOnly = true, legs = new[] { 7 } },
         new Variant { name = "sailor sits 0.3 m forward", foreAft = 0.3f, legs = new[] { 0, 1 } },
-        new Variant { name = "sailor sits 0.45 m aft", foreAft = -0.45f, legs = new[] { 4, 5, 8, 10 } },
+        new Variant { name = "sailor sits 0.45 m aft", foreAft = -0.45f, legs = new[] { 4, 5, 8, 11 } },
     };
 
     const float Knot = Physical.Knot;
@@ -110,6 +111,8 @@ public class SpeedTest : MonoBehaviour
         new Leg { wind = 15f, twa = 45f,  newWind = true },
         new Leg { wind = 15f, twa = 90f },
         new Leg { wind = 15f, twa = 120f },
+        // Day's best downwind at 15 kn (VMG 6.30 kn at 179.4°): added 2026-12-18, limit fixed before the first run
+        new Leg { wind = 15f, twa = 179.4f, untouched = true },
         new Leg { wind = 18f, twa = 120f, newWind = true },
     };
 
@@ -132,13 +135,14 @@ public class SpeedTest : MonoBehaviour
     void Line(string s) { _rep.AppendLine(s); }
 
     // without a grade the check is a requirement (100 % or 0 %); see TestGrade
-    void Check(string name, bool ok, string detail, float? grade = null, bool derivative = false)
+    void Check(string name, bool ok, string detail, float? grade = null, bool derivative = false, string note = null)
     {
+        note ??= TestGrade.Iterated;
         float g = derivative ? grade ?? TestGrade.Met(ok) : TestGrade.Met(ok);   // assertive: pass or fail
         Total++; if (ok) Passed++; _gradeSum += g;
         // Day's prediction is a calculation from the same tank and tunnel data, and the sim was iterated while looking at this test
-        if (derivative) Book.Derive(g, ok, TestGrade.Iterated); else Book.Assert(ok);
-        Line($"{TestGrade.Tag(g, ok)}  {(derivative ? "derivative " : "assertive  ")}{name}   {detail}{(derivative ? $"   [{TestGrade.Iterated}]" : "")}");
+        if (derivative) Book.Derive(g, ok, note); else Book.Assert(ok);
+        Line($"{TestGrade.Tag(g, ok)}  {(derivative ? "derivative " : "assertive  ")}{name}   {detail}{(derivative ? $"   [{note}]" : "")}");
     }
 
     static string F(float v, string fmt = "F2") => float.IsNaN(v) ? "" : v.ToString(fmt, Inv);
@@ -180,6 +184,9 @@ public class SpeedTest : MonoBehaviour
         if (leg.twa < 60f)
             foreach (var r in _ref)
                 if (r.kind == "best_upwind" && Mathf.Abs(r.wind - leg.wind) < 0.1f) { note = $"at {r.twa:F1}°"; return r.speed; }
+        if (leg.twa > 170f)   // dead downwind with no curve (15 kn): the best-downwind point, if the leg sails its angle
+            foreach (var r in _ref)
+                if (r.kind == "best_downwind" && Mathf.Abs(r.wind - leg.wind) < 0.1f && Mathf.Abs(r.twa - leg.twa) < 1f) { note = $"best downwind at {r.twa:F1}°"; return r.speed; }
         return float.NaN;
     }
 
@@ -305,6 +312,7 @@ public class SpeedTest : MonoBehaviour
         var table = new StringBuilder("wind_kn,twa_target_deg,twa_sailed_deg,speed_kn,day_vpp_kn,measured_kn,vmg_kn,day_best_vmg_kn,heel_lee_deg,sheet_deg,hike,leeway_deg,drive_N,resistance_N,speed_sd_kn,flat,twist,windage_drive_N,rudder_deg,mast_bend_aft_m,trim_deg,planing_lift_share,froude\n");
         var series = new StringBuilder("wind_kn,twa_target_deg,t,twa_sailed_deg,speed_kn,heel_lee_deg,sheet_deg,hike,rudder_deg,awa_deg,drive_N,flat,twist,windage_drive_N\n");
         var checks = new List<(string name, bool ok, string detail, float? grade, bool prediction)>();
+        var untouchedChecks = new HashSet<string>();   // names of checks whose limit was fixed before their first run
         var summary = new List<string>();
 
         Vector3 from = Vector3.forward;
@@ -447,6 +455,7 @@ public class SpeedTest : MonoBehaviour
             if (!float.IsNaN(predicted))
             {
                 float tol = TestGrade.DerivativeLimit;   // 5 % everywhere (was upwindTolerance / downwindTolerance)
+                if (leg.untouched) untouchedChecks.Add($"{id}: speed within {tol * 100f:F0} % of Day's flat-water prediction");
                 checks.Add(($"{id}: speed within {tol * 100f:F0} % of Day's flat-water prediction", Mathf.Abs(diff) <= tol,
                             $"{speed.Mean:F2} kn against {predicted:F2} kn ({diff * 100f:+0;-0;0} %)", TestGrade.FromError(diff, tol), true));
                 summary.Add($"{id}: {speed.Mean:F1}/{predicted:F1} kn");
@@ -478,7 +487,7 @@ public class SpeedTest : MonoBehaviour
         Line("   made good: speed towards the wind (negative downwind). heel + = to leeward.");
         Line("   trim: bow up from the floating pose. plane lift: the hull's planing lift as a share of the boat's weight. Fn: Froude number on the waterline length.");
         Line("");
-        foreach (var c in checks) Check(c.name, c.ok, c.detail, c.grade, c.prediction);   // the tuple's last item says derivative
+        foreach (var c in checks) Check(c.name, c.ok, c.detail, c.grade, c.prediction, untouchedChecks.Contains(c.name) ? TestGrade.Untouched : null);   // the tuple's last item says derivative
         Line("");
         Line($"RESULT  ASSERTIVE {TestGrade.Percent(Book.assertive.Grade)} ({Book.assertive.within}/{Book.assertive.n} course held and upright)   DERIVATIVE {TestGrade.Percent(Book.derivative.Grade)} ({Book.derivative.within}/{Book.derivative.n} speeds against Day (a calculation), Binns (on the water) and the race VMG:{Book.NoteText()})");
         Summary = string.Join("; ", summary);

@@ -17,7 +17,7 @@ This file lists what is not yet understood or not yet checked, with what is know
 
 The latest graded run is 2026-12-18, headless, flat water. In the speed test, 8 of 12 checks are within 5 %.
 
-**Against Day.** Upwind the legs are 6 kn −2 %, 9 kn −1 %, 12 kn −7 % and 15 kn +1 %. Downwind (150°) they are −2 to −3 %.
+**Against Day.** Upwind the legs are 6 kn −2 %, 9 kn −1 %, 12 kn −7 % and 15 kn +1 %. Downwind (150°) they are −2 to −3 %. 15 kn dead downwind (added 2026-12-18, limit fixed before the first run): −4.4 %, within. Still nothing graded above 15 kn, and no planing leg is graded.
 
 - **12 kn upwind** is the only leg outside its limit against Day. It is also −8 % against Binns. What has been tried (2026-12-17, `results-log.md`):
   - the Tank hull model closes a third of the gap;
