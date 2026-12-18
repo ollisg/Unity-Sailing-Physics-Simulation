@@ -12,7 +12,7 @@ forward seat within, SMS force ceiling and keel fixed, old tack grades, tack sli
 2. 12 kn reach too fast (+14 %)
 3. Which ORC sail table
 4. No surfing or pumping
-5. Broad reach too fast in strong wind
+5. Reaches run away above 16 kn
 6. Sinkage maybe counted twice
 7. Wind drag share unsure
 
@@ -96,11 +96,12 @@ Latest graded run 2026-12-18, headless, flat water: 9 of 13 within 5 %. Against 
 4. **Surfing and pumping**: Binns's 150° is 35 % above Day; sim waves give +11 %. The sailor neither steers for waves nor
    pumps (Rule 42 allows one pump per wave; free pumping is often allowed in a breeze). Race fleets average 7.7 kn on
    downwind legs at 15 kn and 9.2 kn at 18 kn. No downwind on-water figure can be graded until the sailor does both.
-5. **Broad reach too fast in strong wind** (author's doubt since 2026-12-04, data 2026-12-18): against ILCA 7 race legs
-   (`sap_ilca7_race_legs.csv`, `results-log.md`) the 120° speed goes from −14 % (12 kn) through −9 % (15 kn) to +6 % (18 kn,
-   11.62 kn vs fleet median 10.92, top ten 11.50), although the fleet has waves and pumping and the sim has neither. 90° at
-   15 kn matches (9.03 vs 9.03). Suspects: planing lift (share 0.23 at 18 kn) and too little bow-up trim (−0.6° at
-   18 kn; tank 2.9–3.2° at 8–9 kn). Not separated; the sim has no 18 kn 90° or 20 kn+ leg yet.
+5. **Reaches too fast in strong wind** (author's doubt since 2026-12-04, confirmed 2026-12-18): against ILCA 7 race legs
+   (`sap_ilca7_race_legs.csv`, `results-log.md`) the sim's reaches are +4 to +15 % over the fleet median at 18–20 kn
+   (flat water, no pumping), and at 20 kn 120° it runs away: 14.93 kn vs median 10.11, top ten 10.91 (+48 %). At 12–15 kn
+   120° is 9–14 % slow, so the curve climbs too steeply. Suspects, all above the tank's 9 kn: the ILCA table's drag
+   extrapolated by Michell's falling curve, planing lift (a third of the weight at 20 kn) and bow-down trim (−3.6°; real
+   dinghies trim bow up). Not separated; no Laser drag data above 9 kn in the repo.
 6. **Sinkage double count** (code audit 2026-12-18): with the drag-only hull table on, thin-ship sinkage suction stays
    on (−31 % of weight at Fn 0.54); the tank's resistance already includes sinkage. Tank model moves 120° by 0.04 kn, so
    likely small. Not checked.

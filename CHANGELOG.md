@@ -2,6 +2,13 @@
 
 Modelling and benchmark changes, in the order they were made. Repository housekeeping is listed at the end.
 
+## 2026-12-18 Diagnostic: strong-wind reaches (`-speedopt strong`), the runaway found
+
+- `SpeedTest` takes `-speedopt strong`: 18 and 20 kn at 90, 105 and 120°, nothing graded (`tools/run_headless.sh Speed "" -speedopt strong`, 13 s).
+- First run (`TestResults/archive/speed_strong_2026-12-18.txt`): reaches +4 to +15 % over the ILCA 7 race median at 18–20 kn; 20 kn 120°
+  runs away to 14.93 kn (+48 %), planing lift 0.34 of the weight, trim −3.6° bow down. Above 9 kn the hull drag is the tank's last value
+  scaled by Michell's curve. No model changed (`results-log.md`).
+
 ## 2026-12-18 Benchmark data: ILCA 7 race legs in strong wind (not graded)
 
 - `tools/sap_leg_speeds.py` reads the public SAP Sailing Analytics API and writes `ReferenceData/sap_ilca7_race_legs.csv`:

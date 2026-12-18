@@ -37,6 +37,28 @@ pumping is often allowed in a breeze). The wind's source and height are not give
 - **Downwind** the fleet sails by the lee and broad and gybes; the sim's legs are at other angles, so no comparison yet.
 - Not graded: no limits were fixed before looking. A graded check would need its limit in `evidence-ledger.md` first.
 
+**Strong-wind legs run** (headless, `-speedopt strong`, flat water, General hull with the ILCA table;
+`TestResults/archive/speed_strong_2026-12-18.txt`). Race bands: wind ± 1 kn, courses 80–100°, 98–113°, 113–128°.
+
+| Wind, course | Sim kn | Races: median (top ten) kn | Legs | Sim vs median | Hull drag N | Trim° | Planing lift (share of weight) | Fn |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 18 kn, 90° | 9.86 | 9.45 (10.00) | 5 | +4 % | 239 | −0.2 | 0.10 | 0.83 |
+| 18 kn, 105° | 11.24 | 10.18 (10.67) | 13 | +10 % | 278 | −1.0 | 0.20 | 0.95 |
+| 18 kn, 120° | 11.62 | 10.79 (11.38) | 7 | +8 % | 300 | −0.6 | 0.23 | 0.98 |
+| 20 kn, 90° | 9.61 | 9.24 (9.79) | 1 | +4 % | 227 | −0.5 | 0.08 | 0.81 |
+| 20 kn, 105° | 11.76 | 10.23 (10.99) | 5 | +15 % | 287 | −1.5 | 0.21 | 0.99 |
+| 20 kn, 120° | **14.93** | 10.11 (10.91) | 2 | **+48 %** | 363 | **−3.6** | 0.34 | 1.26 |
+
+- **The doubt is confirmed.** Above about 16 kn every reach is faster than the fleet median, and from 105° on faster than
+  the top ten, in flat water without kinetics. At 20 kn and 120° the boat runs away: 14.9 kn, 3.5 kn above the best top-ten leg (11.4).
+- **The signs point at the hull above 9 kn, where the tank data end** (the ILCA table stops at 4.63 m/s). Past it,
+  `HullFaceForces` scales Michell's thin-ship wave drag to meet the table's last value, and Michell's curve falls past the
+  hump; the planing lift rises to a third of the weight; the boat trims bow *down* (−3.6°) where planing dinghies trim bow up.
+  Less wetted hull, less drag (363 N at 14.9 kn against 218 N at 9 kn): the drag hardly rises while the sail's drive does.
+- 90° is limited by heel (eased sheet, 7–9° heel), so it stays near the fleet; 20 kn at 90° is slower than 18 kn.
+- Not done: which of the three (extrapolated drag, planing lift, bow-down trim) carries it. A drag check above 9 kn needs data:
+  no Laser tank or CFD run above 9 kn is in the repo.
+
 ## Delft series tow, four dinghy-like hulls the model was not built from (2026-12-17, headless)
 
 Limits fixed before the first run (tow force 15 %, trim 0.5° over Fn 0.25 to 0.76; heeled 20°: force 15 % over Fn 0.25 to 0.55).
