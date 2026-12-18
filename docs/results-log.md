@@ -2188,3 +2188,22 @@ A literature and code study (four parts: the reference, reaching technique, reac
 
 **Decision (author, 2026-12-18):** the 12 kn 120° Binns check is shown, not graded, like 150°; 90° stays graded. Grades before and after are not comparable. Next, not run: log angle of attack, plate share and foil drag
 per leg; the sailor-aft variant on the current model (predicted +2 to +4 % at 120°); depowering at the hiking limit on the 90° leg.
+
+## 2026-12-18: the 12 kn 90° leg (+14 % over Binns): hiking, sail area, a flatter boat and the sailor aft
+
+The leg sails at 54° apparent wind, sheet 24°, full hike (1.00), heel 2.1°, no depowering (the limit is 8°): the sail is fully powered and the sailor only just holds the boat flat.
+**Checks without a run** (outputs already in `TestResults/report.txt` and the docs):
+- *Hiking*: full-hike moment 782 N·m against Taylor's measured 762 N·m at our weight (+2.6 %); crew centre of mass 0.938 m out against Day's 0.956 m limit for a 1.83 m sailor. The sailor is not too strong.
+- *Sail area*: the wing's force is on 8.35 m²; Day uses the ORC coefficients on 7.06 / 0.85 = 8.31 m² (`sail-model.md`). The same area as the VPP the sail was fitted to, so not a double count.
+
+**Predictions, written before running** (headless, flat water, General hull): (a) `-speedopt heel=1` (depower above 1°, keeping the boat flat as coaches ask on reaches): 12 kn 90° falls 2 to 3 %, to 8.1 to 8.25 kn, still about +10 %;
+(b) speed variants, sailor 0.45 m aft: 90° within ±1 %, 120° +2 to +4 %.
+
+**Results.** A first try at `heel=0` is not a result: the depowering integrator only winds back below the limit, and heel cannot go below 0, so the sail ended fully flat and twisted on every leg (150° included).
+- (a) `heel=1`: 12 kn 90° **8.06 kn** (−3.7 %, heel 0.9°, flat 0.97, speed sd 0.15: less steady), so +9.5 % over Binns. Prediction: **right in direction, just past the low end**. 120° and 150° unchanged; the upwind legs lose 10 to 25 % (a 1° limit is not a sailing setting there).
+- (b) Sailor 0.45 m aft: 90° 8.41 (+0.04 kn), 120° 6.38 (+0.03 kn). Prediction for 120° (+2 to +4 %): **wrong**, +0.5 %; hull drag falls only 3 N. The seat is not what the 120° leg is missing either.
+
+**What this says.** Nothing in the test sailor's control closes the 90° gap: keeping the boat dead flat removes a quarter of it at most, and moving aft does nothing. The leg is what the ORC sail data and the Laser tank resistance give
+for a fully powered sail at 54° apparent wind (arithmetic in the 2026-12-18 research), with a sailor whose hiking moment matches the measurement. What is left: (1) the sail's drive at 50 to 60° apparent, fitted to the ORC
+table with no cat-rig data at reaching angles to check it (about −10 % drive would close the gap; ORC's own effective span shrinks as the sail is eased, which the wing does not copy); (2) Binns's 90° point
+(one faired curve, waves, no method). Neither can be settled with the data in the repo. No model change.
