@@ -2232,3 +2232,9 @@ Roll tack: a higher lowest speed and a slightly better exit, with some risk of w
   as the windward roll passes 10° (`rollHeel`) restored 5/5 and 4/4 and left the graded tack unchanged.
 
 **Kept:** roll tack on, ease off (author's request to improve the sailor; chosen after seeing the result). Left: entry speed −15 % (set before the tack, the same question as 12 kn upwind), exit −9 %.
+
+## 2026-12-18: 15 kn dead downwind against Day (untouched)
+
+Limit fixed and committed before the leg existed (5 % rule, `evidence-ledger.md`, 499c22a). Day's only 15 kn downwind number is his best downwind VMG, 6.30 kn at 179.4° (flat water, 80 kg sailor, board half up).
+Headless speed test: **6.02 kn (−4.4 %), within**; heel 0°, sheet 85°, leeway 1.7°, speed sd 0.00. The 9 and 12 kn downwind legs (150°, iterated) are −3 and −2 %, so the sim sits a little under Day downwind at every wind
+it is checked; the gap grows slightly with wind (not shown to be meaningful: three points). This is the first speed check above 12 kn off the wind; it does not test planing (Froude 0.51).
