@@ -22,8 +22,8 @@ forward seat within, SMS force ceiling and keel fixed, old tack grades, tack sli
 10. Heel limit and hiking chosen
 
 **Tacking**
-11. Entry speed low (−15 %): test sailor pinches
-12. Exit speed low (−9 %)
+11. Exit speed low (−12 %)
+12. Slow recovery after the tack
 13. Settles too fast (Clark)
 14. Roll amount unmeasured
 15. Hand auto-tack checked lightly
@@ -117,14 +117,14 @@ Latest graded run 2026-12-18, headless, flat water: 9 of 13 within 5 %. Against 
 
 ## Tacking
 
-Tack comparison 53.0 % (3/7, 2026-12-18, roll tack): Semb 3/5 (mean speed, time to 80 %, helm within), Clark 0/1,
-tack turn 0/1. The grade moves with the test sailor, so it grades the sailor too. Track turns 59–90° (study 80°).
+Tack comparison 30.0 % (1/7, 2026-12-18, bow at 40° since that day: the entry speed is within and the course change
+84° against the study's 80 ± 7; 53.0 % with the old 35° bow, whose slow entry the other checks had been iterated against).
+Semb 1/5 (entry within), Clark 0/2. The grade moves with the test sailor, so it grades the sailor too.
 
-11. **Entry speed** 2.07 vs 2.43 m/s (−15 %): found 2026-12-18 (`results-log.md`): the test sailor pinches, bow 35° to the
-    wind (5° Leeway Allowance, chosen). Bow at 40°: 2.54 m/s (within) and course change 84° (study 80 ± 7), but exit and
-    helm checks fall (grade 53 → 30 %). Whether to change the allowance is the author's call.
-12. **Exit speed** 0.84 vs 0.92 of entry (−9 %).
-13. **Clark settling** 4.98 vs 5.75 s: the roll tack settles sooner; his measure includes the rudder coming back.
+11. **Exit speed** 0.81 vs 0.92 of entry (2.05 vs 2.24 m/s); mean over the 10 s 0.82 vs 0.87. The first 1.3 s lose
+    more than the board, hull and rudder explain ("other" in the report's breakdown): not split yet.
+12. **Recovery**: back to 80 % of entry after 9.0 s vs 7.6 s.
+13. **Clark settling** 4.74 vs 5.75 s (tack duration 1.52 s): the roll tack settles sooner; his measure includes the rudder coming back.
 14. **Roll chosen**: 10° windward limit and flatten gain; rolls to 33° leeward mid-turn. No real roll data in the repo.
 15. **Hand auto-sailor (H)** roll-tacks since 2026-12-18; checked in two tacks in 7.9 kn only. Wind drag and board each
     cost ~1 kn up to head to wind.
@@ -134,7 +134,8 @@ tack turn 0/1. The grade moves with the test sailor, so it grades the sailor too
 
 ## Helm
 
-19. **Weather helm** at 14 kn, 12° heel: 4.3° (General hull) vs a weak on-water 3.3° ± 1.1. The 2026-12-04 sweep
+19. **Weather helm** at 14 kn, 12° heel: 4.3° (General hull) vs a weak on-water 3.3° ± 1.1; before the tack comparison's
+    tack (17.9 kn, bow 40°) 4.21° vs Semb's 3.30 ± 0.17. The 2026-12-04 sweep
     (1.3–4.6°, Tank) not repeated. Untried cause: the bare hull's Munk couple added in full on top of the board's
     (also suspected for the Delft keel, item 31).
 20. **20–30° heel close-hauled**: the probe's boat rounds up and stalls with full rudder; would a sailor ease first?

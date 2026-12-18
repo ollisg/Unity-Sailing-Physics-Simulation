@@ -28,6 +28,8 @@ true wind (Close-Hauled 40° less the 5° Leeway Allowance, chosen 2026-12-10), 
   the ratios fall; the weather helm before the tack rises to 4.2° (study 3.30), the same excess as the 14 kn helm item. The
   old 53 % grade rested on a slow entry: those checks were iterated against it.
 - Nothing changed by default (Leeway Allowance is the test sailor's, the author's call). Outputs of the diagnostic runs restored.
+- **Adopted the same day** (author): the comparison holds the bow at 40° (`paperLeewayAllowance` 0). Graded run: 30.0 % (1/7),
+  as in the `lee=0` row; Clark settling 4.74 s, duration 1.52 s. Next: the exit speed and recovery, and the helm.
 
 ## Strong-wind speeds against ILCA 7 race tracking (2026-12-18, no sim run)
 
