@@ -93,6 +93,8 @@ public class TackTest : MonoBehaviour
     [Tooltip("Leeway the bow is held above the close-hauled track when steering by the wind (5°, chosen: the leeway the " +
              "approach settled at when steering over the ground, before the lift lag).")]
     [Range(0f, 15f)] public float leewayAllowance = 5f;
+    [Tooltip("Leeway allowance in the tack comparison (0 since 2026-12-18, author's choice: the bow at the study's 40° to the wind).")]
+    [Range(0f, 15f)] public float paperLeewayAllowance = 0f;
     [Tooltip("After the tack, steering by the wind, the sailor bears away by up to this much below the close-hauled heading " +
              "while the boat is slow, less as the speed comes back to the entry speed (footing, as coaches teach; the angle is " +
              "chosen, no source gives one). 0 = off. Since 2026-12-10.")]
@@ -155,7 +157,7 @@ public class TackTest : MonoBehaviour
     [System.NonSerialized] public bool paper;
     const float ClarkWind = 12.5f, ClarkRudder = 49.13f, ClarkTackS = 5.75f, ClarkTackSd = 2.18f;   // Clark 2014, Table 2-4: all 12 tacks
     const float PaperWind = 9.2f / Knot, PaperRudder = 42f;      // knots; degrees (mean peak read from their figures)
-    const float PaperCloseHauled = 40f;                          // degrees over ground: half their mean course change
+    const float PaperCloseHauled = 40f;                          // degrees: half their mean course change (the bow, since 2026-12-18)
     float CloseHauled => paper ? PaperCloseHauled : closeHauled;
     float Lead => paper ? 0.5f * PaperRudder / rudderRate : 0f;  // s the sailor looks ahead coming out of a turn
     Case[] Active => paper ? PaperCases : Cases;
@@ -216,7 +218,7 @@ public class TackTest : MonoBehaviour
         // and (2026-12-18, the entry speed) sheet=N: Close-Hauled Sheet; lee=N: Leeway Allowance; flat=N, twist=N: the sail trim held
         float oSheet = OptValue(opt, "sheet"), oLee = OptValue(opt, "lee"), oFlat = OptValue(opt, "flat"), oTwist = OptValue(opt, "twist");
         if (!float.IsNaN(oSheet)) closeHauledSheet = oSheet;
-        if (!float.IsNaN(oLee)) leewayAllowance = oLee;
+        if (!float.IsNaN(oLee)) leewayAllowance = paperLeewayAllowance = oLee;
         if (!float.IsNaN(oFlat)) sailFlat = oFlat;
         if (!float.IsNaN(oTwist)) sailTwist = oTwist;
         _rig.wing.flat = sailFlat; _rig.wing.twist = sailTwist;
@@ -224,7 +226,7 @@ public class TackTest : MonoBehaviour
         _begun = true;
         _tHull = Tap<HelmTapAfterHull>(); _tFoils = Tap<HelmTapAfterFoils>(); _tWind = Tap<HelmTapAfterWindage>();
         _tHydro = Tap<HelmTapAfterHydro>(); _tAll = Tap<HelmTapAfterAll>();
-        Line($"   wind {WindKnots:F1} kn, the same at every height, boat {_rb.mass:F0} kg, close-hauled {CloseHauled:F0}° off the wind over ground, board down");
+        Line($"   wind {WindKnots:F1} kn, the same at every height, boat {_rb.mass:F0} kg, close-hauled: " + (steerByWind ? $"bow {CloseHauled - (paper ? paperLeewayAllowance : leewayAllowance):F0}° off the wind" : $"{CloseHauled:F0}° off the wind over ground") + ", board down");
         Line($"   sail held flat {sailFlat:F2}, twist {sailTwist:F2} (set before the tack; 1.00 and 0 = the sail as full as before)");
         Line($"   rudder to the case's angle at {rudderRate:F0}°/s and held; weight across at {hikeRate:F1}/s; rudder reversed if the boat goes backwards");
         Line($"   completed = bow reaches {CloseHauled - 10f:F0}° off the wind on the new tack within {tackTimeout:F0} s{(paper ? $" (seen {Lead:F2} s ahead by the turn rate)" : "")}");
@@ -308,7 +310,9 @@ public class TackTest : MonoBehaviour
             if (waves) { sea.SnapToWeather(); sea.ResetPhases(); }
             Vector3 oldCourse = Quaternion.AngleAxis(-CloseHauled, Vector3.up) * from;   // wind on the starboard side
             Vector3 newCourse = Quaternion.AngleAxis(CloseHauled, Vector3.up) * from;    // wind on the port side
-            float bowOff = CloseHauled - (steerByWind ? leewayAllowance : 0f);            // where the bow is held by the wind
+            // where the bow is held by the wind. The comparison holds the bow at the study's 40° with no allowance (author's choice,
+            // 2026-12-18): with the 5° allowance the bow was at 35°, entry 2.07 m/s against 2.43 and a 69° course change against 80
+            float bowOff = CloseHauled - (steerByWind ? (paper ? paperLeewayAllowance : leewayAllowance) : 0f);
             Vector3 oldBow = Quaternion.AngleAxis(-bowOff, Vector3.up) * from, newBow = Quaternion.AngleAxis(bowOff, Vector3.up) * from;
             _sailor.hike = 0f; _foils.rudderAngle = 0f; _foils.boardUp = 0f;
             _rig.sheetMaxAngle = closeHauledSheet + 5f;

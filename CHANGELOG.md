@@ -2,6 +2,14 @@
 
 Modelling and benchmark changes, in the order they were made. Repository housekeeping is listed at the end.
 
+## 2026-12-18 Test sailor: the tack comparison's bow at 40° to the wind (author's choice)
+
+- `TackTest.paperLeewayAllowance` (0): in the comparison the bow is held at the study's 40° (half their 80° course change), not 35°;
+  the ungraded tack test keeps its 5° allowance. The report now states the bow angle.
+- Headless: **30.0 % (1/7)**, was 53.0 % (3/7). Entry 2.54 m/s against 2.43 (within, was −15 %), course change 84° against 80 ± 7
+  (was 69°); exit/entry 0.81, mean 0.82, time to 80 % 8.96 s and helm 4.21° are now out; Clark settling 4.74 s, duration 1.52 s.
+  Grades are not comparable with before: the old within-limit checks had been iterated against the slow entry.
+
 ## 2026-12-18 Diagnostic: tack comparison entry speed traced to pinching
 
 - `TackTest` takes `-tackopt sheet=N,lee=N,flat=N,twist=N` (Close-Hauled Sheet, Leeway Allowance, sail trim held); the report names them.
