@@ -35,6 +35,11 @@ New switches `-tackopt nowindturn,exitease=N,foot=N`. Exit speed (study 0.92 × 
 - **The rest is the test sailor's technique**: how far it bears away while slow (foot) and the heel swing after the roll.
   Both are chosen, with no measured sizes.
 - Nothing changed by default; diagnostic outputs restored.
+- **Sailor ducks in the turn, adopted the same day** (author's choice; Windage Duck Factor 0.5, assumed; the tack test's sailor
+  ducks from the rudder moving until the new course). The sailor is 0.30 of the 0.66 m² from ahead (hull front 0.30, mast the rest).
+  Graded run: exit 2.06 m/s (was 2.05), lowest 1.18 (1.13), time to 80 % 8.92 s (8.96), Clark settling 4.54 s (4.74);
+  **29.4 % (1/7)**, was 30.0 %. Small: the turn lasts under 2 s and the speed gained there decays during the recovery. The
+  exit gap is in the recovery (heel-limited slow boat, footing), not in the turn's wind drag.
 
 ## Tack comparison entry speed: the test sailor pinches (2026-12-18, headless, diagnostics)
 

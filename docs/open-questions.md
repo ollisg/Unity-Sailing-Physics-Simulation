@@ -124,7 +124,7 @@ Semb 1/5 (entry within), Clark 0/2. The grade moves with the test sailor, so it 
 11. **Exit speed** 0.81 vs 0.92 of entry (2.05 vs 2.24 m/s). Split 2026-12-18 (`results-log.md`): wind drag on hull,
     mast and sailor is the biggest loss (twice the hull's); the sailor does not duck at head to wind. The rest is the test
     sailor: footing 20° instead of 10° gives 2.14; the roll's heel swing after the tack heel-limits the slow boat. No
-    wind drag in the turn plus footing 20° reach the study (2.24).
+    wind drag in the turn plus footing 20° reach the study (2.24). Ducking in the turn (on since 2026-12-18) adds only 0.01 m/s.
 12. **Recovery**: back to 80 % of entry after 9.0 s vs 7.6 s.
 13. **Clark settling** 4.74 vs 5.75 s (tack duration 1.52 s): the roll tack settles sooner; his measure includes the rudder coming back.
 14. **Roll chosen**: 10° windward limit and flatten gain; rolls to 33° leeward mid-turn. No real roll data in the repo.

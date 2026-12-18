@@ -1,15 +1,15 @@
-BOAT TEST SUITE  2026-12-18 18:58   (TackPaper, 12 s)
+BOAT TEST SUITE  2026-12-18 19:12   (TackPaper, 12 s)
    editor wind was 4.1 m/s towards 34°: replaced by each category's environment, now put back
    model: hull General, buoyancy Plane, hull force table on
 
-TACK      DERIVATIVE 30.0 % (1/7: iterated against 1/5 39.6 %, untouched 0/2 6.1 %)   grade 30.0 %, 1/7 within limit; 3/3 clean tacks on flat water, 2/2 in waves   environment 3/3
+TACK      DERIVATIVE 29.4 % (1/7: iterated against 1/5 41.2 %, untouched 0/2 0.0 %)   grade 29.4 %, 1/7 within limit; 3/3 clean tacks on flat water, 2/2 in waves   environment 3/3
  100 %                 environment set: sea flat (0 m waves), hull on flat water, boat free, automatic sailor, wind drag on hull, mast and sailor; the cases in waves follow   wind 0.00 m/s, wave height 0.00 cm
  100 %                 sea stayed flat   wave height 0.00 cm
  100 %                 hull stayed on flat water   nothing was changed during the run
 
-DERIVATIVE  mean 30.0 % over 1 categories (1/7 within limit): the answer comes from published data through the model; this is how good the physics is. By what we did with the data: iterated against 1/5 39.6 %, untouched 0/2 6.1 %.
+DERIVATIVE  mean 29.4 % over 1 categories (1/7 within limit): the answer comes from published data through the model; this is how good the physics is. By what we did with the data: iterated against 1/5 41.2 %, untouched 0/2 0.0 %.
    Derivative checks in the suite: hull form, towing, the sail tunnel and ORC table (tuned to), the speed against Day's calculation and the tack comparison (iterated against: the sailor's settings were chosen after seeing it), Taylor's restoring moment (untouched, weight 0.5). The Delft series tow (untouched, limits fixed before the first run) is in its own run: Tools > Boat > Tests > Tow Delft series; TestResults/dsyhs_series_report.txt
 
 Details: TestResults/report.txt (hydrostatics), sail_wind_report.txt (sail aerodynamics), hydro_report.txt (hydrodynamics), speed_report.txt (speed), tack_report.txt (tack), tack_paper_report.txt (tack comparison)
-   last run (2026-12-18 14:46): assertive 100.0 % (12/12), derivative 79.6 % (9/13)
+   last run (2026-12-18 18:58): assertive  % (0/0), derivative 30.0 % (1/7)
 Not part of Run All: the speed test (Tools > Boat > Tests > Run Speed Test), the tack test (Run Tack Test) and the capsize drill (video comparison, Tools > Boat > Run Capsize Drill).

@@ -101,6 +101,9 @@ public class TackTest : MonoBehaviour
     [Range(0f, 20f)] public float footDeg = 10f;
     [Tooltip("Off: no wind drag on hull, mast and sailor from the rudder moving until the new course (a diagnostic bracket).")]
     public bool windDragInTurn = true;
+    [Tooltip("On (2026-12-18, author's choice): the sailor ducks under the boom from the rudder moving until the new course, " +
+             "so the sailor's wind drag area falls to Windage's Duck Factor.")]
+    public bool duckInTurn = true;
     [Tooltip("Roll tack (2026-12-18, chosen technique, as coaches teach; no measured sizes): the sailor stays hiked on the old " +
              "side until head to wind, so the boat rolls to windward as the sail empties, then crosses and hikes hard to bring the " +
              "boat flat on the new tack, which swings the rig to windward through the air. On by default, chosen after seeing it: tack " +
@@ -223,6 +226,7 @@ public class TackTest : MonoBehaviour
         if (!float.IsNaN(oTwist)) sailTwist = oTwist;
         // and (2026-12-18, the exit speed) nowindturn: no wind drag from the rudder moving until the new course; exitease=N, foot=N
         if (opt.Contains(",nowindturn,")) windDragInTurn = false;
+        if (opt.Contains(",noduck,")) duckInTurn = false;
         float oEase = OptValue(opt, "exitease"), oFoot = OptValue(opt, "foot");
         if (!float.IsNaN(oEase)) exitEase = oEase;
         if (!float.IsNaN(oFoot)) footDeg = oFoot;
@@ -235,7 +239,7 @@ public class TackTest : MonoBehaviour
         Line($"   sail held flat {sailFlat:F2}, twist {sailTwist:F2} (set before the tack; 1.00 and 0 = the sail as full as before)");
         Line($"   rudder to the case's angle at {rudderRate:F0}°/s and held; weight across at {hikeRate:F1}/s; rudder reversed if the boat goes backwards");
         Line($"   completed = bow reaches {CloseHauled - 10f:F0}° off the wind on the new tack within {tackTimeout:F0} s{(paper ? $" (seen {Lead:F2} s ahead by the turn rate)" : "")}");
-        Line($"   sailor: roll tack {(rollTack ? "on" : "off")}, sheet eased after the tack until the speed returns {(easeUntilSpeed ? "on" : "off")}");
+        Line($"   sailor: roll tack {(rollTack ? "on" : "off")}, sheet eased after the tack until the speed returns {(easeUntilSpeed ? "on" : "off")}, ducks under the boom in the turn {(duckInTurn && _windage != null ? $"on (wind drag area x {_windage.duckFactor:F2})" : "off")}");
         if (exitEase != 12f || !windDragInTurn) Line($"   VARIANT: sheet eased {exitEase:F0}° past the held angle after head to wind (12° normally){(windDragInTurn ? "" : "; no wind drag on hull, mast and sailor during the turn")}");
         Line($"   knockdown = heel past {knockdownDeg:F0}°; clean = new course reached and no knockdown up to {After:F0} s after the turn");
         _table.AppendLine("case,sea,rudder_deg,sheet,weight,clean,through_wind,new_course,knockdown,t_knockdown_s,went_backwards,t_head_to_wind_s,t_new_course_s,speed_start_kn,speed_head_to_wind_kn,speed_lowest_forward_kn," +
@@ -253,7 +257,7 @@ public class TackTest : MonoBehaviour
         if (_foils != null) { _foils.rudderAngle = _oldRudder; _foils.boardUp = _oldBoard; }
         if (_rig != null) { _rig.sheetMaxAngle = _oldSheet; _rig.wing.flat = _oldFlat; _rig.wing.twist = _oldTwist; }
         if (_sailor != null) _sailor.hike = _oldHike;
-        if (_windage != null) _windage.apply = _oldWindage;
+        if (_windage != null) { _windage.apply = _oldWindage; _windage.duck = 0f; }
     }
 
     public void Finish()
@@ -430,7 +434,12 @@ public class TackTest : MonoBehaviour
                 // ---------- the sailor ----------
                 Vector3 course = across || (done && !float.IsNaN(tDone)) ? newCourse : oldCourse;
                 bool inTurn = turning && !done;
-                if (_windage != null) _windage.apply = _oldWindage && (windDragInTurn || !inTurn);
+                if (_windage != null)
+                {
+                    _windage.apply = _oldWindage && (windDragInTurn || !inTurn);
+                    // the sailor ducks under the boom while the boat turns through the wind (2026-12-18), up and down at 2 a second
+                    _windage.duck = Mathf.MoveTowards(_windage.duck, duckInTurn && inTurn ? 1f : 0f, 2f * dt);
+                }
                 if (inTurn)
                 {
                     float want = u < -0.15f ? -c.rudder : c.rudder;

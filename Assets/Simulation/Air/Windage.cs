@@ -17,6 +17,7 @@ using UnityEngine;
 ///   10 % for clothing and 20 % for sitting in the cockpit (Day 2017). Day does not say which way the sailor faces; with
 ///   Sailor Faces Across (default since 2026-12-07; assumed) the sailor sits on the side deck facing across the boat, so
 ///   wind from ahead meets the side of the body and wind from abeam the front or back. Off: the front faces the bow.
+///   Ducking (2026-12-18): while the sailor crouches under the boom in a tack, the area times Duck Factor (assumed 0.5).
 /// The sheet, boom, rigging lines and the wind shadows between the parts are left out.
 /// Hull Cross Flow (off; diagnostic): the topsides instead as a long body, each wind component on its own area,
 ///     F_along = ½ ρ Cd A_front u|u|,   F_across = ½ ρ Cd A_side w|w|,   u, w = apparent wind along and across the hull,
@@ -60,6 +61,12 @@ public class Windage : MonoBehaviour
     [Tooltip("On: the sailor sits facing across the boat (hiking), so wind from ahead meets the side of the body. " +
              "Off: the sailor faces the bow (the model before 2026-12-07).")]
     public bool sailorFacesAcross = true;
+    [Tooltip("Share of the sailor's drag area left when ducking under the boom in a tack (0.5, assumed 2026-12-18: a crouched " +
+             "body shows about half the area of one sitting up; not measured for a sailor). Used only while Duck is set.")]
+    [Range(0f, 1f)] public float duckFactor = 0.5f;
+    /// <summary>How far the sailor is ducked under the boom, 0 (sitting or hiking) to 1 (crouched), set each step by
+    /// whoever sails the boat (the tack test's sailor in the turn); 0 if nobody sets it.</summary>
+    [System.NonSerialized] public float duck;
 
     [Header("Read-only")]
     [SerializeField] float hullFreeboard;
@@ -148,7 +155,7 @@ public class Windage : MonoBehaviour
         float skin = 0.0769f * Mathf.Pow(weight, 0.425f) * Mathf.Pow(sailorHeight, 0.725f);   // DuBois & DuBois
         float front = 0.326f * skin * frontalCd, abeam = 0.219f * skin * sideCd;
         float area = sailorFacesAcross ? Blend(abeam, front, betaDeg) : Blend(front, abeam, betaDeg);
-        return area * clothingFactor * shelterFactor;
+        return area * clothingFactor * shelterFactor * Mathf.Lerp(1f, duckFactor, Mathf.Clamp01(duck));
     }
 
     static float Blend(float front, float abeam, float betaDeg)
