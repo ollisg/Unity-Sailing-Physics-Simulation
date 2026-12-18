@@ -66,7 +66,7 @@ notes in the sections below describe the old limits, which no longer apply.
 | Hydrostatics | 100 % (8/8: mass 167 kg, Rigidbody mass, sail area, 5 self-checks) | **84.6 % (48/57)** [90.9 %, 54/57]: tuned to 85.6 % (46/54), iterated against 88.8 % (2/2), untouched 24.5 % (0/1: Taylor's restoring moment 170 against about 200 N·m, 15 % off) |
 | Sail aerodynamics | 100 % (22/22: boom, symmetry, luffing, ceiling) | **88.5 % (27/30)** [90.6 %, 29/30], tuned to: the misses are the ORC table at 90° (lift and drive 1.05 against 1.13) and the drive at 120° (1.09 against 1.24) |
 | Hydrodynamics | 100 % (9/9: decay, no porpoising or bouncing, head-sea push) | **34.9 % (0/2)** [49.9 %], tuned to: tow force 6.1 % off, trim 1.05° off against 0.16° allowed |
-| Speed | 100 % (11/11 course held) | **73.5 % (8/13)** [88.0 %, 11/13], iterated against; out: 12 kn upwind (Day −7 %, Binns −8 %), the 12 kn reaches at 90° (+14 %) and 120° (−22 %), the 10 kn race VMG (+7 %) |
+| Speed | 100 % (11/11 course held) | **79.7 % (8/12)** (2026-12-18, 120° Binns ungraded; was 73.5 %, 8/13) [88.0 %, 11/13], iterated against; out: 12 kn upwind (Day −7 %, Binns −8 %), the 12 kn reach at 90° (+14 %), the 10 kn race VMG (+7 %) |
 | Tack comparison | none | **36.0 % (2/7)** [81.5 %, 5/7]: Semb 1/5 iterated against (entry speed −15 %, exit −14 %, mean −13 %, time to 80 % 20 % late all out; only the helm is within); Clark's settling time 1/1 untouched (5.6 against 5.75 s ± 0.29), tack duration 0/1 |
 | Delft series tow (own run) | none | **9.5 % (0/13)** [42.2 %, 3/13], untouched |
 | SMS hull, keel and rudder (appended tow) | none | **40.1 % (1/7)** [80.5 %, 5/7]: iterated against 1/6 (centre 0.54 m against 0.5 m is the only miss that is close), tuned to 0/1 (tow force with leeway 12.5 % rms) |
@@ -89,7 +89,8 @@ against the sim.
 | Check | Data | Sim | Limit (why) | Note |
 | --- | --- | --- | --- | --- |
 | Upwind speed, 9 kn and 12 kn | Binns et al. 2002, measured with waves, read from Day's plots, interpolated to 45° | Speed test legs 9 and 12 kn at 45° | ±8 % (plot reading ±0.2 kn is 4 %; the wind bin and waves the rest) | iterated against |
-| Reach speed, 12 kn at 90° and 120° | Binns, as above | Speed test legs | ±12 % (reaches have more spread; Day says waves speed reaches up). **Seen before: 90° was +12 to +14 %, 120° about −22 %, so these two are expected to fail** | iterated against |
+| Reach speed, 12 kn at 90° | Binns, as above (7.36 kn, read again 2026-12-18 from Binns's own figure) | Speed test leg | ±12 % as written; graded at the 5 % rule like every derivative check. **Seen before: 90° was +12 to +14 %, expected to fail** | iterated against |
+| ~~Reach speed, 12 kn at 120°~~ | Binns (8.10 kn) | Speed test leg | **Not graded since 2026-12-18** (author's decision): Binns's runs were made in surfing conditions; a steady flat-water boat would need a drive coefficient of about 1.5 there, against 1.1 to 1.26 in the ORC tables (`results-log.md` 2026-12-18) | shown only |
 | Upwind VMG at 6, 10 and 15 kn | Pan and Sun 2022, fleet average of 63 races by wind band (below 8, 8 to 12, above 12 kn: mid-band used) | Speed test legs at 45° (10 kn: the 9 and 12 kn legs interpolated) | One standard deviation across the races and sailors, from the data: 0.4, 0.4, 0.6 kn. The race average includes 14 to 18 tacks, so the steady sim should come out at or above it | iterated against |
 | Tack duration | Clark 2014, 12 upwind tacks, wind 12.5 kn, flat lake: tack initiation to steady heading 5.75 s | Tack comparison, rudder 49° (his mean maximum), wind 12.5 kn, close-hauled 40° (his course change is not given; the study's convention) | One standard deviation of his 12 tacks: ±2.18 s | untouched |
 
@@ -102,7 +103,7 @@ slow) is part of its sailor and counts. The earlier check (time to the bow withi
 of the turn alone.
 
 Not graded, and why: downwind VMG (the races sail the deeper angle with surfing and pumping; the speed test sails 150° in flat
-water), reaching VMG (the race's course angle is not given), Binns downwind (surfing), Clark's speeds (one subject of unknown
+water), reaching VMG (the race's course angle is not given), Binns from 120° on (surfing; 120° dropped 2026-12-18), Clark's speeds (one subject of unknown
 skill, an upper envelope from a 0.5 Hz GPS).
 
 ## SMS checks: limits fixed 2026-12-17, before coding
@@ -155,7 +156,7 @@ force, the drag is known and the hull's alone can be compared.
 | Foil lift, drag, stall | Theory; sizes measured; stall peak assumed | Rudder force within 2 to 4 % of Finn tank data (one-off) | Derivative, untouched, once | The rudder's size is right |
 | Sail force law | Fitted (ORC table via Day; the ILCA 7 tunnel) | Sail aerodynamics | Derivative, tuned to | 29 of 30; the wing law reproduces its own data |
 | Speed upwind and reaching | The sum of the above | Speed against Day (a calculation from the same tank and tunnel data) | Derivative, iterated against | The assembly agrees with Day's VPP |
-| Speed on the water | - | Binns 2002, measured, in waves, graded since 2026-12-17: 9 kn upwind 0 %, 12 kn upwind −8 % (limit 8 %), 12 kn 90° +14 % and 120° −22 % (limit 12 %) | Derivative, iterated against | Upwind right; the reaches are not: faster than measured at 90°, much slower at 120° |
+| Speed on the water | - | Binns 2002, measured, in waves, graded since 2026-12-17: 9 kn upwind 0 %, 12 kn upwind −8 % (limit 8 %), 12 kn 90° +14 % (5 % rule); 120° −21 % shown, not graded since 2026-12-18 (surfing) | Derivative, iterated against | Upwind right; 90° faster than measured, an open question (sail fully powered at 55° apparent wind?) |
 | Race upwind VMG | - | Pan and Sun 2022, by wind band, limit one race sd: +3, +7, +1 % | Derivative, iterated against | Upwind VMG matches the fleet (the steady sim sits at or above it, as expected) |
 | Tack | Added mass in turns, dynamic stall, cross-flow; test sailor | Tack comparison against Semb 2025 | Derivative, iterated against | The grade moves about 30 points with the sailor's gains |
 | Tack duration | - | Clark 2014, 12 tacks, 12.5 kn. Settling time to a steady heading (his definition, ±5° chosen): sim 5.6 s against 5.75 ± 2.18 s (98 %, within). Time to the bow within 10° of the new course: 2.36 s (61 %, outside) | Derivative, untouched | The tack as a whole is right in length. The tolerance matters: read off the series, ±2° gives 6.5 s, ±3° 6.2 s, ±5° 5.7 s, ±8° 2.7 s, so 2 to 5° agree and 8° is the turn alone. The second check fails as defined; Clark's "steady desired heading" includes the rudder coming back and the heading settling, the sim's time stops when the bow is within 10° of the new course, so part of the gap is the measure. A settling-time check, defined before running, would be the fair one |

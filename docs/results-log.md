@@ -2170,3 +2170,21 @@ the flat water (waves: 6.45), the heel limit, or the plate.
 size of the accumulated uncertainty of the chain (sail law, mast bend, hull drag, test sailor), not one error. The reaches at 90° (+14 %) and 120° (−22 %) do not respond to any of these either. **A likely reading, not shown:** Binns's boats were sailed
 in waves by people who pump and surf (his 150° speeds are 35 % above Day's flat-water calculation; the sim in waves gains only 11 % there), so the 120° figure of 8.2 kn at 12 kn of wind may include surfing the sim does not reproduce; the check is graded against it
 anyway because its limits were fixed before the first run (evidence-ledger.md). Whether to keep, loosen or drop the Binns reach checks is a decision for the author; I have not changed them.
+
+## 2026-12-18: the 12 kn reaches against Binns, researched; 120° no longer graded
+
+A literature and code study (four parts: the reference, reaching technique, reach aerodynamics and hull resistance, the speed test's own legs). Findings, with what each rests on:
+- **The reference** (read): Binns, Bethwaite and Saunders (2002, HPYD) is a paper about a Laser sailing simulator; its "measured" line is one faired curve per wind speed supplied by Bethwaite, with no
+  method, sailor, instruments or sea state given, and the runs were made in surfing conditions. Read from the paper's own figure (vector paths): 12 kn 90° 7.36 kn, 120° 8.10 kn (we had 7.35 and 8.2 from Day's re-plot);
+  the 9 kn curve is flat from 80° to 125° (no peak at 120°). Binns's own simulator misses the curve the same way as ours: +9 % at 90°, −14 % at 120°.
+- **120° (my arithmetic from the ORC tables and Day and Nixon's tank resistance):** the leg sails at 88° apparent wind. The drive hardly grows with speed there (the apparent wind swings forward without
+  strengthening) while the tank resistance rises 41 % from 6.36 to 8.2 kn. 8.1 kn needs a drive coefficient of about 1.5; the sim makes 1.04, the ORC tables 1.1 (2013) to 1.26 (2023). So 6.36 kn is about what
+  flat water allows, and the miss is about the size of the surfing excess Day reports at 150°. **Correction to 2026-12-17:** "the ORC drive at 120° is 12 % low" was the sail test at 120° *apparent*; at the leg's 88° apparent the
+  wing is about 7 % under ORC.
+- **90°:** the leg is fully powered (full hike, 2° heel) and 8.37 kn is what ORC drive on the tank hull gives (arithmetic). The +14 % appeared with the 2026-12-10 cloth-area change (7.22 kn before). Waves and
+  technique cannot make a real boat slower than flat water, so either Binns's point is low or a fully powered cat rig at 55° apparent is too strong. Open; kept graded.
+- **Technique** (coaching, no measured sizes): board half up or more on reaches, sailor back and out to plane, flat boat; ILCA does not allow free pumping (Rule 42 only, one pump per wave to start surfing).
+- **Code:** at exactly 120° the board is 50 % up (strict `<`), as the tooltip says; the speed test header, the check's comment and `evidence-ledger.md` disagreed with the code's 5 % grade. Fixed.
+
+**Decision (author, 2026-12-18):** the 12 kn 120° Binns check is shown, not graded, like 150°; 90° stays graded. Grades before and after are not comparable. Next, not run: log angle of attack, plate share and foil drag
+per leg; the sailor-aft variant on the current model (predicted +2 to +4 % at 120°); depowering at the hiking limit on the 90° leg.

@@ -2,6 +2,16 @@
 
 Modelling and benchmark changes, in the order they were made. Repository housekeeping is listed at the end.
 
+## 2026-12-18 Benchmark change: the 12 kn 120° reach is no longer graded against Binns
+
+- Research into the reach misses (`results-log.md` 2026-12-18): Binns et al. (2002)'s measured curve is one faired line per wind speed from runs in surfing conditions, method undocumented.
+  At 120° a steady flat-water boat would need a drive coefficient of about 1.5 (ORC tables 1.1 to 1.26; arithmetic with Day and Nixon's tank resistance), so the leg is shown, not graded, as 150° already was.
+  The author's decision. 90° stays graded (+14 %, open).
+- `ReferenceData/ilca_speed_reference.csv`: Binns 12 kn 90° 7.35 -> 7.36 kn, 120° 8.2 -> 8.10 kn, read again from the paper's own figure (measured, read from a plot).
+- `SpeedTest.cs`: the header, the check's comment and `evidence-ledger.md` / `test-suite.md` said "shown, not graded" or ±12 %, while the code graded at 5 %; all now say 5 %, upwind and 90° only.
+- Speed test headless: every speed unchanged (12 kn 90° 8.37, 120° 6.36); derivative 73.5 % (8/13) -> **79.7 % (8/12)**; assertive 100 % (11/11). Grades before and after are not comparable.
+  No other test repeated (nothing else reads this check).
+
 ## 2026-12-17 (night, last+10) Less foam, and splashes at the bottom of every plunge (picture only)
 
 - **Foam, the author's request ("just too much").** All chosen by eye: `HullWake` has a new `Wake Foam` (0.55) that scales the stern and beam edge lines, the foam drifting out from them and the specks in the middle (it was 1);

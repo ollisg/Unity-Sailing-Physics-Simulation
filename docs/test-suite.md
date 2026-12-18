@@ -162,7 +162,7 @@ from 60° (a guess) and 50 % from 120° (Day's assumption). Each leg settles 18 
 Graded against Day's (2017) flat-water prediction for a Laser with an 80 kg sailor and 5 kg of clothing (limit 10 %
 upwind, 15 % downwind), plus "course held" requirements (assertive). Since 2026-12-17 also graded, derivative and iterated
 against (limits in `evidence-ledger.md`, written before the first run): Binns et al. (2002) on the water, upwind 9 and 12 kn
-within 8 %, 12 kn at 90° and 120° within 12 % (downwind not graded: waves and surfing); and Pan and Sun (2022) race VMG
+and 12 kn at 90°, at the 5 % rule (12 kn at 120° and downwind shown, not graded: surfing conditions; 120° dropped 2026-12-18); and Pan and Sun (2022) race VMG
 upwind at 6, 10 and 15 kn, within one standard deviation of the 63 races (0.4, 0.4, 0.6 kn). Reference rows:
 `ReferenceData/ilca_speed_reference.csv` (read from figures, about ±0.1 kn) and `ReferenceData/pan_sun_2022_race_vmg.csv`
 (downwind and reaching shown by hand in `results-log.md`, not graded).
