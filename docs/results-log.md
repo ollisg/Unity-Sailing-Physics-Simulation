@@ -5,6 +5,38 @@ headings). How each test works is in [`test-suite.md`](test-suite.md); the curre
 changes are in [`../CHANGELOG.md`](../CHANGELOG.md). Newest entries are not always last: each section keeps the order
 it had. File names are the ones of the time (outputs were in `BuoyancyTests/` until 2026-12-08, now `TestResults/`).
 
+## Strong-wind speeds against ILCA 7 race tracking (2026-12-18, no sim run)
+
+Data: `ReferenceData/sap_ilca7_race_legs.csv` (`tools/sap_leg_speeds.py`): every ILCA 7 / Laser Standard race on SAP Sailing
+Analytics (sapsailing.com, public API) whose wind summary is 10 kn or more: World Cups 2016 to 2024, Olympics 2012 to 2024,
+Worlds 2023, Kiel Week, Medemblik and others, 1112 legs. Each row: the fleet's median and top-ten average GPS speed over
+ground on one leg, the leg type and its course angle to the wind. Used here: wind measured (not typed into the race log), the
+race's min to max within 4 kn (3 kn at 12 kn). What the speeds include: waves, current, tacks and gybes, and kinetics (free
+pumping is often allowed in a breeze). The wind's source and height are not given. Sim: the 2026-12-18 speed test, flat water.
+
+| Wind, course | Sim kn | Races: median (top ten) kn | Legs (races) | Sim vs median |
+| --- | --- | --- | --- | --- |
+| 12 ± 1 kn, 80–100° (median 94°) | 8.37 (90°) | 7.54 (8.07) | 12 (12) | +11 % |
+| 12 ± 1 kn, 115–135° (121°) | 6.36 (120°) | 7.42 (7.95) | 27 (26) | −14 % |
+| 15 ± 1 kn, 80–100° (98°) | 9.03 (90°) | 9.03 (9.55) | 6 (6) | 0 % |
+| 15 ± 1 kn, 115–128° (120°) | 8.59 (120°) | 9.39 (10.05) | 20 (19) | −9 % |
+| 18 ± 1 kn, 115–128° (121°) | 11.62 (120°) | 10.92 (11.50) | 6 (6) | +6 % |
+| 15 ± 1 kn, upwind leg | 5.29 (45°, no tacks) | 4.96 (5.12), ~5 tacks | 80 (37) | — |
+| 18 ± 1 kn, upwind leg | — | 4.96 (5.18) | 41 (20) | — |
+| 15 ± 1 kn, downwind leg | 6.02 (179°) | 7.70 (8.04), ~14 gybes | 88 (37) | angles differ |
+| 18 ± 1 kn, downwind leg | — | 9.20 (9.47) | 42 (20) | — |
+
+- **The broad reach climbs too steeply with wind.** At 120° the sim goes from 14 % below the fleet at 12 kn to 6 % above at
+  18 kn, faster than the median and level with the top ten, although the fleet has waves and pumping and the sim has neither.
+  This supports the author's doubt about 14 kn+ wind and 10 kn+ boat speed. Suspects: planing lift (share 0.23 at 18 kn, Froude
+  0.98) and the trim (−0.6° at 18 kn against the tank's 2.9 to 3.2° bow up at 8 to 9 kn); not separated.
+- **The 90° reach is flat with wind.** Sim +0.66 kn from 12 to 15 kn, the fleet +1.5 kn. At 12 kn the fleet median (7.54) is
+  close to Binns's 7.36, so the races support Binns: the sim's 12 kn reach is too fast.
+- **Upwind the fleet holds 5.0 kn from 12 to 23 kn** (leg average with tacks). The sim's straight-line 5.29 kn at 15 kn sits
+  just above it, as it should.
+- **Downwind** the fleet sails by the lee and broad and gybes; the sim's legs are at other angles, so no comparison yet.
+- Not graded: no limits were fixed before looking. A graded check would need its limit in `evidence-ledger.md` first.
+
 ## Delft series tow, four dinghy-like hulls the model was not built from (2026-12-17, headless)
 
 Limits fixed before the first run (tow force 15 %, trim 0.5° over Fn 0.25 to 0.76; heeled 20°: force 15 % over Fn 0.25 to 0.55).
