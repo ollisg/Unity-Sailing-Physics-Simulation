@@ -2,6 +2,16 @@
 
 Modelling and benchmark changes, in the order they were made. Repository housekeeping is listed at the end.
 
+## 2026-12-18 Hand sailing: the auto-sailor roll-tacks too
+
+- `BoatControls.rollTack` (on; chosen, the same moves as `TackTest.rollTack`): when you put the helm over to tack (rudder at `Roll Rudder` 15° or more, the bow turning towards the wind
+  at `Roll Turn Rate` 8°/s or more, within 50° of it, sheet in) the auto-sailor (H) holds the sailor out on the old side, coming in as the windward roll passes `Roll Heel` (10°); once the bow is
+  through the wind it crosses and hikes hard to flatten the boat (up to 3 s), then hands back to its normal hiking. During the roll it moves at full speed, not the slow-boat speed. Off = as before.
+- The rudder condition was added after the first try in Play: without it a wave swinging the bow up could start a roll (a heel swing of +16 to −21° was seen 6 to 10 s after the first tack;
+  not seen again with the condition, not proven to be the cause).
+- Checked in Play (free sail, open water, 7.9 kn, two tacks by hand with A): hike held at 0.43 up to head to wind while the boat rolled from 6° one way to 8° the other, crossed, lowest speed
+  2.16 kn, board attack under 8°, no capsize. Not checked in a breeze. No graded test uses Boat Controls, so no grade changed and none was repeated.
+
 ## 2026-12-18 Tack tests: the test sailor roll-tacks; the sideways slide is gone
 
 - **Cause of the slide** (series of the graded tack): the old sailor came in at once as the bow went up, so the boat heeled to the old leeward side, crossed slowly
