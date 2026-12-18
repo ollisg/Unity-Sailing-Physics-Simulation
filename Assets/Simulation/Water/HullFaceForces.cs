@@ -168,12 +168,18 @@ public class HullFaceForces : MonoBehaviour
     Vector3[] _cSum;
 
     bool _noSideCoeff;      // diagnostic (-hullopt nosidecoeff): the table's hull net side force coefficient set to 0 after the table is read
+    // diagnostics for the strong-wind runaway (2026-12-18, -hullopt): above the force table's last speed the drag held at its
+    // last value (draghold) or grown with the speed squared (dragsq) instead of following Michell's curve; the thin-ship
+    // vertical force (nowavelift) or bow-up moment (nowavepitch) left out, the other kept
+    int _dragAbove;         // 0 Michell's shape, 1 held, 2 speed squared
+    bool _noWaveLift, _noWavePitch;
     void Awake() { _rb = GetComponent<Rigidbody>(); _hull = GetComponent<HullBuoyancy>(); }
 
     void Start()
     {
         if (_hull.LocalVertices == null) { enabled = false; return; }
-        // Player argument for comparing switches in headless runs: -hullopt trimfeedback,drytransom,notrim,nosidecoeff (diagnostic)
+        // Player argument for comparing switches in headless runs: -hullopt trimfeedback,drytransom,notrim,nosidecoeff,
+        // nosidelift,draghold,dragsq,nowavelift,nowavepitch (diagnostic)
         var cl = System.Environment.GetCommandLineArgs();
         for (int i = 0; i + 1 < cl.Length; i++)
             if (cl[i] == "-hullopt")
@@ -184,6 +190,10 @@ public class HullFaceForces : MonoBehaviour
                 if (o.Contains(",notrim,")) waveTrim = false;
                 if (o.Contains(",nosidecoeff,")) _noSideCoeff = true;
                 if (o.Contains(",nosidelift,")) sideLift = false;
+                if (o.Contains(",draghold,")) _dragAbove = 1;
+                if (o.Contains(",dragsq,")) _dragAbove = 2;
+                if (o.Contains(",nowavelift,")) _noWaveLift = true;
+                if (o.Contains(",nowavepitch,")) _noWavePitch = true;
             }
         // the resting waterline: the hull's lowest point plus the floating draught, upright
         Vector3 up = _hull.LocalUp;
@@ -388,7 +398,8 @@ public class HullFaceForces : MonoBehaviour
                 float u = _speeds[i], r;
                 if (u <= 0f) r = 0f;
                 else if (u < uFirst) r = rs[0] * (u / uFirst) * (u / uFirst);
-                else if (u > uLast) r = rs[rs.Count - 1] * _wave[k][i] / michellLast;
+                else if (u > uLast) r = _dragAbove == 1 ? rs[rs.Count - 1] : _dragAbove == 2 ? rs[rs.Count - 1] * (u / uLast) * (u / uLast)
+                                         : rs[rs.Count - 1] * _wave[k][i] / michellLast;
                 else
                 {
                     int j = 0; while (j < us.Count - 2 && u > us[j + 1]) j++;
@@ -408,7 +419,9 @@ public class HullFaceForces : MonoBehaviour
                 _lift[k][i] = Mathf.Lerp(ls[j], ls[j + 1], t); _pitch[k][i] = Mathf.Lerp(ms[j], ms[j + 1], t);
             }
         }
-        Debug.Log($"HullFaceForces: wave drag{(hasLift ? ", lift and pitch moment" : "")} from {forceTable.name} ({us.Count} speeds, {uFirst:F2} to {uLast:F2} m/s) in place of Michell{(hasLift ? " and the thin-ship tables" : "")}.", this);
+        Debug.Log($"HullFaceForces: wave drag{(hasLift ? ", lift and pitch moment" : "")} from {forceTable.name} ({us.Count} speeds, {uFirst:F2} to {uLast:F2} m/s) in place of Michell{(hasLift ? " and the thin-ship tables" : "")}" +
+                  $"; above it ({(_dragAbove == 1 ? "held" : _dragAbove == 2 ? "speed squared" : "Michell's shape")}), N at 5, 6, 7, 8 m/s: " +
+                  $"{Table(_wave[_trimIndex0], 5f):F0}, {Table(_wave[_trimIndex0], 6f):F0}, {Table(_wave[_trimIndex0], 7f):F0}, {Table(_wave[_trimIndex0], 8f):F0}.", this);
     }
 
     void ReadAttitude(string line)
@@ -530,7 +543,7 @@ public class HullFaceForces : MonoBehaviour
         if (waveTrim && U > 0.1f)
         {
             float share = Mathf.Clamp01(wettedArea / Mathf.Max(_restWetted, 1e-3f));
-            waveLiftN = At(_lift, U, trimDeg) * share; waveTrimNm = At(_pitch, U, trimDeg) * share;
+            waveLiftN = _noWaveLift ? 0f : At(_lift, U, trimDeg) * share; waveTrimNm = _noWavePitch ? 0f : At(_pitch, U, trimDeg) * share;
             Vector3 at = transform.TransformPoint(_hull.LocalUp * _waterline);
             Vector3 zl = za;   // the hull's up with its heel taken out (trim kept): across the hull, in the upright plane
             if (waveTrimLevel)

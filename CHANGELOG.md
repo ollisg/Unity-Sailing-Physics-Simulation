@@ -2,6 +2,14 @@
 
 Modelling and benchmark changes, in the order they were made. Repository housekeeping is listed at the end.
 
+## 2026-12-18 Diagnostic: the strong-wind runaway split by switches
+
+- `HullFaceForces` takes `-hullopt draghold`, `dragsq` (above the force table's last speed: drag held, or grown with the speed squared, instead of
+  Michell's shape), `nowavelift`, `nowavepitch` (the thin-ship vertical force or bow-up moment alone left out); its table log line gives the drag at 5 to 8 m/s.
+- Result (`results-log.md`, `TestResults/archive/speed_strong_switches_2026-12-18.csv`): at 20 kn 120° the drag above 9 kn is the main lever
+  (14.93 → 12.07 kn with speed squared), the thin-ship lift second (−1.35 kn); the bow-down trim is not a cause; the sail plate force is not it.
+  The remaining +5 to +17 % matches the 12 kn 90° gap (the wing's reaching drive). Defaults unchanged.
+
 ## 2026-12-18 Diagnostic: strong-wind reaches (`-speedopt strong`), the runaway found
 
 - `SpeedTest` takes `-speedopt strong`: 18 and 20 kn at 90, 105 and 120°, nothing graded (`tools/run_headless.sh Speed "" -speedopt strong`, 13 s).
