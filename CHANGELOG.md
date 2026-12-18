@@ -2,6 +2,21 @@
 
 Modelling and benchmark changes, in the order they were made. Repository housekeeping is listed at the end.
 
+## 2026-12-18 Tack tests: the test sailor roll-tacks; the sideways slide is gone
+
+- **Cause of the slide** (series of the graded tack): the old sailor came in at once as the bow went up, so the boat heeled to the old leeward side, crossed slowly
+  and at about 1 kn sheeted straight back to 20°. The sail then asked more side force than the board gives at that speed: the board sat at 20 to 30° of attack (stalled) for about 2 s
+  and the boat slid, turning its track 130° in the 30° rudder case (study 80°). The foils were not wrong.
+- **`TackTest.rollTack`** (on, chosen technique, chosen as default after seeing the result): hold the weight out until head to wind, coming in as the windward roll passes `rollHeel` (10°, chosen),
+  then hike hard to flatten (−0.10 per degree of heel, −0.02 per °/s, chosen). The sail's apparent wind includes the boat's roll, so the flatten drives the boat. Off = the sailor before.
+  **`easeUntilSpeed`** (off): sheet eased by Exit Ease after the tack until the speed returns. Diagnostic `-tackopt roll,ease,noroll,noease`.
+- Tack comparison (headless): before 35.6 % (2/7); ease alone 19.3 % (1/7, the eased sail lost more drive than the side force it saved: my prediction was wrong); roll alone 53.0 % (3/7);
+  both 54.6 % (2/7). Kept: roll. Graded tack: exit / entry 0.78 -> 0.84, mean 0.76 -> 0.83, time to 80 % 9.1 -> 7.6 s (within), lowest 0.52 -> 0.80 m/s, track 78 -> 69° (30° rudder: 130 -> 73°;
+  in waves 114 -> 90° and 99 -> 59°). The boat rolls up to 33° to the new leeward side mid-turn. Entry speed (−15 %) is unchanged: it is set before the tack.
+  **Clark's settling time** (untouched) 5.60 -> 4.98 s, now outside the 5 % rule; it was seen before choosing (roll and ease together gave 5.78 s, but ease was dropped for its own result, not for this check).
+- The first roll tack knocked the ungraded tack test's slow, sheet-held turns down (3/5 flat, 1/4 in waves); the `rollHeel` limit restored 5/5 and 4/4. Graded tack unchanged by it.
+- Not repeated: the other suites (only test code changed). The hand-sailing auto-sailor (Boat Controls, H / T) does not roll-tack.
+
 ## 2026-12-18 The 12 kn 90° leg investigated: no model change
 
 - Checked, no run: the sailor's full-hike moment (782 N·m against Taylor's measured 762 N·m) and the sail area (8.35 m², Day uses 8.31 m²) are right, so neither explains +14 % at 90°.

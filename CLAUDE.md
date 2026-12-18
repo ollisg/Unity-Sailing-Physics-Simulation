@@ -79,7 +79,7 @@ Docs: `docs/design-principles.md` (the aims: general physics before a Laser matc
 - Baseline, 2026-12-17 headless, **every derivative check within 5 % of its reference** (the author's one rule, set after the first runs; `TestGrade.DerivativeLimit`,
   `docs/evidence-ledger.md`; zero-crossing references read as that file says). **Assertive** (a spec, a symmetry): 100 % in every test. **Derivative**
   (data through the model; bracket = the old hand-set limits): hydrostatics 84.6 % (48/57; tuned 85.6, iterated 88.8, untouched Taylor 24.5) [90.9], sail aero 88.5 % (27/30, tuned) [90.6],
-  hydrodynamics 34.9 % (0/2: tow 6.1 %, trim 1.05°, tuned) [49.9], speed 79.7 % (8/12, iterated; 120° Binns ungraded 2026-12-18) [88.0], tack comparison 36.0 % (2/7: Semb 1/5 (the helm only), Clark settling time 1/1 untouched, tack turn 0/1) [81.5],
+  hydrodynamics 34.9 % (0/2: tow 6.1 %, trim 1.05°, tuned) [49.9], speed 79.7 % (8/12, iterated; 120° Binns ungraded 2026-12-18) [88.0], tack comparison 53.0 % (3/7, roll tack since 2026-12-18: Semb 3/5 (entry and exit speed out), Clark settling time 0/1 untouched (4.98 s), tack turn 0/1) [81.5],
   Delft series 9.5 % (0/13, untouched, own run) [42.2], SMS appended tow 40.1 % (1/7) [80.5]. Grades before and after the rule are not comparable.
 - Only derivative checks marked untouched are validation; the others (tuned to, iterated against) are calibration, so do not
   call them that. Assertive checks (a spec, a symmetry) say nothing about the physics. Delft series (2026-12-17, four hulls): bow up 1.7 to 2.1° too early on three hulls,

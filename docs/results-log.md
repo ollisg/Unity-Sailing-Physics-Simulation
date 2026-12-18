@@ -2207,3 +2207,28 @@ The leg sails at 54° apparent wind, sheet 24°, full hike (1.00), heel 2.1°, n
 for a fully powered sail at 54° apparent wind (arithmetic in the 2026-12-18 research), with a sailor whose hiking moment matches the measurement. What is left: (1) the sail's drive at 50 to 60° apparent, fitted to the ORC
 table with no cat-rig data at reaching angles to check it (about −10 % drive would close the gap; ORC's own effective span shrinks as the sail is eased, which the wing does not copy); (2) Binns's 90° point
 (one faired curve, waves, no method). Neither can be settled with the data in the repo. No model change.
+
+## 2026-12-18: the sideways slide in the tack, and a roll tack for the test sailor
+
+**Where the slide came from** (`tack_paper_series.csv`, graded tack, 42° rudder, 17.9 kn): at 2.3 s the bow reached the new course at 1.1 kn and the sailor sheeted straight back to 20°.
+The sail's side force at that speed is more than the board can give, so the board stood at 20 to 30° of attack (stalled) for about 2 s, and the boat slid. In the 30° rudder case it nearly stopped
+(0.05 m/s) and its track turned 130° (study 80°). Before head to wind the sailor came in at once, so the boat heeled 14° to the old leeward side and crossed slowly.
+
+**Predictions, before running** (headless `TackComparison`, `-tackopt`): easing the sheet until the speed returns: exit / entry 0.79 to 0.83 to 0.88, time to 80 % 9.1 to 7 to 8.5 s; the 30° case's track under 110°.
+Roll tack: a higher lowest speed and a slightly better exit, with some risk of windward heel at the flatten. Both: the best.
+
+| sailor | grade | exit / entry | mean / entry | time to 80 % | lowest m/s | track 42° / 30° rudder |
+| --- | --- | --- | --- | --- | --- | --- |
+| before | 35.6 % (2/7) | 0.78 | 0.76 | 9.1 s | 0.52 | 78° / 130° |
+| ease until speed | 19.3 % (1/7) | 0.62 | 0.69 | not in 10 s | 0.41 | 91° / 148° |
+| roll tack | 53.0 % (3/7) | 0.84 | 0.83 | 7.6 s | 0.80 | 69° / 72° |
+| both | 54.6 % (2/7) | 0.81 | 0.82 | 8.0 s | 0.80 | 68° / 72° |
+
+- *Ease*: **wrong**. The eased sail lost more drive than the side force it saved; the boat stayed slow longer and slid further.
+- *Roll*: **right**, and larger than predicted. The boat rolls up to 33° to the new leeward side, the hard flatten swings the rig to windward (the wing's apparent wind includes the roll), and the board
+  stalls for about 0.5 s instead of 2. The slide is gone in every case: track 59 to 90°.
+- Clark's settling time (untouched) went 5.60 to 4.98 s, now outside the 5 % rule (both together: 5.78 s).
+- The ungraded tack test's slow, sheet-held turns (15 and 20° rudder) lay down with the first roll tack (3/5 flat, 1/4 in waves: the sailor held out for the whole slow turn); coming in
+  as the windward roll passes 10° (`rollHeel`) restored 5/5 and 4/4 and left the graded tack unchanged.
+
+**Kept:** roll tack on, ease off (author's request to improve the sailor; chosen after seeing the result). Left: entry speed −15 % (set before the tack, the same question as 12 kn upwind), exit −9 %.
