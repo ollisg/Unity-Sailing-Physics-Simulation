@@ -608,7 +608,9 @@ public class DsyhsTowTest : MonoBehaviour
         rep.AppendLine($"   tank's trimming moment (bow down) and extra weight (at {ExtraWeightFromAft * lam:0.###} m from the aft end) applied. Side force and its centre (+ forward of the centre of");
         rep.AppendLine("   gravity) from the forces holding sway and yaw, as the tank's two guides; the tow's own yaw moment when heeled is in both.");
         rep.AppendLine("   Heeled to starboard, the hull sliding to leeward (the sheet gives both angles positive to starboard; read as a sailing pair).");
-        rep.AppendLine("   Independent except the keel's hull carry-over, fitted by Keuning and Verwerft to Delft series keels.");
+        rep.AppendLine(full && _boat != null && _boat.useHullForceTable
+            ? "   Not independent: the hull forces come from this boat's hull table, corrected to this tank; the keel's hull carry-over was fitted by Keuning and Verwerft to Delft series keels."
+            : "   Independent except the keel's hull carry-over, fitted by Keuning and Verwerft to Delft series keels.");
         rep.AppendLine();
         rep.AppendLine("   heel  V m/s  leeway   tow N   tank N   diff    side N  tank N   diff    centre m  tank m    keel N  rudder N  hull N   keel α  rudder α  trim°");
 

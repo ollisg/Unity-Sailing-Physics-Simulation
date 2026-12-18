@@ -2,6 +2,12 @@
 
 Modelling and benchmark changes, in the order they were made. Repository housekeeping is listed at the end.
 
+## 2026-12-18 Docs: open questions shortened from 50 to 22
+
+- `docs/open-questions.md`: related items merged, non-problems dropped, every chosen value in one item; the file ends with what went where.
+- Fixed with it: `-speedopt heel=N` takes at least 1° (at 0° the depowering never wound back); `DsyhsTowTest`'s full-size report
+  no longer calls itself independent when the boat's hull table (corrected to the same tank) is on. Neither changes a graded run.
+
 ## 2026-12-18 Diagnostic: the heel swing after the roll tack is not the exit loss
 
 - `TackTest` takes `-tackopt stiffexit,presum=N,rollgain=N` (new fields Stiff Exit, Exit Hike Memory 0.8, Roll Flatten Gain 0.10; defaults
