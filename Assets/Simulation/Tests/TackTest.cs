@@ -221,6 +221,11 @@ public class TackTest : MonoBehaviour
         if (!float.IsNaN(oLee)) leewayAllowance = paperLeewayAllowance = oLee;
         if (!float.IsNaN(oFlat)) sailFlat = oFlat;
         if (!float.IsNaN(oTwist)) sailTwist = oTwist;
+        // and (2026-12-18, the exit speed) nowindturn: no wind drag from the rudder moving until the new course; exitease=N, foot=N
+        if (opt.Contains(",nowindturn,")) windDragInTurn = false;
+        float oEase = OptValue(opt, "exitease"), oFoot = OptValue(opt, "foot");
+        if (!float.IsNaN(oEase)) exitEase = oEase;
+        if (!float.IsNaN(oFoot)) footDeg = oFoot;
         _rig.wing.flat = sailFlat; _rig.wing.twist = sailTwist;
         if (opt.Length > 2) Line($"   DIAGNOSTIC -tackopt {opt.Trim(',')}");
         _begun = true;

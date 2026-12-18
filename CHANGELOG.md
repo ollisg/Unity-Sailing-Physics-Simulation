@@ -2,6 +2,12 @@
 
 Modelling and benchmark changes, in the order they were made. Repository housekeeping is listed at the end.
 
+## 2026-12-18 Diagnostic: tack comparison exit speed split
+
+- `TackTest` takes `-tackopt nowindturn,exitease=N,foot=N`. Over the tack window wind drag on hull, mast and sailor costs −5.85 kn
+  against the sail's +10.50 (hull resistance −2.94); after the roll the slow boat is heel-limited. Footing 20° gives exit 2.14 m/s
+  (2.05 now, study 2.24); with no wind drag in the turn too, 2.24 (57.0 %, 4/7). Defaults unchanged (`results-log.md`).
+
 ## 2026-12-18 Test sailor: the tack comparison's bow at 40° to the wind (author's choice)
 
 - `TackTest.paperLeewayAllowance` (0): in the comparison the bow is held at the study's 40° (half their 80° course change), not 35°;

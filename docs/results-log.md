@@ -5,6 +5,37 @@ headings). How each test works is in [`test-suite.md`](test-suite.md); the curre
 changes are in [`../CHANGELOG.md`](../CHANGELOG.md). Newest entries are not always last: each section keeps the order
 it had. File names are the ones of the time (outputs were in `BuoyancyTests/` until 2026-12-08, now `TestResults/`).
 
+## Tack comparison exit speed: where the speed goes (2026-12-18, headless, diagnostics)
+
+Bow at 40° (the new baseline). Speed change of tack 1 split by force (kn, from the series' running impulses along the
+velocity, `tack_paper_series.csv`), from 1 s before the rudder moves to the end of the study's window (+6.3 s):
+sail +10.50, board lift +1.27, rudder lift +0.52; **wind drag on hull, mast and sailor −5.85**, hull resistance −2.94,
+board drag −1.80, rudder drag −0.80, hull side force −0.75, added mass −0.67. In the first 1.3 s (to head to wind, −2.05 kn)
+the "other" of the report is mostly wind drag (−1.00) and hull side force (−0.32).
+
+After the tack the boat is heel-limited while still slow: the roll's flattening swings it to 11° to windward, then 12.6° to
+leeward at full hike, so the sheet is eased to 25° and the drive drops (3 to 6 s after the rudder moves).
+
+New switches `-tackopt nowindturn,exitease=N,foot=N`. Exit speed (study 0.92 × 2.43 = 2.24 m/s), time back to 80 % (7.60 s):
+
+| Variant | Exit m/s | Exit / entry | Mean / entry | Back to 80 % s | Grade |
+| --- | --- | --- | --- | --- | --- |
+| as is (foot 10°) | 2.05 | 0.81 | 0.82 | 9.0 | 30.0 % (1/7) |
+| no wind drag in the turn (a bracket, not physics) | 2.15 | 0.85 | 0.86 | 8.5 | 39.9 % (2/7) |
+| foot 20° after the tack | 2.14 | 0.84 | 0.83 | 8.5 | 43.2 % (2/7) |
+| foot 0° | 1.92 | 0.76 | 0.81 | 9.6 | — |
+| no roll tack | 1.95 | 0.77 | 0.78 | 9.2 | — |
+| sheet eased until speed returns | 1.92 | 0.76 | 0.80 | 9.4 | — |
+| exit ease 0° or 25° | 2.05 | 0.81 | 0.82 | 9.0 | unchanged (the turn ends before it acts) |
+| no wind drag in the turn + foot 20° | **2.24** | 0.88 | 0.87 | 8.2 | 57.0 % (4/7) |
+
+- **Wind drag is the largest loss**, twice the hull's resistance over the window. Its size is plausible (about 80 N at 23 kn
+  apparent: drag area near 0.9 m² for hull topsides, mast and a sailor side-on) and follows Day's method; a real sailor
+  ducks under the boom at head to wind, which the model does not (the sailor's drag area does not change with the pose).
+- **The rest is the test sailor's technique**: how far it bears away while slow (foot) and the heel swing after the roll.
+  Both are chosen, with no measured sizes.
+- Nothing changed by default; diagnostic outputs restored.
+
 ## Tack comparison entry speed: the test sailor pinches (2026-12-18, headless, diagnostics)
 
 The tack comparison entered at 2.07 m/s against Semb's 2.43 (−15 %). Before the tack the boat sailed with the bow 35° to the
