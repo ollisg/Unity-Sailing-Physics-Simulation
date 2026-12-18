@@ -142,6 +142,15 @@ public class TackTest : MonoBehaviour
         new Case { rudder = ClarkRudder, trimSheet = true, wind = ClarkWind },
     };
 
+    /// <summary>The number after key= in a comma-separated option string, or NaN.</summary>
+    static float OptValue(string opts, string key)
+    {
+        int i = opts.IndexOf("," + key + "=", System.StringComparison.Ordinal);
+        if (i < 0) return float.NaN;
+        i += key.Length + 2; int j = opts.IndexOf(',', i); if (j < 0) j = opts.Length;
+        return float.TryParse(opts.Substring(i, j - i), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float v) ? v : float.NaN;
+    }
+
     /// <summary>Set before Begin: compare with the on-water study instead of the usual cases.</summary>
     [System.NonSerialized] public bool paper;
     const float ClarkWind = 12.5f, ClarkRudder = 49.13f, ClarkTackS = 5.75f, ClarkTackSd = 2.18f;   // Clark 2014, Table 2-4: all 12 tacks
@@ -204,6 +213,14 @@ public class TackTest : MonoBehaviour
         string opt = "," + (ProjectPaths.Argument("-tackopt") ?? "") + ",";
         if (opt.Contains(",roll,")) rollTack = true; if (opt.Contains(",noroll,")) rollTack = false;
         if (opt.Contains(",ease,")) easeUntilSpeed = true; if (opt.Contains(",noease,")) easeUntilSpeed = false;
+        // and (2026-12-18, the entry speed) sheet=N: Close-Hauled Sheet; lee=N: Leeway Allowance; flat=N, twist=N: the sail trim held
+        float oSheet = OptValue(opt, "sheet"), oLee = OptValue(opt, "lee"), oFlat = OptValue(opt, "flat"), oTwist = OptValue(opt, "twist");
+        if (!float.IsNaN(oSheet)) closeHauledSheet = oSheet;
+        if (!float.IsNaN(oLee)) leewayAllowance = oLee;
+        if (!float.IsNaN(oFlat)) sailFlat = oFlat;
+        if (!float.IsNaN(oTwist)) sailTwist = oTwist;
+        _rig.wing.flat = sailFlat; _rig.wing.twist = sailTwist;
+        if (opt.Length > 2) Line($"   DIAGNOSTIC -tackopt {opt.Trim(',')}");
         _begun = true;
         _tHull = Tap<HelmTapAfterHull>(); _tFoils = Tap<HelmTapAfterFoils>(); _tWind = Tap<HelmTapAfterWindage>();
         _tHydro = Tap<HelmTapAfterHydro>(); _tAll = Tap<HelmTapAfterAll>();

@@ -5,6 +5,30 @@ headings). How each test works is in [`test-suite.md`](test-suite.md); the curre
 changes are in [`../CHANGELOG.md`](../CHANGELOG.md). Newest entries are not always last: each section keeps the order
 it had. File names are the ones of the time (outputs were in `BuoyancyTests/` until 2026-12-08, now `TestResults/`).
 
+## Tack comparison entry speed: the test sailor pinches (2026-12-18, headless, diagnostics)
+
+The tack comparison entered at 2.07 m/s against Semb's 2.43 (−15 %). Before the tack the boat sailed with the bow 35° to the
+true wind (Close-Hauled 40° less the 5° Leeway Allowance, chosen 2026-12-10), sheet 20°, flattened (0.60), fully hiked at
+1.7° of heel: under the 8° limit, so underpowered and pinching. New switches `-tackopt sheet=N,lee=N,flat=N,twist=N`.
+
+| Variant | Entry m/s (2.43 ± 0.12) | Exit / entry (0.92) | Mean / entry (0.87) | Back to 80 % s (7.60) | Helm° (3.30) | Course change° (80 ± 7) | Grade |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| as is (bow 35°, sheet 20°) | 2.07 | 0.84 | 0.83 | 7.62 | 3.45 | 69 | 53.0 % (3/7) |
+| sheet 10° | 2.26 | 0.79 | 0.82 | 8.04 | 4.91 | 67 | 34.4 % (0/7) |
+| sheet 5° | 2.27 | 0.80 | 0.82 | 8.02 | 4.83 | 68 | 35.0 % (0/7) |
+| bow 40° (`lee=0`) | **2.54** | 0.81 | 0.82 | 8.96 | 4.21 | **84** | 30.0 % (1/7) |
+| bow 40°, sheet 5° | 2.54 | 0.79 | 0.82 | 9.36 | 4.22 | 80 | 25.1 % (1/7) |
+
+- **The pointing is the cause.** With the bow at 40° to the wind (no leeway allowance) the entry is 2.54 m/s, +4.5 %, within,
+  and the course change over ground is 84° against the study's 80 ± 7 (69° before). Two of the study's numbers now agree,
+  which the 5° allowance had hidden: it was chosen when a sliding approach needed it, before the roll tack.
+- **The sheet is secondary** (2.07 → 2.27 m/s): the heel stays under the limit, so the sail could be trimmed harder, but
+  pointing at 35° keeps the boat slow.
+- **What a fast entry exposes:** the exit is still low in absolute terms (2.05 m/s against the study's 0.92 × 2.43 = 2.24) and
+  the ratios fall; the weather helm before the tack rises to 4.2° (study 3.30), the same excess as the 14 kn helm item. The
+  old 53 % grade rested on a slow entry: those checks were iterated against it.
+- Nothing changed by default (Leeway Allowance is the test sailor's, the author's call). Outputs of the diagnostic runs restored.
+
 ## Strong-wind speeds against ILCA 7 race tracking (2026-12-18, no sim run)
 
 Data: `ReferenceData/sap_ilca7_race_legs.csv` (`tools/sap_leg_speeds.py`): every ILCA 7 / Laser Standard race on SAP Sailing

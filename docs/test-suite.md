@@ -186,7 +186,7 @@ into a stall) after a 24 s approach. After the tack it foots: up to 10° below t
 speed (`Foot Deg`, chosen, 2026-12-10). Since 2026-12-18 it roll-tacks (`Roll Tack`, chosen): it stays hiked on the old side until head to wind,
 coming in as the windward roll passes 10° (`Roll Heel`), then crosses and hikes hard to flatten the boat on the new tack; that swings the rig to
 windward through the air, which the sail feels as apparent wind. `Ease Until Speed` (off) keeps the sheet eased after the tack until the speed
-returns. Either can be switched for one headless run: `-tackopt roll,ease,noroll,noease`. Course change over the ground is reported, not graded. The study's rows
+returns. Either can be switched for one headless run: `-tackopt roll,ease,noroll,noease,sheet=N,lee=N,flat=N,twist=N`. Course change over the ground is reported, not graded. The study's rows
 and Clark's (2014) summary figures: `ReferenceData/ilca_manoeuvre_reference.csv`. Clark (lake, 12.5 kn, 12 tacks) is a fifth
 flat-water case (rudder 49°) graded on the tack's duration, 5.75 ± 2.18 s (untouched; since 2026-12-17): two checks, the time to the bow within 10° of the new
 course (the turn) and the settling time to a steady heading, ±5° (his measure).
