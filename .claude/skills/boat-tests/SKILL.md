@@ -84,6 +84,9 @@ been run since later code changes on 2026-12-04. Probes: see [references/probes.
    (Console: `HeadlessBuild: Succeeded`). The build adds a preloaded asset to `ProjectSettings.asset`: revert that file.
 2. `tools/run_headless.sh <BoatTest> ["boat asset name"]`; details in `docs/test-suite.md`. To keep the tracked outputs,
    run the player with `-project <scratch folder>` holding `TestResults/` and links to `Assets` and `ReferenceData`.
+   Speed-test diagnostics (2026-12-18): `tools/run_headless.sh Speed "" -speedopt strong` ran in 13 s; it overwrites the
+   tracked `speed_*` and `suite_*` outputs, so copy the report to `TestResults/archive/` and `git checkout` them. Before the
+   build, Assets > Refresh in Unity (by `app_menu`) and the build menu item worked without full-screen control.
 3. Checked against the Editor: Run All and yacht stability (identical), speed (one leeway value 0.1° apart). Tack
    comparison has run headless but was not compared; tack test and DSYHS tows are untried.
 4. Comparing a BoatSettings switch (2026-12-14): set it in the asset, cmd+R in Unity, rebuild (seconds), run, and set it back.

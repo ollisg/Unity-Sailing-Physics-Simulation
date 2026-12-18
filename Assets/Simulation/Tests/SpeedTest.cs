@@ -116,6 +116,18 @@ public class SpeedTest : MonoBehaviour
         new Leg { wind = 18f, twa = 120f, newWind = true },
     };
 
+    // -speedopt strong (diagnostic, 2026-12-18): strong-wind reaches only, for comparing with ILCA 7 race legs
+    // (ReferenceData/sap_ilca7_race_legs.csv); no reference speeds, nothing graded
+    static readonly Leg[] StrongLegs =
+    {
+        new Leg { wind = 18f, twa = 90f,  newWind = true },
+        new Leg { wind = 18f, twa = 105f },
+        new Leg { wind = 18f, twa = 120f },
+        new Leg { wind = 20f, twa = 90f,  newWind = true },
+        new Leg { wind = 20f, twa = 105f },
+        new Leg { wind = 20f, twa = 120f },
+    };
+
     /// <summary>The number after key= in a comma-separated option string, or NaN.</summary>
     static float OptValue(string opts, string key)
     {
@@ -274,13 +286,15 @@ public class SpeedTest : MonoBehaviour
         _dir = ProjectPaths.Results;
         Directory.CreateDirectory(_dir);
         // diagnostic player argument for comparing switches on the graded legs (2026-12-17): -speedopt waves,tank
-        //   waves: the legs sailed in the sea the wind builds (Binns's boats had waves); tank: hull model Tank instead of General
+        //   waves: the legs sailed in the sea the wind builds (Binns's boats had waves); tank: hull model Tank instead of General;
+        //   strong: the StrongLegs instead of the graded legs
         string speedOpt = "," + (ProjectPaths.Argument("-speedopt") ?? "") + ",";
         bool optWaves = speedOpt.Contains(",waves,");
         DiagnosticWaves = optWaves;
         _sea = optWaves ? FindAnyObjectByType<GerstnerWaveController>() : null;
         if (optWaves && _sea != null) { _hull.flatWater = false; _sea.forceFlatSea = false; }
         if (speedOpt.Contains(",tank,")) _hull.hullModel = HullModel.Tank;
+        var legs = speedOpt.Contains(",strong,") ? StrongLegs : Legs;
         //   heel=N: the test sailor's heel limit in degrees (default 8); plate=K: the sail's separated-flow plate force times K (default 1)
         float optHeel = OptValue(speedOpt, "heel"), optPlate = OptValue(speedOpt, "plate");
         if (!float.IsNaN(optHeel)) heelLimit = optHeel;
@@ -332,10 +346,10 @@ public class SpeedTest : MonoBehaviour
             alt.AppendLine(variant.name.ToUpperInvariant());
             alt.AppendLine("   wind kn  course   speed kn   change   made good kn   heel°  sheet°   hike   leeway°  flat  twist  sail drive N  hull drag N  wind drag N  rudder°  trim°");
         }
-        for (int number = 0; number < Legs.Length; number++)
+        for (int number = 0; number < legs.Length; number++)
         {
             if (variant.legs != null && System.Array.IndexOf(variant.legs, number) < 0) continue;
-            var leg = Legs[number];
+            var leg = legs[number];
             float tws = leg.wind * Knot, predicted = Predicted(leg, out string note);
             // a new wind also when a variant skips the leg that would have set this one (else it sails in the last wind)
             bool newWind = leg.newWind || leg.wind != windNow;
