@@ -59,6 +59,35 @@ pumping is often allowed in a breeze). The wind's source and height are not give
 - Not done: which of the three (extrapolated drag, planing lift, bow-down trim) carries it. A drag check above 9 kn needs data:
   no Laser tank or CFD run above 9 kn is in the repo.
 
+**Separated, one switch at a time** (same day, headless, `-hullopt` and `-speedopt` diagnostics;
+`TestResults/archive/speed_strong_switches_2026-12-18.csv`; the plain run repeated to the last digit). Speeds in knots:
+
+| Variant | 18 kn 90° | 18 kn 105° | 18 kn 120° | 20 kn 90° | 20 kn 105° | 20 kn 120° | 20 kn 120°: trim°, lift share |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| as is | 9.86 | 11.24 | 11.62 | 9.61 | 11.76 | 14.93 | −3.6, 0.34 |
+| drag above 9 kn held (`draghold`) | 10.05 | 11.71 | 13.07 | 9.64 | 12.07 | 15.23 | −3.3, 0.33 |
+| drag above 9 kn × speed² (`dragsq`) | 9.63 | 10.82 | 10.65 | 9.58 | 10.89 | 12.07 | −1.6, 0.24 |
+| no thin-ship lift (`nowavelift`) | 9.93 | 11.48 | 11.34 | 10.23 | 11.49 | 13.58 | −2.1, 0 |
+| no thin-ship bow-up moment (`nowavepitch`) | 8.72 | 11.13 | 12.26 | 8.63 | 10.99 | 14.70 | −5.6, 0.31 |
+| neither (`notrim`) | 9.47 | 11.13 | 11.74 | 8.57 | 11.68 | 14.07 | −4.2, 0 |
+| sail plate force × 0.9 | 9.87 | 11.50 | 11.37 | 9.75 | 11.92 | 14.56 | −3.3, 0.33 |
+| `dragsq` + `nowavelift` | 9.66 | 11.33 | 10.55 | 9.96 | 10.72 | 11.82 | −1.3, 0 |
+| races, median (top ten) | 9.45 (10.00) | 10.18 (10.67) | 10.79 (11.38) | 9.24 (9.79) | 10.23 (10.99) | 10.11 (10.91) | |
+
+- **The drag above 9 kn is the biggest lever.** The ILCA table stops at 4.63 m/s (133 N of pressure drag); above it Michell's
+  shape gives 141, 162, 180, 192 N at 5, 6, 7, 8 m/s, nearly held (the `draghold` run is almost the same). Growing it with the
+  speed squared (396 N at 8 m/s, a bracket, not data) takes 20 kn 120° from 14.93 to 12.07 kn.
+- **The thin-ship lift is the second** (−1.35 kn at 20 kn 120°): a third of the weight from a theory with no free surface,
+  above its range (item 28 in `open-questions.md`).
+- **The bow-down trim is not a cause.** Without the thin-ship bow-up moment the bow goes further down (−5.6°) and the speed
+  hardly moves; the trim comes from the rig and the sailor's seat, and is a result, not a driver.
+- **The sail's plate force is not it** (× 0.9: −0.4 kn), and the sailor depowers for heel at 90 and 105° anyway.
+- **Both hull fixes together** bring 18 kn 120° to the fleet (10.55 vs 10.79) but leave 20 kn 120° at +17 % over the median
+  (+8 % over the top ten), and 105° at +5 to +11 %. The rest matches the 12 kn 90° gap (+11 % in the tank's own speed range,
+  item 2): the sail's drive at 55 to 80° apparent wind (61° at 18 kn 90°, 76 to 81° at 120°) is the suspect left.
+- The cure needs data, not a chosen exponent: Laser resistance above 9 kn (tank or CFD, with trim free) and a planing-lift
+  model with a free surface. Nothing in the model was changed.
+
 ## Delft series tow, four dinghy-like hulls the model was not built from (2026-12-17, headless)
 
 Limits fixed before the first run (tow force 15 %, trim 0.5° over Fn 0.25 to 0.76; heeled 20°: force 15 % over Fn 0.25 to 0.55).

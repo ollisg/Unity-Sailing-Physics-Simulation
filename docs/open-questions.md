@@ -96,12 +96,12 @@ Latest graded run 2026-12-18, headless, flat water: 9 of 13 within 5 %. Against 
 4. **Surfing and pumping**: Binns's 150° is 35 % above Day; sim waves give +11 %. The sailor neither steers for waves nor
    pumps (Rule 42 allows one pump per wave; free pumping is often allowed in a breeze). Race fleets average 7.7 kn on
    downwind legs at 15 kn and 9.2 kn at 18 kn. No downwind on-water figure can be graded until the sailor does both.
-5. **Reaches too fast in strong wind** (author's doubt since 2026-12-04, confirmed 2026-12-18): against ILCA 7 race legs
-   (`sap_ilca7_race_legs.csv`, `results-log.md`) the sim's reaches are +4 to +15 % over the fleet median at 18–20 kn
-   (flat water, no pumping), and at 20 kn 120° it runs away: 14.93 kn vs median 10.11, top ten 10.91 (+48 %). At 12–15 kn
-   120° is 9–14 % slow, so the curve climbs too steeply. Suspects, all above the tank's 9 kn: the ILCA table's drag
-   extrapolated by Michell's falling curve, planing lift (a third of the weight at 20 kn) and bow-down trim (−3.6°; real
-   dinghies trim bow up). Not separated; no Laser drag data above 9 kn in the repo.
+5. **Reaches too fast in strong wind** (author's doubt since 2026-12-04, confirmed and split 2026-12-18, `results-log.md`):
+   against ILCA 7 race legs the reaches are +4 to +15 % over the fleet median at 18–20 kn; 20 kn 120° runs away (14.93 kn,
+   +48 %). Split by switches: mostly the hull above the tank's 9 kn, where the drag follows Michell's nearly flat curve
+   (growing it with speed squared: 14.93 → 12.07 kn), then the thin-ship lift (a third of the weight; off: −1.35 kn). The
+   bow-down trim is a result, not a cause; the sail's plate force is not it. Both hull fixes leave +5 to +17 %, the same
+   excess as item 2: the wing's drive at 55–80° apparent. Needs Laser drag above 9 kn (tank or CFD) and a free-surface lift.
 6. **Sinkage double count** (code audit 2026-12-18): with the drag-only hull table on, thin-ship sinkage suction stays
    on (−31 % of weight at Fn 0.54); the tank's resistance already includes sinkage. Tank model moves 120° by 0.04 kn, so
    likely small. Not checked.
