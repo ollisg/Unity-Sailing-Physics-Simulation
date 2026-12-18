@@ -40,6 +40,10 @@ New switches `-tackopt nowindturn,exitease=N,foot=N`. Exit speed (study 0.92 × 
   Graded run: exit 2.06 m/s (was 2.05), lowest 1.18 (1.13), time to 80 % 8.92 s (8.96), Clark settling 4.54 s (4.74);
   **29.4 % (1/7)**, was 30.0 %. Small: the turn lasts under 2 s and the speed gained there decays during the recovery. The
   exit gap is in the recovery (heel-limited slow boat, footing), not in the turn's wind drag.
+- **Footing 20°, adopted the same day** (author's choice; 10° before, both chosen): exit 2.15 m/s (0.85 of entry), mean 0.83
+  (within), time to 80 % 8.48 s, helm 4.21°; Clark settling 6.14 s against 5.75 (was 4.54: the sailor now settles later
+  than Clark's, still outside 5 %), duration 1.52 s. **46.6 % (2/7)**, was 29.4 %. Seen before choosing: the footing angle is
+  calibration, not validation.
 
 ## Tack comparison entry speed: the test sailor pinches (2026-12-18, headless, diagnostics)
 
