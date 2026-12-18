@@ -44,6 +44,24 @@ New switches `-tackopt nowindturn,exitease=N,foot=N`. Exit speed (study 0.92 × 
   (within), time to 80 % 8.48 s, helm 4.21°; Clark settling 6.14 s against 5.75 (was 4.54: the sailor now settles later
   than Clark's, still outside 5 %), duration 1.52 s. **46.6 % (2/7)**, was 29.4 %. Seen before choosing: the footing angle is
   calibration, not validation.
+- **The heel swing after the roll is not the loss** (same day; new switches `-tackopt stiffexit,presum=N,rollgain=N`). After the
+  turn the gentle hiking, started with a hiking memory of 0.8, swings the boat to 12° to windward, then 13° to leeward at full
+  hike with the sheet eased to 33°. Removing the swing does not make the boat faster:
+
+  | Variant | Heel after the turn | Sheet max | Exit m/s | Lowest | Back to 80 % s | Grade |
+  | --- | --- | --- | --- | --- | --- | --- |
+  | as is | −12.4 to +13.4° | 32.6° | 2.15 | 1.18 | 8.5 | 46.6 % (2/7) |
+  | stiff hiking until 95 % of entry speed (`stiffexit`) | −12.2 to +8.6° | 21.3° | 2.13 | 1.37 | 8.7 | 34.6 % (2/7) |
+  | hiking memory 0.4 | −8.1 to +13.5° | 32.6° | 2.13 | 1.18 | 8.6 | 41.8 % (2/7) |
+  | hiking memory 0 | +0.4 to +13.8° | 32.8° | 1.89 | 1.18 | 9.4 | 22.0 % (1/7) |
+  | both: stiff, memory 0.4 | −6.2 to +9.5° | 22.1° | 2.10 | 1.32 | 8.8 | 32.1 % (1/7) |
+  | roll flattening gain 0.05 or 0.2 (0.10 now) | unchanged | | 2.15 | | 8.5 | 46.6 % |
+
+  The windward heel after the turn helps: rolling the boat back up swings the rig to windward and drives it (the roll tack's
+  point), and without it (memory 0) the exit falls to 1.89 m/s. Holding the heel under 9° keeps the sheet in but the slow boat
+  gains no speed from it. The flattening gain does nothing here: the turn ends before it acts. Defaults unchanged.
+- What is left of the exit gap (2.15 vs 2.24 m/s, −4 %) is not in the test sailor's hiking. Not separated: the wind drag after
+  the turn (normal sailing, Day's method), the sail's drive while slow, and the study sailor's kinetics.
 
 ## Tack comparison entry speed: the test sailor pinches (2026-12-18, headless, diagnostics)
 
