@@ -2,6 +2,12 @@
 
 Modelling and benchmark changes, in the order they were made. Repository housekeeping is listed at the end.
 
+## 2026-12-18 Test sailor: footing 20° after the tack (author's choice)
+
+- `TackTest.footDeg` 10 → 20 (chosen, range now to 30): while slow after the tack the sailor bears away up to 20° below close-hauled.
+- Tack comparison: exit 2.06 → 2.15 m/s, mean speed now within, time to 80 % 8.92 → 8.48 s, Clark settling 4.54 → 6.14 s (5.75);
+  **46.6 % (2/7)**, was 29.4 %. The ungraded tack test uses the same sailor and was not rerun.
+
 ## 2026-12-18 Model: the sailor ducks under the boom in a tack (author's choice)
 
 - `Windage.duckFactor` (0.5, assumed) and `duck` (0..1, set by whoever sails): the sailor's wind drag area times Lerp(1, Duck Factor, duck).

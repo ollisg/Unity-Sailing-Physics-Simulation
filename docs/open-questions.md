@@ -117,16 +117,15 @@ Latest graded run 2026-12-18, headless, flat water: 9 of 13 within 5 %. Against 
 
 ## Tacking
 
-Tack comparison 30.0 % (1/7, 2026-12-18, bow at 40° since that day: the entry speed is within and the course change
+Tack comparison 46.6 % (2/7, 2026-12-18: footing 20° and ducking; bow at 40° since that day: the entry speed is within and the course change
 84° against the study's 80 ± 7; 53.0 % with the old 35° bow, whose slow entry the other checks had been iterated against).
-Semb 1/5 (entry within), Clark 0/2. The grade moves with the test sailor, so it grades the sailor too.
+Semb 2/5 (entry and mean speed within), Clark 0/2. The grade moves with the test sailor, so it grades the sailor too.
 
-11. **Exit speed** 0.81 vs 0.92 of entry (2.05 vs 2.24 m/s). Split 2026-12-18 (`results-log.md`): wind drag on hull,
-    mast and sailor is the biggest loss (twice the hull's); the sailor does not duck at head to wind. The rest is the test
-    sailor: footing 20° instead of 10° gives 2.14; the roll's heel swing after the tack heel-limits the slow boat. No
-    wind drag in the turn plus footing 20° reach the study (2.24). Ducking in the turn (on since 2026-12-18) adds only 0.01 m/s.
-12. **Recovery**: back to 80 % of entry after 9.0 s vs 7.6 s.
-13. **Clark settling** 4.74 vs 5.75 s (tack duration 1.52 s): the roll tack settles sooner; his measure includes the rudder coming back.
+11. **Exit speed** 0.85 vs 0.92 of entry (2.15 vs 2.24 m/s, footing 20° and ducking since 2026-12-18). Wind drag is the
+    biggest loss over the tack (twice the hull's); after the roll the slow boat swings 11° to windward then 12.6° to
+    leeward and eases the sheet at the heel limit (`results-log.md`). Next lever: that heel swing (the roll's chosen gains).
+12. **Recovery**: back to 80 % of entry after 8.5 s vs 7.6 s.
+13. **Clark settling** 6.14 vs 5.75 s with footing 20° (4.54 before; tack duration 1.52 s): the roll tack settles sooner; his measure includes the rudder coming back.
 14. **Roll chosen**: 10° windward limit and flatten gain; rolls to 33° leeward mid-turn. No real roll data in the repo.
 15. **Hand auto-sailor (H)** roll-tacks since 2026-12-18; checked in two tacks in 7.9 kn only. Wind drag and board each
     cost ~1 kn up to head to wind.

@@ -97,8 +97,8 @@ public class TackTest : MonoBehaviour
     [Range(0f, 15f)] public float paperLeewayAllowance = 0f;
     [Tooltip("After the tack, steering by the wind, the sailor bears away by up to this much below the close-hauled heading " +
              "while the boat is slow, less as the speed comes back to the entry speed (footing, as coaches teach; the angle is " +
-             "chosen, no source gives one). 0 = off. Since 2026-12-10.")]
-    [Range(0f, 20f)] public float footDeg = 10f;
+             "chosen, no source gives one). 0 = off. Since 2026-12-10; 20 since 2026-12-18 (author's choice; 10 before).")]
+    [Range(0f, 30f)] public float footDeg = 20f;
     [Tooltip("Off: no wind drag on hull, mast and sailor from the rudder moving until the new course (a diagnostic bracket).")]
     public bool windDragInTurn = true;
     [Tooltip("On (2026-12-18, author's choice): the sailor ducks under the boom from the rudder moving until the new course, " +
