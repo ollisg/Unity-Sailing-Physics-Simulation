@@ -121,8 +121,10 @@ Tack comparison 30.0 % (1/7, 2026-12-18, bow at 40° since that day: the entry s
 84° against the study's 80 ± 7; 53.0 % with the old 35° bow, whose slow entry the other checks had been iterated against).
 Semb 1/5 (entry within), Clark 0/2. The grade moves with the test sailor, so it grades the sailor too.
 
-11. **Exit speed** 0.81 vs 0.92 of entry (2.05 vs 2.24 m/s); mean over the 10 s 0.82 vs 0.87. The first 1.3 s lose
-    more than the board, hull and rudder explain ("other" in the report's breakdown): not split yet.
+11. **Exit speed** 0.81 vs 0.92 of entry (2.05 vs 2.24 m/s). Split 2026-12-18 (`results-log.md`): wind drag on hull,
+    mast and sailor is the biggest loss (twice the hull's); the sailor does not duck at head to wind. The rest is the test
+    sailor: footing 20° instead of 10° gives 2.14; the roll's heel swing after the tack heel-limits the slow boat. No
+    wind drag in the turn plus footing 20° reach the study (2.24).
 12. **Recovery**: back to 80 % of entry after 9.0 s vs 7.6 s.
 13. **Clark settling** 4.74 vs 5.75 s (tack duration 1.52 s): the roll tack settles sooner; his measure includes the rudder coming back.
 14. **Roll chosen**: 10° windward limit and flatten gain; rolls to 33° leeward mid-turn. No real roll data in the repo.
