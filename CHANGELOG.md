@@ -2,6 +2,13 @@
 
 Modelling and benchmark changes, in the order they were made. Repository housekeeping is listed at the end.
 
+## 2026-12-18 The 12 kn 90° leg investigated: no model change
+
+- Checked, no run: the sailor's full-hike moment (782 N·m against Taylor's measured 762 N·m) and the sail area (8.35 m², Day uses 8.31 m²) are right, so neither explains +14 % at 90°.
+- Headless diagnostics (one run each; tracked speed outputs restored afterwards): `-speedopt heel=1` 90° 8.37 -> 8.06 kn (still +9.5 %; costs the upwind legs 10 to 25 %); speed variants, sailor 0.45 m aft: 90° +0.04, 120° +0.03 kn.
+  `heel=0` is degenerate (the depowering never winds back) and was discarded. Details and predictions: `results-log.md` 2026-12-18.
+- Left open: the wing's drive at 50 to 60° apparent (no cat-rig reaching data) or Binns's 90° point. Graded tests not repeated (nothing changed); `speed_variants.txt` is the new variants run.
+
 ## 2026-12-18 Benchmark change: the 12 kn 120° reach is no longer graded against Binns
 
 - Research into the reach misses (`results-log.md` 2026-12-18): Binns et al. (2002)'s measured curve is one faired line per wind speed from runs in surfing conditions, method undocumented.
