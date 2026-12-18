@@ -2,6 +2,13 @@
 
 Modelling and benchmark changes, in the order they were made. Repository housekeeping is listed at the end.
 
+## 2026-12-18 Diagnostic: tack comparison entry speed traced to pinching
+
+- `TackTest` takes `-tackopt sheet=N,lee=N,flat=N,twist=N` (Close-Hauled Sheet, Leeway Allowance, sail trim held); the report names them.
+- The slow entry (2.07 vs 2.43 m/s) is the test sailor pointing the bow 35° to the wind (the 5° Leeway Allowance). At 40°: entry 2.54 m/s
+  (within) and course change 84° (study 80 ± 7), but the exit, recovery and helm checks fall (53.0 → 30.0 %). Defaults unchanged
+  (`results-log.md`).
+
 ## 2026-12-18 Diagnostic: the strong-wind runaway split by switches
 
 - `HullFaceForces` takes `-hullopt draghold`, `dragsq` (above the force table's last speed: drag held, or grown with the speed squared, instead of

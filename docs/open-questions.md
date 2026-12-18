@@ -22,7 +22,7 @@ forward seat within, SMS force ceiling and keel fixed, old tack grades, tack sli
 10. Heel limit and hiking chosen
 
 **Tacking**
-11. Entry speed low (−15 %)
+11. Entry speed low (−15 %): test sailor pinches
 12. Exit speed low (−9 %)
 13. Settles too fast (Clark)
 14. Roll amount unmeasured
@@ -120,7 +120,9 @@ Latest graded run 2026-12-18, headless, flat water: 9 of 13 within 5 %. Against 
 Tack comparison 53.0 % (3/7, 2026-12-18, roll tack): Semb 3/5 (mean speed, time to 80 %, helm within), Clark 0/1,
 tack turn 0/1. The grade moves with the test sailor, so it grades the sailor too. Track turns 59–90° (study 80°).
 
-11. **Entry speed** 2.07 vs 2.43 m/s (−15 %): set before the tack, same question as item 1 (17.9 kn, flat 0.60).
+11. **Entry speed** 2.07 vs 2.43 m/s (−15 %): found 2026-12-18 (`results-log.md`): the test sailor pinches, bow 35° to the
+    wind (5° Leeway Allowance, chosen). Bow at 40°: 2.54 m/s (within) and course change 84° (study 80 ± 7), but exit and
+    helm checks fall (grade 53 → 30 %). Whether to change the allowance is the author's call.
 12. **Exit speed** 0.84 vs 0.92 of entry (−9 %).
 13. **Clark settling** 4.98 vs 5.75 s: the roll tack settles sooner; his measure includes the rudder coming back.
 14. **Roll chosen**: 10° windward limit and flatten gain; rolls to 33° leeward mid-turn. No real roll data in the repo.
