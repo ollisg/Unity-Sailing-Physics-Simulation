@@ -94,10 +94,10 @@ Docs: `docs/design-principles.md` (the aims: general physics before a Laser matc
   pitch moment (bow up 1.7 to 2.1° too early on three Delft hulls) and +14 to +51 % hump drag; both boats take their hull forces from tables.
 - Speed (2026-12-18, 5 % limits, `docs/evidence-ledger.md`): 8 of 12 within; 12 kn upwind 5 to 7 % low; 12 kn 90° +14 % (hiking and sail area checked; keeping it flat or the sailor aft does not close it; the wing's drive at 55° apparent or Binns's point, 2026-12-18); 120° (−21 %) ungraded: Binns sailed in surfing conditions, flat water cannot reach it (`results-log.md` 2026-12-18);
   the tack grade moves with the test sailor; weather helm 4.3° at 12° heel against a weak 3.3°; irons and knockdowns by hand; motions in waves unvalidated; the author doubts the 14 kn+ wind results.
-  General hull on the Delft hulls, panel wave drag and OpenFOAM numbers: `docs/open-questions.md` ("Moved out of CLAUDE.md"), `hydrodynamics.md`, `openfoam-method.md`.
+  General hull on the Delft hulls, panel wave drag and OpenFOAM numbers: `docs/open-questions.md` ("General hull model", "Offline CFD"), `hydrodynamics.md`, `openfoam-method.md`.
 
 - GPU water solver (`Assets/Experiments/GpuFlow/`, `docs/gpu-flow.md`, skill `boat-gpu-flow`): the author wants it developed (2026-12-14). Passes known-answer checks, hulls float,
-  `hold=1` / `full=1` runs feed the hull force matrix idea; nothing feeds the sim. Details and numbers: `docs/gpu-flow.md` and `docs/open-questions.md` ("Moved out of CLAUDE.md").
+  `hold=1` / `full=1` runs feed the hull force matrix idea; nothing feeds the sim. Details and numbers: `docs/gpu-flow.md` and `docs/open-questions.md` ("Offline CFD").
 
 ## Working rules
 - The author is curious about the physics: explain models plainly and say what is measured, fitted or assumed.
