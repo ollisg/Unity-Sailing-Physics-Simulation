@@ -200,7 +200,8 @@ Sailor: 0.30 m² from ahead, 0.51 m² from abeam. Day gives the two areas but no
 2026-12-07 (switch Windage > Sailor Faces Across, assumed) the sailor sits on the side deck facing across the boat,
 so wind from ahead meets the side of the body; before, it met the front (0.51 m² from ahead). At 30° off the bow the
 two give the same area, so steady upwind sailing hardly changes; head to wind in a tack it is 40 % less drag. Not included: sheet, boom, vang, rigging lines, and the way hull, sailor
-and sail shade each other. The sailor's area does not change with hiking.
+and sail shade each other. The sailor's area does not change with hiking. Ducking (2026-12-18, Windage > Duck Factor 0.5,
+assumed): while the tack comparison's sailor crouches under the boom in the turn, the sailor's area is halved; nothing else sets it.
 
 Close-hauled this holds the boat back by 7 N in 6 kn, 15 N in 9 kn and 35 N in 15 kn; downwind it gives 1 to 2 N of push.
 It is the largest single change to the sim's upwind speed (+0.37 kn at 9 kn and +0.66 kn at 15 kn without it).

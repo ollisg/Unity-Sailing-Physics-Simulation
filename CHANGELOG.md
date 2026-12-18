@@ -2,6 +2,13 @@
 
 Modelling and benchmark changes, in the order they were made. Repository housekeeping is listed at the end.
 
+## 2026-12-18 Model: the sailor ducks under the boom in a tack (author's choice)
+
+- `Windage.duckFactor` (0.5, assumed) and `duck` (0..1, set by whoever sails): the sailor's wind drag area times Lerp(1, Duck Factor, duck).
+  `TackTest.duckInTurn` (on) ducks from the rudder moving until the new course, at 2 a second; `-tackopt noduck` turns it off. Nothing
+  else sets it, so other tests are unchanged.
+- Tack comparison: exit 2.05 → 2.06 m/s, lowest 1.13 → 1.18, Clark settling 4.74 → 4.54 s; **29.4 % (1/7)**, was 30.0 %.
+
 ## 2026-12-18 Diagnostic: tack comparison exit speed split
 
 - `TackTest` takes `-tackopt nowindturn,exitease=N,foot=N`. Over the tack window wind drag on hull, mast and sailor costs −5.85 kn
