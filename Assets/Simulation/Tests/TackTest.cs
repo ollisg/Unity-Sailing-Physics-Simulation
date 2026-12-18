@@ -104,6 +104,12 @@ public class TackTest : MonoBehaviour
     [Tooltip("On (2026-12-18, author's choice): the sailor ducks under the boom from the rudder moving until the new course, " +
              "so the sailor's wind drag area falls to Windage's Duck Factor.")]
     public bool duckInTurn = true;
+    [Tooltip("Diagnostic (2026-12-18, -tackopt stiffexit): after the tack the sailor hikes stiffly, as before it, until the speed is back to 95 % of the entry speed.")]
+    public bool stiffExit = false;
+    [Tooltip("Roll tack: hiking asked per degree of heel once through the wind (0.10, chosen; -tackopt rollgain=N).")]
+    [Range(0f, 0.3f)] public float rollFlattenGain = 0.10f;
+    [Tooltip("The sailor's hiking memory set as the turn ends (share of full hike on the new side; 0.8 since before 2026-12-18; -tackopt presum=N).")]
+    [Range(0f, 1f)] public float exitHikeMemory = 0.8f;
     [Tooltip("Roll tack (2026-12-18, chosen technique, as coaches teach; no measured sizes): the sailor stays hiked on the old " +
              "side until head to wind, so the boat rolls to windward as the sail empties, then crosses and hikes hard to bring the " +
              "boat flat on the new tack, which swings the rig to windward through the air. On by default, chosen after seeing it: tack " +
@@ -227,6 +233,9 @@ public class TackTest : MonoBehaviour
         // and (2026-12-18, the exit speed) nowindturn: no wind drag from the rudder moving until the new course; exitease=N, foot=N
         if (opt.Contains(",nowindturn,")) windDragInTurn = false;
         if (opt.Contains(",noduck,")) duckInTurn = false;
+        if (opt.Contains(",stiffexit,")) stiffExit = true;
+        float oPre = OptValue(opt, "presum"); if (!float.IsNaN(oPre)) exitHikeMemory = oPre;
+        float oGain = OptValue(opt, "rollgain"); if (!float.IsNaN(oGain)) rollFlattenGain = oGain;
         float oEase = OptValue(opt, "exitease"), oFoot = OptValue(opt, "foot");
         if (!float.IsNaN(oEase)) exitEase = oEase;
         if (!float.IsNaN(oFoot)) footDeg = oFoot;
@@ -427,7 +436,7 @@ public class TackTest : MonoBehaviour
                         if ((!across && twa >= 0f) || u <= 0f) windowOpen = false;
                     }
                     if (!across && twa >= 0f) { across = true; tAcross = since; speedAcross = kn; }
-                    if (across && twa + Lead * Mathf.Max(0f, yaw) >= CloseHauled - 10f) { done = true; tDone = since; tEnd = t; sailor.CourseOffset = sailor.RudderTrim = 0f; sailor.HikeSum = -0.8f * oldSide; }
+                    if (across && twa + Lead * Mathf.Max(0f, yaw) >= CloseHauled - 10f) { done = true; tDone = since; tEnd = t; sailor.CourseOffset = sailor.RudderTrim = 0f; sailor.HikeSum = -exitHikeMemory * oldSide; }
                     else if (since >= tackTimeout) { done = true; tEnd = t; sailor.CourseOffset = sailor.RudderTrim = 0f; sailor.HikeSum = 0f; }
                 }
 
@@ -450,7 +459,7 @@ public class TackTest : MonoBehaviour
                                    : c.weightLeft ? oldHike : Mathf.Clamp(balance, -1f, 1f);
                     // roll tack: hold the weight out until head to wind, then flatten the boat hard (gain chosen)
                     // before head to wind the weight comes in as the windward roll passes Roll Heel, so a slow turn does not lie down to windward
-                    if (rollTack) hikeWant = across ? Mathf.Clamp(-0.10f * _hull.HeelDeg - 0.02f * sailor.HeelRate, -1f, 1f)
+                    if (rollTack) hikeWant = across ? Mathf.Clamp(-rollFlattenGain * _hull.HeelDeg - 0.02f * sailor.HeelRate, -1f, 1f)
                                                     : Mathf.Lerp(oldHike, Mathf.Clamp(balance, -1f, 1f), Mathf.Clamp01((-heel - rollHeel) / 10f));
                     _sailor.hike = Mathf.MoveTowards(_sailor.hike, hikeWant, hikeRate * dt);
                     float sheetTurn = !c.trimSheet ? heldSheet : across ? heldSheet + exitEase : turnSheet;
@@ -469,7 +478,7 @@ public class TackTest : MonoBehaviour
                     _foils.rudderAngle = Mathf.MoveTowards(_foils.rudderAngle, steer, rudderRate * dt);
                     // stiffApproach: before 2026-12-08 the sailor before the turn hiked harder (0.04 per degree), with no roll
                     // damping, and moved at once; a sailor that stiff pumps the roll once the sailor's push on the boat is on
-                    var gains = stiffApproach && !turning
+                    var gains = stiffApproach && (!turning || (stiffExit && done && kn < 0.95f * speedStart))
                         ? new AutoSailor.HikeGains { heel = 0.04f, rollRate = 0f, integral = 0.02f, rate = float.PositiveInfinity }
                         : new AutoSailor.HikeGains { heel = hiking.heel, rollRate = hiking.rollRate, integral = hiking.integral, rate = hikeRate };
                     _sailor.hike = sailor.Hike(_sailor.hike, _hull.HeelDeg, dt, gains);

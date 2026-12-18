@@ -2,6 +2,12 @@
 
 Modelling and benchmark changes, in the order they were made. Repository housekeeping is listed at the end.
 
+## 2026-12-18 Diagnostic: the heel swing after the roll tack is not the exit loss
+
+- `TackTest` takes `-tackopt stiffexit,presum=N,rollgain=N` (new fields Stiff Exit, Exit Hike Memory 0.8, Roll Flatten Gain 0.10; defaults
+  as before). Holding the heel under 9° after the turn gives exit 2.13 m/s against 2.15; a smaller hiking memory is slower; the gain does
+  nothing. The windward heel helps the boat out of the tack. Nothing changed (`results-log.md`).
+
 ## 2026-12-18 Test sailor: footing 20° after the tack (author's choice)
 
 - `TackTest.footDeg` 10 → 20 (chosen, range now to 30): while slow after the tack the sailor bears away up to 20° below close-hauled.

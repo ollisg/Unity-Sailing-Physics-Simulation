@@ -123,7 +123,8 @@ Semb 2/5 (entry and mean speed within), Clark 0/2. The grade moves with the test
 
 11. **Exit speed** 0.85 vs 0.92 of entry (2.15 vs 2.24 m/s, footing 20° and ducking since 2026-12-18). Wind drag is the
     biggest loss over the tack (twice the hull's); after the roll the slow boat swings 11° to windward then 12.6° to
-    leeward and eases the sheet at the heel limit (`results-log.md`). Next lever: that heel swing (the roll's chosen gains).
+    leeward and eases the sheet at the heel limit, but removing that swing gains nothing (2026-12-18, `results-log.md`).
+    The last −4 % is not in the sailor's hiking: wind drag, the sail while slow, or the study sailor's kinetics.
 12. **Recovery**: back to 80 % of entry after 8.5 s vs 7.6 s.
 13. **Clark settling** 6.14 vs 5.75 s with footing 20° (4.54 before; tack duration 1.52 s): the roll tack settles sooner; his measure includes the rudder coming back.
 14. **Roll chosen**: 10° windward limit and flatten gain; rolls to 33° leeward mid-turn. No real roll data in the repo.
