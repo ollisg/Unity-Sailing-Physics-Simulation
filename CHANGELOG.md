@@ -2,6 +2,15 @@
 
 Modelling and benchmark changes, in the order they were made. Repository housekeeping is listed at the end.
 
+## 2026-12-18 Benchmark data: ILCA 7 race legs in strong wind (not graded)
+
+- `tools/sap_leg_speeds.py` reads the public SAP Sailing Analytics API and writes `ReferenceData/sap_ilca7_race_legs.csv`:
+  1112 race legs of ILCA 7 fleets in 10 kn of wind or more (2012 to 2025), each with the race's wind, the leg's angle to it
+  and the fleet's median and top-ten GPS speed. No sailor names.
+- Compared by hand with the speed test (`results-log.md`): the sim's 120° reach climbs too steeply with wind (−14 % at 12 kn,
+  +6 % at 18 kn against the fleet median); the 12 kn 90° reach is +11 %, so the races back Binns. No model or grade changed.
+- Open questions: the wind's height is no longer an open item (the author accepts wind that is the same at every height).
+
 ## 2026-12-18 Benchmark change: a 15 kn downwind leg graded against Day (untouched)
 
 - New speed test leg, 15 kn at 179.4° (Day's best downwind angle; Day gives no 15 kn polar, only this point: VMG 6.30 kn, `ilca_speed_reference.csv`), board half up as Day assumes.

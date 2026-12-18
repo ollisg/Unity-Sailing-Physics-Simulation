@@ -165,7 +165,8 @@ against (limits in `evidence-ledger.md`, written before the first run): Binns et
 and 12 kn at 90°, at the 5 % rule (12 kn at 120° and downwind shown, not graded: surfing conditions; 120° dropped 2026-12-18); and Pan and Sun (2022) race VMG
 upwind at 6, 10 and 15 kn, within one standard deviation of the 63 races (0.4, 0.4, 0.6 kn). Reference rows:
 `ReferenceData/ilca_speed_reference.csv` (read from figures, about ±0.1 kn) and `ReferenceData/pan_sun_2022_race_vmg.csv`
-(downwind and reaching shown by hand in `results-log.md`, not graded).
+(downwind and reaching shown by hand in `results-log.md`, not graded). Strong-wind race legs (ILCA 7 fleets, 10 kn+, per leg and
+wind): `ReferenceData/sap_ilca7_race_legs.csv` from `tools/sap_leg_speeds.py`, compared by hand (`results-log.md` 2026-12-18), not graded.
 
 **Speed variants** (flag 8, ungraded): some legs again with one assumption changed at a time (no wind drag, hull
 cross-flow wind drag, more heel, no yaw top-up, no mast bend, depowering with the sheet alone, the sailor 0.3 m forward
