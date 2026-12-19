@@ -2,6 +2,19 @@
 
 Modelling and benchmark changes, in the order they were made. Repository housekeeping is listed at the end.
 
+## 2026-12-19 HUD: polar diagram and minimap each in one GUI texture, cartoon look (no physics change)
+
+- Frame Debugger on the free-sail scene showed 144 of 179 draw calls in a frame coming from the IMGUI HUD, almost all from the polar diagram (rings, spokes, up to 100
+  trail dots, labels, each its own `GUI.DrawTexture` or `GUI.Label`). The 3D scene itself is about 35 calls. After the change the HUD part is 49 calls in the same scene
+  (the rest is the text of the left-hand readout panels, not touched). Editor FPS is capped at 60 and was already there, so the gain is CPU time only (not measured).
+- New `HudRaster.cs`: a small CPU rasteriser into one `Texture2D` (smoothed discs, rings, short lines, rounded rectangles), used by both HUDs. `Apply` converts the colours
+  once with a table, because GUI textures came out too bright in this linear colour space project (the minimap water was pale).
+- `PolarDiagramHUD.cs`: panel, rings and spokes are drawn once into a cached layer; trail, needle and dot are drawn on top each frame; one `GUI.DrawTexture`.
+  The text stays as `GUI.Label`s, now fewer (angle numbers on the right half only). `cartoon` (default on) = ink outline, white inner line, flat colours.
+- `Minimap.cs`: the earlier private rasteriser is replaced by `HudRaster`. With `cartoon` on (default): ink rim with a white inner line and a drop shadow, flat bright water,
+  round blobby coasts with an ink outline, dashed grid fixed to the world, marks and arrows as outlined stickers, round N badge. `cartoon` off gives the earlier plain look.
+- Checked by eye in the editor (free sail, sample island). Not checked: a build, the race level with the fleet, other UI scales.
+
 ## 2026-12-19 Visual: hull spray and splash thrown clear of the hull, more at the bow (no physics change)
 
 - `HullSpray.cs`, `HullSplash.cs`: the hull ran over the drops (they carried only 0.3 to 0.5 of its speed and left slower sideways than the hull widens), so they showed

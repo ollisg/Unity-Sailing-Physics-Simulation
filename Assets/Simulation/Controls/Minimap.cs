@@ -11,6 +11,8 @@ using UnityEngine.InputSystem;
 /// A grid at fixed world places (cell 10 m to 10 km, stepping with the zoom) gives the scale.
 /// M shows or hides it; - and + zoom out and in (the typed character, any keyboard layout). Added at Play to any scene with BoatControls; draws only, changes
 /// nothing in the simulation.
+/// The whole map is one GUI texture (HudRaster); with <c>cartoon</c> on (default) it has thick ink outlines, flat bright colours,
+/// round blobby coasts and a dashed grid, with it off the earlier plain look.
 /// </summary>
 [AddComponentMenu("Sailing/Minimap")]
 public class Minimap : MonoBehaviour
@@ -31,6 +33,17 @@ public class Minimap : MonoBehaviour
     [Tooltip("Depth (m) below which the water is drawn as shallow.")]
     [Min(0f)] public float shallowDepth = 3f;
     public bool show = true;
+    [Tooltip("Comic look: ink outlines, flat bright colours, round coasts, dashed grid. Off = the earlier plain look.")]
+    public bool cartoon = true;
+
+    static readonly Color Ink = new Color(0.07f, 0.1f, 0.22f, 1f);
+    static readonly Color CWater = new Color(0.2f, 0.6f, 0.92f, 1f);
+    static readonly Color CShallow = new Color(0.52f, 0.87f, 0.9f, 1f);
+    static readonly Color CLand = new Color(0.98f, 0.83f, 0.4f, 1f);
+    static readonly Color CGrid = new Color(1f, 1f, 1f, 0.42f);
+    static readonly Color CRim = new Color(1f, 1f, 1f, 0.95f);
+    static readonly Color CWind = new Color(0.62f, 0.9f, 1f, 1f);
+    static readonly Color CFleet = new Color(1f, 1f, 1f, 1f);
 
     static readonly Color Water = new Color(0.05f, 0.18f, 0.32f, 1f);
     static readonly Color Shallow = new Color(0.16f, 0.42f, 0.48f, 0.85f);
@@ -49,8 +62,9 @@ public class Minimap : MonoBehaviour
     LevelLoader _level;
     FleetReplay _fleet;
     GerstnerWaveController _sea;
-    Texture2D _tex;
-    Color32[] _px;
+    readonly HudRaster _g = new HudRaster();
+    float[] _cells;      // depth of each land cell (NaN = not drawn)
+    float _ui;
     int _n;              // canvas size (px)
     Vector2 _origin;     // canvas's bottom-left on screen, from the screen's bottom-left
     GUIStyle _label;
@@ -115,8 +129,9 @@ public class Minimap : MonoBehaviour
         var cam = Camera.main;
 
         float ui = _boat.uiScale;
+        _ui = ui;
         _r = radius * ui;
-        float pad = 3f * ui;
+        float pad = (cartoon ? 8f : 3f) * ui;
         _n = Mathf.CeilToInt(2f * (_r + pad));
         _c = new Vector2(0.5f * _n, 0.5f * _n);
         _origin = new Vector2(margin * ui, margin * ui);   // canvas's bottom-left corner on screen (from the bottom)
@@ -129,37 +144,43 @@ public class Minimap : MonoBehaviour
         _cos = Mathf.Cos(yaw); _sin = Mathf.Sin(yaw);
 
         // drawn on the CPU into one texture, then shown with a single GUI call
-        if (_tex == null || _tex.width != _n)
-        {
-            if (_tex != null) Destroy(_tex);
-            _tex = new Texture2D(_n, _n, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, hideFlags = HideFlags.HideAndDontSave };
-            _px = new Color32[_n * _n];
-        }
-        System.Array.Clear(_px, 0, _px.Length);
-        Disk(_c, _r, Water);
+        _g.Resize(_n, _n);
+        _g.Clear();
+        if (cartoon) _g.Disk(_c + new Vector2(2f * ui, -3f * ui), _r + 4f * ui, new Color(0f, 0f, 0f, 0.3f));   // drop shadow
+        _g.Disk(_c, _r, cartoon ? CWater : Water);
         DrawLand(range);
         float cell = GridStep(range);
-        DrawGrid(cell, Mathf.Max(1f, ui));
+        DrawGrid(cell, cartoon ? Mathf.Max(1.5f, 1.8f * ui) : Mathf.Max(1f, ui));
         DrawCourse();
         DrawFleet();
         DrawNext();
-        Arrow(_c, Dir(_boat.transform.forward), 9f * ui, Player);   // the boat: bigger, on top
-        Ring(_c, _r, 2f * ui, Rim);
+        Vector2 boatDir = Dir(_boat.transform.forward);
+        if (cartoon) _g.Arrow(_c, boatDir, 9f * ui + 3f * ui, Ink);
+        _g.Arrow(_c, boatDir, 9f * ui, Player);   // the boat: bigger, on top
+        if (cartoon)
+        {
+            _g.Ring(_c, _r, 4f * ui, Ink);                       // thick ink edge
+            _g.Ring(_c, _r - 2.5f * ui, 2f * ui, CRim);          // white inner line
+        }
+        else _g.Ring(_c, _r, 2f * ui, Rim);
         DrawWind(ui);
-        _tex.SetPixels32(_px);
-        _tex.Apply(false);
-        GUI.DrawTexture(new Rect(_origin.x, Screen.height - _origin.y - _n, _n, _n), _tex);
+        Vector2 n = _c + Dir(Vector3.forward) * (_r - 10f * ui);
+        if (cartoon) { _g.Disk(n, 9.5f * ui, Ink); _g.Disk(n, 7.8f * ui, Color.white); }
+        _g.Apply();
+        GUI.DrawTexture(new Rect(_origin.x, Screen.height - _origin.y - _n, _n, _n), _g.Texture);
 
         // text: north and the range
         if (_label == null) _label = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold };
         _label.fontSize = Mathf.RoundToInt(11 * ui);
-        Vector2 n = _c + Dir(Vector3.forward) * (_r - 10f * ui);
+        var skinColour = _label.normal.textColor;
+        if (cartoon) _label.normal.textColor = Ink;
         GUI.Label(Gui(n, 20f * ui), "N", _label);
+        _label.normal.textColor = skinColour;
         _label.fontSize = Mathf.RoundToInt(9 * ui);
         GUI.Label(Gui(_c + new Vector2(_r * 0.9f, -_r * 0.9f), 90f * ui), "grid " + Distance(cell), _label);
     }
 
-    void OnDestroy() { if (_tex != null) Destroy(_tex); }
+    void OnDestroy() { _g.Release(); }
 
     // ----- layers -----
 
@@ -170,17 +191,38 @@ public class Minimap : MonoBehaviour
         float water = _sea != null ? _sea.BaseHeight : 0f;
         int n = landCells;
         float cellPx = 2f * _r / n, cellM = 2f * range / n;
+        if (_cells == null || _cells.Length != n * n) _cells = new float[n * n];
+        // a cell is skipped when its centre is too near the edge (cartoon cells are round and overlap their neighbours)
+        float limit = range - (cartoon ? 1f : 0.5f) * cellM;
         for (int j = 0; j < n; j++)
         for (int i = 0; i < n; i++)
         {
             float u = (i + 0.5f) * cellM - range, v = (j + 0.5f) * cellM - range;
-            if (u * u + v * v > (range - 0.5f * cellM) * (range - 0.5f * cellM)) continue;
+            if (u * u + v * v > limit * limit) { _cells[j * n + i] = float.NaN; continue; }
             // map (u right, v up) to world: right = (cos, -sin), forward = (sin, cos)
             float x = _centre.x + u * _cos + v * _sin, z = _centre.z - u * _sin + v * _cos;
             float depth = water - bed.BottomY(x, z);
-            if (depth > shallowDepth) continue;
+            _cells[j * n + i] = depth > shallowDepth ? float.NaN : depth;
+        }
+        float rad = cartoon ? 0.78f * cellPx : 0.5f * cellPx + 0.3f;
+        for (int pass = 0; pass < (cartoon ? 3 : 2); pass++)
+        for (int j = 0; j < n; j++)
+        for (int i = 0; i < n; i++)
+        {
+            float depth = _cells[j * n + i];
+            if (float.IsNaN(depth)) continue;
+            bool land = depth <= 0f;
+            // cartoon: shallow water, then the coast line in ink under the land, then the land itself
+            if (pass == 0 ? land : !land) continue;
+            float u = (i + 0.5f) * cellM - range, v = (j + 0.5f) * cellM - range;
             Vector2 p = _c + new Vector2(u, v) * _scale;
-            Quad(p, 0.5f * cellPx + 0.3f, depth <= 0f ? Land : Shallow);
+            if (cartoon)
+            {
+                if (pass == 0) _g.Disk(p, rad, CShallow);
+                else if (pass == 1) _g.Disk(p, rad + 2.4f * _ui, Ink);
+                else _g.Disk(p, rad, CLand);
+            }
+            else _g.Quad(p, rad, land ? Land : Shallow);
         }
     }
 
@@ -191,7 +233,11 @@ public class Minimap : MonoBehaviour
         if (_level.StartPinA != null && _level.StartPinB != null)
         {
             Vector2 a = Map(_level.StartPinA.position), b = Map(_level.StartPinB.position);
-            if (Inside(a) && Inside(b)) Line(a, b, 1.2f * ui, Pin);
+            if (Inside(a) && Inside(b))
+            {
+                if (cartoon) _g.Line(a, b, 3.6f * ui, Ink);
+                _g.Line(a, b, cartoon ? 1.8f * ui : 1.2f * ui, Pin);
+            }
             Mark(_level.StartPinA.position, 3f * ui, Pin);
             Mark(_level.StartPinB.position, 3f * ui, Pin);
         }
@@ -209,8 +255,9 @@ public class Minimap : MonoBehaviour
         bool inside = Inside(p, size);
         if (!inside) p = _c + (p - _c).normalized * (_r - size);
         var faint = Next; faint.a = 0.45f;
-        Line(_c, p, 1.5f * ui, faint);
-        Ring(p, size - 2f * ui, 2.5f * ui, Next);
+        _g.Line(_c, p, 1.5f * ui, faint);
+        if (cartoon) _g.Ring(p, size - 3f * ui, 5f * ui, Ink);
+        _g.Ring(p, size - 2f * ui, cartoon ? 3f * ui : 2.5f * ui, Next);
     }
 
     void DrawFleet()
@@ -222,7 +269,8 @@ public class Minimap : MonoBehaviour
             if (!t.gameObject.activeSelf) continue;
             Vector2 p = Map(t.position);
             if (!Inside(p, 4f)) continue;
-            Arrow(p, Dir(t.forward), 5f * ui, Fleet);
+            if (cartoon) _g.Arrow(p, Dir(t.forward), 5f * ui + 2f * ui, Ink);
+            _g.Arrow(p, Dir(t.forward), 5f * ui, cartoon ? CFleet : Fleet);
         }
     }
 
@@ -234,7 +282,9 @@ public class Minimap : MonoBehaviour
         Vector2 towards = Dir(new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)));
         // an arrow just inside the rim on the side the wind comes from, pointing in (outside it could leave the screen)
         Vector2 back = _c - towards * (_r - 4f * ui);
-        Arrow(back + towards * 7f * ui, towards, 7f * ui, Wind);
+        Vector2 at = back + towards * 7f * ui;
+        if (cartoon) _g.Arrow(at, towards, 7f * ui + 2.5f * ui, Ink);
+        _g.Arrow(at, towards, 7f * ui, cartoon ? CWind : Wind);
     }
 
     float GridStep(float range)
@@ -246,21 +296,23 @@ public class Minimap : MonoBehaviour
     static string Distance(float m) => m >= 1000f ? $"{m / 1000f:0.#} km" : $"{m:0} m";
 
     /// <summary>Lines every <paramref name="cell"/> metres east and north, at fixed world places (they slide as you
-    /// sail and turn with the map), clipped to the circle.</summary>
+    /// sail and turn with the map), clipped to the circle. Cartoon: dashed, the dashes fixed to the world too.</summary>
     void DrawGrid(float cell, float width)
     {
         float range = _r / _scale;
         int n = Mathf.CeilToInt(range / cell) + 1;
         float x0 = Mathf.Round(_centre.x / cell) * cell, z0 = Mathf.Round(_centre.z / cell) * cell;
+        float period = cell / 6f;
+        float za = Mathf.Floor((_centre.z - 2f * range) / period) * period, xa = Mathf.Floor((_centre.x - 2f * range) / period) * period;
         for (int k = -n; k <= n; k++)
         {
             float x = x0 + k * cell, z = z0 + k * cell;
-            GridLine(new Vector3(x, 0f, _centre.z - 2f * range), new Vector3(x, 0f, _centre.z + 2f * range), width);
-            GridLine(new Vector3(_centre.x - 2f * range, 0f, z), new Vector3(_centre.x + 2f * range, 0f, z), width);
+            GridLine(new Vector3(x, 0f, za), new Vector3(x, 0f, _centre.z + 2f * range), width, period);
+            GridLine(new Vector3(xa, 0f, z), new Vector3(_centre.x + 2f * range, 0f, z), width, period);
         }
     }
 
-    void GridLine(Vector3 worldA, Vector3 worldB, float width)
+    void GridLine(Vector3 worldA, Vector3 worldB, float width, float period)
     {
         Vector2 a = Map(worldA), b = Map(worldB);
         // clip to the circle: a + t (b - a) at distance _r from the centre
@@ -271,7 +323,16 @@ public class Minimap : MonoBehaviour
         float root = Mathf.Sqrt(disc);
         float t0 = Mathf.Max(0f, (-qb - root) / (2f * qa)), t1 = Mathf.Min(1f, (-qb + root) / (2f * qa));
         if (t1 <= t0) return;
-        Line(a + d * t0, a + d * t1, width, Grid);
+        if (!cartoon) { _g.Line(a + d * t0, a + d * t1, width, Grid); return; }
+        // dashes: world metres along the line from worldA (which sits on a multiple of the period)
+        float len = (worldB - worldA).magnitude;
+        Vector3 dirW = (worldB - worldA) / len;
+        float dash = 0.55f * period, s0 = t0 * len, s1 = t1 * len;
+        for (int k = Mathf.FloorToInt(s0 / period), kEnd = Mathf.CeilToInt(s1 / period); k <= kEnd; k++)
+        {
+            float u0 = Mathf.Max(k * period, s0), u1 = Mathf.Min(k * period + dash, s1);
+            if (u1 > u0) _g.Line(Map(worldA + dirW * u0), Map(worldA + dirW * u1), width, CGrid, true);
+        }
     }
 
     // ----- helpers -----
@@ -296,81 +357,21 @@ public class Minimap : MonoBehaviour
     void Mark(Vector3 world, float size, Color col)
     {
         Vector2 p = Map(world);
-        if (Inside(p, size)) { Disk(p, size, col); return; }
+        if (Inside(p, size)) { Sticker(p, size, col); return; }
         Vector2 rim = _c + (p - _c).normalized * (_r - size);
-        Disk(rim, size * 0.6f, col);
+        Sticker(rim, size * 0.6f, col);
+    }
+
+    /// <summary>A dot; cartoon: with an ink outline and a small white shine, like a sticker.</summary>
+    void Sticker(Vector2 p, float size, Color col)
+    {
+        if (!cartoon) { _g.Disk(p, size, col); return; }
+        _g.Disk(p, size + 1.8f * _ui, Ink);
+        _g.Disk(p, size, col);
+        if (size >= 3f * _ui) _g.Disk(p + new Vector2(-0.32f, 0.32f) * size, 0.3f * size, new Color(1f, 1f, 1f, 0.75f));
     }
 
     /// <summary>Canvas point to a GUI rect (GUI y runs down from the screen's top).</summary>
     Rect Gui(Vector2 p, float size) =>
         new Rect(_origin.x + p.x - size * 0.5f, Screen.height - _origin.y - p.y - size * 0.5f, size, size);
-
-    // ----- a tiny rasteriser into _px (alpha blended, no antialiasing) -----
-
-    void Put(int x, int y, Color col)
-    {
-        if (x < 0 || y < 0 || x >= _n || y >= _n) return;
-        int k = y * _n + x;
-        Color32 d = _px[k];
-        float a = col.a, da = d.a / 255f, oa = a + da * (1f - a);
-        if (oa <= 0f) return;
-        float Mix(float c, byte dc) => (c * a + dc / 255f * da * (1f - a)) / oa;
-        _px[k] = new Color32((byte)(255f * Mix(col.r, d.r)), (byte)(255f * Mix(col.g, d.g)), (byte)(255f * Mix(col.b, d.b)), (byte)(255f * oa));
-    }
-
-    void Tri(Vector2 a, Vector2 b, Vector2 c, Color col)
-    {
-        int x0 = Mathf.Max(0, Mathf.FloorToInt(Mathf.Min(a.x, Mathf.Min(b.x, c.x))));
-        int x1 = Mathf.Min(_n - 1, Mathf.CeilToInt(Mathf.Max(a.x, Mathf.Max(b.x, c.x))));
-        int y0 = Mathf.Max(0, Mathf.FloorToInt(Mathf.Min(a.y, Mathf.Min(b.y, c.y))));
-        int y1 = Mathf.Min(_n - 1, Mathf.CeilToInt(Mathf.Max(a.y, Mathf.Max(b.y, c.y))));
-        float area = (b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x);
-        if (Mathf.Abs(area) < 1e-6f) return;
-        for (int y = y0; y <= y1; y++)
-        for (int x = x0; x <= x1; x++)
-        {
-            Vector2 p = new Vector2(x + 0.5f, y + 0.5f);
-            float w0 = (b.x - a.x) * (p.y - a.y) - (b.y - a.y) * (p.x - a.x);
-            float w1 = (c.x - b.x) * (p.y - b.y) - (c.y - b.y) * (p.x - b.x);
-            float w2 = (a.x - c.x) * (p.y - c.y) - (a.y - c.y) * (p.x - c.x);
-            if (area > 0f ? (w0 >= 0f && w1 >= 0f && w2 >= 0f) : (w0 <= 0f && w1 <= 0f && w2 <= 0f)) Put(x, y, col);
-        }
-    }
-
-    void Quad(Vector2 p, float h, Color col)
-    {
-        int x0 = Mathf.FloorToInt(p.x - h), x1 = Mathf.CeilToInt(p.x + h) - 1;
-        int y0 = Mathf.FloorToInt(p.y - h), y1 = Mathf.CeilToInt(p.y + h) - 1;
-        for (int y = y0; y <= y1; y++) for (int x = x0; x <= x1; x++) Put(x, y, col);
-    }
-
-    /// <summary>Filled circle; with an inner radius, a ring.</summary>
-    void Disk(Vector2 c, float r, Color col, float inner = -1f)
-    {
-        int x0 = Mathf.FloorToInt(c.x - r), x1 = Mathf.CeilToInt(c.x + r);
-        int y0 = Mathf.FloorToInt(c.y - r), y1 = Mathf.CeilToInt(c.y + r);
-        float rr = r * r, ii = inner > 0f ? inner * inner : -1f;
-        for (int y = y0; y <= y1; y++)
-        for (int x = x0; x <= x1; x++)
-        {
-            float d = (x + 0.5f - c.x) * (x + 0.5f - c.x) + (y + 0.5f - c.y) * (y + 0.5f - c.y);
-            if (d <= rr && d >= ii) Put(x, y, col);
-        }
-    }
-
-    void Ring(Vector2 c, float r, float w, Color col) => Disk(c, r + w, col, r);
-
-    void Line(Vector2 a, Vector2 b, float w, Color col)
-    {
-        Vector2 n = (b - a).normalized; n = new Vector2(-n.y, n.x) * (0.5f * w);
-        Tri(a - n, b - n, b + n, col); Tri(a - n, b + n, a + n, col);
-    }
-
-    /// <summary>A boat-like arrowhead at p pointing along dir, length 2 size.</summary>
-    void Arrow(Vector2 p, Vector2 dir, float size, Color col)
-    {
-        Vector2 side = new Vector2(-dir.y, dir.x);
-        Vector2 tip = p + dir * size, back = p - dir * size;
-        Tri(tip, back + side * size * 0.55f, back - side * size * 0.55f, col);
-    }
 }

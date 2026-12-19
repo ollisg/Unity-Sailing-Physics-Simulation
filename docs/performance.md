@@ -123,7 +123,7 @@ physics frame is about 4.2 ms.
 ### Where the rest goes (120 fps, per frame)
 
 CPU: render submission about 2.4 ms (URP camera render 1.4, finishing the frame 1.0; about 200 set-pass calls; the water material keeps its wave arrays outside the CBUFFER, so it is not
-SRP Batcher compatible), IMGUI 0.8 ms (about 100 allocations; the polar diagram draws up to about 120 textures per repaint), physics step
+SRP Batcher compatible), IMGUI 0.8 ms (about 100 allocations; the polar diagram drew up to about 120 textures per repaint until 2026-12-19, now one texture, see CHANGELOG), physics step
 1.9 ms on 41 % of frames (up to 160 hull columns, each with its own water sample: 1.3 ms of that).
 
 GPU, from the ablations (4.9 ms uncapped): the water about 2.9 ms (render scale 0.5 takes it from 4.9 to 2.9 ms, so it is fragment

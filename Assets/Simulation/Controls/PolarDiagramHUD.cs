@@ -8,6 +8,8 @@ using UnityEngine;
 /// from port on the left) and the distance from the centre is the boat speed. The bright dot is the
 /// boat right now; a fading trail shows the last few seconds.
 /// Put it on the boat (next to BoatControls, which adds it automatically if it is missing).
+/// Everything but the text (panel, rings, spokes, trail, needle) is drawn into one texture (HudRaster) and shown with a
+/// single GUI call; with <c>cartoon</c> on (default) in the same comic style as the minimap.
 /// </summary>
 [DisallowMultipleComponent]
 [AddComponentMenu("Sailing/Polar Diagram HUD")]
@@ -15,6 +17,8 @@ public class PolarDiagramHUD : MonoBehaviour
 {
     [Header("Layout")]
     public bool show = true;
+    [Tooltip("Comic look: ink outlines, flat colours. Off = the earlier plain look.")]
+    public bool cartoon = true;
     [Min(100f)] public float size = 190f;
     [Tooltip("Distance from the screen edges (GUI pixels).")]
     public Vector2 margin = new Vector2(14f, 14f);
@@ -37,7 +41,9 @@ public class PolarDiagramHUD : MonoBehaviour
     HullBuoyancy _hull;
     FoilForces _foils;
     BoatControls _controls;
-    Texture2D _white, _ring, _dot;
+    readonly HudRaster _g = new HudRaster();
+    Color32[] _base;      // the part that does not change: panel, rings, spokes
+    float _baseKey = float.NaN;
     readonly List<Vector3> _trail = new List<Vector3>(); // x = TWA signed (deg), y = knots, z = time
     float _nextSample;
 
@@ -84,78 +90,55 @@ public class PolarDiagramHUD : MonoBehaviour
 
     // ------------------------------------------------------------------ drawing
 
-    void MakeTextures()
-    {
-        if (_white == null) { _white = new Texture2D(1, 1); _white.SetPixel(0, 0, Color.white); _white.Apply(); }
-        if (_ring == null)
-        {
-            const int n = 256;
-            _ring = new Texture2D(n, n, TextureFormat.RGBA32, false) { filterMode = FilterMode.Bilinear };
-            for (int y = 0; y < n; y++)
-                for (int x = 0; x < n; x++)
-                {
-                    float d = Vector2.Distance(new Vector2(x + 0.5f, y + 0.5f), new Vector2(n / 2f, n / 2f)) / (n / 2f);
-                    float a = Mathf.Clamp01(1f - Mathf.Abs(d - 0.99f) * n / 2f);
-                    _ring.SetPixel(x, y, new Color(1f, 1f, 1f, a));
-                }
-            _ring.Apply();
-        }
-        if (_dot == null)
-        {
-            const int n = 32;
-            _dot = new Texture2D(n, n, TextureFormat.RGBA32, false) { filterMode = FilterMode.Bilinear };
-            for (int y = 0; y < n; y++)
-                for (int x = 0; x < n; x++)
-                {
-                    float d = Vector2.Distance(new Vector2(x + 0.5f, y + 0.5f), new Vector2(n / 2f, n / 2f)) / (n / 2f);
-                    _dot.SetPixel(x, y, new Color(1f, 1f, 1f, Mathf.Clamp01((1f - d) * n / 2f)));
-                }
-            _dot.Apply();
-        }
-    }
+    static readonly Color Ink = new Color(0.07f, 0.1f, 0.22f, 1f);
 
-    void Line(Vector2 a, Vector2 b, float w, Color col)
-    {
-        Vector2 d = b - a; float len = d.magnitude; if (len < 0.5f) return;
-        var saved = GUI.matrix; var savedCol = GUI.color;
-        // rotate about the line's start in the (already scaled) GUI space; GUIUtility.RotateAroundPivot ignores GUI.matrix scale
-        GUI.matrix = saved * Matrix4x4.TRS(new Vector3(a.x, a.y, 0f), Quaternion.Euler(0f, 0f, Mathf.Atan2(d.y, d.x) * Mathf.Rad2Deg), Vector3.one);
-        GUI.color = col;
-        GUI.DrawTexture(new Rect(0f, -w * 0.5f, len, w), _white);
-        GUI.matrix = saved; GUI.color = savedCol;
-    }
+    void OnGUI() { using (PerfMarkers.PolarGui.Auto()) GuiStep(); }
 
-    void Disc(Vector2 c, float r, Color col)
-    {
-        var saved = GUI.color; GUI.color = col;
-        GUI.DrawTexture(new Rect(c.x - r, c.y - r, r * 2f, r * 2f), _dot);
-        GUI.color = saved;
-    }
-
-    // polar -> screen: 0 deg = up, + = right (clockwise)
+    // polar -> GUI units: 0 deg = up, + = right (clockwise)
     static Vector2 ToScreen(Vector2 centre, float radius, float twaDeg, float frac)
     {
         float a = twaDeg * Mathf.Deg2Rad;
         return centre + new Vector2(Mathf.Sin(a), -Mathf.Cos(a)) * (frac * radius);
     }
 
-    void OnGUI() { using (PerfMarkers.PolarGui.Auto()) GuiStep(); }
-
     void GuiStep()
     {
         if (!show || Event.current.type != EventType.Repaint) return;
-        MakeTextures();
 
         float scale = _controls != null ? _controls.uiScale : uiScale;
-        GUI.matrix = Matrix4x4.Scale(new Vector3(scale, scale, 1f));
 
         float radius = size * 0.5f;
         float labelRoom = 34f; // under the diagram, for the readout
         Vector2 centre = new Vector2(Screen.width / scale - margin.x - radius - 10f,
                                      Screen.height / scale - margin.y - radius - labelRoom);
         var panel = new Rect(centre.x - radius - 10f, centre.y - radius - 10f, size + 20f, size + 20f + labelRoom);
-        GUI.Box(panel, GUIContent.none);
 
+        // ----- the picture: one texture, in screen pixels (y up inside the texture) -----
+        int w = Mathf.CeilToInt(panel.width * scale), h = Mathf.CeilToInt(panel.height * scale);
+        _g.Resize(w, h);
+        Vector2 C = new Vector2((radius + 10f) * scale, h - (radius + 10f) * scale);   // diagram centre in the texture
+        float R = radius * scale;
+        int rings = Mathf.FloorToInt(maxSpeedKnots / ringStep + 0.001f);
+        float key = w * 7f + h * 13f + maxSpeedKnots * 17f + ringStep * 31f + (cartoon ? 1f : 0f);
+        if (_base == null || _base.Length != w * h || key != _baseKey)
+        {
+            _baseKey = key;
+            _g.Clear();
+            DrawStatic(w, h, C, R, scale, rings);
+            if (_base == null || _base.Length != w * h) _base = new Color32[w * h];
+            System.Array.Copy(_g.Px, _base, _base.Length);
+        }
+        _g.CopyFrom(_base);
+        if (HasWind) DrawLive(C, R, scale);
+        _g.Disk(C, 2.5f * scale + (cartoon ? 1.4f * scale : 0f), cartoon ? Ink : Color.white);
+        if (cartoon) _g.Disk(C, 2.5f * scale, Color.white);
+        _g.Apply();
+
+        GUI.matrix = Matrix4x4.identity;
+        GUI.DrawTexture(new Rect(Mathf.Round(panel.x * scale), Mathf.Round(panel.y * scale), w, h), _g.Texture);
+
+        // ----- the text, a few labels -----
+        GUI.matrix = Matrix4x4.Scale(new Vector3(scale, scale, 1f));
         // styles and fixed texts are made once, not on every repaint (that was most of the HUD's garbage)
         if (_label == null)
         {
@@ -165,10 +148,6 @@ public class PolarDiagramHUD : MonoBehaviour
             for (int k = 0; k < 12; k++) { int a = k * 30; _spokeText[k] = (a <= 180 ? a : 360 - a).ToString("0"); }
         }
         var label = _label;
-        var grid = new Color(1f, 1f, 1f, 0.28f);
-
-        // speed rings
-        int rings = Mathf.FloorToInt(maxSpeedKnots / ringStep + 0.001f);
         if (_ringText == null || _ringText.Length != rings + 1 || _ringTextStep != ringStep)
         {
             _ringText = new string[rings + 1];
@@ -178,55 +157,23 @@ public class PolarDiagramHUD : MonoBehaviour
         for (int i = 1; i <= rings; i++)
         {
             float r = radius * (i * ringStep / maxSpeedKnots);
-            var saved = GUI.color;
-            GUI.color = i * ringStep >= maxSpeedKnots - 0.001f ? new Color(1f, 1f, 1f, 0.9f) : grid;
-            GUI.DrawTexture(new Rect(centre.x - r, centre.y - r, r * 2f, r * 2f), _ring);
-            GUI.color = saved;
             GUI.Label(new Rect(centre.x - 14f, centre.y - r - 7f, 28f, 14f), _ringText[i], label);
         }
-        if (Mathf.Abs(rings * ringStep - maxSpeedKnots) > 0.01f)
+        // angle labels on the right half only (the left half mirrors it): the angle off the wind
+        for (int a = 30; a < 180; a += 30)
         {
-            var saved = GUI.color; GUI.color = new Color(1f, 1f, 1f, 0.9f);
-            GUI.DrawTexture(new Rect(centre.x - radius, centre.y - radius, size, size), _ring);
-            GUI.color = saved;
-        }
-
-        // angle spokes every 30 degrees (both sides), labelled with the angle off the wind
-        for (int a = 0; a < 360; a += 30)
-        {
-            bool major = a == 0 || a == 90 || a == 180 || a == 270;
-            Line(centre, ToScreen(centre, radius, a, 1f), 1f, major ? new Color(1f, 1f, 1f, 0.4f) : grid);
-            if (a == 0 || a == 180) continue;
             Vector2 p = ToScreen(centre, radius + 8f, a, 1f);
             GUI.Label(new Rect(p.x - 14f, p.y - 7f, 28f, 14f), _spokeText[a / 30], label);
         }
         GUI.Label(new Rect(centre.x - 30f, centre.y - radius - 22f, 60f, 14f), "WIND", label);
         GUI.Label(new Rect(centre.x - 14f, centre.y + radius + 1f, 28f, 14f), "180", label);
-        GUI.Label(new Rect(panel.x + 2f, panel.y + 2f, 30f, 14f), "P", label);
-        GUI.Label(new Rect(panel.xMax - 32f, panel.y + 2f, 30f, 14f), "S", label);
+        GUI.Label(new Rect(panel.x + 5f, panel.y + 4f, 30f, 14f), "P", label);
+        GUI.Label(new Rect(panel.xMax - 35f, panel.y + 4f, 30f, 14f), "S", label);
 
         string text;
-        if (!HasWind)
-        {
-            text = "No wind";
-        }
+        if (!HasWind) text = "No wind";
         else
         {
-            // trail
-            if (showTrail)
-            {
-                float now = Time.time;
-                foreach (var p in _trail)
-                {
-                    float age = Mathf.Clamp01((now - p.z) / trailSeconds);
-                    float f = Mathf.Clamp01(p.y / maxSpeedKnots);
-                    Disc(ToScreen(centre, radius, p.x, f), 2.5f, new Color(1f, 0.85f, 0.2f, (1f - age) * 0.7f));
-                }
-            }
-            float frac = Mathf.Clamp01(SpeedKnots / maxSpeedKnots);
-            Vector2 tip = ToScreen(centre, radius, TwaDeg, frac);
-            Line(centre, tip, 2f, new Color(1f, 0.85f, 0.2f, 0.6f));
-            Disc(tip, 5.5f, new Color(1f, 0.45f, 0.1f, 1f));
             // the text only changes when a shown digit does, so it is only rebuilt then
             int kTwa = Mathf.RoundToInt(Mathf.Abs(TwaDeg)), kSpd = Mathf.RoundToInt(SpeedKnots * 10f);
             bool stbd = TwaDeg >= 0f;
@@ -237,8 +184,60 @@ public class PolarDiagramHUD : MonoBehaviour
             }
             text = _readout;
         }
-        Disc(centre, 2.5f, Color.white);
         GUI.Label(new Rect(panel.x, panel.yMax - labelRoom + 4f, panel.width, 18f), text, _labelBold);
+        GUI.matrix = Matrix4x4.identity;
+    }
+
+    /// <summary>Panel, speed rings and angle spokes: they only change with the size, scale or ring settings.</summary>
+    void DrawStatic(int w, int h, Vector2 C, float R, float s, int rings)
+    {
+        var rect = new Rect(0f, 0f, w, h);
+        if (cartoon)
+        {
+            _g.RoundRect(rect, 11f * s, new Color(0.09f, 0.17f, 0.32f, 0.88f));
+            _g.RoundRect(rect, 11f * s, Ink, 3.2f * s);
+            _g.RoundRect(new Rect(3.6f * s, 3.6f * s, w - 7.2f * s, h - 7.2f * s), 8f * s, new Color(1f, 1f, 1f, 0.9f), 1.5f * s);
+            _g.Disk(C, R, new Color(0.17f, 0.37f, 0.62f, 0.9f));   // the diagram's own disc
+        }
+        else _g.RoundRect(rect, 3f * s, new Color(0f, 0f, 0f, 0.5f));
+
+        var grid = new Color(1f, 1f, 1f, cartoon ? 0.34f : 0.28f);
+        for (int i = 1; i <= rings; i++)
+        {
+            bool outer = i * ringStep >= maxSpeedKnots - 0.001f;
+            _g.Ring(C, R * (i * ringStep / maxSpeedKnots), (outer ? 1.6f : 0.8f) * s, outer ? new Color(1f, 1f, 1f, 0.9f) : grid);
+        }
+        if (Mathf.Abs(rings * ringStep - maxSpeedKnots) > 0.01f) _g.Ring(C, R, 1.6f * s, new Color(1f, 1f, 1f, 0.9f));
+
+        for (int a = 0; a < 360; a += 30)
+        {
+            bool major = a == 0 || a == 90 || a == 180 || a == 270;
+            float rad = a * Mathf.Deg2Rad;
+            _g.Line(C, C + new Vector2(Mathf.Sin(rad), Mathf.Cos(rad)) * R, (cartoon ? 1.3f : 1f) * s,
+                major ? new Color(1f, 1f, 1f, 0.45f) : grid, true);
+        }
+    }
+
+    /// <summary>The trail, the needle and the boat's point: they move every frame.</summary>
+    void DrawLive(Vector2 C, float R, float s)
+    {
+        if (showTrail)
+        {
+            float now = Time.time;
+            foreach (var p in _trail)
+            {
+                float age = Mathf.Clamp01((now - p.z) / trailSeconds);
+                float f = Mathf.Clamp01(p.y / maxSpeedKnots), a = p.x * Mathf.Deg2Rad;
+                _g.Disk(C + new Vector2(Mathf.Sin(a), Mathf.Cos(a)) * (f * R), 2.5f * s, new Color(1f, 0.85f, 0.2f, (1f - age) * 0.75f));
+            }
+        }
+        float frac = Mathf.Clamp01(SpeedKnots / maxSpeedKnots), ta = TwaDeg * Mathf.Deg2Rad;
+        Vector2 tip = C + new Vector2(Mathf.Sin(ta), Mathf.Cos(ta)) * (frac * R);
+        if (cartoon) _g.Line(C, tip, 4.6f * s, new Color(Ink.r, Ink.g, Ink.b, 0.7f), true);
+        _g.Line(C, tip, (cartoon ? 2.6f : 2f) * s, new Color(1f, 0.85f, 0.2f, cartoon ? 0.95f : 0.6f), true);
+        if (cartoon) _g.Disk(tip, 5.5f * s + 2f * s, Ink);
+        _g.Disk(tip, 5.5f * s, new Color(1f, 0.45f, 0.1f, 1f));
+        if (cartoon) _g.Disk(tip + new Vector2(-1.7f, 1.7f) * s, 1.8f * s, new Color(1f, 1f, 1f, 0.8f));
     }
 
     GUIStyle _label, _labelBold;
@@ -247,4 +246,6 @@ public class PolarDiagramHUD : MonoBehaviour
     string _readout;
     int _kTwa, _kSpeed;
     bool _kStbd;
+
+    void OnDestroy() { _g.Release(); }
 }
