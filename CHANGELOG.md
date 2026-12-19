@@ -14,6 +14,8 @@ Modelling and benchmark changes, in the order they were made. Repository houseke
 - `Minimap.cs`: the earlier private rasteriser is replaced by `HudRaster`. With `cartoon` on (default): ink rim with a white inner line and a drop shadow, flat bright water,
   round blobby coasts with an ink outline, dashed grid fixed to the world, marks and arrows as outlined stickers, round N badge. `cartoon` off gives the earlier plain look.
 - Checked by eye in the editor (free sail, sample island). Not checked: a build, the race level with the fleet, other UI scales.
+- Minimap coast (same day): the land and shallow cells were sampled on a grid tied to the map, so a moving boat made the coast flicker. They now sit on a lattice fixed in the
+  world (cell size = 2 x range / `landCells`) and are drawn at their smoothly moving map positions. Checked by eye: the island keeps its shape over three frames while the map turns.
 
 ## 2026-12-19 Visual: hull spray and splash thrown clear of the hull, more at the bow (no physics change)
 

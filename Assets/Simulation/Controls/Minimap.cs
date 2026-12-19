@@ -64,6 +64,7 @@ public class Minimap : MonoBehaviour
     GerstnerWaveController _sea;
     readonly HudRaster _g = new HudRaster();
     float[] _cells;      // depth of each land cell (NaN = not drawn)
+    Vector2[] _cellPos;  // where each land cell is on the map
     float _ui;
     int _n;              // canvas size (px)
     Vector2 _origin;     // canvas's bottom-left on screen, from the screen's bottom-left
@@ -190,32 +191,35 @@ public class Minimap : MonoBehaviour
         if (bed == null) return;
         float water = _sea != null ? _sea.BaseHeight : 0f;
         int n = landCells;
-        float cellPx = 2f * _r / n, cellM = 2f * range / n;
-        if (_cells == null || _cells.Length != n * n) _cells = new float[n * n];
+        float cellM = 2f * range / n, cellPx = cellM * _scale;
+        // The cells sit on a lattice fixed in the world (not on the map), so the coast keeps its shape and only slides
+        // as the boat moves; cells tied to the map would be sampled at new places every frame and the coast would flicker.
+        int ix0 = Mathf.FloorToInt((_centre.x - range) / cellM), iz0 = Mathf.FloorToInt((_centre.z - range) / cellM);
+        int m = n + 2;
+        if (_cells == null || _cells.Length != m * m) { _cells = new float[m * m]; _cellPos = new Vector2[m * m]; }
         // a cell is skipped when its centre is too near the edge (cartoon cells are round and overlap their neighbours)
         float limit = range - (cartoon ? 1f : 0.5f) * cellM;
-        for (int j = 0; j < n; j++)
-        for (int i = 0; i < n; i++)
+        for (int j = 0; j < m; j++)
+        for (int i = 0; i < m; i++)
         {
-            float u = (i + 0.5f) * cellM - range, v = (j + 0.5f) * cellM - range;
-            if (u * u + v * v > limit * limit) { _cells[j * n + i] = float.NaN; continue; }
-            // map (u right, v up) to world: right = (cos, -sin), forward = (sin, cos)
-            float x = _centre.x + u * _cos + v * _sin, z = _centre.z - u * _sin + v * _cos;
-            float depth = water - bed.BottomY(x, z);
-            _cells[j * n + i] = depth > shallowDepth ? float.NaN : depth;
+            float wx = (ix0 + i + 0.5f) * cellM, wz = (iz0 + j + 0.5f) * cellM;
+            float dx = wx - _centre.x, dz = wz - _centre.z;
+            int k = j * m + i;
+            if (dx * dx + dz * dz > limit * limit) { _cells[k] = float.NaN; continue; }
+            float depth = water - bed.BottomY(wx, wz);
+            _cells[k] = depth > shallowDepth ? float.NaN : depth;
+            _cellPos[k] = Map(new Vector3(wx, 0f, wz));
         }
         float rad = cartoon ? 0.78f * cellPx : 0.5f * cellPx + 0.3f;
         for (int pass = 0; pass < (cartoon ? 3 : 2); pass++)
-        for (int j = 0; j < n; j++)
-        for (int i = 0; i < n; i++)
+        for (int k = 0; k < m * m; k++)
         {
-            float depth = _cells[j * n + i];
+            float depth = _cells[k];
             if (float.IsNaN(depth)) continue;
             bool land = depth <= 0f;
             // cartoon: shallow water, then the coast line in ink under the land, then the land itself
             if (pass == 0 ? land : !land) continue;
-            float u = (i + 0.5f) * cellM - range, v = (j + 0.5f) * cellM - range;
-            Vector2 p = _c + new Vector2(u, v) * _scale;
+            Vector2 p = _cellPos[k];
             if (cartoon)
             {
                 if (pass == 0) _g.Disk(p, rad, CShallow);
