@@ -2,6 +2,17 @@
 
 Modelling and benchmark changes, in the order they were made. Repository housekeeping is listed at the end.
 
+## 2026-12-19 Performance: the minimap's CPU drawing was the slow part of the HUD; HudRaster 4 times faster (no physics change)
+
+- Symptom: about 20 fps in the Nagu level in the Editor (frame 48 ms, CPU main thread 97 %, GPU 20 ms). One part switched off at a time (temporary probe, 4 s each, not kept):
+  terrain renderer 48.6 ms, water clipmap 50.1, polar diagram 46.8, camera far clip 3000 m 49.0, seabed contact 48.8, seabed component 48.6 (baseline 47.8 to 49.7), **minimap off 16.7 (the 60 fps cap)**.
+  So the terrain and its depth lookups were not the cause: the minimap's land pass (the only part that reads the seabed) took 0.2 ms.
+- Inside `Minimap.OnGUI` (Stopwatch, before): background disc and shadow 15.7 ms, grid 5.4, arrows and rings 9.5, texture upload 1.8, land 0.2: 33 ms. Cause: `HudRaster.Disk` worked out every pixel
+  of the disc's bounding box with a square root and a float blend. The same code runs in every level, so the sample island is affected too (not measured there).
+- `HudRaster`: `Put` blends with whole numbers (and writes opaque colours directly); `Disk` and `Ring` fill the solid middle of each row as a run and work out only the one pixel edges; smooth `Line` skips pixels
+  outside its reach before the square root. After: background 2.4 ms, grid 1.7, arrows and rings 0.9, upload 1.8, land 0.2: 7.6 ms. Editor frame 19.4 ms (51.6 fps shown, GPU 16.5 ms), the look is unchanged by eye.
+- Earlier entry: the HUD rewrite (08fad2b) cut draw calls but its CPU cost was never measured; this is the measurement it lacked. Left as is: the 2.4 ms background (a translucent shadow disc and the water disc) and the 1.8 ms texture upload.
+
 ## 2026-12-19 Level: Nagu archipelago, a real 10 km square of the Turku archipelago for free sail (no physics change)
 
 - New free-sail entry (start menu: Free Sail > Nagu archipelago): `NaguLevel.cs` builds a terrain from `Resources/Nagu/nagu_height.bytes` and lays a windward-leeward course along the scene's wind in the open

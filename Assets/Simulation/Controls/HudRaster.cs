@@ -57,16 +57,40 @@ public sealed class HudRaster
         if (x < 0 || y < 0 || x >= W || y >= H) return;
         float a = col.a * coverage;
         if (a <= 0f) return;
-        int k = y * W + x;
+        Blend(y * W + x, (Color32)col, (int)(a * 255f + 0.5f));
+    }
+
+    // Source-over blend of colour c with alpha a8 (0 to 255) onto pixel k; whole numbers in the common cases (an opaque
+    // source, an empty or an opaque destination), the general formula otherwise.
+    void Blend(int k, Color32 c, int a8)
+    {
+        if (a8 <= 0) return;
+        if (a8 >= 255) { Px[k] = c; return; }
         Color32 d = Px[k];
-        float da = d.a / 255f, oa = a + da * (1f - a);
-        if (oa <= 0f) return;
-        float inv = 1f - a;
+        if (d.a == 0) { Px[k] = new Color32(c.r, c.g, c.b, (byte)a8); return; }
+        if (d.a == 255)
+        {
+            int inv = 255 - a8;
+            Px[k] = new Color32((byte)((c.r * a8 + d.r * inv + 127) / 255), (byte)((c.g * a8 + d.g * inv + 127) / 255),
+                                (byte)((c.b * a8 + d.b * inv + 127) / 255), 255);
+            return;
+        }
+        float a = a8 / 255f, da = d.a / 255f, oa = a + da * (1f - a), invf = 1f - a;
         Px[k] = new Color32(
-            (byte)(255f * (col.r * a + d.r / 255f * da * inv) / oa),
-            (byte)(255f * (col.g * a + d.g / 255f * da * inv) / oa),
-            (byte)(255f * (col.b * a + d.b / 255f * da * inv) / oa),
+            (byte)(255f * (c.r / 255f * a + d.r / 255f * da * invf) / oa),
+            (byte)(255f * (c.g / 255f * a + d.g / 255f * da * invf) / oa),
+            (byte)(255f * (c.b / 255f * a + d.b / 255f * da * invf) / oa),
             (byte)(255f * oa));
+    }
+
+    // A run of pixels (row y, columns x0 to x1) of one colour and one alpha.
+    void Run(int y, int x0, int x1, Color32 c, int a8)
+    {
+        x0 = Mathf.Max(x0, 0); x1 = Mathf.Min(x1, W - 1);
+        if (x1 < x0) return;
+        int k = y * W + x0, end = y * W + x1;
+        if (a8 >= 255) { for (; k <= end; k++) Px[k] = c; return; }
+        for (; k <= end; k++) Blend(k, c, a8);
     }
 
     public void Tri(Vector2 a, Vector2 b, Vector2 c, Color col)
@@ -95,19 +119,60 @@ public sealed class HudRaster
         for (int y = y0; y <= y1; y++) for (int x = x0; x <= x1; x++) Put(x, y, col);
     }
 
-    /// <summary>Filled circle, smoothed at the edge; with an inner radius, a ring.</summary>
+    /// <summary>Filled circle, smoothed at the edge; with an inner radius, a ring. The solid middle of each row is filled
+    /// as a run and only the one pixel edges are worked out one by one.</summary>
     public void Disk(Vector2 c, float r, Color col, float inner = -1f)
     {
-        int x0 = Mathf.Max(0, Mathf.FloorToInt(c.x - r - 1f)), x1 = Mathf.Min(W - 1, Mathf.CeilToInt(c.x + r + 1f));
         int y0 = Mathf.Max(0, Mathf.FloorToInt(c.y - r - 1f)), y1 = Mathf.Min(H - 1, Mathf.CeilToInt(c.y + r + 1f));
+        Color32 c32 = col;
+        int a8 = (int)(col.a * 255f + 0.5f);
+        if (a8 <= 0) return;
+        bool ring = inner > 0f;
+        float rs = r - 0.5f, hs = inner - 0.5f, hf = inner + 0.5f;   // solid out to rs; hole in to hs; solid again from hf
         for (int y = y0; y <= y1; y++)
-        for (int x = x0; x <= x1; x++)
         {
-            float dx = x + 0.5f - c.x, dy = y + 0.5f - c.y;
-            float d = Mathf.Sqrt(dx * dx + dy * dy);
-            float cov = Mathf.Clamp01(r - d + 0.5f);
-            if (inner > 0f) cov = Mathf.Min(cov, Mathf.Clamp01(d - inner + 0.5f));
-            if (cov > 0f) Put(x, y, col, cov);
+            float dy = y + 0.5f - c.y, dy2 = dy * dy;
+            float outer = (r + 0.5f) * (r + 0.5f) - dy2;
+            if (outer <= 0f) continue;
+            int xa = Mathf.Max(0, Mathf.FloorToInt(c.x - Mathf.Sqrt(outer) - 1f)), xb = Mathf.Min(W - 1, Mathf.CeilToInt(c.x + Mathf.Sqrt(outer) + 1f));
+            // solid zones as pixel ranges [l0, l1] (left of the centre) and [r0, r1] (right)
+            int sl0 = 1, sl1 = 0, sr0 = 1, sr1 = 0, hl = 1, hr = 0;   // empty ranges
+            float solid = rs > 0f ? rs * rs - dy2 : -1f;
+            if (solid > 0f)
+            {
+                float sw = Mathf.Sqrt(solid);
+                if (!ring)
+                {
+                    sl0 = Mathf.CeilToInt(c.x - sw - 0.5f); sr1 = Mathf.FloorToInt(c.x + sw - 0.5f);
+                    sl1 = sr1; sr0 = sr1 + 1;   // one run
+                }
+                else
+                {
+                    float inside = hf * hf - dy2;            // inside this the ring is not yet solid
+                    float iw = inside > 0f ? Mathf.Sqrt(inside) : 0f;
+                    if (iw < sw)
+                    {
+                        sl0 = Mathf.CeilToInt(c.x - sw - 0.5f); sl1 = Mathf.FloorToInt(c.x - iw - 0.5f);
+                        sr0 = Mathf.CeilToInt(c.x + iw - 0.5f); sr1 = Mathf.FloorToInt(c.x + sw - 0.5f);
+                        if (sr0 <= sl1) sr0 = sl1 + 1;   // the two runs share no pixel
+                    }
+                    float hole = hs > 0f ? hs * hs - dy2 : -1f;   // nothing at all inside this
+                    if (hole > 0f) { float hw = Mathf.Sqrt(hole); hl = Mathf.CeilToInt(c.x - hw - 0.5f); hr = Mathf.FloorToInt(c.x + hw - 0.5f); }
+                }
+            }
+            int x = xa;
+            while (x <= xb)
+            {
+                if (x >= sl0 && x <= sl1) { Run(y, x, sl1, c32, a8); x = sl1 + 1; continue; }
+                if (x >= sr0 && x <= sr1) { Run(y, x, sr1, c32, a8); x = sr1 + 1; continue; }
+                if (ring && x >= hl && x <= hr) { x = hr + 1; continue; }
+                float dx = x + 0.5f - c.x;
+                float d = Mathf.Sqrt(dx * dx + dy2);
+                float cov = Mathf.Clamp01(r - d + 0.5f);
+                if (ring) cov = Mathf.Min(cov, Mathf.Clamp01(d - inner + 0.5f));
+                if (cov > 0f) Blend(y * W + x, c32, (int)(a8 * cov + 0.5f));
+                x++;
+            }
         }
     }
 
@@ -122,15 +187,20 @@ public sealed class HudRaster
             float hw = 0.5f * w;
             int x0 = Mathf.Max(0, Mathf.FloorToInt(Mathf.Min(a.x, b.x) - hw - 1f)), x1 = Mathf.Min(W - 1, Mathf.CeilToInt(Mathf.Max(a.x, b.x) + hw + 1f));
             int y0 = Mathf.Max(0, Mathf.FloorToInt(Mathf.Min(a.y, b.y) - hw - 1f)), y1 = Mathf.Min(H - 1, Mathf.CeilToInt(Mathf.Max(a.y, b.y) + hw + 1f));
-            Vector2 ab = b - a; float len2 = Mathf.Max(ab.sqrMagnitude, 1e-6f);
+            float abx = b.x - a.x, aby = b.y - a.y, len2 = Mathf.Max(abx * abx + aby * aby, 1e-6f);
+            float reach = hw + 0.5f, reach2 = reach * reach;
+            Color32 c32 = col;
             for (int y = y0; y <= y1; y++)
             for (int x = x0; x <= x1; x++)
             {
-                Vector2 p = new Vector2(x + 0.5f, y + 0.5f);
-                float t = Mathf.Clamp01(Vector2.Dot(p - a, ab) / len2);
-                float d = (p - (a + ab * t)).magnitude;
-                float cov = Mathf.Clamp01(hw - d + 0.5f);
-                if (cov > 0f) Put(x, y, col, cov);
+                float px = x + 0.5f - a.x, py = y + 0.5f - a.y;
+                float t = (px * abx + py * aby) / len2;
+                t = t < 0f ? 0f : t > 1f ? 1f : t;
+                float ex = px - abx * t, ey = py - aby * t;
+                float d2 = ex * ex + ey * ey;
+                if (d2 >= reach2) continue;
+                float cov = Mathf.Clamp01(hw - Mathf.Sqrt(d2) + 0.5f);
+                if (cov > 0f) Blend(y * W + x, c32, (int)(col.a * cov * 255f + 0.5f));
             }
             return;
         }
