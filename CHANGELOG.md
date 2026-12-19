@@ -2,6 +2,14 @@
 
 Modelling and benchmark changes, in the order they were made. Repository housekeeping is listed at the end.
 
+## 2026-12-19 Level: Nagu archipelago, a real 10 km square of the Turku archipelago for free sail (no physics change)
+
+- New free-sail entry (start menu: Free Sail > Nagu archipelago): `NaguLevel.cs` builds a terrain from `Resources/Nagu/nagu_height.bytes` and lays a windward-leeward course along the scene's wind in the open
+  channel in the north of the square. Same method as the Altea races (terrain moved under the boat, `Seabed.Bake`).
+- `tools/fetch_nagu_data.sh` downloads the data (OpenStreetMap coastline, ODbL; EMODnet depth, CC BY 4.0); `tools/nagu_terrain.py` makes the height file: land and sea from the coastline (about 10 m),
+  depth from EMODnet (115 m grid). The shore depth profile (0.5 m at the coast to full depth 60 m out) and the land heights are assumed. See `docs/level-nagu.md`.
+- Checked by eye in the editor only. Narrow channels and skerries smaller than the 115 m depth grid are not in it.
+
 ## 2026-12-19 HUD: polar diagram and minimap each in one GUI texture, cartoon look (no physics change)
 
 - Frame Debugger on the free-sail scene showed 144 of 179 draw calls in a frame coming from the IMGUI HUD, almost all from the polar diagram (rings, spokes, up to 100

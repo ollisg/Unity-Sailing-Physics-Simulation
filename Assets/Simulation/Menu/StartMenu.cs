@@ -12,7 +12,7 @@ using UnityEngine.InputSystem;
 /// with the boat on the water beside the menu, select one, then choose Races, Free Sail or Tests; each opens its own
 /// list, and a choice there starts it.
 ///  - Races: the Altea 2025 races (RaceDay), from any leg.
-///  - Free sail: the scene's water with the sample island, or open water (no seabed).
+///  - Free sail: the scene's water with the sample island, the Nagu archipelago (NaguLevel), or open water (no seabed).
 ///  - Tests: the runs the boat's settings list: the test suite's categories for the ILCA 7, the tow for the Delft hull.
 /// Keyboard: ← → browse boats, ↑ ↓ move, Enter (or →) open and start, Esc (or ←) back. The mouse works too.
 ///
@@ -164,6 +164,10 @@ public class StartMenu : MonoBehaviour
             list.Add(new Item { title = "Sample island", tag = "as the scene",
                                 detail = "Windward-leeward marks, an island with shallows 150 m north",
                                 act = () => Launch(Gusts, "free sail, sample island") });
+            list.Add(new Item { title = "Nagu archipelago", tag = "Turku archipelago", enabled = NaguLevel.Available,
+                                detail = NaguLevel.Available ? "Real islands and channels, 10 km square, a course in the northern channel"
+                                                             : "No Resources/Nagu files (tools/nagu_terrain.py makes them)",
+                                act = () => Launch(h => { NaguLevel.Begin(); Gusts(h); }, "free sail, Nagu archipelago") });
             list.Add(new Item { title = "Open water", tag = "no seabed",
                                 detail = "The same marks, deep water everywhere",
                                 act = () => Launch(h => { OpenWater(); Gusts(h); }, "free sail, open water") });
