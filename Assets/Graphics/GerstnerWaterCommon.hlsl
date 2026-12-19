@@ -436,28 +436,33 @@ float4 SampleWake(float2 xz, out float2 slope)
     if (_WakeMapParams.w < 0.5) return 0;
     const float e = 0.25;            // m, the step the slope is taken over
     const float height = 0.3;        // m of a full small wave (chosen, well above life so it reads from a chase camera)
+    float fw = length(fwidth(xz));   // taken before any early exit: derivatives need every pixel of a quad
     float2 c = (xz - _WakeMapParams.xy) * _WakeMapParams.z;
     float d = e * _WakeMapParams.z;
+    // Beyond the map (plus the step of the slope and the ragged edge, both under e) there is nothing: no foam, no slope.
+    // Most of the sea is out here, so it skips the seven map samples and the noise.
+    if (any(c < -d) || any(c > 1.0 + d)) return 0;
     slope.x = SAMPLE_TEXTURE2D(_WakeMap, sampler_WakeMap, c + float2(d, 0)).a - SAMPLE_TEXTURE2D(_WakeMap, sampler_WakeMap, c - float2(d, 0)).a;
     slope.y = SAMPLE_TEXTURE2D(_WakeMap, sampler_WakeMap, c + float2(0, d)).a - SAMPLE_TEXTURE2D(_WakeMap, sampler_WakeMap, c - float2(0, d)).a;
-    slope *= height / (2.0 * e) * saturate(1.4 - length(fwidth(xz)) * 4.0);
+    slope *= height / (2.0 * e) * saturate(1.4 - fw * 4.0);
     xz += (float2(ValueNoise(xz * 2.3), ValueNoise(xz * 2.3 + 5.2)) - 0.5) * 0.24;   // ragged edges
     float2 uv = (xz - _WakeMapParams.xy) * _WakeMapParams.z;
     float edge = saturate(min(min(uv.x, 1.0 - uv.x), min(uv.y, 1.0 - uv.y)) * 12.0);
     return saturate(SAMPLE_TEXTURE2D(_WakeMap, sampler_WakeMap, uv)) * edge;
 }
 
-float WakeFoam(float3 wake, float2 xz, float fn)
+// dxz, dyz = ddx / ddy of xz, taken by the caller outside any branch (this runs only where the map has foam)
+float WakeFoam(float3 wake, float2 xz, float fn, float2 dxz, float2 dyz)
 {
     // bend the web a little so its cells never look regular
     float2 p = xz + (float2(ValueNoise(xz * 1.7), ValueNoise(xz * 1.7 + 7.1)) - 0.5) * 0.4;
-    float web = max(SAMPLE_TEXTURE2D(_FoamLace, sampler_FoamLace, p * 0.42 + _WaveTime * 0.003).r,
-                    SAMPLE_TEXTURE2D(_FoamLace, sampler_FoamLace, p * 1.15 - _WaveTime * 0.004).r * 0.85);
+    float web = max(SAMPLE_TEXTURE2D_GRAD(_FoamLace, sampler_FoamLace, p * 0.42 + _WaveTime * 0.003, dxz * 0.42, dyz * 0.42).r,
+                    SAMPLE_TEXTURE2D_GRAD(_FoamLace, sampler_FoamLace, p * 1.15 - _WaveTime * 0.004, dxz * 1.15, dyz * 1.15).r * 0.85);
     // fresh foam: a thick froth with holes in it, thickest where the web's threads run
     float froth = fn * 0.65 + (1.0 - web) * 0.45;
     float dense = smoothstep(froth, froth + 0.3, wake.x * 1.05) * 0.92;
     web = smoothstep(1.0 - wake.y * 0.75, 1.2 - wake.y * 0.75, web);       // the threads thin as the foam ages
-    web = lerp(web, wake.y * 0.35, saturate((length(fwidth(xz)) - 0.05) * 5.0));   // too fine to see: its average
+    web = lerp(web, wake.y * 0.35, saturate((length(abs(dxz) + abs(dyz)) - 0.05) * 5.0));   // too fine to see: its average
     float patches = lerp(0.3, 1.0, smoothstep(0.3, 0.65, ValueNoise(xz * 0.9 + 3.1)));
     return max(dense, web * patches * saturate(wake.y * 2.5) * 0.8);
 }
@@ -488,6 +493,7 @@ float3 ApplyDetailNormals(float3 N, float2 xz)
 
 half4 ShadeWater(Varyings IN)
 {
+    float2 dxz = ddx(IN.positionWS.xz), dyz = ddy(IN.positionWS.xz);   // before any branch below
     float2 ripple;
     float4 wake = SampleWake(IN.positionWS.xz, ripple);
     float3 N = ApplyDetailNormals(normalize(IN.normalWS), IN.positionWS.xz);
@@ -534,8 +540,10 @@ half4 ShadeWater(Varyings IN)
         foam = max(foam, smoothstep(fn, fn + 0.15, trail * 1.15) * edge);
     }
     foam *= 1.0 - 0.8 * wake.z;                                       // no sea foam left in the smooth middle
-    foam = max(foam, WakeFoam(wake.rgb, IN.positionWS.xz, fn));
-    foam = max(foam, smoothstep(0.4, 0.85, wake.a * (0.4 + 1.2 * ValueNoise(IN.positionWS.xz * 6.0))) * 0.7);  // flecks on the crests
+    // Both are exactly 0 without fresh or old foam (WakeFoam's two terms scale with wake.x and wake.y) or without small waves (wake.a),
+    // so the open sea and the empty part of the map skip them.
+    if (wake.x + wake.y > 0.0) foam = max(foam, WakeFoam(wake.rgb, IN.positionWS.xz, fn, dxz, dyz));
+    if (wake.a > 0.0) foam = max(foam, smoothstep(0.4, 0.85, wake.a * (0.4 + 1.2 * ValueNoise(IN.positionWS.xz * 6.0))) * 0.7);  // flecks on the crests
     float3 foamLit = _FoamColor.rgb * (mainLight.color * (ndl * 0.6 + 0.4) + SampleSH(float3(0, 1, 0)));
     col = lerp(col, foamLit, foam * _FoamColor.a);
 

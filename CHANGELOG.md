@@ -2,6 +2,14 @@
 
 Modelling and benchmark changes, in the order they were made. Repository housekeeping is listed at the end.
 
+## 2026-12-19 Water shader: the wake foam map is skipped where it has nothing (no look change)
+
+- `GerstnerWaterCommon.hlsl`: `SampleWake` returns at once beyond the foam map (plus the 0.25 m step of its slope and the ragged edge), which skips seven map samples and two noise lookups for most of the sea.
+  `WakeFoam` and the crest flecks run only where the map has foam (wake.x + wake.y > 0) or small waves (wake.a > 0); both terms are exactly 0 otherwise, so the result is the same. The lace texture is sampled with explicit gradients taken before the branch.
+- Looks the same by eye in the Nagu channel (wake threads behind the boat). The saving was not measured: the Editor holds 60 fps and its GPU time reading varies 5 to 13 ms in one state, and even removing the water entirely changed no frame time.
+- Depth pass: the profiler shows no DepthOnly or depth prepass in this setup, only `CopyDepth` after the opaques, so the water's `DepthOnly` pass (full wave sum again) is not run and a position-only version would change nothing. Left as it is.
+  Nothing in the project reads the depth texture (no shader samples it, SSAO is off); turning off `Depth Texture` in PC_RPAsset would drop the `CopyDepth` too. Not changed, not measured.
+
 ## 2026-12-19 Performance: the minimap's moving parts are uGUI images, nothing painted on the CPU (no physics change)
 
 - The map layer (GPU, previous entry) is shown by one RawImage; the marks, start line, fleet, next-mark ring, boat, wind arrow and north badge are small pooled Images (disc, ring, arrow sprites made once and tinted, plain rectangles for lines)
