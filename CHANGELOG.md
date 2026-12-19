@@ -2,6 +2,13 @@
 
 Modelling and benchmark changes, in the order they were made. Repository housekeeping is listed at the end.
 
+## 2026-12-19 Performance: the minimap's map layer is drawn on the GPU (no physics change)
+
+- The static part of the minimap (shadow, water, shallows, land with ink coast, dashed world-fixed grid, rims) is now one full-canvas shader pass (`Resources/MinimapMap.shader`) into a small RenderTexture each frame,
+  reading the seabed's height texture directly: the coast is exact at any zoom and rotation and the CPU no longer rasterises it. The CPU texture holds only the marks, fleet, arrows and badge on top.
+- Nagu tight channel in the Editor: 56.1 fps shown, frame 17.8 ms, GPU 7.3 ms (before this change 51.6 fps, 19.4 ms). Orientation checked against the height data (nearest land lies to the right and behind the boat, as on the map); zoom keys work.
+- The CPU path stays as the fallback when `cartoon` is off or the shader is missing. Not measured: sample island, open water, a build.
+
 ## 2026-12-19 Performance: the minimap's CPU drawing was the slow part of the HUD; HudRaster 4 times faster (no physics change)
 
 - Symptom: about 20 fps in the Nagu level in the Editor (frame 48 ms, CPU main thread 97 %, GPU 20 ms). One part switched off at a time (temporary probe, 4 s each, not kept):

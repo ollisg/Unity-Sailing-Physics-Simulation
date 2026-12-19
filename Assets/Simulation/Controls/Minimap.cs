@@ -11,10 +11,11 @@ using UnityEngine.InputSystem;
 /// A grid at fixed world places (cell 10 m to 10 km, stepping with the zoom) gives the scale.
 /// M shows or hides it; - and + zoom out and in (the typed character, any keyboard layout). Added at Play to any scene with BoatControls; draws only, changes
 /// nothing in the simulation.
-/// The whole map is one GUI texture (HudRaster); with <c>cartoon</c> on (default) it has thick ink outlines, flat bright colours,
+/// The map layer (water, coast, grid, rim) is drawn on the GPU from the seabed height texture (Resources/MinimapMap shader, cartoon look); the moving parts are one CPU texture (HudRaster) on top. With <c>cartoon</c> on (default) it has thick ink outlines, flat bright colours,
 /// round blobby coasts and a dashed grid, with it off the earlier plain look.
 /// </summary>
 [AddComponentMenu("Sailing/Minimap")]
+[DefaultExecutionOrder(1000)] // after whatever moves the boat and the camera: the map layer is drawn in LateUpdate
 public class Minimap : MonoBehaviour
 {
     [Tooltip("Radius of the map on screen at UI scale 1 (pixels).")]
@@ -63,6 +64,12 @@ public class Minimap : MonoBehaviour
     FleetReplay _fleet;
     GerstnerWaveController _sea;
     readonly HudRaster _g = new HudRaster();
+    // the map layer (water, coast, grid, rim) is drawn on the GPU from the seabed's height texture into _rt (cartoon look)
+    Material _mat;
+    RenderTexture _rt;
+    bool _noShader;
+    static readonly int FrameId = Shader.PropertyToID("_Frame"), CentreCId = Shader.PropertyToID("_CentreC"),
+        RotId = Shader.PropertyToID("_Rot"), GridPId = Shader.PropertyToID("_GridP"), LinearId = Shader.PropertyToID("_Linear");
     float[] _cells;      // depth of each land cell (NaN = not drawn)
     Vector2[] _cellPos;  // where each land cell is on the map
     float _ui;
@@ -124,11 +131,10 @@ public class Minimap : MonoBehaviour
         }
     }
 
-    void OnGUI()
+    /// <summary>The map's place, size and turn for this frame, from the boat, the camera and the UI scale.</summary>
+    void SetupFrame()
     {
-        if (!show || _boat == null || Event.current.type != EventType.Repaint) return;
         var cam = Camera.main;
-
         float ui = _boat.uiScale;
         _ui = ui;
         _r = radius * ui;
@@ -143,22 +149,72 @@ public class Minimap : MonoBehaviour
         if (new Vector2(fwd.x, fwd.z).sqrMagnitude < 1e-4f && cam != null) fwd = cam.transform.up;
         float yaw = Mathf.Atan2(fwd.x, fwd.z);
         _cos = Mathf.Cos(yaw); _sin = Mathf.Sin(yaw);
+    }
+
+    bool UseGpu
+    {
+        get
+        {
+            if (!cartoon || _noShader) return false;
+            if (_mat != null) return true;
+            var sh = Resources.Load<Shader>("MinimapMap");
+            if (sh == null || !sh.isSupported) { _noShader = true; return false; }
+            _mat = new Material(sh) { hideFlags = HideFlags.HideAndDontSave };
+            _mat.SetColor("_Ink", Ink); _mat.SetColor("_CWater", CWater); _mat.SetColor("_CShallow", CShallow);
+            _mat.SetColor("_CLand", CLand); _mat.SetColor("_CGrid", CGrid); _mat.SetColor("_CRim", CRim);
+            return true;
+        }
+    }
+
+    // The map layer: one full-canvas pass into _rt, before the frame is drawn.
+    void LateUpdate()
+    {
+        if (!show || _boat == null || !UseGpu) return;
+        SetupFrame();
+        if (_rt == null || _rt.width != _n)
+        {
+            if (_rt != null) _rt.Release();
+            _rt = new RenderTexture(_n, _n, 0, RenderTextureFormat.ARGB32, RenderTextureReadWrite.Linear)
+                { name = "MinimapMap", filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp, hideFlags = HideFlags.HideAndDontSave };
+        }
+        float range = ranges[rangeIndex];
+        float cell = GridStep(range);
+        float water = _sea != null ? _sea.BaseHeight : 0f;
+        _mat.SetVector(FrameId, new Vector4(_n, _r, _scale, _ui));
+        _mat.SetVector(CentreCId, new Vector4(_c.x, _c.y, _centre.x, _centre.z));
+        _mat.SetVector(RotId, new Vector4(_cos, _sin, water, shallowDepth));
+        _mat.SetVector(GridPId, new Vector4(cell, cell / 6f, 0.55f, Mathf.Max(1.5f, 1.8f * _ui)));
+        _mat.SetFloat(LinearId, QualitySettings.activeColorSpace == ColorSpace.Linear ? 1f : 0f);
+        Graphics.Blit(Texture2D.whiteTexture, _rt, _mat);
+    }
+
+    void OnGUI()
+    {
+        if (!show || _boat == null || Event.current.type != EventType.Repaint) return;
+        SetupFrame();
+        float ui = _ui;
+        float range = ranges[rangeIndex];
+        bool gpu = UseGpu && _rt != null && _rt.width == _n;
 
         // drawn on the CPU into one texture, then shown with a single GUI call
         _g.Resize(_n, _n);
         _g.Clear();
-        if (cartoon) _g.Disk(_c + new Vector2(2f * ui, -3f * ui), _r + 4f * ui, new Color(0f, 0f, 0f, 0.3f));   // drop shadow
-        _g.Disk(_c, _r, cartoon ? CWater : Water);
-        DrawLand(range);
         float cell = GridStep(range);
-        DrawGrid(cell, cartoon ? Mathf.Max(1.5f, 1.8f * ui) : Mathf.Max(1f, ui));
+        if (!gpu)
+        {
+            if (cartoon) _g.Disk(_c + new Vector2(2f * ui, -3f * ui), _r + 4f * ui, new Color(0f, 0f, 0f, 0.3f));   // drop shadow
+            _g.Disk(_c, _r, cartoon ? CWater : Water);
+            DrawLand(range);
+            DrawGrid(cell, cartoon ? Mathf.Max(1.5f, 1.8f * ui) : Mathf.Max(1f, ui));
+        }
         DrawCourse();
         DrawFleet();
         DrawNext();
         Vector2 boatDir = Dir(_boat.transform.forward);
         if (cartoon) _g.Arrow(_c, boatDir, 9f * ui + 3f * ui, Ink);
         _g.Arrow(_c, boatDir, 9f * ui, Player);   // the boat: bigger, on top
-        if (cartoon)
+        if (gpu) { }                                              // the rim is in the map layer
+        else if (cartoon)
         {
             _g.Ring(_c, _r, 4f * ui, Ink);                       // thick ink edge
             _g.Ring(_c, _r - 2.5f * ui, 2f * ui, CRim);          // white inner line
@@ -168,7 +224,9 @@ public class Minimap : MonoBehaviour
         Vector2 n = _c + Dir(Vector3.forward) * (_r - 10f * ui);
         if (cartoon) { _g.Disk(n, 9.5f * ui, Ink); _g.Disk(n, 7.8f * ui, Color.white); }
         _g.Apply();
-        GUI.DrawTexture(new Rect(_origin.x, Screen.height - _origin.y - _n, _n, _n), _g.Texture);
+        var canvas = new Rect(_origin.x, Screen.height - _origin.y - _n, _n, _n);
+        if (gpu) GUI.DrawTexture(canvas, _rt);                   // the map layer, then what moves on it
+        GUI.DrawTexture(canvas, _g.Texture);
 
         // text: north and the range
         if (_label == null) _label = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold };
@@ -181,7 +239,12 @@ public class Minimap : MonoBehaviour
         GUI.Label(Gui(_c + new Vector2(_r * 0.9f, -_r * 0.9f), 90f * ui), "grid " + Distance(cell), _label);
     }
 
-    void OnDestroy() { _g.Release(); }
+    void OnDestroy()
+    {
+        _g.Release();
+        if (_rt != null) _rt.Release();
+        if (_mat != null) Destroy(_mat);
+    }
 
     // ----- layers -----
 
