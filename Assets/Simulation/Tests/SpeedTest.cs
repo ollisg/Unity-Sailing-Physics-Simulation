@@ -295,6 +295,11 @@ public class SpeedTest : MonoBehaviour
         if (optWaves && _sea != null) { _hull.flatWater = false; _sea.forceFlatSea = false; }
         if (speedOpt.Contains(",tank,")) _hull.hullModel = HullModel.Tank;
         var legs = speedOpt.Contains(",strong,") ? StrongLegs : Legs;
+        // diagnostic (2026-12-19): w=N,a=M sails only the leg at N kn, M degrees; flat=F caps the sail's flat (the depowering sweep of
+        // docs/research/sail-reaching-data-search-2026-12-19.md). Nothing is graded when a leg is picked.
+        float optW = OptValue(speedOpt, "w"), optA = OptValue(speedOpt, "a"), optFlat = OptValue(speedOpt, "flat");
+        if (!float.IsNaN(optW) && !float.IsNaN(optA))
+            legs = System.Array.FindAll(legs, l => Mathf.Approximately(l.wind, optW) && Mathf.Approximately(l.twa, optA));
         //   heel=N: the test sailor's heel limit in degrees (default 8, at least 1); plate=K: the sail's separated-flow plate force times K (default 1)
         float optHeel = OptValue(speedOpt, "heel"), optPlate = OptValue(speedOpt, "plate");
         if (!float.IsNaN(optHeel)) heelLimit = Mathf.Max(1f, optHeel);   // at 0° the boat never heels below the limit, so the depowering never winds back
@@ -379,6 +384,7 @@ public class SpeedTest : MonoBehaviour
             var hikeS = new Sum(); var leeway = new Sum(); var driveS = new Sum(); var resist = new Sum();
             var flatS = new Sum(); var twistS = new Sum(); var windS = new Sum(); var rudderS = new Sum(); var bendS = new Sum();
             var trimS = new Sum(); var liftS = new Sum(); var froudeS = new Sum();
+            var sailMomS = new Sum(); var sailSideS = new Sum(); var ceHeightS = new Sum();   // diagnostic (2026-12-19): the sail's heeling moment about the boat's forward axis through the centre of mass
             float t0 = Time.fixedTime, best = _rig.sheetMaxAngle, awa = 0f;
             sailor.ResetRoll(_hull.HeelDeg);
             int step = 0;
@@ -407,6 +413,7 @@ public class SpeedTest : MonoBehaviour
                 if (step % 5 == 0) best = BestSheet(awa, apparent.magnitude);
                 float ease = sailor.EaseFor(heel, heelLimit, dt, 70f + AutoSailor.FlattenEffort + AutoSailor.TwistEffort);
                 float extra = variant.sheetOnly ? ease : AutoSailor.Depower(_rig.wing, ease);
+                if (!float.IsNaN(optFlat)) _rig.wing.flat = Mathf.Min(_rig.wing.flat, optFlat);   // diagnostic -speedopt flat=F
                 float want = Mathf.Min(best + extra + AutoSailor.Overshoot(heel, heelLimit), 90f);
                 _rig.sheetMaxAngle = Mathf.MoveTowards(_rig.sheetMaxAngle, want, 30f * dt);
 
@@ -421,6 +428,13 @@ public class SpeedTest : MonoBehaviour
                 speed.Add(kn); if (!float.IsNaN(angle)) sailed.Add(angle); vmg.Add(Vector3.Dot(v, from) / Knot); heelS.Add(heel);
                 sheetS.Add(_rig.sheetMaxAngle); hikeS.Add(Mathf.Abs(_sailor.hike)); leeway.Add(Mathf.Abs(_foils.LeewayDeg)); driveS.Add(drive);
                 resist.Add(_hydro != null ? _hydro.ResistanceN : 0f);
+                {
+                    Vector3 fw = Flat(_hull.HullForward).normalized;
+                    Vector3 torque = Vector3.Cross(_cloth.CentreOfEffort - _rb.worldCenterOfMass, _cloth.SailForce);
+                    sailMomS.Add(Mathf.Abs(Vector3.Dot(torque, fw)));
+                    sailSideS.Add(Mathf.Abs(Vector3.Dot(_cloth.SailForce, Vector3.Cross(Vector3.up, fw))));
+                    ceHeightS.Add(ceHeight);
+                }
                 flatS.Add(_rig.wing.flat); twistS.Add(_rig.wing.twist); windS.Add(_windage != null ? _windage.DriveForce : 0f);
                 rudderS.Add(_foils.rudderAngle); bendS.Add(_rig.BendAft);
                 if (_hydro != null)
@@ -438,6 +452,9 @@ public class SpeedTest : MonoBehaviour
                  $"{vmg.Mean,12:F2}   {heelS.Mean,5:F1}  {sheetS.Mean,6:F1}   {hikeS.Mean,4:F2}   {leeway.Mean,7:F1}  {speed.Sd,8:F2}   " +
                  $"{flatS.Mean,4:F2}  {twistS.Mean,5:F2}  {windS.Mean,11:F1}  {rudderS.Mean,7:F1}   {trimS.Mean,5:F1}  {liftS.Mean * 100f,12:F0}  {froudeS.Mean,4:F2}" +
                  (note.Length > 0 ? $"   (Day {note})" : "") + (float.IsNaN(bestVmg) ? "" : $"   (Day's best made good {bestVmg:F2})"));
+            if (!float.IsNaN(optW) && !float.IsNaN(optA))
+                Line($"      sail heeling moment about the forward axis through the CoM {sailMomS.Mean:F0} N·m, side force {sailSideS.Mean:F0} N, centre of effort {ceHeightS.Mean:F2} m above the water, " +
+                     $"hike {hikeS.Mean:F2}, heel {heelS.Mean:F1}°, drive {driveS.Mean:F0} N");
             table.AppendLine(string.Join(",", F(leg.wind, "F0"), F(leg.twa, "F0"), F(sailed.Mean, "F1"), F(speed.Mean), F(predicted), F(measured), F(vmg.Mean), F(bestVmg),
                                          F(heelS.Mean, "F1"), F(sheetS.Mean, "F1"), F(hikeS.Mean), F(leeway.Mean, "F1"), F(driveS.Mean, "F0"), F(resist.Mean, "F0"), F(speed.Sd),
                                          F(flatS.Mean), F(twistS.Mean), F(windS.Mean, "F1"), F(rudderS.Mean, "F1"), F(bendS.Mean),

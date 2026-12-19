@@ -2,6 +2,14 @@
 
 Modelling and benchmark changes, in the order they were made. Repository housekeeping is listed at the end.
 
+## 2026-12-19 Diagnostics: sail depowering sweep and heel moment check at 12 kn, 90° (no model change)
+
+- `SpeedTest.cs`: `-speedopt w=N,a=M` sails only that leg, `flat=F` caps the sail's flat; the leg report also logs the sail's heeling moment, side force and
+  centre-of-effort height. Nothing is graded.
+- Result: 8.37 kn at flat 1.00, 7.27 kn at 0.85 (measured 7.36); the sail's heeling moment (606 N·m about the CoM) is at the full-hike moment (783 N·m), so heel and
+  righting are consistent; waves take 0.22 kn. See `docs/research/sail-reaching-data-search-2026-12-19.md`.
+- The held-boat and tack comparison were re-run with default arguments (tack grade unchanged 46.9 %, 2/7).
+
 ## 2026-12-19 Diagnostic: Munk couple switched off, weather helm unchanged (no code change)
 
 - `-hullopt nosidelift` (editor args file) in the tack comparison: weather helm 4.21° before and after; the held-boat bare hull moment moves 1 to 3 N·m
