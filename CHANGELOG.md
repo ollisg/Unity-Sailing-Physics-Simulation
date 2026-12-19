@@ -2,6 +2,13 @@
 
 Modelling and benchmark changes, in the order they were made. Repository housekeeping is listed at the end.
 
+## 2026-12-19 Visual: hull spray and splash thrown clear of the hull, more at the bow (no physics change)
+
+- `HullSpray.cs`, `HullSplash.cs`: the hull ran over the drops (they carried only 0.3 to 0.5 of its speed and left slower sideways than the hull widens), so they showed
+  inside it. Now each drop leaves sideways at least 0.7 times the boat's speed plus 0.8 m/s, starts 0.18 to 0.2 m clear of the side, the splash direction
+  is more sideways (1.4 against 0.6) and its launch angle lower (20 to 55°). The foremost third of the waterline throws up to 4 times as many drops (`bowBoost` 3).
+  Checked by eye in the editor at 8 kn; FPS in the editor unchanged (26 before and after).
+
 ## 2026-12-19 Diagnostics: sail depowering sweep and heel moment check at 12 kn, 90° (no model change)
 
 - `SpeedTest.cs`: `-speedopt w=N,a=M` sails only that leg, `flat=F` caps the sail's flat; the leg report also logs the sail's heeling moment, side force and

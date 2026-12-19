@@ -35,6 +35,10 @@ public class HullSpray : MonoBehaviour, GerstnerWaveController.IFoamEmitter
     [Min(0.001f)] public float dropSize = 0.06f;
     [Tooltip("Speed (m/s) every drop gets on top of the jet, so that the weak sheet of a slow boat still shows (chosen).")]
     [Min(0f)] public float minThrow = 0.5f;
+    [Tooltip("Extra drops and jet speed at the bow: the foremost third of the waterline throws up to this many times more drops (2026-12-19, the author's request; chosen).")]
+    [Min(0f)] public float bowBoost = 3f;
+    [Tooltip("Slowest sideways speed of a drop away from the hull, as a share of the boat's speed, plus 0.5 m/s: slower drops are overtaken by the widening hull and seen inside it (2026-12-19; chosen).")]
+    [Min(0f)] public float outwardShare = 0.7f;
     [Tooltip("Most drops in the air at once.")]
     [Min(10)] public int maxDrops = 5000;
 
@@ -169,10 +173,12 @@ public class HullSpray : MonoBehaviour, GerstnerWaveController.IFoamEmitter
         var lim = _ps.limitVelocityOverLifetime; lim.drag = drag;
         Vector3 fwdL = _hull.LocalForward, sideL = _hull.LocalSide, upL = _hull.LocalUp;
         Vector3 up = transform.TransformDirection(upL);
+        Vector3 side = transform.TransformDirection(sideL);
         float g = Physics.gravity.magnitude;
         float spacing = w.Stations > 1 ? Mathf.Abs(Station(w, 1) - Station(w, 0)) : 0.1f;
         float a = launchAngle * Mathf.Deg2Rad;
         var ep = new ParticleSystem.EmitParams();
+        float xFirst = Station(w, 0), xLast = Station(w, w.Stations - 1);
         for (int i = 0; i < w.Stations; i++)
         {
             w.WaterlineStation(i, out float x, out float half, out float slope);
@@ -196,7 +202,8 @@ public class HullSpray : MonoBehaviour, GerstnerWaveController.IFoamEmitter
                 float vn = Vector3.Dot(hullV - waterV, n);
                 float excess = vn - minClosingSpeed;
                 if (excess <= 0f) { _carry[k] = 0f; continue; }
-                _carry[k] += dropsPerMetre * (excess + 0.15f) * spacing * dt;
+                float bowT = Mathf.Clamp01((((x - Mathf.Min(xFirst, xLast)) / Mathf.Max(Mathf.Abs(xLast - xFirst), 0.01f)) - 0.65f) / 0.35f);   // 0 aft of the foremost third, 1 at the stem
+                _carry[k] += dropsPerMetre * (excess + 0.15f) * (1f + bowBoost * bowT) * spacing * dt;
                 int count = Mathf.Min((int)_carry[k], 64);
                 _carry[k] -= count;
                 Vector3 at = p + up * rise, along = transform.TransformDirection(fwdL);
@@ -205,8 +212,12 @@ public class HullSpray : MonoBehaviour, GerstnerWaveController.IFoamEmitter
                     float vj = (jetFactor * vn + minThrow) * Rnd(0.6f, 1.1f);
                     float aj = a + Rnd(-0.2f, 0.2f);
                     Vector3 dir = n * Mathf.Cos(aj) + Vector3.up * Mathf.Sin(aj);
+                    // sideways away from the hull at least as fast as the hull widens under it
+                    float lateral = vj * Mathf.Cos(aj) * Mathf.Abs(Vector3.Dot(n, side));
+                    float needed = outwardShare * hullV.magnitude + 0.8f;
+                    if (lateral < needed) vj *= Mathf.Min(needed / Mathf.Max(lateral, 0.05f), 4f);
                     // started just clear of the side and the surface, where they can be seen
-                    ep.position = at + n * 0.06f + Vector3.up * 0.04f + along * (Rnd(-0.5f, 0.5f) * spacing);
+                    ep.position = at + n * 0.2f + Vector3.up * 0.04f + along * (Rnd(-0.5f, 0.5f) * spacing);
                     ep.velocity = waterV + hullV * 0.3f + dir * vj;   // part of the hull's own motion goes with the sheet
                     ep.startLifetime = 2f * vj * Mathf.Sin(Mathf.Max(aj, 0.1f)) / g + 0.15f;   // up and back down, without drag
                     ep.startSize = dropSize * Rnd(0.6f, 1.4f);

@@ -43,6 +43,10 @@ public class HullSplash : MonoBehaviour, GerstnerWaveController.IFoamEmitter
     [Min(0f)] public float turnSpeed = 0.12f;
     [Tooltip("Foam laid per second on the water at the hardest impacts; softer ones lay less and smaller patches (0 = none). 7 for every impact until 2026-12-17: the author found the foam too much.")]
     [Min(0f)] public float foamStrength = 5f;
+    [Tooltip("Extra drops at the bow: the foremost third of the hull throws up to this many times more (2026-12-19, the author's request; chosen).")]
+    [Min(0f)] public float bowBoost = 3f;
+    [Tooltip("Slowest sideways speed of a drop away from the hull, as a share of the boat's speed, plus 0.5 m/s: a drop that leaves slower than the hull widens is overtaken and seen inside it (2026-12-19; chosen).")]
+    [Min(0f)] public float outwardShare = 0.7f;
     [Tooltip("Most drops in the air at once.")]
     [Min(10)] public int maxDrops = 8000;
 
@@ -70,7 +74,7 @@ public class HullSplash : MonoBehaviour, GerstnerWaveController.IFoamEmitter
     Rigidbody _rb;
     GerstnerWaveController _waves;
     ParticleSystem _drops, _mist;
-    float _scale = 1f, _stationLength, _midSide;
+    float _scale = 1f, _stationLength, _midSide, _x0, _x1;
     bool _ready, _primed;
 
     void Start()
@@ -109,6 +113,7 @@ public class HullSplash : MonoBehaviour, GerstnerWaveController.IFoamEmitter
         float outward = volume >= 0f ? 1f : -1f;               // the mesh's winding
         _midSide = 0.5f * (s0 + s1);
         _stationLength = (x1 - x0) / Stations;
+        _x0 = x0; _x1 = x1;
         _scale = Mathf.Sqrt(Mathf.Max(x1 - x0, 1f) / 4.2f);    // 1 on the dinghy
 
         var cells = new Patch[Stations * 4];
@@ -225,15 +230,17 @@ public class HullSplash : MonoBehaviour, GerstnerWaveController.IFoamEmitter
 
     void Burst(Patch p, Vector3 fwdL, Vector3 sideL, Vector3 upL, Vector3 n, float entry, float excess, float water, Vector3 waterV, Vector3 hullRun)
     {
-        int count = Mathf.Min(Mathf.RoundToInt(dropsPerArea * p.area * (excess + 0.15f)), 500);   // + 0.15: a slow entry still throws a few
+        float bowT = Mathf.Clamp01((((p.x - _x0) / Mathf.Max(_x1 - _x0, 0.01f)) - 0.65f) / 0.35f);      // 0 aft of the foremost third, 1 at the stem
+        int count = Mathf.Min(Mathf.RoundToInt(dropsPerArea * p.area * (excess + 0.15f) * (1f + bowBoost * bowT)), 500);   // + 0.15: a slow entry still throws a few
         if (count <= 0) return;
 
         Vector3 right = transform.TransformDirection(sideL), along = transform.TransformDirection(fwdL);
         Vector3 level = new Vector3(n.x, 0f, n.z);
-        Vector3 away = level + new Vector3(right.x, 0f, right.z) * (0.6f * p.side);
+        Vector3 away = level + new Vector3(right.x, 0f, right.z) * (1.4f * p.side);   // 0.6 until 2026-12-19: at the bow the level normal points ahead and the hull ran over the drops
         away = away.sqrMagnitude > 1e-6f ? away.normalized : new Vector3(right.x, 0f, right.z) * p.side;
         // from the hull's edge there, so the sheet does not start inside the hull
         Vector3 edge = transform.TransformPoint(fwdL * p.x + sideL * (_midSide + p.side * Mathf.Max(p.lateral, p.halfBeam)) + upL * p.up);
+        edge += new Vector3(right.x, 0f, right.z).normalized * (0.18f * _scale * p.side);   // clear of the side, not on it
         edge.y = water;
         float jet = Mathf.Min(jetFactor * entry, maxJetSpeed);
         float g = Physics.gravity.magnitude;
@@ -241,8 +248,12 @@ public class HullSplash : MonoBehaviour, GerstnerWaveController.IFoamEmitter
         var ep = new ParticleSystem.EmitParams { applyShapeToPosition = false };
         for (int c = 0; c < count; c++)
         {
-            float speed = jet * Rnd(0.3f, 1.1f), rise = Rnd(25f, 65f) * Mathf.Deg2Rad;
+            float speed = jet * Rnd(0.3f, 1.1f), rise = Rnd(20f, 55f) * Mathf.Deg2Rad;
             Vector3 way = (away + along * Rnd(-0.35f, 0.35f)).normalized * Mathf.Cos(rise) + Vector3.up * Mathf.Sin(rise);
+            // sideways away from the hull at least as fast as the hull widens under it (boat speed times its share, and 0.5 m/s)
+            float lateral = speed * Vector3.Dot(way, new Vector3(right.x, 0f, right.z).normalized * p.side);
+            float needed = outwardShare * hullRun.magnitude + 0.8f;
+            if (lateral < needed) speed *= Mathf.Min(needed / Mathf.Max(lateral, 0.05f), 4f);
             ep.position = edge + along * (Rnd(-0.5f, 0.5f) * _stationLength) + Vector3.up * Rnd(0f, 0.1f * _scale);
             ep.velocity = carried + way * speed;
             ep.startLifetime = 2f * speed * Mathf.Sin(rise) / g + 0.15f;
