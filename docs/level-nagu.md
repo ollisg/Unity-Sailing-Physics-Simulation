@@ -33,6 +33,12 @@ Laid out when the level starts, along the scene's wind (default from about 236 d
 chosen as the spot with the most clear water for that wind: every point of the course is at least 300 m from land for winds from 226 to 246 degrees (computed from the height file).
 A wind from another side can put marks on land. The boat starts 90 m below the line, close-hauled on starboard tack. Gusts are on, as in the sample island.
 
+## The tight channel
+
+A second start (Free Sail > Nagu, tight channel): the boat in the middle of the square (586 m east, 781 m south of the centre), in a channel 130 to 190 m wide, about 60 m from the nearest shore and 9 m deep there,
+heading 15 degrees up the channel; the start line across it and one mark 400 m up. The spot is the longest straight run of water (at least 3 m deep, 30 m from land) near the middle for a wind from 236 degrees,
+found from the height file. If the wind puts the channel heading within 45 degrees of it, the boat starts on the nearer close-hauled tack. Checked by eye in the editor: the boat lies in the channel with land on both sides on the minimap, the pins either side of it and the mark 429 m ahead.
+
 ## Checked (2026-12-19, editor, by eye)
 
 Start menu entry works; the boat lies in 19 m of water with the course around it, hills on the horizon, and the minimap at 6 km range shows the islands. Not checked: sailing to the

@@ -168,6 +168,9 @@ public class StartMenu : MonoBehaviour
                                 detail = NaguLevel.Available ? "Real islands and channels, 10 km square, a course in the northern channel"
                                                              : "No Resources/Nagu files (tools/nagu_terrain.py makes them)",
                                 act = () => Launch(h => { NaguLevel.Begin(); Gusts(h); }, "free sail, Nagu archipelago") });
+            list.Add(new Item { title = "Nagu, tight channel", tag = "Turku archipelago", enabled = NaguLevel.Available,
+                                detail = "The middle of the square: a 130-190 m wide channel, about 60 m from the shore",
+                                act = () => Launch(h => { NaguLevel.Begin(true); Gusts(h); }, "free sail, Nagu tight channel") });
             list.Add(new Item { title = "Open water", tag = "no seabed",
                                 detail = "The same marks, deep water everywhere",
                                 act = () => Launch(h => { OpenWater(); Gusts(h); }, "free sail, open water") });

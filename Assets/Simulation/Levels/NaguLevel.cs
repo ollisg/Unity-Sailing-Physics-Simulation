@@ -13,6 +13,11 @@ using UnityEngine;
 ///    start line across the wind, the windward mark 400 m up it, a wing mark and the finish at the line. The channel
 ///    is clear for a wind from about 235 degrees; another wind can lay marks on land.
 ///  - The boat starts 90 m below the line, close-hauled on starboard tack, as in a race.
+///
+/// A second start, "narrows" (Free Sail > Nagu, tight channel): the boat lies in a 130 to 190 m wide channel in the middle
+/// of the square, about 60 m from the nearest shore, heading up the channel (15 degrees), with a short course: the line
+/// across it and one mark 400 m up. Whatever the wind, the boat starts on the nearer close-hauled tack if the channel
+/// heading is within 45 degrees of it.
 /// </summary>
 [AddComponentMenu("")]
 [DefaultExecutionOrder(100)] // after LevelLoader has built its own level
@@ -25,14 +30,27 @@ public class NaguLevel : MonoBehaviour
     /// clear water of the square with the course laid for a wind from 235 degrees).</summary>
     static readonly Vector2 StartPoint = new Vector2(215f, 4375f);
     const float StartBelowLine = 90f;
+    /// <summary>The narrows: the middle of the start line (east, north of the square's middle), the channel's compass heading
+    /// and how far below the line the boat starts. Chosen from the height file: the longest straight run of water at least
+    /// 3 m deep and 30 m from land, with the wind on the quarter or beam for a wind from 236 degrees.</summary>
+    static readonly Vector2 NarrowsPoint = new Vector2(586f, -781f);
+    const float NarrowsHeading = 15f, NarrowsBelowLine = 30f;
 
     WeatherController _weather;
     BoatControls _controls;
     Vector2 _shift;           // world (x, z) = level position (east, north) + _shift
     float _windFrom;
+    bool _narrows;
+    static bool _askedNarrows;
 
-    /// <summary>Starts the level now. The boat should be upright and at rest: it is turned and moved here.</summary>
-    public static NaguLevel Begin() => new GameObject("Nagu").AddComponent<NaguLevel>();
+    /// <summary>Starts the level now (the open channel in the north, or the narrows in the middle). The boat should be
+    /// upright and at rest: it is turned and moved here.</summary>
+    public static NaguLevel Begin(bool narrows = false)
+    {
+        _askedNarrows = narrows;
+        try { return new GameObject("Nagu").AddComponent<NaguLevel>(); }   // Awake runs inside AddComponent
+        finally { _askedNarrows = false; }
+    }
 
     public static bool Available => Resources.Load<TextAsset>("Nagu/nagu_height") != null;
 
@@ -49,14 +67,22 @@ public class NaguLevel : MonoBehaviour
             return;
         }
         Transform boat = _controls.transform;
+        _narrows = _askedNarrows;
         _windFrom = Mathf.Repeat(270f - _weather.windDirection, 360f);   // compass "from"
         Vector2 up = Up();
-        Vector2 start = StartPoint - StartBelowLine * up;
+        Vector2 start = Centre - (_narrows ? NarrowsBelowLine : StartBelowLine) * up;
         // The world is moved under the boat, so the boat keeps its place near the origin.
         _shift = new Vector2(boat.position.x, boat.position.z) - start;
         BuildSeabed(heights.bytes);
 
-        Quaternion heading = Quaternion.Euler(0f, _windFrom - 45f, 0f);   // starboard tack, close-hauled
+        float compass = _windFrom - 45f;   // the channel in the north: starboard tack, close-hauled
+        if (_narrows)
+        {
+            compass = NarrowsHeading;
+            if (Mathf.Abs(Mathf.DeltaAngle(compass, _windFrom)) < 45f)   // too close to the wind: the nearer tack
+                compass = Mathf.DeltaAngle(_windFrom, compass) < 0f ? _windFrom - 45f : _windFrom + 45f;
+        }
+        Quaternion heading = Quaternion.Euler(0f, compass, 0f);
         var body = boat.GetComponent<Rigidbody>();
         boat.rotation = heading;
         if (body != null) body.rotation = heading;
@@ -79,10 +105,12 @@ public class NaguLevel : MonoBehaviour
         }
     }
 
-    /// <summary>Unit vector (east, north) towards where the wind comes from.</summary>
+    Vector2 Centre => _narrows ? NarrowsPoint : StartPoint;
+
+    /// <summary>Unit vector (east, north) up the course: towards where the wind comes from, or up the narrows.</summary>
     Vector2 Up()
     {
-        float w = _windFrom * Mathf.Deg2Rad;
+        float w = (_narrows ? NarrowsHeading : _windFrom) * Mathf.Deg2Rad;
         return new Vector2(Mathf.Sin(w), Mathf.Cos(w));
     }
 
@@ -147,9 +175,20 @@ public class NaguLevel : MonoBehaviour
         // a point of the course: r to the right and u up the wind of the start line's middle, in the loader's frame
         Vector2 P(float r, float u)
         {
-            Vector2 w = StartPoint + r * right + u * up + _shift;
+            Vector2 w = Centre + r * right + u * up + _shift;
             Vector3 p = loader.transform.InverseTransformPoint(new Vector3(w.x, 0f, w.y));
             return new Vector2(p.x, p.z);
+        }
+        if (_narrows)
+        {
+            loader.LoadLevel(new LevelData
+            {
+                name = "Nagu narrows",
+                startLine = new LevelData.StartLine { pinA = P(-25f, 0f), pinB = P(25f, 0f) },
+                buoys = new[] { new LevelData.Buoy { position = P(0f, 400f) } },
+                goal = new LevelData.Goal { position = P(0f, 0f), radius = 25f },
+            });
+            return;
         }
         loader.LoadLevel(new LevelData
         {
