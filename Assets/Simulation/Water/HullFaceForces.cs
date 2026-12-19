@@ -171,7 +171,9 @@ public class HullFaceForces : MonoBehaviour
     // diagnostics for the strong-wind runaway (2026-12-18, -hullopt): above the force table's last speed the drag held at its
     // last value (draghold) or grown with the speed squared (dragsq) instead of following Michell's curve; the thin-ship
     // vertical force (nowavelift) or bow-up moment (nowavepitch) left out, the other kept
-    int _dragAbove;         // 0 Michell's shape, 1 held, 2 speed squared
+    // Default since 2026-12-19: speed squared (2). The tank table ends at 9 kn; Michell's curve above it is nearly flat and let the boat
+    // run away at 18 to 20 kn (docs/open-questions.md item 3). -hullopt dragmichell restores the old behaviour.
+    int _dragAbove = 2;     // 0 Michell's shape, 1 held, 2 speed squared
     bool _noWaveLift, _noWavePitch;
     void Awake() { _rb = GetComponent<Rigidbody>(); _hull = GetComponent<HullBuoyancy>(); }
 
@@ -180,7 +182,7 @@ public class HullFaceForces : MonoBehaviour
         if (_hull.LocalVertices == null) { enabled = false; return; }
         // Player argument for comparing switches in headless runs: -hullopt trimfeedback,drytransom,notrim,nosidecoeff,
         // nosidelift,draghold,dragsq,nowavelift,nowavepitch (diagnostic)
-        var cl = System.Environment.GetCommandLineArgs();
+        var cl = ProjectPaths.CommandLine();
         for (int i = 0; i + 1 < cl.Length; i++)
             if (cl[i] == "-hullopt")
             {
@@ -192,6 +194,7 @@ public class HullFaceForces : MonoBehaviour
                 if (o.Contains(",nosidelift,")) sideLift = false;
                 if (o.Contains(",draghold,")) _dragAbove = 1;
                 if (o.Contains(",dragsq,")) _dragAbove = 2;
+                if (o.Contains(",dragmichell,")) _dragAbove = 0;
                 if (o.Contains(",nowavelift,")) _noWaveLift = true;
                 if (o.Contains(",nowavepitch,")) _noWavePitch = true;
             }

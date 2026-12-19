@@ -100,7 +100,7 @@ public class DsyhsTowTest : MonoBehaviour
 
     /// <summary>One tank speed of a bare tow: what the sim gave against the tank (model scale).</summary>
     public struct TowRow { public float fn, simN, tankN, diffPct, simTrim, tankTrim; }
-    /// <summary>The rows of the last bare tow (Run), for the series grade.</summary>
+    /// <summary>The rows of the last bare tow (Run).</summary>
     public readonly List<TowRow> Rows = new List<TowRow>();
 
 
@@ -109,10 +109,9 @@ public class DsyhsTowTest : MonoBehaviour
     {
         string flag = Path.Combine(ProjectPaths.Results, "run_dsyhs.flag");
         int req = PlayerPrefs.GetInt(RequestKey, 0);
-        if (req <= 0 && File.Exists(flag)) { string f = File.ReadAllText(flag).Trim(); req = f == "2" ? 2 : f == "3" ? 3 : f == "4" ? 4 : f == "5" ? 5 : f == "6" ? 6 : f == "7" ? 7 : 1; }
+        if (req <= 0 && File.Exists(flag)) { string f = File.ReadAllText(flag).Trim(); req = f == "2" ? 2 : f == "3" ? 3 : f == "4" ? 4 : f == "5" ? 5 : f == "6" ? 6 : 1; }
         if (req <= 0) return;
         PlayerPrefs.DeleteKey(RequestKey); PlayerPrefs.Save();
-        if (req == 7) { LaunchSeries(); return; }
         Launch(req == 2 || req == 4 || req == 6 ? DelftBoat() : null, req >= 3, req >= 5);
     }
 
@@ -130,124 +129,8 @@ public class DsyhsTowTest : MonoBehaviour
         return t;
     }
 
-    // ---------- the series: dinghy-like Delft hulls, graded, independent ----------
-
-    /// <summary>The Delft hulls towed and graded, nearest the ILCA's slenderness and beam-to-draught first (tools/dsyhs_hull.py).</summary>
-    public static readonly int[] SeriesHulls = { 26, 33, 24, 28 };
-    /// <summary>Shown beside them, not graded: the deep, beamy parent hull the General model is known to over-predict.</summary>
-    public const int SeriesReferenceHull = 1;
-    // Limits: 15 % and 0.5° were fixed before the first run (2026-12-17); the author then set one rule for every derivative check, 5 % of the
-    // reference (same day, after the first run: the grades are not comparable with the first run's). Trim passes through zero, so its 5 % is of the
-    // tank's largest trim in the band, per hull (SeriesTrimShare).
-    public const float SeriesForceLimit = 5f, SeriesTrimShare = 0.05f, SeriesFnLow = 0.25f, SeriesFnHigh = 0.76f;
-    /// <summary>The heeled bare-hull tows (the tank's runs are all at 20°; added the same day, the limit again set before the first run):
-    /// tow force within SeriesForceLimit over Fn SeriesFnLow to SeriesHeelFnHigh.</summary>
-    public const float SeriesHeel = 20f, SeriesHeelFnHigh = 0.55f;
-    static bool HasRows(string refFile, float heel) => ReadReference(refFile, heel).Count > 0;
-    public float SeriesGrade { get; private set; } = float.NaN;
-    public int SeriesPassed { get; private set; }
-    public int SeriesTotal { get; private set; }
-
-    /// <summary>Starts the series now, in Play: bare tows of each hull in SeriesHulls at the tank's speeds, graded, then the parent hull.</summary>
-    public static DsyhsTowTest LaunchSeries()
-    {
-        var go = new GameObject("DSYHS series tow test");
-        var t = go.AddComponent<DsyhsTowTest>();
-        string flag = Path.Combine(ProjectPaths.Results, "run_dsyhs.flag");
-        t.StartCoroutine(t.ThenDone(t.RunSeries(flag)));
-        return t;
-    }
-
-    IEnumerator RunSeries(string flag)
-    {
-        var all = new List<int>(SeriesHulls) { SeriesReferenceHull };
-        var rep = new StringBuilder();
-        var csv = new StringBuilder("hull,graded,Fn,sim_N,tank_N,diff_pct,sim_trim_deg_bow_up,tank_trim_deg_bow_up,trim_error_deg\n");
-        var checks = new StringBuilder();
-        var tables = new StringBuilder();
-        float sum = 0f; int pass = 0, total = 0;
-        foreach (int n in all)
-        {
-            _spec = HullSpec.Load(n);
-            _lam = 1f; _boat = null;
-            _heel = 0f;
-            yield return Run(flag);
-            var upRows = new List<TowRow>(Rows);
-            var heelRows = new List<TowRow>();
-            if (HasRows(_spec.RefFile, SeriesHeel))
-            {
-                _heel = SeriesHeel;
-                yield return Run(flag);
-                heelRows.AddRange(Rows);
-                _heel = 0f;
-            }
-            bool graded = n != SeriesReferenceHull;
-            float worstF = 0f, worstT = 0f, peakT = 0f, worstHi = 0f, maxFn = 0f, worstHeel = 0f; int inBand = 0, inHi = 0, inHeel = 0;
-            tables.AppendLine($"   Sysser {n}  (Lwl {_spec.lwl:0.##} m, Bwl {_spec.bwl:0.###} m, {_spec.volume * 1000f:F1} L, tank towing point {_spec.towHeight * 100f:F1} cm up)" + (graded ? "" : "   reference case, not graded"));
-            tables.AppendLine("      Fn     sim N   tank N    diff    trim°  tank°   trim err");
-            foreach (var r in upRows)
-            {
-                float te = r.simTrim - r.tankTrim;
-                maxFn = Mathf.Max(maxFn, r.fn);
-                bool band = r.fn >= SeriesFnLow && r.fn <= SeriesFnHigh, hi = r.fn > SeriesFnHigh;
-                if (band) { worstF = Mathf.Max(worstF, Mathf.Abs(r.diffPct)); worstT = Mathf.Max(worstT, Mathf.Abs(te)); peakT = Mathf.Max(peakT, Mathf.Abs(r.tankTrim)); inBand++; }
-                if (hi) { worstHi = Mathf.Max(worstHi, Mathf.Abs(r.diffPct)); inHi++; }
-                tables.AppendLine($"      {r.fn,5:F3}  {r.simN,7:F2}  {r.tankN,7:F2}  {r.diffPct,6:F1} %  {r.simTrim,5:F2}  {r.tankTrim,5:F2}  {te,6:F2}{(band ? "" : hi ? "  (above the band)" : "  (below the band)")}");
-                csv.AppendLine(string.Join(",", n.ToString(), graded ? "1" : "0", F3(r.fn), F3(r.simN), F3(r.tankN), F3(r.diffPct), F3(r.simTrim), F3(r.tankTrim), F3(te)));
-            }
-            tables.AppendLine();
-            if (heelRows.Count > 0)
-            {
-                tables.AppendLine($"   Sysser {n} held heeled {SeriesHeel:0}°");
-                tables.AppendLine("      Fn     sim N   tank N    diff    trim°  tank°");
-                foreach (var r in heelRows)
-                {
-                    bool band = r.fn >= SeriesFnLow && r.fn <= SeriesHeelFnHigh;
-                    if (band) { worstHeel = Mathf.Max(worstHeel, Mathf.Abs(r.diffPct)); inHeel++; }
-                    tables.AppendLine($"      {r.fn,5:F3}  {r.simN,7:F2}  {r.tankN,7:F2}  {r.diffPct,6:F1} %  {r.simTrim,5:F2}  {r.tankTrim,5:F2}{(band ? "" : "  (outside the band)")}");
-                    csv.AppendLine(string.Join(",", n + "_heel" + SeriesHeel.ToString("0"), graded ? "1" : "0", F3(r.fn), F3(r.simN), F3(r.tankN), F3(r.diffPct), F3(r.simTrim), F3(r.tankTrim), F3(r.simTrim - r.tankTrim)));
-                }
-                tables.AppendLine();
-            }
-            if (inBand == 0) { checks.AppendLine($"           Sysser {n}: no tank speeds in the band (run failed?)"); continue; }
-            if (!graded)
-            {
-                checks.AppendLine($"    -  not graded  Sysser {n} (parent hull, beamy and deep): tow force worst {worstF:F1} %, trim worst {worstT:F2}° over Fn {SeriesFnLow:0.00} to {SeriesFnHigh:0.00}" + (inHeel > 0 ? $"; heeled {SeriesHeel:0}° force worst {worstHeel:F1} %" : ""));
-                continue;
-            }
-            void Check(string what, float err, float limit, string detail)
-            {
-                float g = TestGrade.FromError(err, limit); bool ok = g >= 0.75f;
-                checks.AppendLine($"   {TestGrade.Tag(g, ok)}  derivative [{TestGrade.Untouched}]  Sysser {n}: {what}   {detail}");
-                sum += g; total++; if (ok) pass++;
-            }
-            Check($"tow force within {SeriesForceLimit:0} % of the tank, Fn {SeriesFnLow:0.00} to {SeriesFnHigh:0.00}", worstF, SeriesForceLimit, $"worst {worstF:F1} %");
-            Check($"trim within {SeriesTrimShare * 100f:0} % of the tank's largest trim ({SeriesTrimShare * peakT:F2}° of {peakT:F2}°), Fn {SeriesFnLow:0.00} to {SeriesFnHigh:0.00}", worstT, SeriesTrimShare * peakT, $"worst {worstT:F2}°");
-            if (inHi > 0) Check($"tow force within {SeriesForceLimit:0} % of the tank, Fn above {SeriesFnHigh:0.00} to {maxFn:0.00}", worstHi, SeriesForceLimit, $"worst {worstHi:F1} %");
-            if (inHeel > 0) Check($"heeled {SeriesHeel:0}°: tow force within {SeriesForceLimit:0} % of the tank, Fn {SeriesFnLow:0.00} to {SeriesHeelFnHigh:0.00}", worstHeel, SeriesForceLimit, $"worst {worstHeel:F1} %");
-        }
-        SeriesPassed = pass; SeriesTotal = total; SeriesGrade = total > 0 ? sum / total : float.NaN;
-
-        rep.AppendLine("DSYHS SERIES TOW  " + System.DateTime.Now.ToString("yyyy-MM-dd HH:mm"));
-        rep.AppendLine("   Dinghy-like hulls of the Delft Systematic Yacht Hull Series (model scale, 2 m waterline), towed upright, free to heave and pitch,");
-        rep.AppendLine("   yaw and sway held, at the tank's speeds, flat water, no wind. Tank data: TU Delft (CC0) in sea water with ITTC 1957 friction.");
-        rep.AppendLine("   DERIVATIVE, data untouched: nothing in the sim was built or fitted from these hulls (the General hull model takes the mesh and the volume only).");
-        rep.AppendLine($"   Limits: 5 % of the tank's value for every check (the author's one rule, set 2026-12-17 after the first run at 15 % and 0.5°): tow force {SeriesForceLimit:0} %, trim {SeriesTrimShare * 100f:0} % of the largest tank trim, heeled {SeriesHeel:0}° runs force {SeriesForceLimit:0} %. Hulls chosen as nearest the ILCA (slenderness, beam over draught); the rest of the series is a hold-out.");
-        rep.AppendLine("   26 (B/T 12.9), 33 (10.9), 24 (11.0, tank to Fn 1.15), 28 (6.8, to Fn 1.10). Meshes from the IGES surfaces, volume within 1 to 3 % of the hydrostatics.");
-        rep.AppendLine();
-        rep.Append(checks);
-        rep.AppendLine();
-        rep.AppendLine($"RESULT  grade {TestGrade.Percent(SeriesGrade)}  ({pass}/{total} checks within limit)");
-        rep.AppendLine();
-        rep.Append(tables);
-        string dir = ProjectPaths.Results;
-        Directory.CreateDirectory(dir);
-        File.WriteAllText(Path.Combine(dir, "dsyhs_series_report.txt"), rep.ToString());
-        File.WriteAllText(Path.Combine(dir, "dsyhs_series.csv"), csv.ToString());
-        TestGrade.AppendHistory(Path.Combine(dir, "dsyhs_series_history.csv"), "time,grade_pct,pass,total",
-            $"{System.DateTime.Now:yyyy-MM-dd HH:mm},{(SeriesGrade * 100f).ToString("0.0", Inv)},{pass},{total}");
-        Debug.Log(rep.ToString());
-    }
+    // The graded Delft series tow (hulls 26, 33, 24, 28, 5 % limits) was removed 2026-12-19: the General hull model is not meant for hulls
+    // without tank data and a CFD table, so grading it on other hulls says nothing about the boats the sim supports. Git history has it.
 
     /// <summary>The tow has ended: its report is written, or it could not start.</summary>
     public bool Done { get; private set; }

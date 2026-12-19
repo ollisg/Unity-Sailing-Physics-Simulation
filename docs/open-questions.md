@@ -59,7 +59,9 @@ Wind drag (hull, mast, sailor) is a third to half of upwind drive but follows Da
    once the hull is fixed (item 3). Suspect: the wing's drive at 50–80° apparent, fitted to ORC's 2013 "low lift" table
    (the 2023 table has 9–13 % more reaching lift); ORC shrinks span as the sail eases, the wing does not. Would settle it:
    a cat-rig sail measured at reaching angles.
-3. **Hull above 9 kn** (confirmed 2026-12-18 against ILCA 7 race legs, `results-log.md`): reaches +4 to +15 % over the
+3. **Hull above 9 kn** (2026-12-19: drag above the table now grows with the speed squared, default; 2 of 4 graded strong legs inside the
+   limits fixed that morning, 20 kn 120° 14.93 → 12.07 kn, still +13 % over the fleet; dropping the thin-ship lift and moment as well gives 3 of 4 but
+   wrecks the 20 kn 90° leg, so it is off; `CHANGELOG.md`). Earlier finding (2026-12-18 against ILCA 7 race legs, `results-log.md`): reaches +4 to +15 % over the
    fleet median at 18–20 kn; 20 kn 120° runs away (14.93 kn, +48 %). Mostly the drag above the tank's 9 kn, which follows
    Michell's nearly flat curve (speed squared instead: 14.93 → 12.07 kn), then the thin-ship lift (a third of the weight;
    off: −1.35 kn). The bow-down trim is a result. Also unchecked: with the drag-only table on, thin-ship sinkage suction
@@ -85,8 +87,13 @@ Clark 0/2. The grade moves with the test sailor, so it grades the sailor too. Th
 ## Helm
 
 8. **Weather helm** at 14 kn, 12° heel: 4.3° (General hull) vs a weak on-water 3.3° ± 1.1; before the tack comparison's
-   tack (17.9 kn, bow 40°) 4.21° vs Semb's 3.30 ± 0.17. Untried cause: the bare hull's Munk couple added in full on top
-   of the board's (also suspected for the Delft keel's side force centre, item 13).
+   tack (17.9 kn, bow 40°) 4.21° vs Semb's 3.30 ± 0.17. The Munk couple on top of the board's was tried 2026-12-19 and is
+   NOT the cause: `-hullopt nosidelift` (hull side force and its couple off) left the tack comparison's helm at 4.21° and moved
+   the bare hull's moment by 1 to 3 N·m (held-boat test, section B; its Munk column is 0 to -3 N·m of 25 to 105). The bare
+   hull's yaw moment is mostly "rest": 24, 46, 70 N·m at 10, 20, 30° heel with no leeway (Day: 0), and 81 against Day's 26
+   at 20° heel, 4° leeway. That is about 1.3 to 1.5° of rudder, the size of the 0.9° excess. Hypothesis, not tested: that
+   heel-induced yaw comes from the per-face friction and wave-drag forces acting off-centre on the heeled hull. Next check:
+   split "rest" by force (friction, wave, buoyancy) in the held-boat test. Results: `TestResults/archive/held_boat_*_2026-12-19.txt`.
 9. **20–30° heel close-hauled**: the probe's boat rounds up and stalls with full rudder; would a sailor ease first?
 10. **Low-speed helm** felt too strong (author, 2026-12-09); two foil fixes since, not judged by hand; no low-wind probe.
 11. **Luffing with the sheet held** keeps the wing's side force, from the chosen 10–0° luffing range (0–15° and 0–20°
@@ -99,7 +106,7 @@ Clark 0/2. The grade moves with the test sailor, so it grades the sailor too. Th
     0.22–0.25). Michell's hump early, +14 to +51 % on deeper hulls (`tools/panel_wave.py` better on six Delft hulls, worse
     on the ILCA). The slender-body planing lift dives the bow (off). Hold-out hulls for any change: 3, 23, 27, 39.
 13. **Delft keel heeled**: side force 16–21 % high (upright 1.00); its centre 0.56 m off (upright too far forward, likely
-    the hull Munk couple on top of the keel's; heeled 0.1–0.35 m aft). No bare-hull heeled tank run to split hull from keel.
+    the hull Munk couple on top of the keel's, but item 8's test shows that couple is tiny, so look elsewhere; heeled 0.1–0.35 m aft). No bare-hull heeled tank run to split hull from keel.
 14. **Upright foil drag** 20–30 % low: no thickness form factor, wave or interference drag.
 
 ## SMS (the sailing Delft Sysser 1)

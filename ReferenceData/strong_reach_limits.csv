@@ -1,0 +1,9 @@
+# Strong-wind reach limits, made by tools/strong_reach_limits.py from sap_ilca7_race_legs.csv. Fixed 2026-12-19,
+# before the hull fix above 9 kn. graded=0: fewer than 6 races in the bin, shown only.
+tws_kn,twa_deg,legs,races,ref_kn,sd_kn,lo_kn,hi_kn,graded
+18,90,6,6,9.58,0.4,9.18,10.06,1
+18,105,20,17,10.22,0.83,9.39,10.74,1
+18,120,17,15,10.47,1.11,9.36,10.99,1
+20,90,2,2,9.73,0.5,9.24,10.22,0
+20,105,8,8,10.14,0.5,9.64,10.65,1
+20,120,4,4,10.7,0.98,9.71,11.23,0

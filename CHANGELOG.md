@@ -2,6 +2,50 @@
 
 Modelling and benchmark changes, in the order they were made. Repository housekeeping is listed at the end.
 
+## 2026-12-19 Diagnostic: Munk couple switched off, weather helm unchanged (no code change)
+
+- `-hullopt nosidelift` (editor args file) in the tack comparison: weather helm 4.21° before and after; the held-boat bare hull moment moves 1 to 3 N·m
+  (Munk column 0 to -3 N·m). The double-counted Munk couple is ruled out as the cause of open question 8. The heel-induced "rest" moment is the next
+  suspect. Runs in the editor (the headless player cannot be started from the Linux shell). Files: `TestResults/archive/tack_paper_*`, `held_boat_*`.
+
+## 2026-12-19 Tests: the graded Delft series tow removed
+
+- Removed `DsyhsTowTest.LaunchSeries`/`RunSeries` (hulls 26, 33, 24, 28), its `Tools > Boat > Tests` item, its start-menu entry, the `DelftSeries` headless name and
+  flag 7 of `run_dsyhs.flag`. Reason (author): the sim does not take general hulls; a hull without tank data and a CFD table is not a supported boat, so
+  grading the table-free General model on other shapes says nothing about the supported boats. The Sysser 1 tows (model, full size, keel and rudder) stay.
+- Kept: reference CSVs `dsyhs_sysser24/26/28/33_bare_hull.csv`, the hull meshes, `tools/dsyhs_hull.py`; the `BoatTest.DelftSeries` enum value (retired).
+  Old reports and histories: `TestResults/archive/delft_series_retired_2026-12-19/` (last run 2026-12-19, 9.5 %, 0/13; the new speed-squared default changed nothing).
+- Docs: `test-suite.md`, `evidence-ledger.md`, `CLAUDE.md` and the boat-tests skill no longer list it; the finding (pitch 1.7 times the tank's, hump drag +14 to +51 %) stays as
+  history in `hydrodynamics.md` and `open-questions.md`. Honest note recorded: its limits were tightened from 15 %/0.5° to 5 % after the first run.
+
+## 2026-12-19 Model: hull drag above the force table's last speed grows with the speed squared (default)
+
+- `HullFaceForces._dragAbove` defaults to 2 (speed squared) instead of Michell's shape; `-hullopt dragmichell` restores the old curve. The ILCA
+  table ends at 9 kn, so only legs above it change. Reason: Michell's curve is nearly flat there and the boat ran away at 18 to 20 kn (open question 3).
+- Test hook: in the Unity editor `ProjectPaths.CommandLine()` adds the words in `Logs/editor_args.txt` to the command line, so diagnostic runs
+  (`-speedopt strong -hullopt ...`) work from Tools > Boat > Tests without a built player. A built player is unchanged (rebuild it before
+  using `tools/run_headless.sh`). Editor and headless agree: the unchanged strong legs gave 9.86, 11.24, 11.62, 9.60, 11.76, 14.93 kn in both.
+- Strong legs against the limits fixed this morning (`evidence-ledger.md`; fleet medians 9.58, 10.22, 10.47, 10.14 kn; seen before, not untouched):
+
+  | Run | 18 kn 90° | 18 kn 105° | 18 kn 120° | 20 kn 105° | 20 kn 90° (shown) | 20 kn 120° (shown) | Graded within |
+  | --- | --- | --- | --- | --- | --- | --- | --- |
+  | Before | 9.86 | 11.24 | 11.62 | 11.76 | 9.60 | 14.93 | 1/4 |
+  | No thin-ship lift or moment (`nowavelift,nowavepitch`) | 9.46 | 11.13 | 11.74 | 11.69 | 8.53 | 14.07 | 1/4 |
+  | Speed squared above 9 kn (now default) | 9.63 | 10.83 | 10.65 | 10.89 | 9.58 | 12.07 | 2/4 |
+  | Both | 9.38 | 10.66 | 10.77 | 11.04 | 8.52 | 12.12 | 3/4 |
+
+  Limits: 9.18 to 10.06, 9.39 to 10.74, 9.36 to 10.99, 9.64 to 10.65 kn. Dropping the thin-ship lift and moment alone does little, trims the boat 3 to 4° bow
+  down and makes the 20 kn 90° leg slow and unsteady (8.5 kn, sd 0.60); it is **not** made the default. Speed squared alone misses 18 kn 105° by
+  0.09 kn and 20 kn 105° by 0.24 kn; 20 kn 120° is still +13 % over the fleet.
+- With the new default, headless-equivalent runs in the editor: graded speed test unchanged (9/13, 79.6 %), tack comparison 46.9 % (2/7, was 46.6 %),
+  hydrostatics 48/57, sail aerodynamics 27/30, hydrodynamics 0/2 as before.
+
+## 2026-12-19 Benchmark: strong-wind reach limits fixed before the hull fix (draft)
+
+- `tools/strong_reach_limits.py` → `ReferenceData/strong_reach_limits.csv`: from the SAP race legs only, limits for the `-speedopt strong`
+  reaches, fleet median −1 sd to +5 %; graded 18 kn at 90, 105, 120° and 20 kn at 105° (6+ races), 20 kn at 90 and 120° shown only.
+  Written in `evidence-ledger.md` before any change above 9 kn; seen before, not untouched. Not yet coded into the grade.
+
 ## 2026-12-18 Docs: open questions shortened from 50 to 22
 
 - `docs/open-questions.md`: related items merged, non-problems dropped, every chosen value in one item; the file ends with what went where.

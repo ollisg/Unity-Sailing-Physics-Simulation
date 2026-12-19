@@ -138,22 +138,13 @@ same state (boom on the centreline, cloth at rest), because a luffing sail has m
 
 The model: [`hydrodynamics.md`](hydrodynamics.md).
 
-### Delft series tow (`DsyhsTowTest.LaunchSeries`, independent, graded; 2026-12-17)
+### Delft series tow (removed 2026-12-19)
 
-Bare tows of dinghy-like hulls of the Delft Systematic Yacht Hull Series at model scale (2 m waterline), upright, free to
-heave and pitch, yaw and sway held, flat water, at the tank's speeds; the sim's General hull model sees the mesh and the
-volume only. Hulls 26 (B/T 12.9), 33 (10.9), 24 (11.0, tank runs to Fn 1.15) and 28 (6.8, to Fn 1.10) are the nearest
-to the ILCA (slenderness Lwl / volume^(1/3) about 7, B/T about 12); the parent hull 1 (deep and beamy) is towed last
-and shown, not graded. Checks per graded hull: tow force within 15 % and trim within 0.5° of the tank over Fn 0.25 to
-0.76 (the sailing range), and for 24 and 28 the force again above Fn 0.76 (the planing end the ILCA's own tow check does
-not reach independently). **The limits were fixed before the first run.** Meshes: `tools/dsyhs_hull.py` from the IGES
-surfaces (volume within 1 to 3 % of the hydrostatics, waterline beam within 5 %); reference CSVs `ReferenceData/dsyhs_sysserNN_bare_hull.csv`
-(`tools/dsyhs_reference.py`; each has a `# spec:` line with the hull's size, LCB and the tank's towing-point height, which
-differs by hull). Hulls 24, 28 and 33 (and 1, shown) also have the tank's runs **held heeled 20°** (the only heel the tank used): the
-tow adds a stiff roll spring and checks tow force within 15 % over Fn 0.25 to 0.55 (that limit also fixed before its first run;
-hull 26 has no heeled data). Start: start menu (ILCA 7 or Delft Sysser 1 > Tests), `Tools > Boat > Tests > Tow Delft series`, headless
-`tools/run_headless.sh DelftSeries`, or `7` in `TestResults/run_dsyhs.flag`. Output `dsyhs_series_report.txt`, `dsyhs_series.csv`,
-`dsyhs_series_history.csv` and one `dsyhs_tow_hNN_*` pair per hull.
+The graded tow of four other Delft hulls (26, 33, 24, 28) against the tank is gone, with its menu items, start menu entry, `DelftSeries` headless
+name and flag 7. The sim is not designed for general hulls: a hull gets its forces from tank data and CFD tables, and a hull without them is not
+a supported boat, so grading the table-free General model on other shapes says nothing about the boats the sim does support. Last run
+2026-12-19: 9.5 % (0/13); first run 42.2 % (3/13) at 15 % and 0.5°, limits tightened to 5 % after it, so it was never fully untouched. The code, reports
+and history are in git and in `TestResults/archive/delft_series_retired_2026-12-19/`. The reference CSVs and meshes for hulls 24, 26, 28 and 33 are kept.
 
 ### Speed test (`SpeedTest`, flag 6)
 
@@ -166,7 +157,7 @@ and 12 kn at 90°, at the 5 % rule (12 kn at 120° and downwind shown, not grade
 upwind at 6, 10 and 15 kn, within one standard deviation of the 63 races (0.4, 0.4, 0.6 kn). Reference rows:
 `ReferenceData/ilca_speed_reference.csv` (read from figures, about ±0.1 kn) and `ReferenceData/pan_sun_2022_race_vmg.csv`
 (downwind and reaching shown by hand in `results-log.md`, not graded). Strong-wind race legs (ILCA 7 fleets, 10 kn+, per leg and
-wind): `ReferenceData/sap_ilca7_race_legs.csv` from `tools/sap_leg_speeds.py`, compared by hand (`results-log.md` 2026-12-18), not graded.
+wind): `ReferenceData/sap_ilca7_race_legs.csv` from `tools/sap_leg_speeds.py`, compared by hand (`results-log.md` 2026-12-18), not graded. Since 2026-12-19 limits for the `-speedopt strong` reaches are fixed (18 kn at 90, 105, 120° and 20 kn at 105°; `ReferenceData/strong_reach_limits.csv`, `evidence-ledger.md`), not yet coded into the grade.
 
 **Speed variants** (flag 8, ungraded): some legs again with one assumption changed at a time (no wind drag, hull
 cross-flow wind drag, more heel, no yaw top-up, no mast bend, depowering with the sheet alone, the sailor 0.3 m forward

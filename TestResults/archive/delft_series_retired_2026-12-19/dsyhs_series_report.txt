@@ -1,4 +1,4 @@
-DSYHS SERIES TOW  2026-12-17 15:17
+DSYHS SERIES TOW  2026-12-19 12:45
    Dinghy-like hulls of the Delft Systematic Yacht Hull Series (model scale, 2 m waterline), towed upright, free to heave and pitch,
    yaw and sway held, at the tank's speeds, flat water, no wind. Tank data: TU Delft (CC0) in sea water with ITTC 1957 friction.
    DERIVATIVE, data untouched: nothing in the sim was built or fitted from these hulls (the General hull model takes the mesh and the volume only).

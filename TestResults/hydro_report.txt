@@ -1,4 +1,4 @@
-HYDRODYNAMICS  2026-12-17 15:16
+HYDRODYNAMICS  2026-12-19 11:32
 
 1. TOWING, flat water   displaced 0.1629 m³, floating trim 0.72° bow up
    reference: Day & Nixon (2014) hull-only resistance at this volume (scaled to the sim's water density) and dynamic trim.
@@ -25,8 +25,8 @@ HYDRODYNAMICS  2026-12-17 15:16
 
 3. STEADY PUSH into a head sea   71 N, which gives 5 kn in flat water; 40 s each, speed over the ground
    wind m/s   Hs cm   mean kn   lowest kn   5 % below   highest kn   along the course, rms N: wave slope   other   pitch sd°   vert. accel rms m/s²
-          8     134      4.87        3.28        3.73         7.56                                    174     100        4.92                   1.86
- 100 %                 assertive  push, 8 m/s sea: the boat never nearly stops (lowest speed above 35 % of the flat-water speed)   lowest 3.28 kn of 5 kn
+          8     134      4.87        3.25        3.71         7.52                                    174     100        4.94                   1.86
+ 100 %                 assertive  push, 8 m/s sea: the boat never nearly stops (lowest speed above 35 % of the flat-water speed)   lowest 3.25 kn of 5 kn
  100 %                 assertive  push, 8 m/s sea: mean speed at least 70 % of the flat-water speed   mean 4.87 kn
 
 RESULT  ASSERTIVE 100.0 % (9/9: guards and agreement with the model's own settings)   DERIVATIVE 34.9 % (0/2: tuned to 0/2 34.9 %)

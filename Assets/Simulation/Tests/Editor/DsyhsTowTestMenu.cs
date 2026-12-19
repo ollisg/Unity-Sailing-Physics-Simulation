@@ -15,7 +15,4 @@ public static class DsyhsTowTestMenu
 
     [MenuItem("Tools/Boat/Tests/Tow DSYHS Sysser 1 with keel and rudder, full size (diagnostic)")]
     static void RunAppendedFull() { PlayerPrefs.SetInt(DsyhsTowTest.RequestKey, 4); PlayerPrefs.Save(); EditorApplication.isPlaying = true; }
-
-    [MenuItem("Tools/Boat/Tests/Tow Delft series, dinghy-like hulls (independent, graded)")]
-    static void RunSeries() { PlayerPrefs.SetInt(DsyhsTowTest.RequestKey, 7); PlayerPrefs.Save(); EditorApplication.isPlaying = true; }
 }

@@ -26,7 +26,7 @@ what we did with the data:
 
 | Note | Meaning | Example |
 | --- | --- | --- |
-| **untouched** | Never used to adjust anything; the limit was fixed before the first run | The Delft series tows; Taylor's restoring moment |
+| **untouched** | Never used to adjust anything; the limit was fixed before the first run | Taylor's restoring moment (the Delft series tows, removed 2026-12-19, were listed here, but their limits were tightened after the first run) |
 | **iterated against** | Looked at while developing, and the model or the test sailor changed after seeing it | Speed against Day, the tack comparison |
 | **tuned to** | A parameter or the geometry was set to match it | The sail law against the tunnel and ORC table, the hull lines against Day's form numbers, towing against the tank |
 | **replays** | The model looks the data up. A check against it is really assertive (it should be 100 %) | none today; the ILCA hull table's upright drag is the nearest |
@@ -54,7 +54,7 @@ Rules:
 Until now each derivative check had a limit chosen by hand (3 to 15 %, an absolute number, a study's standard deviation). The author's rule: **every
 derivative check is within 5 % of its reference value** (`TestGrade.DerivativeLimit`). Assertive checks keep their own tolerances (they are exact or
 near exact). Where the reference passes through zero or is a percentage or ratio, 5 % is read as follows, since 5 % of zero is nothing:
-trim (hydrodynamics, Delft series): 5 % of the tank's largest trim in the range; hydrostatics checks in per cent points ("pp"): 5 % of the reference;
+trim (hydrodynamics): 5 % of the tank's largest trim in the range; hydrostatics checks in per cent points ("pp"): 5 % of the reference;
 tunnel and ORC force coefficients: 5 % of the force coefficient's size (the drive and side coefficients share it); the side force centre: 0.5 m, which is 5 % of Lwl 10 m;
 the side force ratio: ±0.05. Because the limits changed after the first runs, the grades before and after are **not comparable**, and the old "limits fixed before the first run"
 notes in the sections below describe the old limits, which no longer apply.
@@ -68,12 +68,12 @@ notes in the sections below describe the old limits, which no longer apply.
 | Hydrodynamics | 100 % (9/9: decay, no porpoising or bouncing, head-sea push) | **34.9 % (0/2)** [49.9 %], tuned to: tow force 6.1 % off, trim 1.05° off against 0.16° allowed |
 | Speed | 100 % (12/12 course held) | **79.6 % (9/13)** (2026-12-18: 120° Binns ungraded, 15 kn downwind added, untouched, 6.02 against 6.30 kn, −4.4 %, within; was 73.5 %, 8/13) [88.0 %, 11/13], iterated against; out: 12 kn upwind (Day −7 %, Binns −8 %), the 12 kn reach at 90° (+14 %), the 10 kn race VMG (+7 %) |
 | Tack comparison | none | **46.6 % (2/7)** (2026-12-18, footing 20°, Semb entry and mean speed within, exit 0.85, time to 80 % 8.48 s, Clark settling 6.14 s; 29.4 % with footing 10° and ducking; 30.0 % before ducking, with the test sailor's bow at 40° to the wind, author's choice; 53.0 %, 3/7 with the bow at 35°, roll tack; 36.0 %, 2/7 before) [81.5 %, 5/7]: Semb 1/5 iterated against (entry speed within, +4.5 %; exit 0.81 vs 0.92, mean 0.82 vs 0.87, time to 80 % 9.0 vs 7.6 s and the helm 4.21° vs 3.30 out); Clark 0/2 untouched (settling 4.54 s, duration 1.52 s vs 5.75). |
-| Delft series tow (own run) | none | **9.5 % (0/13)** [42.2 %, 3/13], untouched |
+| ~~Delft series tow (own run)~~ | none | Removed 2026-12-19 (last run 9.5 %, 0/13; the sim does not take general hulls) |
 | SMS hull, keel and rudder (appended tow) | none | **40.1 % (1/7)** [80.5 %, 5/7]: iterated against 1/6 (centre 0.54 m against 0.5 m is the only miss that is close), tuned to 0/1 (tow force with leeway 12.5 % rms) |
 
 What it shows: the assertive side is 100 % everywhere, as it should be. At 5 % the model is inside its reference on about 4 checks in 5 where
 the geometry was fitted (hydrostatics 84 %, sail tunnel 90 %) and on far fewer where the physics had to carry it: nothing in the water or the tack is
-within 5 %, and the speed legs are within 5 % in 8 of 13 places. The untouched checks are 25 % (Taylor), 50 % (Clark) and 10 % (Delft series).
+within 5 %, and the speed legs are within 5 % in 8 of 13 places. The untouched checks are 25 % (Taylor) and 50 % (Clark); the Delft series (10 %) was removed 2026-12-19.
 Treat the old limits' 82 to 94 % as the figure for what a person would call "close", and these as the figure for "agrees with the data".
 
 Before this date the suite's "91.9 %" (64/67) was about 50 mesh-against-published-numbers checks, 10 identities and
@@ -106,6 +106,34 @@ of the turn alone.
 Not graded, and why: downwind VMG (the races sail the deeper angle with surfing and pumping; the speed test sails 150° in flat
 water), reaching VMG (the race's course angle is not given), Binns from 120° on (surfing; 120° dropped 2026-12-18), Clark's speeds (one subject of unknown
 skill, an upper envelope from a 0.5 Hz GPS).
+
+## Strong-wind reaches: limits fixed 2026-12-19, before the hull fix above 9 kn
+
+**Draft, author to confirm.** Written before any change to the hull drag above 9 kn (open question 3), from the race data only;
+no sim output was read for it. Not blind: the 18 and 20 kn sim reaches were compared by hand with the race legs on 2026-12-18
+(+4 to +15 %, 20 kn 120° +48 %, and the `dragsq` switch's effect), so the note is **seen before**, not untouched. What it can still
+show: whether a hull fix lands inside limits that were set before the fix.
+
+Data: `ReferenceData/sap_ilca7_race_legs.csv` (SAP race legs, ILCA 7 fleets, GPS speed over ground). Limits:
+`ReferenceData/strong_reach_limits.csv`, made by `tools/strong_reach_limits.py`. Sim: the speed test's `-speedopt strong` legs.
+
+| Leg | Legs (races) | Fleet median SOG | Limit | Graded |
+| --- | --- | --- | --- | --- |
+| 18 kn, 90° | 6 (6) | 9.58 kn | 9.18 to 10.06 | yes |
+| 18 kn, 105° | 20 (17) | 10.22 | 9.39 to 10.74 | yes |
+| 18 kn, 120° | 17 (15) | 10.47 | 9.36 to 10.99 | yes |
+| 20 kn, 90° | 2 (2) | 9.73 | 9.24 to 10.22 | shown only |
+| 20 kn, 105° | 8 (8) | 10.14 | 9.64 to 10.65 | yes |
+| 20 kn, 120° | 4 (4) | 10.70 | 9.71 to 11.23 | shown only |
+
+Rules (chosen): a leg counts when its course angle is within ±10° of the sim leg and its wind (mean of the server's min and max) within
+±1 kn; typed-in winds are left out. Reference = median of the legs' fleet medians. **Upper limit +5 %** (the 5 % rule): a flat-water
+boat with no surfing or pumping should not beat a fleet that has both. **Lower limit one standard deviation** of the leg medians: waves,
+legal pumping and the wind bin make the fleet faster than a steady boat, by an amount the data cannot split. Bins with fewer than 6 races
+are shown, not graded.
+
+Weak points: speed over ground includes current, mark roundings and gybes; the wind is three fixes of unknown source and height; the
+course angle is the leg's bearing, not the sailed angle; the lower limit rests on the spread between races, not a measured wave gain.
 
 ## SMS checks: limits fixed 2026-12-17, before coding
 
@@ -153,7 +181,7 @@ force, the drag is known and the hull's alone can be compared.
 | Sailor's hiking moment and crew arm | Winter and Dempster; seat assumed | Hydrostatics against Taylor and Day | Derivative, iterated against | Not recorded whether the seat was adjusted to these |
 | Upright resistance, trim and rise, 2 to 9 kn | Tank data; the hull table's upright drag is the tank's | Hydrodynamics towing | Derivative, tuned to | Misses its own data: 6.1 % and 1.05° off |
 | Heel and leeway forces on the hull | OpenFOAM, no tank data | Held-boat forces (ungraded) | none | CFD with unknown grid convergence |
-| General hull model with no table | Theory | Delft series, 4 hulls | Derivative, untouched | 3 of 13; bow up 1.7 to 2.1° too early on three hulls, hump drag +14 to +51 % on deep hulls |
+| General hull model with no table | Theory | Delft series, 4 hulls (test removed 2026-12-19; limits tightened after the first run) | Derivative, once | 3 of 13 at 15 %; bow up 1.7 to 2.1° too early on three hulls, hump drag +14 to +51 % on deep hulls |
 | Foil lift, drag, stall | Theory; sizes measured; stall peak assumed | Rudder force within 2 to 4 % of Finn tank data (one-off) | Derivative, untouched, once | The rudder's size is right |
 | Sail force law | Fitted (ORC table via Day; the ILCA 7 tunnel) | Sail aerodynamics | Derivative, tuned to | 29 of 30; the wing law reproduces its own data |
 | Speed upwind and reaching | The sum of the above | Speed against Day (a calculation from the same tank and tunnel data) | Derivative, iterated against | The assembly agrees with Day's VPP |

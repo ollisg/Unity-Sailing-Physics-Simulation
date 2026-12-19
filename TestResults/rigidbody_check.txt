@@ -1,6 +1,6 @@
-RIGIDBODY CHECK  2026-12-16 21:46   (18677 steps, 374 s of dynamic boat, 1 steps skipped where the boat was placed from outside)
+RIGIDBODY CHECK  2026-12-19 13:50   (4911 steps, 98 s of dynamic boat, 2002 steps skipped where the boat was placed from outside)
    Unity's own force on the boat, beyond the scripts' forces and weight (zero = it only integrates F = m·a):
-      mean along the boat's velocity 0.000 N (negative would hold the boat back), mean size 0.031 N, largest 0.14 N
-      mean yaw torque 0.000 N·m, largest torque 0.95 N·m;  for scale, the gyroscopic yaw term −ω×Iω averages 343.788 N·m
-   energy: work of the scripts' forces 4462 J; kinetic energy changed by that plus 0.3 J (mean 0.001 W, mean size 0.104 W)
-   mean speed 4.91 kn
+      mean along the boat's velocity 63.705 N (negative would hold the boat back), mean size 74.594 N, largest 99.79 N
+      mean yaw torque 9.342 N·m, largest torque 1076.70 N·m;  for scale, the gyroscopic yaw term −ω×Iω averages 0.034 N·m
+   energy: work of the scripts' forces -15264 J; kinetic energy changed by that plus 15282.1 J (mean 155.591 W, mean size 155.591 W)
+   mean speed 4.53 kn
