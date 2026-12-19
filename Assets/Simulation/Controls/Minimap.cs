@@ -1,4 +1,6 @@
+using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.UI;
 #if ENABLE_INPUT_SYSTEM
 using UnityEngine.InputSystem;
 #endif
@@ -11,7 +13,7 @@ using UnityEngine.InputSystem;
 /// A grid at fixed world places (cell 10 m to 10 km, stepping with the zoom) gives the scale.
 /// M shows or hides it; - and + zoom out and in (the typed character, any keyboard layout). Added at Play to any scene with BoatControls; draws only, changes
 /// nothing in the simulation.
-/// The map layer (water, coast, grid, rim) is drawn on the GPU from the seabed height texture (Resources/MinimapMap shader, cartoon look); the moving parts are one CPU texture (HudRaster) on top. With <c>cartoon</c> on (default) it has thick ink outlines, flat bright colours,
+/// The map layer (water, coast, grid, rim) is drawn on the GPU from the seabed height texture (Resources/MinimapMap shader, cartoon look); the map is a static uGUI image, and the moving parts (marks, fleet, arrows, wind, north badge) are small pooled uGUI images on it, so nothing is painted on the CPU (<c>useUi</c>). Without the shader or with <c>useUi</c> off, the moving parts are one CPU texture (HudRaster) on top. With <c>cartoon</c> on (default) it has thick ink outlines, flat bright colours,
 /// round blobby coasts and a dashed grid, with it off the earlier plain look.
 /// </summary>
 [AddComponentMenu("Sailing/Minimap")]
@@ -68,6 +70,11 @@ public class Minimap : MonoBehaviour
     Material _mat;
     RenderTexture _rt;
     bool _noShader;
+    /// <summary>Show the map as a uGUI image and draw the moving parts (marks, fleet, arrows) as separate small images on it, so
+    /// nothing is painted on the CPU. Off, or without the map shader: the whole map is one IMGUI texture (HudRaster).</summary>
+    public bool useUi = true;
+    Canvas _canvas; RectTransform _uiRoot; RawImage _uiMap; MinimapUiPen _uiPen;
+    MinimapRasterPen _rasterPen; IMinimapPen _p;
     static readonly int FrameId = Shader.PropertyToID("_Frame"), CentreCId = Shader.PropertyToID("_CentreC"),
         RotId = Shader.PropertyToID("_Rot"), GridPId = Shader.PropertyToID("_GridP"), LinearId = Shader.PropertyToID("_Linear");
     float[] _cells;      // depth of each land cell (NaN = not drawn)
@@ -169,7 +176,7 @@ public class Minimap : MonoBehaviour
     // The map layer: one full-canvas pass into _rt, before the frame is drawn.
     void LateUpdate()
     {
-        if (!show || _boat == null || !UseGpu) return;
+        if (!show || _boat == null || !UseGpu) { if (_canvas != null) _canvas.enabled = false; return; }
         SetupFrame();
         if (_rt == null || _rt.width != _n)
         {
@@ -186,6 +193,43 @@ public class Minimap : MonoBehaviour
         _mat.SetVector(GridPId, new Vector4(cell, cell / 6f, 0.55f, Mathf.Max(1.5f, 1.8f * _ui)));
         _mat.SetFloat(LinearId, QualitySettings.activeColorSpace == ColorSpace.Linear ? 1f : 0f);
         Graphics.Blit(Texture2D.whiteTexture, _rt, _mat);
+        if (useUi) UpdateUi();
+        else if (_canvas != null) _canvas.enabled = false;
+    }
+
+    void EnsureUi()
+    {
+        if (_canvas != null) return;
+        var go = new GameObject("MinimapUI");
+        go.transform.SetParent(transform, false);
+        _canvas = go.AddComponent<Canvas>();
+        _canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+        _canvas.sortingOrder = -50;
+        var root = new GameObject("Map", typeof(RectTransform));
+        root.transform.SetParent(go.transform, false);
+        _uiRoot = root.GetComponent<RectTransform>();
+        _uiRoot.anchorMin = _uiRoot.anchorMax = Vector2.zero; _uiRoot.pivot = Vector2.zero;
+        var layer = new GameObject("Layer", typeof(RectTransform), typeof(RawImage));
+        layer.transform.SetParent(root.transform, false);
+        var lr = layer.GetComponent<RectTransform>();
+        lr.anchorMin = Vector2.zero; lr.anchorMax = Vector2.one; lr.offsetMin = lr.offsetMax = Vector2.zero;
+        _uiMap = layer.GetComponent<RawImage>();
+        _uiMap.raycastTarget = false;
+        _uiPen = new MinimapUiPen(_uiRoot);
+    }
+
+    /// <summary>The map layer is a static picture (_rt); the moving parts are separate small images on it, moved each frame.</summary>
+    void UpdateUi()
+    {
+        EnsureUi();
+        _canvas.enabled = true;
+        _uiRoot.anchoredPosition = _origin;
+        _uiRoot.sizeDelta = new Vector2(_n, _n);
+        _uiMap.texture = _rt;
+        _p = _uiPen;
+        _uiPen.Begin();
+        DrawMoving(false);
+        _uiPen.End();
     }
 
     void OnGUI()
@@ -194,39 +238,30 @@ public class Minimap : MonoBehaviour
         SetupFrame();
         float ui = _ui;
         float range = ranges[rangeIndex];
-        bool gpu = UseGpu && _rt != null && _rt.width == _n;
-
-        // drawn on the CPU into one texture, then shown with a single GUI call
-        _g.Resize(_n, _n);
-        _g.Clear();
         float cell = GridStep(range);
-        if (!gpu)
-        {
-            if (cartoon) _g.Disk(_c + new Vector2(2f * ui, -3f * ui), _r + 4f * ui, new Color(0f, 0f, 0f, 0.3f));   // drop shadow
-            _g.Disk(_c, _r, cartoon ? CWater : Water);
-            DrawLand(range);
-            DrawGrid(cell, cartoon ? Mathf.Max(1.5f, 1.8f * ui) : Mathf.Max(1f, ui));
-        }
-        DrawCourse();
-        DrawFleet();
-        DrawNext();
-        Vector2 boatDir = Dir(_boat.transform.forward);
-        if (cartoon) _g.Arrow(_c, boatDir, 9f * ui + 3f * ui, Ink);
-        _g.Arrow(_c, boatDir, 9f * ui, Player);   // the boat: bigger, on top
-        if (gpu) { }                                              // the rim is in the map layer
-        else if (cartoon)
-        {
-            _g.Ring(_c, _r, 4f * ui, Ink);                       // thick ink edge
-            _g.Ring(_c, _r - 2.5f * ui, 2f * ui, CRim);          // white inner line
-        }
-        else _g.Ring(_c, _r, 2f * ui, Rim);
-        DrawWind(ui);
         Vector2 n = _c + Dir(Vector3.forward) * (_r - 10f * ui);
-        if (cartoon) { _g.Disk(n, 9.5f * ui, Ink); _g.Disk(n, 7.8f * ui, Color.white); }
-        _g.Apply();
-        var canvas = new Rect(_origin.x, Screen.height - _origin.y - _n, _n, _n);
-        if (gpu) GUI.DrawTexture(canvas, _rt);                   // the map layer, then what moves on it
-        GUI.DrawTexture(canvas, _g.Texture);
+        bool uiMap = useUi && _canvas != null && _canvas.enabled;
+        if (!uiMap)
+        {
+            bool gpu = UseGpu && _rt != null && _rt.width == _n;
+
+            // drawn on the CPU into one texture, then shown with a single GUI call
+            _g.Resize(_n, _n);
+            _g.Clear();
+            if (!gpu)
+            {
+                if (cartoon) _g.Disk(_c + new Vector2(2f * ui, -3f * ui), _r + 4f * ui, new Color(0f, 0f, 0f, 0.3f));   // drop shadow
+                _g.Disk(_c, _r, cartoon ? CWater : Water);
+                DrawLand(range);
+                DrawGrid(cell, cartoon ? Mathf.Max(1.5f, 1.8f * ui) : Mathf.Max(1f, ui));
+            }
+            _p = _rasterPen ??= new MinimapRasterPen(_g);
+            DrawMoving(!gpu);
+            _g.Apply();
+            var canvas = new Rect(_origin.x, Screen.height - _origin.y - _n, _n, _n);
+            if (gpu) GUI.DrawTexture(canvas, _rt);                   // the map layer, then what moves on it
+            GUI.DrawTexture(canvas, _g.Texture);
+        }
 
         // text: north and the range
         if (_label == null) _label = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold };
@@ -239,9 +274,35 @@ public class Minimap : MonoBehaviour
         GUI.Label(Gui(_c + new Vector2(_r * 0.9f, -_r * 0.9f), 90f * ui), "grid " + Distance(cell), _label);
     }
 
+    /// <summary>What moves on the map: course, fleet, next mark, the boat, the wind arrow and the north badge, through the current pen
+    /// (small images in the uGUI path, pixels in the CPU path). With <paramref name="cpuRim"/> also the rim rings, which only the CPU path needs.</summary>
+    void DrawMoving(bool cpuRim)
+    {
+        float ui = _ui;
+        DrawCourse();
+        DrawFleet();
+        DrawNext();
+        Vector2 boatDir = Dir(_boat.transform.forward);
+        if (cartoon) _p.Arrow(_c, boatDir, 9f * ui + 3f * ui, Ink);
+        _p.Arrow(_c, boatDir, 9f * ui, Player);   // the boat: bigger, on top
+        if (cpuRim)
+        {
+            if (cartoon)
+            {
+                _g.Ring(_c, _r, 4f * ui, Ink);                       // thick ink edge
+                _g.Ring(_c, _r - 2.5f * ui, 2f * ui, CRim);          // white inner line
+            }
+            else _g.Ring(_c, _r, 2f * ui, Rim);
+        }
+        DrawWind(ui);
+        Vector2 n = _c + Dir(Vector3.forward) * (_r - 10f * ui);
+        if (cartoon) { _p.Disk(n, 9.5f * ui, Ink); _p.Disk(n, 7.8f * ui, Color.white); }
+    }
+
     void OnDestroy()
     {
         _g.Release();
+        if (_uiPen != null) _uiPen.Release();
         if (_rt != null) _rt.Release();
         if (_mat != null) Destroy(_mat);
     }
@@ -302,8 +363,8 @@ public class Minimap : MonoBehaviour
             Vector2 a = Map(_level.StartPinA.position), b = Map(_level.StartPinB.position);
             if (Inside(a) && Inside(b))
             {
-                if (cartoon) _g.Line(a, b, 3.6f * ui, Ink);
-                _g.Line(a, b, cartoon ? 1.8f * ui : 1.2f * ui, Pin);
+                if (cartoon) _p.Line(a, b, 3.6f * ui, Ink);
+                _p.Line(a, b, cartoon ? 1.8f * ui : 1.2f * ui, Pin);
             }
             Mark(_level.StartPinA.position, 3f * ui, Pin);
             Mark(_level.StartPinB.position, 3f * ui, Pin);
@@ -322,9 +383,9 @@ public class Minimap : MonoBehaviour
         bool inside = Inside(p, size);
         if (!inside) p = _c + (p - _c).normalized * (_r - size);
         var faint = Next; faint.a = 0.45f;
-        _g.Line(_c, p, 1.5f * ui, faint);
-        if (cartoon) _g.Ring(p, size - 3f * ui, 5f * ui, Ink);
-        _g.Ring(p, size - 2f * ui, cartoon ? 3f * ui : 2.5f * ui, Next);
+        _p.Line(_c, p, 1.5f * ui, faint);
+        if (cartoon) _p.Ring(p, size - 3f * ui, 5f * ui, Ink);
+        _p.Ring(p, size - 2f * ui, cartoon ? 3f * ui : 2.5f * ui, Next);
     }
 
     void DrawFleet()
@@ -336,8 +397,8 @@ public class Minimap : MonoBehaviour
             if (!t.gameObject.activeSelf) continue;
             Vector2 p = Map(t.position);
             if (!Inside(p, 4f)) continue;
-            if (cartoon) _g.Arrow(p, Dir(t.forward), 5f * ui + 2f * ui, Ink);
-            _g.Arrow(p, Dir(t.forward), 5f * ui, cartoon ? CFleet : Fleet);
+            if (cartoon) _p.Arrow(p, Dir(t.forward), 5f * ui + 2f * ui, Ink);
+            _p.Arrow(p, Dir(t.forward), 5f * ui, cartoon ? CFleet : Fleet);
         }
     }
 
@@ -350,8 +411,8 @@ public class Minimap : MonoBehaviour
         // an arrow just inside the rim on the side the wind comes from, pointing in (outside it could leave the screen)
         Vector2 back = _c - towards * (_r - 4f * ui);
         Vector2 at = back + towards * 7f * ui;
-        if (cartoon) _g.Arrow(at, towards, 7f * ui + 2.5f * ui, Ink);
-        _g.Arrow(at, towards, 7f * ui, cartoon ? CWind : Wind);
+        if (cartoon) _p.Arrow(at, towards, 7f * ui + 2.5f * ui, Ink);
+        _p.Arrow(at, towards, 7f * ui, cartoon ? CWind : Wind);
     }
 
     float GridStep(float range)
@@ -432,13 +493,139 @@ public class Minimap : MonoBehaviour
     /// <summary>A dot; cartoon: with an ink outline and a small white shine, like a sticker.</summary>
     void Sticker(Vector2 p, float size, Color col)
     {
-        if (!cartoon) { _g.Disk(p, size, col); return; }
-        _g.Disk(p, size + 1.8f * _ui, Ink);
-        _g.Disk(p, size, col);
-        if (size >= 3f * _ui) _g.Disk(p + new Vector2(-0.32f, 0.32f) * size, 0.3f * size, new Color(1f, 1f, 1f, 0.75f));
+        if (!cartoon) { _p.Disk(p, size, col); return; }
+        _p.Disk(p, size + 1.8f * _ui, Ink);
+        _p.Disk(p, size, col);
+        if (size >= 3f * _ui) _p.Disk(p + new Vector2(-0.32f, 0.32f) * size, 0.3f * size, new Color(1f, 1f, 1f, 0.75f));
     }
 
     /// <summary>Canvas point to a GUI rect (GUI y runs down from the screen's top).</summary>
     Rect Gui(Vector2 p, float size) =>
         new Rect(_origin.x + p.x - size * 0.5f, Screen.height - _origin.y - p.y - size * 0.5f, size, size);
+}
+
+/// <summary>Where the minimap's moving parts are drawn: into pixels (HudRaster) or as small uGUI images.</summary>
+interface IMinimapPen
+{
+    void Disk(Vector2 c, float r, Color col);
+    void Ring(Vector2 c, float r, float w, Color col);
+    void Line(Vector2 a, Vector2 b, float w, Color col, bool smooth = false);
+    void Arrow(Vector2 p, Vector2 dir, float size, Color col);
+}
+
+sealed class MinimapRasterPen : IMinimapPen
+{
+    readonly HudRaster _g;
+    public MinimapRasterPen(HudRaster g) { _g = g; }
+    public void Disk(Vector2 c, float r, Color col) => _g.Disk(c, r, col);
+    public void Ring(Vector2 c, float r, float w, Color col) => _g.Ring(c, r, w, col);
+    public void Line(Vector2 a, Vector2 b, float w, Color col, bool smooth = false) => _g.Line(a, b, w, col, smooth);
+    public void Arrow(Vector2 p, Vector2 dir, float size, Color col) => _g.Arrow(p, dir, size, col);
+}
+
+/// <summary>Draws with a pool of uGUI Images under one root (map pixels, origin bottom-left). Call order is draw order; the images
+/// are reused every frame, so nothing is allocated. Shapes are small white sprites made once and tinted.</summary>
+sealed class MinimapUiPen : IMinimapPen
+{
+    readonly RectTransform _root;
+    readonly List<Image> _pool = new List<Image>();
+    readonly List<Texture2D> _textures = new List<Texture2D>();
+    readonly Dictionary<int, Sprite> _rings = new Dictionary<int, Sprite>();
+    Sprite _disc, _arrow;
+    int _used;
+
+    public MinimapUiPen(RectTransform root)
+    {
+        _root = root;
+        _disc = Bake(64, (u, v) => 1f - Mathf.Sqrt(u * u + v * v));
+        // arrowhead pointing up: tip (0,1), back corners (+-0.55,-1), the shape HudRaster.Arrow draws
+        _arrow = Bake(64, (u, v) =>
+        {
+            float side = -(2f * Mathf.Abs(u) + 0.55f * (v - 1f)) / 2.0744f;
+            return Mathf.Min(side, v + 1f);
+        });
+    }
+
+    Sprite Bake(int size, System.Func<float, float, float> insideDistance)
+    {
+        var tex = new Texture2D(size, size, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear, hideFlags = HideFlags.HideAndDontSave };
+        var px = new Color32[size * size];
+        float half = size * 0.5f;
+        for (int y = 0; y < size; y++)
+        for (int x = 0; x < size; x++)
+        {
+            float d = insideDistance((x + 0.5f) / half - 1f, (y + 0.5f) / half - 1f);   // in units of half a sprite
+            px[y * size + x] = new Color32(255, 255, 255, (byte)(Mathf.Clamp01(d * half + 0.5f) * 255f + 0.5f));
+        }
+        tex.SetPixels32(px);
+        tex.Apply(false, true);
+        _textures.Add(tex);
+        return Sprite.Create(tex, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), 100f);
+    }
+
+    Sprite RingSprite(float inner)
+    {
+        int key = Mathf.Clamp(Mathf.RoundToInt(inner * 32f), 0, 31);
+        if (!_rings.TryGetValue(key, out var sp))
+        {
+            float k = key / 32f;
+            sp = Bake(64, (u, v) => { float r = Mathf.Sqrt(u * u + v * v); return Mathf.Min(1f - r, r - k); });
+            _rings[key] = sp;
+        }
+        return sp;
+    }
+
+    public void Begin() { _used = 0; }
+
+    public void End()
+    {
+        for (int i = _used; i < _pool.Count; i++) if (_pool[i].enabled) _pool[i].enabled = false;
+    }
+
+    public void Release()
+    {
+        foreach (var t in _textures) if (t != null) Object.Destroy(t);
+        _textures.Clear();
+    }
+
+    void Put(Sprite sprite, Color col, Vector2 p, Vector2 size, float degrees)
+    {
+        Image im;
+        if (_used < _pool.Count) im = _pool[_used];
+        else
+        {
+            var go = new GameObject("e", typeof(RectTransform), typeof(Image));
+            go.transform.SetParent(_root, false);
+            var rt = go.GetComponent<RectTransform>();
+            rt.anchorMin = rt.anchorMax = Vector2.zero; rt.pivot = new Vector2(0.5f, 0.5f);
+            im = go.GetComponent<Image>();
+            im.raycastTarget = false;
+            _pool.Add(im);
+        }
+        _used++;
+        im.enabled = true;
+        im.sprite = sprite;
+        im.color = col;
+        var r = (RectTransform)im.transform;
+        r.anchoredPosition = p;
+        r.sizeDelta = size;
+        r.localEulerAngles = new Vector3(0f, 0f, degrees);
+    }
+
+    public void Disk(Vector2 c, float r, Color col) => Put(_disc, col, c, new Vector2(2f * r, 2f * r), 0f);
+
+    public void Ring(Vector2 c, float r, float w, Color col)
+    {
+        float outer = r + w;
+        Put(RingSprite(r / outer), col, c, new Vector2(2f * outer, 2f * outer), 0f);
+    }
+
+    public void Line(Vector2 a, Vector2 b, float w, Color col, bool smooth = false)
+    {
+        Vector2 d = b - a;
+        Put(null, col, (a + b) * 0.5f, new Vector2(d.magnitude, w), Mathf.Atan2(d.y, d.x) * Mathf.Rad2Deg);
+    }
+
+    public void Arrow(Vector2 p, Vector2 dir, float size, Color col) =>
+        Put(_arrow, col, p, new Vector2(2f * size, 2f * size), Mathf.Atan2(-dir.x, dir.y) * Mathf.Rad2Deg);
 }

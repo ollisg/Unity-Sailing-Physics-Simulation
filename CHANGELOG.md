@@ -2,6 +2,13 @@
 
 Modelling and benchmark changes, in the order they were made. Repository housekeeping is listed at the end.
 
+## 2026-12-19 Performance: the minimap's moving parts are uGUI images, nothing painted on the CPU (no physics change)
+
+- The map layer (GPU, previous entry) is shown by one RawImage; the marks, start line, fleet, next-mark ring, boat, wind arrow and north badge are small pooled Images (disc, ring, arrow sprites made once and tinted, plain rectangles for lines)
+  that are moved and turned each frame. The IMGUI texture and its CPU painting are used only without the map shader or with `Minimap.useUi` off. Only the N and grid labels stay IMGUI.
+- A/B in the Editor, Nagu tight channel, 4 s each, twice: CPU cost of the minimap per frame (OnGUI + LateUpdate + canvas markers) 0.13 ms with images vs 1.32 ms with the CPU texture. Both phases ran at the 60 fps cap, so only the milliseconds are comparable.
+  Looks the same by eye, zoom and rotation work. Not checked: sample island, open water, a race with a fleet, a build.
+
 ## 2026-12-19 Performance: the minimap's map layer is drawn on the GPU (no physics change)
 
 - The static part of the minimap (shadow, water, shallows, land with ink coast, dashed world-fixed grid, rims) is now one full-canvas shader pass (`Resources/MinimapMap.shader`) into a small RenderTexture each frame,
