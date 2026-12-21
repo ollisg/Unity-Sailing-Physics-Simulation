@@ -8,9 +8,12 @@ it had. File names are the ones of the time (outputs were in `BuoyancyTests/` un
 ## Centre of mass check (2026-12-21, visible Editor, diagnostic)
 
 Boat lifted 300 m, gravity, wind and controls off (`CentreOfMassCheck`; `com_report.txt`, `com_reaction_steps.csv`). Unity 6000.6.10f1.
-- **Rest, 10 s: no speed.** Setting `centerOfMass` and the inertia every step does not give the body speed in this Unity; the
-  forum report (Unity 2020.3) does not apply here. The position still creeps 0.1 to 8.8 mm in 10 s between runs while the velocity
-  reads 0.000 (the origin moves as much as the centre of mass); cause not found, so the case reads CREEPS or STILL by run.
+- **Rest, 10 s: no speed, only mm-level creep.** Setting `centerOfMass` and the inertia every step does not give the body speed
+  in this Unity; the forum report (Unity 2020.3) does not apply here. The position moves 0.1 to 8.8 mm in 10 s between runs
+  (once a steady 0.28 mm/s) while the velocity reads 0.000. With `BoatMassModel` switched off the creep is 0.0 mm; with it on
+  (all other scripts on, only the hull scripts off or all force scripts off) it is 0.1 to 0.4 mm in 5 s. So it comes from
+  rewriting the centre of mass each step; most likely float rounding of the body's pose at 300 m (a float step there is 0.03 mm).
+  Not proved (the lift height was not varied). It is 0.0005 kn at the worst seen, small against every speed the tests grade.
 - Hike 0 to 1, Sailor Reaction off: the world centre of mass jumps by what it moved inside the boat (481 of 480 mm), as the model intends.
 - **The "reaction on diverges" of the first runs was a set-up artefact, not the model.** Bisected by switching scripts off per
   case: with all force scripts off, or only `Windage` and `RigWaterContact` off, the case is stable (spin 2.4 °/s at most);
@@ -18,10 +21,12 @@ Boat lifted 300 m, gravity, wind and controls off (`CentreOfMassCheck`; `com_rep
   force at the water level (`at.y = water + ...`), 300 m below the lifted boat, so a tiny spin gives that point 9 m/s of
   air speed and a torque on a 300 m lever: positive feedback, the boat is gone in 0.1 s. Windage is now off in every case
   (the wind is zero anyway); one case keeps it on to show this. Sailor Reaction itself is not shown to be unstable.
-- The reaction is **not exercised** by this test: the pose of the hike (0.48 m) and of the foreAft move (0.25 m) arrives in
-  the first step, which `BoatMassModel.ReactToSailor` treats as a placement (more than 5 m/s) and answers with no force; the centre of
-  mass therefore jumps with reaction on as well (480 and 254 mm). Only the pose's jitter after it is reacted to (up to
-  about 550 N and 350 N·m, alternating each step). A test of the reaction needs a slow, steady movement of the sailor; open.
+- A jump is not what the reaction answers: the pose of a hike step (0.48 m) or an aft step (0.25 m) arrives in one step, which
+  `BoatMassModel.ReactToSailor` treats as a placement (more than 5 m/s) and answers with no force, so the centre of mass jumps with
+  reaction on as well (480 and 254 mm). **With a slow movement (2 s ramp) the reaction works:** the world centre of mass
+  stays (hike 0 to 1: 25 mm of 480, 12.8 mm at most; sailor 0.5 m aft: 0.6 mm of 254.5), the boat turns 11.6° and slides 0.4 m the
+  other way instead (momentum kept), with reaction off the centre of mass moves the full 481 mm. First check of the reaction
+  against a zero-force boat; the sailor moving while the boat moves or turns is still untested.
 - Boom placed at 25°: the centre of mass moves 0 mm inside the boat. Either the boom's mass does not move it or the placement
   does not reach it. Not investigated.
 - Not tested: a sailor moving while the boat moves or turns, and the water's forces.

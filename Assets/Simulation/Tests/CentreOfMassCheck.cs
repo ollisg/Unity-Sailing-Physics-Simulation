@@ -48,6 +48,7 @@ public class CentreOfMassCheck : MonoBehaviour
         public float seconds = float.NaN;           // NaN = caseTime
         public Action<CentreOfMassCheck> change;
         public bool mustStay;                       // nothing moves: the centre of mass must stay
+        public Action<CentreOfMassCheck, float> each;   // called every step with the time since the change (a slow movement)
         public bool keepWindage;                    // Windage is switched off unless this is set
         public Type[] off;                          // force scripts switched off for this case (to find what a divergence needs)
     }
@@ -60,6 +61,14 @@ public class CentreOfMassCheck : MonoBehaviour
         new Case { name = "sailor 0.5 m aft, reaction off", change = c => c._sailor.foreAft = -0.5f },
         new Case { name = "sailor 0.5 m aft, reaction on", reaction = true, change = c => c._sailor.foreAft = -0.5f },
         new Case { name = "boom placed at 25 deg", change = c => c._rig.ResetState(25f * Mathf.Deg2Rad) },
+        // where does the creep of the rest case come from? (found 2026-12-21: 0.1 to 8.8 mm in 10 s at zero velocity)
+        new Case { name = "rest 5 s, BoatMassModel off (centre of mass not rewritten)", seconds = 5f, mustStay = true, off = new[] { typeof(BoatMassModel) }, change = c => { } },
+        new Case { name = "rest 5 s, hull force scripts off", seconds = 5f, mustStay = true, off = new[] { typeof(HullHydrodynamics), typeof(HullFaceForces) }, change = c => { } },
+        new Case { name = "rest 5 s, all force scripts off", seconds = 5f, mustStay = true, off = new[] { typeof(BoomRig), typeof(SailCloth), typeof(FoilForces), typeof(HullHydrodynamics), typeof(HullFaceForces), typeof(RigWaterContact), typeof(AddedMass) }, change = c => { } },
+        // slow movements of the sailor (2 s), which the reaction can follow (a jump is a placement and gets no force)
+        new Case { name = "hike ramp 0 to 1 over 2 s, reaction off", seconds = 4f, each = (c, t) => c._sailor.hike = Mathf.Clamp01(t / 2f), change = c => { } },
+        new Case { name = "hike ramp 0 to 1 over 2 s, reaction on", seconds = 4f, reaction = true, each = (c, t) => c._sailor.hike = Mathf.Clamp01(t / 2f), change = c => { } },
+        new Case { name = "sailor aft ramp 0.5 m over 2 s, reaction on", seconds = 4f, reaction = true, each = (c, t) => c._sailor.foreAft = -0.5f * Mathf.Clamp01(t / 2f), change = c => { } },
         // Windage anchors the hull's wind force at the water level, 300 m below the lifted boat: a lever that turns a tiny spin
         // into a huge torque. Found 2026-12-21; it is a set-up artefact, so Windage is off in every case but this one.
         new Case { name = "hike 0 to 1, reaction on, Windage left on (artefact)", reaction = true, keepWindage = true, change = c => c._sailor.hike = 1f },
@@ -162,6 +171,7 @@ public class CentreOfMassCheck : MonoBehaviour
             bool diverged = false; float divergedAt = float.NaN, xformGap = 0f;
             for (float t = 0f; t < seconds; t += Time.fixedDeltaTime)
             {
+                c.each?.Invoke(this, t);
                 yield return new WaitForFixedUpdate();
                 moved = _rb.worldCenterOfMass - com0; v = _rb.linearVelocity; origin = _rb.position - pos0;
                 if (c.reaction && t < 0.6f)
