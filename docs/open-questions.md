@@ -4,6 +4,26 @@ What is not yet understood or checked. Findings: [`results-log.md`](results-log.
 [`../CHANGELOG.md`](../CHANGELOG.md); what each check proves: [`evidence-ledger.md`](evidence-ledger.md).
 Moved from `CLAUDE.md` 2026-12-08. Shortened 2026-12-18 from 50 items to 22 (see the end for what went where).
 
+## High priority (2026-12-21)
+
+From a literature search, read against the docs, not run against the code. Detail is in the Speed items.
+
+1. **Reaching drive (Speed 2)**: take the mean of the two ORC "low lift" tables as the benchmark lift. They differ only at
+   60 to 150° (2013 and 2015 = Day's table; 2023 is higher): CL at 60, 90, 120, 150° is 1.239, 1.125, 0.838, 0.296 (2013),
+   1.353, 1.267, 0.931, 0.388 (2023), mean 1.296, 1.196, 0.885, 0.342; drag is the same in both. A midpoint, not a
+   measurement: also run the speed legs with each table alone and report the spread as uncertainty. ORC's CL is the
+   maximum lift; Flat scales it down.
+2. **Strong wind too fast (Speed 2 and 3)**: depowering (Flat, Twist) exists and the hiking moment is checked; Day's third step,
+   spilling wind (a smaller angle of attack upwind), is not modelled (`sail-model.md`, Not modelled). Day's model starts
+   depowering at about 9 kn of wind. Check that the strong legs depower, with `flat=` A/B at 18 to 20 kn.
+3. **Hull above 9 kn (Speed 3)**: no public ILCA drag above the tank's 9 kn, and the Delft series is fitted only up to about 8.8 kn, so calibrate
+   instead of borrowing: a virtual tow at 2 to 15 kn with 150, 160 and 170 kg against the tank curve (drag area peaks near 6.5 kn),
+   then the balance of sail drive and drag on the strong legs.
+4. **Centre of mass drift (new check)**: a forum report says setting `Rigidbody.centerOfMass` every FixedUpdate makes the
+   position drift (Unity 2020.3; Unity 6 unknown). `RigidbodyCheck` shows Unity adds no force; not known whether it runs
+   with the hike and boom moving. Zero-g test: gravity and all forces off, move hike and boom, check that the
+   world centre of mass and the momentum stay constant.
+
 ## List
 
 **Speed**

@@ -83,6 +83,7 @@ public class StartMenu : MonoBehaviour
         if (FindAnyObjectByType<BoatTestSuite>() != null || FindAnyObjectByType<DsyhsTowTest>() != null ||
             FindAnyObjectByType<HeldBoatTest>() != null || FindAnyObjectByType<HelmProbe>() != null ||
             FindAnyObjectByType<AccelProbe>() != null || FindAnyObjectByType<SailingProbe>() != null ||
+            FindAnyObjectByType<CentreOfMassCheck>() != null ||
             FindAnyObjectByType<PerfProbe>() != null)
         {
             Destroy(gameObject);

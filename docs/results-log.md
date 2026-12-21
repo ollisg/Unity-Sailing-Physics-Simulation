@@ -5,6 +5,19 @@ headings). How each test works is in [`test-suite.md`](test-suite.md); the curre
 changes are in [`../CHANGELOG.md`](../CHANGELOG.md). Newest entries are not always last: each section keeps the order
 it had. File names are the ones of the time (outputs were in `BuoyancyTests/` until 2026-12-08, now `TestResults/`).
 
+## Centre of mass check (2026-12-21, visible Editor, diagnostic)
+
+Boat lifted 300 m, gravity, wind and controls off (`CentreOfMassCheck`, `com_report.txt`). Unity 6000.6.10f1.
+- **Rest, 10 s: still** (0.2 mm, speed 0). Setting `centerOfMass` and the inertia every step does not make the body drift
+  in this Unity; the forum report (Unity 2020.3) does not apply here. A first run read 8.8 mm because the boat had been
+  left in a bad state; every case now starts from the same pose.
+- Hike 0 to 1, Sailor Reaction off: the world centre of mass jumps by what it moved inside the boat (481 of 480 mm), as the model intends.
+- **Hike 0 to 1, Sailor Reaction on: diverges** within 0.1 s (turned 7°, then the boat flies off). Found here; cause not looked for.
+  The reaction is off by default.
+- Sailor 0.5 m aft: the centre of mass moves 254 mm with Sailor Reaction off, **and also with it on** (the reaction should keep it still). Not investigated.
+- Boom placed at 25°: the centre of mass moves 0 mm inside the boat. Either the boom's mass does not move it or the placement does not reach it. Not investigated.
+- Not tested: a sailor moving while the boat moves or turns, and the water's forces.
+
 ## Tack comparison exit speed: where the speed goes (2026-12-18, headless, diagnostics)
 
 Bow at 40° (the new baseline). Speed change of tack 1 split by force (kn, from the series' running impulses along the
