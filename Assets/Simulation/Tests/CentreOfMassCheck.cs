@@ -48,6 +48,8 @@ public class CentreOfMassCheck : MonoBehaviour
         public float seconds = float.NaN;           // NaN = caseTime
         public Action<CentreOfMassCheck> change;
         public bool mustStay;                       // nothing moves: the centre of mass must stay
+        public bool keepWindage;                    // Windage is switched off unless this is set
+        public Type[] off;                          // force scripts switched off for this case (to find what a divergence needs)
     }
 
     static readonly Case[] Cases =
@@ -58,6 +60,9 @@ public class CentreOfMassCheck : MonoBehaviour
         new Case { name = "sailor 0.5 m aft, reaction off", change = c => c._sailor.foreAft = -0.5f },
         new Case { name = "sailor 0.5 m aft, reaction on", reaction = true, change = c => c._sailor.foreAft = -0.5f },
         new Case { name = "boom placed at 25 deg", change = c => c._rig.ResetState(25f * Mathf.Deg2Rad) },
+        // Windage anchors the hull's wind force at the water level, 300 m below the lifted boat: a lever that turns a tiny spin
+        // into a huge torque. Found 2026-12-21; it is a set-up artefact, so Windage is off in every case but this one.
+        new Case { name = "hike 0 to 1, reaction on, Windage left on (artefact)", reaction = true, keepWindage = true, change = c => c._sailor.hike = 1f },
     };
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -74,9 +79,9 @@ public class CentreOfMassCheck : MonoBehaviour
         p.StartCoroutine(p.Run());
     }
 
-    Rigidbody _rb; BoomRig _rig; SailorPose _sailor; BoatMassModel _mass; WeatherController _weather; BoatControls _controls;
+    AddedMass _added; Rigidbody _rb; BoomRig _rig; SailorPose _sailor; BoatMassModel _mass; WeatherController _weather; BoatControls _controls;
     string _stage = "";
-    readonly StringBuilder _rep = new StringBuilder(), _table = new StringBuilder(), _series = new StringBuilder();
+    readonly StringBuilder _rep = new StringBuilder(), _table = new StringBuilder(), _series = new StringBuilder(), _steps = new StringBuilder();
 
     static string N(float v, string fmt = "F4") => float.IsNaN(v) ? "" : v.ToString(fmt, Inv);
     void Line(string s) { _rep.AppendLine(s); }
@@ -97,7 +102,7 @@ public class CentreOfMassCheck : MonoBehaviour
     {
         yield return new WaitForSeconds(0.5f);
         _rb = GetComponent<Rigidbody>(); _rig = GetComponentInChildren<BoomRig>(true); _sailor = GetComponentInChildren<SailorPose>(true);
-        _mass = GetComponent<BoatMassModel>(); _weather = WeatherController.Instance; _controls = GetComponent<BoatControls>();
+        _mass = GetComponent<BoatMassModel>(); _weather = WeatherController.Instance; _controls = GetComponent<BoatControls>(); _added = GetComponent<AddedMass>();
         string dir = ProjectPaths.Results;
         Directory.CreateDirectory(dir);
         if (_rb == null || _rig == null || _sailor == null || _mass == null || _weather == null)
@@ -128,12 +133,21 @@ public class CentreOfMassCheck : MonoBehaviour
         Line("   moves, so the centre of mass jumps by 'inside'); on, the boat is pushed back so that it should stay.");
         _table.AppendLine("case,reaction,inside_m,moved_final_m,moved_max_m,speed_final_mm_s,speed_max_mm_s,origin_moved_m,rotated_deg,spin_max_deg_s");
         _series.AppendLine("case,t_s,moved_m,speed_mm_s,origin_moved_m");
+        _steps.AppendLine("case,t_s,reaction_force_N,reaction_torque_Nm,speed_m_s,spin_deg_s,inside_m,I_x,I_y,I_z,torque_x,torque_y,torque_z,omega_x,omega_y,omega_z,accum_force_N,accum_torque_Nm,added_mass_turning_force_N");
 
         for (int i = 0; i < Cases.Length; i++)
         {
             Case c = Cases[i];
             _stage = $"{i + 1}/{Cases.Length}: {c.name}";
             _mass.sailorReaction = c.reaction;
+            var switchedOff = new System.Collections.Generic.List<Behaviour>();
+            var offTypes = new System.Collections.Generic.List<Type>(c.off ?? new Type[0]);
+            if (!c.keepWindage) offTypes.Add(typeof(Windage));
+            {
+                foreach (var ty in offTypes)
+                    foreach (var comp in GetComponentsInChildren(ty, true))
+                        if (comp is Behaviour b && b.enabled) { b.enabled = false; switchedOff.Add(b); }
+            }
             _rb.position = basePos; _rb.rotation = baseRot; transform.SetPositionAndRotation(basePos, baseRot); Physics.SyncTransforms();
             Hold();
             _rig.ResetState(0f); _sailor.hike = 0f; _sailor.foreAft = 0f;
@@ -150,6 +164,14 @@ public class CentreOfMassCheck : MonoBehaviour
             {
                 yield return new WaitForFixedUpdate();
                 moved = _rb.worldCenterOfMass - com0; v = _rb.linearVelocity; origin = _rb.position - pos0;
+                if (c.reaction && t < 0.6f)
+                    _steps.AppendLine(string.Join(",", Q($"{i + 1} {c.name}"), N(t, "F2"), N(_mass.SailorReactionForce.magnitude, "G4"), N(_mass.SailorReactionTorque.magnitude, "G4"),
+                        N(v.magnitude, "G4"), N(_rb.angularVelocity.magnitude * Mathf.Rad2Deg, "G4"), N((_mass.CenterOfMassLocal - loc0).magnitude, "G4"),
+                        N(_rb.inertiaTensor.x, "G4"), N(_rb.inertiaTensor.y, "G4"), N(_rb.inertiaTensor.z, "G4"),
+                        N(_mass.SailorReactionTorque.x, "G4"), N(_mass.SailorReactionTorque.y, "G4"), N(_mass.SailorReactionTorque.z, "G4"),
+                        N(_rb.angularVelocity.x, "G4"), N(_rb.angularVelocity.y, "G4"), N(_rb.angularVelocity.z, "G4"),
+                        N(_rb.GetAccumulatedForce().magnitude, "G4"), N(_rb.GetAccumulatedTorque().magnitude, "G4"),
+                        N(_added != null ? _added.TurningForce.magnitude : float.NaN, "G4")));
                 xformGap = Mathf.Max(xformGap, (transform.position - _rb.position).magnitude);
                 if (!(moved.magnitude < 100f) || !(v.magnitude < 1000f))   // also catches NaN
                 { diverged = true; divergedAt = t; break; }
@@ -162,6 +184,7 @@ public class CentreOfMassCheck : MonoBehaviour
                 }
             }
             if (diverged) { moved = Vector3.zero; v = Vector3.zero; origin = Vector3.zero; movedMax = speedMax = spinMax = 0f; }
+            foreach (var b in switchedOff) if (b != null) b.enabled = true;
             float inside = diverged ? float.NaN : (_mass.CenterOfMassLocal - loc0).magnitude;
             float rotated = Quaternion.Angle(rot0, _rb.rotation);
             if (diverged) Line($"      (case {i + 1} diverged; its numbers below are zeroed)");
@@ -199,6 +222,7 @@ public class CentreOfMassCheck : MonoBehaviour
         File.WriteAllText(Path.Combine(dir, "com_report.txt"), _rep.ToString());
         File.WriteAllText(Path.Combine(dir, "com.csv"), _table.ToString());
         File.WriteAllText(Path.Combine(dir, "com_series.csv"), _series.ToString());
+        File.WriteAllText(Path.Combine(dir, "com_reaction_steps.csv"), _steps.ToString());
         Debug.Log(_rep.ToString(), this);
         Destroy(this);
     }

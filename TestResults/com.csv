@@ -1,7 +1,8 @@
 case,reaction,inside_m,moved_final_m,moved_max_m,speed_final_mm_s,speed_max_mm_s,origin_moved_m,rotated_deg,spin_max_deg_s
-"1 rest (nothing moves)",off,0.0000,0.0002,0.0002,0.000,0.000,0.0002,0.000,0.000
-"2 hike 0 to 1, reaction off",off,0.4800,0.4812,0.4812,0.000,0.000,0.0013,0.000,0.000
-"3 hike 0 to 1, reaction on",on,,0.0000,0.0000,0.000,0.000,0.0000,7.188,0.000
-"4 sailor 0.5 m aft, reaction off",off,0.2545,0.2544,0.2545,0.000,0.000,0.0001,0.274,0.000
-"5 sailor 0.5 m aft, reaction on",on,0.2545,0.2545,0.2545,0.000,0.001,0.0000,0.000,0.000
-"6 boom placed at 25 deg",off,0.0000,0.0000,0.0000,0.000,0.000,0.0000,0.000,0.000
+"1 rest (nothing moves)",off,0.0000,0.0028,0.0028,0.000,0.000,0.0028,0.000,0.000
+"2 hike 0 to 1, reaction off",off,0.4800,0.4813,0.4814,0.000,0.000,0.0022,0.000,0.000
+"3 hike 0 to 1, reaction on",on,0.4800,0.4797,0.4802,16.244,78.224,0.0047,0.168,2.365
+"4 sailor 0.5 m aft, reaction off",off,0.2545,0.2549,0.2549,0.000,0.000,0.0004,0.000,0.000
+"5 sailor 0.5 m aft, reaction on",on,0.2545,0.2545,0.2545,0.000,0.000,0.0000,0.000,0.000
+"6 boom placed at 25 deg",off,0.0000,0.0021,0.0021,0.000,0.000,0.0021,0.000,0.000
+"7 hike 0 to 1, reaction on, Windage left on (artefact)",on,,0.0000,0.0000,0.000,0.000,0.0000,7.185,0.000

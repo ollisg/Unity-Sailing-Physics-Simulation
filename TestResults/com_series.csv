@@ -1,191 +1,230 @@
 case,t_s,moved_m,speed_mm_s,origin_moved_m
 "1 rest (nothing moves)",0.00,0.0000,0.0000,0.0000
 "1 rest (nothing moves)",0.12,0.0000,0.0000,0.0000
-"1 rest (nothing moves)",0.22,0.0000,0.0000,0.0000
-"1 rest (nothing moves)",0.32,0.0000,0.0000,0.0000
-"1 rest (nothing moves)",0.42,0.0000,0.0000,0.0000
-"1 rest (nothing moves)",0.52,0.0000,0.0000,0.0000
-"1 rest (nothing moves)",0.62,0.0000,0.0000,0.0000
-"1 rest (nothing moves)",0.72,0.0000,0.0000,0.0000
-"1 rest (nothing moves)",0.82,0.0000,0.0000,0.0000
-"1 rest (nothing moves)",0.92,0.0000,0.0000,0.0000
-"1 rest (nothing moves)",1.02,0.0000,0.0000,0.0000
-"1 rest (nothing moves)",1.12,0.0000,0.0000,0.0000
-"1 rest (nothing moves)",1.22,0.0000,0.0000,0.0000
-"1 rest (nothing moves)",1.32,0.0000,0.0000,0.0000
-"1 rest (nothing moves)",1.42,0.0000,0.0000,0.0000
-"1 rest (nothing moves)",1.52,0.0000,0.0000,0.0000
-"1 rest (nothing moves)",1.62,0.0000,0.0000,0.0000
-"1 rest (nothing moves)",1.72,0.0000,0.0000,0.0000
-"1 rest (nothing moves)",1.82,0.0000,0.0000,0.0000
-"1 rest (nothing moves)",1.92,0.0000,0.0000,0.0000
-"1 rest (nothing moves)",2.02,0.0000,0.0000,0.0000
-"1 rest (nothing moves)",2.12,0.0000,0.0000,0.0000
-"1 rest (nothing moves)",2.22,0.0000,0.0000,0.0000
-"1 rest (nothing moves)",2.32,0.0000,0.0000,0.0000
-"1 rest (nothing moves)",2.42,0.0000,0.0000,0.0000
-"1 rest (nothing moves)",2.52,0.0000,0.0000,0.0000
-"1 rest (nothing moves)",2.62,0.0000,0.0000,0.0000
-"1 rest (nothing moves)",2.72,0.0000,0.0000,0.0000
-"1 rest (nothing moves)",2.82,0.0001,0.0000,0.0001
-"1 rest (nothing moves)",2.92,0.0001,0.0000,0.0001
-"1 rest (nothing moves)",3.02,0.0001,0.0000,0.0001
-"1 rest (nothing moves)",3.12,0.0001,0.0000,0.0001
-"1 rest (nothing moves)",3.22,0.0001,0.0000,0.0001
-"1 rest (nothing moves)",3.32,0.0001,0.0000,0.0001
-"1 rest (nothing moves)",3.42,0.0001,0.0000,0.0001
-"1 rest (nothing moves)",3.52,0.0001,0.0000,0.0001
-"1 rest (nothing moves)",3.62,0.0001,0.0000,0.0001
-"1 rest (nothing moves)",3.72,0.0001,0.0000,0.0001
-"1 rest (nothing moves)",3.82,0.0001,0.0000,0.0001
-"1 rest (nothing moves)",3.92,0.0001,0.0000,0.0001
-"1 rest (nothing moves)",4.02,0.0001,0.0000,0.0001
-"1 rest (nothing moves)",4.12,0.0001,0.0000,0.0001
-"1 rest (nothing moves)",4.22,0.0001,0.0000,0.0001
-"1 rest (nothing moves)",4.32,0.0001,0.0000,0.0001
-"1 rest (nothing moves)",4.42,0.0001,0.0000,0.0001
-"1 rest (nothing moves)",4.52,0.0001,0.0000,0.0001
-"1 rest (nothing moves)",4.62,0.0001,0.0000,0.0001
-"1 rest (nothing moves)",4.72,0.0001,0.0000,0.0001
-"1 rest (nothing moves)",4.82,0.0001,0.0000,0.0001
-"1 rest (nothing moves)",4.92,0.0001,0.0000,0.0001
-"1 rest (nothing moves)",5.02,0.0001,0.0000,0.0001
-"1 rest (nothing moves)",5.12,0.0001,0.0000,0.0001
-"1 rest (nothing moves)",5.22,0.0001,0.0000,0.0001
-"1 rest (nothing moves)",5.32,0.0001,0.0000,0.0001
-"1 rest (nothing moves)",5.42,0.0001,0.0000,0.0001
-"1 rest (nothing moves)",5.52,0.0001,0.0000,0.0001
-"1 rest (nothing moves)",5.62,0.0001,0.0000,0.0001
-"1 rest (nothing moves)",5.72,0.0001,0.0000,0.0001
-"1 rest (nothing moves)",5.82,0.0001,0.0000,0.0001
-"1 rest (nothing moves)",5.92,0.0001,0.0000,0.0001
-"1 rest (nothing moves)",6.02,0.0001,0.0000,0.0001
-"1 rest (nothing moves)",6.12,0.0001,0.0000,0.0001
-"1 rest (nothing moves)",6.22,0.0001,0.0000,0.0001
-"1 rest (nothing moves)",6.32,0.0001,0.0000,0.0001
-"1 rest (nothing moves)",6.42,0.0001,0.0000,0.0001
-"1 rest (nothing moves)",6.52,0.0001,0.0000,0.0001
-"1 rest (nothing moves)",6.62,0.0001,0.0000,0.0001
-"1 rest (nothing moves)",6.72,0.0001,0.0000,0.0001
-"1 rest (nothing moves)",6.82,0.0001,0.0000,0.0001
-"1 rest (nothing moves)",6.92,0.0001,0.0000,0.0001
-"1 rest (nothing moves)",7.02,0.0001,0.0000,0.0001
-"1 rest (nothing moves)",7.12,0.0001,0.0000,0.0001
-"1 rest (nothing moves)",7.22,0.0001,0.0000,0.0001
-"1 rest (nothing moves)",7.32,0.0001,0.0000,0.0001
-"1 rest (nothing moves)",7.42,0.0001,0.0000,0.0001
-"1 rest (nothing moves)",7.52,0.0001,0.0000,0.0001
-"1 rest (nothing moves)",7.62,0.0001,0.0000,0.0001
-"1 rest (nothing moves)",7.72,0.0001,0.0000,0.0001
-"1 rest (nothing moves)",7.82,0.0001,0.0000,0.0001
-"1 rest (nothing moves)",7.92,0.0001,0.0000,0.0001
-"1 rest (nothing moves)",8.02,0.0001,0.0000,0.0001
-"1 rest (nothing moves)",8.10,0.0001,0.0000,0.0001
-"1 rest (nothing moves)",8.20,0.0001,0.0000,0.0001
-"1 rest (nothing moves)",8.30,0.0001,0.0000,0.0001
-"1 rest (nothing moves)",8.40,0.0002,0.0000,0.0002
-"1 rest (nothing moves)",8.50,0.0002,0.0000,0.0002
-"1 rest (nothing moves)",8.60,0.0002,0.0000,0.0002
-"1 rest (nothing moves)",8.70,0.0002,0.0000,0.0002
-"1 rest (nothing moves)",8.80,0.0002,0.0000,0.0002
-"1 rest (nothing moves)",8.90,0.0002,0.0000,0.0002
-"1 rest (nothing moves)",9.00,0.0002,0.0000,0.0002
-"1 rest (nothing moves)",9.10,0.0002,0.0000,0.0002
-"1 rest (nothing moves)",9.20,0.0002,0.0000,0.0002
-"1 rest (nothing moves)",9.30,0.0002,0.0000,0.0002
-"1 rest (nothing moves)",9.40,0.0002,0.0000,0.0002
-"1 rest (nothing moves)",9.50,0.0002,0.0000,0.0002
-"1 rest (nothing moves)",9.60,0.0002,0.0000,0.0002
-"1 rest (nothing moves)",9.70,0.0002,0.0000,0.0002
-"1 rest (nothing moves)",9.80,0.0002,0.0000,0.0002
-"1 rest (nothing moves)",9.90,0.0002,0.0000,0.0002
+"1 rest (nothing moves)",0.22,0.0001,0.0000,0.0001
+"1 rest (nothing moves)",0.32,0.0001,0.0000,0.0001
+"1 rest (nothing moves)",0.42,0.0002,0.0000,0.0002
+"1 rest (nothing moves)",0.52,0.0002,0.0000,0.0002
+"1 rest (nothing moves)",0.62,0.0002,0.0000,0.0002
+"1 rest (nothing moves)",0.72,0.0004,0.0000,0.0004
+"1 rest (nothing moves)",0.82,0.0004,0.0000,0.0004
+"1 rest (nothing moves)",0.92,0.0004,0.0000,0.0004
+"1 rest (nothing moves)",1.02,0.0004,0.0000,0.0004
+"1 rest (nothing moves)",1.12,0.0004,0.0000,0.0004
+"1 rest (nothing moves)",1.22,0.0005,0.0000,0.0005
+"1 rest (nothing moves)",1.32,0.0005,0.0000,0.0005
+"1 rest (nothing moves)",1.42,0.0005,0.0000,0.0005
+"1 rest (nothing moves)",1.52,0.0005,0.0000,0.0005
+"1 rest (nothing moves)",1.62,0.0005,0.0000,0.0005
+"1 rest (nothing moves)",1.72,0.0006,0.0000,0.0006
+"1 rest (nothing moves)",1.82,0.0006,0.0000,0.0006
+"1 rest (nothing moves)",1.92,0.0006,0.0000,0.0006
+"1 rest (nothing moves)",2.02,0.0006,0.0000,0.0006
+"1 rest (nothing moves)",2.12,0.0007,0.0000,0.0007
+"1 rest (nothing moves)",2.22,0.0007,0.0000,0.0007
+"1 rest (nothing moves)",2.32,0.0007,0.0000,0.0007
+"1 rest (nothing moves)",2.42,0.0007,0.0000,0.0007
+"1 rest (nothing moves)",2.52,0.0008,0.0000,0.0008
+"1 rest (nothing moves)",2.62,0.0008,0.0000,0.0008
+"1 rest (nothing moves)",2.72,0.0008,0.0000,0.0008
+"1 rest (nothing moves)",2.82,0.0008,0.0000,0.0008
+"1 rest (nothing moves)",2.92,0.0009,0.0000,0.0009
+"1 rest (nothing moves)",3.02,0.0009,0.0000,0.0009
+"1 rest (nothing moves)",3.12,0.0009,0.0000,0.0009
+"1 rest (nothing moves)",3.22,0.0010,0.0000,0.0010
+"1 rest (nothing moves)",3.32,0.0010,0.0000,0.0010
+"1 rest (nothing moves)",3.42,0.0010,0.0000,0.0010
+"1 rest (nothing moves)",3.52,0.0010,0.0000,0.0010
+"1 rest (nothing moves)",3.62,0.0011,0.0000,0.0011
+"1 rest (nothing moves)",3.72,0.0011,0.0000,0.0011
+"1 rest (nothing moves)",3.82,0.0011,0.0000,0.0011
+"1 rest (nothing moves)",3.92,0.0011,0.0000,0.0011
+"1 rest (nothing moves)",4.02,0.0012,0.0000,0.0012
+"1 rest (nothing moves)",4.12,0.0012,0.0000,0.0012
+"1 rest (nothing moves)",4.22,0.0012,0.0000,0.0012
+"1 rest (nothing moves)",4.32,0.0012,0.0000,0.0012
+"1 rest (nothing moves)",4.42,0.0013,0.0000,0.0013
+"1 rest (nothing moves)",4.52,0.0013,0.0000,0.0013
+"1 rest (nothing moves)",4.62,0.0013,0.0000,0.0013
+"1 rest (nothing moves)",4.72,0.0014,0.0000,0.0014
+"1 rest (nothing moves)",4.82,0.0014,0.0000,0.0014
+"1 rest (nothing moves)",4.92,0.0014,0.0000,0.0014
+"1 rest (nothing moves)",5.02,0.0014,0.0000,0.0014
+"1 rest (nothing moves)",5.12,0.0015,0.0000,0.0015
+"1 rest (nothing moves)",5.22,0.0015,0.0000,0.0015
+"1 rest (nothing moves)",5.32,0.0015,0.0000,0.0015
+"1 rest (nothing moves)",5.42,0.0015,0.0000,0.0015
+"1 rest (nothing moves)",5.52,0.0016,0.0000,0.0016
+"1 rest (nothing moves)",5.62,0.0016,0.0000,0.0016
+"1 rest (nothing moves)",5.72,0.0016,0.0000,0.0016
+"1 rest (nothing moves)",5.82,0.0016,0.0000,0.0016
+"1 rest (nothing moves)",5.92,0.0017,0.0000,0.0017
+"1 rest (nothing moves)",6.02,0.0017,0.0000,0.0017
+"1 rest (nothing moves)",6.12,0.0017,0.0000,0.0017
+"1 rest (nothing moves)",6.22,0.0018,0.0000,0.0018
+"1 rest (nothing moves)",6.32,0.0018,0.0000,0.0018
+"1 rest (nothing moves)",6.42,0.0018,0.0000,0.0018
+"1 rest (nothing moves)",6.52,0.0018,0.0000,0.0018
+"1 rest (nothing moves)",6.62,0.0019,0.0000,0.0019
+"1 rest (nothing moves)",6.72,0.0019,0.0000,0.0019
+"1 rest (nothing moves)",6.82,0.0019,0.0000,0.0019
+"1 rest (nothing moves)",6.92,0.0019,0.0000,0.0019
+"1 rest (nothing moves)",7.02,0.0020,0.0000,0.0020
+"1 rest (nothing moves)",7.12,0.0020,0.0000,0.0020
+"1 rest (nothing moves)",7.22,0.0020,0.0000,0.0020
+"1 rest (nothing moves)",7.32,0.0021,0.0000,0.0021
+"1 rest (nothing moves)",7.42,0.0021,0.0000,0.0021
+"1 rest (nothing moves)",7.52,0.0021,0.0000,0.0021
+"1 rest (nothing moves)",7.62,0.0021,0.0000,0.0021
+"1 rest (nothing moves)",7.72,0.0022,0.0000,0.0022
+"1 rest (nothing moves)",7.82,0.0022,0.0000,0.0022
+"1 rest (nothing moves)",7.92,0.0022,0.0000,0.0022
+"1 rest (nothing moves)",8.02,0.0022,0.0000,0.0022
+"1 rest (nothing moves)",8.10,0.0023,0.0000,0.0023
+"1 rest (nothing moves)",8.20,0.0023,0.0000,0.0023
+"1 rest (nothing moves)",8.30,0.0023,0.0000,0.0023
+"1 rest (nothing moves)",8.40,0.0023,0.0000,0.0023
+"1 rest (nothing moves)",8.50,0.0024,0.0000,0.0024
+"1 rest (nothing moves)",8.60,0.0024,0.0000,0.0024
+"1 rest (nothing moves)",8.70,0.0024,0.0000,0.0024
+"1 rest (nothing moves)",8.80,0.0025,0.0000,0.0025
+"1 rest (nothing moves)",8.90,0.0025,0.0000,0.0025
+"1 rest (nothing moves)",9.00,0.0025,0.0000,0.0025
+"1 rest (nothing moves)",9.10,0.0025,0.0000,0.0025
+"1 rest (nothing moves)",9.20,0.0026,0.0000,0.0026
+"1 rest (nothing moves)",9.30,0.0026,0.0000,0.0026
+"1 rest (nothing moves)",9.40,0.0026,0.0000,0.0026
+"1 rest (nothing moves)",9.50,0.0026,0.0000,0.0026
+"1 rest (nothing moves)",9.60,0.0027,0.0000,0.0027
+"1 rest (nothing moves)",9.70,0.0027,0.0000,0.0027
+"1 rest (nothing moves)",9.80,0.0027,0.0000,0.0027
+"1 rest (nothing moves)",9.90,0.0028,0.0000,0.0028
 "2 hike 0 to 1, reaction off",0.00,0.0000,0.0000,0.0000
 "2 hike 0 to 1, reaction off",0.12,0.4800,0.0000,0.0000
 "2 hike 0 to 1, reaction off",0.22,0.4801,0.0000,0.0000
 "2 hike 0 to 1, reaction off",0.32,0.4799,0.0000,0.0000
 "2 hike 0 to 1, reaction off",0.42,0.4801,0.0000,0.0000
-"2 hike 0 to 1, reaction off",0.52,0.4801,0.0000,0.0000
-"2 hike 0 to 1, reaction off",0.62,0.4800,0.0000,0.0000
-"2 hike 0 to 1, reaction off",0.72,0.4801,0.0000,0.0001
-"2 hike 0 to 1, reaction off",0.82,0.4799,0.0000,0.0001
-"2 hike 0 to 1, reaction off",0.92,0.4801,0.0000,0.0001
-"2 hike 0 to 1, reaction off",1.02,0.4801,0.0000,0.0001
-"2 hike 0 to 1, reaction off",1.12,0.4801,0.0000,0.0002
-"2 hike 0 to 1, reaction off",1.22,0.4802,0.0000,0.0002
-"2 hike 0 to 1, reaction off",1.32,0.4800,0.0000,0.0002
-"2 hike 0 to 1, reaction off",1.42,0.4802,0.0000,0.0002
-"2 hike 0 to 1, reaction off",1.52,0.4802,0.0000,0.0002
-"2 hike 0 to 1, reaction off",1.62,0.4802,0.0000,0.0003
-"2 hike 0 to 1, reaction off",1.72,0.4803,0.0000,0.0003
-"2 hike 0 to 1, reaction off",1.82,0.4801,0.0000,0.0003
-"2 hike 0 to 1, reaction off",1.92,0.4803,0.0000,0.0003
-"2 hike 0 to 1, reaction off",2.02,0.4803,0.0000,0.0004
-"2 hike 0 to 1, reaction off",2.12,0.4803,0.0000,0.0004
-"2 hike 0 to 1, reaction off",2.22,0.4804,0.0000,0.0004
-"2 hike 0 to 1, reaction off",2.32,0.4802,0.0000,0.0005
-"2 hike 0 to 1, reaction off",2.42,0.4805,0.0000,0.0005
-"2 hike 0 to 1, reaction off",2.52,0.4805,0.0000,0.0005
-"2 hike 0 to 1, reaction off",2.62,0.4805,0.0000,0.0006
-"2 hike 0 to 1, reaction off",2.72,0.4806,0.0000,0.0006
-"2 hike 0 to 1, reaction off",2.82,0.4804,0.0000,0.0006
-"2 hike 0 to 1, reaction off",2.92,0.4807,0.0000,0.0007
-"2 hike 0 to 1, reaction off",3.02,0.4807,0.0000,0.0007
-"2 hike 0 to 1, reaction off",3.12,0.4807,0.0000,0.0008
-"2 hike 0 to 1, reaction off",3.22,0.4808,0.0000,0.0008
-"2 hike 0 to 1, reaction off",3.32,0.4806,0.0000,0.0009
-"2 hike 0 to 1, reaction off",3.42,0.4809,0.0000,0.0010
-"2 hike 0 to 1, reaction off",3.52,0.4809,0.0000,0.0010
-"2 hike 0 to 1, reaction off",3.62,0.4809,0.0000,0.0011
-"2 hike 0 to 1, reaction off",3.72,0.4811,0.0000,0.0011
-"2 hike 0 to 1, reaction off",3.82,0.4809,0.0000,0.0012
-"2 hike 0 to 1, reaction off",3.92,0.4811,0.0000,0.0012
-"3 hike 0 to 1, reaction on",0.00,0.0000,0.0000,0.0000
+"2 hike 0 to 1, reaction off",0.52,0.4801,0.0000,0.0001
+"2 hike 0 to 1, reaction off",0.62,0.4801,0.0000,0.0001
+"2 hike 0 to 1, reaction off",0.72,0.4802,0.0000,0.0001
+"2 hike 0 to 1, reaction off",0.82,0.4800,0.0000,0.0001
+"2 hike 0 to 1, reaction off",0.92,0.4802,0.0000,0.0002
+"2 hike 0 to 1, reaction off",1.02,0.4802,0.0000,0.0003
+"2 hike 0 to 1, reaction off",1.12,0.4801,0.0000,0.0003
+"2 hike 0 to 1, reaction off",1.22,0.4803,0.0000,0.0003
+"2 hike 0 to 1, reaction off",1.32,0.4800,0.0000,0.0004
+"2 hike 0 to 1, reaction off",1.42,0.4803,0.0000,0.0004
+"2 hike 0 to 1, reaction off",1.52,0.4803,0.0000,0.0004
+"2 hike 0 to 1, reaction off",1.62,0.4803,0.0000,0.0004
+"2 hike 0 to 1, reaction off",1.72,0.4804,0.0000,0.0005
+"2 hike 0 to 1, reaction off",1.82,0.4802,0.0000,0.0005
+"2 hike 0 to 1, reaction off",1.92,0.4804,0.0000,0.0006
+"2 hike 0 to 1, reaction off",2.02,0.4805,0.0000,0.0007
+"2 hike 0 to 1, reaction off",2.12,0.4804,0.0000,0.0007
+"2 hike 0 to 1, reaction off",2.22,0.4806,0.0000,0.0009
+"2 hike 0 to 1, reaction off",2.32,0.4803,0.0000,0.0009
+"2 hike 0 to 1, reaction off",2.42,0.4806,0.0000,0.0010
+"2 hike 0 to 1, reaction off",2.52,0.4807,0.0000,0.0010
+"2 hike 0 to 1, reaction off",2.62,0.4806,0.0000,0.0011
+"2 hike 0 to 1, reaction off",2.72,0.4808,0.0000,0.0013
+"2 hike 0 to 1, reaction off",2.82,0.4805,0.0000,0.0014
+"2 hike 0 to 1, reaction off",2.92,0.4808,0.0000,0.0014
+"2 hike 0 to 1, reaction off",3.02,0.4809,0.0000,0.0015
+"2 hike 0 to 1, reaction off",3.12,0.4808,0.0000,0.0015
+"2 hike 0 to 1, reaction off",3.22,0.4810,0.0000,0.0016
+"2 hike 0 to 1, reaction off",3.32,0.4808,0.0000,0.0017
+"2 hike 0 to 1, reaction off",3.42,0.4811,0.0000,0.0017
+"2 hike 0 to 1, reaction off",3.52,0.4811,0.0000,0.0018
+"2 hike 0 to 1, reaction off",3.62,0.4811,0.0000,0.0018
+"2 hike 0 to 1, reaction off",3.72,0.4812,0.0000,0.0020
+"2 hike 0 to 1, reaction off",3.82,0.4810,0.0000,0.0020
+"2 hike 0 to 1, reaction off",3.92,0.4813,0.0000,0.0022
+"3 hike 0 to 1, reaction on",0.00,0.0000,0.0003,0.0000
+"3 hike 0 to 1, reaction on",0.12,0.4800,57.8485,0.0026
+"3 hike 0 to 1, reaction on",0.22,0.4802,16.2884,0.0037
+"3 hike 0 to 1, reaction on",0.32,0.4799,51.2542,0.0055
+"3 hike 0 to 1, reaction on",0.42,0.4802,18.9676,0.0062
+"3 hike 0 to 1, reaction on",0.52,0.4802,47.1949,0.0037
+"3 hike 0 to 1, reaction on",0.62,0.4800,38.9184,0.0042
+"3 hike 0 to 1, reaction on",0.72,0.4801,23.8877,0.0044
+"3 hike 0 to 1, reaction on",0.82,0.4798,48.2546,0.0059
+"3 hike 0 to 1, reaction on",0.92,0.4801,20.2021,0.0065
+"3 hike 0 to 1, reaction on",1.02,0.4801,47.7601,0.0039
+"3 hike 0 to 1, reaction on",1.12,0.4799,38.6528,0.0043
+"3 hike 0 to 1, reaction on",1.22,0.4801,23.9822,0.0043
+"3 hike 0 to 1, reaction on",1.32,0.4798,48.1654,0.0059
+"3 hike 0 to 1, reaction on",1.42,0.4801,20.2362,0.0064
+"3 hike 0 to 1, reaction on",1.52,0.4801,47.7213,0.0037
+"3 hike 0 to 1, reaction on",1.62,0.4799,38.6839,0.0042
+"3 hike 0 to 1, reaction on",1.72,0.4800,24.0157,0.0043
+"3 hike 0 to 1, reaction on",1.82,0.4797,48.1428,0.0058
+"3 hike 0 to 1, reaction on",1.92,0.4800,20.2294,0.0064
+"3 hike 0 to 1, reaction on",2.02,0.4800,47.7478,0.0037
+"3 hike 0 to 1, reaction on",2.12,0.4798,38.7094,0.0041
+"3 hike 0 to 1, reaction on",2.22,0.4800,24.0134,0.0042
+"3 hike 0 to 1, reaction on",2.32,0.4797,48.2029,0.0057
+"3 hike 0 to 1, reaction on",2.42,0.4800,20.1799,0.0063
+"3 hike 0 to 1, reaction on",2.52,0.4800,47.6809,0.0037
+"3 hike 0 to 1, reaction on",2.62,0.4798,38.6596,0.0041
+"3 hike 0 to 1, reaction on",2.72,0.4799,23.9416,0.0042
+"3 hike 0 to 1, reaction on",2.82,0.4796,48.2249,0.0057
+"3 hike 0 to 1, reaction on",2.92,0.4799,20.2412,0.0063
+"3 hike 0 to 1, reaction on",3.02,0.4799,47.7271,0.0037
+"3 hike 0 to 1, reaction on",3.12,0.4797,38.7417,0.0042
+"3 hike 0 to 1, reaction on",3.22,0.4799,24.0142,0.0043
+"3 hike 0 to 1, reaction on",3.32,0.4796,48.1568,0.0057
+"3 hike 0 to 1, reaction on",3.42,0.4799,20.1944,0.0063
+"3 hike 0 to 1, reaction on",3.52,0.4798,47.7418,0.0037
+"3 hike 0 to 1, reaction on",3.62,0.4796,38.7141,0.0042
+"3 hike 0 to 1, reaction on",3.72,0.4798,23.9969,0.0044
+"3 hike 0 to 1, reaction on",3.82,0.4795,48.2120,0.0059
+"3 hike 0 to 1, reaction on",3.92,0.4798,20.2175,0.0065
 "4 sailor 0.5 m aft, reaction off",0.00,0.0000,0.0000,0.0000
 "4 sailor 0.5 m aft, reaction off",0.12,0.2545,0.0000,0.0000
 "4 sailor 0.5 m aft, reaction off",0.22,0.2545,0.0000,0.0000
-"4 sailor 0.5 m aft, reaction off",0.32,0.2545,0.0000,0.0000
-"4 sailor 0.5 m aft, reaction off",0.42,0.2545,0.0000,0.0000
-"4 sailor 0.5 m aft, reaction off",0.52,0.2545,0.0000,0.0000
-"4 sailor 0.5 m aft, reaction off",0.62,0.2545,0.0000,0.0000
-"4 sailor 0.5 m aft, reaction off",0.72,0.2545,0.0000,0.0000
-"4 sailor 0.5 m aft, reaction off",0.82,0.2545,0.0000,0.0000
-"4 sailor 0.5 m aft, reaction off",0.92,0.2545,0.0000,0.0000
-"4 sailor 0.5 m aft, reaction off",1.02,0.2545,0.0000,0.0000
-"4 sailor 0.5 m aft, reaction off",1.12,0.2545,0.0000,0.0000
-"4 sailor 0.5 m aft, reaction off",1.22,0.2545,0.0000,0.0000
-"4 sailor 0.5 m aft, reaction off",1.32,0.2545,0.0000,0.0000
-"4 sailor 0.5 m aft, reaction off",1.42,0.2545,0.0000,0.0000
-"4 sailor 0.5 m aft, reaction off",1.52,0.2545,0.0000,0.0001
-"4 sailor 0.5 m aft, reaction off",1.62,0.2545,0.0000,0.0001
-"4 sailor 0.5 m aft, reaction off",1.72,0.2545,0.0000,0.0001
-"4 sailor 0.5 m aft, reaction off",1.82,0.2545,0.0000,0.0001
-"4 sailor 0.5 m aft, reaction off",1.92,0.2545,0.0000,0.0001
-"4 sailor 0.5 m aft, reaction off",2.02,0.2545,0.0000,0.0001
-"4 sailor 0.5 m aft, reaction off",2.12,0.2545,0.0000,0.0001
-"4 sailor 0.5 m aft, reaction off",2.22,0.2545,0.0000,0.0001
-"4 sailor 0.5 m aft, reaction off",2.32,0.2545,0.0000,0.0001
-"4 sailor 0.5 m aft, reaction off",2.42,0.2545,0.0000,0.0001
-"4 sailor 0.5 m aft, reaction off",2.52,0.2545,0.0000,0.0001
-"4 sailor 0.5 m aft, reaction off",2.62,0.2545,0.0000,0.0001
-"4 sailor 0.5 m aft, reaction off",2.72,0.2545,0.0000,0.0001
-"4 sailor 0.5 m aft, reaction off",2.82,0.2545,0.0000,0.0001
-"4 sailor 0.5 m aft, reaction off",2.92,0.2545,0.0000,0.0001
-"4 sailor 0.5 m aft, reaction off",3.02,0.2545,0.0000,0.0001
-"4 sailor 0.5 m aft, reaction off",3.12,0.2545,0.0000,0.0001
-"4 sailor 0.5 m aft, reaction off",3.22,0.2545,0.0000,0.0001
-"4 sailor 0.5 m aft, reaction off",3.32,0.2545,0.0000,0.0001
-"4 sailor 0.5 m aft, reaction off",3.42,0.2544,0.0000,0.0001
-"4 sailor 0.5 m aft, reaction off",3.52,0.2544,0.0000,0.0001
-"4 sailor 0.5 m aft, reaction off",3.62,0.2544,0.0000,0.0001
-"4 sailor 0.5 m aft, reaction off",3.72,0.2544,0.0000,0.0001
-"4 sailor 0.5 m aft, reaction off",3.82,0.2544,0.0000,0.0001
-"4 sailor 0.5 m aft, reaction off",3.92,0.2544,0.0000,0.0001
+"4 sailor 0.5 m aft, reaction off",0.32,0.2546,0.0000,0.0001
+"4 sailor 0.5 m aft, reaction off",0.42,0.2546,0.0000,0.0001
+"4 sailor 0.5 m aft, reaction off",0.52,0.2546,0.0000,0.0001
+"4 sailor 0.5 m aft, reaction off",0.62,0.2546,0.0000,0.0001
+"4 sailor 0.5 m aft, reaction off",0.72,0.2546,0.0000,0.0001
+"4 sailor 0.5 m aft, reaction off",0.82,0.2546,0.0000,0.0001
+"4 sailor 0.5 m aft, reaction off",0.92,0.2546,0.0000,0.0001
+"4 sailor 0.5 m aft, reaction off",1.02,0.2546,0.0000,0.0001
+"4 sailor 0.5 m aft, reaction off",1.12,0.2546,0.0000,0.0001
+"4 sailor 0.5 m aft, reaction off",1.22,0.2546,0.0000,0.0002
+"4 sailor 0.5 m aft, reaction off",1.32,0.2547,0.0000,0.0002
+"4 sailor 0.5 m aft, reaction off",1.42,0.2547,0.0000,0.0002
+"4 sailor 0.5 m aft, reaction off",1.52,0.2547,0.0000,0.0002
+"4 sailor 0.5 m aft, reaction off",1.62,0.2547,0.0000,0.0002
+"4 sailor 0.5 m aft, reaction off",1.72,0.2547,0.0000,0.0002
+"4 sailor 0.5 m aft, reaction off",1.82,0.2547,0.0000,0.0002
+"4 sailor 0.5 m aft, reaction off",1.92,0.2547,0.0000,0.0002
+"4 sailor 0.5 m aft, reaction off",2.02,0.2547,0.0000,0.0002
+"4 sailor 0.5 m aft, reaction off",2.12,0.2547,0.0000,0.0002
+"4 sailor 0.5 m aft, reaction off",2.22,0.2547,0.0000,0.0002
+"4 sailor 0.5 m aft, reaction off",2.32,0.2547,0.0000,0.0003
+"4 sailor 0.5 m aft, reaction off",2.42,0.2548,0.0000,0.0003
+"4 sailor 0.5 m aft, reaction off",2.52,0.2548,0.0000,0.0003
+"4 sailor 0.5 m aft, reaction off",2.62,0.2548,0.0000,0.0003
+"4 sailor 0.5 m aft, reaction off",2.72,0.2548,0.0000,0.0003
+"4 sailor 0.5 m aft, reaction off",2.82,0.2548,0.0000,0.0003
+"4 sailor 0.5 m aft, reaction off",2.92,0.2548,0.0000,0.0003
+"4 sailor 0.5 m aft, reaction off",3.02,0.2548,0.0000,0.0003
+"4 sailor 0.5 m aft, reaction off",3.12,0.2548,0.0000,0.0003
+"4 sailor 0.5 m aft, reaction off",3.22,0.2548,0.0000,0.0003
+"4 sailor 0.5 m aft, reaction off",3.32,0.2548,0.0000,0.0004
+"4 sailor 0.5 m aft, reaction off",3.42,0.2549,0.0000,0.0004
+"4 sailor 0.5 m aft, reaction off",3.52,0.2549,0.0000,0.0004
+"4 sailor 0.5 m aft, reaction off",3.62,0.2549,0.0000,0.0004
+"4 sailor 0.5 m aft, reaction off",3.72,0.2549,0.0000,0.0004
+"4 sailor 0.5 m aft, reaction off",3.82,0.2549,0.0000,0.0004
+"4 sailor 0.5 m aft, reaction off",3.92,0.2549,0.0000,0.0004
 "5 sailor 0.5 m aft, reaction on",0.00,0.0000,0.0000,0.0000
-"5 sailor 0.5 m aft, reaction on",0.12,0.2545,0.0006,0.0000
-"5 sailor 0.5 m aft, reaction on",0.22,0.2545,0.0002,0.0000
-"5 sailor 0.5 m aft, reaction on",0.32,0.2545,0.0007,0.0000
-"5 sailor 0.5 m aft, reaction on",0.42,0.2545,0.0003,0.0000
-"5 sailor 0.5 m aft, reaction on",0.52,0.2545,0.0001,0.0000
+"5 sailor 0.5 m aft, reaction on",0.12,0.2545,0.0002,0.0000
+"5 sailor 0.5 m aft, reaction on",0.22,0.2545,0.0001,0.0000
+"5 sailor 0.5 m aft, reaction on",0.32,0.2545,0.0000,0.0000
+"5 sailor 0.5 m aft, reaction on",0.42,0.2545,0.0001,0.0000
+"5 sailor 0.5 m aft, reaction on",0.52,0.2545,0.0000,0.0000
 "5 sailor 0.5 m aft, reaction on",0.62,0.2545,0.0000,0.0000
 "5 sailor 0.5 m aft, reaction on",0.72,0.2545,0.0000,0.0000
 "5 sailor 0.5 m aft, reaction on",0.82,0.2545,0.0000,0.0000
@@ -221,42 +260,43 @@ case,t_s,moved_m,speed_mm_s,origin_moved_m
 "5 sailor 0.5 m aft, reaction on",3.82,0.2545,0.0000,0.0000
 "5 sailor 0.5 m aft, reaction on",3.92,0.2545,0.0000,0.0000
 "6 boom placed at 25 deg",0.00,0.0000,0.0000,0.0000
-"6 boom placed at 25 deg",0.12,0.0000,0.0000,0.0000
-"6 boom placed at 25 deg",0.22,0.0000,0.0000,0.0000
-"6 boom placed at 25 deg",0.32,0.0000,0.0000,0.0000
-"6 boom placed at 25 deg",0.42,0.0000,0.0000,0.0000
-"6 boom placed at 25 deg",0.52,0.0000,0.0000,0.0000
-"6 boom placed at 25 deg",0.62,0.0000,0.0000,0.0000
-"6 boom placed at 25 deg",0.72,0.0000,0.0000,0.0000
-"6 boom placed at 25 deg",0.82,0.0000,0.0000,0.0000
-"6 boom placed at 25 deg",0.92,0.0000,0.0000,0.0000
-"6 boom placed at 25 deg",1.02,0.0000,0.0000,0.0000
-"6 boom placed at 25 deg",1.12,0.0000,0.0000,0.0000
-"6 boom placed at 25 deg",1.22,0.0000,0.0000,0.0000
-"6 boom placed at 25 deg",1.32,0.0000,0.0000,0.0000
-"6 boom placed at 25 deg",1.42,0.0000,0.0000,0.0000
-"6 boom placed at 25 deg",1.52,0.0000,0.0000,0.0000
-"6 boom placed at 25 deg",1.62,0.0000,0.0000,0.0000
-"6 boom placed at 25 deg",1.72,0.0000,0.0000,0.0000
-"6 boom placed at 25 deg",1.82,0.0000,0.0000,0.0000
-"6 boom placed at 25 deg",1.92,0.0000,0.0000,0.0000
-"6 boom placed at 25 deg",2.02,0.0000,0.0000,0.0000
-"6 boom placed at 25 deg",2.12,0.0000,0.0000,0.0000
-"6 boom placed at 25 deg",2.22,0.0000,0.0000,0.0000
-"6 boom placed at 25 deg",2.32,0.0000,0.0000,0.0000
-"6 boom placed at 25 deg",2.42,0.0000,0.0000,0.0000
-"6 boom placed at 25 deg",2.52,0.0000,0.0000,0.0000
-"6 boom placed at 25 deg",2.62,0.0000,0.0000,0.0000
-"6 boom placed at 25 deg",2.72,0.0000,0.0000,0.0000
-"6 boom placed at 25 deg",2.82,0.0000,0.0000,0.0000
-"6 boom placed at 25 deg",2.92,0.0000,0.0000,0.0000
-"6 boom placed at 25 deg",3.02,0.0000,0.0000,0.0000
-"6 boom placed at 25 deg",3.12,0.0000,0.0000,0.0000
-"6 boom placed at 25 deg",3.22,0.0000,0.0000,0.0000
-"6 boom placed at 25 deg",3.32,0.0000,0.0000,0.0000
-"6 boom placed at 25 deg",3.42,0.0000,0.0000,0.0000
-"6 boom placed at 25 deg",3.52,0.0000,0.0000,0.0000
-"6 boom placed at 25 deg",3.62,0.0000,0.0000,0.0000
-"6 boom placed at 25 deg",3.72,0.0000,0.0000,0.0000
-"6 boom placed at 25 deg",3.82,0.0000,0.0000,0.0000
-"6 boom placed at 25 deg",3.92,0.0000,0.0000,0.0000
+"6 boom placed at 25 deg",0.12,0.0001,0.0000,0.0001
+"6 boom placed at 25 deg",0.22,0.0002,0.0000,0.0002
+"6 boom placed at 25 deg",0.32,0.0002,0.0000,0.0002
+"6 boom placed at 25 deg",0.42,0.0003,0.0000,0.0003
+"6 boom placed at 25 deg",0.52,0.0003,0.0000,0.0003
+"6 boom placed at 25 deg",0.62,0.0003,0.0000,0.0003
+"6 boom placed at 25 deg",0.72,0.0003,0.0000,0.0003
+"6 boom placed at 25 deg",0.82,0.0004,0.0000,0.0004
+"6 boom placed at 25 deg",0.92,0.0004,0.0000,0.0004
+"6 boom placed at 25 deg",1.02,0.0004,0.0000,0.0004
+"6 boom placed at 25 deg",1.12,0.0005,0.0000,0.0005
+"6 boom placed at 25 deg",1.22,0.0005,0.0000,0.0005
+"6 boom placed at 25 deg",1.32,0.0005,0.0000,0.0005
+"6 boom placed at 25 deg",1.42,0.0006,0.0000,0.0006
+"6 boom placed at 25 deg",1.52,0.0006,0.0000,0.0006
+"6 boom placed at 25 deg",1.62,0.0007,0.0000,0.0007
+"6 boom placed at 25 deg",1.72,0.0007,0.0000,0.0007
+"6 boom placed at 25 deg",1.82,0.0007,0.0000,0.0007
+"6 boom placed at 25 deg",1.92,0.0008,0.0000,0.0008
+"6 boom placed at 25 deg",2.02,0.0008,0.0000,0.0008
+"6 boom placed at 25 deg",2.12,0.0009,0.0000,0.0009
+"6 boom placed at 25 deg",2.22,0.0009,0.0000,0.0009
+"6 boom placed at 25 deg",2.32,0.0010,0.0000,0.0010
+"6 boom placed at 25 deg",2.42,0.0010,0.0000,0.0010
+"6 boom placed at 25 deg",2.52,0.0011,0.0000,0.0011
+"6 boom placed at 25 deg",2.62,0.0011,0.0000,0.0011
+"6 boom placed at 25 deg",2.72,0.0012,0.0000,0.0012
+"6 boom placed at 25 deg",2.82,0.0013,0.0000,0.0013
+"6 boom placed at 25 deg",2.92,0.0014,0.0000,0.0014
+"6 boom placed at 25 deg",3.02,0.0015,0.0000,0.0015
+"6 boom placed at 25 deg",3.12,0.0015,0.0000,0.0015
+"6 boom placed at 25 deg",3.22,0.0016,0.0000,0.0016
+"6 boom placed at 25 deg",3.32,0.0016,0.0000,0.0016
+"6 boom placed at 25 deg",3.42,0.0017,0.0000,0.0017
+"6 boom placed at 25 deg",3.52,0.0018,0.0000,0.0018
+"6 boom placed at 25 deg",3.62,0.0018,0.0000,0.0018
+"6 boom placed at 25 deg",3.72,0.0019,0.0000,0.0019
+"6 boom placed at 25 deg",3.82,0.0019,0.0000,0.0019
+"6 boom placed at 25 deg",3.92,0.0020,0.0000,0.0020
+"7 hike 0 to 1, reaction on, Windage left on (artefact)",0.00,0.0000,0.0000,0.0000
