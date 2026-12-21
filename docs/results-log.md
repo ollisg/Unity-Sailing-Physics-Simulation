@@ -31,7 +31,12 @@ Boat lifted 300 m, gravity, wind and controls off (`CentreOfMassCheck`; `com_rep
   the mass model), as it should; nothing pushes the boat back after a placement. The first runs read 0 mm because
   `BoomRig.ResetState` clamps the angle to the sheet (`sheetMaxAngle`), which is 0° (sheeted in) when `BoatControls` is
   off, so the boom never left the centreline. The test now lets the sheet out to 40° for that case. No model fault.
-- Not tested: a sailor moving while the boat moves or turns, and the water's forces.
+- **Sailor moving while the boat moves and turns** (3 m/s, all air and water force scripts off; with them on, the 3 m/s apparent wind
+  on the sail alone pushed the boat about 4 N and the case was not a zero-force one): hike ramp with reaction on keeps the centre of
+  mass on its straight line (10.8 mm of 496 mm, 33.7 mm at most); moving and turning 30 °/s the same (18.3 mm of 496 mm);
+  reaction off moves it the full 498 mm. The boat turns 15° (88° with the 30 °/s spin) as the sailor's momentum is given back.
+  Linear momentum only; the angular momentum of a turning boat was not checked separately.
+- Not tested: the water's forces.
 
 ## Tack comparison exit speed: where the speed goes (2026-12-18, headless, diagnostics)
 

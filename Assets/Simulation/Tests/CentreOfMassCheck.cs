@@ -49,9 +49,14 @@ public class CentreOfMassCheck : MonoBehaviour
         public Action<CentreOfMassCheck> change;
         public bool mustStay;                       // nothing moves: the centre of mass must stay
         public Action<CentreOfMassCheck, float> each;   // called every step with the time since the change (a slow movement)
+        public Vector3 v0;                          // the boat is given this velocity (world, m/s) at the change; the centre of mass must then keep it
+        public float yawDegS;                       // and this spin about the vertical (deg/s)
         public bool keepWindage;                    // Windage is switched off unless this is set
         public Type[] off;                          // force scripts switched off for this case (to find what a divergence needs)
     }
+
+    // every script that pushes the boat from air or water: a moving boat meets air in them (the apparent wind of 3 m/s on the sail pushed it about 4 N)
+    static readonly Type[] AllForces = { typeof(BoomRig), typeof(SailCloth), typeof(FoilForces), typeof(HullHydrodynamics), typeof(HullFaceForces), typeof(RigWaterContact), typeof(AddedMass) };
 
     static readonly Case[] Cases =
     {
@@ -69,6 +74,11 @@ public class CentreOfMassCheck : MonoBehaviour
         new Case { name = "hike ramp 0 to 1 over 2 s, reaction off", seconds = 4f, each = (c, t) => c._sailor.hike = Mathf.Clamp01(t / 2f), change = c => { } },
         new Case { name = "hike ramp 0 to 1 over 2 s, reaction on", seconds = 4f, reaction = true, each = (c, t) => c._sailor.hike = Mathf.Clamp01(t / 2f), change = c => { } },
         new Case { name = "sailor aft ramp 0.5 m over 2 s, reaction on", seconds = 4f, reaction = true, each = (c, t) => c._sailor.foreAft = -0.5f * Mathf.Clamp01(t / 2f), change = c => { } },
+        // the boat already moving and turning, nothing pushing it: the centre of mass must keep its straight line ('moved' is then the
+        // distance from that line, 'speed' the change from the start speed)
+        new Case { name = "moving 3 m/s, hike ramp, reaction off", seconds = 4f, off = AllForces, v0 = new Vector3(0f, 0f, 3f), each = (c, t) => c._sailor.hike = Mathf.Clamp01(t / 2f), change = c => { } },
+        new Case { name = "moving 3 m/s, hike ramp, reaction on", seconds = 4f, reaction = true, off = AllForces, v0 = new Vector3(0f, 0f, 3f), each = (c, t) => c._sailor.hike = Mathf.Clamp01(t / 2f), change = c => { } },
+        new Case { name = "moving 3 m/s and turning 30 deg/s, hike ramp, reaction on", seconds = 4f, reaction = true, off = AllForces, v0 = new Vector3(0f, 0f, 3f), yawDegS = 30f, each = (c, t) => c._sailor.hike = Mathf.Clamp01(t / 2f), change = c => { } },
         // Windage anchors the hull's wind force at the water level, 300 m below the lifted boat: a lever that turns a tiny spin
         // into a huge torque. Found 2026-12-21; it is a set-up artefact, so Windage is off in every case but this one.
         new Case { name = "hike 0 to 1, reaction on, Windage left on (artefact)", reaction = true, keepWindage = true, change = c => c._sailor.hike = 1f },
@@ -166,6 +176,8 @@ public class CentreOfMassCheck : MonoBehaviour
 
             Vector3 com0 = _rb.worldCenterOfMass, pos0 = _rb.position, loc0 = _mass.CenterOfMassLocal; Quaternion rot0 = _rb.rotation;
             c.change(this);
+            if (c.v0 != Vector3.zero) _rb.linearVelocity = c.v0;
+            if (c.yawDegS != 0f) _rb.angularVelocity = Vector3.up * (c.yawDegS * Mathf.Deg2Rad);
             float seconds = float.IsNaN(c.seconds) ? caseTime : c.seconds;
             float movedMax = 0f, speedMax = 0f, spinMax = 0f, nextRow = 0f, insideMax = 0f;
             Vector3 moved = Vector3.zero, v = Vector3.zero, origin = Vector3.zero;
@@ -174,7 +186,7 @@ public class CentreOfMassCheck : MonoBehaviour
             {
                 c.each?.Invoke(this, t);
                 yield return new WaitForFixedUpdate();
-                moved = _rb.worldCenterOfMass - com0; v = _rb.linearVelocity; origin = _rb.position - pos0;
+                moved = _rb.worldCenterOfMass - com0 - c.v0 * (t + Time.fixedDeltaTime); v = _rb.linearVelocity - c.v0; origin = _rb.position - pos0;
                 if (c.reaction && t < 0.6f)
                     _steps.AppendLine(string.Join(",", Q($"{i + 1} {c.name}"), N(t, "F2"), N(_mass.SailorReactionForce.magnitude, "G4"), N(_mass.SailorReactionTorque.magnitude, "G4"),
                         N(v.magnitude, "G4"), N(_rb.angularVelocity.magnitude * Mathf.Rad2Deg, "G4"), N((_mass.CenterOfMassLocal - loc0).magnitude, "G4"),
