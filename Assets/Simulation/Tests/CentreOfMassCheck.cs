@@ -60,7 +60,7 @@ public class CentreOfMassCheck : MonoBehaviour
         new Case { name = "hike 0 to 1, reaction on", reaction = true, change = c => c._sailor.hike = 1f },
         new Case { name = "sailor 0.5 m aft, reaction off", change = c => c._sailor.foreAft = -0.5f },
         new Case { name = "sailor 0.5 m aft, reaction on", reaction = true, change = c => c._sailor.foreAft = -0.5f },
-        new Case { name = "boom placed at 25 deg", change = c => c._rig.ResetState(25f * Mathf.Deg2Rad) },
+        new Case { name = "boom placed at 25 deg", change = c => { c._rig.sheetMaxAngle = 40f; c._rig.ResetState(25f * Mathf.Deg2Rad); } },   // ResetState clamps to the sheet, which is in (0°) without BoatControls
         // where does the creep of the rest case come from? (found 2026-12-21: 0.1 to 8.8 mm in 10 s at zero velocity)
         new Case { name = "rest 5 s, BoatMassModel off (centre of mass not rewritten)", seconds = 5f, mustStay = true, off = new[] { typeof(BoatMassModel) }, change = c => { } },
         new Case { name = "rest 5 s, hull force scripts off", seconds = 5f, mustStay = true, off = new[] { typeof(HullHydrodynamics), typeof(HullFaceForces) }, change = c => { } },
@@ -124,7 +124,7 @@ public class CentreOfMassCheck : MonoBehaviour
         Vector3 oG = Physics.gravity; bool oUseG = _rb.useGravity, oKin = _rb.isKinematic, oCtl = _controls != null && _controls.enabled;
         Vector3 oPos = _rb.position, oV = _rb.linearVelocity, oW = _rb.angularVelocity; Quaternion oRot = _rb.rotation;
         float oWindSpeed = _weather.windSpeed, oWindDir = _weather.windDirection;
-        float oHike = _sailor.hike, oFore = _sailor.foreAft, oTheta = _rig.Angle; bool oReaction = _mass.sailorReaction;
+        float oSheet = _rig.sheetMaxAngle, oHike = _sailor.hike, oFore = _sailor.foreAft, oTheta = _rig.Angle; bool oReaction = _mass.sailorReaction;
 
         if (_controls != null) _controls.enabled = false;
         _weather.SetWind(0f, oWindDir);
@@ -134,6 +134,7 @@ public class CentreOfMassCheck : MonoBehaviour
         Hold();
         Vector3 basePos = _rb.position; Quaternion baseRot = _rb.rotation;   // every case starts from here
 
+        Line("   BoomRig is one of the mass model's moving parts: " + (System.Array.IndexOf(_mass.movingParts.ToArray(), (MassSource)_rig) >= 0 ? "yes" : "NO"));
         Line("CENTRE OF MASS CHECK  " + DateTime.Now.ToString("yyyy-MM-dd HH:mm") + "   (diagnostic, nothing is graded)");
         Line($"   boat {_rb.mass:F0} kg held {liftMetres:F0} m above the water, gravity and wind off, controls off, step {Time.fixedDeltaTime:F3} s, " +
              $"Unity {Application.unityVersion}. Each case: {settleTime:F1} s held at rest, then one change, then {caseTime:F0} s watched (the rest case 10 s).");
@@ -141,7 +142,7 @@ public class CentreOfMassCheck : MonoBehaviour
         Line("   the centre of mass moved in the boat's own frame; 'origin' is the boat's transform. Sailor Reaction off is the model's default (the mass just");
         Line("   moves, so the centre of mass jumps by 'inside'); on, the boat is pushed back so that it should stay.");
         _table.AppendLine("case,reaction,inside_m,moved_final_m,moved_max_m,speed_final_mm_s,speed_max_mm_s,origin_moved_m,rotated_deg,spin_max_deg_s");
-        _series.AppendLine("case,t_s,moved_m,speed_mm_s,origin_moved_m");
+        _series.AppendLine("case,t_s,moved_m,speed_mm_s,origin_moved_m,boom_deg");
         _steps.AppendLine("case,t_s,reaction_force_N,reaction_torque_Nm,speed_m_s,spin_deg_s,inside_m,I_x,I_y,I_z,torque_x,torque_y,torque_z,omega_x,omega_y,omega_z,accum_force_N,accum_torque_Nm,added_mass_turning_force_N");
 
         for (int i = 0; i < Cases.Length; i++)
@@ -159,14 +160,14 @@ public class CentreOfMassCheck : MonoBehaviour
             }
             _rb.position = basePos; _rb.rotation = baseRot; transform.SetPositionAndRotation(basePos, baseRot); Physics.SyncTransforms();
             Hold();
-            _rig.ResetState(0f); _sailor.hike = 0f; _sailor.foreAft = 0f;
+            _rig.sheetMaxAngle = oSheet; _rig.ResetState(0f); _sailor.hike = 0f; _sailor.foreAft = 0f;
             for (float t = 0f; t < settleTime; t += Time.fixedDeltaTime) { Hold(); yield return new WaitForFixedUpdate(); }
             Hold();
 
             Vector3 com0 = _rb.worldCenterOfMass, pos0 = _rb.position, loc0 = _mass.CenterOfMassLocal; Quaternion rot0 = _rb.rotation;
             c.change(this);
             float seconds = float.IsNaN(c.seconds) ? caseTime : c.seconds;
-            float movedMax = 0f, speedMax = 0f, spinMax = 0f, nextRow = 0f;
+            float movedMax = 0f, speedMax = 0f, spinMax = 0f, nextRow = 0f, insideMax = 0f;
             Vector3 moved = Vector3.zero, v = Vector3.zero, origin = Vector3.zero;
             bool diverged = false; float divergedAt = float.NaN, xformGap = 0f;
             for (float t = 0f; t < seconds; t += Time.fixedDeltaTime)
@@ -182,6 +183,7 @@ public class CentreOfMassCheck : MonoBehaviour
                         N(_rb.angularVelocity.x, "G4"), N(_rb.angularVelocity.y, "G4"), N(_rb.angularVelocity.z, "G4"),
                         N(_rb.GetAccumulatedForce().magnitude, "G4"), N(_rb.GetAccumulatedTorque().magnitude, "G4"),
                         N(_added != null ? _added.TurningForce.magnitude : float.NaN, "G4")));
+                insideMax = Mathf.Max(insideMax, (_mass.CenterOfMassLocal - loc0).magnitude);
                 xformGap = Mathf.Max(xformGap, (transform.position - _rb.position).magnitude);
                 if (!(moved.magnitude < 100f) || !(v.magnitude < 1000f))   // also catches NaN
                 { diverged = true; divergedAt = t; break; }
@@ -189,7 +191,7 @@ public class CentreOfMassCheck : MonoBehaviour
                 spinMax = Mathf.Max(spinMax, _rb.angularVelocity.magnitude * Mathf.Rad2Deg);
                 if (t >= nextRow)
                 {
-                    _series.AppendLine(string.Join(",", Q($"{i + 1} {c.name}"), N(t, "F2"), N(moved.magnitude), N(v.magnitude * 1000f), N(origin.magnitude)));
+                    _series.AppendLine(string.Join(",", Q($"{i + 1} {c.name}"), N(t, "F2"), N(moved.magnitude), N(v.magnitude * 1000f), N(origin.magnitude), N(_rig.Angle * Mathf.Rad2Deg, "F2")));
                     nextRow += 0.1f;
                 }
             }
@@ -212,7 +214,7 @@ public class CentreOfMassCheck : MonoBehaviour
                 verdict = moved.magnitude < 0.1f * inside ? "the centre of mass stays (momentum kept)"
                     : moved.magnitude > 0.9f * inside ? "the centre of mass jumps by what it moved inside (nothing pushes the boat back)"
                     : "in between";
-            Line($"   {i + 1}. {c.name,-34} inside {inside * 1000f,6:F1} mm   moved {moved.magnitude * 1000f,6:F1} mm (max {movedMax * 1000f:F1})   " +
+            Line($"   {i + 1}. {c.name,-34} inside {inside * 1000f,6:F1} mm (max {insideMax * 1000f:F1}, boom {_rig.Angle * Mathf.Rad2Deg:F1}° at the end)   moved {moved.magnitude * 1000f,6:F1} mm (max {movedMax * 1000f:F1})   " +
                  $"speed {v.magnitude * 1000f,6:F2} mm/s (max {speedMax * 1000f:F2})   origin {origin.magnitude * 1000f,6:F1} mm   " +
                  $"turned {rotated:F2}° (spin max {spinMax:F2}°/s)   → {verdict}");
         }
@@ -222,7 +224,7 @@ public class CentreOfMassCheck : MonoBehaviour
         Physics.gravity = oG; _rb.useGravity = oUseG;
         _mass.sailorReaction = oReaction;
         _weather.SetWind(oWindSpeed, oWindDir);
-        _sailor.hike = oHike; _sailor.foreAft = oFore; _rig.ResetState(oTheta);
+        _rig.sheetMaxAngle = oSheet; _sailor.hike = oHike; _sailor.foreAft = oFore; _rig.ResetState(oTheta);
         _rb.position = oPos; _rb.rotation = oRot; transform.SetPositionAndRotation(oPos, oRot); Physics.SyncTransforms();
         _rb.linearVelocity = oV; _rb.angularVelocity = oW; _rb.isKinematic = oKin;
         if (_controls != null) _controls.enabled = oCtl;
