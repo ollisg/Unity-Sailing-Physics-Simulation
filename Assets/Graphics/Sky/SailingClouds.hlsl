@@ -123,12 +123,16 @@ float3 HorizonClouds(float3 dir, float3 sky)
 // the distance so the clouds don't sparkle at the horizon.
 float3 CloudLayer(float3 origin, float3 dir, float footAngle, float3 sky)
 {
-    // near the horizon the layer gives way to the clouds seen from the side
-    float low = _CloudBank.y > 0.0 ? 0.25 * _CloudBank.x : 0.0, high = _CloudBank.y > 0.0 ? 0.95 * _CloudBank.x : (_CloudMisc.w > 0.0 ? 0.04 : 0.08);
+    // the layer ends above the clouds seen from the side, so the two never overlap: on the way down its clouds shrink,
+    // thin out and fade between these two elevations (sines)
+    bool bank = _CloudBank.y > 0.0;
+    float low = bank ? 1.0 * _CloudBank.x : 0.0, high = bank ? 2.0 * _CloudBank.x : (_CloudMisc.w > 0.0 ? 0.04 : 0.08);
     float2 q; float t, cosI;
     if (dir.y <= low || !CloudHit(origin, dir, q, t, cosI)) return sky;
     float lod = CloudLod(t, cosI, footAngle);
+    half fade = (half)smoothstep(low, high, dir.y);
     float cover = _CloudParams.x, thr = 1.0 - cover;
+    if (bank) thr += (1.0 - fade) * 0.6 * cover;
 
     // how far the ray moves sideways between the base and the top of the tallest heaps; limited to the size of a heap,
     // or three heights would be too few and show as steps
@@ -164,8 +168,7 @@ float3 CloudLayer(float3 origin, float3 dir, float footAngle, float3 sky)
 
     // far clouds fade into the sky colour, and the layer fades out at the horizon
     half aerial = (half)exp(-t / max(_CloudShape.w, 1.0));
-    half fade = (half)smoothstep(low, high, dir.y);
-    float3 result = lerp(sky, col, cloud * fade * aerial);
+    float3 result = lerp(sky, col, cloud * saturate(fade * 2.0h) * aerial);
 
     // silver lining: thin cloud edges light up when you look towards the sun
     if (_CloudMisc.z > 0.0)

@@ -2,6 +2,11 @@
 
 Modelling and benchmark changes, newest first. Repository housekeeping is listed at the end.
 
+## 2026-12-22 Clouds overhead end above the horizon clouds (picture only, no physics change)
+
+- The two overlapped near the horizon. The layer overhead now shrinks, thins out and fades between two and one times Horizon Cloud Height (18° to 9° by default; chosen by eye), so only the clouds seen from the side are left below it.
+- Render time against the version before, 2560x1440 in the Editor outside Play, one run: 0.00 to 0.04 ms faster. Looked at in still pictures outside Play only. No tests repeated.
+
 ## 2026-12-22 More realistic clouds and water (picture only, no physics change)
 
 - **Clouds** (`SailingClouds.hlsl`, `SkyClouds`): heaps with a shaded base and sunlit sides instead of a flat layer, from a 512 px noise with rounded lumps. New settings, chosen by eye: Puff Height 900 m, Edge Crispness 1.8, Self Shadow 0.85.
