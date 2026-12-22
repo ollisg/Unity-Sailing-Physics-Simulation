@@ -92,6 +92,27 @@ Treat the old limits' 82 to 94 % as the figure for what a person would call "clo
 Before this date the suite's "91.9 %" (64/67) was about 50 mesh-against-published-numbers checks, 10 identities and
 consistency checks, and 1 untouched check, averaged together. Old history: `TestResults/suite_history_before_2026-12-17.csv`, `history.csv`.
 
+## Is each reference good enough for its limit? (2026-12-22, ILCA checks; a review, no grading changed)
+
+Of the 108 derivative checks 18 compare with something weak, doubled or not a measurement, and 12 of the 19 misses are among them. Made after the results were seen.
+
+| Check | Problem | Miss now? | Proposed |
+| --- | --- | --- | --- |
+| Race upwind VMG, 6, 10, 15 kn (Pan and Sun) | The fleet's average includes 14 to 18 tacks, shifts and waves, the sim's leg none, so the sim should be **above** it; 5 % both ways fails it for that. The wind is a band (below 8, 8 to 12, above 12 kn), its middle chosen here. Spread 12 to 16 % | 2 of 3 | Show only |
+| Hull growth 150 to 170 L (3 checks) and wetted area change with trim (3) | A small difference of two large numbers: 5 % of the length's growth is 2.4 mm on a 3.8 m waterline. The same lengths and areas are graded directly and are within 0.3 to 3 % | 5 of 6 | Show only |
+| Prismatic coefficient Cp | The reference is rebuilt from Cm (`BuoyancyTest`), so Cp and Cm are one miss counted twice with opposite signs (+8 %, −9 %) | yes | Keep Cm |
+| Sail at 90° apparent: lift and drive | At 90° lift **is** drive: one number twice | yes | Keep one |
+| Taylor's restoring moment | "About 200 N·m", conditions not stated; already half weight | yes | Show only |
+| 12 kn, 90° (Binns) | One curve read from a figure, waves present, wind instrument, height and spread not given; half a knot of wind is half a knot of speed there | yes | Show, or a wider limit |
+| Tack: exit / entry speed (Semb) | One sailor, 12 tacks, 0.81 to 1.13, sd 13 %; the 5 % limit is 1.4 standard errors of the mean. An elite sailor's roll and sheet pumping are in it. The sim's 0.85 is 0.6 sd from the mean | yes | Limit from the scatter |
+| Tack: weather helm (Semb) | Sensor zero uncertain, standard error about 1.1° against a 1° limit | no | Limit from the scatter |
+| 9 and 12 kn at 150°, 15 kn at 179° (Day) | A calculation, not a measurement, sharing the tank and sail data with the sim. Binns measured 28 to 35 % more downwind (surfing). It checks the assembly in flat water. So 15 kn downwind, though untouched, is **not** validation against nature | none | Keep, say what it is |
+
+**Misses that stand** (7): 12 kn upwind against both Day and Binns (5.25 and 5.31 kn: a calculation and a measurement agree within about 1 %, the sim is 6 to 7 % under), the tow's trim (1.05°, tank),
+time back to 80 % (8.48 s against 7.59, 4.7 standard errors, though inside the 6.5 to 8.7 s range), Cm, and the sail at 90° and 120° (ORC's general mainsail table, not an ILCA measurement).
+**Solid references:** the tank tow, the hull form at each displacement and trim, the ILCA 7 wind tunnel; all of them tuned to. So the best data test the fit, and nothing strong and untouched is left for the ILCA.
+Semb's entry speed, mean speed and Clark's settling time are usable but wide: one sailor each.
+
 ## On-water checks: limits fixed 2026-12-17, before the first run
 
 Written before the checks were coded or run. Three datasets, all derivative. All three notes are **iterated against**
