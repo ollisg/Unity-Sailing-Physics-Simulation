@@ -2,6 +2,10 @@
 
 Modelling and benchmark changes, newest first. Repository housekeeping is listed at the end.
 
+## 2026-12-22 Speed test: any wind and course for a diagnostic run (no physics change)
+
+- `-speedopt w=N,a=M` made only the listed legs; now any wind and course is sailed. The graded run is identical. Used for the beam reach against wind (`docs/results-log.md`): the sail is on its table and stays as it is.
+
 ## 2026-12-22 ILCA hull table: upright drag moved to meet the tank's total
 
 - `ILCA7_hull_cfd.csv` (and `tools/openfoam/make_ilca_table.py`, `GAP`): −0.2, −1.0, −2.0, −1.9, +2.3, +7.2, +9.5, +11.8 N at 2 to 9 kn (3 and 8 kn interpolated). The table held the tank's residuary for 160 kg in

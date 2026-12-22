@@ -8,7 +8,7 @@ Moved from `CLAUDE.md` 2026-12-08. Shortened 2026-12-18 from 50 items to 22 (see
 
 From a literature search, read against the docs, not run against the code. Detail is in the Speed items.
 
-1. **Reaching drive (Speed 2)**: take the mean of the two ORC "low lift" tables as the benchmark lift. They differ only at
+1. **Reaching drive (Speed 2)** (looked at 2026-12-22: the tables differ by 0.55 kn on the 12 kn reach, 8.05 to 8.60, and the sim is inside; the midpoint would make it faster): take the mean of the two ORC "low lift" tables as the benchmark lift. They differ only at
    60 to 150° (2013 and 2015 = Day's table; 2023 is higher): CL at 60, 90, 120, 150° is 1.239, 1.125, 0.838, 0.296 (2013),
    1.353, 1.267, 0.931, 0.388 (2023), mean 1.296, 1.196, 0.885, 0.342; drag is the same in both. A midpoint, not a
    measurement: also run the speed legs with each table alone and report the spread as uncertainty. ORC's CL is the
@@ -28,7 +28,7 @@ From a literature search, read against the docs, not run against the code. Detai
 
 **Speed**
 1. 12 kn upwind too slow (−7 %)
-2. Sail too strong reaching (+10 %)
+2. Beam reach too steep in wind (−9 % at 9 kn, +10 % at 12 kn)
 3. Hull runs away above 9 kn
 4. No surfing or pumping
 
@@ -73,7 +73,9 @@ Wind drag (hull, mast, sailor) is a third to half of upwind drive but follows Da
 1. **12 kn upwind** (−7 % Day, −8 % Binns). Tank hull closes a third; waves, a 10–12° heel limit and scaling the plate
    force do not (2026-12-17). Gap ≈ the chain's uncertainty. Left: General hull's hump drag (+11–16 % over tank
    upwind, 2026-12-10) and the chosen 8° heel limit.
-2. **Reaching drive**: 12 kn at 90° makes 8.37 kn vs Binns 7.36 (+14 %) fully powered (54° apparent, full hike, 2° heel);
+2. **Beam reach, state 2026-12-22** (`results-log.md`): the sail sits on its ORC table at the leg's operating point, and the sim is about 9 % slow at 9 kn of wind but 10 % fast at 12 kn, so it is not simply too
+   strong. Half a knot of wind is half a knot of boat speed there (the hull's hump), more than the reference can resolve. Left: gusts smearing the hump (free sail has gusts, the tests none), and whether 9 kn 90°
+   should be graded beside 12 kn. Earlier work, from before that and the hull table change: 12 kn at 90° makes 8.37 kn vs Binns 7.36 (+14 %) fully powered (54° apparent, full hike, 2° heel);
    race fleets at 12 ± 1 kn on 80–100° legs average 7.54 (top ten 8.07), so +11 % over the median. Ruled out: hiking
    moment, sail area, flatter boat, sailor aft, waves, Tank model, heel limit. The same +5 to +17 % is left at 18–20 kn
    once the hull is fixed (item 3). Suspect: the wing's drive at 50–80° apparent, fitted to ORC's 2013 "low lift" table

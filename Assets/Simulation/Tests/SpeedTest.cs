@@ -296,7 +296,10 @@ public class SpeedTest : MonoBehaviour
         // docs/research/sail-reaching-data-search-2026-12-19.md). Nothing is graded when a leg is picked.
         float optW = OptValue(speedOpt, "w"), optA = OptValue(speedOpt, "a"), optFlat = OptValue(speedOpt, "flat");
         if (!float.IsNaN(optW) && !float.IsNaN(optA))
+        {
             legs = System.Array.FindAll(legs, l => Mathf.Approximately(l.wind, optW) && Mathf.Approximately(l.twa, optA));
+            if (legs.Length == 0) legs = new[] { new Leg { wind = optW, twa = optA, newWind = true } };   // any other wind and course (2026-12-22)
+        }
         //   heel=N: the test sailor's heel limit in degrees (default 8, at least 1); plate=K: the sail's separated-flow plate force times K (default 1)
         float optHeel = OptValue(speedOpt, "heel"), optPlate = OptValue(speedOpt, "plate");
         if (!float.IsNaN(optHeel)) heelLimit = Mathf.Max(1f, optHeel);   // at 0° the boat never heels below the limit, so the depowering never winds back

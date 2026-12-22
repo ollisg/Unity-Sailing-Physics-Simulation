@@ -5,6 +5,36 @@ headings). How each test works is in [`test-suite.md`](test-suite.md); the curre
 changes are in [`../CHANGELOG.md`](../CHANGELOG.md). Newest entries are not always last: each section keeps the order
 it had. File names are the ones of the time (outputs were in `BuoyancyTests/` until 2026-12-08, now `TestResults/`).
 
+## The sail on the 12 kn beam reach: on its table; the speed is very steep in the wind (2026-12-22, headless; no model change)
+
+**The sail is where it was fitted.** At the leg's operating point (54.8° apparent, 7.45 m/s, sheet 25°, attack 30°) the drive coefficient is 0.93. The ORC tables there, with the wing's induced drag and
+interpolated between 28 and 60°: 0.90 (2013, the one fitted to), 0.93 (midpoint), 0.97 (2023). To sail Binns's 7.36 kn it would have to be about 9 % weaker, below both tables.
+
+**What each suspect is worth** (a force balance offline, calibrated on the sim's own flat sweep, which it repeats within 0.03 kn; not sim runs):
+
+| Changed | 12 kn, 90° |
+| --- | --- |
+| nothing | 8.12 kn |
+| ORC 2013 / midpoint / 2023 table read directly | 8.05 / 8.33 / 8.60 |
+| aspect ratio 3.7 (luff² / area, no end plate) instead of 4.5, induced drag only / lift slope too | 8.01 / 7.93 |
+| 10 N more drag anywhere | 7.81 |
+
+**The wind matters far more.** Sim runs at 90°, flat water (`archive/speed_beam_reach_wind_sweep_2026-12-22.csv`):
+
+| Wind kn | 9 | 10.5 | 11 | 11.5 | 12 | 13 |
+| --- | --- | --- | --- | --- | --- | --- |
+| Sim kn | 5.78 | 6.63 | 7.06 | 7.61 | 8.12 | 8.86 |
+| Binns kn | 6.36 to 6.41 | | | | 7.36 | |
+
+- Half a knot of wind is half a knot of boat speed at 11 to 12 kn: the hull is climbing over its hump, where the tank's drag area falls with speed. Binns's 7.36 kn is the sim's speed in about 11.3 kn of wind,
+  and his wind's instrument, height and spread are not given. The 12 kn check cannot tell a good sail from a poor one within 5 %.
+- **At 9 kn the sim is about 9 % too slow, at 12 kn 10 % too fast.** A weaker sail would mend one and worsen the other, so it is not one wrong sail coefficient: the sim's speed rises 2.3 kn from 9 to
+  12 kn of wind, Binns's 1.0. The 9 kn reading was digitised with the 12 kn one and has not been compared with the sim before.
+- Against the race fleets (12 ± 1 kn, median course 94°, 7.54 kn, top ten 8.07) the sim at 94° makes 7.93: +5 % over the median, below the top ten.
+- In waves the 12 kn leg makes 8.04 kn. Hypothesis, not tested: gusts and lulls smear the hump in real averages; steady wind in the sim does not.
+
+Conclusion: leave the sail as it is. `-speedopt w=N,a=M` now sails any wind and course. The graded run is unchanged by that.
+
 ## Why the ILCA tows light at 6 to 9 kn, and what it does to the reach (2026-12-22, headless; the trial table adopted the same day)
 
 The hull table's upright drag is the tank's residuary resistance (total less friction), yet the tow comes out 2 to 5 % light (and 6 % heavy at 4 kn). Three parts, in N against the tank at the boat's
