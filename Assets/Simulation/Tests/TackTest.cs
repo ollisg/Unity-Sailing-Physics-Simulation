@@ -42,6 +42,8 @@ using static SimFormat;
 /// assumption fixed before the first run (2026-12-22): rudder 42° (Semb's measured mean, not chosen to meet the video's times),
 /// bow 40° off the wind, 80 kg sailor, wind 16 kn (a news report's figure for the whole race), waves 0.25 m high and 5 m long
 /// (about 3 km of fetch), coming from 25° to the right of the wind (read from the picture, ± 10°). Five wave seeds show the scatter.
+/// Each sea is sailed twice: by the test sailor, and with the sailor's crossing copied from the video (VideoHike, author's choice 2026-12-22).
+/// The crossing is an input to the boat, not its motion; copied, it is no longer a result, so only the sail and the heading are compared.
 /// Output: tack_video_report.txt, tack_video.csv, tack_video_series.csv, tack_video_compare.csv.
 /// </summary>
 [DisallowMultipleComponent]
@@ -57,6 +59,7 @@ public class TackTest : MonoBehaviour
         public float extraSettle;   // in waves: a different moment gives different waves
         public float wind;          // knots; 0 = the test's wind (the Clark case: 12.5)
         public int seed;            // the sea's seed in the video cases; 0 = the scene's
+        public bool copied;         // video cases: the sailor crosses when Slingsby does, instead of the test sailor's roll tack
     }
 
     [Tooltip("Wind at 10 m (knots).")]
@@ -170,7 +173,26 @@ public class TackTest : MonoBehaviour
         new Case { rudder = PaperRudder, trimSheet = true, waves = true, seed = 2 },
         new Case { rudder = PaperRudder, trimSheet = true, waves = true, seed = 3 },
         new Case { rudder = PaperRudder, trimSheet = true, waves = true, seed = 4 },
+        new Case { rudder = PaperRudder, trimSheet = true, waves = true, copied = true },
+        new Case { rudder = PaperRudder, trimSheet = true, waves = true, seed = 1, copied = true },
+        new Case { rudder = PaperRudder, trimSheet = true, waves = true, seed = 2, copied = true },
+        new Case { rudder = PaperRudder, trimSheet = true, waves = true, seed = 3, copied = true },
+        new Case { rudder = PaperRudder, trimSheet = true, waves = true, seed = 4, copied = true },
     };
+    const int VideoSeeds = 5;
+
+    // Slingsby's crossing by eye from stills every 0.2 to 0.3 s, enlarged (2026-12-22, before the first run with it): seconds from the turn
+    // that can be seen; -1 = hiked out on the old side, 0 = in the middle, 1 = hiked out on the new side. Times ± 0.2 s, sizes ± 0.2.
+    // Up to 0.5 s the sail hides him: hiked out is assumed. After the last point the test sailor's balance takes over.
+    static readonly Vector2[] VideoHike = { new Vector2(0.5f, -1f), new Vector2(0.8f, -0.4f), new Vector2(1.2f, 0f), new Vector2(1.5f, 0.1f), new Vector2(1.7f, 0.25f),
+                                            new Vector2(2.1f, 0.45f), new Vector2(2.5f, 0.6f), new Vector2(2.7f, 0.8f), new Vector2(3.1f, 1f) };
+    static float VideoHikeAt(float t)
+    {
+        if (t <= VideoHike[0].x) return VideoHike[0].y;
+        for (int i = 1; i < VideoHike.Length; i++)
+            if (t <= VideoHike[i].x) return Mathf.Lerp(VideoHike[i - 1].y, VideoHike[i].y, (t - VideoHike[i - 1].x) / (VideoHike[i].x - VideoHike[i - 1].x));
+        return VideoHike[VideoHike.Length - 1].y;
+    }
 
     /// <summary>The number after key= in a comma-separated option string, or NaN.</summary>
     static float OptValue(string opts, string key)
@@ -206,7 +228,9 @@ public class TackTest : MonoBehaviour
                                             new Vector2(1.7f, 52f), new Vector2(2.1f, 57f), new Vector2(3.3f, 71f) };
     struct Seen { public float t, twa, heel, hike, boom, picture; }          // one step of a video case
     readonly StringBuilder _compare = new StringBuilder();
-    readonly float[][] _videoTimes = { new float[8], new float[8], new float[8], new float[8], new float[8] };
+    readonly float[][] _videoTimes = System.Array.ConvertAll(VideoCases, _ => new float[8]);
+    // the video's times, and the limits agreed 2026-12-22: within 0.4 s (the reading's own error) good, within twice that fair
+    const float VideoSail = 1.2f, VideoSailor = 2.2f, VideoHeading = 3.3f, VideoLimit = 0.4f;
     TackVideoView _view; GameObject _videoWeather; GerstnerWaveController _videoSea;
     WeatherController _oldSeaWeather; float _oldWaveLength, _oldWaveHeight; int _oldSeed;
     float _gradeSum; int _gradeN, _within;
@@ -387,7 +411,7 @@ public class TackTest : MonoBehaviour
             Case c = Active[index];
             if (c.waves != waves) continue;
             int id = index + 1;
-            string name = $"{id}: rudder {c.rudder:F0}°, sheet {(c.trimSheet ? "trimmed" : "held")}{(c.weightLeft ? ", weight left out" : "")}{(c.extraSettle > 0f ? ", other waves" : "")}{(video ? $", wave seed {(c.seed != 0 ? c.seed.ToString(Inv) : "the scene's")}" : "")}";
+            string name = $"{id}: rudder {c.rudder:F0}°, sheet {(c.trimSheet ? "trimmed" : "held")}{(c.weightLeft ? ", weight left out" : "")}{(c.extraSettle > 0f ? ", other waves" : "")}{(video ? $", wave seed {(c.seed != 0 ? c.seed.ToString(Inv) : "the scene's")}, {(c.copied ? "crossing copied from the video" : "test sailor")}" : "")}";
             Stage = $"case {id}/{Active.Length}: rudder {c.rudder:F0}°{(waves ? " in waves" : "")}, settling";
 
             // the same layout whatever heading the boat has: the wind comes from the close-hauled angle to starboard of where it points now
@@ -424,6 +448,7 @@ public class TackTest : MonoBehaviour
             float speedStart = float.NaN, speedAcross = float.NaN, lowest = float.MaxValue, speedAfter = float.NaN;
             float maxHeel = 0f, maxHeelUp = 0f, peakYaw = 0f, furthest = -CloseHauled, oldSide = 1f, heldSheet = 0f, oldHike = 0f;
             float tDown = float.NaN;
+            float twaTurn = 0f, tSeen = float.NaN; bool copying = c.copied;       // the video's clock starts when the bow has visibly turned
             bool downToWindward = false;
             var attack = new Mean(); var mRudder = new Mean(); var mBoard = new Mean(); var mSail = new Mean();
             double iHull = 0, iRudder = 0, iBoard = 0, iSail = 0;
@@ -454,10 +479,10 @@ public class TackTest : MonoBehaviour
                     if (_view != null)
                     {
                         _view.time = vt;
-                        if (index == 0 && still < VideoStills.Length && vt >= VideoStills[still])      // the first case only: the same moments as the video's stills
+                        if ((index == 0 || index == VideoSeeds) && still < VideoStills.Length && vt >= VideoStills[still])      // the first case only: the same moments as the video's stills
                         {
                             string folder = Path.Combine(ProjectPaths.Root, "Logs", "tack_video"); Directory.CreateDirectory(folder);
-                            _view.SaveNext(Path.Combine(folder, $"sim_{still:00}_{VideoStills[still].ToString("+0.0;-0.0", Inv)}s.png")); still++;
+                            _view.SaveNext(Path.Combine(folder, $"{(c.copied ? "copied" : "auto")}_{still:00}_{VideoStills[still].ToString("+0.0;-0.0", Inv)}s.png")); still++;
                         }
                     }
                 }
@@ -471,7 +496,7 @@ public class TackTest : MonoBehaviour
 
                 if (!turning && t >= start)
                 {
-                    turning = windowOpen = true; tTurn = t; speedStart = kn;
+                    turning = windowOpen = true; tTurn = t; speedStart = kn; twaTurn = twa;
                     oldHike = _sailor.hike; oldSide = oldHike >= 0f ? 1f : -1f; heldSheet = _rig.sheetMaxAngle;
                     Stage = $"case {id}/{Active.Length}: rudder {c.rudder:F0}°{(waves ? " in waves" : "")}, tacking";
                 }
@@ -581,6 +606,15 @@ public class TackTest : MonoBehaviour
                     _rig.sheetMaxAngle = Mathf.MoveTowards(_rig.sheetMaxAngle, sheetWant, 30f * dt);
                 }
 
+                if (turning && copying)
+                {
+                    if (float.IsNaN(tSeen) && twa - twaTurn > VideoTurnStart) tSeen = t;
+                    float tv = float.IsNaN(tSeen) ? -1f : t - tSeen;
+                    // SailorPose shows a moving hike about Hike Damp late, so it is asked for that much ahead: what is shown follows the video
+                    _sailor.hike = -oldSide * VideoHikeAt(tv + _sailor.hikeDamp);
+                    if (tv >= VideoHike[VideoHike.Length - 1].x) { copying = false; sailor.HikeSum = _sailor.hike; }
+                }
+
                 if (step++ % 5 == 0 && t >= start - 1f)
                     _series.AppendLine(string.Join(",", id.ToString(Inv), F(t - start), F(twa, "F1"), F(kn), F(u / Knot), F(yaw, "F1"), F(_foils.rudderAngle, "F1"),
                                                    F(_rudder.angleOfAttackDeg, "F1"), F(heel, "F1"), F(_sailor.hike), F(_rig.sheetMaxAngle, "F1"),
@@ -650,7 +684,7 @@ public class TackTest : MonoBehaviour
             up = Mathf.Max(up, s.heel); down = Mathf.Min(down, s.heel);
         }
         float[] r = _videoTimes[index];
-        r[0] = tTurnSeen; r[1] = tBoom - tTurnSeen; r[2] = tSailor - tTurnSeen; r[3] = tSteady - tTurnSeen; r[4] = fin - twa0; r[5] = up; r[6] = down; r[7] = 0f;
+        r[0] = tTurnSeen; r[1] = tBoom - tTurnSeen; r[2] = tSailor - tTurnSeen; r[3] = tSteady - tTurnSeen; r[4] = fin - twa0; r[5] = up; r[6] = down;
         Line($"      bow has turned {VideoTurnStart:F0}° {D(tTurnSeen, "F2")} s after the rudder moves (the video's 0 is the turn that can be seen, so the times below count from here):");
         Line($"      sail changes side {D(r[1], "F2")} s, sailor on the new side {D(r[2], "F2")} s, heading steady (last more than ±{VideoSteady:F0}° off) {D(r[3], "F2")} s;  bow turned {D(r[4], "F0")}°;  heel {down:F0}° (to windward) to {up:F0}° (to leeward)");
         var line = new StringBuilder("      hull's angle in the picture, sim / video:");
@@ -661,6 +695,7 @@ public class TackTest : MonoBehaviour
             foreach (var s in seen) if (s.t <= v.x + (v.x > 0f ? tTurnSeen : 0f)) a = s.picture;
             line.Append($"  {v.x.ToString("+0.0;-0.0", Inv)} s {D(a, "F0")}/{v.y:F0}°"); sq += (a - v.y) * (a - v.y); m++;
         }
+        r[7] = (float)System.Math.Sqrt(sq / m);
         Line(line.Append($"   (rms difference {System.Math.Sqrt(sq / m):F0}°)").ToString());
         int k = 0;
         foreach (var s in seen)
@@ -670,17 +705,34 @@ public class TackTest : MonoBehaviour
     void VideoSummary()
     {
         Line("");
-        Line("AGAINST THE VIDEO  (seconds from the turn that can be seen; the video by eye from stills, ± 0.4 s; differences are reported, nothing was tuned to them)");
-        void Row(string name, int i, string film)
+        Line("AGAINST THE VIDEO  (seconds from the turn that can be seen; the video by eye from stills, ± 0.4 s, the sailor's crossing ± 0.2 s; nothing was tuned to them)");
+        Line($"   share: 100 % on the video's time, 75 % at {VideoLimit:F1} s off (good), 50 % at {2f * VideoLimit:F1} s (fair), 0 % at {4f * VideoLimit:F1} s; the mean over the wave seeds. Shown, not in the suite's grades.");
+        for (int group = 0; group < 2; group++)
         {
-            float lo = float.MaxValue, hi = float.MinValue; int missing = 0;
-            foreach (var r in _videoTimes) if (float.IsNaN(r[i])) missing++; else { lo = Mathf.Min(lo, r[i]); hi = Mathf.Max(hi, r[i]); }
-            Line($"   {name,-34} video {film,-12} sim {D(_videoTimes[0][i], "F2")} (first case), {(missing < 5 ? $"{lo:F2} to {hi:F2}" : "never")} over five wave seeds{(missing > 0 && missing < 5 ? $", {missing} never" : "")}");
+            bool copied = group == 1;
+            Line(copied ? "   crossing copied from the video (the sailor's row is an input, not compared):" : "   test sailor:");
+            float sum = 0f; int rows = 0;
+            void Row(string name, int i, float film, bool compared)
+            {
+                float lo = float.MaxValue, hi = float.MinValue, mean = 0f, share = 0f; int n = 0;
+                for (int k = 0; k < VideoSeeds; k++)
+                {
+                    float v = _videoTimes[group * VideoSeeds + k][i];
+                    share += TestGrade.FromError(v - film, VideoLimit);           // never = 0
+                    if (float.IsNaN(v)) continue;
+                    n++; mean += v; lo = Mathf.Min(lo, v); hi = Mathf.Max(hi, v);
+                }
+                share /= VideoSeeds; if (compared) { sum += share; rows++; }
+                Line($"      {name,-32} video {film:F1}   sim mean {(n > 0 ? D(mean / n, "F2") : "-")} ({(n > 0 ? $"{lo:F2} to {hi:F2}" : "never")}{(n < VideoSeeds ? $", {VideoSeeds - n} never" : "")})   {(compared ? TestGrade.Percent(share) : "input")}");
+            }
+            Row("sail changes side", 1, VideoSail, true);
+            Row("sailor half hiked, new side", 2, VideoSailor, !copied);
+            Row("heading steady", 3, VideoHeading, true);
+            float rms = 0f, up = 0f, down = 0f;
+            for (int k = 0; k < VideoSeeds; k++) { var r = _videoTimes[group * VideoSeeds + k]; rms += r[7] / VideoSeeds; up += r[5] / VideoSeeds; down += r[6] / VideoSeeds; }
+            Line($"      hull's angle in the picture: rms difference {rms:F1}° (mean);  largest heel, mean: {down:F0}° to windward, {up:F0}° to leeward");
+            Line($"      mean of the {rows} compared: {TestGrade.Percent(sum / rows)}");
         }
-        Row("sail changes side", 1, "1.0 (1.2*)");
-        Row("sailor on the new side", 2, "2.7");
-        Row("heading steady", 3, "3.3");
-        Line("   * 1.2 ± 0.2 read again from stills every 0.2 s, before the first run.");
     }
 
     // The study's measures, taken the same way: a 10 s window centred on head to wind; entry from its first 2 s (course 1 s),

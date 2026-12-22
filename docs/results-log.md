@@ -26,6 +26,25 @@ only the picture's look was changed between the runs (three full runs; the last 
 - Waves: the visible 1 to 4 m waves come from about 25° right of the wind (± 10°; which way along that line is assumed). Height 0.25 m and length 5 m are what 16 kn gives over about 3 km of fetch, not measured. The scene's
   open-sea setting would give 1.4 m and 56 m.
 
+### The same tack with the sailor's crossing copied from the video (2026-12-22, visible Editor, ungraded)
+
+Slingsby's place in the boat was read from enlarged stills every 0.2 to 0.4 s before the run (`TackTest.VideoHike`, ± 0.2 s): in the middle at 1.2 s, half hiked on the new side at 2.2, hiked out at 3.1. Before 0.5 s the sail hides him; hiked out is
+assumed. The sim's sailor follows that until 3.1 s, then balances by itself. Rudder, sheet and seas as before; one run, both sailors in it. Share: 75 % at 0.4 s off, 0 % at 1.6 s, mean over the seeds.
+
+| Five wave seeds | Video | Test sailor | Crossing copied |
+| --- | --- | --- | --- |
+| Sail changes side | 1.2 s | 1.31 s (1.22 to 1.46), 93 % | 1.14 s (1.06 to 1.22), 96 % |
+| Heading steady | 3.3 s | 2.84 s (1.88 to 4.30), 26 % | **3.46 s (3.18 to 3.74), 87 %** |
+| Sailor half hiked, new side | 2.2 s | 1.72 s, 70 % | 2.26 s, an input |
+| Largest heel, windward / leeward | not measured | 11 / 28° | 2 / 11° |
+| Hull's angle in the picture, rms off | | 8.0° | 6.6° |
+
+- **The crossing explains most of the heading's scatter.** The test sailor stays out until head to wind, then throws the weight across, which rolls the boat 28° to leeward and swings the bow about. Coming in earlier and going out slowly keeps it at 11°.
+- **It does not explain the fast turn.** At 1.7 s the hull is still 10 to 13° ahead of the video in the picture. The rudder (42°, held) is the first suspect; the video does not show it.
+- One tack, read by eye, with the rudder, bow angle, waves and weight assumed: this says the timing is consistent, not that the physics is validated. The test sailor was not changed: other tests are fitted to it.
+- **Corrects the entry above:** 2.7 s there is when Slingsby hikes out, while the sim's time was for half a hike. Like for like (2.2 s) the test sailor is about 0.5 s early, not 1.
+- The visible Editor does not repeat: the first sea's heading time with the test sailor was 2.60 s in one run and 1.90 in the next.
+
 ## 12 kn upwind: the test sailor weaves (2026-12-22, headless; fixed the same day, end of this section)
 
 The sim made 4.94 kn against Day's 5.25 and Binns's 5.31. The leg was never steady: the boat **swings between 37 and 54° off the wind and −1 and 17° of heel every 13 s or so**, for as long as it is run. The averages (45°, 8°) look right,

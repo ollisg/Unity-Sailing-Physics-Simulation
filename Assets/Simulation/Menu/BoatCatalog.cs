@@ -43,7 +43,7 @@ public static class BoatCatalog
             case BoatTest.Speed: return Suite("Speed", "Sailed by the test sailor against the ILCA speed figures", "5 min", true, TestCategory.Speed);
             case BoatTest.TackComparison: return Suite("Tack comparison", "Tacks against a measured ILCA 7 study", "2 min", true, TestCategory.TackPaper);
             case BoatTest.Tack: return Suite("Tack", "Tacks in flat water and waves", "5 min", false, TestCategory.Tack);
-            case BoatTest.TackVideo: return Suite("Video tack", "Slingsby's tack in the London 2012 medal race, seen from the helicopter's angle", "4 min", false, TestCategory.TackVideo);
+            case BoatTest.TackVideo: return Suite("Video tack", "Slingsby's tack in the London 2012 medal race, seen from the helicopter's angle", "6 min", false, TestCategory.TackVideo);
             case BoatTest.SpeedVariants: return Suite("Speed variants", "Speed legs with one thing changed at a time", "12 min", false, TestCategory.SpeedVariants);
             case BoatTest.BothBuoyancyModes: return Suite("Both buoyancy modes", "Hydrostatics with columns and with plane", "2.5 min", false, TestCategory.BuoyancyModes);
             case BoatTest.YachtSpeed:

@@ -2,6 +2,13 @@
 
 Modelling and benchmark changes, newest first. Repository housekeeping is listed at the end.
 
+## 2026-12-22 Video tack: the sailor's crossing copied from the video (no physics change)
+
+- The video tack sails each of its five seas twice: with the test sailor, and with the sailor crossing when Slingsby does (`TackTest.VideoHike`, read by eye from stills, ± 0.2 s; author's choice). Only the hike command follows the video, never the boat.
+  Copied, the crossing is an input and is no longer compared. The report also shows a share against limits agreed the same day (0.4 s good, 0.8 s fair); not in the suite's grades.
+- Test sailor → copied: heading steady 2.84 → 3.46 s (video 3.3; 1.88 to 4.30 → 3.18 to 3.74 over the seeds), sail changes side 1.31 → 1.14 s (video 1.2), largest leeward heel 28 → 11°. Same two rows: 59.5 → 91.4 %. The bow still turns too fast halfway round.
+- Test sailor's row: the video's half-hiked time read again as 2.2 s; the 2.7 s used before is when he hikes out, so the gap is 0.5 s, not 1. Other tests not repeated: the change acts only in the copied cases.
+
 ## 2026-12-22 A filmed tack, London 2012 (new ungraded test, no physics change)
 
 - Flag 10, `Tools > Boat > Tests > Run Video Tack`, or the start menu: `TackTest.video` with the helicopter's camera angle (`TackVideoView`). The waves have their own size and direction there. Only the sailor is driven.
