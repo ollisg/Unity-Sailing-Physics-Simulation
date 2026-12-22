@@ -25,6 +25,20 @@ foam and hull displacement); the script in [references/TempWakeProbe.cs](referen
 5. Finish: stop Play, delete the script, the `Editor` folder and both `.meta` files, Refresh. It compiles into
    `Sailing.Simulation`, so a player build would fail with it there.
 
+## Without the open Editor: a copy of the project (worked 2026-12-22, Nagu's trees)
+
+The author's Editor stays free, and nothing in the working tree changes.
+
+1. `cp -Rc` (instant on APFS) `Assets Library Packages ProjectSettings ReferenceData TestResults` to a scratch folder. Edit there.
+2. A temporary script in the copy's `Simulation/Menu/` that starts on a command line word, opens the menu's entry, sets the camera and saves pictures.
+   With `-batchmode` the camera must be given a `targetTexture` and `Render()` called in a late `LateUpdate`.
+3. Run it both ways: in the Editor (`Unity -batchmode -projectPath <copy> -executeMethod ...` that calls `EditorApplication.EnterPlaymode()`, no `-quit`)
+   and in a built player (take the switched-off SSAO out of the copy's `PC_Renderer.asset`, or it draws nothing). For frame times run the player with a window, alone.
+4. Remove the script, restore the copy's settings, build the headless player there and run the tests; then copy the sources and their `.meta` files back.
+
+- The two differ: `Graphics.Render...` with `RenderParams.camera` set drew in the player and **nothing in the Editor**. Leave it unset, and look at both.
+- In the player the marks are magenta and there is no spray (shaders not in the build); in the Editor they are right.
+
 ## Pitfalls met
 
 - Foam laid at the waterline is **hidden from above**: a dinghy flares out above it, so the deck covers the first

@@ -2,6 +2,15 @@
 
 Modelling and benchmark changes, newest first. Repository housekeeping is listed at the end.
 
+## 2026-12-22 Nagu: one version with a random start, and trees (no physics change)
+
+- Start menu: one Nagu entry. The start at the north edge with its windward-leeward course is removed; the start in the middle is now random (at least 5 m deep, 80 m from land), with a line and one mark 400 m on.
+  4000 picks and ten starts through the menu checked against the depth map (`docs/level-nagu.md`).
+- 334 000 pines, spruces and birches on the land (`LevelTrees`, `TreeModels`, two shaders), made in code, drawn as two mesh steps and a card. Shapes, places and density are chosen by eye. A picture only.
+  Cost in a built player at most 0.5 ms CPU and 0.9 ms GPU a frame (M1 Max, 1728 x 1080). To leave them out, remove the `LevelTrees.Plant` call in `NaguLevel`.
+- Nagu's grass starts at 0.6 to 1.5 m above the water (was 2.5 to 4 m).
+- All twelve headless tests give the same data and grades as before.
+
 ## 2026-12-22 Waves are lower in shallow water
 
 - Over a Seabed the significant wave height is held to 0.6 × the depth (`GerstnerWaveController.breakingRatio`, measured on beaches), in the
