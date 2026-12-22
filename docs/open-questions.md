@@ -130,11 +130,11 @@ Clark 0/2. The grade moves with the test sailor, so it grades the sailor too. Th
     change it). Pitch ≈ 1.7 × tank (three Delft hulls bow up 1.7–2.1° early, ILCA ~1° early at 5–7 kn; likely root B/L
     0.22–0.25). Michell's hump early, +14 to +51 % on deeper hulls (`tools/panel_wave.py` better on six Delft hulls, worse
     on the ILCA). The slender-body planing lift dives the bow (off). Hold-out hulls for any change: 3, 23, 27, 39.
-13. **Delft keel heeled**: side force 16–21 % high (upright 1.00); its centre 0.56 m off (upright too far forward, likely
+13. **Delft keel heeled**: side force 1.03 / 0.93 / 1.05 of the tank's at 10 / 20 / 30° since 2026-12-22 (16–21 % high before; upright 1.00), with a speed trend left (20°: high at 3 m/s, low at 4.5); its centre 0.56 m off (upright too far forward, likely
     the hull Munk couple on top of the keel's, but item 8's test shows that couple is tiny, so look elsewhere; heeled 0.1–0.35 m aft). No bare-hull heeled tank run to split hull from keel.
     **Cause of the side force found 2026-12-22** (`results-log.md`): the slope with leeway is right, a constant part is not: the CFD heel side force on the hull (likely counted twice)
     and the missing zero-lift leeway of a heeled hull. Computed, both together give 1.03 / 0.93 / 1.05, confirmed in the sim the same day (40.1 → 66.7 %).
-    Switches `-hullopt noheelside`, `-zeroliftleeway on`; both off, the author decides.
+    On for the SMS and the Delft hull by the author's choice; the ILCA has neither and was not tried.
 14. **Upright foil drag** 20–30 % low: no thickness form factor, wave or interference drag.
 
 ## SMS (the sailing Delft Sysser 1)

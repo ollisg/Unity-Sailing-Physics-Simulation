@@ -5,7 +5,7 @@
 # hull_side_lift_scale=0.54   (the bare hull's yaw couple in OpenFOAM drift runs, Froude 0.3, 4 to 12 degrees, against the slender-body theory)
 # hull_side_force_coeff=0  (was 0.14 until 2026-12-17: the bare hull's net side force from OpenFOAM drift runs, as a lift coefficient on wet length x draught. Set to 0 because the keel's hull carry-over (x2.05, Keuning and Verwerft) is a regression of hull plus keel and already contains the hull's lift: with it on the appended Delft tow was 10 % high in side force upright; predicted before the test and confirmed, docs/results-log.md 2026-12-17)
 # hull_heel_yaw_moment_nm=0:0,20:789,30:1365   (a heeled bare hull's own yaw moment with no slant, bow to the high side, Froude 0.3 = 2.973 m/s; OpenFOAM, docs/results-log.md 2026-12-12)
-# hull_heel_side_force_n=0:0,20:295,30:196   (its side force to the high side)
+# hull_heel_side_force_n=0:0,20:0,30:0   (its side force to the high side; the CFD gave 295 N at 20 and 196 N at 30 degrees. Set to 0 on 2026-12-22: most likely counted twice, since the keel hull carry-over is a regression of hull plus keel; docs/results-log.md 2026-12-22)
 # hull_heel_ref_speed_ms=2.973
 speed_ms,drag_n,lift_n,pitch_nm,cfd_n,tank_n,factor,noise_n,lift_cfd_n,pitch_cfd_nm
 0.990,0.0,2588,-1439,95.7,-1.8,0.000,21.6,-262,546

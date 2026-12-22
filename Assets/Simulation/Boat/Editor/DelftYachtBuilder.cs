@@ -123,6 +123,7 @@ public static class DelftYachtBuilder
             new FoilForces.Foil { name = "Rudder", part = rudder, isRudder = true, endPlate = 1.3f },
         };
         foils.rudderAngle = 0f; foils.boardUp = 0f; foils.fixedKeel = true;
+        foils.zeroLiftLeeway = true;   // the heeled Delft hull (2026-12-22); the ILCA keeps it off
 
         var mass = root.AddComponent<BoatMassModel>();
         float fittings = TotalMass - HullMass - KeelMass - MastMass - RudderMass - BoomMass - SailMass;

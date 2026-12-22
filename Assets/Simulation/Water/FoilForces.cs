@@ -140,8 +140,8 @@ public class FoilForces : MonoBehaviour
     static readonly bool CarryOverSpanOff = ProjectPaths.Argument("-carryoverspan") == "off";
     [Tooltip("A heeled hull is lopsided under water, so its keel and rudder make no side force until the boat slides a little: " +
              "λ0 = (0.405 · waterline beam / hull draft · heel)² degrees, heel in radians (Keuning and Verwerft's yacht tank tests, " +
-             "as Day (2017) gives it; the degrees are inferred). Heel is capped at 30°, the end of the tests. Off (2026-12-22): on trial " +
-             "on the SMS; on the wide ILCA the formula gives 2.5° at 20° of heel, unchecked.")]
+             "as Day (2017) gives it; the degrees are inferred). Heel is capped at 30°, the end of the tests. On for the SMS since " +
+             "2026-12-22, off for the ILCA: on its wide hull the formula gives 2.5° at 20° of heel, unchecked.")]
     public bool zeroLiftLeeway;
     // headless "-zeroliftleeway on" turns it on for every foil, to compare
     static readonly bool ZeroLiftLeewayOn = ProjectPaths.Argument("-zeroliftleeway") == "on";

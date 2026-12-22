@@ -2,6 +2,12 @@
 
 Modelling and benchmark changes, newest first. Repository housekeeping is listed at the end.
 
+## 2026-12-22 SMS: heeled side force corrected (both corrections on; the ILCA unchanged)
+
+- Zero-lift leeway on for the SMS (`SMS.prefab`, `DelftYachtBuilder`) and the appended Delft tow; `hull_heel_side_force_n` 0 in `Sysser1_full_size_pressure_drag.csv` (the CFD's heel yaw moment is kept).
+- SMS appended tow 40.1 % (1/7) → 66.7 % (3/7). Price: side force 7 % low at 20°, tow force with leeway -10.1 → -12.5 % on average, centre 0.54 → 0.57 m. Sailing speeds within 0.01 kn, 0.3° more leeway upwind.
+- `tools/openfoam/make_force_table.py` writes both side force lines as the table has them (it still wrote the 0.14 dropped on 2026-12-17).
+
 ## 2026-12-22 Two switches for the SMS's heeled side force (off by default, no change to any result)
 
 - `FoilForces.zeroLiftLeeway` (headless `-zeroliftleeway on`): the zero-lift leeway of a heeled hull (Keuning and Verwerft, as Day 2017 gives it). `-hullopt noheelside`: the bare hull's CFD heel side force left out.

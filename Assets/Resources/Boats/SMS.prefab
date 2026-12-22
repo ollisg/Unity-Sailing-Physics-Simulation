@@ -904,6 +904,7 @@ MonoBehaviour:
   foilAddedMass: 1
   hullCarryOver: 1
   carryOverSpan: 1
+  zeroLiftLeeway: 1
   asternFlow: 1
   liftLag: 0
   dynamicStall: 1

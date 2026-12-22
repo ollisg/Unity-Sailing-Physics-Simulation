@@ -5,7 +5,7 @@ headings). How each test works is in [`test-suite.md`](test-suite.md); the curre
 changes are in [`../CHANGELOG.md`](../CHANGELOG.md). Newest entries are not always last: each section keeps the order
 it had. File names are the ones of the time (outputs were in `BuoyancyTests/` until 2026-12-08, now `TestResults/`).
 
-## SMS heeled side force: the two corrections tried in the sim (2026-12-22, headless; switches, both off by default)
+## SMS heeled side force: the two corrections tried in the sim (2026-12-22, headless; both turned on for the SMS the same day)
 
 The prediction is the table of the next entry, written before these runs. Switches: `-hullopt noheelside` (the bare hull's CFD heel side force left out, its yaw moment kept) and `-zeroliftleeway on`
 (`FoilForces.zeroLiftLeeway`: λ0 on keel and rudder, 0.31° at 20° of heel for this hull, heel capped at 30°).
@@ -21,6 +21,7 @@ The prediction is the table of the next entry, written before these runs. Switch
 - Sailing the SMS with both: speeds within 0.01 kn, leeway upwind 3.4 → 3.7° (10 kn) and 3.6 → 3.9° (15 kn), 0.3° more rudder. Turning 90° at 8 / 16° of rudder 12.4 / 6.9 s (12.0 / 6.5); 24° is inside its known scatter.
 - With both off every file compared (tow, RunAll, Speed, tack comparison, SMS turning) is identical to the run before the switches existed. Not run: the ILCA with the zero-lift leeway on.
 - The formula comes from Delft hulls, so a better grade here is calibration, not validation.
+- **Kept, by the author's choice, for the SMS only:** `zeroLiftLeeway` on in the SMS prefab, its builder and the appended tow; the heel side force 0 in the Delft hull table. All twelve headless tests rerun: SMS as in the trial, every ILCA data file unchanged.
 
 ## Why the SMS has too much side force when heeled (2026-12-22, from the appended tow's breakdown; nothing changed in the model)
 

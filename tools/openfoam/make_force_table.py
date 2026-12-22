@@ -87,9 +87,9 @@ def main():
         f.write('# Source of the tank values: TU Delft DSYHS (CC0), ReferenceData/dsyhs_sysser01_full_scale.csv. docs/openfoam-method.md.\n')
         f.write('# lift_n, pitch_nm: dynamic vertical force (N, + up) and bow-up moment (N m, about the waterline at mid length) that put the hull at the tank pose (make_force_table.py).\n')
         f.write('# hull_side_lift_scale=0.54   (the bare hull\'s yaw couple in OpenFOAM drift runs, Froude 0.3, 4 to 12 degrees, against the slender-body theory)\n')
-        f.write('# hull_side_force_coeff=0.14  (its net side force as a lift coefficient on wet length x draught; the theory gives almost none). docs/results-log.md, 2026-12-12\n')
+        f.write('# hull_side_force_coeff=0  (0.14 from the CFD drift runs, set to 0 on 2026-12-17: the keel hull carry-over already contains it). docs/results-log.md, 2026-12-17\n')
         f.write('# hull_heel_yaw_moment_nm=0:0,20:789,30:1365   (a heeled bare hull\'s own yaw moment with no slant, bow to the high side, Froude 0.3 = 2.973 m/s; OpenFOAM, docs/results-log.md 2026-12-12)\n')
-        f.write('# hull_heel_side_force_n=0:0,20:295,30:196   (its side force to the high side)\n')
+        f.write('# hull_heel_side_force_n=0:0,20:0,30:0   (its side force to the high side; the CFD gave 295 N at 20 and 196 N at 30 degrees. Set to 0 on 2026-12-22: most likely counted twice, since the keel hull carry-over is a regression of hull plus keel; docs/results-log.md 2026-12-22)\n')
         f.write('# hull_heel_ref_speed_ms=2.973\n')
         f.write('speed_ms,drag_n,lift_n,pitch_nm,cfd_n,tank_n,factor,noise_n,lift_cfd_n,pitch_cfd_nm\n')
         for r in rows:

@@ -416,6 +416,7 @@ public class DsyhsTowTest : MonoBehaviour
             new FoilForces.Foil { name = "Rudder", part = rudder, isRudder = true, endPlate = plateRudder },
         };
         foils.rudderAngle = 0f; foils.boardUp = 0f;
+        foils.zeroLiftLeeway = true;   // as on the SMS (2026-12-22)
         yield return new WaitForSeconds(4f);
         if (!Started(boat)) { stage.Restore(); yield break; }
         if (_noHullSideLift) boat.GetComponent<HullFaceForces>().sideLift = false;
