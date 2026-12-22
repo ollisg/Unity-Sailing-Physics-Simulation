@@ -75,7 +75,7 @@ Docs: `docs/design-principles.md` (the aims: general physics before a Laser matc
   visible Editor only when the author wants to watch, and for probes and hand sailing, which headless does not cover.
 - Start tests only through the start menu (boat > Tests), `Tools > Boat > Tests`, or a number in `TestResults/run_suite.flag` and Play:
   1 all, 2 hydrostatics, 3 sail aero, 4 both buoyancy modes, 5 hydrodynamics, 6 speed, 7 tack, 8 speed variants
-  (7 and 8 ungraded), 9 tack comparison with an ILCA 7 study. Probes and held-boat forces have their own menu items. (The graded Delft series tow was removed 2026-12-19: the sim does not take general hulls.)
+  (7 and 8 ungraded), 9 tack comparison with an ILCA 7 study, 10 a filmed tack (London 2012, ungraded, visible Editor for the picture). Probes and held-boat forces have their own menu items. (The graded Delft series tow was removed 2026-12-19: the sim does not take general hulls.)
 - Do not edit files under `Assets/` while in Play. `Logs/Editor.log` holds an access token: do not print it.
 - Baseline, 2026-12-22 headless, **every derivative check within 5 % of its reference, or 1° when it is in degrees** (the author's rules, 2026-12-17 and 2026-12-22, both set after runs; `TestGrade.DerivativeLimit`, `DerivativeLimitDegrees`,
   `docs/evidence-ledger.md`; zero-crossing references read as that file says). **Assertive** (a spec, a symmetry): 100 % in every test. **Derivative**

@@ -2,6 +2,13 @@
 
 Modelling and benchmark changes, newest first. Repository housekeeping is listed at the end.
 
+## 2026-12-22 A filmed tack, London 2012 (new ungraded test, no physics change)
+
+- Flag 10, `Tools > Boat > Tests > Run Video Tack`, or the start menu: `TackTest.video` with the helicopter's camera angle (`TackVideoView`). The waves have their own size and direction there. Only the sailor is driven.
+- Assumed and fixed before the first run: rudder 42° and bow 40° off the wind (Semb), 80 kg sailor, waves 0.25 m by 5 m. Fitted to the video: camera angle, wind and wave direction. Water colour, foam and light by eye, picture only.
+- Result, sim (five wave seeds) / video ± 0.4 s: sail changes side 1.22 to 1.44 / 1.0 to 1.2 s, sailor across 1.66 to 1.82 / 2.7 s, heading steady 1.88 to 4.30 / 3.3 s (`docs/results-log.md`). Nothing was tuned to it.
+- Tack comparison and tack test run again in the Editor: flat water the same to the rounding (0.05 kn at most in the series; grade 81.6 % against 81.5 % headless), clean tacks as before, the wave cases move as they do from run to run there. Not repeated: the other tests (their code did not change), a headless run of the new test.
+
 ## 2026-12-22 The automatic sailor depowers more calmly
 
 - `AutoSailor.DepowerGain` 0.4, was 1.2 (chosen; set it back to undo): the old one made the boat weave between 37 and 54° upwind in 12 kn. Used by the speed, tack and yacht tests and Boat Controls' auto-trim. No physics changed.

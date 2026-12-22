@@ -6,7 +6,7 @@ using System.Text;
 using UnityEngine;
 using static SimFormat;
 
-public enum TestCategory { All = 0, Hydrostatics = 1, SailAerodynamics = 2, BuoyancyModes = 3, Hydrodynamics = 4, Speed = 5, Tack = 6, SpeedVariants = 7, TackPaper = 8 }
+public enum TestCategory { All = 0, Hydrostatics = 1, SailAerodynamics = 2, BuoyancyModes = 3, Hydrodynamics = 4, Speed = 5, Tack = 6, SpeedVariants = 7, TackPaper = 8, TackVideo = 9 }
 
 /// <summary>
 /// One runner for all boat tests (Tools > Boat > Tests). Every category runs in an environment that the runner
@@ -64,7 +64,7 @@ public class BoatTestSuite : MonoBehaviour
     static void Bootstrap()
     {
         int req = PlayerPrefs.GetInt(RequestKey, 0);
-        string flag = System.IO.Path.Combine(ProjectPaths.Results, "run_suite.flag");   // drop a file with 1 (all), 2 (hydrostatics), 3 (aerodynamics) 4 (hydrostatics in both buoyancy modes, columns vs plane) 5 (hydrodynamics), 6 (speed), 7 (tack), 8 (speed variants) or 9 (tack comparison with a study) to run on the next Play
+        string flag = System.IO.Path.Combine(ProjectPaths.Results, "run_suite.flag");   // drop a file with 1 (all), 2 (hydrostatics), 3 (aerodynamics) 4 (hydrostatics in both buoyancy modes, columns vs plane) 5 (hydrodynamics), 6 (speed), 7 (tack), 8 (speed variants) 9 (tack comparison with a study) or 10 (the filmed tack, London 2012) to run on the next Play
         if (req <= 0 && File.Exists(flag)) { int.TryParse(File.ReadAllText(flag).Trim(), out req); File.Delete(flag); }
         if (req <= 0) return;
         PlayerPrefs.DeleteKey(RequestKey); PlayerPrefs.Save();
@@ -130,8 +130,9 @@ public class BoatTestSuite : MonoBehaviour
             if (which == TestCategory.BuoyancyModes) yield return ModeComparison();
             if (which == TestCategory.Speed) yield return SpeedRuns(false);
             if (which == TestCategory.SpeedVariants) yield return SpeedRuns(true);
-            if (which == TestCategory.Tack) yield return TackRuns(false);
-            if (which == TestCategory.TackPaper) yield return TackRuns(true);
+            if (which == TestCategory.Tack) yield return TackRuns(false, false);
+            if (which == TestCategory.TackPaper) yield return TackRuns(true, false);
+            if (which == TestCategory.TackVideo) yield return TackRuns(false, true);
         }
         finally
         {
@@ -262,15 +263,15 @@ public class BoatTestSuite : MonoBehaviour
         LeaveEnvironment(env);
     }
 
-    IEnumerator TackRuns(bool paper)
+    IEnumerator TackRuns(bool paper, bool video)
     {
         var env = new Env { name = "Tack", calmWind = false, windage = true,
             text = "sea flat (0 m waves), hull on flat water, boat free, automatic sailor, wind drag on hull, mast and sailor; the cases in waves follow" };
         yield return EnterEnvironment(env);
         _stage = env.name;
-        _tack.paper = paper;
+        _tack.paper = paper; _tack.video = video;
         bool ok = _tack.Begin();
-        if (ok) yield return StartCoroutine(_tack.RunCases(_sea, false));
+        if (ok && !video) yield return StartCoroutine(_tack.RunCases(_sea, false));   // the video tack has no flat-water cases
         LeaveEnvironment(env);
         if (ok)
         {
@@ -397,7 +398,7 @@ public class BoatTestSuite : MonoBehaviour
         if (deN > 0) Line($"DERIVATIVE  mean {TestGrade.Percent(deSum / deN)} over {deN} categories ({all.derivative.within}/{all.derivative.n} within limit): the answer comes from published data through the model; this is how good the physics is. By what we did with the data: {all.NoteText()}.");
         Line("   Derivative checks in the suite: hull form, towing, the sail tunnel and ORC table (tuned to), the speed against Day's calculation and the tack comparison (iterated against: the sailor's settings were chosen after seeing it), Taylor's restoring moment (untouched, weight 0.5).");
         Line("");
-        Line("Details: TestResults/report.txt (hydrostatics), sail_wind_report.txt (sail aerodynamics), hydro_report.txt (hydrodynamics), speed_report.txt (speed), tack_report.txt (tack), tack_paper_report.txt (tack comparison)");
+        Line("Details: TestResults/report.txt (hydrostatics), sail_wind_report.txt (sail aerodynamics), hydro_report.txt (hydrodynamics), speed_report.txt (speed), tack_report.txt (tack), tack_paper_report.txt (tack comparison), tack_video_report.txt (video tack)");
         if (prev != null && prev.Length >= 7 && prev[0].Length > 0)
             Line($"   last run ({prev[0]}): assertive {prev[1]} % ({prev[2]}/{prev[3]}), derivative {prev[4]} % ({prev[5]}/{prev[6]})");
         Line("Not part of Run All: the speed test (Tools > Boat > Tests > Run Speed Test), the tack test (Run Tack Test) and the capsize drill (video comparison, Tools > Boat > Tests > Run Capsize Drill).");

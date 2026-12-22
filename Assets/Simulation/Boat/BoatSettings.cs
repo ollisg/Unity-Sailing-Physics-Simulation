@@ -15,6 +15,8 @@ public enum BoatTest
     Tack = 6,
     SpeedVariants = 7,
     BothBuoyancyModes = 8,
+    /// <summary>One filmed tack, London 2012, with the video's camera angle (TackTest.video).</summary>
+    TackVideo = 9,
     /// <summary>Tows the boat's prefab at its size, upright; the water reads the Sysser 1 OBJ scaled to the prefab's length.</summary>
     DelftTowFullSize = 100,
     /// <summary>Tows the 1.6 m tank model, built from the OBJ file, whatever the boat's prefab.</summary>

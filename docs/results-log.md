@@ -5,6 +5,27 @@ headings). How each test works is in [`test-suite.md`](test-suite.md); the curre
 changes are in [`../CHANGELOG.md`](../CHANGELOG.md). Newest entries are not always last: each section keeps the order
 it had. File names are the ones of the time (outputs were in `BuoyancyTests/` until 2026-12-08, now `TestResults/`).
 
+## A filmed tack: Slingsby, London 2012 (2026-12-22, visible Editor, ungraded)
+
+Video: Olympic channel, Laser medal race, 21:12 to 21:23 (`youtube.com/watch?v=MOFWQbZYK7s`), starboard to port. Times by eye from stills, ± 0.4 s. All assumptions were fixed before the first run and nothing was tuned afterwards;
+only the picture's look was changed between the runs (three full runs; the last is given, the others are within 0.1 s for the first two rows; the heading's time moves more, up to 2.7 s for one seed). Five wave seeds, all clean tacks. Times count from the moment the turn can be seen (bow 3° round, 0.26 to 0.44 s after the rudder moves).
+
+| | Video | Sim, scene's wave seed | Sim, five seeds |
+| --- | --- | --- | --- |
+| Sail changes side | 1.0 s (1.2 ± 0.2 on a second reading) | 1.26 s | 1.22 to 1.44 s |
+| Sailor on the new side (half hiked) | 2.7 s | 1.70 s | 1.66 to 1.82 s |
+| Heading steady (± 5° for good) | 3.3 s | 2.60 s | 1.88 to 4.30 s |
+| Hull's angle in the picture at 0.7, 1.1, 1.7, 2.1 s | 35, 45, 52, 57° | 42, 52, 63, 71° | |
+
+- **The sim's bow turns faster after the first half second** and its sailor is across about 1 s earlier. The rudder is held at 42° until the bow is nearly round and the sailor crosses at 1.8 hike a second, both the test sailor's; what Slingsby did
+  with either cannot be seen, so this does not separate the sailor from the physics.
+- "Heading steady" depends on the waves: in two seeds the bow leaves the ± 5° band once more after the turn. Heel 10 to 13° to windward, then 24 to 33° to leeward; the video's heel was not measured.
+- Speed 4.6 to 4.9 kn before, 2.7 to 3.0 at the lowest. The video cannot give a speed.
+- Not independent: the hull's angle before the tack and after 3.3 s, since the camera was fitted with a tack of about 84° assumed (the fits gave 68 to 83°). The camera (30° down, rolled 40°, wind from 82° on its left) fits hulls and masts of
+  two boats in four stills to 1 to 2 pixels; a level camera misses by 25 to 37.
+- Waves: the visible 1 to 4 m waves come from about 25° right of the wind (± 10°; which way along that line is assumed). Height 0.25 m and length 5 m are what 16 kn gives over about 3 km of fetch, not measured. The scene's
+  open-sea setting would give 1.4 m and 56 m.
+
 ## 12 kn upwind: the test sailor weaves (2026-12-22, headless; fixed the same day, end of this section)
 
 The sim made 4.94 kn against Day's 5.25 and Binns's 5.31. The leg was never steady: the boat **swings between 37 and 54° off the wind and −1 and 17° of heel every 13 s or so**, for as long as it is run. The averages (45°, 8°) look right,

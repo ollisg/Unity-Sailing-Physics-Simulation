@@ -28,6 +28,9 @@ public static class BoatTestSuiteMenu
     [MenuItem("Tools/Boat/Tests/Run Tack Comparison (against an ILCA 7 study)")]
     static void TackPaper() { Run(TestCategory.TackPaper); }
 
+    [MenuItem("Tools/Boat/Tests/Run Video Tack (London 2012, video comparison)")]
+    static void TackVideo() { Run(TestCategory.TackVideo); }
+
     [MenuItem("Tools/Boat/Tests/Run Hydrostatics In Both Buoyancy Modes (columns vs plane)")]
     static void Modes() { Run(TestCategory.BuoyancyModes); }
 
