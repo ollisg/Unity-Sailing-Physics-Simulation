@@ -45,6 +45,7 @@ public class DsyhsTowTest : MonoBehaviour
     public const string RequestKey = "Sailing.DsyhsTow";
     /// <summary>The hull mesh, relative to the project folder (tools/dsyhs_hull.py).</summary>
     public const string ObjPath = "Assets/Graphics/Models/DSYHS/Sysser01.obj";
+    const string BareReference = "dsyhs_sysser01_bare_hull.csv";
     // model scale; full size multiplies lengths by FullScale
     public const float ModelVolume = 0.0376136f, ModelLwl = 1.6f, ModelBwl = 0.5072f;
     const float ModelLcb = -0.03664f, ModelTowHeight = 0.255f;
@@ -56,53 +57,11 @@ public class DsyhsTowTest : MonoBehaviour
     /// <summary>Diagnostic (flag 5 model scale, 6 full size; with keel and rudder): the hull's slender-body side force and its Munk
     /// moment (HullFaceForces.sideLift) switched off, to see whether it doubles what the keel does. Outputs get "_nosidelift".</summary>
     bool _noHullSideLift;
-    HullSpec _spec = HullSpec.Sysser1;
-    float _heel;   // degrees the bare tow holds the hull heeled (0 = upright); the series' heeled runs
-    float Volume => _spec.volume * _lam * _lam * _lam;
-    float Lwl => _spec.lwl * _lam;
-    float Bwl => _spec.bwl * _lam;
-    float LcbFromMid => _spec.lcb * _lam;
-    float TowHeight => _spec.towHeight * _lam;
-
-    /// <summary>One Delft series hull at model scale: its mesh, its tank data and what the tank rig and the hydrostatics say
-    /// about it. Read from the "# spec:" line of ReferenceData/dsyhs_sysserNN_bare_hull.csv (tools/dsyhs_reference.py).</summary>
-    public sealed class HullSpec
-    {
-        public int number = 1;
-        public float lwl = ModelLwl, bwl = ModelBwl, volume = ModelVolume, lcb = ModelLcb, wetted = 0.642534f, towHeight = ModelTowHeight;
-        public string ObjPath => number == 1 ? DsyhsTowTest.ObjPath : $"Assets/Graphics/Models/DSYHS/Sysser{number:00}.obj";
-        public string RefFile => $"dsyhs_sysser{number:00}_bare_hull.csv";
-        public string MeshName => $"Sysser{number:00}";
-        public string Suffix => number == 1 ? "" : $"_h{number}";
-        public static HullSpec Sysser1 => new HullSpec();
-
-        public static HullSpec Load(int number)
-        {
-            var h = new HullSpec { number = number };
-            string path = Path.Combine(ProjectPaths.Reference, h.RefFile);
-            if (!File.Exists(path)) return h;
-            foreach (var line in File.ReadAllLines(path))
-            {
-                if (!line.StartsWith("# spec:")) continue;
-                string body = line.Substring(7); int k = body.IndexOf('('); if (k >= 0) body = body.Substring(0, k);
-                foreach (var kv in body.Split(','))
-                {
-                    var p = kv.Trim().Split('=');
-                    if (p.Length != 2 || !float.TryParse(p[1].Trim(), NumberStyles.Float, Inv, out float v)) continue;
-                    switch (p[0].Trim()) { case "lwl": h.lwl = v; break; case "bwl": h.bwl = v; break; case "volume": h.volume = v; break;
-                                           case "lcb": h.lcb = v; break; case "wetted": h.wetted = v; break; case "towheight": h.towHeight = v; break; }
-                }
-                break;
-            }
-            return h;
-        }
-    }
-
-    /// <summary>One tank speed of a bare tow: what the sim gave against the tank (model scale).</summary>
-    public struct TowRow { public float fn, simN, tankN, diffPct, simTrim, tankTrim; }
-    /// <summary>The rows of the last bare tow (Run).</summary>
-    public readonly List<TowRow> Rows = new List<TowRow>();
-
+    float Volume => ModelVolume * _lam * _lam * _lam;
+    float Lwl => ModelLwl * _lam;
+    float Bwl => ModelBwl * _lam;
+    float LcbFromMid => ModelLcb * _lam;
+    float TowHeight => ModelTowHeight * _lam;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Bootstrap()
@@ -204,14 +163,13 @@ public class DsyhsTowTest : MonoBehaviour
         bool full = _lam > 1.01f;
         float sq = Mathf.Sqrt(_lam), l3 = _lam * _lam * _lam, l4 = l3 * _lam;
         float settleT = settle * sq, averageT = average * sq;
-        var refs = Scaled(ReadReference(_spec.RefFile, _heel));
-        Mesh mesh = ObjMesh.Read(Path.Combine(ProjectPaths.Root, _spec.ObjPath), _lam, _spec.MeshName);
-        if (refs.Count == 0 || mesh == null) { Debug.LogError($"DsyhsTowTest: {_spec.RefFile} or {_spec.ObjPath} missing."); if (picture != null) Destroy(picture); yield break; }
-        Rows.Clear();
+        var refs = Scaled(ReadReference(BareReference));
+        Mesh mesh = ObjMesh.Read(Path.Combine(ProjectPaths.Root, ObjPath), _lam, "Sysser01");
+        if (refs.Count == 0 || mesh == null) { Debug.LogError($"DsyhsTowTest: {BareReference} or {ObjPath} missing."); if (picture != null) Destroy(picture); yield break; }
         float maxRt = 0f; foreach (var q in refs) maxRt = Mathf.Max(maxRt, q.rt);
 
         var stage = Stage.Aside();
-        var boat = MakeHull(stage, mesh, picture, full ? "Sysser01 full size (towed)" : $"{_spec.MeshName} (towed)", out var rb, out var hull);
+        var boat = MakeHull(stage, mesh, picture, full ? "Sysser01 full size (towed)" : "Sysser01 (towed)", out var rb, out var hull);
         float mass = rb.mass;
         var cam = stage.cam;
         yield return new WaitForSeconds(4f);
@@ -225,7 +183,7 @@ public class DsyhsTowTest : MonoBehaviour
         var rep = new StringBuilder();
         var csv = new StringBuilder("V_m_s,V_reached_m_s,Fn,tow_N,tank_sea_N,diff_pct,friction_N,wave_N,crossflow_N,sink_mm_down,tank_sink_mm_down,trim_deg_bow_up,tank_trim_deg_bow_up,pitch_sd_deg,yaw_max_deg\n");
         rep.AppendLine("DSYHS TOW  " + System.DateTime.Now.ToString("yyyy-MM-dd HH:mm"));
-        rep.AppendLine($"   Sysser {_spec.number} bare hull, {SizeText()}: Lwl {Lwl:0.###} m, {mass:F2} kg in sea water ({Volume:0.####} m³), {(_heel > 0f ? $"held heeled {_heel:0}° (roll spring and damper)" : "upright")}, free to heave and pitch.");
+        rep.AppendLine($"   Sysser 1 bare hull, {SizeText()}: Lwl {Lwl:0.###} m, {mass:F2} kg in sea water ({Volume:0.####} m³), upright, free to heave and pitch.");
         rep.AppendLine($"   Mesh {mesh.triangles.Length / 3} triangles; hull model {hull.hullModel}, buoyancy {hull.mode}; floating trim {pitch0:F2}° (bow up +).");
         rep.AppendLine(full ? $"   Reference: TU Delft towing tank (DSYHS, CC0) in sea water, Froude-scaled here × {_lam:0.###} (residuary × λ³, ITTC 1957 friction at this size); settle " + $"{settleT:F0} s, average {averageT:F0} s."
                             : "   Reference: TU Delft towing tank (DSYHS, CC0), fresh water converted to sea water with ITTC 1957 friction.");
@@ -257,9 +215,8 @@ public class DsyhsTowTest : MonoBehaviour
                 // stiff, as the tank's guide: the hull's own turning moment (Munk) is about 40 kg × U² per radian
                 rb.AddTorque(Vector3.up * (2000f * l4 * off - 200f * l4 * sq * rb.angularVelocity.y));
                 yawMax = Mathf.Max(yawMax, Mathf.Abs(off) * Mathf.Rad2Deg);
-                // roll held upright, as in the tank; or at the heel asked for (a stiff spring: the hull's own righting moment is under 10 N·m at 20°)
-                float rollK = _heel > 0f ? 25f : 2f;
-                rb.AddTorque(hull.HullForward * (-rollK * l4 * (hull.HeelDeg - _heel) - 1.5f * l4 * sq * Vector3.Dot(rb.angularVelocity, hull.HullForward)));
+                // roll held upright, as in the tank
+                rb.AddTorque(hull.HullForward * (-2f * l4 * hull.HeelDeg - 1.5f * l4 * sq * Vector3.Dot(rb.angularVelocity, hull.HullForward)));
                 if (Time.fixedTime - t0 < settleT) continue;
                 n++; sV += Vector3.Dot(v, fwd); sF += force; sFr += faces.FrictionN; sW += faces.WaveMakingN; sC += faces.ResistanceN - faces.FrictionN - faces.WaveMakingN;
                 float trim = hull.PitchDeg - pitch0;
@@ -269,13 +226,12 @@ public class DsyhsTowTest : MonoBehaviour
             float sd = Mathf.Sqrt(Mathf.Max(0f, (float)(sTrim2 / n) - tr * tr));
             float fn = r.v / Mathf.Sqrt(9.81f * Lwl), diff = (F - r.rt) / r.rt * 100f;
             rep.AppendLine($"   {r.v,5:F3}  {V,5:F3}  {fn,5:F3}  {F,7:F2}  {r.rt,7:F2}  {diff,6:F1} %  {sFr / n,6:F2}  {sW / n,6:F2}  {sC / n,6:F2}  {-rise * 1000f,6:F1}  {r.sinkDown,6:F1}  {tr,6:F2}  {r.trimBowUp,6:F2}   yaw ≤ {yawMax:F1}°");
-            Rows.Add(new TowRow { fn = fn, simN = F, tankN = r.rt, diffPct = diff, simTrim = tr, tankTrim = r.trimBowUp });
             csv.AppendLine(string.Join(",", F3(r.v), F3(V), F3(fn), F3(F), F3(r.rt), F3(diff), F3((float)(sFr / n)), F3((float)(sW / n)), F3((float)(sC / n)),
                                        F3(-rise * 1000f), F3(r.sinkDown), F3(tr), F3(r.trimBowUp), F3(sd), F3(yawMax)));
         }
         string dir = ProjectPaths.Results;
         Directory.CreateDirectory(dir);
-        string name = (full ? "dsyhs_tow_full" : "dsyhs_tow") + _spec.Suffix + (_heel > 0f ? $"_heel{_heel:0}" : "");
+        string name = full ? "dsyhs_tow_full" : "dsyhs_tow";
         File.WriteAllText(Path.Combine(dir, name + "_report.txt"), rep.ToString());
         File.WriteAllText(Path.Combine(dir, name + ".csv"), csv.ToString());
         Debug.Log(rep.ToString());
@@ -415,7 +371,7 @@ public class DsyhsTowTest : MonoBehaviour
         float lam = _lam, sq = Mathf.Sqrt(lam), l2 = lam * lam, l3 = l2 * lam, l4 = l3 * lam;
         bool full = lam > 1.01f;
         var cases = ReadAppended("dsyhs_sysser01_appended.csv");
-        var bare = Scaled(ReadReference("dsyhs_sysser01_bare_hull.csv"));
+        var bare = Scaled(ReadReference(BareReference));
         Mesh mesh = ObjMesh.Read(Path.Combine(ProjectPaths.Root, ObjPath), lam, "Sysser01");
         if (cases.Count == 0 || mesh == null) { Debug.LogError("DsyhsTowTest: dsyhs_sysser01_appended.csv or Sysser01.obj missing."); if (picture != null) Destroy(picture); yield break; }
         // upright first, then each heel; within it by speed, then leeway: the hull is put back only when speed or heel changes
@@ -733,7 +689,8 @@ public class DsyhsTowTest : MonoBehaviour
 
     static string F3(float x) => x.ToString("0.###", Inv);
 
-    static List<Ref> ReadReference(string file, float heel = 0f)
+    /// <summary>The upright runs of a bare-hull reference file.</summary>
+    static List<Ref> ReadReference(string file)
     {
         var list = new List<Ref>();
         string path = Path.Combine(ProjectPaths.Reference, file);
@@ -745,7 +702,7 @@ public class DsyhsTowTest : MonoBehaviour
             var p = line.Split(',');
             if (head == null) { head = p; continue; }
             float Col(string name) => float.Parse(p[System.Array.IndexOf(head, name)], Inv);
-            if (heel <= 0f ? p[0] != "upright" : p[0] != "heeled" || Mathf.Abs(Col("heel_deg") - heel) > 0.5f) continue;
+            if (p[0] != "upright") continue;
             // tank z is written "+ down" but rises with speed where a displacement hull sinks: read negative as down
             float z = System.Array.IndexOf(head, "z_tank_mm_down") >= 0 ? Col("z_tank_mm_down") : Col("z_mm_down");
             list.Add(new Ref { v = Col("V_m_s"), rt = Col("Rt_sea_N"), sinkDown = -z, trimBowUp = -Col("theta_tank_deg_bow_down") });

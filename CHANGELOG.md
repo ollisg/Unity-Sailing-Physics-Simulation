@@ -1510,3 +1510,5 @@ ready to revert; one commit, `git revert` takes it all out). No force reads any 
   in dates and the corrected footer). Removed unused fields, locals and parameters, among them the speed and sail tests' own tolerance fields, which nothing had read since the 5 % rule.
   Corrected stale paths and menu names in comments and messages (the suite report's footer still named the removed Delft series tow), malformed code comments, unused Python imports, broken links in
   `docs/history/`, and outdated lines in the docs (scripts missing from `architecture.md`, gusts and roll tacking listed as not in the sim, the centre of mass check listed as still to do). Yacht test and probes: compiled, not run.
+- 2026-12-22 `DsyhsTowTest`: the last code of the removed Delft series tow is gone (the loader for other hulls, the held heel of the bare tow, the result rows). The three Sysser 1 tows
+  (model scale, full size, keel and rudder) give identical data files before and after, headless. Kept as decided 2026-12-19: the hulls' reference CSVs and meshes, and the retired `BoatTest.DelftSeries` number.

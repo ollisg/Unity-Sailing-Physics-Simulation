@@ -61,7 +61,7 @@ def main(folder, number, out, full=False):
     lines = [f'# Delft Systematic Yacht Hull Series, Sysser {number}, bare hull (no keel or rudder), model scale.',
              '# Source: TU Delft, 4TU.ResearchData: measurements doi 10.4121/21501402, hydrostatics doi 10.4121/21501375 (CC0).',
              f'# Hull at rest: Lwl {L} m, wetted area {S} m2, displaced volume {vol} m3 (canoe body).',
-             f'# spec: lwl={L},bwl={h["bwl0"]},volume={vol},lcb={h["lcb0"]},wetted={S},draft={h["tc0"]},towheight={tow}   (read by DsyhsTowTest; lcb from mid waterline, + forward)',
+             f'# spec: lwl={L},bwl={h["bwl0"]},volume={vol},lcb={h["lcb0"]},wetted={S},draft={h["tc0"]},towheight={tow}   (lcb from mid waterline, + forward)',
              '# Measured: V, Rt (towed, free to heave and pitch), sinkage z (+down, mm), pitch theta (+bow down, deg).',
              '# Converted to sea water (1025 kg/m3, nu 1.19e-6) with ITTC 1957 friction, no form factor: tools/dsyhs_reference.py.',
              'condition,heel_deg,V_m_s,Fn,water_C,Rt_tank_N,z_tank_mm_down,theta_tank_deg_bow_down,Rf_fresh_N,Rr_N,Rt_sea_N']

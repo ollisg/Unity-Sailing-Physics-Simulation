@@ -1,7 +1,7 @@
 # Delft Systematic Yacht Hull Series, Sysser 24, bare hull (no keel or rudder), model scale.
 # Source: TU Delft, 4TU.ResearchData: measurements doi 10.4121/21501402, hydrostatics doi 10.4121/21501375 (CC0).
 # Hull at rest: Lwl 2.0 m, wetted area 0.7916 m2, displaced volume 0.023984 m3 (canoe body).
-# spec: lwl=2.0,bwl=0.572,volume=0.023984,lcb=-0.0418,wetted=0.7916,draft=0.0522,towheight=0.225   (read by DsyhsTowTest; lcb from mid waterline, + forward)
+# spec: lwl=2.0,bwl=0.572,volume=0.023984,lcb=-0.0418,wetted=0.7916,draft=0.0522,towheight=0.225   (lcb from mid waterline, + forward)
 # Measured: V, Rt (towed, free to heave and pitch), sinkage z (+down, mm), pitch theta (+bow down, deg).
 # Converted to sea water (1025 kg/m3, nu 1.19e-6) with ITTC 1957 friction, no form factor: tools/dsyhs_reference.py.
 condition,heel_deg,V_m_s,Fn,water_C,Rt_tank_N,z_tank_mm_down,theta_tank_deg_bow_down,Rf_fresh_N,Rr_N,Rt_sea_N
