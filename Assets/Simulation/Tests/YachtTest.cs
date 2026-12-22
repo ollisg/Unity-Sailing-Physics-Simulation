@@ -330,7 +330,6 @@ public class YachtTest : MonoBehaviour
             _weather.SetWind(tws, Mathf.Atan2(-from.z, -from.x) * Mathf.Rad2Deg);
             Vector3 course = Quaternion.AngleAxis(-turnLeg.y, Vector3.up) * from;
             _foils.boardUp = 0f;
-            float sheetHeld = 0f;
             foreach (float target in rudderAngles)
             {
                 _foils.rudderAngle = 0f; _rig.wing.flat = 1f; _rig.wing.twist = 0f;
@@ -355,7 +354,6 @@ public class YachtTest : MonoBehaviour
                     _rig.sheetMaxAngle = Mathf.MoveTowards(_rig.sheetMaxAngle, Mathf.Min(best + extra + AutoSailor.Overshoot(heel, heelLimit), 90f), 30f * dt);
                     if (t > settle - 10f) before.Add(v.magnitude / Knot);
                 }
-                sheetHeld = _rig.sheetMaxAngle;
                 Stage = $"turning: rudder {target:F0}° to leeward";
                 // leeward is away from the wind: the wind is on the starboard side of the course, so leeward is port (negative angles turn to port)
                 float sign = Vector3.Dot(Vector3.Cross(Vector3.up, Flat(_hull.HullForward)), from) > 0f ? -1f : 1f;

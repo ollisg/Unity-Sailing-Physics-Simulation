@@ -183,9 +183,6 @@ public class SailCloth : MonoBehaviour
     // Initialisation (called by BoomRig with the boom at angle 0)
     // ===================================================================================
 
-    /// <param name="mastTurns">True when the mast turns with the boom: then the whole rig is one
-    /// rigid unit and the luff is simply pinned to it. Otherwise each luff point turns around the
-    /// (static) mast centre at its own height.</param>
     /// <summary>Number of cloth triangles (for the rig's water contact).</summary>
     public int TriangleCount => _tri != null ? _tri.Length / 3 : 0;
 
@@ -201,6 +198,10 @@ public class SailCloth : MonoBehaviour
         return true;
     }
 
+    /// <summary>Builds the cloth from the sail mesh and pins its foot and luff. False if the mesh cannot be used.</summary>
+    /// <param name="mastTurns">True when the mast turns with the boom: then the whole rig is one
+    /// rigid unit and the luff is simply pinned to it. Otherwise each luff point turns around the
+    /// (static) mast centre at its own height.</param>
     public bool Init(BoomRig rig, Transform root, Transform pivot, Transform mast, float mass, bool mastTurns = false)
     {
         _ready = false;
@@ -291,7 +292,7 @@ public class SailCloth : MonoBehaviour
         foreach (var k in boundaryAdj.Keys) isBoundary[k] = true;
 
         // ---------- relax inner vertices within the plane, re-sampling their UVs ----------
-        if (relaxIterations > 0) Relax(P, rv, ruv, rt, pVerts, nbr, isBoundary, centroid, e1, e2);
+        if (relaxIterations > 0) Relax(P, ruv, rt, pVerts, nbr, isBoundary, centroid, e1, e2);
 
         // ---------- outline: tack, head, clew; luff, foot, leech ----------
         var q = new Vector3[n]; // pivot space: y along the mast axis, z along the boom
@@ -452,7 +453,7 @@ public class SailCloth : MonoBehaviour
 
     // Laplacian smoothing of inner particles in the sail plane. Particles on the outline or on a
     // UV seam stay put. Moved particles get their UV sampled from the original mesh there.
-    void Relax(List<Vector3> P, List<Vector3> rv, List<Vector2> ruv, List<int> rt, List<List<int>> pVerts,
+    void Relax(List<Vector3> P, List<Vector2> ruv, List<int> rt, List<List<int>> pVerts,
                List<int>[] nbr, bool[] isBoundary, Vector3 c, Vector3 e1, Vector3 e2)
     {
         int n = P.Count;
@@ -643,7 +644,6 @@ public class SailCloth : MonoBehaviour
         // wind pressure per triangle (once per step), everything in boat-root space
         for (int i = 0; i < n; i++) _force[i] = Vector3.zero;
         var weather = WeatherController.Instance;
-        float waterY = _hullB != null ? _hullB.WaterLevel : 0f;   // the wind weakens towards the water
         Vector3 wind = weather != null ? weather.WindVector : Vector3.zero;
         wind = invRot * SoftLimit(wind * clothWindGain, maxClothWind);
         // picture only: with the wing model on, the share of the sail it calls full is held out on the leeward side.

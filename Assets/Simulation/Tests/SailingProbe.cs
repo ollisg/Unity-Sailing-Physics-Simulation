@@ -92,8 +92,7 @@ public class SailingProbe : MonoBehaviour
             // err = target - heading, and positive rudder turns to starboard (heading increases), so the rudder follows err;
             // the yaw-rate term opposes the turn
             foils.rudderAngle = Mathf.Clamp(0.8f * err - 0.05f * rb.angularVelocity.y * Mathf.Rad2Deg, -20f, 20f);
-            // apparent wind angle at the height of the sail's centre of effort: between the bow and where it comes from, + = from starboard
-            float ceHeight = (cloth != null ? cloth.CentreOfEffort.y : rb.worldCenterOfMass.y + 2f) - hull.WaterLevel;
+            // apparent wind angle: between the bow and where it comes from, + = from starboard
             Vector3 apparent = weather.WindVector - Vector3.ProjectOnPlane(rb.linearVelocity, Vector3.up);
             float awa = Vector3.SignedAngle(f3, -apparent, Vector3.up);
             float drive = cloth != null ? Vector3.Dot(cloth.SailForce, f3) : 0f;

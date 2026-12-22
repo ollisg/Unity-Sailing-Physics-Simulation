@@ -19,10 +19,10 @@ From a literature search, read against the docs, not run against the code. Detai
 3. **Hull above 9 kn (Speed 3)**: no public ILCA drag above the tank's 9 kn, and the Delft series is fitted only up to about 8.8 kn, so calibrate
    instead of borrowing: a virtual tow at 2 to 15 kn with 150, 160 and 170 kg against the tank curve (drag area peaks near 6.5 kn),
    then the balance of sail drive and drag on the strong legs.
-4. **Centre of mass drift (new check)**: a forum report says setting `Rigidbody.centerOfMass` every FixedUpdate makes the
-   position drift (Unity 2020.3; Unity 6 unknown). `RigidbodyCheck` shows Unity adds no force; not known whether it runs
-   with the hike and boom moving. Zero-g test: gravity and all forces off, move hike and boom, check that the
-   world centre of mass and the momentum stay constant.
+4. **Centre of mass drift: checked 2026-12-21** (`CentreOfMassCheck`, `results-log.md`). The forum report (setting
+   `Rigidbody.centerOfMass` every step makes the position drift, Unity 2020.3) does not apply here: no speed, a creep of
+   0.1 to 8.8 mm in 10 s at 300 m height. With Sailor Reaction on, a slow sailor movement keeps the world centre of mass
+   on its line. Left: whether the creep is float rounding from the lift height (not varied), and the angular momentum of a turning boat.
 
 ## List
 

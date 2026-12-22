@@ -9,7 +9,7 @@ fields and stops (stopAt writeNow, which the solver reads each step). `min` was 
 stopped too early. A run that reaches `max` iterations stops there
 and is reported as not settled. Forces are whole boat (half model x2).
 """
-import argparse, glob, os, re, subprocess, sys, time
+import argparse, glob, os, re, subprocess, time
 
 OF = os.path.expanduser('~/Applications/OpenFOAM-v2606.app/Contents/Resources/etc/openfoam')
 

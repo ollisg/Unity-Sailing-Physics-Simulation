@@ -11,8 +11,8 @@ using static SimFormat;
 ///   passive  - the sailor stays ducked in the middle (hike 0) the whole time
 ///   tracked  - a controller moves the sailor's weight sideways (hike, -1..1) so the boat follows the heel angle
 ///              measured from the video; the hike it needs shows what the sailor's weight would have to do
-/// Results: Console + TestResults/capsize_sim.csv  (heel in degrees, + = the side the boat started heeled to).
-/// Tools > Boat > Run Capsize Drill runs it once.
+/// Results: Console + TestResults/capsize_sim_lerp.csv  (heel in degrees, + = the side the boat started heeled to).
+/// Tools > Boat > Tests > Run Capsize Drill runs it once.
 /// </summary>
 [DisallowMultipleComponent]
 [AddComponentMenu("Sailing/Capsize Drill")]

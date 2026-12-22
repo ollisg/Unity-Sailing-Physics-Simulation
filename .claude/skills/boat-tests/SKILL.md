@@ -1,6 +1,6 @@
 ---
 name: boat-tests
-description: Runs and checks the ILCA 7 boat simulation's Unity tests and probes in the visible Editor and compares the grades with the baseline. Use when asked to run tests, Run All, the suite, hydrostatics, sail aero, hydrodynamics, speed or tack tests, the helm probe or held-boat forces, to verify a physics change, or to compare results with the baseline.
+description: Runs and checks the ILCA 7 boat simulation's tests (headless) and probes (in the visible Editor) and compares the grades with the baseline. Use when asked to run tests, Run All, the suite, hydrostatics, sail aero, hydrodynamics, speed or tack tests, the helm probe or held-boat forces, to verify a physics change, or to compare results with the baseline.
 ---
 
 # Run the boat tests

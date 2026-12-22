@@ -572,7 +572,7 @@ public class TackTest : MonoBehaviour
         Check("exit speed / entry speed", exit.Value / entry.Value, 0.92f, 0.20f, "");
         Check("mean speed over the 10 s / entry speed", all.Value / entry.Value, 0.87f, 0.12f, "");
         Check("time back to 80 % of entry speed", t80, 7.6f, 1.4f, "s");
-        // read from their Figures 5 and 6, both tacks averaged to cancel the sensor's zero (reference/yaw_balance.py)
+        // read from their Figures 5 and 6, both tacks averaged to cancel the sensor's zero (tools/yaw_balance.py)
         Check("steady weather helm before the tack", helm, 3.3f, 3.0f, "°");
     }
 

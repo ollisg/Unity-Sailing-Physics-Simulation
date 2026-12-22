@@ -1,6 +1,6 @@
 """Average the forces OpenFOAM wrote (postProcessing/forces) over the last share of the run; a half model, so x2.
     python3 tools/openfoam/read_forces.py CASE_DIR [LAST_SHARE=0.2]"""
-import re, sys, glob, math
+import re, sys, glob
 case = sys.argv[1]; frac = float(sys.argv[2]) if len(sys.argv) > 2 else 0.2
 def read(path):
     rows = []

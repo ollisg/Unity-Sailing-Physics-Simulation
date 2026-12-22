@@ -8,7 +8,7 @@ Editor open, outside Play.
 rise (mm, centre of buoyancy at rest) and trim (deg, bow up) are the first pose; first= and seconds= set the first and
 later stage lengths (25 s and 12 s). Other keys go to the runner as they are. Writes TAG_summary.csv (one row per stage:
 the pose it was run at and its mean drag and lift) and keeps the first and last stage's own files only."""
-import csv, glob, os, re, subprocess, sys, time
+import csv, glob, os, re, subprocess, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, 'TestResults', 'gpu_flow')

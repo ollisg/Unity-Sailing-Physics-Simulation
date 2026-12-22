@@ -7,7 +7,7 @@
 | Unity | 6000.6.10f1 | Pinned in `ProjectSettings/ProjectVersion.txt` |
 | Render pipeline | URP 17.6.0 | Pinned in `Packages/manifest.json` |
 | Input System | 1.20.1 | Same manifest |
-| Blender | TODO: record the version used | Only needed to edit `Blender/*.blend` or re-export models |
+| Blender | 5.2 (the version that saved the `.blend` files) | Only needed to edit `Blender/*.blend` or re-export models |
 | Git | any recent | Git LFS is not used yet |
 
 Developed on an Apple Silicon Mac (Metal). Other platforms are untested; the ocean shader uses tessellation, so a graphics API with tessellation support is needed.

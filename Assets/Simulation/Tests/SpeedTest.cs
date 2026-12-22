@@ -55,9 +55,6 @@ public class SpeedTest : MonoBehaviour
     [Range(0f, 0.75f)] public float reachBoardUp = 0.25f;
     [Tooltip("Share of the centreboard raised from 120 degrees on (Day 2017: half).")]
     [Range(0f, 0.75f)] public float runBoardUp = 0.5f;
-    [Tooltip("Allowed difference from Day's flat-water prediction upwind and downwind, as a share.")]
-    [Range(0.02f, 0.5f)] public float upwindTolerance = 0.10f;
-    [Range(0.02f, 0.5f)] public float downwindTolerance = 0.15f;
 
     public int Passed { get; private set; }
     public int Total { get; private set; }
@@ -308,7 +305,7 @@ public class SpeedTest : MonoBehaviour
         LoadReference();
         if (_rig == null || _cloth == null || _foils == null || _sailor == null || _ref.Count == 0)
         {
-            Check("speed test can run", false, _ref.Count == 0 ? "reference/ilca_speed_reference.csv is missing" : "the boat lacks a rig, sail, foils or sailor");
+            Check("speed test can run", false, _ref.Count == 0 ? "ReferenceData/ilca_speed_reference.csv is missing" : "the boat lacks a rig, sail, foils or sailor");
             File.WriteAllText(Path.Combine(_dir, "speed_report.txt"), _rep.ToString());
             yield break;
         }
@@ -485,7 +482,7 @@ public class SpeedTest : MonoBehaviour
                         $"sailed {sailed.Mean:F0}° to the wind, largest heel {heelS.max:F0}°", null, false));
             if (!float.IsNaN(predicted))
             {
-                float tol = TestGrade.DerivativeLimit;   // 5 % everywhere (was upwindTolerance / downwindTolerance)
+                float tol = TestGrade.DerivativeLimit;   // 5 % everywhere (10 % upwind and 15 % downwind until 2026-12-17)
                 if (leg.untouched) untouchedChecks.Add($"{id}: speed within {tol * 100f:F0} % of Day's flat-water prediction");
                 checks.Add(($"{id}: speed within {tol * 100f:F0} % of Day's flat-water prediction", Mathf.Abs(diff) <= tol,
                             $"{speed.Mean:F2} kn against {predicted:F2} kn ({diff * 100f:+0;-0;0} %)", TestGrade.FromError(diff, tol), true));

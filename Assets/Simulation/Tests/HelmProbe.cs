@@ -478,7 +478,6 @@ public class HelmProbe : MonoBehaviour
     {
         Vector3 com = _tAll.Com, fs = _cloth.SailForce * _cloth.boatForceScale;
         Vector3 ce = _rig.WingActive ? _rig.WingPoint : _cloth.CentreOfEffort;
-        float height = ce.y - _hull.WaterLevel;
         Vector3 apparent = Flat(_weather.WindVector - _rb.GetPointVelocity(ce));   // where it blows to
         float rN = _hydro.ResistanceN;
         // + = to leeward of the centre of mass; resistance points aft, so its moment towards the wind is negative there

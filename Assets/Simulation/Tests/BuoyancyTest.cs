@@ -8,7 +8,7 @@ using static SimFormat;
 /// <summary>
 /// Automatic validation of HullBuoyancy, run in Play mode. On flat, still water it:
 ///   1. Static   - lets the boat settle and compares the displaced volume with mass / water density.
-///   2. Heave    - lifts the boat 2 cm and 10 cm, lets it go, and measures the bounce period and how fast it
+///   2. Heave    - lifts the boat 2 cm, lets it go, and measures the bounce period and how fast it
 ///                 dies out; compares the period with the hydrostatic estimate T = 2π √(m / ρ g A).
 ///   3. Heel     - steps the sailor's hike 0 -> 100 % and records the steady heel at each step, and
 ///                 compares it with the small-angle estimate tan φ = (side shift of G) / GM.
@@ -18,7 +18,7 @@ using static SimFormat;
 ///                 the overall grade is written to the report and appended to TestResults/history.csv.
 ///   4. Grid     - repeats the static and full-hike tests with twice as many columns each way, to
 ///                 show the result doesn't depend on the column grid.
-/// Results go to the Console and to CSV files in <project>/TestResults/.
+/// Results go to the Console and to CSV files in &lt;project&gt;/TestResults/.
 /// </summary>
 [DisallowMultipleComponent]
 [AddComponentMenu("Sailing/Buoyancy Test")]
@@ -263,7 +263,7 @@ public class BuoyancyTest : MonoBehaviour
             Line($"   form coefficients (Day 2017 Table 2, ours vs measured Laser):  Cp {cp:F3} ({refCp:F3})   Cm {cm:F3} ({refCm:F3})   LCB/LCF {lcbLcf:F3} ({refLcbLcf:F3})   " +
                  $"centre of flotation {lcf * 100f:F1} % from the bow");
             Line($"   dimensionless sizes:  ∇^(2/3)/Aw {Mathf.Pow(V, 2f / 3f) / Aw:F3} ({refV23Aw:F3})   Bwl/Tc {bwl / drL:F2} ({refBT:F2})   Bwl/Lwl {bwl / lwl:F3} ({refBL:F3})   ∇^(1/3)/Lwl {Mathf.Pow(V, 1f / 3f) / lwl:F3} ({refV13L:F3})");
-            StationReport(waterL, bowU, lwl, V, lcb);
+            StationReport(waterL, bowU, lwl, lcb);
             if (!float.IsNaN(cp)) Add(GLaser, "Prismatic coefficient Cp (Day 2017 Table 2: fullness of the ends)", cp, refCp, 0.05f, true, "");
             if (!float.IsNaN(cm)) Add(GLaser, "Midship section coefficient Cm (Day 2017 Table 2)", cm, refCm, 0.05f, true, "");
             if (!float.IsNaN(lcbLcf)) Add(GLaser, "LCB / LCF from the bow (Day 2017 Table 2)", lcbLcf, refLcbLcf, 0.03f, true, "");
@@ -938,7 +938,7 @@ public class BuoyancyTest : MonoBehaviour
     }
 
     // Where along the hull the underwater volume sits (diagnostic, not scored): 40 stations from bow to stern on a fine column grid.
-    void StationReport(float waterY, float bowU, float lwl, float volume, float lcb)
+    void StationReport(float waterY, float bowU, float lwl, float lcb)
     {
         int L = _b.lengthColumns, W = _b.widthColumns;
         _b.lengthColumns = 40; _b.widthColumns = 16; _b.Rebuild();

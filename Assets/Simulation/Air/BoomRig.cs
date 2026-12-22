@@ -749,7 +749,6 @@ public class BoomRig : MassSource
 
         Vector3 ce = _pivot.TransformPoint(_sailCom);
         Vector3 boomSwing = Vector3.Cross(axis * (_sign * _omega), ce - pivot);
-        float height = ce.y - WaterUnder;
         Vector3 app = weather.WindVector - boat.GetPointVelocity(ce) - boomSwing;
         app = Vector3.ProjectOnPlane(app, axis);
         float speed = app.magnitude;

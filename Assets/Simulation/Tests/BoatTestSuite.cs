@@ -40,7 +40,6 @@ public class BoatTestSuite : MonoBehaviour
     class Result
     {
         public string name, extra = "";
-        public int pass, total;                 // all checks of the category (kept for the old counters)
         public float grade = float.NaN;
         public readonly TestGrade.Book book = new TestGrade.Book();   // ASSERTIVE and DERIVATIVE checks apart (TestGrade.Book)
         public readonly List<string> envLines = new List<string>();
@@ -396,12 +395,12 @@ public class BoatTestSuite : MonoBehaviour
         }
         if (asN > 0) Line($"ASSERTIVE   mean {TestGrade.Percent(asSum / asN)} over {asN} categories ({all.assertive.within}/{all.assertive.n} within limit): the answer is known (a spec, a symmetry, two ways of computing one thing, a guard). About 100 % or something is broken; it says nothing about the physics.");
         if (deN > 0) Line($"DERIVATIVE  mean {TestGrade.Percent(deSum / deN)} over {deN} categories ({all.derivative.within}/{all.derivative.n} within limit): the answer comes from published data through the model; this is how good the physics is. By what we did with the data: {all.NoteText()}.");
-        Line("   Derivative checks in the suite: hull form, towing, the sail tunnel and ORC table (tuned to), the speed against Day's calculation and the tack comparison (iterated against: the sailor's settings were chosen after seeing it), Taylor's restoring moment (untouched, weight 0.5). The Delft series tow (untouched, limits fixed before the first run) is in its own run: Tools > Boat > Tests > Tow Delft series; TestResults/dsyhs_series_report.txt");
+        Line("   Derivative checks in the suite: hull form, towing, the sail tunnel and ORC table (tuned to), the speed against Day's calculation and the tack comparison (iterated against: the sailor's settings were chosen after seeing it), Taylor's restoring moment (untouched, weight 0.5).");
         Line("");
         Line("Details: TestResults/report.txt (hydrostatics), sail_wind_report.txt (sail aerodynamics), hydro_report.txt (hydrodynamics), speed_report.txt (speed), tack_report.txt (tack), tack_paper_report.txt (tack comparison)");
         if (prev != null && prev.Length >= 7 && prev[0].Length > 0)
             Line($"   last run ({prev[0]}): assertive {prev[1]} % ({prev[2]}/{prev[3]}), derivative {prev[4]} % ({prev[5]}/{prev[6]})");
-        Line("Not part of Run All: the speed test (Tools > Boat > Tests > Run Speed Test), the tack test (Run Tack Test) and the capsize drill (video comparison, Tools > Boat > Run Capsize Drill).");
+        Line("Not part of Run All: the speed test (Tools > Boat > Tests > Run Speed Test), the tack test (Run Tack Test) and the capsize drill (video comparison, Tools > Boat > Tests > Run Capsize Drill).");
 
         string report = _rep.ToString();
         File.WriteAllText(Path.Combine(dir, "suite_report.txt"), report);

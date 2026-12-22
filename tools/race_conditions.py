@@ -47,12 +47,6 @@ def median(v):
     return s[n // 2] if n % 2 else 0.5 * (s[n // 2 - 1] + s[n // 2])
 
 
-def circ_mean(angles):
-    x = sum(math.cos(math.radians(a)) for a in angles)
-    y = sum(math.sin(math.radians(a)) for a in angles)
-    return math.degrees(math.atan2(y, x)) % 360.0
-
-
 def read_kml(path):
     out = []
     for when, lon, lat in POINT.findall(open(path, encoding="utf-8").read()):

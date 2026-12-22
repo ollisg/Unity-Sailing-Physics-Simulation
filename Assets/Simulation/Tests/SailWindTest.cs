@@ -188,8 +188,6 @@ public class SailWindTest : MonoBehaviour
         new Bench { tag="light", awa=170f, speed=4f, sheet=new[]{60f,70f,80f,90f}, cfx=new[]{1.2737f,1.3531f,1.4088f,1.4278f}, cfy=new[]{-0.6353f,-0.3917f,-0.1522f,0.0941f} },
         new Bench { tag="strong", awa=180f, speed=7f, sheet=new[]{60f,80f,90f},     cfx=new[]{1.3267f,1.3889f,1.3629f},         cfy=new[]{-0.4676f,-0.0157f,0.2270f} },
     };
-    public float benchCfxTol = 0.06f;   // drive coefficient: kicker spread +-0.05
-    public float benchCfyTol = 0.10f;   // side coefficient: same spread, but it also moves steeply with sheet angle
 
     float _benchScoreSum; int _benchN;
     readonly StringBuilder _benchCsv = new StringBuilder();

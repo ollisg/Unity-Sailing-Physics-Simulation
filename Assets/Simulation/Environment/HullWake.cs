@@ -58,7 +58,7 @@ public class HullWake : MonoBehaviour, GerstnerWaveController.IFoamEmitter, Gers
     readonly List<Crest> _crests = new List<Crest>(MaxCrests);
     readonly List<Drift> _drifts = new List<Drift>(MaxDrifts);
     int _shed;
-    float _sternX, _edgeX, _edgeHalf, _wideX, _wideHalf, _scale, _run, _travel;
+    float _edgeX, _edgeHalf, _wideX, _wideHalf, _scale, _run, _travel;
     int _spawned;
     bool _ready;
     // the waterline's stations (hull-local): along the hull, half-breadth, slope of the half-breadth, lowest point
@@ -81,7 +81,6 @@ public class HullWake : MonoBehaviour, GerstnerWaveController.IFoamEmitter, Gers
         cut.WaterlineStation(n - 1, out float last, out _, out _);
         float length = last - first;
         _scale = Mathf.Sqrt(Mathf.Max(length, 1f) / 4.2f);     // 1 on the dinghy
-        _sternX = first;
         for (int i = 0; i < n; i++)
         {
             cut.WaterlineStation(i, out float x, out float half, out _);

@@ -9,7 +9,7 @@ Every `BoatSettings` asset in `Assets/Resources/Boats/` is a boat in the start m
 | Field | What it does |
 | --- | --- |
 | Display Name, Kind, Description | The menu's title, the line under it and the paragraph below |
-| Menu Order | Place in the menu, lowest first (ILCA 7 0, Delft Sysser 1 10) |
+| Menu Order | Place in the menu, lowest first (ILCA 7 0, Delft Sysser 1 10, SMS 20) |
 | Test Hull | A hull for tank comparisons (Delft Sysser 1): not listed until **Show test hulls** (T) on the menu's boat page |
 | Prefab | The boat. Empty: the boat already in the scene |
 | Menu Look Height | Height above the waterline the menu camera looks at (m), about mid-mast |
@@ -24,7 +24,7 @@ Every `BoatSettings` asset in `Assets/Resources/Boats/` is a boat in the start m
 The physics is on the prefab's components: hull, foils, rig, mass parts, controls. Change those on the prefab.
 The settings only put a few numbers over them.
 
-The two boats:
+The three boats:
 
 - **ILCA 7** (`ILCA 7.prefab`): the scene's boat saved as a prefab, a variant of `Graphics/Models/ILCA7.fbx` with every
   force script, the physics hull and the sailor. The scene's `ILCA7` is an instance of it. An edit made on the scene's

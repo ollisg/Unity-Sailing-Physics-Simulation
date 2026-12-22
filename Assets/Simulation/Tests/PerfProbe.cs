@@ -102,7 +102,7 @@ public class PerfProbe : MonoBehaviour
     readonly List<string> _recNames = new List<string>();
     readonly List<double> _recSum = new List<double>();
     ProfilerRecorder _mainThread, _gc, _gcCount, _draw, _setPass, _tris, _batches;
-    double _sMain, _sGc, _sGcCount, _sDraw, _sSetPass, _sTris, _sBatches; int _nSys;
+    double _sGc, _sGcCount, _sDraw, _sSetPass, _sTris, _sBatches; int _nSys;
     double _sCpuMain, _sRender, _sGpu, _sPresentWait; int _nTiming;
     readonly FrameTiming[] _ft = new FrameTiming[1];
 
@@ -321,7 +321,7 @@ public class PerfProbe : MonoBehaviour
         _setPass = StartSys(map, "SetPass Calls Count");
         _tris = StartSys(map, "Triangles Count");
         _batches = StartSys(map, "Batches Count");
-        _sMain = _sGc = _sDraw = _sSetPass = _sTris = _sBatches = 0; _nSys = 0;
+        _sGc = _sDraw = _sSetPass = _sTris = _sBatches = 0; _nSys = 0;
         _sCpuMain = _sRender = _sGpu = _sPresentWait = 0; _nTiming = 0;
         _gcCollect0 = GC.CollectionCount(0);
         _measuring = true;

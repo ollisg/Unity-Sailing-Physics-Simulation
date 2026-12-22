@@ -1,7 +1,7 @@
 using UnityEditor;
 using UnityEngine;
 
-/// <summary>Tools > Boat > Run Capsize Drill: adds CapsizeDrill to the boat (once) and enters Play mode.</summary>
+/// <summary>Tools > Boat > Tests > Run Capsize Drill: adds CapsizeDrill to the boat (once) and enters Play mode.</summary>
 public static class CapsizeDrillMenu
 {
     [MenuItem("Tools/Boat/Tests/Run Capsize Drill (video comparison, not in the suite)")]

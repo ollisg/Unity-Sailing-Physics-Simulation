@@ -13,7 +13,7 @@ using static SimFormat;
 /// Yaw moments (N·m, Unity's y) are read from the force taps between the scripts, as the tack test does: rig (BoomRig and
 /// SailCloth together), mass model, hull crossflow (HullBuoyancy: its upthrust is vertical and turns nothing, so this is its
 /// sideways water force), foils, wind drag, hull hydrodynamics, added mass. yaw_Nm_sail_force is the sail's force alone
-/// about the centre of mass; boom_push_Nm the sailor's hand on the boom (backing the sail). A file written with other columns is renamed hand_tacks_before_<time>.csv.
+/// about the centre of mass; boom_push_Nm the sailor's hand on the boom (backing the sail). A file written with other columns is renamed hand_tacks_before_&lt;time&gt;.csv.
 /// </summary>
 [DefaultExecutionOrder(10002)] // after HelmTapAfterAll (10001)
 public class HandTackLogger : MonoBehaviour

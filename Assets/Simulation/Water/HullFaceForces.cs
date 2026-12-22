@@ -163,7 +163,7 @@ public class HullFaceForces : MonoBehaviour
     /// out. At rest the Laser hull floats about 0.7° bow up.</summary>
     static readonly float[] TrimsDeg = { -1f, 0f, 1f, 2f, 3f, 4.5f };
     float _waterline, _restWetted;
-    bool _liftFromTable, _dragFromTable;
+    bool _dragFromTable;
     float[] _sMin, _sMax, _dMax, _aSum;
     Vector3[] _cSum;
 
@@ -391,7 +391,6 @@ public class HullFaceForces : MonoBehaviour
         if (us.Count < 2) { Debug.LogWarning($"HullFaceForces: {forceTable.name} has fewer than two usable lines; Michell is kept.", this); return; }
         float uFirst = us[0], uLast = us[us.Count - 1];
         bool hasLift = ls.Count == us.Count;
-        _liftFromTable = hasLift;
         _dragFromTable = true;
         for (int k = 0; k < _wave.Length; k++)
         {

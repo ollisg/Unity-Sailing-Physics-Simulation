@@ -211,7 +211,6 @@ public class GerstnerWaveController : MonoBehaviour
     static readonly int FmKCutId = Shader.PropertyToID("_KCut");
     static readonly int FmSourcesId = Shader.PropertyToID("_Sources");
     static readonly int FmSourceCountId = Shader.PropertyToID("_SourceCount");
-    static readonly int FmSourceDtId = Shader.PropertyToID("_SourceDt");
 
     /// <summary>A mark a boat leaves on the water: a soft ellipse on the fine foam map (WakeFoamMap).</summary>
     public struct FoamStamp
