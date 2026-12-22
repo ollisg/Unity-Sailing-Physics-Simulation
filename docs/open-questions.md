@@ -28,7 +28,7 @@ From a literature search, read against the docs, not run against the code. Detai
 
 **Speed**
 1. 12 kn upwind too slow (−7 %)
-2. Sail too strong reaching (+14 %)
+2. Sail too strong reaching (+10 %)
 3. Hull runs away above 9 kn
 4. No surfing or pumping
 
@@ -66,7 +66,7 @@ From a literature search, read against the docs, not run against the code. Detai
 
 ## Speed (ILCA 7)
 
-Latest graded run 2026-12-18, headless, flat water: 9 of 13 within 5 %. Against Day: upwind 6 kn −2 %, 9 kn −1 %,
+Latest graded run 2026-12-22, headless, flat water: 8 of 13 within 5 % (the per-leg figures here are from 2026-12-18; now 12 kn upwind −6 %, 15 kn downwind −4.9 %). Against Day: upwind 6 kn −2 %, 9 kn −1 %,
 12 kn −7 %, 15 kn +1 %; 150° −2 to −3 %; 15 kn dead downwind −4.4 % (untouched). Nothing graded above 15 kn or planing.
 Wind drag (hull, mast, sailor) is a third to half of upwind drive but follows Day, so it is not the gap to Day.
 
@@ -85,7 +85,7 @@ Wind drag (hull, mast, sailor) is a third to half of upwind drive but follows Da
    Depowering sweep 2026-12-19 (12 kn, 90°, `-speedopt w=12,a=90,flat=F`): 8.37 kn at flat 1.00, 8.09 at 0.95, 7.73 at 0.90, 7.27 at 0.85 (measured 7.36). About 13 % less sail power matches; the sim boat heels only 2° fully hiked, so check the heeling and righting moments next.
    Heel check 2026-12-19: at 12 kn, 90° the sail's heeling moment (606 N·m about the CoM, side force 257 N) sits at the full-hike moment (783 N·m, Taylor 762 scaled), so heel and righting are consistent and not the cause; waves take only 0.22 kn (8.15 kn), leaving about 11 % of the gap open.
    Hull drag 2026-12-22: the hull tows 4 to 5 % light at 7 to 9 kn (friction on the smaller wet area at speed, a table made for 160 kg in fresh water). With the table
-   moved to meet the tank the leg makes 8.12 kn (+10 %), so about a quarter of the gap; tried, not adopted, waits for the author (`results-log.md`).
+   moved to meet the tank (the default since that day) the leg makes 8.12 kn (+10 %), so about a quarter of the gap (`results-log.md`); the figures above are from before it.
 3. **Hull above 9 kn** (2026-12-19: drag above the table now grows with the speed squared, default; 2 of 4 graded strong legs inside the
    limits fixed that morning, 20 kn 120° 14.93 → 12.07 kn, still +13 % over the fleet; dropping the thin-ship lift and moment as well gives 3 of 4 but
    wrecks the 20 kn 90° leg, so it is off; `CHANGELOG.md`). Earlier finding (2026-12-18 against ILCA 7 race legs, `results-log.md`): reaches +4 to +15 % over the
@@ -99,14 +99,14 @@ Wind drag (hull, mast, sailor) is a third to half of upwind drive but follows Da
 
 ## Tacking and hand sailing
 
-Tack comparison 72.1 % (4/6, 2026-12-22: bow at 40°, ducking, footing 20°). Semb 3/5 (entry, mean speed and helm within),
+Tack comparison 71.7 % (4/6, 2026-12-22: bow at 40°, ducking, footing 20°). Semb 3/5 (entry, mean speed and helm within),
 Clark 1/1. The grade moves with the test sailor, so it grades the sailor too. The study gives no sheet angle.
 
 5. **Exit and recovery**: exit 0.85 vs 0.92 of entry (2.15 vs 2.24 m/s); back to 80 % of entry after 8.5 s vs 7.6 s.
    Wind drag is the biggest loss over the tack (twice the hull's); the heel swing after the roll is not the loss and the
    test sailor's hiking does not explain the last −4 % (2026-12-18, `results-log.md`). Left: wind drag while sailing out,
    the sail while slow, or the study sailor's kinetics.
-6. **Clark**: closed 2026-12-22. Settling 6.14 vs 5.75 ± 2.18 s, within; the turn alone (1.52 s) is not what he timed and is no
+6. **Clark**: closed 2026-12-22. Settling 6.18 vs 5.75 ± 2.18 s, within; the turn alone (1.52 s) is not what he timed and is no
    longer graded (`evidence-ledger.md`).
 7. **Strong wind by hand**: at 16 kn the sail's moment holds the boat in irons (backing, J / L, gets out); knockdowns in
    16 kn and more. The hand auto-sailor (H) roll-tacks since 2026-12-18, checked in two tacks in 7.9 kn only.

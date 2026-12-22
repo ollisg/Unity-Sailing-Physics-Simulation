@@ -2,6 +2,16 @@
 
 Modelling and benchmark changes, newest first. Repository housekeeping is listed at the end.
 
+## 2026-12-22 ILCA hull table: upright drag moved to meet the tank's total
+
+- `ILCA7_hull_cfd.csv` (and `tools/openfoam/make_ilca_table.py`, `GAP`): −0.2, −1.0, −2.0, −1.9, +2.3, +7.2, +9.5, +11.8 N at 2 to 9 kn (3 and 8 kn interpolated). The table held the tank's residuary for 160 kg in
+  fresh water, split off with the friction of the wet area at rest; the sim's friction falls with the wet area at speed, so the hull towed 4 to 5 % light at 7 to 9 kn. A calibration, not new physics. It
+  goes stale if the hull mesh, mass or friction model changes. To undo it, set `GAP` to zero or revert the table. Above 9 kn the drag still grows with the speed squared, now from the higher end point.
+- Headless, before → after: tow force worst 6.0 → 0.5 %, trim 1.05° as before, hydrodynamics 72.0 % (0/2) → 85.7 % (1/2); speed 79.6 % (9/13) → 81.0 % (8/13): 12 kn 90° 8.37 → 8.12 kn (Binns 7.36, +10 %),
+  15 kn downwind −4.4 → −4.9 %, the 6 kn race VMG now just out (+5 %); tack comparison 72.1 → 71.7 % (4/6). Hydrostatics and sail aerodynamics the same.
+- Strong wind (ungraded, `archive/speed_strong_tank_tow_table_2026-12-22.txt`): 20 kn 120° 12.07 → 11.76 kn (fleet 10.70).
+- The switch table `ILCA7_hull_gpu.csv` (off) keeps the old upright drag. Not repeated: the SMS tests (own table), the ungraded tack test, probes and the held-boat forces.
+
 ## 2026-12-22 Benchmark change: Clark's tack graded once, by his own measure (no physics change)
 
 - The time until the bow is within 10° of the new course (1.52 s) is shown, not graded: it measures the turn alone, while Clark (2014) timed until the heading was steady (5.75 s).

@@ -186,7 +186,7 @@ a time on 4 cores each. Changing or rebuilding OpenFOAM's code is not worth it b
 `run_ilca_suite.py` (60k-cell half hull upright, 123k whole hull heeled or slanted), then `make_ilca_table.py`. Upright,
 pressure drag against the tank's residuary: +646, +108, +41, +16, +4, -13 % at 2 to 7 kn, which is a nearly steady
 +3 to +6 N up to 6 kn; vertical force +12 % of the weight at 2 kn to -34 % at 7 kn (not used). The table therefore takes
-upright drag from the tank, and from the CFD only what heel and leeway change (side and yaw less the zero run):
+upright drag from the tank (since 2026-12-22 moved so that the sim's tow meets the tank's total, `results-log.md`), and from the CFD only what heel and leeway change (side and yaw less the zero run):
 
 | 5 kn | added drag | side force to port | yaw moment, bow to port |
 |---|---|---|---|

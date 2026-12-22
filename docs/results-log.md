@@ -5,7 +5,7 @@ headings). How each test works is in [`test-suite.md`](test-suite.md); the curre
 changes are in [`../CHANGELOG.md`](../CHANGELOG.md). Newest entries are not always last: each section keeps the order
 it had. File names are the ones of the time (outputs were in `BuoyancyTests/` until 2026-12-08, now `TestResults/`).
 
-## Why the ILCA tows light at 6 to 9 kn, and what it does to the reach (2026-12-22, headless; nothing changed in the model)
+## Why the ILCA tows light at 6 to 9 kn, and what it does to the reach (2026-12-22, headless; the trial table adopted the same day)
 
 The hull table's upright drag is the tank's residuary resistance (total less friction), yet the tow comes out 2 to 5 % light (and 6 % heavy at 4 kn). Three parts, in N against the tank at the boat's
 own displacement (0.1629 m³, sea water):
@@ -37,7 +37,7 @@ own displacement (0.1629 m³, sea water):
 | Tack comparison | 72.1 % (4/6) | 71.7 % (4/6) | |
 
 It explains 0.25 of the 1.0 kn on the 12 kn reach, about a quarter; +10 % is left. The one check lost is the 6 kn race VMG (2.64 against 2.5 kn, just over 5 %).
-Not adopted: the author's decision.
+Adopted the same day by the author's choice; "as is" above is the table before it. The repeated runs match the trial.
 
 ## SMS heeled side force: the two corrections tried in the sim (2026-12-22, headless; both turned on for the SMS the same day)
 

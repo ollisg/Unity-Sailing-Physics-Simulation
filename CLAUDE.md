@@ -32,8 +32,8 @@ Docs: `docs/design-principles.md` (the aims: general physics before a Laser matc
   HullBuoyancy -50, BoatIdentity -45 (Awake only), FoilForces -40, Windage -35, HullHydrodynamics -30, HullFaceForces -28, SeabedContact -20,
   RigWaterContact 0, MenuBoatHold 9000 (start menu only), AddedMass 10000 (last). Seabed -300.
 - Hull Force Table (BoatSettings, tick Use Hull Force Table; `Resources/HullTables`): a boat's own forces from OpenFOAM and
-  the tank in place of theory. Delft: drag, lift, pitch against speed. ILCA: upright drag = tank (a
-  calibration); heel and leeway side force, drag and yaw from OpenFOAM (`ILCA7_hull_cfd.csv`, on; `openfoam-method.md` §5c) or the
+  the tank in place of theory. Delft: drag, lift, pitch against speed. ILCA: upright drag set so the tow meets the tank (a
+  calibration; 2026-12-22, tow again if mesh, mass or friction changes); heel and leeway side force, drag and yaw from OpenFOAM (`ILCA7_hull_cfd.csv`, on; `openfoam-method.md` §5c) or the
   GPU solver matrix (`ILCA7_hull_gpu.csv`, the switch: tried and set back 2026-12-15 by the author, `gpu-flow.md`). Both unchecked.
 - Hull Model (SimulationSettings): General (default since 2026-12-08, author's choice: from the mesh and thin-ship
   theory, any hull; bow up 1° early at 5 to 7 kn; `hydrodynamics.md` §7) or Tank (Laser tank data, kept for comparison).
@@ -80,7 +80,7 @@ Docs: `docs/design-principles.md` (the aims: general physics before a Laser matc
 - Baseline, 2026-12-22 headless, **every derivative check within 5 % of its reference, or 1° when it is in degrees** (the author's rules, 2026-12-17 and 2026-12-22, both set after runs; `TestGrade.DerivativeLimit`, `DerivativeLimitDegrees`,
   `docs/evidence-ledger.md`; zero-crossing references read as that file says). **Assertive** (a spec, a symmetry): 100 % in every test. **Derivative**
   (data through the model; bracket = the old hand-set limits): hydrostatics 83.8 % (49/57; tuned 84.4, iterated 88.8, untouched Taylor 24.5) [90.9], sail aero 88.5 % (27/30, tuned) [90.6],
-  hydrodynamics 72.0 % (0/2: tow 6.0 %, trim 1.05°, tuned) [49.9], speed 79.6 % (9/13: iterated 8/12, untouched 1/1 = 15 kn downwind −4.4 %; 120° Binns ungraded, 2026-12-18) [88.0], tack comparison 72.1 % (4/6; 57.6 %, 3/7 before Clark's regrade 2026-12-22: his settling time within his own ±2.18 s, the one exception to 5 %; the turn alone ungraded; since 2026-12-18 the test sailor points the bow at 40°, ducks in the turn and foots 20°: entry, mean speed and helm within; exit and recovery out) [81.5],
+  hydrodynamics 85.7 % (1/2: tow 0.5 %, trim 1.05°, tuned) [49.9], speed 81.0 % (8/13: iterated 7/12, untouched 1/1 = 15 kn downwind −4.9 %; 120° Binns ungraded, 2026-12-18) [88.0], tack comparison 71.7 % (4/6; 57.6 %, 3/7 before Clark's regrade 2026-12-22: his settling time within his own ±2.18 s, the one exception to 5 %; the turn alone ungraded; since 2026-12-18 the test sailor points the bow at 40°, ducks in the turn and foots 20°: entry, mean speed and helm within; exit and recovery out) [81.5],
   SMS appended tow 66.7 % (3/7; 40.1 % before the two heeled side force corrections, on for the SMS only since 2026-12-22) [80.5]. Grades before and after either rule are not comparable (1° alone: hydrostatics +2.4, hydrodynamics +37, tack +11 points).
 - Only derivative checks marked untouched are validation; the others (tuned to, iterated against) are calibration, so do not
   call them that. Assertive checks (a spec, a symmetry) say nothing about the physics. The General hull model on four other Delft hulls (2026-12-17, test since removed): bow up 1.7 to 2.1° too early on three hulls,
@@ -93,7 +93,7 @@ Docs: `docs/design-principles.md` (the aims: general physics before a Laser matc
   starve a bigger boat (found with `SailCloth.maxBoatForce` and `Windage`'s mast sizes, 2026-12-16).
 - General hull model, accepted limit (2026-12-17, `docs/hydrodynamics.md`): thin-ship theory on dinghy beams gives about 1.7 times the tank's
   pitch moment (bow up 1.7 to 2.1° too early on three Delft hulls) and +14 to +51 % hump drag; both boats take their hull forces from tables.
-- Speed (2026-12-18, 5 % limits, `docs/evidence-ledger.md`): 9 of 13 within (15 kn downwind, untouched, within); 12 kn upwind 5 to 7 % low; 12 kn 90° +14 % (hiking and sail area checked; keeping it flat or the sailor aft does not close it; the wing's drive at 55° apparent or Binns's point, 2026-12-18); 120° (−21 %) ungraded: Binns sailed in surfing conditions, flat water cannot reach it (`results-log.md` 2026-12-18);
+- Speed (2026-12-18, 5 % limits, `docs/evidence-ledger.md`): 8 of 13 within since the hull table meets the tank (2026-12-22; 15 kn downwind, untouched, within); 12 kn upwind 6 to 7 % low; 12 kn 90° +10 % (hiking and sail area checked; keeping it flat or the sailor aft does not close it; the wing's drive at 55° apparent or Binns's point, 2026-12-18); 120° (−21 %) ungraded: Binns sailed in surfing conditions, flat water cannot reach it (`results-log.md` 2026-12-18);
   the tack grade moves with the test sailor; weather helm 4.3° at 12° heel against a weak 3.3°; irons and knockdowns by hand; motions in waves unvalidated; strong wind confirmed too fast (2026-12-18, ILCA 7 race legs `sap_ilca7_race_legs.csv`, `-speedopt strong`): reaches +4 to +15 % over the fleet median at 18–20 kn, 20 kn 120° runs away (+48 %); split by `-hullopt` switches: mostly the hull drag above the tank's 9 kn (Michell's nearly flat curve), then the thin-ship lift; the rest (+5 to +17 %) is the wing's reaching drive, as at 12 kn 90°.
   General hull on the Delft hulls, panel wave drag and OpenFOAM numbers: `docs/open-questions.md` ("Hull and foils", "Offline CFD"), `hydrodynamics.md`, `openfoam-method.md`.
 
