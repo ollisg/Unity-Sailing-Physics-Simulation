@@ -289,7 +289,7 @@ MonoBehaviour:
   minHeight: 1.2
   slowZoomIn: 0.058
   fullSpeed: 4
-  frameFill: 0.682
+  frameFill: 0.896
   maxDistance: 40
   lookLag: 0.3
   verticalLag: 0.6
@@ -460,6 +460,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::WeatherController
   windSpeed: 4.08
   windDirection: 34
+  gustShare: 0.25
+  shiftDegrees: 10
 --- !u!4 &780220569
 Transform:
   m_ObjectHideFlags: 0
@@ -3259,13 +3261,16 @@ MonoBehaviour:
   foamCamera: {fileID: 330585545}
   foamUpdateRate: 60
   hullWaves: 1
+  hullWaveModel: 1
+  linearWaveLifetime: 15
+  hullWaveDepth: 1
   hullWaveSpeed: 1
   hullWaveRestore: 1.8
   hullWaveLifetime: 0.15
   hullWaveHeight: 0.2
   hullWaveFoamHeight: 0.51
-  hullWaveFoamSlope: 0.89
-  hullWaveFoamRate: 55
+  hullWaveFoamSlope: 0.55
+  hullWaveFoamRate: 22
   liveSeaWindSpeed: 4.08
   livePeakWavelength: 13.816511
   liveWaveHeight: 0.43861628
