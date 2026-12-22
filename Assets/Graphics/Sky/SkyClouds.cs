@@ -1,7 +1,7 @@
 using UnityEngine;
 
 /// <summary>
-/// Cheap clouds for the whole scene: a flat cloud layer drawn by the sky shader
+/// Cheap clouds for the whole scene: a layer of cloud heaps drawn by the sky shader
 /// (Sailing/Skybox Clouds), reflected by the water, and casting moving shadows on the sea.
 ///
 /// Everything reads one tiling noise texture made here at start, through shader globals, so the
@@ -48,6 +48,16 @@ public class SkyClouds : MonoBehaviour
              "0 = flat. (The real Earth, 6 371 000 m, is almost flat at this scale.)")]
     [Min(0f)] public float domeRadius = 30000f;
     public int seed = 7;
+    [Tooltip("Height of the tallest cloud heaps above the base (m). 0 = a flat layer.")]
+    [Min(0f)] public float puffHeight = 900f;
+    [Tooltip("How solid the cloud edges are, on top of Sharpness.")]
+    [Range(0.5f, 6f)] public float edgeCrispness = 1.8f;
+
+    [Header("Horizon")]
+    [Tooltip("Far clouds seen from the side: towers standing along the horizon (0 = none).")]
+    [Range(0f, 1f)] public float horizonClouds = 0.8f;
+    [Tooltip("Height of the tallest ones above the horizon (degrees).")]
+    [Range(2f, 20f)] public float horizonCloudHeight = 9f;
 
     [Header("Motion")]
     [Tooltip("Cloud drift speed relative to the surface wind (the wind higher up is stronger).")]
@@ -62,6 +72,8 @@ public class SkyClouds : MonoBehaviour
     [Header("Look")]
     [ColorUsage(false, true)] public Color litColor = new Color(1.05f, 1.03f, 1.0f);
     [ColorUsage(false, true)] public Color shadeColor = new Color(0.55f, 0.6f, 0.68f);
+    [Tooltip("How dark the shaded bases and folds of the clouds get (0 = flat white).")]
+    [Range(0f, 1f)] public float selfShadow = 0.85f;
     [Tooltip("How much darker the clouds get when the sky is overcast.")]
     [Range(0f, 1f)] public float overcastDarkening = 0.45f;
     [Tooltip("Glow of thin cloud edges near the sun.")]
@@ -122,13 +134,13 @@ public class SkyClouds : MonoBehaviour
     [SerializeField] float reflectionIntensity = 1f;
     float _reflWind = -1f;
 
-    const int Size = 256;
-    const float DetailScale = 4f; // mip 2 + log2(4) = mip 4 for the detail layer in shadows
+    const int Size = 512;
+    const float DetailScale = 4f; // mip 3 + log2(4) = mip 5 for the detail layer in shadows
 
     Texture2D _noise;
-    float[] _mip0, _mip2, _mip4;
+    float[] _shapeMip3, _billowMip5;
     int _builtSeed = int.MinValue;
-    Vector2 _offA, _offB;
+    Vector2 _offA, _offB, _offBank;
     float _baseIntensity = -1f;
     bool _dimming;
     // Unity's own environment lighting from before we took over, to give it back
@@ -145,6 +157,8 @@ public class SkyClouds : MonoBehaviour
     static readonly int ShadeId = Shader.PropertyToID("_CloudShade");
     static readonly int SunId = Shader.PropertyToID("_CloudSun");
     static readonly int MiscId = Shader.PropertyToID("_CloudMisc");
+    static readonly int BankId = Shader.PropertyToID("_CloudBank");
+    static readonly int FormId = Shader.PropertyToID("_CloudForm");
     static readonly int SkyTintId = Shader.PropertyToID("_CloudSkyTint");
 
     public float CurrentCoverage => currentCoverage;
@@ -223,7 +237,8 @@ public class SkyClouds : MonoBehaviour
     // Sends everything to the shaders and moves the clouds with the wind.
     void Push(float dt)
     {
-        if (_noise == null) return;
+        // the CPU copies can be missing or of another size for a moment after a script reload
+        if (_noise == null || _shapeMip3 == null || _shapeMip3.Length != Size / 8 * (Size / 8)) return;
         float invTile = 1f / tileSize;
 
         Vector3 wind = WeatherController.Instance != null ? WeatherController.Instance.WindVector : Vector3.zero;
@@ -249,9 +264,13 @@ public class SkyClouds : MonoBehaviour
         Shader.SetGlobalTexture(NoiseId, _noise);
         Shader.SetGlobalVector(ParamsId, new Vector4(c, sharpness, invTile, cloudHeight));
         Shader.SetGlobalVector(OffsetId, new Vector4(_offA.x, _offA.y, _offB.x, _offB.y));
-        Shader.SetGlobalVector(ShapeId, new Vector4(CurrentDetail(), DetailScale, tileSize * 0.012f, horizonFade));
+        Shader.SetGlobalVector(ShapeId, new Vector4(CurrentDetail(), DetailScale, 0f, horizonFade));
         Shader.SetGlobalVector(LitId, (Vector4)lit.linear);
         Shader.SetGlobalVector(ShadeId, (Vector4)shade.linear);
+        // far clouds barely move: a slow slide along the horizon, a little faster in wind, and an even slower change of shape
+        _offBank = Frac(_offBank + new Vector2(1.5e-5f * ws, 1e-4f) * dt);
+        Shader.SetGlobalVector(BankId, new Vector4(Mathf.Sin(horizonCloudHeight * Mathf.Deg2Rad), horizonClouds, _offBank.x, _offBank.y));
+        Shader.SetGlobalVector(FormId, new Vector4(puffHeight, selfShadow, edgeCrispness, 0f));
         // storm amount follows the (gradually changing) cover, so the sky darkens with the clouds
         float lo = followWind ? coverageCalm : 0.3f, hi = followWind ? coverageGale : 0.95f;
         stormAmount = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(lo, hi, c));
@@ -340,8 +359,8 @@ public class SkyClouds : MonoBehaviour
         float qx = p.x + toSun.x / sy * (cloudHeight - p.y);
         float qz = p.z + toSun.z / sy * (cloudHeight - p.y);
         float u = qx * invTile, v = qz * invTile;
-        float n1 = Bilinear(_mip2, Size / 4, u + _offA.x, v + _offA.y);
-        float n2 = Bilinear(_mip4, Size / 16, u * DetailScale + _offB.x, v * DetailScale + _offB.y);
+        float n1 = Bilinear(_shapeMip3, Size / 8, u + _offA.x, v + _offA.y);
+        float n2 = Bilinear(_billowMip5, Size / 32, u * DetailScale + _offB.x, v * DetailScale + _offB.y);
         float n = n1 + (n2 - 0.5f) * CurrentDetail();
         float d = Mathf.Clamp01((n - (1f - cover)) * sharpness);
         return 1f - d * shadowStrength;
@@ -363,11 +382,12 @@ public class SkyClouds : MonoBehaviour
 
     // ---------- noise texture ----------
 
-    // Tiling fractal Perlin noise, histogram-equalised so 'coverage' is roughly the covered fraction.
+    // R = cloud shape: tiling fractal Perlin noise with rounded lumps. G = billows: round bumps in three sizes.
+    // Both are histogram-equalised, so 'coverage' is roughly the covered fraction.
     void BuildNoise()
     {
         _builtSeed = seed;
-        var raw = new float[Size * Size];
+        var shape = new float[Size * Size]; var billow = new float[Size * Size];
         var rnd = new System.Random(seed);
         var gx = new float[64 * 64]; var gy = new float[64 * 64];
         for (int i = 0; i < gx.Length; i++)
@@ -376,44 +396,72 @@ public class SkyClouds : MonoBehaviour
             gx[i] = (float)System.Math.Cos(a); gy[i] = (float)System.Math.Sin(a);
         }
         int[] periods = { 4, 8, 16, 32, 64 };
-        for (int y = 0; y < Size; y++)
+        System.Threading.Tasks.Parallel.For(0, Size, y =>
+        {
             for (int x = 0; x < Size; x++)
             {
-                float sum = 0f, amp = 1f, norm = 0f;
+                float u = x / (float)Size, v = y / (float)Size, sum = 0f, amp = 1f, norm = 0f;
                 for (int o = 0; o < periods.Length; o++)
                 {
                     int p = periods[o];
-                    float fx = x * p / (float)Size, fy = y * p / (float)Size;
-                    sum += amp * Perlin(fx, fy, p, gx, gy, o * 17);
-                    norm += amp; amp *= 0.5f;
+                    sum += amp * Perlin(u * p, v * p, p, gx, gy, o * 17);
+                    norm += amp; amp *= 0.42f;
                 }
-                raw[y * Size + x] = sum / norm;
+                float lumps = 0.65f * Bumps(u, v, 8, 3) + 0.35f * Bumps(u, v, 19, 5);
+                shape[y * Size + x] = sum / norm + 0.45f * lumps;
+                billow[y * Size + x] = 0.55f * Bumps(u, v, 7, 7) + 0.3f * Bumps(u, v, 16, 11) + 0.15f * Bumps(u, v, 37, 13);
             }
+        });
+        Equalise(shape); Equalise(billow);
 
-        // equalise: value -> its rank, so the result is evenly spread over 0..1
-        var idx = new int[raw.Length];
-        for (int i = 0; i < idx.Length; i++) idx[i] = i;
-        System.Array.Sort(raw.Clone() as float[], idx);
-        _mip0 = new float[raw.Length];
-        for (int r = 0; r < idx.Length; r++) _mip0[idx[r]] = r / (float)(idx.Length - 1);
-
+        // a texture kept over a script reload may be from an older version of this code
+        if (_noise != null && (_noise.width != Size || _noise.format != TextureFormat.RG16)) DestroyImmediate(_noise);
         if (_noise == null)
         {
-            _noise = new Texture2D(Size, Size, TextureFormat.R8, true, true)
+            _noise = new Texture2D(Size, Size, TextureFormat.RG16, true, true)
             {
                 name = "CloudNoise", wrapMode = TextureWrapMode.Repeat,
                 filterMode = FilterMode.Trilinear, hideFlags = HideFlags.DontSave
             };
         }
-        var px = new byte[Size * Size];
-        for (int i = 0; i < px.Length; i++) px[i] = (byte)Mathf.RoundToInt(_mip0[i] * 255f);
+        var px = new byte[Size * Size * 2];
+        for (int i = 0; i < shape.Length; i++)
+        {
+            px[2 * i] = (byte)Mathf.RoundToInt(shape[i] * 255f); px[2 * i + 1] = (byte)Mathf.RoundToInt(billow[i] * 255f);
+            shape[i] = px[2 * i] / 255f; billow[i] = px[2 * i + 1] / 255f;
+        }
         _noise.SetPixelData(px, 0);
         _noise.Apply(true, false);
 
         // CPU copies of the mips the shadow uses (box filtered, like the GPU's mips)
-        for (int i = 0; i < _mip0.Length; i++) _mip0[i] = px[i] / 255f;
-        _mip2 = Downsample(Downsample(_mip0, Size), Size / 2);
-        _mip4 = Downsample(Downsample(_mip2, Size / 4), Size / 8);
+        _shapeMip3 = shape; _billowMip5 = billow;
+        for (int s = Size; s > Size / 8; s /= 2) _shapeMip3 = Downsample(_shapeMip3, s);
+        for (int s = Size; s > Size / 32; s /= 2) _billowMip5 = Downsample(_billowMip5, s);
+    }
+
+    // value -> its rank, so the result is evenly spread over 0..1
+    static void Equalise(float[] f)
+    {
+        var idx = new int[f.Length];
+        for (int i = 0; i < idx.Length; i++) idx[i] = i;
+        System.Array.Sort((float[])f.Clone(), idx);
+        for (int r = 0; r < idx.Length; r++) f[idx[r]] = r / (float)(idx.Length - 1);
+    }
+
+    // Round bumps (1 at the middle of each, falling with the distance to the nearest one), repeating every tile.
+    static float Bumps(float u, float v, int cells, int salt)
+    {
+        float x = u * cells, y = v * cells, best = 4f;
+        int cx = Mathf.FloorToInt(x), cy = Mathf.FloorToInt(y);
+        for (int j = -1; j <= 1; j++)
+            for (int i = -1; i <= 1; i++)
+            {
+                uint h = (uint)(Mod(cx + i, cells) * 73856093 ^ Mod(cy + j, cells) * 19349663 ^ salt * 83492791);
+                h ^= h >> 13; h *= 0x5bd1e995; h ^= h >> 15;
+                float dx = cx + i + (h & 0xffff) / 65535f - x, dy = cy + j + (h >> 16) / 65535f - y;
+                best = Mathf.Min(best, dx * dx + dy * dy);
+            }
+        return 1f - Mathf.Min(Mathf.Sqrt(best), 1f);
     }
 
     static float[] Downsample(float[] src, int s)

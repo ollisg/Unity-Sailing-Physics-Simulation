@@ -19,8 +19,12 @@ Shader "Custom/URP/GerstnerWater"
         _FoamTrailAmount ("Persistent Foam Amount", Range(0, 1)) = 1
 
         [Header(Surface)]
-        _Smoothness     ("Smoothness", Range(0, 1)) = 0.95
-        _SpecularPower  ("Sun Specular Power", Range(8, 1024)) = 256
+        [HideInInspector] _Smoothness     ("Smoothness (not used)", Range(0, 1)) = 0.95
+        _Roughness      ("Roughness of the ripples", Range(0.02, 0.5)) = 0.16
+        _SunGlitter     ("Sun Glitter", Range(0, 4)) = 1
+        _CrestGlow      ("Crest Glow Against The Sun", Range(0, 2)) = 0.6
+        _HazeDistance   ("Haze Distance (m)", Float) = 9000
+        [HideInInspector] _SpecularPower  ("Sun Specular Power (not used)", Range(8, 1024)) = 256
         _FresnelPower   ("Fresnel Power", Range(0.5, 8)) = 5
         _ReflectionStrength ("Reflection Strength", Range(0, 2)) = 1
         _ReflectionAmount ("Reflection Amount (0 physical, 1 stylized)", Range(0, 1)) = 0.85

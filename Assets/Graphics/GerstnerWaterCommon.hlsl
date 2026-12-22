@@ -30,6 +30,10 @@ CBUFFER_START(UnityPerMaterial)
     float  _MaxReflection;
     float  _CloudReflection;
     float  _CloudShadowDarkening;
+    float  _Roughness;
+    float  _SunGlitter;
+    float  _CrestGlow;
+    float  _HazeDistance;
     float  _NormalStrength;
     float  _NormalTiling;
     float  _NormalSpeed;
@@ -356,6 +360,15 @@ float3 SkyReflectionBase(float3 R, float perceptualRoughness)
     R.y = max(R.y, 0.01);
     R = normalize(R);
 
+    // Skybox cubemap: hardware mip selection keeps it sharp up close and smooth in the
+    // distance (needs Generate Mip Maps on the cubemap texture). Roughness adds blur.
+    if (_UseSkyTex > 1.5)
+    {
+        float4 enc = SAMPLE_TEXTURECUBE_BIAS(_SkyCube, sampler_SkyCube, RotateSkyDir(R),
+                                             perceptualRoughness * 6.0);
+        return ApplySkyTintExposure(DecodeHDREnvironment(enc, _SkyCube_HDR));
+    }
+
     // How wide a cone of directions this pixel covers (radians). Used to avoid
     // sparkly aliasing in the distance where the sharp texture has no mipmaps.
     float footprint = max(length(ddx(R)), length(ddy(R))) + 1e-6;
@@ -369,21 +382,10 @@ float3 SkyReflectionBase(float3 R, float perceptualRoughness)
     if (_UseSkyTex < 0.5)
         return cubeRefl;
 
-    // Skybox cubemap: hardware mip selection keeps it sharp up close and smooth in the
-    // distance (needs Generate Mip Maps on the cubemap texture). Roughness adds blur.
-    if (_UseSkyTex > 1.5)
-    {
-        float4 enc = SAMPLE_TEXTURECUBE_BIAS(_SkyCube, sampler_SkyCube, RotateSkyDir(R),
-                                             perceptualRoughness * 6.0);
-        return ApplySkyTintExposure(DecodeHDREnvironment(enc, _SkyCube_HDR));
-    }
-
     // Full-resolution reflection straight from the skybox texture, faded to the
     // filtered cubemap when the pixel footprint gets bigger than ~2 sky texels
     // (distance / grazing angles) or the surface gets rough.
-    float skyTexelAngle = _UseSkyTex > 1.5
-        ? (PI * 0.5) * _SkyCube_TexelSize.x   // cube face covers 90 deg
-        : (2.0 * PI) * _SkyTex_TexelSize.x;   // equirect covers 360 deg
+    float skyTexelAngle = (2.0 * PI) * _SkyTex_TexelSize.x;   // equirect covers 360 deg
     float toCube = saturate(log2(footprint / skyTexelAngle) - 1.0);
     toCube = max(toCube, saturate(perceptualRoughness * 6.0));
 
@@ -398,7 +400,7 @@ float3 SkyReflection(float3 R, float perceptualRoughness, float3 positionWS)
     R.y = max(R.y, 0.01);
     R = normalize(R);
     float footprint = max(length(ddx(R)), length(ddy(R))) + 1e-6;
-    float3 clouded = CloudLayer(positionWS, R, footprint + perceptualRoughness * 0.2, sky);
+    float3 clouded = CloudLayerSimple(positionWS, R, footprint + perceptualRoughness * 0.8, sky);
     return lerp(sky, clouded, _CloudReflection);
 }
 
@@ -427,10 +429,14 @@ float ValueNoise(float2 p)
 
 float FoamNoise(float2 xz)
 {
-    // Smooth blobs: big, soft variation
-    float2 p = xz * _FoamNoiseScale;
-    float soft = ValueNoise(p + _WaveTime * 0.05) * 0.65
-               + ValueNoise(p * 2.7 - _WaveTime * 0.08) * 0.35;
+    // Smooth blobs: big, soft variation (skipped when the material uses only the texture)
+    float soft = 0.0;
+    if (_FoamTexMix < 0.999)
+    {
+        float2 p = xz * _FoamNoiseScale;
+        soft = ValueNoise(p + _WaveTime * 0.05) * 0.65
+             + ValueNoise(p * 2.7 - _WaveTime * 0.08) * 0.35;
+    }
 
     // Fine bubbly breakup from the foam texture. Two layers at different scales and drift,
     // so the tiling never shows. Values are evenly spread 0..1, like the noise above.
@@ -493,8 +499,10 @@ float WakeFoam(float3 wake, float2 xz, float fn, float2 dxz, float2 dyz)
 
 float3 ApplyDetailNormals(float3 N, float2 xz)
 {
+    // the second layer is bigger and turned 37 degrees, so the two never line up into a visible tile
+    float2 xr = float2(0.7986 * xz.x - 0.6018 * xz.y, 0.6018 * xz.x + 0.7986 * xz.y);
     float2 uv1 = xz * _NormalTiling        + _WaveTime * _NormalSpeed * float2( 1.0,  0.35);
-    float2 uv2 = xz * _NormalTiling * 0.41 + _WaveTime * _NormalSpeed * float2(-0.45, 0.8);
+    float2 uv2 = xr * _NormalTiling * 0.23 + _WaveTime * _NormalSpeed * float2(-0.28, 0.4);
 
     float3 n1 = UnpackNormalScale(SAMPLE_TEXTURE2D(_NormalMap, sampler_NormalMap, uv1), _NormalStrength);
     float3 n2 = UnpackNormalScale(SAMPLE_TEXTURE2D(_NormalMap, sampler_NormalMap, uv2), _NormalStrength);
@@ -521,33 +529,50 @@ half4 ShadeWater(Varyings IN)
     float3 V = GetWorldSpaceNormalizeViewDir(IN.positionWS);
 
     Light mainLight = GetMainLight();
-    mainLight.color *= CloudSunFactor(IN.positionWS); // moving cloud shadows
+    float cloudShadow = CloudShadow(IN.positionWS);       // moving cloud shadows, read once
+    mainLight.color *= CloudSunFactor(cloudShadow);
     float ndl = saturate(dot(N, mainLight.direction));
+    float3 ambient = SampleSH(N);
 
-    // Base (body) color: deep in troughs, shallow on crests
+    // Ripples too small for a pixel no longer tilt the surface, but they still spread the light: the further away, the
+    // rougher the water. This gives the long glitter path under the sun and a sea darker than the sky at the horizon.
+    float dist = length(IN.positionWS - _WorldSpaceCameraPos);
+    float rough = _Roughness * lerp(0.45, 1.0, saturate((length(dxz) + length(dyz)) * 2.5));
+
+    // The water's own colour: light scattered back from below. Opaque: nothing behind the surface is read.
     float  t01     = saturate(IN.height * 0.5 + 0.5);
-    float3 baseCol = lerp(_DeepColor.rgb, _ShallowColor.rgb, t01);
-    baseCol = lerp(baseCol, _SeabedShallowColor.rgb, SeabedTint(IN.positionWS.xz));   // sand showing through shallow water
+    float3 baseCol = lerp(_DeepColor.rgb, _ShallowColor.rgb, t01 * t01 * 0.55);
+    baseCol = lerp(baseCol, _SeabedShallowColor.rgb, SeabedTint(IN.positionWS.xz));   // sand colour in shallow water
     baseCol = lerp(baseCol, _ShallowColor.rgb * 1.5 + 0.04, saturate(wake.x * 0.35 + wake.y * 0.08 + wake.a * 0.3));   // air in the water, and the lit crests
-    float3 diffuse = baseCol * (mainLight.color * ndl + SampleSH(N));
+    float3 diffuse = baseCol * (mainLight.color * (ndl * 0.7 + 0.3) + ambient);
+    // Crests between the eye and the sun glow green, as sunlight scatters inside the thin top of the wave
+    float back = saturate(dot(V, -normalize(mainLight.direction + N * 0.6)));
+    diffuse += _ShallowColor.rgb * mainLight.color * (back * back * back * t01 * t01 * _CrestGlow);
 
-    // Fresnel (water F0 ~= 0.02) blended with the sky reflection.
-    // Reflection Amount pushes it from physical (0) to an all-reflection, stylized look (1)
-    // where the water takes its colour from the sky, like the Captain Clanker ocean.
+    // Fresnel of a rough sea (Bruneton et al. 2010): 2 % looking straight down, much less than a mirror at the horizon.
+    // Reflection Amount pushes it towards an all-reflection, stylized look (1).
     float  nv   = saturate(dot(N, V));
-    float  fres = 0.02 + 0.98 * pow(1.0 - nv, _FresnelPower);
+    float  fres = 0.02 + 0.98 * pow(1.0 - nv, _FresnelPower * exp(-2.69 * rough)) / (1.0 + 22.7 * rough * sqrt(rough));
     fres = saturate(lerp(fres, 1.0, _ReflectionAmount) * _ReflectionStrength);
     fres = min(fres, _MaxReflection); // always let some of the water's own colour through
-    float3 refl = SkyReflection(reflect(-V, N), 1.0 - _Smoothness, IN.positionWS);
+    // The ripples that tilt towards the eye show most, and they mirror the sky higher up: lift the ray with the roughness
+    float3 R = reflect(-V, N);
+    R.y = max(R.y, 0.0) + rough * 0.7;
+    float3 refl = SkyReflection(R, rough * 0.8, IN.positionWS);
     float3 col  = lerp(diffuse, refl, fres);
 
-    // Sun specular
+    // Sun glitter: GGX highlight with the same roughness
     float3 H = normalize(mainLight.direction + V);
-    col += mainLight.color * pow(saturate(dot(N, H)), _SpecularPower) * _Smoothness;
+    float  nh = saturate(dot(N, H)), vh = saturate(dot(V, H));
+    float  a2 = max(rough * rough, 1e-4), gd = nh * nh * (a2 - 1.0) + 1.0;
+    float  fh = 0.02 + 0.98 * pow(1.0 - vh, 5.0);
+    col += mainLight.color * min(a2 / (gd * gd) * fh * 0.25 / max(vh, 0.15), 6.0) * (_SunGlitter * ndl);
 
     // Crest foam: local surface compression, broken up with noise
     float fn   = FoamNoise(IN.positionWS.xz);
     float foam = smoothstep(_FoamThreshold, _FoamThreshold + _FoamSoftness, IN.crest + (fn - 0.5) * _FoamNoiseStrength);
+    // air stirred into the water around a breaking crest: a pale green rim, so the foam doesn't end in a hard line
+    float aerated = smoothstep(_FoamThreshold * 0.55, _FoamThreshold + _FoamSoftness, IN.crest) * 0.4;
 
     // Persistent foam: what the foam map remembers from earlier crests. As it fades it breaks up
     // into patches (the noise threshold rises through it) instead of just getting more transparent.
@@ -563,11 +588,17 @@ half4 ShadeWater(Varyings IN)
     // so the open sea and the empty part of the map skip them.
     if (wake.x + wake.y > 0.0) foam = max(foam, WakeFoam(wake.rgb, IN.positionWS.xz, fn, dxz, dyz));
     if (wake.a > 0.0) foam = max(foam, smoothstep(0.4, 0.85, wake.a * (0.4 + 1.2 * ValueNoise(IN.positionWS.xz * 6.0))) * 0.7);  // flecks on the crests
-    float3 foamLit = _FoamColor.rgb * (mainLight.color * (ndl * 0.6 + 0.4) + SampleSH(float3(0, 1, 0)));
-    col = lerp(col, foamLit, foam * _FoamColor.a);
+    float3 light = mainLight.color * (ndl * 0.6 + 0.4) + ambient;
+    col = lerp(col, _ShallowColor.rgb * light, aerated * (1.0 - wake.z));
+    // thin foam lets the water's colour show between its bubbles, thick foam is white
+    float3 foamLit = _FoamColor.rgb * light * (0.72 + 0.28 * fn);
+    col = lerp(col, foamLit, foam * _FoamColor.a * lerp(0.65 + 0.35 * fn, 1.0, foam * foam));
 
     // cloud shadows: the reflection dominates the look, so darken the whole surface (and the foam) too
-    col *= lerp(1.0, CloudShadow(IN.positionWS), _CloudShadowDarkening);
+    col *= lerp(1.0, cloudShadow, _CloudShadowDarkening);
+
+    // Haze: far water takes the colour of the sky just above it (its own reflection there), no extra read
+    col = lerp(col, refl, 1.0 - exp(-dist / max(_HazeDistance, 1.0)));
 
     return half4(col, 1.0);
 }

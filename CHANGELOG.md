@@ -2,6 +2,19 @@
 
 Modelling and benchmark changes, newest first. Repository housekeeping is listed at the end.
 
+## 2026-12-22 More realistic clouds and water (picture only, no physics change)
+
+- **Clouds** (`SailingClouds.hlsl`, `SkyClouds`): heaps with a shaded base and sunlit sides instead of a flat layer, from a 512 px noise with rounded lumps. New settings, chosen by eye: Puff Height 900 m, Edge Crispness 1.8, Self Shadow 0.85.
+  Cloud shapes and shadows are not in the same places as before.
+- **Clouds on the horizon**, seen from the side (`HorizonClouds` in `SailingClouds.hlsl`): banks and towers with flat bases and lumpy tops, painted by compass direction and elevation; the layer overhead fades out where they begin.
+  Settings, chosen by eye: Horizon Clouds 0.8 (0 = none), Horizon Cloud Height 9°. The pattern repeats every 120° round the compass. They are not in the water's reflection.
+- **Water** (`GerstnerWaterCommon.hlsl`, material `GerstnerWave1`), still opaque: reflection of a rough sea (Bruneton et al. 2010) in place of a constant 50 %, sun glitter that widens with distance, sea green body colour, crests that glow
+  against the sun, softer foam edges, moving ripples. All values chosen by eye. Settings: Roughness, Sun Glitter, Crest Glow, Haze Distance. Smoothness and Sun Specular Power are no longer used.
+- Paid for by removing double work: the cloud shadow was computed twice per pixel, an ambient cube map was read and thrown away, and a foam noise ran with no weight. Clouds in the reflection take one read (up to four before).
+- Render time, old and new shaders alternating with the same material values, 2560x1440 in the Editor in Play (median of 9 rounds, two runs): views with water 1.4 to 6.7 % faster, sky only 0 to 2 % slower (at most 0.02 ms). Outside Play, sky only with 45 % cover: 0.04 ms slower.
+  That was measured before the horizon clouds; they add 0.00 to 0.05 ms (Play, one run, against the version without them).
+- Not checked: a build, Nagu, gale waves in Play, the video tack's own water colours (`TackVideoView`) with the new shader. No tests repeated: no physics code changed.
+
 ## 2026-12-22 Video tack: speed with its margin of error, and a measured rudder (no physics change)
 
 - Speed read from the video by following the foam of the boat's own wake (`ReferenceData/london2012_tack_video.csv`): 5.2 ± 0.6 kn before the tack, lowest 4.1 ± 1.0, 4.7 ± 1.0 after. The report compares it and says where the margin comes from.
