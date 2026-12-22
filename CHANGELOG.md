@@ -2,6 +2,13 @@
 
 Modelling and benchmark changes, newest first. Repository housekeeping is listed at the end.
 
+## 2026-12-22 Video tack: speed with its margin of error, and a measured rudder (no physics change)
+
+- Speed read from the video by following the foam of the boat's own wake (`ReferenceData/london2012_tack_video.csv`): 5.2 ± 0.6 kn before the tack, lowest 4.1 ± 1.0, 4.7 ± 1.0 after. The report compares it and says where the margin comes from.
+- Two more sailings with the copied crossing and the rudder as in Semb's six starboard tacks (`semb2025_starboard_rudder.csv`): put over as measured and brought back by the test sailor, and the whole movement. Read before the run; nothing tuned.
+- The measured rudder turns the hull as in the video (rms 5.9 → 3.8 and 3.5° in the picture) but costs speed. **The sim's lowest speed, 2.0 to 2.5 kn, is under the video's margin with every sailor**, while Semb's GPS lows are 1.9 to 2.7 kn: the references disagree, so nothing was changed.
+- The hull's angle at -0.5 s is now taken from the visible turn, as the other times. Other tests not repeated: only the video cases changed.
+
 ## 2026-12-22 Video tack: the sailor's crossing copied from the video (no physics change)
 
 - The video tack sails each of its five seas twice: with the test sailor, and with the sailor crossing when Slingsby does (`TackTest.VideoHike`, read by eye from stills, ± 0.2 s; author's choice). Only the hike command follows the video, never the boat.

@@ -45,6 +45,30 @@ assumed. The sim's sailor follows that until 3.1 s, then balances by itself. Rud
 - **Corrects the entry above:** 2.7 s there is when Slingsby hikes out, while the sim's time was for half a hike. Like for like (2.2 s) the test sailor is about 0.5 s early, not 1.
 - The visible Editor does not repeat: the first sea's heading time with the test sailor was 2.60 s in one run and 1.90 in the next.
 
+### The same tack: speed, and the rudder as measured in another study (2026-12-22, visible Editor, ungraded)
+
+**Speed from the video.** The camera pans and zooms, so the hull is timed against the foam of its own wake: 10 to 30 patches matched every 0.2 s, their common motion taken off the hull's, the water plane from the fitted camera, the hull's 4.23 m as scale.
+Margin ± 0.3 m/s (0.6 kn) before the tack, ± 0.5 (1.0 kn) in and after it, set by judgement from its parts: chance 0.1, the hull's ends read 2 px off 0.1, near or far foam 0.15 to 0.8, the zoom in the turn (hull and foam disagree by 15 %),
+the foam's own drift about 0.2 (assumed). Checks: the course over the foam is the hull's heading within 3° before the tack; hull and foam give the same zoom within 2 % from 1.3 s before it. After 5 s the caption covers the foam: not used.
+
+**Rudder.** The mean of Semb's six starboard tacks (Figure 5): 23° at 0.8 s, about 40° from 1.4 to 2.2 s, back by 3.4 s, so it goes over in 1.4 s, not the test sailor's 0.7. Another sailor, 17.9 kn.
+
+| Mean of five wave seeds | Video | Test sailor | Crossing copied | + rudder put over as measured | + whole rudder movement |
+| --- | --- | --- | --- | --- | --- |
+| Hull's angle in the picture, rms off | | 7.7° | 5.9° | 3.8° | **3.5°** |
+| Sail changes side | 1.2 s | 1.32 | 1.18 | 1.44 | 1.41 |
+| Heading steady | 3.3 s | 3.03 | 3.41 | 3.60 | 3.43 |
+| Share for the times | | 65.8 % (3 rows) | **95.1 %** (2) | 81.4 % (2) | 83.0 % (2) |
+| Speed before, -2 to 0 s | 5.2 ± 0.6 kn | 4.7 | 4.7 | 4.7 | 4.7 |
+| Lowest speed | **4.1 ± 1.0 kn** | 2.5 | 2.4 | 2.1 | 2.0 |
+| Speed after, 3 to 5 s | 4.7 ± 1.0 kn | 3.8 | 3.7 | 2.9 | 2.6 |
+
+- **The fast turn was the rudder's.** Put over as slowly as measured, the hull follows the video through the turn (0 to 6° ahead at 1.7 s, was 11 to 13). The heading's times scatter more; the two rows are too few to rank the last three sailors by them.
+- **The sim loses more speed than the video shows**, by 1.6 to 2.1 kn at the lowest, outside the margin in all 20 tacks. The better the turn matches, the more speed is lost.
+- **But the measured tacks lose as much as the sim.** Semb's GPS lows are 1.0 to 1.4 m/s (1.9 to 2.7 kn, Figure 5; over the ground). So either Slingsby kept his speed far better than that sailor, or the foam method reads high in the turn. One video cannot tell. No change to the model from this.
+- Possible causes to look at if a second source agrees with the video: the hull's and foils' drag at the turn's yaw rate and leeway, the sailor's push on the boat (Sailor Reaction, off), the sheet through the turn (a chosen angle).
+- Weak points: 42° and 40° come from the same study, so this rudder is not independent of the other inputs; the speeds are one reading by one method.
+
 ## 12 kn upwind: the test sailor weaves (2026-12-22, headless; fixed the same day, end of this section)
 
 The sim made 4.94 kn against Day's 5.25 and Binns's 5.31. The leg was never steady: the boat **swings between 37 and 54° off the wind and −1 and 17° of heel every 13 s or so**, for as long as it is run. The averages (45°, 8°) look right,

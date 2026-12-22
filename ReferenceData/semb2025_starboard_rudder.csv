@@ -1,0 +1,22 @@
+# Rudder angle in the six starboard tacks of Semb et al. 2025, Appl. Sci. 15, 8629, doi 10.3390/app15158629 (CC BY 4.0), Figure 5, digitised 2026-12-22.
+# Mean of the six, each from its own angle over the first 0.8 s, lined up where the rudder is half over; + = heads up. sd = between the tacks (absolute angles).
+# One elite sailor, 9.2 m/s of wind. Rudder more than half over for 1.90 to 2.10 s in every tack; each tack's own peak 36 to 51 deg from its start.
+time_s,rudder_deg,sd_deg
+0.0,0,7
+0.2,6,9
+0.4,9,9
+0.6,14,8
+0.8,23,9
+1.0,30,10
+1.2,37,12
+1.4,41,10
+1.6,40,8
+1.8,38,11
+2.0,39,12
+2.2,40,12
+2.4,37,10
+2.6,32,9
+2.8,22,9
+3.0,11,7
+3.2,4,6
+3.4,1,4
