@@ -2,6 +2,11 @@
 
 Modelling and benchmark changes, newest first. Repository housekeeping is listed at the end.
 
+## 2026-12-22 Speed test: two diagnostic options for the test sailor
+
+- `-speedopt ease=G` (depowering gain, 1.2) and `damp=D` (rudder damping, 0.05). Defaults unchanged, the graded run is identical. They showed that the 12 kn upwind leg is slow because the test sailor weaves: 4.94 → 5.09 kn when steady
+  (`docs/results-log.md`). No model change. Only the speed test was run.
+
 ## 2026-12-22 Benchmark change: weak references shown, not graded
 
 - 13 ILCA checks no longer count in the grades (`TestGrade.Shown`): race upwind VMG (3), hull growth and wetted area change (6), Cp (its reference is made from Cm), the sail's drive at 90° (the same as its lift), Taylor's restoring

@@ -312,6 +312,10 @@ public class SpeedTest : MonoBehaviour
         //   gust=G: gusts of G times free sail's (1 = +-25 %, sd reported), shift=D: wind shifts of up to D degrees (0 unless given), seed=N: which gusts,
         //   avg=S: seconds averaged (2026-12-22)
         float optGust = OptValue(speedOpt, "gust"), optShift = OptValue(speedOpt, "shift"), optSeed = OptValue(speedOpt, "seed"), optAvg = OptValue(speedOpt, "avg");
+        //   ease=G: how fast the test sailor depowers (AutoSailor.EaseFor, 1.2 degrees of sheet per degree of heel and second), damp=D: its rudder's
+        //   turn damping (AutoSailor.Steer, 0.05) (2026-12-22)
+        float optEase = OptValue(speedOpt, "ease"), optDamp = OptValue(speedOpt, "damp");
+        float easeGain = float.IsNaN(optEase) ? 1.2f : optEase, steerDamping = float.IsNaN(optDamp) ? 0.05f : optDamp;
         float oldShift = _weather.shiftDegrees, oldAverage = averageTime;
         if (!float.IsNaN(optAvg)) averageTime = Mathf.Max(5f, optAvg);
         Passed = Total = 0; _gradeSum = 0f; Book.Clear(); Summary = ""; _rep.Clear();
@@ -412,7 +416,7 @@ public class SpeedTest : MonoBehaviour
                 Vector3 f = Flat(_hull.HullForward).normalized, v = Flat(_rb.linearVelocity);
 
                 // steering: the heading is offset from the course by as much as it takes for the track to follow it (leeway)
-                _foils.rudderAngle = sailor.Steer(f, v, course, _rb.angularVelocity.y, dt, overGround: true);
+                _foils.rudderAngle = sailor.Steer(f, v, course, _rb.angularVelocity.y, dt, overGround: true, damping: steerDamping);
                 float heel = AutoSailor.LeewardHeel(_hull.HullUp, f, from);      // + = mast towards leeward
 
                 // hiking against the heel (HeelDeg's sign is the one the sailor's hike works on), its roll rate and a
@@ -428,7 +432,7 @@ public class SpeedTest : MonoBehaviour
                 Vector3 apparent = Flat(_weather.WindVector - v);
                 awa = Mathf.Abs(Vector3.SignedAngle(f, -apparent, Vector3.up));
                 if (step % 5 == 0) best = BestSheet(awa, apparent.magnitude);
-                float ease = sailor.EaseFor(heel, heelLimit, dt, 70f + AutoSailor.FlattenEffort + AutoSailor.TwistEffort);
+                float ease = sailor.EaseFor(heel, heelLimit, dt, 70f + AutoSailor.FlattenEffort + AutoSailor.TwistEffort, easeGain);
                 float extra = variant.sheetOnly ? ease : AutoSailor.Depower(_rig.wing, ease);
                 if (!float.IsNaN(optFlat)) _rig.wing.flat = Mathf.Min(_rig.wing.flat, optFlat);   // diagnostic -speedopt flat=F
                 float want = Mathf.Min(best + extra + AutoSailor.Overshoot(heel, heelLimit), 90f);

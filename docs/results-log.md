@@ -5,6 +5,25 @@ headings). How each test works is in [`test-suite.md`](test-suite.md); the curre
 changes are in [`../CHANGELOG.md`](../CHANGELOG.md). Newest entries are not always last: each section keeps the order
 it had. File names are the ones of the time (outputs were in `BuoyancyTests/` until 2026-12-08, now `TestResults/`).
 
+## 12 kn upwind: the test sailor weaves (2026-12-22, headless; diagnostic, defaults unchanged)
+
+The sim made 4.94 kn against Day's 5.25 and Binns's 5.31. The leg was never steady: the boat **swings between 37 and 54° off the wind and −1 and 17° of heel every 13 s or so**, for as long as it is run. The averages (45°, 8°) look right,
+and the test checks only those. Data: `archive/speed_upwind_weaving_2026-12-22.csv`.
+
+| 12 kn, 45°, 60 s mean | Speed | Heel | Course | Leeway |
+| --- | --- | --- | --- | --- |
+| As it is | 4.94 kn | −1 to 17° | 37 to 54° | 4.4° |
+| Depowering gain (`AutoSailor.EaseFor`) 0.9 instead of 1.2 | 5.00 | 1 to 14° | 39 to 51° | 3.5° |
+| Gain 0.6, 0.3 or 0.15 | **5.09** (all three) | 8° steady | 45° steady | 2.6° |
+| Rudder damping × 4 or × 10 | 4.93, 4.90 | −1 to 17° | 37 to 54° | 4.4, 4.6° |
+| Gain 0.6, General hull changed to Tank | 5.05 (still swings a little) | 3 to 13° | 41 to 49° | 3.0° |
+
+- **Cause: the test sailor, not the physics.** It flattens and powers the sail up again faster than the boat answers, with the hike already at its end stop. It happens at 11 and 12 kn (a little at 10), where the flat sits in mid-range.
+- **Half the gap** goes: −6 to −3 % against Day, −7 to −4 % against Binns. With gain 0.6 only this one of the 12 graded legs changes, and the speed test would read 9/9, 89.8 % (now 7/9, 86.6 %).
+- **The rest is about the size of one chosen number**, the 8° heel limit: 10° gives 5.16 kn, 12° 5.21 (Day −1 %); at 15 kn 12° changes 5.30 to 5.27. What heel Day's sailor holds at 12 kn was not looked up (the paper could not be read here).
+- **Corrects 2026-12-17:** "the heel limit does not matter" and "the Tank hull closes a third" came from runs of the weaving boat. Steady, the heel limit matters and the Tank hull does not help.
+- Not settled: at 15° of heel it swings again even with 0.6, and 15 kn 90° swings a little at 1.2 and 0.6 (steady-state speed 8.87, 9.11 with 0.3; ungraded).
+
 ## Gusts do not explain the beam reach (2026-12-22, headless; no model change)
 
 The hypothesis of the section below, tested: free sail's gusts (chosen sizes, in time only) on the 90° legs, 300 s means, four gust patterns, each against the steady speed at **the wind it actually met**
