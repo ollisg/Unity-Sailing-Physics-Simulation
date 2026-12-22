@@ -33,7 +33,7 @@ at once it caught a second swinging leg, 15 kn 90°.
 | 0.3 | 5.09, steady | 9.11, 0.8° | 8.77: rounds up at the start, 18 s are not enough to recover | 89.8 % (9/9) | 82.3 % (5/6) |
 
 0.4 is chosen between the two failures (0.45 fails the steady check at 15 kn 90°), after seeing the results. The tack grade rises because the sail powers up more evenly after the turn: exit 0.85 → 0.88 of entry, time to 80 % 8.48 → 8.24 s (still outside).
-SMS: speed legs the same within 1 N, turning a little quicker (16° of rudder to 90° off: 13.1 → 11.2 s). The ungraded tack test is identical. A slower hand means gusts are answered later: auto-trim in gusts was not tried by hand.
+SMS: speed legs the same within 1 N, turning a little slower (time to 90°: 12.4 → 12.8 s with 8° of rudder, 6.9 → 8.0 s with 16°, 5.2 → 5.6 s with 24°; ungraded, no measurement to compare). The ungraded tack test is identical. A slower hand means gusts are answered later: auto-trim in gusts was not tried by hand.
 The helm probe keeps its own gain (1.0) and was not run.
 
 - Not settled: at 15° of heel it swings again even with 0.6, and 15 kn 90° swings a little at 1.2 and 0.6 (steady-state speed 8.87, 9.11 with 0.3; ungraded).
