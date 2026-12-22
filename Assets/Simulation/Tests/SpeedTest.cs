@@ -267,8 +267,8 @@ public class SpeedTest : MonoBehaviour
 
     class Sum
     {
-        public int n; double s, s2; public float max = float.MinValue;
-        public void Add(float x) { n++; s += x; s2 += (double)x * x; max = Mathf.Max(max, x); }
+        public int n; double s, s2; public float max = float.MinValue, min = float.MaxValue;
+        public void Add(float x) { n++; s += x; s2 += (double)x * x; max = Mathf.Max(max, x); min = Mathf.Min(min, x); }
         public float Mean => n == 0 ? float.NaN : (float)(s / n);
         public float Sd => n == 0 ? float.NaN : (float)System.Math.Sqrt(System.Math.Max(0, s2 / n - (s / n) * (s / n)));
     }
@@ -304,6 +304,11 @@ public class SpeedTest : MonoBehaviour
         float optHeel = OptValue(speedOpt, "heel"), optPlate = OptValue(speedOpt, "plate");
         if (!float.IsNaN(optHeel)) heelLimit = Mathf.Max(1f, optHeel);   // at 0° the boat never heels below the limit, so the depowering never winds back
         if (!float.IsNaN(optPlate) && _rig != null) _rig.wing.plateForce *= optPlate;
+        //   gust=G: gusts of G times free sail's (1 = +-25 %, sd reported), shift=D: wind shifts of up to D degrees (0 unless given), seed=N: which gusts,
+        //   avg=S: seconds averaged (2026-12-22)
+        float optGust = OptValue(speedOpt, "gust"), optShift = OptValue(speedOpt, "shift"), optSeed = OptValue(speedOpt, "seed"), optAvg = OptValue(speedOpt, "avg");
+        float oldShift = _weather.shiftDegrees, oldAverage = averageTime;
+        if (!float.IsNaN(optAvg)) averageTime = Mathf.Max(5f, optAvg);
         Passed = Total = 0; _gradeSum = 0f; Book.Clear(); Summary = ""; _rep.Clear();
         LoadReference();
         if (_rig == null || _cloth == null || _foils == null || _sailor == null || _ref.Count == 0)
@@ -376,6 +381,12 @@ public class SpeedTest : MonoBehaviour
                 PutOnCourse(course, (float.IsNaN(predicted) ? 3f : 0.9f * predicted) * Knot);
                 sailor.Reset(_hull.HeelDeg);
             }
+            if (optGust > 0f)
+            {
+                _weather.shiftDegrees = float.IsNaN(optShift) ? 0f : optShift;
+                _weather.SetGustSeed(float.IsNaN(optSeed) ? 1.37f : 1.37f + 7.31f * optSeed);
+                _weather.gustLevel = optGust;
+            }
             _foils.boardUp = leg.twa < 60f ? 0f : leg.twa < 120f ? reachBoardUp : runBoardUp;
             Stage = $"{leg.wind:F0} kn wind, course {leg.twa:F0}° to the wind" + (variants ? $": {variant.name}" : "");
 
@@ -385,6 +396,7 @@ public class SpeedTest : MonoBehaviour
             var flatS = new Sum(); var twistS = new Sum(); var windS = new Sum(); var rudderS = new Sum(); var bendS = new Sum();
             var trimS = new Sum(); var liftS = new Sum(); var froudeS = new Sum();
             var sailMomS = new Sum(); var sailSideS = new Sum(); var ceHeightS = new Sum();   // diagnostic (2026-12-19): the sail's heeling moment about the boat's forward axis through the centre of mass
+            var trueWind = new Sum();   // the wind met, gusts included (knots)
             float t0 = Time.fixedTime, best = _rig.sheetMaxAngle, awa = 0f;
             sailor.ResetRoll(_hull.HeelDeg);
             int step = 0;
@@ -425,6 +437,7 @@ public class SpeedTest : MonoBehaviour
                                                   F(_rig.wing.flat), F(_rig.wing.twist), F(_windage != null ? _windage.DriveForce : 0f, "F1")));
                 if (float.IsNaN(_rb.position.y)) break;
                 if (t < settle) continue;
+                trueWind.Add(_weather.SpeedNow / Knot);
                 speed.Add(kn); if (!float.IsNaN(angle)) sailed.Add(angle); vmg.Add(Vector3.Dot(v, from) / Knot); heelS.Add(heel);
                 sheetS.Add(_rig.sheetMaxAngle); hikeS.Add(Mathf.Abs(_sailor.hike)); leeway.Add(Mathf.Abs(_foils.LeewayDeg)); driveS.Add(drive);
                 resist.Add(_hydro != null ? _hydro.ResistanceN : 0f);
@@ -455,6 +468,8 @@ public class SpeedTest : MonoBehaviour
             if (!float.IsNaN(optW) && !float.IsNaN(optA))
                 Line($"      sail heeling moment about the forward axis through the CoM {sailMomS.Mean:F0} N·m, side force {sailSideS.Mean:F0} N, centre of effort {ceHeightS.Mean:F2} m above the water, " +
                      $"hike {hikeS.Mean:F2}, heel {heelS.Mean:F1}°, drive {driveS.Mean:F0} N");
+            if (optGust > 0f)
+                Line($"      gusts: wind met {trueWind.Mean:F2} kn, sd {trueWind.Sd:F2}, {trueWind.min:F1} to {trueWind.max:F1}; averaged {averageTime:F0} s");
             table.AppendLine(string.Join(",", F(leg.wind, "F0"), F(leg.twa, "F0"), F(sailed.Mean, "F1"), F(speed.Mean), F(predicted), F(measured), F(vmg.Mean), F(bestVmg),
                                          F(heelS.Mean, "F1"), F(sheetS.Mean, "F1"), F(hikeS.Mean), F(leeway.Mean, "F1"), F(driveS.Mean, "F0"), F(resist.Mean, "F0"), F(speed.Sd),
                                          F(flatS.Mean), F(twistS.Mean), F(windS.Mean, "F1"), F(rudderS.Mean, "F1"), F(bendS.Mean),
@@ -498,6 +513,7 @@ public class SpeedTest : MonoBehaviour
         if (_hydro != null) _hydro.dayYawMoment = oldYaw;
         _rig.wing.bentRakeDeg = oldRake;
         _sailor.foreAft = oldFore;
+        _weather.gustLevel = 0f; _weather.shiftDegrees = oldShift; averageTime = oldAverage;
         if (!variants) AddRaceChecks(checks, legVmg);
         if (variants)
         {

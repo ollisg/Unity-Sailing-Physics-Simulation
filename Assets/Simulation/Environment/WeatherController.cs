@@ -32,6 +32,8 @@ public class WeatherController : MonoBehaviour
     /// time only, the same over the whole water; windSpeed and windDirection stay the mean that the sea follows.</summary>
     [System.NonSerialized] public float gustLevel;
     float _seed;
+    /// <summary>The same gusts every time, for a diagnostic run (SpeedTest, -speedopt gust=).</summary>
+    public void SetGustSeed(float seed) => _seed = seed;
 
     public float WindSpeed => windSpeed;
     public float WindDirection => windDirection;

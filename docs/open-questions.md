@@ -74,8 +74,8 @@ Wind drag (hull, mast, sailor) is a third to half of upwind drive but follows Da
    force do not (2026-12-17). Gap ≈ the chain's uncertainty. Left: General hull's hump drag (+11–16 % over tank
    upwind, 2026-12-10) and the chosen 8° heel limit.
 2. **Beam reach, state 2026-12-22** (`results-log.md`): the sail sits on its ORC table at the leg's operating point, and the sim is about 9 % slow at 9 kn of wind but 10 % fast at 12 kn, so it is not simply too
-   strong. Half a knot of wind is half a knot of boat speed there (the hull's hump), more than the reference can resolve. Left: gusts smearing the hump (free sail has gusts, the tests none), and whether 9 kn 90°
-   should be graded beside 12 kn. Earlier work, from before that and the hull table change: 12 kn at 90° makes 8.37 kn vs Binns 7.36 (+14 %) fully powered (54° apparent, full hike, 2° heel);
+   strong. Half a knot of wind is half a knot of boat speed there (the hull's hump), more than the reference can resolve. Gusts do not explain it (tested the same day, at most 0.1 kn). Left: the reference itself,
+   and whether 9 kn 90° should be graded beside 12 kn. Earlier work, from before that and the hull table change: 12 kn at 90° makes 8.37 kn vs Binns 7.36 (+14 %) fully powered (54° apparent, full hike, 2° heel);
    race fleets at 12 ± 1 kn on 80–100° legs average 7.54 (top ten 8.07), so +11 % over the median. Ruled out: hiking
    moment, sail area, flatter boat, sailor aft, waves, Tank model, heel limit. The same +5 to +17 % is left at 18–20 kn
    once the hull is fixed (item 3). Suspect: the wing's drive at 50–80° apparent, fitted to ORC's 2013 "low lift" table
@@ -168,6 +168,8 @@ Clark 1/1. The grade moves with the test sailor, so it grades the sailor too. Th
     nothing; bow heap and calm zone sized by eye. Not looked at: waves at speed, SMS, planing, several boats.
 
 ## Assumptions
+
+- **Gusts average about 5 % below the set wind** (2026-12-22, four patterns, 3 to 7 %; free sail only, `WeatherController.Wander`): not fixed.
 
 22. **Chosen, not measured**: heel limit 8° and hiking gains (whether a sailor approaches a tack stiff or gentle is
     unknown); roll tack's 10° windward limit and gains; foil dynamic stall cap (2 × peak lift); sail luffing range and

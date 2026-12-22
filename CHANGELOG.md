@@ -4,7 +4,7 @@ Modelling and benchmark changes, newest first. Repository housekeeping is listed
 
 ## 2026-12-22 Speed test: any wind and course for a diagnostic run (no physics change)
 
-- `-speedopt w=N,a=M` made only the listed legs; now any wind and course is sailed. The graded run is identical. Used for the beam reach against wind (`docs/results-log.md`): the sail is on its table and stays as it is.
+- `-speedopt w=N,a=M` made only the listed legs; now any wind and course is sailed. `gust=G` (1 = free sail's), `shift=D`, `seed=N` and `avg=S` add gusts and set the averaging time (`WeatherController.SetGustSeed`). The graded run is identical. Used for the beam reach against wind (`docs/results-log.md`): the sail is on its table and stays as it is, and gusts do not explain the gap.
 
 ## 2026-12-22 ILCA hull table: upright drag moved to meet the tank's total
 

@@ -5,6 +5,24 @@ headings). How each test works is in [`test-suite.md`](test-suite.md); the curre
 changes are in [`../CHANGELOG.md`](../CHANGELOG.md). Newest entries are not always last: each section keeps the order
 it had. File names are the ones of the time (outputs were in `BuoyancyTests/` until 2026-12-08, now `TestResults/`).
 
+## Gusts do not explain the beam reach (2026-12-22, headless; no model change)
+
+The hypothesis of the section below, tested: free sail's gusts (chosen sizes, in time only) on the 90° legs, 300 s means, four gust patterns, each against the steady speed at **the wind it actually met**
+(`archive/speed_beam_reach_gusts_2026-12-22.csv`; `-speedopt w=12,a=90,gust=1,seed=2,avg=300`).
+
+| Set wind | Gusts | Mean speed less the steady speed at the same mean wind |
+| --- | --- | --- |
+| 9 kn | free sail's, wind sd 0.6 to 1.1 kn | +0.01 to +0.03 kn |
+| 12 kn | the same, sd 0.8 to 1.4 kn | −0.10 to +0.05 kn, mean −0.01 |
+| 12 kn | with ±10° shifts | −0.10 to +0.04 kn |
+| 12 kn | 1.6 times as big, sd 1.3 to 2.3 kn | −0.06 to +0.19 kn |
+
+- The gap to Binns is +0.76 kn at 12 kn and about −0.6 kn at 9 kn. Gusts give a tenth of that at most, and big ones the wrong way. **Hypothesis dropped.** The speed's steep part is nearly a straight line
+  between its bends (10.5 and 13 kn), so a wind that wanders about 12 kn averages out.
+- What is left is mainly the reference: one digitised curve with no wind instrument, height or spread, where half a knot of wind is half a knot of speed. No cause in the model is known.
+- **Seen on the way:** the gusts average below the wind that is set, by 3 to 7 % in these four patterns (5 % on average), so free sail is on average a little lighter than the menu says. Likely the noise
+  (`WeatherController.Wander`) is not centred on zero; not checked further, not changed. Compared by the set wind alone the gusts seem to slow the boat by 0.4 to 0.8 kn; that is this, not smearing.
+
 ## The sail on the 12 kn beam reach: on its table; the speed is very steep in the wind (2026-12-22, headless; no model change)
 
 **The sail is where it was fitted.** At the leg's operating point (54.8° apparent, 7.45 m/s, sheet 25°, attack 30°) the drive coefficient is 0.93. The ORC tables there, with the wing's induced drag and
@@ -31,7 +49,7 @@ interpolated between 28 and 60°: 0.90 (2013, the one fitted to), 0.93 (midpoint
 - **At 9 kn the sim is about 9 % too slow, at 12 kn 10 % too fast.** A weaker sail would mend one and worsen the other, so it is not one wrong sail coefficient: the sim's speed rises 2.3 kn from 9 to
   12 kn of wind, Binns's 1.0. The 9 kn reading was digitised with the 12 kn one and has not been compared with the sim before.
 - Against the race fleets (12 ± 1 kn, median course 94°, 7.54 kn, top ten 8.07) the sim at 94° makes 7.93: +5 % over the median, below the top ten.
-- In waves the 12 kn leg makes 8.04 kn. Hypothesis, not tested: gusts and lulls smear the hump in real averages; steady wind in the sim does not.
+- In waves the 12 kn leg makes 8.04 kn. Hypothesis: gusts and lulls smear the hump in real averages; steady wind in the sim does not. Tested the same day and dropped (section above).
 
 Conclusion: leave the sail as it is. `-speedopt w=N,a=M` now sails any wind and course. The graded run is unchanged by that.
 
