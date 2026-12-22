@@ -108,7 +108,9 @@ are graded within two standard errors of the study's mean (±0.067 and ±2.2°) 
 | Speed | 81.0 % (8/13) | **86.6 % (7/9)** |
 | Tack comparison | 71.7 % (4/6) | **75.8 % (4/6)** |
 
-95 checks are graded, 87 within. The 8 outside: the 7 listed under the table and the exit speed, which misses its new limit narrowly (0.85 against 0.92 ± 0.067). The older baseline table and sections below give the grades before this.
+Later the same day the test sailor's depowering was calmed (`AutoSailor.DepowerGain`): speed 89.8 % (9/9), tack comparison 81.5 % (5/6), so 90 of 95 are within; 12 kn upwind and the exit speed no longer miss.
+
+Before that change: 95 checks are graded, 87 within. The 8 outside: the 7 listed under the table and the exit speed, which misses its new limit narrowly (0.85 against 0.92 ± 0.067). The older baseline table and sections below give the grades before this.
 
 | Check | Problem | Miss now? | Proposed |
 | --- | --- | --- | --- |

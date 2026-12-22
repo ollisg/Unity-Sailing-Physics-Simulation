@@ -5,7 +5,7 @@ headings). How each test works is in [`test-suite.md`](test-suite.md); the curre
 changes are in [`../CHANGELOG.md`](../CHANGELOG.md). Newest entries are not always last: each section keeps the order
 it had. File names are the ones of the time (outputs were in `BuoyancyTests/` until 2026-12-08, now `TestResults/`).
 
-## 12 kn upwind: the test sailor weaves (2026-12-22, headless; diagnostic, defaults unchanged)
+## 12 kn upwind: the test sailor weaves (2026-12-22, headless; fixed the same day, end of this section)
 
 The sim made 4.94 kn against Day's 5.25 and Binns's 5.31. The leg was never steady: the boat **swings between 37 and 54° off the wind and −1 and 17° of heel every 13 s or so**, for as long as it is run. The averages (45°, 8°) look right,
 and the test checks only those. Data: `archive/speed_upwind_weaving_2026-12-22.csv`.
@@ -22,6 +22,20 @@ and the test checks only those. Data: `archive/speed_upwind_weaving_2026-12-22.c
 - **Half the gap** goes: −6 to −3 % against Day, −7 to −4 % against Binns. With gain 0.6 only this one of the 12 graded legs changes, and the speed test would read 9/9, 89.8 % (now 7/9, 86.6 %).
 - **The rest is about the size of one chosen number**, the 8° heel limit: 10° gives 5.16 kn, 12° 5.21 (Day −1 %); at 15 kn 12° changes 5.30 to 5.27. What heel Day's sailor holds at 12 kn was not looked up (the paper could not be read here).
 - **Corrects 2026-12-17:** "the heel limit does not matter" and "the Tank hull closes a third" came from runs of the weaving boat. Steady, the heel limit matters and the Tank hull does not help.
+**Adopted the same day (author's go-ahead): `AutoSailor.DepowerGain` 0.4**, was 1.2; shared by the speed, tack, yacht tests and Boat Controls' auto-trim. The speed test now also requires a steady course (standard deviation under 2°, chosen);
+at once it caught a second swinging leg, 15 kn 90°.
+
+| Gain | 12 kn 45° | 15 kn 90°, course sd | 20 kn 90° (strong legs, 10 s mean) | Speed test | Tack comparison |
+| --- | --- | --- | --- | --- | --- |
+| 1.2 (before) | 4.94 kn, swings | 8.87 kn, 2.3° | 9.52 kn | 86.6 % (7/9) | 75.8 % (4/6) |
+| 0.6 | 5.09, steady | 8.87, 2.4° | 10.2 | 89.8 % (9/9) | 79.8 % (5/6) |
+| **0.4** | 5.09, steady | 9.00, 1.9° | 10.24 | **89.8 % (9/9)** | **81.5 % (5/6)** |
+| 0.3 | 5.09, steady | 9.11, 0.8° | 8.77: rounds up at the start, 18 s are not enough to recover | 89.8 % (9/9) | 82.3 % (5/6) |
+
+0.4 is chosen between the two failures (0.45 fails the steady check at 15 kn 90°), after seeing the results. The tack grade rises because the sail powers up more evenly after the turn: exit 0.85 → 0.88 of entry, time to 80 % 8.48 → 8.24 s (still outside).
+SMS: speed legs the same within 1 N, turning a little quicker (16° of rudder to 90° off: 13.1 → 11.2 s). The ungraded tack test is identical. A slower hand means gusts are answered later: auto-trim in gusts was not tried by hand.
+The helm probe keeps its own gain (1.0) and was not run.
+
 - Not settled: at 15° of heel it swings again even with 0.6, and 15 kn 90° swings a little at 1.2 and 0.6 (steady-state speed 8.87, 9.11 with 0.3; ungraded).
 
 ## Gusts do not explain the beam reach (2026-12-22, headless; no model change)

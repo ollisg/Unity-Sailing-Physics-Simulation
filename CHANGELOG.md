@@ -2,6 +2,14 @@
 
 Modelling and benchmark changes, newest first. Repository housekeeping is listed at the end.
 
+## 2026-12-22 The automatic sailor depowers more calmly
+
+- `AutoSailor.DepowerGain` 0.4, was 1.2 (chosen; set it back to undo): the old one made the boat weave between 37 and 54° upwind in 12 kn. Used by the speed, tack and yacht tests and Boat Controls' auto-trim. No physics changed.
+- Benchmark change: the speed test's assertive "course held" check also needs a steady course (standard deviation under 2°, chosen).
+- Speed 86.6 → 89.8 % (7/9 → 9/9; 12 kn upwind 4.94 → 5.09 kn, 15 kn 90° 8.87 → 9.00), tack comparison 75.8 → 81.5 % (4/6 → 5/6). Hydrostatics, sail, hydrodynamics grades and the ungraded tack test unchanged; SMS speed legs unchanged,
+  its turns to 90° up to 14 % quicker.
+- Not repeated: helm and acceleration probes, SMS stability and tow, hand sailing with auto-trim.
+
 ## 2026-12-22 Speed test: two diagnostic options for the test sailor
 
 - `-speedopt ease=G` (depowering gain, 1.2) and `damp=D` (rudder damping, 0.05). Defaults unchanged, the graded run is identical. They showed that the 12 kn upwind leg is slow because the test sailor weaves: 4.94 → 5.09 kn when steady

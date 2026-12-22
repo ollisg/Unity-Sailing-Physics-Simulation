@@ -312,10 +312,10 @@ public class SpeedTest : MonoBehaviour
         //   gust=G: gusts of G times free sail's (1 = +-25 %, sd reported), shift=D: wind shifts of up to D degrees (0 unless given), seed=N: which gusts,
         //   avg=S: seconds averaged (2026-12-22)
         float optGust = OptValue(speedOpt, "gust"), optShift = OptValue(speedOpt, "shift"), optSeed = OptValue(speedOpt, "seed"), optAvg = OptValue(speedOpt, "avg");
-        //   ease=G: how fast the test sailor depowers (AutoSailor.EaseFor, 1.2 degrees of sheet per degree of heel and second), damp=D: its rudder's
+        //   ease=G: how fast the test sailor depowers (AutoSailor.EaseFor, default AutoSailor.DepowerGain, degrees of sheet per degree of heel and second), damp=D: its rudder's
         //   turn damping (AutoSailor.Steer, 0.05) (2026-12-22)
         float optEase = OptValue(speedOpt, "ease"), optDamp = OptValue(speedOpt, "damp");
-        float easeGain = float.IsNaN(optEase) ? 1.2f : optEase, steerDamping = float.IsNaN(optDamp) ? 0.05f : optDamp;
+        float easeGain = float.IsNaN(optEase) ? AutoSailor.DepowerGain : optEase, steerDamping = float.IsNaN(optDamp) ? 0.05f : optDamp;
         float oldShift = _weather.shiftDegrees, oldAverage = averageTime;
         if (!float.IsNaN(optAvg)) averageTime = Mathf.Max(5f, optAvg);
         Passed = Total = 0; _gradeSum = 0f; Book.Clear(); Summary = ""; _rep.Clear();
@@ -505,8 +505,9 @@ public class SpeedTest : MonoBehaviour
                 checks.Add(($"{id}: speed within {tolB * 100f:F0} % of Binns's measurement on the water", Mathf.Abs(dB) <= tolB,
                             $"{speed.Mean:F2} kn against {measured:F2} kn ({dB * 100f:+0;-0;0} %)", TestGrade.FromError(dB, tolB), true));
             }
-            checks.Add(($"{id}: course held and boat upright", Mathf.Abs(sailed.Mean - leg.twa) < 6f && heelS.max < 45f && speed.n > 0,
-                        $"sailed {sailed.Mean:F0}° to the wind, largest heel {heelS.max:F0}°", null, false));
+            // steady (2026-12-22): the mean alone hid a boat that swung 17° and was slow for it; 2° of standard deviation is chosen
+            checks.Add(($"{id}: course held, steady and boat upright", Mathf.Abs(sailed.Mean - leg.twa) < 6f && sailed.Sd < 2f && heelS.max < 45f && speed.n > 0,
+                        $"sailed {sailed.Mean:F0}° to the wind (sd {sailed.Sd:F1}°, limit 2), largest heel {heelS.max:F0}°", null, false));
             if (!float.IsNaN(predicted))
             {
                 float tol = TestGrade.DerivativeLimit;   // 5 % everywhere (10 % upwind and 15 % downwind until 2026-12-17)

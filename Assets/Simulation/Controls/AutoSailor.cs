@@ -34,6 +34,10 @@ public class AutoSailor
     // ---------- depowering (Day 2017) ----------
     /// <summary>Depowering effort used to flatten the sail fully and then to twist it fully (degrees of sheet each).</summary>
     public const float FlattenEffort = 6f, TwistEffort = 6f;
+    /// <summary>How fast the effort builds: degrees of sheet per degree of heel past the limit and second. Chosen. 1.2 until 2026-12-22: faster than
+    /// the boat answers, so at 11 to 12 kn upwind it swung between 37 and 54° off the wind and was 0.15 kn slow.
+    /// From 0.45 up a 15 kn beam reach still swings; at 0.3 the boat rounds up when it starts a 20 kn beam reach (docs/results-log.md).</summary>
+    public const float DepowerGain = 0.4f;
     /// <summary>Twist the sailor lets the sail reach: Day's sailor in 15 kn.</summary>
     public const float AutoTwist = 0.19f;
 
@@ -109,7 +113,7 @@ public class AutoSailor
     }
 
     /// <summary>Builds up the depowering effort while the leeward heel is past 'limit' and lets it off below; returns it.</summary>
-    public float EaseFor(float heel, float limit, float dt, float max, float gain = 1.2f)
+    public float EaseFor(float heel, float limit, float dt, float max, float gain = DepowerGain)
     {
         Ease = Mathf.Clamp(Ease + gain * (heel - limit) * dt, 0f, max);
         return Ease;

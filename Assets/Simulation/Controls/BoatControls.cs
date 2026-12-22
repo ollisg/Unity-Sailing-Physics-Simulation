@@ -243,7 +243,7 @@ public class BoatControls : MonoBehaviour
         _trimWas = true;
         if (windTo.magnitude < 0.5f) return;
         float heel = AutoSailor.LeewardHeel(_buoy.HullUp, f, -windTo);   // + to leeward
-        _trimEffort = Mathf.Clamp(_trimEffort + 1.2f * (heel - depowerHeel) * dt, 0f, AutoSailor.FlattenEffort + AutoSailor.TwistEffort);
+        _trimEffort = Mathf.Clamp(_trimEffort + AutoSailor.DepowerGain * (heel - depowerHeel) * dt, 0f, AutoSailor.FlattenEffort + AutoSailor.TwistEffort);
         float flat = rig.wing.flat, twist = rig.wing.twist;
         AutoSailor.Depower(rig.wing, _trimEffort);
         float wantFlat = rig.wing.flat, wantTwist = rig.wing.twist;   // move there at the keys' speed

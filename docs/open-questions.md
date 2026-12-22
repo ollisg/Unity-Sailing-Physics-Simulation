@@ -27,7 +27,7 @@ From a literature search, read against the docs, not run against the code. Detai
 ## List
 
 **Speed**
-1. 12 kn upwind too slow (−7 %)
+1. 12 kn upwind (−3 to −4 %, within the limit)
 2. Beam reach too steep in wind (−9 % at 9 kn, +10 % at 12 kn)
 3. Hull runs away above 9 kn
 4. No surfing or pumping
@@ -70,8 +70,8 @@ Latest graded run 2026-12-22, headless, flat water: 8 of 13 within 5 % (the per-
 12 kn −7 %, 15 kn +1 %; 150° −2 to −3 %; 15 kn dead downwind −4.4 % (untouched). Nothing graded above 15 kn or planing.
 Wind drag (hull, mast, sailor) is a third to half of upwind drive but follows Day, so it is not the gap to Day.
 
-1. **12 kn upwind** (−6 % Day, −7 % Binns; cause found 2026-12-22, `results-log.md`): the test sailor weaves, because it depowers too eagerly. With `EaseFor`'s gain 0.6 instead of 1.2 the boat is steady
-   and makes 5.09 kn (−3 %, −4 %). Not adopted yet: the tack tests, the SMS tests and Boat Controls' sailor share the gain. The rest is within the chosen 8° heel limit (12° gives 5.21). The test should also check that the course is steady, not only its mean.
+1. **12 kn upwind**: within 5 % since 2026-12-22 (5.09 kn: −3 % Day, −4 % Binns). Half the old gap was the test sailor weaving (`AutoSailor.DepowerGain` 1.2 → 0.4, `results-log.md`). The rest is within the chosen 8° heel limit
+   (12° gives 5.21); what heel Day's sailor holds is not looked up. Open: 15 kn 90° still swings a little (course sd 1.9°, limit 2), and auto-trim in gusts by hand.
 2. **Beam reach, state 2026-12-22** (`results-log.md`): the sail sits on its ORC table at the leg's operating point, and the sim is about 9 % slow at 9 kn of wind but 10 % fast at 12 kn, so it is not simply too
    strong. Half a knot of wind is half a knot of boat speed there (the hull's hump), more than the reference can resolve. Gusts do not explain it (tested the same day, at most 0.1 kn). Left: the reference itself,
    and whether 9 kn 90° should be graded beside 12 kn. Earlier work, from before that and the hull table change: 12 kn at 90° makes 8.37 kn vs Binns 7.36 (+14 %) fully powered (54° apparent, full hike, 2° heel);
