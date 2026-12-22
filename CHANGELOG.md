@@ -2,6 +2,14 @@
 
 Modelling and benchmark changes, newest first. Repository housekeeping is listed at the end.
 
+## 2026-12-22 Benchmark change: derivative checks in degrees are within 1° (no physics change)
+
+- The author's rule: 5 % of the reference as before, but 1° where the check is in degrees (`TestGrade.DerivativeLimitDegrees`). Three checks: floating trim, dynamic trim in the tow, weather helm before the tack.
+  Chosen after the results were seen; 10° was considered and dropped, since the references are 0 to 3.3°. Assertive checks keep their own tolerances.
+- Headless, before → after: hydrostatics 81.4 % (48/57) → 83.8 % (49/57); hydrodynamics 35.1 → 72.0 % (0/2, the trim misses by 0.05°); tack comparison 46.6 % (2/7) → 57.6 % (3/7); sail aero, speed and the SMS tow
+  the same. Grades before and after are not comparable.
+- Seen on the way: the SMS turning test does not repeat from run to run (`docs/open-questions.md`, SMS).
+
 ## 2026-12-19 Water shader: the wake foam map is skipped where it has nothing (no look change)
 
 - `GerstnerWaterCommon.hlsl`: `SampleWake` returns at once beyond the foam map (plus the 0.25 m step of its slope and the ragged edge), which skips seven map samples and two noise lookups for most of the sea.

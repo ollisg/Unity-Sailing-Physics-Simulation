@@ -44,7 +44,7 @@ One rule for every check (`Assets/Simulation/Tests/TestGrade.cs`):
 
 - Under 75 % is outside the limit, and the report line says **OUTSIDE LIMIT**.
 - **Limits (2026-12-17, the author's rule): every derivative check is within 5 % of its reference** (`TestGrade.DerivativeLimit`); the per-check limits named in
-  the sections below (6 %, 0.35°, 10 %, 15 %, one standard deviation ...) are the old ones, kept as history. Trim is read against the tank's largest trim,
+  the sections below (6 %, 0.35°, 10 %, 15 %, one standard deviation ...) are the old ones, kept as history. **Checks in degrees (trim, helm): 1°** since 2026-12-22 (`DerivativeLimitDegrees`),
   per cent points against the reference, the sail coefficients against the force coefficient's size, the SMS side force centre is 0.5 m (5 % of Lwl).
   Assertive checks keep their own tolerances.
 - Example: 13 % slower than Day with 15 % allowed gives 1 − 13 / (4 × 15) = 78 %. It is not "78 % of Day's speed".

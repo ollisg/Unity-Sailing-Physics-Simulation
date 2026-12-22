@@ -579,7 +579,7 @@ public class TackTest : MonoBehaviour
     void Check(string name, float value, float target, float limit, string unit, string data = null)
     {
         data = data ?? TestGrade.Iterated;
-        limit = TestGrade.DerivativeLimit * Mathf.Abs(target);   // every derivative check: 5 % of its reference (2026-12-17); the limit passed in (a study's spread) is shown by the test class's constants only
+        limit = unit == "°" ? TestGrade.DerivativeLimitDegrees : TestGrade.DerivativeLimit * Mathf.Abs(target);   // every derivative check: 5 % of its reference (2026-12-17), 1° when in degrees (2026-12-22); the limit passed in (a study's spread) is shown by the test class's constants only
         float g = TestGrade.FromError(value - target, limit);
         bool within = Mathf.Abs(value - target) <= limit;
         _gradeSum += g; _gradeN++; if (within) _within++;

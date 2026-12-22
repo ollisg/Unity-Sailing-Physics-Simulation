@@ -66,9 +66,13 @@ public static class TestGrade
     }
 
     /// <summary>The limit of every derivative check: 5 % of the reference value (the author's rule, 2026-12-17; before it each check had
-    /// its own, chosen by hand: 3 to 15 %, or an absolute number). Where a reference passes through zero (a trim against speed) the
-    /// error is read against the largest reference in the series. Assertive checks keep their own tolerances.</summary>
+    /// its own, chosen by hand: 3 to 15 %, or an absolute number). Checks in degrees use
+    /// DerivativeLimitDegrees instead. Assertive checks keep their own tolerances.</summary>
     public const float DerivativeLimit = 0.05f;
+
+    /// <summary>The limit of a derivative check measured in degrees (trim, helm): 1° either way (the author's rule, 2026-12-22). The
+    /// references are 0 to 3.3°, so 5 % of them was only 0.03 to 0.17°.</summary>
+    public const float DerivativeLimitDegrees = 1f;
 
     /// <summary>Errors allowed for, as a multiple of the limit, before the grade reaches zero.</summary>
     const float ZeroAt = 4f;

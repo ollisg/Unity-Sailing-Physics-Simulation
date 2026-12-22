@@ -54,25 +54,32 @@ Rules:
 Until now each derivative check had a limit chosen by hand (3 to 15 %, an absolute number, a study's standard deviation). The author's rule: **every
 derivative check is within 5 % of its reference value** (`TestGrade.DerivativeLimit`). Assertive checks keep their own tolerances (they are exact or
 near exact). Where the reference passes through zero or is a percentage or ratio, 5 % is read as follows, since 5 % of zero is nothing:
-trim (hydrodynamics): 5 % of the tank's largest trim in the range; hydrostatics checks in per cent points ("pp"): 5 % of the reference;
+trim (hydrodynamics): 5 % of the tank's largest trim in the range (1° since 2026-12-22, next section); hydrostatics checks in per cent points ("pp"): 5 % of the reference;
 tunnel and ORC force coefficients: 5 % of the force coefficient's size (the drive and side coefficients share it); the side force centre: 0.5 m, which is 5 % of Lwl 10 m;
 the side force ratio: ±0.05. Because the limits changed after the first runs, the grades before and after are **not comparable**, and the old "limits fixed before the first run"
 notes in the sections below describe the old limits, which no longer apply.
 
-## Baseline, 2026-12-17 (headless), 5 % limits
+## Degrees: 1° (author's rule, 2026-12-22, after the results were seen)
+
+A derivative check measured in degrees is within **1°** of its reference (`TestGrade.DerivativeLimitDegrees`) instead of 5 % of it. The references are 0 to 3.3°, so 5 %
+was 0.03 to 0.17°. 1° is chosen, not from an uncertainty budget. It touches three checks and no physics: the floating trim (0.12° off, now within), the tow's
+dynamic trim (1.05° off, still outside, by 0.05°) and the weather helm before the tack (4.21° against 3.30°, now within). Headless, same physics before and after: hydrostatics 81.4 → 83.8 %,
+hydrodynamics 35.1 → 72.0 % (still 0/2), tack comparison 46.6 → 57.6 %; every other grade the same. The rise is the limit, not a better model.
+
+## Baseline, 2026-12-22 (headless), 5 % and 1° limits
 
 | Test | Assertive | Derivative, by note (before the 5 % rule in brackets) |
 | --- | --- | --- |
-| Hydrostatics | 100 % (8/8: mass 167 kg, Rigidbody mass, sail area, 5 self-checks) | **81.4 % (48/57)** (rerun 2026-12-22; the 84.6 % first written here was not what the test history shows from 2026-12-17 14:13 on) [90.9 %, 54/57]: tuned to 81.8 % (46/54), iterated against 88.8 % (2/2), untouched 24.5 % (0/1: Taylor's restoring moment 170 against about 200 N·m, 15 % off) |
+| Hydrostatics | 100 % (8/8: mass 167 kg, Rigidbody mass, sail area, 5 self-checks) | **83.8 % (49/57)** (81.4 %, 48/57 before the 1° limit) [90.9 %, 54/57]: tuned to 84.4 % (47/54), iterated against 88.8 % (2/2), untouched 24.5 % (0/1: Taylor's restoring moment 170 against about 200 N·m, 15 % off) |
 | Sail aerodynamics | 100 % (22/22: boom, symmetry, luffing, ceiling) | **88.5 % (27/30)** [90.6 %, 29/30], tuned to: the misses are the ORC table at 90° (lift and drive 1.05 against 1.13) and the drive at 120° (1.09 against 1.24) |
-| Hydrodynamics | 100 % (9/9: decay, no porpoising or bouncing, head-sea push) | **34.9 % (0/2)** [49.9 %], tuned to: tow force 6.1 % off, trim 1.05° off against 0.16° allowed |
+| Hydrodynamics | 100 % (9/9: decay, no porpoising or bouncing, head-sea push) | **72.0 % (0/2)** (35.1 % before the 1° limit) [49.9 %], tuned to: tow force 6.0 % off, trim 1.05° off against 1° allowed |
 | Speed | 100 % (12/12 course held) | **79.6 % (9/13)** (2026-12-18: 120° Binns ungraded, 15 kn downwind added, untouched, 6.02 against 6.30 kn, −4.4 %, within; was 73.5 %, 8/13) [88.0 %, 11/13], iterated against; out: 12 kn upwind (Day −7 %, Binns −8 %), the 12 kn reach at 90° (+14 %), the 10 kn race VMG (+7 %) |
-| Tack comparison | none | **46.6 % (2/7)** (2026-12-18, footing 20°, Semb entry and mean speed within, exit 0.85, time to 80 % 8.48 s, Clark settling 6.14 s; 29.4 % with footing 10° and ducking; 30.0 % before ducking, with the test sailor's bow at 40° to the wind, author's choice; 53.0 %, 3/7 with the bow at 35°, roll tack; 36.0 %, 2/7 before) [81.5 %, 5/7]: Semb 1/5 iterated against (entry speed within, +4.5 %; exit 0.81 vs 0.92, mean 0.82 vs 0.87, time to 80 % 9.0 vs 7.6 s and the helm 4.21° vs 3.30 out); Clark 0/2 untouched (settling 4.54 s, duration 1.52 s vs 5.75). |
+| Tack comparison | none | **57.6 % (3/7)** (2026-12-22, helm within the 1° limit; 46.6 %, 2/7 before it: 2026-12-18, footing 20°, Semb entry and mean speed within, exit 0.85, time to 80 % 8.48 s, Clark settling 6.14 s; 29.4 % with footing 10° and ducking; 30.0 % before ducking, with the test sailor's bow at 40° to the wind, author's choice; 53.0 %, 3/7 with the bow at 35°, roll tack; 36.0 %, 2/7 before) [81.5 %, 5/7]: Semb 1/5 iterated against (entry speed within, +4.5 %; exit 0.81 vs 0.92, mean 0.82 vs 0.87, time to 80 % 9.0 vs 7.6 s and the helm 4.21° vs 3.30 out); Clark 0/2 untouched (settling 4.54 s, duration 1.52 s vs 5.75). |
 | ~~Delft series tow (own run)~~ | none | Removed 2026-12-19 (last run 9.5 %, 0/13; the sim does not take general hulls) |
 | SMS hull, keel and rudder (appended tow) | none | **40.1 % (1/7)** [80.5 %, 5/7]: iterated against 1/6 (centre 0.54 m against 0.5 m is the only miss that is close), tuned to 0/1 (tow force with leeway 12.5 % rms) |
 
 What it shows: the assertive side is 100 % everywhere, as it should be. At 5 % the model is inside its reference on about 4 checks in 5 where
-the geometry was fitted (hydrostatics 81 %, sail tunnel 90 %) and on far fewer where the physics had to carry it: nothing in the water or the tack is
+the geometry was fitted (hydrostatics 84 %, sail tunnel 90 %) and on far fewer where the physics had to carry it: nothing in the water or the tack is
 within 5 %, and the speed legs are within 5 % in 8 of 13 places. The untouched checks are 25 % (Taylor) and 50 % (Clark); the Delft series (10 %) was removed 2026-12-19.
 Treat the old limits' 82 to 94 % as the figure for what a person would call "close", and these as the figure for "agrees with the data".
 

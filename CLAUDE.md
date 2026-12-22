@@ -77,16 +77,16 @@ Docs: `docs/design-principles.md` (the aims: general physics before a Laser matc
   1 all, 2 hydrostatics, 3 sail aero, 4 both buoyancy modes, 5 hydrodynamics, 6 speed, 7 tack, 8 speed variants
   (7 and 8 ungraded), 9 tack comparison with an ILCA 7 study. Probes and held-boat forces have their own menu items. (The graded Delft series tow was removed 2026-12-19: the sim does not take general hulls.)
 - Do not edit files under `Assets/` while in Play. `Logs/Editor.log` holds an access token: do not print it.
-- Baseline, 2026-12-17 headless, **every derivative check within 5 % of its reference** (the author's one rule, set after the first runs; `TestGrade.DerivativeLimit`,
+- Baseline, 2026-12-22 headless, **every derivative check within 5 % of its reference, or 1° when it is in degrees** (the author's rules, 2026-12-17 and 2026-12-22, both set after runs; `TestGrade.DerivativeLimit`, `DerivativeLimitDegrees`,
   `docs/evidence-ledger.md`; zero-crossing references read as that file says). **Assertive** (a spec, a symmetry): 100 % in every test. **Derivative**
-  (data through the model; bracket = the old hand-set limits): hydrostatics 81.4 % (48/57, rerun 2026-12-22; tuned 81.8, iterated 88.8, untouched Taylor 24.5) [90.9], sail aero 88.5 % (27/30, tuned) [90.6],
-  hydrodynamics 34.9 % (0/2: tow 6.1 %, trim 1.05°, tuned) [49.9], speed 79.6 % (9/13: iterated 8/12, untouched 1/1 = 15 kn downwind −4.4 %; 120° Binns ungraded, 2026-12-18) [88.0], tack comparison 46.6 % (2/7, since 2026-12-18 the test sailor points the bow at 40°, ducks in the turn and foots 20°: entry and mean speed within; exit, recovery and helm out; Clark 0/2) [81.5],
-  SMS appended tow 40.1 % (1/7) [80.5]. Grades before and after the rule are not comparable.
+  (data through the model; bracket = the old hand-set limits): hydrostatics 83.8 % (49/57; tuned 84.4, iterated 88.8, untouched Taylor 24.5) [90.9], sail aero 88.5 % (27/30, tuned) [90.6],
+  hydrodynamics 72.0 % (0/2: tow 6.0 %, trim 1.05°, tuned) [49.9], speed 79.6 % (9/13: iterated 8/12, untouched 1/1 = 15 kn downwind −4.4 %; 120° Binns ungraded, 2026-12-18) [88.0], tack comparison 57.6 % (3/7, since 2026-12-18 the test sailor points the bow at 40°, ducks in the turn and foots 20°: entry, mean speed and helm within; exit and recovery out; Clark 0/2) [81.5],
+  SMS appended tow 40.1 % (1/7) [80.5]. Grades before and after either rule are not comparable (1° alone: hydrostatics +2.4, hydrodynamics +37, tack +11 points).
 - Only derivative checks marked untouched are validation; the others (tuned to, iterated against) are calibration, so do not
   call them that. Assertive checks (a spec, a symmetry) say nothing about the physics. The General hull model on four other Delft hulls (2026-12-17, test since removed): bow up 1.7 to 2.1° too early on three hulls,
   force +14 to +51 % at the hump on deep hulls (`results-log.md`).
 - Hull shape is fitted to every hydrostatics check (`Blender/archive/hull_lines_2026-12-07b/`), to the old limits (the 5 % rule now
-  misses 9 of 57). Sailor Reaction (`BoatMassModel`, off): with it on the tack comparison falls (more sideways slide).
+  misses 8 of 57). Sailor Reaction (`BoatMassModel`, off): with it on the tack comparison falls (more sideways slide).
 
 ## Open (detail: `docs/open-questions.md`)
 - SMS: no crew weight or reefing (`docs/open-questions.md`). A force ceiling or size meant for the dinghy can cut or
