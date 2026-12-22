@@ -206,7 +206,7 @@ public class HullBuoyancy : MonoBehaviour, GerstnerWaveController.IWaveEmitter,
         if (waves == null || _cols == null) return;
         Physics.SyncTransforms();   // the transform must show the rigidbody's pose before the hull is measured
         float lowest = LowestWorldY();
-        float h = waves.GetHeight(transform.position);
+        float h = flatWater ? waves.BaseHeight : waves.GetHeight(transform.position);   // the water the forces see (2026-12-22)
         transform.position += Vector3.up * (h - floatingDraft - lowest);
         _rb.position = transform.position;
     }

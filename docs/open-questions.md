@@ -139,8 +139,9 @@ Clark 0/2. The grade moves with the test sailor, so it grades the sailor too. Th
 15. **No crew weight or reefing**; in free sail the helm eases the sheet in a breeze.
 16. **Dinghy-sized limits** cut or starve bigger boats (found in `SailCloth.maxBoatForce` and `Windage`'s mast sizes); the
     75 m² sail misbehaved before the 2026-12-16 rebuild (heavy helm, broad legs sailed high), not rechecked since.
-- **The turning test does not repeat** (2026-12-22, headless): two runs with the same physics gave 5.6 and 6.5 s to turn 90° at 24° of rudder (yaw rate 16.1 and 13.9 °/s), and the results
-  kept in the repository 9.2 s against 6.6 and 6.5 s at 16°. The speed test repeats to 1 N. Cause not looked for; do not read a change in this test as an effect until it is.
+- **The turning test is sensitive to its start** (2026-12-22). It repeats exactly since the start height was fixed (`results-log.md`), but starting heights off by the
+  height of a dying wave gave 5.2 to 6.9 s to turn 90° at 24° of rudder, and the boat is not quite steady after the settling time (6.80 to 6.95 kn before the rudder). Read small
+  changes in the 16° and 24° cases with care; averaging a few starts would show the spread. Not done.
 
 ## Offline CFD (OpenFOAM) and the GPU solver
 

@@ -234,7 +234,7 @@ public class YachtTest : MonoBehaviour
         var sea = _hull.waves != null ? _hull.waves : FindAnyObjectByType<GerstnerWaveController>();
         bool oldFlatHull = _hull.flatWater, oldFlatSea = sea != null && sea.forceFlatSea;
         _hull.flatWater = true;
-        if (sea != null) sea.forceFlatSea = true;
+        if (sea != null) { sea.forceFlatSea = true; sea.SnapToWeather(); }   // flat at once: waves dying down have random phases (until 2026-12-22 a leg started at their height)
         KeepRunning();
         float oldRudder = _foils.rudderAngle, oldSheet = _rig.sheetMaxAngle, oldFlat = _rig.wing.flat, oldTwist = _rig.wing.twist, oldBoard = _foils.boardUp;
         rep.AppendLine($"   flat water, all-up mass {_rb.mass:F0} kg, sail {_rig.sailArea:F1} m², no hiking; sheets for most drive, flattens and eases past {heelLimit:F0}° of heel");
@@ -393,7 +393,7 @@ public class YachtTest : MonoBehaviour
         if (_controls != null) _controls.enabled = _origControls;
         if (_seabed != null) _seabed.enabled = true;
         _hull.flatWater = oldFlatHull;
-        if (sea != null) sea.forceFlatSea = oldFlatSea;
+        if (sea != null) { sea.forceFlatSea = oldFlatSea; sea.SnapToWeather(); }
         LetPause();
         Stage = ""; Done = true;
     }

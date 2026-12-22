@@ -2,13 +2,19 @@
 
 Modelling and benchmark changes, newest first. Repository housekeeping is listed at the end.
 
+## 2026-12-22 SMS turning and speed tests repeat exactly (start height fixed)
+
+- `HullBuoyancy.PlaceAtWaterline` puts the boat at the flat level when `flatWater` is on; it asked the waves, which in the yacht tests were still dying down with random phases. `YachtTest` also snaps the sea flat
+  at its start. Three turning and two speed runs are now identical; every ILCA result is unchanged; the Delft tows move by at most 0.05 % in force (grade the same). Cause and numbers: `docs/results-log.md`.
+- `TestResults/yacht_turning*` and `yacht_speed*` replaced by the repeatable runs.
+
 ## 2026-12-22 Benchmark change: derivative checks in degrees are within 1° (no physics change)
 
 - The author's rule: 5 % of the reference as before, but 1° where the check is in degrees (`TestGrade.DerivativeLimitDegrees`). Three checks: floating trim, dynamic trim in the tow, weather helm before the tack.
   Chosen after the results were seen; 10° was considered and dropped, since the references are 0 to 3.3°. Assertive checks keep their own tolerances.
 - Headless, before → after: hydrostatics 81.4 % (48/57) → 83.8 % (49/57); hydrodynamics 35.1 → 72.0 % (0/2, the trim misses by 0.05°); tack comparison 46.6 % (2/7) → 57.6 % (3/7); sail aero, speed and the SMS tow
   the same. Grades before and after are not comparable.
-- Seen on the way: the SMS turning test does not repeat from run to run (`docs/open-questions.md`, SMS).
+- Seen on the way: the SMS turning test did not repeat from run to run (fixed the same day, entry above).
 
 ## 2026-12-19 Water shader: the wake foam map is skipped where it has nothing (no look change)
 

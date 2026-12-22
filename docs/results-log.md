@@ -5,6 +5,19 @@ headings). How each test works is in [`test-suite.md`](test-suite.md); the curre
 changes are in [`../CHANGELOG.md`](../CHANGELOG.md). Newest entries are not always last: each section keeps the order
 it had. File names are the ones of the time (outputs were in `BuoyancyTests/` until 2026-12-08, now `TestResults/`).
 
+## Why the SMS turning test did not repeat (2026-12-22, headless)
+
+Two runs of the same player gave 5.6 and 6.5 s to turn 90° at 24° of rudder. The 8° case, the first one, was the same in both to the last printed digit; the difference appeared when the test put
+the boat back for the next case. Not the cause: the Rigidbody's interpolation (`-interpolation off`) or the drawn frames per step (`-frames 2`), both still scattered.
+
+**Cause:** `YachtTest` asked for a flat sea but did not snap it flat, so the waves died down gradually, and waves that turn with a new wind are reborn with random phases (`GerstnerWaveController._turnRnd`,
+no seed). The forces used the flat level (`HullBuoyancy.flatWater`), but `PlaceAtWaterline` asked the waves for the height, so each later case dropped the boat from a slightly different height.
+The ILCA suite snaps the sea flat first, so its tests repeated already.
+
+**Fix:** `PlaceAtWaterline` uses the flat level when the hull is on flat water, and `YachtTest` snaps the sea. After it three turning runs and two speed runs, five players at a time, are identical byte for byte.
+Turning now (rudder: time to 90°, to 180°): 8° 12.0 s, 24.2 s; 16° 6.5 s, 14.0 s; 24° 6.9 s, 13.0 s. Every ILCA data file is unchanged; the Delft tows move by at most 0.05 % in tow force and
+2 mm in sinkage (SMS appended tow still 40.1 %, 1/7).
+
 ## Centre of mass check (2026-12-21, visible Editor, diagnostic)
 
 Boat lifted 300 m, gravity, wind and controls off (`CentreOfMassCheck`; `com_report.txt`, `com_reaction_steps.csv`). Unity 6000.6.10f1.
