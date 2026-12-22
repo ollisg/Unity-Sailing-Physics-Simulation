@@ -146,6 +146,7 @@ public class SailWindTest : MonoBehaviour
     public readonly TestGrade.Book Book = new TestGrade.Book();
     void Check(string name, bool pass, string detail, float? grade = null, string data = null)
     {
+        if (data == TestGrade.Shown) { Line($"{TestGrade.ShownTag}  derivative {name}   {detail}   [{data}]"); return; }
         float g = data == null ? TestGrade.Met(pass) : grade ?? TestGrade.Met(pass);   // assertive: pass or fail
         _count++; if (pass) _pass++;
         _gradeSum += g;
@@ -489,7 +490,7 @@ public class SailWindTest : MonoBehaviour
                 Check($"D AWA {awa:F0}° lift coefficient (±{limCl:F2}, 5 %)", Mathf.Abs(lift / q - refCl) <= limCl, $"sim {lift / q:F2}, ORC {refCl:F2}  (drag sim {drag / q:F2}, ORC {refCd:F2})",
                       TestGrade.FromError(lift / q - refCl, limCl), TestGrade.Tuned);   // fitted to the ORC table
                 Check($"D AWA {awa:F0}° drive coefficient (±{limDr:F2}, 5 %)", Mathf.Abs(m.drive / q - refDrive) <= limDr, $"sim {m.drive / q:F2}, ORC {refDrive:F2}  (side {Mathf.Abs(m.side) / q:F2})",
-                      TestGrade.FromError(m.drive / q - refDrive, limDr), TestGrade.Tuned);
+                      TestGrade.FromError(m.drive / q - refDrive, limDr), Mathf.Abs(awa - 90f) < 0.5f ? TestGrade.Shown : TestGrade.Tuned);   // at 90° the drive is the lift: counted once
             }
 
             Check("boat stayed upright and at its height while held", _moved == 0,

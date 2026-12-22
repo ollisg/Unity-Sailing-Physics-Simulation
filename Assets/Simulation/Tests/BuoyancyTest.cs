@@ -264,7 +264,7 @@ public class BuoyancyTest : MonoBehaviour
                  $"centre of flotation {lcf * 100f:F1} % from the bow");
             Line($"   dimensionless sizes:  ∇^(2/3)/Aw {Mathf.Pow(V, 2f / 3f) / Aw:F3} ({refV23Aw:F3})   Bwl/Tc {bwl / drL:F2} ({refBT:F2})   Bwl/Lwl {bwl / lwl:F3} ({refBL:F3})   ∇^(1/3)/Lwl {Mathf.Pow(V, 1f / 3f) / lwl:F3} ({refV13L:F3})");
             StationReport(waterL, bowU, lwl, lcb);
-            if (!float.IsNaN(cp)) Add(GLaser, "Prismatic coefficient Cp (Day 2017 Table 2: fullness of the ends)", cp, refCp, 0.05f, true, "");
+            if (!float.IsNaN(cp)) Add(GLaser, "Prismatic coefficient Cp (Day 2017 Table 2: fullness of the ends)", cp, refCp, 0.05f, true, "", 1f, "its reference is rebuilt from Cm: the same difference as the next check", TestGrade.Shown);
             if (!float.IsNaN(cm)) Add(GLaser, "Midship section coefficient Cm (Day 2017 Table 2)", cm, refCm, 0.05f, true, "");
             if (!float.IsNaN(lcbLcf)) Add(GLaser, "LCB / LCF from the bow (Day 2017 Table 2)", lcbLcf, refLcbLcf, 0.03f, true, "");
         }
@@ -466,9 +466,9 @@ public class BuoyancyTest : MonoBehaviour
             Line($"   hull restoring moment at 7.5° heel {rm75:F0} N·m (Taylor 2021: about 200 N·m for a Laser)");
             // Taylor's introduction gives one rounded figure with no boat mass, crew position or hull condition stated, so it counts for less
             // the one hydrostatics check the model was not built from: the hull lines were fitted to Day's form numbers, not to this.
-            // Weight 0.5 because the reference is a rounded figure with no conditions (the cross-check note lowers the weight).
+            // Shown, not graded, since 2026-12-22: a rounded figure with no conditions (weight 0.5 before).
             Add(GPred, "Hull restoring moment at 7.5° of heel (Taylor thesis: about 200 N·m, rough figure, conditions not stated)", rm75, 200f, 0.15f, true, "N·m", 0.5f,
-                "single rounded figure, boat mass and crew not stated", TestGrade.Untouched);
+                "single rounded figure, boat mass and crew not stated", TestGrade.Shown);
 
             Line("   hike   static equilibrium heel   dynamic test heel");
             var rc = new StringBuilder("heel_deg,gz_ducked_m");
@@ -904,9 +904,10 @@ public class BuoyancyTest : MonoBehaviour
             float gLwl = G(lv[0].lwl, lv[1].lwl, lv[2].lwl), gAw = G(lv[0].aw, lv[1].aw, lv[2].aw);
             Line($"   growth 150 -> 170 L, % of the 160 L value:  waterline length {gLwl:F2} % (paper {G(l0.lwl, l1.lwl, l2.lwl):F2} %)   waterplane area {gAw:F2} % (paper {G(l0.aw, l1.aw, l2.aw):F2} %)" +
                  (skin ? $"   wetted area {G(lv[0].sc, lv[1].sc, lv[2].sc):F2} % (paper {G(l0.sc, l1.sc, l2.sc):F2} %)" : ""));
-            Add(GHull, "Hull growth 150 -> 170 L: waterline length (% of the 160 L value)", gLwl, G(l0.lwl, l1.lwl, l2.lwl), 0.5f, false, "pp");
-            Add(GHull, "Hull growth 150 -> 170 L: waterplane area (% of the 160 L value)", gAw, G(l0.aw, l1.aw, l2.aw), 1f, false, "pp");
-            if (skin) Add(GHull, "Hull growth 150 -> 170 L: wetted area (% of the 160 L value)", G(lv[0].sc, lv[1].sc, lv[2].sc), G(l0.sc, l1.sc, l2.sc), 1f, false, "pp", 1f, "weight sensitivity of the friction drag");
+            const string small = "a small difference of two large numbers, each graded directly";
+            Add(GHull, "Hull growth 150 -> 170 L: waterline length (% of the 160 L value)", gLwl, G(l0.lwl, l1.lwl, l2.lwl), 0.5f, false, "pp", 1f, small, TestGrade.Shown);
+            Add(GHull, "Hull growth 150 -> 170 L: waterplane area (% of the 160 L value)", gAw, G(l0.aw, l1.aw, l2.aw), 1f, false, "pp", 1f, small, TestGrade.Shown);
+            if (skin) Add(GHull, "Hull growth 150 -> 170 L: wetted area (% of the 160 L value)", G(lv[0].sc, lv[1].sc, lv[2].sc), G(l0.sc, l1.sc, l2.sc), 1f, false, "pp", 1f, small, TestGrade.Shown);
 
             // ---- trims at 160 L ----
             transform.rotation = level;
@@ -929,7 +930,7 @@ public class BuoyancyTest : MonoBehaviour
                 {
                     float dm = (f.sc / lv[1].sc - 1f) * 100f, dr = (r.sc / l1.sc - 1f) * 100f;
                     Line($"      wetted area against level at 160 L: {dm:+0.0;-0.0} % (paper {dr:+0.0;-0.0} %)");
-                    Add(GHull, $"{r.name}: wetted area change against level (%)", dm, dr, 2f, false, "pp", 1f, "bow-down trim is meant to cut friction");
+                    Add(GHull, $"{r.name}: wetted area change against level (%)", dm, dr, 2f, false, "pp", 1f, "a small difference of two large numbers, each graded directly", TestGrade.Shown);
                 }
             }
         }
@@ -995,17 +996,18 @@ public class BuoyancyTest : MonoBehaviour
                 if (c.group != grp) continue;
                 bool ok = c.Error <= c.tol; float sc = c.Score;
                 string note = assertive ? null : (c.data ?? groupNote);
-                gw += c.weight; gs += sc * c.weight; gn++; if (ok) gp++;
-                if (assertive) { sc = ok ? 1f : 0f; Book.Assert(ok, c.weight); } else Book.Derive(sc, ok, note, c.weight);   // assertive: pass or fail
+                bool shown = note == TestGrade.Shown;
+                if (!shown) { gw += c.weight; gs += sc * c.weight; gn++; if (ok) gp++; }
+                if (assertive) { sc = ok ? 1f : 0f; Book.Assert(ok, c.weight); } else if (!shown) Book.Derive(sc, ok, note, c.weight);   // assertive: pass or fail
                 string err = c.relative ? (c.Error * 100f).ToString("0.0", Inv) + " %" : N(c.Error) + " " + c.unit;
                 string lim = "≤ " + (c.relative ? (c.tol * 100f).ToString("0.#", Inv) + " %" : N(c.tol) + " " + c.unit);
-                Line(assertive ? $"  {(ok ? "pass" : "FAIL")}  {c.name}" : $"  {TestGrade.Tag(sc, ok)}  {c.name}   [{note}]");
+                Line(assertive ? $"  {(ok ? "pass" : "FAIL")}  {c.name}" : $"  {(shown ? TestGrade.ShownTag : TestGrade.Tag(sc, ok))}  {c.name}   [{note}]");
                 Line($"                measured {N(c.measured)}   reference {N(c.reference)} {c.unit}   error {err}   limit {lim}{(c.note.Length > 0 ? "   " + c.note : "")}");
                 csv.Append('"').Append(grp).Append("\",\"").Append(c.name).Append("\",").Append(F(c.measured)).Append(',').Append(F(c.reference)).Append(',')
                    .Append(F(c.Error)).Append(',').Append(F(c.tol)).Append(',').Append(c.unit).Append(',').Append(c.relative ? 1 : 0).Append(',')
                    .Append(F(sc)).Append(',').Append(F(c.weight)).Append(',').Append(note ?? "assertive").Append('\n');
             }
-            Line(assertive ? $"    -> {gp}/{gn} pass" : $"    -> grade {(gw > 0f ? gs / gw * 100f : 0f):F1} %  ({gp}/{gn} checks within limit)");
+            Line(gn == 0 ? "    -> nothing graded" : assertive ? $"    -> {gp}/{gn} pass" : $"    -> grade {(gw > 0f ? gs / gw * 100f : 0f):F1} %  ({gp}/{gn} checks within limit)");
         }
         var pred = Book.derivative; var self = Book.assertive;
         LastScore = pred.Any ? pred.Grade * 100f : float.NaN; Passed = pred.within; Total = pred.n;

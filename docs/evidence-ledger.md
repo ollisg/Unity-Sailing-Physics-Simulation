@@ -92,9 +92,23 @@ Treat the old limits' 82 to 94 % as the figure for what a person would call "clo
 Before this date the suite's "91.9 %" (64/67) was about 50 mesh-against-published-numbers checks, 10 identities and
 consistency checks, and 1 untouched check, averaged together. Old history: `TestResults/suite_history_before_2026-12-17.csv`, `history.csv`.
 
-## Is each reference good enough for its limit? (2026-12-22, ILCA checks; a review, no grading changed)
+## Is each reference good enough for its limit? (2026-12-22, ILCA checks; a review; the grading changed the same day)
 
 Of the 108 derivative checks 18 compare with something weak, doubled or not a measurement, and 12 of the 19 misses are among them. Made after the results were seen.
+
+**Done the same day (author's go-ahead):** 13 of the 18 are now shown, not graded (`TestGrade.Shown`): the race VMGs, the growth and area-change rows, Cp, the drive at 90°, Taylor and Binns at 90°. The exit speed and the helm
+are graded within two standard errors of the study's mean (±0.067 and ±2.2°) where that is wider than 5 % or 1°; for Semb's other three it is about 5 % already, so they stay. Day's downwind legs stay graded.
+**The grades rise because of the grading, not the model** (every simulated number is the same):
+
+| Test | Before | After |
+| --- | --- | --- |
+| Hydrostatics | 83.8 % (49/57) | **91.9 % (48/49)** |
+| Sail aerodynamics | 88.5 % (27/30) | **89.3 % (27/29)** |
+| Hydrodynamics | 85.7 % (1/2) | 85.7 % (1/2) |
+| Speed | 81.0 % (8/13) | **86.6 % (7/9)** |
+| Tack comparison | 71.7 % (4/6) | **75.8 % (4/6)** |
+
+95 checks are graded, 87 within. The 8 outside: the 7 listed under the table and the exit speed, which misses its new limit narrowly (0.85 against 0.92 ± 0.067). The older baseline table and sections below give the grades before this.
 
 | Check | Problem | Miss now? | Proposed |
 | --- | --- | --- | --- |

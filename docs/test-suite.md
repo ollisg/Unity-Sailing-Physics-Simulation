@@ -108,7 +108,8 @@ published data are. The trim-at-rest target is the transom just touching the wat
 "level trim"), about +0.25° bow up, ±0.5°. The static stage first stops the boat; its report line shows the drift, and
 the vertical force at rest split by script (read by force taps between the scripts).
 
-The untouched check is the hull's restoring moment at 7.5° of heel against Taylor's rounded 200 N·m (weight 0.5: "single
+Since 2026-12-22 13 checks with weak references are printed as "not graded" and count in no grade (`TestGrade.Shown`, list in [`evidence-ledger.md`](evidence-ledger.md)); eight are here, so 49 are graded.
+One of them is the hull's restoring moment at 7.5° of heel against Taylor's rounded 200 N·m (untouched, weight 0.5 before: "single
 figure, boat condition not stated"). The 2 cm heave drop is still run and shown, no longer graded. The assertive self-checks (GM from the
 curve slope against the waterplane, settled heel against the static curve, mirror symmetry) are pass or fail. Write 4 to run it once with columns and once with plane
 buoyancy; the suite restores the mode from `Assets/Resources/SimulationSettings.asset`.

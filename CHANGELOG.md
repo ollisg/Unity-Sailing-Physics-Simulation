@@ -2,6 +2,13 @@
 
 Modelling and benchmark changes, newest first. Repository housekeeping is listed at the end.
 
+## 2026-12-22 Benchmark change: weak references shown, not graded
+
+- 13 ILCA checks no longer count in the grades (`TestGrade.Shown`): race upwind VMG (3), hull growth and wetted area change (6), Cp (its reference is made from Cm), the sail's drive at 90° (the same as its lift), Taylor's restoring
+  moment, Binns at 12 kn 90°. Semb's exit speed and helm: limit two standard errors of his mean (±0.067, ±2.2°). Reasons: `docs/evidence-ledger.md`. Chosen after the results were seen.
+- Hydrostatics 83.8 → 91.9 % (48/49), sail 88.5 → 89.3 % (27/29), speed 81.0 → 86.6 % (7/9), tack comparison 71.7 → 75.8 % (4/6), hydrodynamics 85.7 % (1/2). **Same physics:** every simulated number is identical. Grades before and after are not comparable.
+- Not repeated: SMS tests, the ungraded tack test, probes.
+
 ## 2026-12-22 Gusts average the set wind (free sail only)
 
 - `WeatherController.Wander` took Unity's Perlin noise to average 0.5; it averages 0.465 (`NoiseMean`). Gusts averaged 2.8 % under the set wind and shifts 1.1° to one side; now −0.1 % over 64 patterns of an hour

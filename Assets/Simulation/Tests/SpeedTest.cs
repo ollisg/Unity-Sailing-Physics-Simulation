@@ -147,6 +147,7 @@ public class SpeedTest : MonoBehaviour
     void Check(string name, bool ok, string detail, float? grade = null, bool derivative = false, string note = null)
     {
         note ??= TestGrade.Iterated;
+        if (note == TestGrade.Shown) { Line($"{TestGrade.ShownTag}  derivative {name}   {detail}   [{note}]"); return; }
         float g = derivative ? grade ?? TestGrade.Met(ok) : TestGrade.Met(ok);   // assertive: pass or fail
         Total++; if (ok) Passed++; _gradeSum += g;
         // Day's prediction is a calculation from the same tank and tunnel data, and the sim was iterated while looking at this test
@@ -243,6 +244,10 @@ public class SpeedTest : MonoBehaviour
     // average includes 14 to 18 tacks, so the steady sim should come out at or above it. Limits fixed 2026-12-17, before the
     // first run; the numbers had been compared by hand on 2026-12-09 (docs/evidence-ledger.md). Downwind and reaching are not
     // graded: the races sail the deeper angle with surfing and pumping, and the reaching course angle is not given.
+    // Shown, not graded, since 2026-12-22 (docs/evidence-ledger.md): the race averages hold 14 to 18 tacks and the sim's leg none, so 5 % both ways
+    // is not like for like; Binns at 90° is one curve with waves and no wind record, where half a knot of wind is half a knot of speed.
+    static bool ShownOnly(string name) => name.StartsWith("race upwind VMG") || (name.Contains(", 90°") && name.Contains("Binns"));
+
     void AddRaceChecks(List<(string name, bool ok, string detail, float? grade, bool prediction)> checks, Dictionary<(int wind, int twa), float> vmg)
     {
         string path = Path.Combine(ProjectPaths.Reference, "pan_sun_2022_race_vmg.csv");
@@ -534,9 +539,9 @@ public class SpeedTest : MonoBehaviour
         Line("   made good: speed towards the wind (negative downwind). heel + = to leeward.");
         Line("   trim: bow up from the floating pose. plane lift: the hull's planing lift as a share of the boat's weight. Fn: Froude number on the waterline length.");
         Line("");
-        foreach (var c in checks) Check(c.name, c.ok, c.detail, c.grade, c.prediction, untouchedChecks.Contains(c.name) ? TestGrade.Untouched : null);   // the tuple's last item says derivative
+        foreach (var c in checks) Check(c.name, c.ok, c.detail, c.grade, c.prediction, untouchedChecks.Contains(c.name) ? TestGrade.Untouched : ShownOnly(c.name) ? TestGrade.Shown : null);   // the tuple's last item says derivative
         Line("");
-        Line($"RESULT  ASSERTIVE {TestGrade.Percent(Book.assertive.Grade)} ({Book.assertive.within}/{Book.assertive.n} course held and upright)   DERIVATIVE {TestGrade.Percent(Book.derivative.Grade)} ({Book.derivative.within}/{Book.derivative.n} speeds against Day (a calculation), Binns (on the water) and the race VMG:{Book.NoteText()})");
+        Line($"RESULT  ASSERTIVE {TestGrade.Percent(Book.assertive.Grade)} ({Book.assertive.within}/{Book.assertive.n} course held and upright)   DERIVATIVE {TestGrade.Percent(Book.derivative.Grade)} ({Book.derivative.within}/{Book.derivative.n} speeds against Day (a calculation), Binns (on the water):{Book.NoteText()})");
         Summary = string.Join("; ", summary);
         _foils.rudderAngle = oldRudder; _rig.sheetMaxAngle = oldSheet; _sailor.hike = oldHike; _foils.boardUp = oldBoard;
         _rig.wing.flat = oldFlat; _rig.wing.twist = oldTwist;

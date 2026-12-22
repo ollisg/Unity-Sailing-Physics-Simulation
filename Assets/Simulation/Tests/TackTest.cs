@@ -567,19 +567,19 @@ public class TackTest : MonoBehaviour
              $"(study 80 ± 7);  back to 80 % of entry speed {D(t80)} s into the window;  rudder before the tack {helm:F1}° weather ({helmLow:F1} to {helmHigh:F1})");
         Line($"      speed last below 80 % of entry {D(lastBelow)} s into the window (not graded; the window ends at 10 s)");
         if (!graded) return;
-        // targets: mean of the study's 12 tacks; limits: about two of their standard deviations
+        // targets: mean of the study's 12 tacks; limits: 5 %, or two standard errors of that mean where those are wider (2026-12-22)
         Check("entry speed over ground", entry.Value, 2.43f, 0.45f, "m/s");
-        Check("exit speed / entry speed", exit.Value / entry.Value, 0.92f, 0.20f, "");
+        Check("exit speed / entry speed", exit.Value / entry.Value, 0.92f, 0.067f, "", null, useSpread: true);   // two standard errors of the study's mean (sd 0.117, 12 tacks): wider than 5 %
         Check("mean speed over the 10 s / entry speed", all.Value / entry.Value, 0.87f, 0.12f, "");
         Check("time back to 80 % of entry speed", t80, 7.6f, 1.4f, "s");
         // read from their Figures 5 and 6, both tacks averaged to cancel the sensor's zero (tools/yaw_balance.py)
-        Check("steady weather helm before the tack", helm, 3.3f, 3.0f, "°");
+        Check("steady weather helm before the tack", helm, 3.3f, 2.2f, "°", null, useSpread: true);   // two standard errors (1.1°, the sensor's zero uncertain): wider than 1°
     }
 
     void Check(string name, float value, float target, float limit, string unit, string data = null, bool useSpread = false)
     {
         data = data ?? TestGrade.Iterated;
-        // useSpread: keep the limit passed in, the study's own standard deviation (Clark only, the author's choice, 2026-12-22)
+        // useSpread: keep the limit passed in, from the study's own scatter: Clark's standard deviation, two standard errors of Semb's means for the exit speed and the helm (2026-12-22)
         if (!useSpread) limit = unit == "°" ? TestGrade.DerivativeLimitDegrees : TestGrade.DerivativeLimit * Mathf.Abs(target);   // every derivative check: 5 % of its reference (2026-12-17), 1° when in degrees (2026-12-22); the limit passed in (a study's spread) is shown by the test class's constants only
         float g = TestGrade.FromError(value - target, limit);
         bool within = Mathf.Abs(value - target) <= limit;

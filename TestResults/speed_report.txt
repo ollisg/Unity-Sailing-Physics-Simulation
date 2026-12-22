@@ -1,4 +1,4 @@
-SPEED TEST  2026-12-22 15:39
+SPEED TEST  2026-12-22 15:59
    flat water, all-up mass 167 kg, wind drag on hull, mast and sailor on, wind the same at every height, sail force from the wing model
    automatic sailor: holds the course over the ground, hikes, sheets for most drive; to hold 8° of heel flattens, twists, then eases the sheet; 18 s to settle (16 s after a turn), then 10 s average
 
@@ -32,7 +32,7 @@ SPEED TEST  2026-12-22 15:39
   65 %  OUTSIDE LIMIT  derivative 12 kn, 45°: speed within 5 % of Binns's measurement on the water   4.94 kn against 5.31 kn (-7 %)   [iterated against]
  100 %                 assertive  12 kn, 45°: course held and boat upright   sailed 45° to the wind, largest heel 17°
   70 %  OUTSIDE LIMIT  derivative 12 kn, 45°: speed within 5 % of Day's flat-water prediction   4.94 kn against 5.25 kn (-6 %)   [iterated against]
-  48 %  OUTSIDE LIMIT  derivative 12 kn, 90°: speed within 5 % of Binns's measurement on the water   8.12 kn against 7.36 kn (+10 %)   [iterated against]
+   -    not graded     derivative 12 kn, 90°: speed within 5 % of Binns's measurement on the water   8.12 kn against 7.36 kn (+10 %)   [shown, not graded]
  100 %                 assertive  12 kn, 90°: course held and boat upright   sailed 90° to the wind, largest heel 1°
  100 %                 assertive  12 kn, 120°: course held and boat upright   sailed 120° to the wind, largest heel 0°
  100 %                 assertive  12 kn, 150°: course held and boat upright   sailed 150° to the wind, largest heel 0°
@@ -44,8 +44,8 @@ SPEED TEST  2026-12-22 15:39
  100 %                 assertive  15 kn, 179°: course held and boat upright   sailed 179° to the wind, largest heel 0°
   76 %                 derivative 15 kn, 179°: speed within 5 % of Day's flat-water prediction   5.99 kn against 6.30 kn (-5 %)   [untouched]
  100 %                 assertive  18 kn, 120°: course held and boat upright   sailed 120° to the wind, largest heel 0°
-  73 %  OUTSIDE LIMIT  derivative race upwind VMG, wind <8 kn (6 kn leg): within 5 % (the fleet's sd is 0.4 kn)   2.64 kn against the fleet's 2.5 kn (+5 %)   [iterated against]
-  59 %  OUTSIDE LIMIT  derivative race upwind VMG, wind 8-12 kn (10 kn leg): within 5 % (the fleet's sd is 0.4 kn)   3.47 kn against the fleet's 3.2 kn (+8 %)   [iterated against]
-  94 %                 derivative race upwind VMG, wind >12 kn (15 kn leg): within 5 % (the fleet's sd is 0.6 kn)   3.75 kn against the fleet's 3.7 kn (+1 %)   [iterated against]
+   -    not graded     derivative race upwind VMG, wind <8 kn (6 kn leg): within 5 % (the fleet's sd is 0.4 kn)   2.64 kn against the fleet's 2.5 kn (+5 %)   [shown, not graded]
+   -    not graded     derivative race upwind VMG, wind 8-12 kn (10 kn leg): within 5 % (the fleet's sd is 0.4 kn)   3.47 kn against the fleet's 3.2 kn (+8 %)   [shown, not graded]
+   -    not graded     derivative race upwind VMG, wind >12 kn (15 kn leg): within 5 % (the fleet's sd is 0.6 kn)   3.75 kn against the fleet's 3.7 kn (+1 %)   [shown, not graded]
 
-RESULT  ASSERTIVE 100.0 % (12/12 course held and upright)   DERIVATIVE 81.0 % (8/13 speeds against Day (a calculation), Binns (on the water) and the race VMG:iterated against 7/12 81.4 %, untouched 1/1 75.7 %)
+RESULT  ASSERTIVE 100.0 % (12/12 course held and upright)   DERIVATIVE 86.6 % (7/9 speeds against Day (a calculation), Binns (on the water):iterated against 6/8 87.9 %, untouched 1/1 75.7 %)

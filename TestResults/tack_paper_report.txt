@@ -1,4 +1,4 @@
-TACK COMPARISON with Semb et al. 2025  2026-12-22 15:39   (flat water, rudder 42° graded; the rest shown)
+TACK COMPARISON with Semb et al. 2025  2026-12-22 15:59   (flat water, rudder 42° graded; the rest shown)
    wind 17.9 kn, the same at every height, boat 167 kg, close-hauled: bow 40° off the wind, board down
    sail held flat 0.60, twist 0.19 (set before the tack; 1.00 and 0 = the sail as full as before)
    rudder to the case's angle at 60°/s and held; weight across at 1.8/s; rudder reversed if the boat goes backwards
@@ -16,10 +16,10 @@ FLAT WATER
       as the study measures it: entry 2.55 m/s, exit 2.16, mean 2.13, lowest 1.19;  course changed 85° (study 80 ± 7);  back to 80 % of entry speed 8.5 s into the window;  rudder before the tack 4.2° weather (4.2 to 4.2)
       speed last below 80 % of entry 8.5 s into the window (not graded; the window ends at 10 s)
         75 %                derivative [iterated against] entry speed over ground: 2.55 m/s  (study 2.43 ± 0.12)
-        60 %  OUTSIDE LIMIT derivative [iterated against] exit speed / entry speed: 0.85   (study 0.92 ± 0.05)
+        73 %  OUTSIDE LIMIT derivative [iterated against] exit speed / entry speed: 0.85   (study 0.92 ± 0.07)
         79 %                derivative [iterated against] mean speed over the 10 s / entry speed: 0.83   (study 0.87 ± 0.04)
         42 %  OUTSIDE LIMIT derivative [iterated against] time back to 80 % of entry speed: 8.48 s  (study 7.60 ± 0.38)
-        78 %                derivative [iterated against] steady weather helm before the tack: 4.18 °  (study 3.30 ± 1.00)
+        90 %                derivative [iterated against] steady weather helm before the tack: 4.18 °  (study 3.30 ± 2.20)
 
    2: rudder 30°, sheet trimmed:  CLEAN TACK
       head to wind after 1.4 s, new course after 2.0 s, furthest 21° (0 = head to wind), peak turn rate 39°/s
@@ -57,4 +57,4 @@ IN THE WAVES OF THIS WIND
       as the study measures it: entry 2.05 m/s, exit 1.97, mean 1.86, lowest 1.03;  course changed 95° (study 80 ± 7);  back to 80 % of entry speed 7.4 s into the window;  rudder before the tack 4.5° weather (1.5 to 7.7)
       speed last below 80 % of entry 7.3 s into the window (not graded; the window ends at 10 s)
 
-RESULT  grade 71.7 %, 4/6 within limit; 3/3 clean tacks on flat water, 2/2 in waves
+RESULT  grade 75.8 %, 4/6 within limit; 3/3 clean tacks on flat water, 2/2 in waves

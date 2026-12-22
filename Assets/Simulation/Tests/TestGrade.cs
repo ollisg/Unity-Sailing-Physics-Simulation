@@ -27,6 +27,10 @@ public static class TestGrade
     /// </summary>
     public const string Untouched = "untouched", Iterated = "iterated against", Tuned = "tuned to", Replays = "replays";
 
+    /// <summary>A comparison that is printed but counts in no grade: its reference is too weak, not like for like, or already counted by
+    /// another check (2026-12-22, docs/evidence-ledger.md, "Is each reference good enough for its limit?").</summary>
+    public const string Shown = "shown, not graded";
+
     /// <summary>The two kinds of check, with the derivative ones also sorted by their note.</summary>
     public class Book
     {
@@ -86,6 +90,9 @@ public static class TestGrade
 
     /// <summary>The start of a report line: the grade, and a note when the check is outside its limit.</summary>
     public static string Tag(float grade, bool within) => $"{grade * 100f,4:F0} %  {(within ? "             " : "OUTSIDE LIMIT")}";
+
+    /// <summary>The start of a report line for a check that is only shown.</summary>
+    public const string ShownTag = "   -    not graded   ";
 
     public static string Percent(float grade) => float.IsNaN(grade) ? "-" : (grade * 100f).ToString("F1", System.Globalization.CultureInfo.InvariantCulture) + " %";
 

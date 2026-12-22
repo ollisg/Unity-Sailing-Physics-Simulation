@@ -1,13 +1,13 @@
-BOAT TEST SUITE  2026-12-22 15:39   (All, 16 s)
+BOAT TEST SUITE  2026-12-22 15:59   (All, 15 s)
    editor wind was 4.1 m/s towards 34°: replaced by each category's environment, now put back
    model: hull General, buoyancy Plane, hull force table on
 
-HYDROSTATICS   ASSERTIVE 100.0 % (8/8)   DERIVATIVE 83.8 % (49/57: iterated against 2/2 88.8 %, tuned to 47/54 84.4 %, untouched 0/1 24.5 %)   environment 3/3
+HYDROSTATICS   ASSERTIVE 100.0 % (8/8)   DERIVATIVE 91.9 % (48/49: iterated against 2/2 88.8 %, tuned to 46/47 92.1 %)   environment 3/3
  100 %                 environment set: wind 0 m/s, sea flat (0 m waves), hull on flat water, boat free, no sail force   wind 0.00 m/s, wave height 0.00 cm
  100 %                 sea stayed flat   wave height 0.00 cm
  100 %                 wind stayed 0 and the hull stayed on flat water   nothing was changed during the run
 
-SAIL AERODYNAMICS   ASSERTIVE 100.0 % (22/22)   DERIVATIVE 88.5 % (27/30: tuned to 27/30 88.5 %)   wind tunnel benchmark grade 92.0 % (22/22 within tolerance)   environment 3/3
+SAIL AERODYNAMICS   ASSERTIVE 100.0 % (22/22)   DERIVATIVE 89.3 % (27/29: tuned to 27/29 89.3 %)   wind tunnel benchmark grade 92.0 % (22/22 within tolerance)   environment 3/3
  100 %                 environment set: sea flat (0 m waves), hull on flat water, boat held still, wind set by each test case, uniform over height   wind 0.00 m/s, wave height 0.00 cm
  100 %                 sea stayed flat   wave height 0.00 cm
  100 %                 hull stayed on flat water   nothing was changed during the run
@@ -18,7 +18,7 @@ HYDRODYNAMICS   ASSERTIVE 100.0 % (9/9)   DERIVATIVE 85.7 % (1/2: tuned to 1/2 8
  100 %                 wind stayed 0 and the hull stayed on flat water   nothing was changed during the run
 
 ASSERTIVE   mean 100.0 % over 3 categories (39/39 within limit): the answer is known (a spec, a symmetry, two ways of computing one thing, a guard). About 100 % or something is broken; it says nothing about the physics.
-DERIVATIVE  mean 86.0 % over 3 categories (77/89 within limit): the answer comes from published data through the model; this is how good the physics is. By what we did with the data: iterated against 2/2 88.8 %, tuned to 75/86 86.2 %, untouched 0/1 24.5 %.
+DERIVATIVE  mean 89.0 % over 3 categories (76/80 within limit): the answer comes from published data through the model; this is how good the physics is. By what we did with the data: iterated against 2/2 88.8 %, tuned to 74/78 90.6 %.
    Derivative checks in the suite: hull form, towing, the sail tunnel and ORC table (tuned to), the speed against Day's calculation and the tack comparison (iterated against: the sailor's settings were chosen after seeing it), Taylor's restoring moment (untouched, weight 0.5).
 
 Details: TestResults/report.txt (hydrostatics), sail_wind_report.txt (sail aerodynamics), hydro_report.txt (hydrodynamics), speed_report.txt (speed), tack_report.txt (tack), tack_paper_report.txt (tack comparison)
