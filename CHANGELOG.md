@@ -2,6 +2,11 @@
 
 Modelling and benchmark changes, newest first. Repository housekeeping is listed at the end.
 
+## 2026-12-22 Fix: error from the wake on the way back to the start menu (no physics change)
+
+- `HullWake.CollectContact` read the hull before `Start` had set it when the waves updated between `OnEnable` and `Start` (a NullReferenceException in the first frame after the scene is reloaded). It now waits until it is ready.
+- Built player, back to the menu from open water: 4 errors in 12 returns before, 0 in 24 after. All twelve headless tests give the same data and grades.
+
 ## 2026-12-22 Nagu: one version with a random start, and trees (no physics change)
 
 - Start menu: one Nagu entry. The start at the north edge with its windward-leeward course is removed; the start in the middle is now random (at least 5 m deep, 80 m from land), with a line and one mark 400 m on.

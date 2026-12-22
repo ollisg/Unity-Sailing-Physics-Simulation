@@ -140,9 +140,10 @@ public class HullWake : MonoBehaviour, GerstnerWaveController.IFoamEmitter, Gers
     /// <summary>Foam at every point where the hull's waterline meets the water. Worked out from the pose as drawn this frame.</summary>
     void CollectContact(List<GerstnerWaveController.FoamStamp> dst)
     {
-        float amount = _hull.foamAmount * contactFoam;
         contactStamps = contactDry = 0;
-        if (!_ready || amount <= 0f || _rb.isKinematic) return;
+        if (!_ready) return;                              // the waves can ask between OnEnable and Start, before _hull is set
+        float amount = _hull.foamAmount * contactFoam;
+        if (amount <= 0f || _rb.isKinematic) return;
         Vector3 fwdL = _hull.LocalForward, sideL = _hull.LocalSide, upL = _hull.LocalUp;
         float level = _hull.WakeSource.Waterline;
         Vector3 ahead3 = transform.TransformDirection(fwdL);
