@@ -84,6 +84,8 @@ Wind drag (hull, mast, sailor) is a third to half of upwind drive but follows Da
    at 60 to 120°, so check the sail at the speed test's operating point before changing it.
    Depowering sweep 2026-12-19 (12 kn, 90°, `-speedopt w=12,a=90,flat=F`): 8.37 kn at flat 1.00, 8.09 at 0.95, 7.73 at 0.90, 7.27 at 0.85 (measured 7.36). About 13 % less sail power matches; the sim boat heels only 2° fully hiked, so check the heeling and righting moments next.
    Heel check 2026-12-19: at 12 kn, 90° the sail's heeling moment (606 N·m about the CoM, side force 257 N) sits at the full-hike moment (783 N·m, Taylor 762 scaled), so heel and righting are consistent and not the cause; waves take only 0.22 kn (8.15 kn), leaving about 11 % of the gap open.
+   Hull drag 2026-12-22: the hull tows 4 to 5 % light at 7 to 9 kn (friction on the smaller wet area at speed, a table made for 160 kg in fresh water). With the table
+   moved to meet the tank the leg makes 8.12 kn (+10 %), so about a quarter of the gap; tried, not adopted, waits for the author (`results-log.md`).
 3. **Hull above 9 kn** (2026-12-19: drag above the table now grows with the speed squared, default; 2 of 4 graded strong legs inside the
    limits fixed that morning, 20 kn 120° 14.93 → 12.07 kn, still +13 % over the fleet; dropping the thin-ship lift and moment as well gives 3 of 4 but
    wrecks the 20 kn 90° leg, so it is off; `CHANGELOG.md`). Earlier finding (2026-12-18 against ILCA 7 race legs, `results-log.md`): reaches +4 to +15 % over the

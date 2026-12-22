@@ -5,6 +5,40 @@ headings). How each test works is in [`test-suite.md`](test-suite.md); the curre
 changes are in [`../CHANGELOG.md`](../CHANGELOG.md). Newest entries are not always last: each section keeps the order
 it had. File names are the ones of the time (outputs were in `BuoyancyTests/` until 2026-12-08, now `TestResults/`).
 
+## Why the ILCA tows light at 6 to 9 kn, and what it does to the reach (2026-12-22, headless; nothing changed in the model)
+
+The hull table's upright drag is the tank's residuary resistance (total less friction), yet the tow comes out 2 to 5 % light (and 6 % heavy at 4 kn). Three parts, in N against the tank at the boat's
+own displacement (0.1629 m³, sea water):
+
+| kn | tank | sim tow | friction | wave row (table) | push on the trimmed hull | sum |
+| --- | --- | --- | --- | --- | --- | --- |
+| 5 | 71.2 | 73.1 | +2.8 | −1.9 | +0.9 | +1.9 |
+| 6 | 119.6 | 117.3 | −1.8 | −3.8 | +3.2 | −2.3 |
+| 7 | 164.2 | 157.0 | −7.2 | −4.9 | +4.9 | −7.2 |
+| 9 | 228.3 | 216.5 | −14.0 | −4.7 | +6.9 | −11.8 |
+
+- **Friction, the largest:** the residuary was split off with the friction of the wetted area at rest; the sim rubs only the faces that are wet at speed, fewer once the hull rises and trims. What the split
+  took out is not put back.
+- **The table is for 160 kg in fresh water**; the boat is 167 kg in sea water.
+- The other way: at 3° of trim the cross-flow term pushes on the bottom, drag the tank's residuary already holds. That this is the "push" column is read from the code, not switched off to check.
+
+**Trial:** the table's drag moved by the gap (N at 2 to 9 kn: −0.2, −1.0, −2.0, −1.9, +2.3, +7.2, +9.5, +11.8; 3 and 8 kn interpolated), so the tow meets the tank. A calibration, like the table itself.
+
+| | as is | trial | reference |
+| --- | --- | --- | --- |
+| Tow force, worst | 6.0 % (4 kn) | 0.5 % | tank |
+| Trim, worst | 1.05° | 1.05° | tank |
+| 12 kn, 90° | 8.37 kn (+14 %) | 8.12 (+10 %) | Binns 7.36 |
+| 12 kn, 45° | 4.90 | 4.94 | Day 5.25, Binns 5.31 |
+| 15 kn, 179° | 6.02 (−4.4 %) | 5.99 (−4.9 %) | Day 6.30 |
+| 18 kn, 90 / 105 / 120° | 9.63 / 10.82 / 10.65 | 9.46 / 10.79 / 10.39 | fleet 9.58 / 10.22 / 10.47 |
+| 20 kn, 90 / 105 / 120° | 9.58 / 10.89 / 12.07 | 9.52 / 10.72 / 11.76 | fleet 9.73 / 10.14 / 10.70 |
+| Speed test | 79.6 % (9/13) | 81.0 % (8/13) | |
+| Tack comparison | 72.1 % (4/6) | 71.7 % (4/6) | |
+
+It explains 0.25 of the 1.0 kn on the 12 kn reach, about a quarter; +10 % is left. The one check lost is the 6 kn race VMG (2.64 against 2.5 kn, just over 5 %).
+Not adopted: the author's decision.
+
 ## SMS heeled side force: the two corrections tried in the sim (2026-12-22, headless; both turned on for the SMS the same day)
 
 The prediction is the table of the next entry, written before these runs. Switches: `-hullopt noheelside` (the bare hull's CFD heel side force left out, its yaw moment kept) and `-zeroliftleeway on`
