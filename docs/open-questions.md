@@ -132,6 +132,8 @@ Clark 0/2. The grade moves with the test sailor, so it grades the sailor too. Th
     on the ILCA). The slender-body planing lift dives the bow (off). Hold-out hulls for any change: 3, 23, 27, 39.
 13. **Delft keel heeled**: side force 16–21 % high (upright 1.00); its centre 0.56 m off (upright too far forward, likely
     the hull Munk couple on top of the keel's, but item 8's test shows that couple is tiny, so look elsewhere; heeled 0.1–0.35 m aft). No bare-hull heeled tank run to split hull from keel.
+    **Cause of the side force found 2026-12-22** (`results-log.md`): the slope with leeway is right, a constant part is not: the CFD heel side force on the hull (likely counted twice)
+    and the missing zero-lift leeway of a heeled hull. Computed, both together give 1.03 / 0.93 / 1.05. Not tried in the sim.
 14. **Upright foil drag** 20–30 % low: no thickness form factor, wave or interference drag.
 
 ## SMS (the sailing Delft Sysser 1)

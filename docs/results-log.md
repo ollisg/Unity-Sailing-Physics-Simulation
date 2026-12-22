@@ -5,6 +5,37 @@ headings). How each test works is in [`test-suite.md`](test-suite.md); the curre
 changes are in [`../CHANGELOG.md`](../CHANGELOG.md). Newest entries are not always last: each section keeps the order
 it had. File names are the ones of the time (outputs were in `BuoyancyTests/` until 2026-12-08, now `TestResults/`).
 
+## Why the SMS has too much side force when heeled (2026-12-22, from the appended tow's breakdown; nothing changed in the model)
+
+Appended tow (`DelftTowAppended`, 47 heeled or yawed runs with a tank side force over 2 λ³ N): sim / tank 1.00 / 1.18 / 1.16 / 1.21 at 0 / 10 / 20 / 30° heel. By part, as a share of the tank's force:
+
+| Heel | Keel | Rudder | Hull | All |
+| --- | --- | --- | --- | --- |
+| 0° | 1.05 | -0.06 | 0.01 | 1.00 |
+| 10° | 1.15 | -0.07 | 0.10 | 1.18 |
+| 20° | 1.10 | -0.07 | 0.12 | 1.16 |
+| 30° | 1.18 | -0.06 | 0.09 | 1.21 |
+
+- **The keel's lift slope is right.** A line through each heel and speed group (2 to 5 runs): side force per degree of leeway is 0.97 / 0.99 / 1.07 of the tank's at 10 / 20 / 30° (0.98 upright). The tank's slope falls with
+  heel as cos² (0.97 / 0.87 / 0.74 of upright against 0.97 / 0.88 / 0.75), which the sim's geometry gives by itself.
+- **The error is a constant part.** The tank's boat needs some leeway before it makes any side force when heeled: the line crosses zero at 0.26 / 0.38 / 1.45° (mean of the speeds; 0.07° upright), the sim's at -0.11 / -0.15 / 0.61°.
+- **Cause 1, the hull's own heel force** (`hull_heel_side_force_n`, bare hull in OpenFOAM, 295 N at 20°, 196 N at 30°, Froude 0.3) pushes to the high side, against what the tank shows with the keel on. It is nearly the whole hull part at 10 and 20°
+  and about half at 30°. Probably the same double count as `hull_side_force_coeff` (set to 0 on 2026-12-17): the keel's carry-over is a regression of hull and keel together.
+- **Cause 2, the zero-lift leeway is missing.** Keuning and Verwerft's method, as Day (2017) gives it, takes λ0 = (0.405 (Bwl / Tc) φ)² off the leeway (degrees, φ in radians; the unit is inferred, Day does not state it). The sim uses
+  its hull factor (1 + 1.8 Tc / b) but not λ0. For this hull (Bwl / Tc 3.97) 0.08 / 0.32 / 0.71°. Its heel factor 1 - 0.382 φ must not be added: the sim's cos² already does that job (with it 0.95 / 0.79 / 0.83).
+
+Worked out from the runs' own forces, **not run in the sim** (the tow holds heel and leeway, so the parts add up; sinkage and trim would move a little), sim / tank at 10 / 20 / 30°:
+
+| Change | 10° | 20° | 30° |
+| --- | --- | --- | --- |
+| Now | 1.18 | 1.16 | 1.21 |
+| Without the CFD heel force | 1.08 | 1.04 | 1.17 |
+| With the zero-lift leeway | 1.13 | 1.05 | 1.10 |
+| Both | 1.03 | 0.93 | 1.05 |
+
+**Limits.** With both, a speed trend is left (20°: 1.05 at 3 m/s, 0.84 at 4.5 m/s), so neither the CFD force's speed squared nor a λ0 without speed is the whole story. The regression was made on Delft hulls, so agreement here would be calibration,
+not validation. The effect on the side force's centre, on the sail balance and on the ILCA (Bwl / Tc about 11, where λ0 would be 2.5° at 20°) was not looked at.
+
 ## Why the SMS turning test did not repeat (2026-12-22, headless)
 
 Two runs of the same player gave 5.6 and 6.5 s to turn 90° at 24° of rudder. The 8° case, the first one, was the same in both to the last printed digit; the difference appeared when the test put
