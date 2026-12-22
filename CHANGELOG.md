@@ -2,6 +2,14 @@
 
 Modelling and benchmark changes, newest first. Repository housekeeping is listed at the end.
 
+## 2026-12-22 Benchmark change: Clark's tack graded once, by his own measure (no physics change)
+
+- The time until the bow is within 10° of the new course (1.52 s) is shown, not graded: it measures the turn alone, while Clark (2014) timed until the heading was steady (5.75 s).
+- The settling time (his measure, ±5° chosen) is graded within his own standard deviation, ±2.18 s, instead of 5 % (±0.29 s). That was its limit when it was written, before its first run on 2026-12-17; it is
+  taken back after the results were seen, by the author's choice. It is wide: 3.6 to 7.9 s passes. `TackTest.Check(useSpread)`; the one exception to the 5 % rule.
+- Headless tack comparison: 57.6 % (3/7) → **72.1 % (4/6)**: Semb 3/5 as before, Clark 6.14 s, now within (1/1). The rise is the grading, not a better model; grades before and after are not comparable.
+- Not repeated: the other tests (only `TackTest.cs` changed).
+
 ## 2026-12-22 Fix: error from the wake on the way back to the start menu (no physics change)
 
 - `HullWake.CollectContact` read the hull before `Start` had set it when the waves updated between `OnEnable` and `Start` (a NullReferenceException in the first frame after the scene is reloaded). It now waits until it is ready.

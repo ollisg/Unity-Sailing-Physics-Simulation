@@ -34,7 +34,7 @@ From a literature search, read against the docs, not run against the code. Detai
 
 **Tacking and hand sailing**
 5. Tack exit and recovery slow
-6. Clark's tack timing off
+6. Clark's tack timing: closed 2026-12-22
 7. Strong wind by hand: irons, knockdowns
 
 **Helm**
@@ -97,15 +97,15 @@ Wind drag (hull, mast, sailor) is a third to half of upwind drive but follows Da
 
 ## Tacking and hand sailing
 
-Tack comparison 46.6 % (2/7, 2026-12-18: bow at 40°, ducking, footing 20°). Semb 2/5 (entry and mean speed within),
-Clark 0/2. The grade moves with the test sailor, so it grades the sailor too. The study gives no sheet angle.
+Tack comparison 72.1 % (4/6, 2026-12-22: bow at 40°, ducking, footing 20°). Semb 3/5 (entry, mean speed and helm within),
+Clark 1/1. The grade moves with the test sailor, so it grades the sailor too. The study gives no sheet angle.
 
 5. **Exit and recovery**: exit 0.85 vs 0.92 of entry (2.15 vs 2.24 m/s); back to 80 % of entry after 8.5 s vs 7.6 s.
    Wind drag is the biggest loss over the tack (twice the hull's); the heel swing after the roll is not the loss and the
    test sailor's hiking does not explain the last −4 % (2026-12-18, `results-log.md`). Left: wind drag while sailing out,
    the sail while slow, or the study sailor's kinetics.
-6. **Clark**: settling 6.14 vs 5.75 s (4.54 before footing 20°), tack duration 1.52 s vs 5.75: his measure includes the
-   rudder coming back.
+6. **Clark**: closed 2026-12-22. Settling 6.14 vs 5.75 ± 2.18 s, within; the turn alone (1.52 s) is not what he timed and is no
+   longer graded (`evidence-ledger.md`).
 7. **Strong wind by hand**: at 16 kn the sail's moment holds the boat in irons (backing, J / L, gets out); knockdowns in
    16 kn and more. The hand auto-sailor (H) roll-tacks since 2026-12-18, checked in two tacks in 7.9 kn only.
 

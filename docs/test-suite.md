@@ -179,8 +179,8 @@ coming in as the windward roll passes 10° (`Roll Heel`), then crosses and hikes
 windward through the air, which the sail feels as apparent wind. `Ease Until Speed` (off) keeps the sheet eased after the tack until the speed
 returns. Either can be switched for one headless run: `-tackopt roll,ease,noroll,noease,sheet=N,lee=N,flat=N,twist=N,nowindturn,exitease=N,foot=N,noduck,stiffexit,presum=N,rollgain=N`. Course change over the ground is reported, not graded. The study's rows
 and Clark's (2014) summary figures: `ReferenceData/ilca_manoeuvre_reference.csv`. Clark (lake, 12.5 kn, 12 tacks) is a fifth
-flat-water case (rudder 49°) graded on the tack's duration, 5.75 ± 2.18 s (untouched; since 2026-12-17): two checks, the time to the bow within 10° of the new
-course (the turn) and the settling time to a steady heading, ±5° (his measure).
+flat-water case (rudder 49°) graded on the settling time to a steady heading, ±5° (his measure): 5.75 s, within his standard deviation, ±2.18 s, not the 5 % rule (untouched).
+The time to the bow within 10° of the new course (the turn alone) is shown, not graded since 2026-12-22.
 
 Read it with care: one sailor on one day; the study's wind height, waves, sail trim and rudder zero are not given; the
 helm target is weak (standard error about 1.1°); and the grade depends strongly on the test sailor.

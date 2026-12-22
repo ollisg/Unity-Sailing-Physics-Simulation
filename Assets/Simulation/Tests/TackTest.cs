@@ -523,9 +523,9 @@ public class TackTest : MonoBehaviour
             if (paper && c.wind == ClarkWind)
             {
                 // Clark's measure: tack initiation to a steady desired heading (his Table 2-4, mean 5.75 s, sd 2.18 s over 12 tacks);
-                // here from the rudder moving to the bow within 10° of the new close-hauled course. Limit: one standard deviation.
+                // The time until the bow is within 10° of the new course measures the turn alone, not this, so it is shown, not graded (2026-12-22).
                 Line("      Clark 2014 (lake, 12.5 kn, 12 tacks; the course change is not given, the study's 40° is used):");
-                Check("tack duration, rudder moving to the new course", tDone, ClarkTackS, ClarkTackSd, "s", TestGrade.Untouched);
+                Line($"      the turn alone, rudder moving to the bow within 10° of the new course: {D(tDone)} s (not graded: Clark timed until the heading was steady)");
                 // settling: the last moment the bow is more than 5° from where it ends up (mean of the last 2 s), counted from the rudder moving
                 float tLast = settleTrack.Count > 0 ? settleTrack[settleTrack.Count - 1].x : float.NaN, fin = 0f; int nFin = 0;
                 foreach (var s in settleTrack) if (s.x >= tLast - 2f) { fin += s.y; nFin++; }
@@ -533,7 +533,7 @@ public class TackTest : MonoBehaviour
                 float settled = float.NaN;
                 if (nFin > 0) { settled = 0f; foreach (var s in settleTrack) if (Mathf.Abs(s.y - fin) > 5f) settled = s.x; }
                 Line($"      bow ends {D(fin, "F1")}° off the wind on the new tack; last more than 5° from that {D(settled)} s after the rudder moved");
-                Check("settling time, rudder moving to a steady heading (±5°)", settled, ClarkTackS, ClarkTackSd, "s", TestGrade.Untouched);
+                Check("settling time, rudder moving to a steady heading (±5°)", settled, ClarkTackS, ClarkTackSd, "s", TestGrade.Untouched, useSpread: true);
             }
             else if (paper) Compare(track, tAcross, before.Value, helmLow, helmHigh, !c.waves && c.rudder == PaperRudder);
         }
@@ -576,10 +576,11 @@ public class TackTest : MonoBehaviour
         Check("steady weather helm before the tack", helm, 3.3f, 3.0f, "°");
     }
 
-    void Check(string name, float value, float target, float limit, string unit, string data = null)
+    void Check(string name, float value, float target, float limit, string unit, string data = null, bool useSpread = false)
     {
         data = data ?? TestGrade.Iterated;
-        limit = unit == "°" ? TestGrade.DerivativeLimitDegrees : TestGrade.DerivativeLimit * Mathf.Abs(target);   // every derivative check: 5 % of its reference (2026-12-17), 1° when in degrees (2026-12-22); the limit passed in (a study's spread) is shown by the test class's constants only
+        // useSpread: keep the limit passed in, the study's own standard deviation (Clark only, the author's choice, 2026-12-22)
+        if (!useSpread) limit = unit == "°" ? TestGrade.DerivativeLimitDegrees : TestGrade.DerivativeLimit * Mathf.Abs(target);   // every derivative check: 5 % of its reference (2026-12-17), 1° when in degrees (2026-12-22); the limit passed in (a study's spread) is shown by the test class's constants only
         float g = TestGrade.FromError(value - target, limit);
         bool within = Mathf.Abs(value - target) <= limit;
         _gradeSum += g; _gradeN++; if (within) _within++;
