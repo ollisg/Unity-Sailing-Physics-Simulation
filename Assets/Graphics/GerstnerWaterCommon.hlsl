@@ -86,7 +86,7 @@ float4 _HullDispB[MAX_HULLS];
 float4 _HullDispC[MAX_HULLS];
 float  _HullDispCount;
 
-// Seabed (globals set by Seabed; all zero without one): only tints shallow water, the waves do not change with depth.
+// Seabed (globals set by Seabed; all zero without one): tints shallow water and lowers the waves there.
 // _SeabedTex: bottom world Y per terrain sample. _SeabedParams: xy = world XZ of the first sample, zw = 1 / extent.
 // _SeabedLook: x = 1 / shallow colour depth, y = calm water Y, z = samples per side, w = 1 when on.
 TEXTURE2D(_SeabedTex);
@@ -104,6 +104,21 @@ float SeabedTint(float2 p)
     float n = _SeabedLook.z;
     float bottom = SAMPLE_TEXTURE2D_LOD(_SeabedTex, sampler_seabed_linear_clamp, (rel * (n - 1.0) + 0.5) / n, 0).r;
     return exp(-max(_SeabedLook.y - bottom, 0.0) * _SeabedLook.x);
+}
+
+// Share of their open-sea height the waves keep at world XZ p (1 in deep water): the significant height stays under
+// _WaveDepthCap's share of the depth. Same formula as GerstnerWaveController.DepthFactor, which the boat feels.
+float  _WaveDepthCap;     // global, GerstnerWaveController: breaking ratio / significant height (1/m), 0 = off
+float GerstnerDepthFactor(float2 p)
+{
+    if (_SeabedLook.w < 0.5 || _WaveDepthCap <= 0.0) return 1.0;
+    float2 rel = (p - _SeabedParams.xy) * _SeabedParams.zw;
+    if (any(rel < 0.0) || any(rel > 1.0)) return 1.0;
+    float n = _SeabedLook.z;
+    float bottom = SAMPLE_TEXTURE2D_LOD(_SeabedTex, sampler_seabed_linear_clamp, (rel * (n - 1.0) + 0.5) / n, 0).r;
+    float r = max(_SeabedLook.y - bottom, 0.0) * _WaveDepthCap;
+    float over = max(r - 0.5, 0.0);
+    return r >= 1.5 ? 1.0 : r - 0.5 * over * over;
 }
 
 struct Varyings
@@ -167,6 +182,10 @@ float3 GerstnerWaves(float2 p, float t, out float3 normal, out float crest)
         jxz += qks * d.x * d.y;
         maxCompression += qka;
     }
+
+    float f = GerstnerDepthFactor(p);
+    offset *= f; nxz *= f; ny *= f;
+    jxx *= f; jzz *= f; jxz *= f;
 
     normal = normalize(float3(-nxz.x, 1.0 - ny, -nxz.y));
 

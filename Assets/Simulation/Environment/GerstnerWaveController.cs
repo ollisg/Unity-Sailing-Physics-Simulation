@@ -115,6 +115,12 @@ public class GerstnerWaveController : MonoBehaviour
     [Min(0.1f)] public float gravity = 9.81f;
     [Range(0f, 5f)] public float timeScale = 1f;
 
+    [Header("Shallow Water")]
+    [Tooltip("Largest significant wave height as a share of the water depth: over a Seabed the waves are lowered to it, all by the " +
+             "same factor, as if they had broken. 0.6 is measured on natural beaches (Thornton and Guza 1983). Only the height: " +
+             "the waves do not steepen, slow down or turn. 0 = the depth is ignored.")]
+    [Range(0f, 1f)] public float breakingRatio = 0.6f;
+
     [Header("Foam")]
     [Tooltip("Tileable texture that breaks up the foam into fine bubbles. Leave empty to use the built-in one " +
              "(Assets/Resources/GerstnerFoam). It is assigned to the water material for you.")]
@@ -194,6 +200,7 @@ public class GerstnerWaveController : MonoBehaviour
     static readonly int WaveBId = Shader.PropertyToID("_GerstnerWaveB");
     static readonly int WaveCountId = Shader.PropertyToID("_WaveCount");
     static readonly int TotalAmpId = Shader.PropertyToID("_TotalAmplitude");
+    static readonly int WaveDepthCapId = Shader.PropertyToID("_WaveDepthCap");
     static readonly int WaveTimeId = Shader.PropertyToID("_WaveTime");
     static readonly int CullMarginId = Shader.PropertyToID("_CullMargin");
     static readonly int FoamTexId = Shader.PropertyToID("_FoamTex");
@@ -807,6 +814,12 @@ public class GerstnerWaveController : MonoBehaviour
         liveSpread = spread;
         liveTurningWaves = turning;
 
+        // the sea's own significant height, from the waves as they are now (Hs = 4 x the surface's standard deviation)
+        float energy = 0f;
+        for (int i = 0; i < _count; i++) energy += _waveA[i].z * _waveA[i].z;
+        _depthCap = breakingRatio > 0f ? breakingRatio / Mathf.Max(4f * Mathf.Sqrt(energy * 0.5f), 0.01f) : 0f;
+        Shader.SetGlobalFloat(WaveDepthCapId, _depthCap);
+
         if (waterMaterial != null)
         {
             waterMaterial.SetVectorArray(WaveAId, _waveA);
@@ -1101,6 +1114,18 @@ public class GerstnerWaveController : MonoBehaviour
     // CPU sampling (same math as the shader) - use it for buoyancy etc.
     // ------------------------------------------------------------------
 
+    float _depthCap;   // breaking ratio / significant height (1/m); 0 = the depth is ignored
+
+    /// <summary>Share of their open-sea height the waves keep at world XZ (1 in deep water): GerstnerDepthFactor of the shader.</summary>
+    public float DepthFactor(float x, float z)
+    {
+        Seabed bed = Seabed.Active;
+        if (bed == null || _depthCap <= 0f) return 1f;
+        float r = Mathf.Max(BaseY - bed.BottomY(x, z), 0f) * _depthCap;   // allowed height / open-sea height
+        if (r >= 1.5f) return 1f;
+        return r <= 0.5f ? r : r - 0.5f * (r - 0.5f) * (r - 0.5f);        // rounded min(r, 1), never above r
+    }
+
     float SamplingKMax => samplingMinWavelength > 0.01f ? 2f * Mathf.PI / samplingMinWavelength : float.MaxValue;
 
     // The waves the CPU sampling uses, packed tightly. Waves shorter than Sampling Min Wavelength and waves that are faded
@@ -1207,6 +1232,12 @@ public class GerstnerWaveController : MonoBehaviour
             r.velocity.z += _sQaz[i] * s * w * mean;
             r.velocity.y -= A * c * w * mean;
         }
+        float f = DepthFactor(p.x, p.y);
+        if (f < 1f)
+        {
+            r.height = BaseY + (r.height - BaseY) * f; r.rise *= f; r.riseAccel *= f; r.velocity *= f;
+            su *= f; sv *= f; suR *= f; svR *= f; suA *= f; svA *= f;
+        }
         r.slopeX = su * fx + sv * sx; r.slopeZ = su * fz + sv * sz;
         r.slopeXRate = suR * fx + svR * sx; r.slopeZRate = suR * fz + svR * sz;
         r.slopeXAccel = suA * fx + svA * sx; r.slopeZAccel = suA * fz + svA * sz;
@@ -1232,7 +1263,7 @@ public class GerstnerWaveController : MonoBehaviour
             offset.z += _sQaz[i] * c;
             offset.y += _sAmp[i] * s;
         }
-        return offset;
+        return offset * DepthFactor(p.x, p.y);
     }
 
     /// <summary>
@@ -1252,8 +1283,9 @@ public class GerstnerWaveController : MonoBehaviour
                 ox += _sQax[i] * c;
                 oz += _sQaz[i] * c;
             }
-            gx = target.x - ox;
-            gz = target.y - oz;
+            float f = DepthFactor(gx, gz);
+            gx = target.x - ox * f;
+            gz = target.y - oz * f;
         }
         return new Vector2(gx, gz);
     }
@@ -1273,7 +1305,7 @@ public class GerstnerWaveController : MonoBehaviour
             float phase = _sK[i] * (_sDx[i] * p.x + _sDz[i] * p.y) + _sNow[i];
             height += _sAmp[i] * Mathf.Sin(phase);
         }
-        return BaseY + height;
+        return BaseY + height * DepthFactor(p.x, p.y);
     }
 
     /// <summary>
@@ -1300,8 +1332,9 @@ public class GerstnerWaveController : MonoBehaviour
             ny += _sQ[i] * ka * s;
         }
 
-        normal = new Vector3(-nx, 1f - ny, -nz).normalized;
-        return BaseY + height;
+        float f = DepthFactor(p.x, p.y);
+        normal = new Vector3(-nx * f, 1f - ny * f, -nz * f).normalized;
+        return BaseY + height * f;
     }
 
     /// <summary>
@@ -1325,8 +1358,9 @@ public class GerstnerWaveController : MonoBehaviour
             v.z += _sQaz[i] * s * w;
             v.y += -_sAmp[i] * c * w;
         }
-        velocity = v;
-        return BaseY + height;
+        float f = DepthFactor(p.x, p.y);
+        velocity = v * f;
+        return BaseY + height * f;
     }
 
     /// <summary>

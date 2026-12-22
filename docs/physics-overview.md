@@ -91,7 +91,7 @@ with forces worked out from the hull mesh alone (`Water/HullFaceForces`, `Water/
 | --- | --- | --- | --- | --- |
 | Waves | Gerstner waves whose height and length follow the wind | `Environment/GerstnerWaveController` | Fitted to the WMO Beaufort table | – |
 | Moving water | The water inside a wave moves; hull and foils feel it | `Environment/GerstnerWaveController`, hull and foils | Theory | Motions in waves are unvalidated |
-| Shallow water | Waves do not change with depth (shoaling, breaking and refraction tried and removed 2026-12-09); shallow water is only tinted | `Environment/Seabed` | – | – ([`seabed.md`](seabed.md)) |
+| Shallow water | Significant wave height held to 0.6 × the depth (2026-12-22); no shoaling or refraction (tried and removed 2026-12-09); tinted | `Environment/GerstnerWaveController`, `Seabed` | 0.6 measured on beaches (Thornton and Guza 1983) | Height against depth measured in the Editor ([`seabed.md`](seabed.md)) |
 | Hull waves (picture only) | Linear free-surface waves under the hull's pressure head, dispersion fitted to g k tanh(kh) (`Linear`; `Simple` the old one) | `Environment/GerstnerWaveController`, `Resources/HullWaveUpdate.shader`, `Water/HullWakeSource` | Theory (thin ship, linear waves); weights fitted | By eye and the 19.47° lines of `Save Hull Wave Map`; no force reads it |
 | Spray (picture only) | Drops thrown where the hull closes on the water | `Environment/HullSpray` | Jet speed and angle assumed, rates chosen | By eye only |
 | Wake foam (picture only) | Smooth middle, foam from the stern corners and widest part, small crests at 35° | `Environment/HullWake`, `WakeFoamMap` | Shape, sizes and times chosen | By eye only |

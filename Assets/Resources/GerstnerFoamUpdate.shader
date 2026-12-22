@@ -54,6 +54,26 @@ Shader "Hidden/GerstnerFoamUpdate"
             float  _Softness;
             float  _KCut;          // waves with a larger k than this are too fine for the map
 
+            // Seabed (globals set by Seabed), as in GerstnerWaterCommon.hlsl
+            TEXTURE2D(_SeabedTex);
+            SAMPLER(sampler_seabed_linear_clamp);
+            float4 _SeabedParams;
+            float4 _SeabedLook;
+            // Share of their open-sea height the waves keep at world XZ p (1 in deep water): the significant height stays under
+            // _WaveDepthCap's share of the depth. Same formula as GerstnerWaveController.DepthFactor, which the boat feels.
+            float  _WaveDepthCap;     // global, GerstnerWaveController: breaking ratio / significant height (1/m), 0 = off
+            float GerstnerDepthFactor(float2 p)
+            {
+                if (_SeabedLook.w < 0.5 || _WaveDepthCap <= 0.0) return 1.0;
+                float2 rel = (p - _SeabedParams.xy) * _SeabedParams.zw;
+                if (any(rel < 0.0) || any(rel > 1.0)) return 1.0;
+                float n = _SeabedLook.z;
+                float bottom = SAMPLE_TEXTURE2D_LOD(_SeabedTex, sampler_seabed_linear_clamp, (rel * (n - 1.0) + 0.5) / n, 0).r;
+                float r = max(_SeabedLook.y - bottom, 0.0) * _WaveDepthCap;
+                float over = max(r - 0.5, 0.0);
+                return r >= 1.5 ? 1.0 : r - 0.5 * over * over;
+            }
+
             struct Attributes { float4 positionOS : POSITION; };
             struct Varyings   { float4 positionCS : SV_POSITION; };
 
@@ -94,6 +114,8 @@ Shader "Hidden/GerstnerFoamUpdate"
                     jxz += qks * d.x * d.y;
                 }
 
+                float f = GerstnerDepthFactor(p);
+                jxx *= f; jzz *= f; jxz *= f;
                 float jacobian = (1.0 - jxx) * (1.0 - jzz) - jxz * jxz;
                 return (1.0 - jacobian) / max(maxCompression, 1e-4);
             }

@@ -157,7 +157,8 @@ Clark 0/2. The grade moves with the test sailor, so it grades the sailor too. Th
 ## Waves, shallows, visuals
 
 19. **Waves**: speed swings at Height Scale 1; wave motions unvalidated.
-20. **Shallow water**: waves ignore depth (shoaling, breaking, refraction removed 2026-12-09, `seabed.md`); hull
+20. **Shallow water**: only the wave height follows the depth (Hs ≤ 0.6 h, 2026-12-22, `seabed.md`; not yet sailed); no
+    shoaling, slowing or refraction (removed 2026-12-09), no shelter from land upwind; hull
     wave-making and foils assume deep water.
 21. **Wake and spray** (picture only): foam map 0.625 m per texel; spray rates, jet speed and angle compared with
     nothing; bow heap and calm zone sized by eye. Not looked at: waves at speed, SMS, planing, several boats.

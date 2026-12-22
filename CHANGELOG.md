@@ -2,6 +2,12 @@
 
 Modelling and benchmark changes, newest first. Repository housekeeping is listed at the end.
 
+## 2026-12-22 Waves are lower in shallow water
+
+- Over a Seabed the significant wave height is held to 0.6 × the depth (`GerstnerWaveController.breakingRatio`, measured on beaches), in the
+  drawn water, the foam map and the water the boat feels. In 0.92 m at 15 kn 1.35 → 0.60 m. Height only: no turning or steepening.
+- Open water is unchanged: all twelve headless tests (Seabed off) give identical data files. `docs/seabed.md`.
+
 ## 2026-12-22 SMS: heeled side force corrected (both corrections on; the ILCA unchanged)
 
 - Zero-lift leeway on for the SMS (`SMS.prefab`, `DelftYachtBuilder`) and the appended Delft tow; `hull_heel_side_force_n` 0 in `Sysser1_full_size_pressure_drag.csv` (the CFD's heel yaw moment is kept).
