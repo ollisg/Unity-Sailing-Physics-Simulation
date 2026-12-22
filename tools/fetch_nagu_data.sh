@@ -7,7 +7,7 @@
 cd "$(dirname "$0")/.."
 mkdir -p ResearchMaterial/nagu
 S=60.13; N=60.23; W=21.80; E=22.00
-UA="SailingPhysicsSimulation-thesis/1.0"
+UA="sailing-level-data-fetch/1.0"
 QUERY="[out:json][timeout:90];way[\"natural\"=\"coastline\"]($S,$W,$N,$E);out geom;"
 
 echo "1/2 coastline (OpenStreetMap)"
