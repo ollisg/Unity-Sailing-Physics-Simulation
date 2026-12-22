@@ -168,6 +168,7 @@ public class HullFaceForces : MonoBehaviour
     Vector3[] _cSum;
 
     bool _noSideCoeff;      // diagnostic (-hullopt nosidecoeff): the table's hull net side force coefficient set to 0 after the table is read
+    bool _noHeelSide;       // diagnostic (-hullopt noheelside, 2026-12-22): the table's side force of the heeled hull left out, its yaw moment kept
     // diagnostics for the strong-wind runaway (2026-12-18, -hullopt): above the force table's last speed the drag held at its
     // last value (draghold) or grown with the speed squared (dragsq) instead of following Michell's curve; the thin-ship
     // vertical force (nowavelift) or bow-up moment (nowavepitch) left out, the other kept
@@ -180,7 +181,7 @@ public class HullFaceForces : MonoBehaviour
     void Start()
     {
         if (_hull.LocalVertices == null) { enabled = false; return; }
-        // Player argument for comparing switches in headless runs: -hullopt trimfeedback,drytransom,notrim,nosidecoeff,
+        // Player argument for comparing switches in headless runs: -hullopt trimfeedback,drytransom,notrim,nosidecoeff,noheelside,
         // nosidelift,draghold,dragsq,nowavelift,nowavepitch (diagnostic)
         var cl = ProjectPaths.CommandLine();
         for (int i = 0; i + 1 < cl.Length; i++)
@@ -191,6 +192,7 @@ public class HullFaceForces : MonoBehaviour
                 if (o.Contains(",drytransom,")) dryTransom = true;
                 if (o.Contains(",notrim,")) waveTrim = false;
                 if (o.Contains(",nosidecoeff,")) _noSideCoeff = true;
+                if (o.Contains(",noheelside,")) _noHeelSide = true;
                 if (o.Contains(",nosidelift,")) sideLift = false;
                 if (o.Contains(",draghold,")) _dragAbove = 1;
                 if (o.Contains(",dragsq,")) _dragAbove = 2;
@@ -637,7 +639,7 @@ public class HullFaceForces : MonoBehaviour
             {
                 high.Normalize();
                 float k = (U * U) / (heelRefSpeed * heelRefSpeed);
-                float m = Pairs(heelAnglesDeg, heelYawMomentNm, heelDeg) * k, fh = Pairs(heelAnglesDeg, heelSideForceN, heelDeg) * k;
+                float m = Pairs(heelAnglesDeg, heelYawMomentNm, heelDeg) * k, fh = _noHeelSide ? 0f : Pairs(heelAnglesDeg, heelSideForceN, heelDeg) * k;
                 // the yaw that swings the bow (xa, forward) towards the high side
                 float turn = Mathf.Sign(Vector3.Dot(Vector3.Cross(Vector3.up, xa) * sgn, high));
                 T += Vector3.up * (turn * m);

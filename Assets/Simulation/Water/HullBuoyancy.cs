@@ -582,6 +582,28 @@ public class HullBuoyancy : MonoBehaviour, GerstnerWaveController.IWaveEmitter,
     /// <summary>Horizontal part of the upthrust this step (N): the push of a sloping water surface (plane mode, Hydrodynamics on).</summary>
     public Vector3 LeanForce { get; private set; }
     public float FloatingDraft => floatingDraft;
+    /// <summary>Beam of the waterline, floating upright (m).</summary>
+    public float WaterlineBeam { get { if (_restBeam < 0f) _restBeam = MeasureRestBeam(); return _restBeam; } }
+    float _restBeam = -1f;
+
+    // widest cut of the hull mesh at its floating draught, upright
+    float MeasureRestBeam()
+    {
+        Vector3[] v = LocalVertices; int[] t = Triangles;
+        if (v == null || t == null) return 0f;
+        float level = float.MaxValue, lo = float.MaxValue, hi = float.MinValue;
+        foreach (var p in v) level = Mathf.Min(level, Vector3.Dot(p, LocalUp));
+        level += FloatingDraft;
+        for (int i = 0; i < t.Length; i++)
+        {
+            Vector3 p = v[t[i]], q = v[t[i % 3 == 2 ? i - 2 : i + 1]];
+            float a = Vector3.Dot(p, LocalUp) - level, c = Vector3.Dot(q, LocalUp) - level;
+            if (a * c > 0f || Mathf.Abs(a - c) < 1e-7f) continue;
+            float s = Vector3.Dot(Vector3.Lerp(p, q, a / (a - c)), LocalSide);
+            lo = Mathf.Min(lo, s); hi = Mathf.Max(hi, s);
+        }
+        return hi > lo ? hi - lo : 0f;
+    }
 
     /// <summary>World height of the water the boat is on (averaged under the hull with Hydrodynamics on, else at the
     /// boat's position). Heights in the wind profile are measured from here.</summary>

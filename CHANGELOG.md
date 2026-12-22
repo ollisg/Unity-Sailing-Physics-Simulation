@@ -2,6 +2,11 @@
 
 Modelling and benchmark changes, newest first. Repository housekeeping is listed at the end.
 
+## 2026-12-22 Two switches for the SMS's heeled side force (off by default, no change to any result)
+
+- `FoilForces.zeroLiftLeeway` (headless `-zeroliftleeway on`): the zero-lift leeway of a heeled hull (Keuning and Verwerft, as Day 2017 gives it). `-hullopt noheelside`: the bare hull's CFD heel side force left out.
+- With both on, side force sim / tank at 10 / 20 / 30° of heel 1.18 / 1.16 / 1.21 → 1.03 / 0.93 / 1.05 and the SMS appended tow 40.1 % (1/7) → 66.7 % (3/7). Off: every result compared is identical. `docs/results-log.md`.
+
 ## 2026-12-22 SMS turning and speed tests repeat exactly (start height fixed)
 
 - `HullBuoyancy.PlaceAtWaterline` puts the boat at the flat level when `flatWater` is on; it asked the waves, which in the yacht tests were still dying down with random phases. `YachtTest` also snaps the sea flat

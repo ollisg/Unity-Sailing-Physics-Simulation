@@ -138,6 +138,13 @@ public class FoilForces : MonoBehaviour
     public bool carryOverSpan = true;
     // headless "-carryoverspan off" turns Carry Over Span off on every foil, to compare (2026-12-16)
     static readonly bool CarryOverSpanOff = ProjectPaths.Argument("-carryoverspan") == "off";
+    [Tooltip("A heeled hull is lopsided under water, so its keel and rudder make no side force until the boat slides a little: " +
+             "λ0 = (0.405 · waterline beam / hull draft · heel)² degrees, heel in radians (Keuning and Verwerft's yacht tank tests, " +
+             "as Day (2017) gives it; the degrees are inferred). Heel is capped at 30°, the end of the tests. Off (2026-12-22): on trial " +
+             "on the SMS; on the wide ILCA the formula gives 2.5° at 20° of heel, unchecked.")]
+    public bool zeroLiftLeeway;
+    // headless "-zeroliftleeway on" turns it on for every foil, to compare
+    static readonly bool ZeroLiftLeewayOn = ProjectPaths.Argument("-zeroliftleeway") == "on";
     [Tooltip("Water from behind (going astern): the centre of pressure moves to a quarter chord from the trailing edge, which " +
              "now leads, and a centreboard met from behind sends no wake to the rudder. Off = both as for forward flow (before 2026-12-07).")]
     public bool asternFlow = true;
@@ -490,6 +497,7 @@ public class FoilForces : MonoBehaviour
         Vector3 fd = flow / U;
 
         float alpha = Mathf.Atan2(Vector3.Dot(fd, normal), Vector3.Dot(fd, chord)); // -π..π
+        if (Hydro && (zeroLiftLeeway || ZeroLiftLeewayOn) && Mathf.Abs(alpha) < Mathf.PI * 0.5f) alpha += ZeroLiftShift(normal);
         f.angleOfAttackDeg = alpha * Mathf.Rad2Deg;
         bool astern = asternFlow && Mathf.Abs(alpha) > Mathf.PI * 0.5f;   // the trailing edge leads
         if (astern) cp += chord * (0.5f * wetChord);                       // quarter chord from the front -> from the back
@@ -543,6 +551,24 @@ public class FoilForces : MonoBehaviour
             Debug.DrawRay(cp, f.lift * 0.002f, Color.green);
             Debug.DrawRay(cp, f.drag * 0.002f, Color.red);
         }
+    }
+
+    // The heeled hull's zero-lift leeway as a change of attack (radians) on a foil with this normal: a push towards the low side.
+    // Leeway reaches the foil's own plane as leeway × cos(heel), so the shift does too.
+    bool _zeroLiftLogged;
+    float ZeroLiftShift(Vector3 normal)
+    {
+        if (_hull == null || _hull.FloatingDraft < 1e-3f) return 0f;
+        Vector3 side = _hull.HullSide, low = -Vector3.ProjectOnPlane(side, Vector3.up) * Mathf.Sign(side.y);
+        float heel = Mathf.Min(Mathf.Asin(Mathf.Clamp01(Mathf.Abs(side.y))), 30f * Mathf.Deg2Rad);
+        float root = 0.405f * _hull.WaterlineBeam / _hull.FloatingDraft * heel;
+        if (!_zeroLiftLogged)
+        {
+            _zeroLiftLogged = true;
+            Debug.Log($"FoilForces: zero-lift leeway on, waterline beam {_hull.WaterlineBeam:F3} m, draft {_hull.FloatingDraft:F3} m: " +
+                      $"{Mathf.Pow(0.405f * _hull.WaterlineBeam / _hull.FloatingDraft * 20f * Mathf.Deg2Rad, 2f):F2}° at 20° of heel.", this);
+        }
+        return root * root * Mathf.Deg2Rad * Mathf.Cos(heel) * Mathf.Sign(Vector3.Dot(normal, low));
     }
 
     // Wagner's lift lag (Jones' approximation, as in Beddoes and Leishman's indicial model): the attack the foil acts on

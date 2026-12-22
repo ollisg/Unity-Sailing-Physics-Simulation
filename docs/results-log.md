@@ -5,6 +5,23 @@ headings). How each test works is in [`test-suite.md`](test-suite.md); the curre
 changes are in [`../CHANGELOG.md`](../CHANGELOG.md). Newest entries are not always last: each section keeps the order
 it had. File names are the ones of the time (outputs were in `BuoyancyTests/` until 2026-12-08, now `TestResults/`).
 
+## SMS heeled side force: the two corrections tried in the sim (2026-12-22, headless; switches, both off by default)
+
+The prediction is the table of the next entry, written before these runs. Switches: `-hullopt noheelside` (the bare hull's CFD heel side force left out, its yaw moment kept) and `-zeroliftleeway on`
+(`FoilForces.zeroLiftLeeway`: λ0 on keel and rudder, 0.31° at 20° of heel for this hull, heel capped at 30°).
+
+| `DelftTowAppended` | Side force sim / tank at 10 / 20 / 30° (predicted) | Grade | Tow force with leeway, rms / mean | Centre, mean abs. |
+| --- | --- | --- | --- | --- |
+| Both off | 1.18 / 1.16 / 1.21 | 40.1 % (1/7) | 12.5 / -10.1 % | 0.54 m |
+| No heel side force | 1.08 / 1.04 / 1.17 (1.08 / 1.04 / 1.17) | 57.9 % (2/7) | 13.0 / -11.0 % | 0.54 m |
+| Zero-lift leeway | 1.13 / 1.05 / 1.09 (1.13 / 1.05 / 1.10) | 58.1 % (1/7) | 13.5 / -11.6 % | 0.53 m |
+| Both | 1.03 / 0.93 / 1.05 (1.03 / 0.93 / 1.05) | 66.7 % (3/7) | 14.2 / -12.5 % | 0.57 m |
+
+- **Confirmed** as computed. The price: 20° goes 7 % low, the tow force, already low, falls a little further (less side force, less induced drag) and the centre moves 0.03 m the wrong way.
+- Sailing the SMS with both: speeds within 0.01 kn, leeway upwind 3.4 → 3.7° (10 kn) and 3.6 → 3.9° (15 kn), 0.3° more rudder. Turning 90° at 8 / 16° of rudder 12.4 / 6.9 s (12.0 / 6.5); 24° is inside its known scatter.
+- With both off every file compared (tow, RunAll, Speed, tack comparison, SMS turning) is identical to the run before the switches existed. Not run: the ILCA with the zero-lift leeway on.
+- The formula comes from Delft hulls, so a better grade here is calibration, not validation.
+
 ## Why the SMS has too much side force when heeled (2026-12-22, from the appended tow's breakdown; nothing changed in the model)
 
 Appended tow (`DelftTowAppended`, 47 heeled or yawed runs with a tank side force over 2 λ³ N): sim / tank 1.00 / 1.18 / 1.16 / 1.21 at 0 / 10 / 20 / 30° heel. By part, as a share of the tank's force:
