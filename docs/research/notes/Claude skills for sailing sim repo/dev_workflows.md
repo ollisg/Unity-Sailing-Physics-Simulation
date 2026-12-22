@@ -1,6 +1,6 @@
 # Repeatable development workflows (other than running the test suites)
 
-Local read-only review of the repository on 2026-12-05 (50 commits, HEAD `8fc5715`). Unity was not started. The only
+Local read-only review of the repository on 2026-12-05 (50 commits, HEAD `cfdaa84`). Unity was not started. The only
 project code run was `python3 -B tools/fit_sail_wing.py`. Commit hashes refer to `git show <hash>`.
 Confidence: **confirmed** = concrete commits and files show it done successfully; **probable** = done, but the steps are
 partly reconstructed or done only once; **unverified** = no evidence that it can be repeated.
@@ -16,13 +16,13 @@ be repeated from the repository.
 ### Cited Findings
 | # | Workflow | Times seen | Confidence | Skill worth |
 | --- | --- | --- | --- | --- |
-| A | Change a physics model or benchmark and record it | many (`075fa1b`, `675fbfa`, `4475bb4`, `7c97c03`, `f8b254e`, `2afe7ba`, `fab25d6`) | confirmed | high |
-| B | Add a graded test or an ungraded diagnostic | many (`38d82f8`, `675fbfa`, `7c97c03`, `f8b254e`, `fab25d6`, `2afe7ba`) | confirmed | high |
-| C | Add or correct reference data and do offline (no Unity) analysis | several (`675fbfa`, `7c97c03`, `2afe7ba`, `fab25d6`) | confirmed | medium to high |
+| A | Change a physics model or benchmark and record it | many (`d089b7a`, `fe7aa0d`, `7c63d5c`, `ebd41e0`, `5422e45`, `c571f76`, `a80cf46`) | confirmed | high |
+| B | Add a graded test or an ungraded diagnostic | many (`f070ad2`, `fe7aa0d`, `ebd41e0`, `5422e45`, `a80cf46`, `c571f76`) | confirmed | high |
+| C | Add or correct reference data and do offline (no Unity) analysis | several (`fe7aa0d`, `ebd41e0`, `c571f76`, `a80cf46`) | confirmed | medium to high |
 | D | Investigate a discrepancy without changing the model | several CHANGELOG entries | confirmed | medium (could be part of A) |
 | E | Update docs, CHANGELOG, CLAUDE.md; branch, commit, fast-forward, public-repo hygiene | all recent commits | confirmed | high |
-| F | Performance profiling | one full pass (`38afa4b`) plus one frame-spike diagnosis (`0effea8`) | confirmed once | medium to low |
-| G | Research report on benchmarks (notes, report, audit, follow-up) | two reports, one commit (`8fc5715`) | probable | medium to low |
+| F | Performance profiling | one full pass (`5546036`) plus one frame-spike diagnosis (`213675e`) | confirmed once | medium to low |
+| G | Research report on benchmarks (notes, report, audit, follow-up) | two reports, one commit (`cfdaa84`) | probable | medium to low |
 | H | Hull / mesh pipeline from Blender | one hull edit, scripts archived | unverified | not as a skill yet |
 
 Evidence: [git log](../../../../), [CHANGELOG.md](../../../../CHANGELOG.md), [docs/performance.md](../../../../docs/performance.md), [reports/](../..), [Blender/archive/README.md](../../../../Blender/archive/README.md)
@@ -46,27 +46,27 @@ Steps and files:
 1. Read the matching doc: `docs/sail-model.md`, `docs/hydrodynamics.md`, `docs/test-suite.md`, `docs/architecture.md`. — [CLAUDE.md](../../../../CLAUDE.md)
 2. Edit the C# under `Assets/Simulation/{Mass,Water,Environment,...}`; keep `.meta` files with assets. — [CLAUDE.md](../../../../CLAUDE.md)
 3. A new force script needs a `[DefaultExecutionOrder]` value in the chain (see Q4); `AddedMass` (10000) must stay after all force scripts. — [AddedMass.cs](../../../../Assets/Simulation/Water/AddedMass.cs)
-4. Put new behaviour behind a switch or neutral default where practical: Use Hydrodynamics, Use Wing Sail, `dragAtHull`, `rudderInflow` default 1, test-only `rudderAllWet`. For `fab25d6` the unchanged cases reproduced the earlier result. — [CHANGELOG.md](../../../../CHANGELOG.md)
+4. Put new behaviour behind a switch or neutral default where practical: Use Hydrodynamics, Use Wing Sail, `dragAtHull`, `rudderInflow` default 1, test-only `rudderAllWet`. For `a80cf46` the unchanged cases reproduced the earlier result. — [CHANGELOG.md](../../../../CHANGELOG.md)
 5. Sail force law: change `SailWing.cs` and `tools/fit_sail_wing.py` together, then run `python3 -B tools/fit_sail_wing.py` (`--refit` repeats the upwind fit). It reads `TestResults/sail_wind_benchmark.csv`, written by the sail aerodynamics test. — [fit_sail_wing.py](../../../../tools/fit_sail_wing.py)
 6. Checked today: the script runs without Unity, reports "wind tunnel: 22 / 22 within tolerance (largest difference from the sim's values 0.007)", and its constants (AR 4.5, camber 0.65, full at 10 deg, max lift 1.47, loss 0.0082, stall 14, width 50, viscous 0.042, plate 1.378, pull 0.094 / 0.23, twist drag 8) equal those in `SailWing.cs` and in the saved scene. — [SailWing.cs](../../../../Assets/Simulation/Air/SailWing.cs), [SampleScene.unity](../../../../Assets/Scenes/SampleScene.unity)
 7. Run the relevant tests (other researcher's area); compare tracked outputs with `git diff` and `*_history.csv`. — [CLAUDE.md](../../../../CLAUDE.md)
 8. Add a dated CHANGELOG entry. Entries state what changed, the switch, before and after numbers, whether values are measured / fitted / assumed / chosen, and which tests were NOT repeated. — [CHANGELOG.md](../../../../CHANGELOG.md)
-9. Update the matching doc and, if needed, CLAUDE.md baselines and open issues; commit outputs with the code. `f8b254e` (new `Windage.cs`, depowering, helm probe, scene, outputs, docs, CHANGELOG) and `2afe7ba` (26 files: code, outputs, reference CSV, CHANGELOG, CLAUDE.md, README, two docs) show the full set. — [git `f8b254e`, `2afe7ba`](../../../../)
+9. Update the matching doc and, if needed, CLAUDE.md baselines and open issues; commit outputs with the code. `5422e45` (new `Windage.cs`, depowering, helm probe, scene, outputs, docs, CHANGELOG) and `c571f76` (26 files: code, outputs, reference CSV, CHANGELOG, CLAUDE.md, README, two docs) show the full set. — [git `5422e45`, `c571f76`](../../../../)
 
 Pitfalls with evidence:
 - `SimulationSettings.asset` overrides components at Play, but only the sail model switch and the buoyancy mode and grid counts (`ApplyTo`); it is loaded from `Resources` in `HullBuoyancy`. The class default `planeSamplesAlong` is 3 while the asset stores 5. — [SimulationSettings.cs](../../../../Assets/Simulation/Utility/SimulationSettings.cs), [HullBuoyancy.cs](../../../../Assets/Simulation/Water/HullBuoyancy.cs), [SimulationSettings.asset](../../../../Assets/Resources/SimulationSettings.asset)
 - Values serialized in the scene win over new code defaults. A controls change renamed settings "so the old values stored in the scene no longer apply". — [CHANGELOG.md](../../../../CHANGELOG.md)
 - `SampleScene` has `windGradient: 0`; a run left that way was discarded and its history rows removed. Tick it for baseline speed and helm runs, do not save the scene. — [CHANGELOG.md](../../../../CHANGELOG.md), [SampleScene.unity](../../../../Assets/Scenes/SampleScene.unity)
 - Mass changes ripple: 155.5 to 167.0 kg required added-mass values to change, planing forces to be recalibrated, and the Laser hull references (interpolated at displaced volume) to move. — [CHANGELOG.md](../../../../CHANGELOG.md), [docs/test-suite.md](../../../../docs/test-suite.md)
-- Benchmark rules change comparability: grading change (`38d82f8`) means hydrostatics and tunnel grades compare only from 2026-12-03 19:04 on. Benchmark changes are labelled "Benchmark change" in CHANGELOG. — [docs/test-suite.md](../../../../docs/test-suite.md), [CHANGELOG.md](../../../../CHANGELOG.md)
-- Reference data can be wrong: sinkage rows had been read off the wrong curve of the tank paper (fixed in `7c97c03`). — [CHANGELOG.md](../../../../CHANGELOG.md)
-- Diagnostics can be wrong: the sailing probe's rudder controller had the wrong sign (earlier speeds not comparable); the helm probe used the after-step centre of mass (false 11 to 18 N·m); the sail test was order-dependent (-100 N vs +106 N, fixed in `c34ce7c`). — [CHANGELOG.md](../../../../CHANGELOG.md), [git `c34ce7c`](../../../../)
+- Benchmark rules change comparability: grading change (`f070ad2`) means hydrostatics and tunnel grades compare only from 2026-12-03 19:04 on. Benchmark changes are labelled "Benchmark change" in CHANGELOG. — [docs/test-suite.md](../../../../docs/test-suite.md), [CHANGELOG.md](../../../../CHANGELOG.md)
+- Reference data can be wrong: sinkage rows had been read off the wrong curve of the tank paper (fixed in `ebd41e0`). — [CHANGELOG.md](../../../../CHANGELOG.md)
+- Diagnostics can be wrong: the sailing probe's rudder controller had the wrong sign (earlier speeds not comparable); the helm probe used the after-step centre of mass (false 11 to 18 N·m); the sail test was order-dependent (-100 N vs +106 N, fixed in `5beb456`). — [CHANGELOG.md](../../../../CHANGELOG.md), [git `5beb456`](../../../../)
 
 #### B. Add a graded check, test or diagnostic (confirmed)
 - Grading rule: `TestGrade.FromError(error, limit)` for checks with a target (100 % on target, 75 % at the limit, 0 % at 4x; NaN grades 0); `TestGrade.Met(ok)` for requirements; `TestGrade.Tag` for report lines; `TestGrade.AppendHistory(path, header, row)` pads old rows when columns are added. — [TestGrade.cs](../../../../Assets/Simulation/Tests/TestGrade.cs)
 - Each test class has a local `Check(name, ok, detail, grade = null)`; omitting the grade makes it a requirement. Example: `Check("tow force within 6 % ...", worstR < 0.06f, ..., TestGrade.FromError(worstR, 0.06f))`. — [HydroTest.cs](../../../../Assets/Simulation/Tests/HydroTest.cs), [SpeedTest.cs](../../../../Assets/Simulation/Tests/SpeedTest.cs)
-- Suite category: add to `enum TestCategory`, wire into `BoatTestSuite` (environment, report, history), save and restore every setting touched (`_orig*` fields and `Restore()`), add a menu item in `Tests/Editor/BoatTestSuiteMenu.cs`; the flag number is enum value + 1; update the flag comment in `Bootstrap()`, `docs/test-suite.md` (environment table), CLAUDE.md and README if relevant. — [BoatTestSuite.cs](../../../../Assets/Simulation/Tests/BoatTestSuite.cs), [git `7c97c03`](../../../../)
-- Standalone diagnostic: new `Tests/X.cs` + `.meta`, `Tests/Editor/XMenu.cs` + `.meta`, a `TestResults/run_x.flag` read in a `[RuntimeInitializeOnLoadMethod]`, outputs `x.csv` and `x_report.txt` in `TestResults/`, a section in `docs/test-suite.md` marked "diagnostic, not graded", CHANGELOG entry. Examples: `HelmProbe` (`run_helm.flag`, `f8b254e`), `HeldBoatTest` (`run_captive.flag`, `fab25d6`). `TestResults/*.flag` is git-ignored. — [HelmProbe.cs](../../../../Assets/Simulation/Tests/HelmProbe.cs), [HeldBoatTest.cs](../../../../Assets/Simulation/Tests/HeldBoatTest.cs), [.gitignore](../../../../.gitignore)
+- Suite category: add to `enum TestCategory`, wire into `BoatTestSuite` (environment, report, history), save and restore every setting touched (`_orig*` fields and `Restore()`), add a menu item in `Tests/Editor/BoatTestSuiteMenu.cs`; the flag number is enum value + 1; update the flag comment in `Bootstrap()`, `docs/test-suite.md` (environment table), CLAUDE.md and README if relevant. — [BoatTestSuite.cs](../../../../Assets/Simulation/Tests/BoatTestSuite.cs), [git `ebd41e0`](../../../../)
+- Standalone diagnostic: new `Tests/X.cs` + `.meta`, `Tests/Editor/XMenu.cs` + `.meta`, a `TestResults/run_x.flag` read in a `[RuntimeInitializeOnLoadMethod]`, outputs `x.csv` and `x_report.txt` in `TestResults/`, a section in `docs/test-suite.md` marked "diagnostic, not graded", CHANGELOG entry. Examples: `HelmProbe` (`run_helm.flag`, `5422e45`), `HeldBoatTest` (`run_captive.flag`, `a80cf46`). `TestResults/*.flag` is git-ignored. — [HelmProbe.cs](../../../../Assets/Simulation/Tests/HelmProbe.cs), [HeldBoatTest.cs](../../../../Assets/Simulation/Tests/HeldBoatTest.cs), [.gitignore](../../../../.gitignore)
 - Pitfalls: the suite sets and checks wind and sea itself and `Windage` is off in the hydrostatics, sail and hydrodynamics categories; a grade is not validation, and requirements pull means up; the sail test starts each steady case from `BoomRig.ResetState` / `SailCloth.ResetShape`. — [docs/test-suite.md](../../../../docs/test-suite.md)
 
 #### C. Reference data and offline analysis (confirmed)
@@ -77,12 +77,12 @@ Pitfalls with evidence:
 
 #### D. Investigate a gap without changing the model (confirmed)
 - Pattern in CHANGELOG: one-off or temporary sweep, data or report saved in `TestResults/` (`upwind_sweep.csv`, `strong_wind_report.txt`, `pace_table_report.txt`, `speed_report_uniform_wind.txt`), findings logged with "Nothing changed in the model"; temporary scripts removed. — [CHANGELOG.md](../../../../CHANGELOG.md)
-- One-assumption-at-a-time sweeps (speed variants, helm assumption sweeps) are used to give ranges; defaults left unchanged. — [docs/test-suite.md](../../../../docs/test-suite.md), [git `fab25d6`](../../../../)
+- One-assumption-at-a-time sweeps (speed variants, helm assumption sweeps) are used to give ranges; defaults left unchanged. — [docs/test-suite.md](../../../../docs/test-suite.md), [git `a80cf46`](../../../../)
 - A result tuned after seeing it is declared: the tack comparison sailor change was "Chosen after the first result, run once" (86.6 to 93.1 %), including the metric that got worse. — [CHANGELOG.md](../../../../CHANGELOG.md)
 
 #### E. Documentation, CLAUDE.md, commits, branches, public-repo hygiene (confirmed)
 - CLAUDE.md rules: update it in the same change when a line goes stale; only checked facts; keep under about 45 lines; mention the edit; modelling or benchmark changes update CHANGELOG and the doc; commit or push only when asked. — [CLAUDE.md](../../../../CLAUDE.md)
-- CLAUDE.md was updated inside feature commits `38d82f8`, `7c97c03`, `2afe7ba`, `fab25d6`. — [git](../../../../)
+- CLAUDE.md was updated inside feature commits `f070ad2`, `ebd41e0`, `c571f76`, `a80cf46`. — [git](../../../../)
 - Commit message style in recent history: imperative summary line without prefix tags ("Add ...", "Fix ...", "Move ..."), body with bullets or prose including graded results and what is not graded, `Co-Authored-By: Claude ...` trailer (17 commits: 15 Sonnet, 2 Opus). Older commits are informal ("Random", "Level stuff"). — [git log](../../../../)
 - Branch flow: a topic branch with a descriptive kebab-case name, commit, fast-forward merge into `main`; seven such branches exist, all merged and all also present on the remote; reflog shows "merge ...: Fast-forward"; there are no merge commits and `gh pr list --state all` returned an empty list. — [git reflog / branches](../../../../)
 - Hygiene: `.gitignore` excludes `ResearchMaterial/*` except README, `references.bib` and own `_gif_analysis` outputs, plus `*.flag`, `*.blend1`, `/Claude outputs/`, `Blender/_to_delete/`, `.idea/`, `.DS_Store`, Unity `Library/Temp/Logs/UserSettings`, `*.csproj`, `*.sln`. No `.pdf` is tracked. Every tracked `.cs` under `Assets/` has a `.meta`. — [.gitignore](../../../../.gitignore), [ResearchMaterial/README.md](../../../../ResearchMaterial/README.md)
@@ -92,13 +92,13 @@ Pitfalls with evidence:
 #### F. Performance profiling (confirmed as done once; repeatable steps documented)
 - Create `Temp/build_perf.flag` (line 1 output path), run `Tools > Boat > Perf > Build Probe Player` (result in `Temp/build_perf_result.txt`); the menu strips the inactive SSAO renderer feature for the build and restores the asset. — [PerfBuildMenu.cs](../../../../Assets/Simulation/Tests/Editor/PerfBuildMenu.cs)
 - Run with `open -n -W Sailing.app --args -screen-fullscreen 1 -perf-out <folder> [-perf-scenarios a,b] [-perf-measure 10]`; or in the Editor `Temp/run_perf.flag` (folder, scenarios, seconds) and Play. Output `perf_report.json` with ablation scenarios and exactness checks. — [docs/performance.md](../../../../docs/performance.md), [PerfProbe.cs](../../../../Assets/Simulation/Tests/PerfProbe.cs)
-- Success: physics step 4.4 to 1.9 ms, capped 120 fps 117.3 to 119.1 fps, p99 16.7 to 9.1 ms; optimizations verified equal to the old code to about 1e-6 m. — [docs/performance.md](../../../../docs/performance.md), [git `38afa4b`](../../../../)
+- Success: physics step 4.4 to 1.9 ms, capped 120 fps 117.3 to 119.1 fps, p99 16.7 to 9.1 ms; optimizations verified equal to the old code to about 1e-6 m. — [docs/performance.md](../../../../docs/performance.md), [git `5546036`](../../../../)
 - Pitfalls: use a player, not the Editor; a normal player build renders nothing (SSAO); a visible recording Profiler window causes 40 ms+ spikes; the boat sometimes goes NaN on the first physics step (cause open); frame cap is still 60. — [docs/performance.md](../../../../docs/performance.md)
 
 #### G. Research reports (probable)
-- Layout: `docs/research/notes/<topic>/<subtopic>.md` (four files per topic; notes with per-question Takeaway / Cited Findings), synthesis in `docs/research/<topic>.md`. Two topics, committed together in `8fc5715`. — [research_notes/](..), [reports/](../..)
+- Layout: `docs/research/notes/<topic>/<subtopic>.md` (four files per topic; notes with per-question Takeaway / Cited Findings), synthesis in `docs/research/<topic>.md`. Two topics, committed together in `cfdaa84`. — [research_notes/](..), [reports/](../..)
 - The physics report labels numbers measured / fitted / computed / assumed / inferred, includes a read-only simulator audit with code line links, states that no Unity run verified it, and carries dated "Update" blocks after follow-up runs confirmed the probe error and the sweeps. — [ILCA weather helm physics and targets.md](<../../ILCA weather helm physics and targets.md>), [sim_audit.md](<../ILCA weather helm physics and targets/sim_audit.md>)
-- Follow-through is visible: `fab25d6` fixed the probe, added held-boat tests and sweeps. — [git `fab25d6`](../../../../)
+- Follow-through is visible: `a80cf46` fixed the probe, added held-boat tests and sweeps. — [git `a80cf46`](../../../../)
 - Pitfalls: audit line numbers go stale as code changes; the audit's temporary scripts were not kept. — [sim_audit.md](<../ILCA weather helm physics and targets/sim_audit.md>)
 
 #### H. Blender hull / mesh pipeline (unverified)
@@ -111,7 +111,7 @@ Pitfalls with evidence:
 ### Inferences
 - Suggested skill "sim-model-change": read doc, make change with switch, sync `fit_sail_wing.py` if sail law, check SimulationSettings and scene overrides, pick execution order, run affected tests, CHANGELOG + doc + CLAUDE.md, list tests not repeated. The order is my reconstruction from commit contents.
 - Suggested skill "sim-add-test": the two templates in B (suite category vs standalone diagnostic).
-- Suggested skill "sim-ship": the E checklist, plus a pre-commit check for home paths, files under `ResearchMaterial/`, missing `.meta`, unintended `SampleScene.unity` or `.mat` changes (`f35d79c` is a water-material settings commit; the scene appears in several feature diffs).
+- Suggested skill "sim-ship": the E checklist, plus a pre-commit check for home paths, files under `ResearchMaterial/`, missing `.meta`, unintended `SampleScene.unity` or `.mat` changes (`2005b5b` is a water-material settings commit; the scene appears in several feature diffs).
 - Because `fit_sail_wing.py` duplicates constants by hand, a skill could include a constant comparison step; nothing in the repo automates it.
 - Adding a force-applying script probably also needs a look at the helm probe taps (`HelmTapAfter*`), since they attribute moments by execution order.
 - A Blender skill would first need a working, path-independent export script and a decision on which FBX is the source.
@@ -142,7 +142,7 @@ Matches:
 Mismatches or stale text:
 - CLAUDE.md says to keep itself under about 45 lines; it is 51 lines (`wc -l`). — [CLAUDE.md](../../../../CLAUDE.md)
 - CLAUDE.md's order list omits the test-only taps (`HelmTapAfter*` -45, -38, -33, -25, 10001); `RigWaterContact` has no attribute (default 0). An omission, not an error. — [Tests/](../../../../Assets/Simulation/Tests)
-- README layout and docs/architecture.md say the water shader and material are still at the root of `Assets/`; they are in `Assets/Graphics/` (moved in `9e78e3d`). — [README.md](../../../../README.md), [docs/architecture.md](../../../../docs/architecture.md)
+- README layout and docs/architecture.md say the water shader and material are still at the root of `Assets/`; they are in `Assets/Graphics/` (moved in `f979c8e`). — [README.md](../../../../README.md), [docs/architecture.md](../../../../docs/architecture.md)
 - docs/architecture.md calls `GerstnerWaveController` 1,097 lines; it is 1,218. — [docs/architecture.md](../../../../docs/architecture.md)
 - docs/sail-model.md says `fit_sail_wing.py` "prints the tables below", but the upwind table differs slightly from today's script output (e.g. at 90 deg: doc sheet 49.5, lift 1.12; script 51.5, 1.09). The doc table is labelled as the held-boat results, so only the sentence is imprecise. — [docs/sail-model.md](../../../../docs/sail-model.md)
 - `docs/report-2026-12-04.md` is a snapshot ("Nothing is committed", speed before the later drag-at-hull change) and is not in CLAUDE.md's doc list. — [report](../../../history/report-2026-12-04.md)

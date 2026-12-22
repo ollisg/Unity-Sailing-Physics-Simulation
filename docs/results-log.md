@@ -2274,7 +2274,7 @@ Limits written and committed before the first run (`docs/evidence-ledger.md`, "O
 
 ## 2026-12-17 Clark's settling time
 
-Definition and limit committed before coding (`ac05aa8`). ILCA 7, 12.5 kn, rudder 49°, 40° close-hauled, flat water: the bow settles
+Definition and limit committed before coding (`2e9a329`). ILCA 7, 12.5 kn, rudder 49°, 40° close-hauled, flat water: the bow settles
 within ±5° of its final angle (34.8° off the wind) 5.6 s after the rudder moves; Clark's 12 tacks: 5.75 ± 2.18 s. Within limit.
 Tolerance sensitivity (from `tack_paper_series.csv`): ±2° 6.5 s, ±3° 6.2 s, ±5° 5.7 s, ±8° 2.7 s. Within limit from 2 to 5°. The result
 includes the sailor's footing after the tack and one chosen rudder angle (his mean), so it tests the turn and recovery together, not a
@@ -2305,7 +2305,7 @@ run and would be.
 
 ## 2026-12-17 SMS checks graded (Delft keel-and-rudder tow, full size)
 
-Limits committed first (`ff9b317`). Headless `DelftTowAppended "Delft Sysser 1"`, hull force table on: 73.3 %, 3 of 7 within limit. Upright tow force worst
+Limits committed first (`941ac1a`). Headless `DelftTowAppended "Delft Sysser 1"`, hull force table on: 73.3 %, 3 of 7 within limit. Upright tow force worst
 −12.0 % (Fn 0.13 to 0.38; the whole upright set is −3 to −16 %, the appendages' drag 20 to 30 % low), tow force with heel and leeway 12.2 % rms, side force sim / tank
 1.10, 1.29, 1.25, 1.31 at 0, 10, 20, 30° heel, centre of the side force 0.56 m mean absolute difference. The heeled side force being 25 to 31 % high is the same
 finding as 2026-12-11 and 12-16; the new part is that it now has a number that can be watched. All seven are iterated against or tuned to, none validation.
@@ -2497,6 +2497,6 @@ Roll tack: a higher lowest speed and a slightly better exit, with some risk of w
 
 ## 2026-12-18: 15 kn dead downwind against Day (untouched)
 
-Limit fixed and committed before the leg existed (5 % rule, `evidence-ledger.md`, 499c22a). Day's only 15 kn downwind number is his best downwind VMG, 6.30 kn at 179.4° (flat water, 80 kg sailor, board half up).
+Limit fixed and committed before the leg existed (5 % rule, `evidence-ledger.md`, ae8599a). Day's only 15 kn downwind number is his best downwind VMG, 6.30 kn at 179.4° (flat water, 80 kg sailor, board half up).
 Headless speed test: **6.02 kn (−4.4 %), within**; heel 0°, sheet 85°, leeway 1.7°, speed sd 0.00. The 9 and 12 kn downwind legs (150°, iterated) are −3 and −2 %, so the sim sits a little under Day downwind at every wind
 it is checked; the gap grows slightly with wind (not shown to be meaningful: three points). This is the first speed check above 12 kn off the wind; it does not test planing (Froude 0.51).

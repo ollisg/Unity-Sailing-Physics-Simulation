@@ -1,6 +1,6 @@
 # Limitations: draft for the thesis (2026-12-19)
 
-Draft from `docs/open-questions.md` and `docs/evidence-ledger.md`, written to be rewritten in the author's own words. Every number is from the test results in `TestResults/` as of commit 6df7f67 (2026-12-19). The thesis goal is one reference boat, the ILCA 7, within ±5 % of reality.
+Draft from `docs/open-questions.md` and `docs/evidence-ledger.md`, written to be rewritten in the author's own words. Every number is from the test results in `TestResults/` as of commit b9b8a6e (2026-12-19). The thesis goal is one reference boat, the ILCA 7, within ±5 % of reality.
 
 ## 1. What was validated, and how strongly
 
