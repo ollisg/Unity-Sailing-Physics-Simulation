@@ -63,7 +63,7 @@ notes in the sections below describe the old limits, which no longer apply.
 
 | Test | Assertive | Derivative, by note (before the 5 % rule in brackets) |
 | --- | --- | --- |
-| Hydrostatics | 100 % (8/8: mass 167 kg, Rigidbody mass, sail area, 5 self-checks) | **84.6 % (48/57)** [90.9 %, 54/57]: tuned to 85.6 % (46/54), iterated against 88.8 % (2/2), untouched 24.5 % (0/1: Taylor's restoring moment 170 against about 200 N·m, 15 % off) |
+| Hydrostatics | 100 % (8/8: mass 167 kg, Rigidbody mass, sail area, 5 self-checks) | **81.4 % (48/57)** (rerun 2026-12-22; the 84.6 % first written here was not what the test history shows from 2026-12-17 14:13 on) [90.9 %, 54/57]: tuned to 81.8 % (46/54), iterated against 88.8 % (2/2), untouched 24.5 % (0/1: Taylor's restoring moment 170 against about 200 N·m, 15 % off) |
 | Sail aerodynamics | 100 % (22/22: boom, symmetry, luffing, ceiling) | **88.5 % (27/30)** [90.6 %, 29/30], tuned to: the misses are the ORC table at 90° (lift and drive 1.05 against 1.13) and the drive at 120° (1.09 against 1.24) |
 | Hydrodynamics | 100 % (9/9: decay, no porpoising or bouncing, head-sea push) | **34.9 % (0/2)** [49.9 %], tuned to: tow force 6.1 % off, trim 1.05° off against 0.16° allowed |
 | Speed | 100 % (12/12 course held) | **79.6 % (9/13)** (2026-12-18: 120° Binns ungraded, 15 kn downwind added, untouched, 6.02 against 6.30 kn, −4.4 %, within; was 73.5 %, 8/13) [88.0 %, 11/13], iterated against; out: 12 kn upwind (Day −7 %, Binns −8 %), the 12 kn reach at 90° (+14 %), the 10 kn race VMG (+7 %) |
@@ -72,7 +72,7 @@ notes in the sections below describe the old limits, which no longer apply.
 | SMS hull, keel and rudder (appended tow) | none | **40.1 % (1/7)** [80.5 %, 5/7]: iterated against 1/6 (centre 0.54 m against 0.5 m is the only miss that is close), tuned to 0/1 (tow force with leeway 12.5 % rms) |
 
 What it shows: the assertive side is 100 % everywhere, as it should be. At 5 % the model is inside its reference on about 4 checks in 5 where
-the geometry was fitted (hydrostatics 84 %, sail tunnel 90 %) and on far fewer where the physics had to carry it: nothing in the water or the tack is
+the geometry was fitted (hydrostatics 81 %, sail tunnel 90 %) and on far fewer where the physics had to carry it: nothing in the water or the tack is
 within 5 %, and the speed legs are within 5 % in 8 of 13 places. The untouched checks are 25 % (Taylor) and 50 % (Clark); the Delft series (10 %) was removed 2026-12-19.
 Treat the old limits' 82 to 94 % as the figure for what a person would call "close", and these as the figure for "agrees with the data".
 

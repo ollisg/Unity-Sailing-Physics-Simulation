@@ -79,7 +79,7 @@ Docs: `docs/design-principles.md` (the aims: general physics before a Laser matc
 - Do not edit files under `Assets/` while in Play. `Logs/Editor.log` holds an access token: do not print it.
 - Baseline, 2026-12-17 headless, **every derivative check within 5 % of its reference** (the author's one rule, set after the first runs; `TestGrade.DerivativeLimit`,
   `docs/evidence-ledger.md`; zero-crossing references read as that file says). **Assertive** (a spec, a symmetry): 100 % in every test. **Derivative**
-  (data through the model; bracket = the old hand-set limits): hydrostatics 84.6 % (48/57; tuned 85.6, iterated 88.8, untouched Taylor 24.5) [90.9], sail aero 88.5 % (27/30, tuned) [90.6],
+  (data through the model; bracket = the old hand-set limits): hydrostatics 81.4 % (48/57, rerun 2026-12-22; tuned 81.8, iterated 88.8, untouched Taylor 24.5) [90.9], sail aero 88.5 % (27/30, tuned) [90.6],
   hydrodynamics 34.9 % (0/2: tow 6.1 %, trim 1.05°, tuned) [49.9], speed 79.6 % (9/13: iterated 8/12, untouched 1/1 = 15 kn downwind −4.4 %; 120° Binns ungraded, 2026-12-18) [88.0], tack comparison 46.6 % (2/7, since 2026-12-18 the test sailor points the bow at 40°, ducks in the turn and foots 20°: entry and mean speed within; exit, recovery and helm out; Clark 0/2) [81.5],
   SMS appended tow 40.1 % (1/7) [80.5]. Grades before and after the rule are not comparable.
 - Only derivative checks marked untouched are validation; the others (tuned to, iterated against) are calibration, so do not
