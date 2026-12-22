@@ -20,8 +20,9 @@ The hypothesis of the section below, tested: free sail's gusts (chosen sizes, in
 - The gap to Binns is +0.76 kn at 12 kn and about −0.6 kn at 9 kn. Gusts give a tenth of that at most, and big ones the wrong way. **Hypothesis dropped.** The speed's steep part is nearly a straight line
   between its bends (10.5 and 13 kn), so a wind that wanders about 12 kn averages out.
 - What is left is mainly the reference: one digitised curve with no wind instrument, height or spread, where half a knot of wind is half a knot of speed. No cause in the model is known.
-- **Seen on the way:** the gusts average below the wind that is set, by 3 to 7 % in these four patterns (5 % on average), so free sail is on average a little lighter than the menu says. Likely the noise
-  (`WeatherController.Wander`) is not centred on zero; not checked further, not changed. Compared by the set wind alone the gusts seem to slow the boat by 0.4 to 0.8 kn; that is this, not smearing.
+- **Seen on the way:** the gusts average below the wind that is set, by 3 to 7 % in these four patterns (5 % on average), so free sail was on average a little lighter than the menu says. **Fixed the same day:** Unity's Perlin noise
+  averages 0.465, not 0.5 (an offline copy repeats the sim's four patterns within 0.01 kn). Over 64 patterns of an hour the bias was −2.8 %, now −0.1 %; the rest of the 5 % was chance, and one hour still
+  differs from the set wind by up to about 2 %, five minutes by more (the same four patterns now 11.50 to 11.98 kn for 12 set). The runs above were made before the fix. Compared by the set wind alone the gusts seem to slow the boat by 0.4 to 0.8 kn; that is this, not smearing.
 
 ## The sail on the 12 kn beam reach: on its table; the speed is very steep in the wind (2026-12-22, headless; no model change)
 

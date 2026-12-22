@@ -169,8 +169,6 @@ Clark 1/1. The grade moves with the test sailor, so it grades the sailor too. Th
 
 ## Assumptions
 
-- **Gusts average about 5 % below the set wind** (2026-12-22, four patterns, 3 to 7 %; free sail only, `WeatherController.Wander`): not fixed.
-
 22. **Chosen, not measured**: heel limit 8° and hiking gains (whether a sailor approaches a tack stiff or gentle is
     unknown); roll tack's 10° windward limit and gains; foil dynamic stall cap (2 × peak lift); sail luffing range and
     0.3 s refill; plate force below 30° attack (tunnel covers 30° up only); SMS mast drag behind the sail; grounding

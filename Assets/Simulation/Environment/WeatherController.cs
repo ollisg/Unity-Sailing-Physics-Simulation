@@ -44,10 +44,13 @@ public class WeatherController : MonoBehaviour
     public float DirectionNow => gustLevel <= 0f ? windDirection : windDirection + gustLevel * shiftDegrees * Wander(150f, 40f, _seed + 17.3f);
 
     // smooth noise between -1 and 1: a slow swing and a quicker, smaller one (their periods in seconds, chosen)
+    // Unity's Perlin noise averages 0.69 / 1.483 = 0.465, not 0.5 (its scaling; checked against an offline copy): with 0.5 the gusts
+    // averaged 2.8 % under the set wind and the shifts 1.1° to one side (before 2026-12-22)
+    const float NoiseMean = 0.69f / 1.483f;
     static float Wander(float slow, float quick, float seed)
     {
         float t = Time.time;
-        float n = 0.75f * (Mathf.PerlinNoise(t / slow, seed) * 2f - 1f) + 0.25f * (Mathf.PerlinNoise(t / quick, seed + 5.7f) * 2f - 1f);
+        float n = 1.5f * (Mathf.PerlinNoise(t / slow, seed) - NoiseMean) + 0.5f * (Mathf.PerlinNoise(t / quick, seed + 5.7f) - NoiseMean);
         return Mathf.Clamp(1.6f * n, -1f, 1f);
     }
 

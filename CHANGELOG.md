@@ -2,6 +2,12 @@
 
 Modelling and benchmark changes, newest first. Repository housekeeping is listed at the end.
 
+## 2026-12-22 Gusts average the set wind (free sail only)
+
+- `WeatherController.Wander` took Unity's Perlin noise to average 0.5; it averages 0.465 (`NoiseMean`). Gusts averaged 2.8 % under the set wind and shifts 1.1° to one side; now −0.1 % over 64 patterns of an hour
+  (offline copy, which repeats the sim's own runs). Size and pace of the gusts are the same (sd 10.6 % of the wind, at most ±25 %).
+- Tests sail in steady wind: speed, tow and tack comparison data identical, hydrostatics and sail aerodynamics grades the same. SMS tests not repeated. Not sailed by hand.
+
 ## 2026-12-22 Speed test: any wind and course for a diagnostic run (no physics change)
 
 - `-speedopt w=N,a=M` made only the listed legs; now any wind and course is sailed. `gust=G` (1 = free sail's), `shift=D`, `seed=N` and `avg=S` add gusts and set the averaging time (`WeatherController.SetGustSeed`). The graded run is identical. Used for the beam reach against wind (`docs/results-log.md`): the sail is on its table and stays as it is, and gusts do not explain the gap.
