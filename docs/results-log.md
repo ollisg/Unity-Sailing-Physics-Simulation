@@ -7,7 +7,7 @@ it had. File names are the ones of the time (outputs were in `BuoyancyTests/` un
 
 ## Why the boat is too slow on the run (2026-12-23, visible Editor, force balance offline)
 
-Reference here: 238 downwind legs of 133 races on SAP with the wind measured on the course (10 to 20 kn, within 3 kn; `sap_ilca7_race_legs.csv`): 5.92, 6.91, 7.66, 8.73 and 9.04 kn in 11.2, 12.9, 14.9, 16.9 and 18.7 kn of wind. The sim on flat water is 16 to 23 % slower.
+Reference here: 282 downwind legs of 136 races on SAP with the wind measured on the course (10 to 20 kn, within 3 kn; `sap_ilca7_race_legs.csv`): 5.92, 6.91, 7.66, 8.73 and 9.04 kn in 11.2, 12.9, 14.9, 16.9 and 18.7 kn of wind. The sim on flat water is 16 to 23 % slower.
 
 **Not the steady wake behind the sail** (the author's question). The downwind force is not a panel method's: it is the ILCA 7 wind tunnel's (Magnander and Larsson 2023), and a tunnel measures the low pressure of the swirling wake with the rest. The sim makes 1.40 to 1.44 of the wind pressure on
 7.06 m²; the tunnel's best trim 1.45. To hold the fleets' speeds against the sim's own drag the sail would need 4.1, 4.4, 3.6, 3.3 and 2.5. An endless flat plate has about 2.0, which would close a third of the gap. Day (2017) found the same: 1.345 raised to 1.500 gave 0.1 kn.
