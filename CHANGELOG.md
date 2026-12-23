@@ -2,6 +2,12 @@
 
 Modelling and benchmark changes, newest first. Repository housekeeping is listed at the end.
 
+## 2026-12-23 Depth in the sky (picture only, no physics change)
+
+- The author: the horizon looked as near as the sky overhead. Causes: the cloud layer met the horizon only about 20 km away, and far heaps were made up to 2.4 × taller and read from a wider pattern, so they did not shrink with distance.
+- **Now**: `SkyClouds > Dome Radius` 700 km (180), so the layer reaches the horizon about 40 km away and rows of clouds shrink and close up towards it; far heaps at most 1.5 × taller; they fade over 21 km (26); bases at 1200 m (1300). Near heaps have crisper edges and one more size of frays, far ones not.
+- Chosen by eye. GPU of the whole frame in the Editor, one run: 6.8 ms at 10 kn, 11.4 ms at 16 kn. A player builds. Not repeated: the graded tests; motion over time was not measured again.
+
 ## 2026-12-23 Smaller, farther clouds and a more open sky in light wind (picture only, no physics change)
 
 - The author found the new clouds too many in light wind, too near and cartoonish. Compared by eye with a photographed sky (Poly Haven, "Kloofendal 48d Partly Cloudy", CC0; not in the repo): real fair-weather clouds are small and flat, frayed at the edges, thin in places and pale towards the horizon.

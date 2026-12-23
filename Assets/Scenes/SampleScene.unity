@@ -3270,12 +3270,12 @@ MonoBehaviour:
   calmWindSpeed: 3
   galeWindSpeed: 16
   coverageChangeTime: 33
-  cloudHeight: 1300
+  cloudHeight: 1200
   tileSize: 5600
   sharpness: 2.31
   detail: 0.484
   detailGale: 0.55
-  domeRadius: 180000
+  domeRadius: 700000
   seed: 31
   puffHeight: 560
   lumpSize: 1500
@@ -3290,7 +3290,7 @@ MonoBehaviour:
   selfShadow: 0.85
   overcastDarkening: 0.672
   silverLining: 0
-  horizonFade: 26000
+  horizonFade: 21000
   haze: 0.65
   stormSkyTint: {r: 0.15864186, g: 0.21300258, b: 0.2924528, a: 1}
   stormSkyAmount: 0.965
@@ -3311,7 +3311,7 @@ MonoBehaviour:
   focus: {fileID: 1476220321}
   sun: {fileID: 410087040}
   currentCoverage: 0.16175686
-  shadowAtFocus: 1
+  shadowAtFocus: 0.97493035
   stormAmount: 0.0150692435
   reflectionIntensity: 1
   _envTaken: 1

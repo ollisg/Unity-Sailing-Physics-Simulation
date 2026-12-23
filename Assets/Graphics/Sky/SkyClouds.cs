@@ -39,7 +39,7 @@ public class SkyClouds : MonoBehaviour
 
     [Header("Shape")]
     [Tooltip("Height of the cloud layer in metres (fair-weather cumulus ~1000-2000 m).")]
-    [Min(50f)] public float cloudHeight = 1300f;
+    [Min(50f)] public float cloudHeight = 1200f;
     [Tooltip("World size of one repeat of the cloud pattern (m). Bigger = bigger clouds.")]
     [Min(100f)] public float tileSize = 5600f;
     [Tooltip("How crisp the cloud edges are.")]
@@ -49,9 +49,9 @@ public class SkyClouds : MonoBehaviour
     [Tooltip("Detail in a gale (with Follow Wind): stormy clouds are more ragged.")]
     [Range(0f, 1f)] public float detailGale = 0.55f;
     [Tooltip("Bends the cloud layer into a dome, like the sky of a small planet, so the clouds curve " +
-             "down to the horizon instead of looking like a flat ceiling. Smaller = rounder. " +
+             "down to the horizon instead of looking like a flat ceiling. Smaller = rounder, and a nearer horizon: the clouds must shrink over tens of km for the sky to look deep. " +
              "0 = flat. (The real Earth, 6 371 000 m, is almost flat at this scale.)")]
-    [Min(0f)] public float domeRadius = 30000f;
+    [Min(0f)] public float domeRadius = 700000f;
     public int seed = 7;
     [Tooltip("Height of the tallest cloud heaps above their base (m). Low = flat pancakes, high = towers.")]
     [Min(50f)] public float puffHeight = 560f;
@@ -86,7 +86,7 @@ public class SkyClouds : MonoBehaviour
     [Tooltip("Glow of thin cloud edges near the sun.")]
     [Range(0f, 3f)] public float silverLining = 1.2f;
     [Tooltip("Distance (m) over which far clouds fade into the sky colour.")]
-    [Min(100f)] public float horizonFade = 26000f;
+    [Min(100f)] public float horizonFade = 21000f;
     [Tooltip("How much the blue of the sky is paled, most at the horizon (0 = the skybox as it is).")]
     [Range(0f, 1f)] public float haze = 0.5f;
 

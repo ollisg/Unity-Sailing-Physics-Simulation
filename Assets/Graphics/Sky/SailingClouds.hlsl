@@ -69,8 +69,9 @@ float3 CloudMapDir(float2 uv)
     return normalize(float3(p.x, max(1.0 - abs(p.x) - abs(p.y), 0.0), p.y));
 }
 
-// The far heaps are this much taller than those overhead, so that towers stand along the horizon.
-#define CLOUD_TALL 2.4
+// The far heaps are this much taller than those overhead, so that some still stand up along the horizon. More, and they no longer
+// shrink with the distance: at 2.4 the horizon looked as near as the sky overhead (author, 2026-12-23).
+#define CLOUD_TALL 1.5
 
 // One map, read where a ray towards dir (its start above the sea at height y0) meets the cloud there now. shift: see _CloudMapShift.
 half4 CloudMapRead(TEXTURE2D_PARAM(map, smp), float3 origin, float3 dir, float2 shift, float lod, bool exact)
