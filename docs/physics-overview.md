@@ -82,7 +82,7 @@ with forces worked out from the hull mesh alone (`Water/HullFaceForces`, `Water/
 | Depowering | Sheet, Flat and Twist lower the force (Day's model) | `Air/SailWing` | Theory (Day 2017) | Speed test |
 | Mast bend | Close-hauled the force acts further aft as the load bends the mast | `Air/SailWing`, `BoomRig` | Assumed (300 N for full bend) | Helm sweeps |
 | Sail shape | Position-based cloth; the picture, and the force when the wing is off | `Air/SailCloth` | Chosen | – |
-| Wind drag | Wind pushes on hull, mast and sailor | `Air/Windage` | Day (2017) areas and coefficients; same wind at every height, or by height (switch, off); sailor's facing and ducking in a tack assumed | Speed variants |
+| Wind drag | Wind pushes on hull, mast and sailor | `Air/Windage` | Day (2017) areas and coefficients; the wind of each part's own height, log profile (on since 2026-12-23); sailor's facing and ducking in a tack assumed | Speed variants |
 | Wind | Same strength at every height (author's choice). Free sail: gusts ±25 % and shifts ±10° in time, the same everywhere (G) | `Environment/WeatherController` | Chosen | – |
 
 ## Sea

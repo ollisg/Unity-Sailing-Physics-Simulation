@@ -243,13 +243,13 @@ What this means and where it is weak:
 - The **sailor** comes from people standing in a wind tunnel in everyday clothes (Day: no sailing data exist), with
   the lowest drag coefficient measured. The area does not change with hiking, and the 20 % cockpit shelter is kept
   when the sailor is hiked outside the boat.
-- With the wind the same at every height (chosen), hull and sailor at 0.2 to 0.8 m above the water get the same wind
+- Before 2026-12-23, with the wind the same at every height (chosen), hull and sailor at 0.2 to 0.8 m above the water get the same wind
   as the sail at 2.8 m. A sea-surface profile would give them about 50 to 70 % of the sail-height force on the true
   wind, and less of a reduction on the apparent wind (calculated).
 - Tried as a speed variant on 2026-12-05 (switch Windage > Hull Cross Flow, off by default): wind drag along the boat
   25 -> 18 N at 9 kn and 61 -> 39 N at 15 kn upwind, speed +0.16 kn (4.77) and +0.45 kn (5.49). That brackets the
   hull's share; neither law is measured for this hull ([test-suite.md](test-suite.md#speed-variants-diagnostic)).
-- Since 2026-12-23 the profile is a switch (Windage > Wind Slows Near Water, off): each part gets the true wind of its own height, W ln(h/z0) / ln(2.8 m/z0) with z0 = 0.0002 m; the sail keeps the stated wind. About 0.71 of the
+- Since 2026-12-23 the profile is on by default (Windage > Wind Slows Near Water): each part gets the true wind of its own height, W ln(h/z0) / ln(sail centre/z0), 2.90 m on the ILCA, with z0 = 0.0002 m; the sail keeps the stated wind. About 0.71 of the
   wind for the hull and 0.85 for the sailor. It mends the recovery after a tack and makes the boat 3 to 8 % fast upwind ([results-log.md](results-log.md)).
 - Only one outside check exists: Flay's 1/6-scale tunnel model (sail, mast and topsides, no sailor), above. On the
   same area it was about 15 % above the sim in both lift and drag (corrected 2026-12-10; it seemed to agree before).

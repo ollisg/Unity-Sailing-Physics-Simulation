@@ -45,7 +45,7 @@ Do not edit anything under `Assets/` while Unity is in Play.
 | 7 | Tack (ungraded) | about 5 min | `tack_report.txt` |
 | 8 | Speed variants (ungraded) | 748 s (2026-12-09) | `speed_variants.txt` |
 | 9 | Tack comparison | 2 min | `tack_paper_report.txt` |
-| 10 | Video tack, London 2012 (ungraded) | 684 s (2026-12-22, Editor) | `tack_video_report.txt` |
+| 10 | Video tack, London 2012 (ungraded) | 140 s (2026-12-23, Editor) | `tack_video_report.txt` |
 
 Only flag 1 was run while writing this skill. Other times come from earlier logs and reports; 7 has not
 been run since later code changes on 2026-12-04. Probes: see [references/probes.md](references/probes.md).

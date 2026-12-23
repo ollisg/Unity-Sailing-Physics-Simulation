@@ -1,0 +1,36 @@
+# The waves round Tom Slingsby's Laser in the filmed tack (London 2012, youtube.com/watch?v=MOFWQbZYK7s, 21:13.8 to 21:19.55), read 2026-12-23.
+# Numbers only; no pictures are kept here. Method and tests: docs/results-log.md, 2026-12-23.
+# toward: direction the wave runs, degrees clockwise (from above) from where the wind comes from (180 = straight downwind); height = amplitude * sin(phase) at the hull's middle at the moment the turn is seen (21:15.3).
+# Measured: direction, length, phase, relative size (from brightness). From theory: the size (JONSWAP growth law for this length in 16 kn), and that slopes facing away from the camera look brighter.
+# Waves longer than 3.6 m could not be told from changes of light and are left out.
+toward_deg,length_m,amplitude_m,phase_rad
+194.5,2.148,0.01459,1.0602
+209.5,2.262,0.01377,2.0584
+202.0,2.262,0.01273,6.2316
+187.0,2.040,0.01186,1.7886
+187.0,2.148,0.01162,3.0215
+202.0,2.148,0.01015,4.1880
+202.0,1.938,0.00956,0.1374
+209.5,2.781,0.00904,0.2146
+194.5,1.840,0.00886,5.7154
+209.5,2.382,0.00755,2.6906
+209.5,1.660,0.00657,0.1811
+179.5,2.040,0.00657,1.3688
+202.0,2.781,0.00655,5.3609
+209.5,1.938,0.00653,1.9541
+194.5,1.938,0.00622,1.1741
+187.0,1.660,0.00609,2.1620
+194.5,1.748,0.00604,3.1290
+187.0,2.382,0.00599,3.2704
+209.5,1.748,0.00580,2.6169
+194.5,1.576,0.00561,5.4846
+217.0,2.928,0.00554,0.0161
+217.0,1.840,0.00533,3.0069
+202.0,1.660,0.00532,0.9519
+217.0,2.040,0.00511,3.3923
+209.5,1.576,0.00443,3.5035
+224.5,2.382,0.00434,3.3516
+179.5,2.508,0.00431,0.1205
+187.0,1.422,0.00369,4.3023
+179.5,1.840,0.00341,4.5854
+224.5,1.576,0.00321,1.6033

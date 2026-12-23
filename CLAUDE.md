@@ -44,7 +44,7 @@ Docs: `docs/design-principles.md` (the aims: general physics before a Laser matc
 - `Assets/Resources/SimulationSettings.asset` (wing/cloth sail, buoyancy mode) overrides the components at Play.
 - Seabed (2026-12-09, `seabed.md`): a Terrain read as depth; the boat can ground, shallow water is tinted, the waves'
   significant height is held to 0.6 × the depth (2026-12-22; no shoaling or refraction, removed 2026-12-09). Sample island north of the start (z ≥ 150 m); the test suite switches the Seabed off.
-- Wind Speed is the same at every height (gradient removed 2026-12-05 by the author's choice), shown in knots
+- The sail has one wind over its height (gradient removed 2026-12-05, author's choice); hull, mast and sailor meet the slower wind of their own height since 2026-12-23 (author's choice; Windage > Wind Slows Near Water, log profile). Shown in knots
   (`[Knots]`, HUD), stored and used in m/s. Benchmarks are mostly in knots. Gusts and shifts (2026-12-16, chosen sizes,
   in time only): free sail, G; `BoatControls.gusts` raises `WeatherController.gustLevel`, so tests and races have none.
 - `Air/SailWing.cs` and `tools/fit_sail_wing.py` hold the same force law: change both. The force is on the 8.35 m² cloth
@@ -93,10 +93,11 @@ Docs: `docs/design-principles.md` (the aims: general physics before a Laser matc
   starve a bigger boat (found with `SailCloth.maxBoatForce` and `Windage`'s mast sizes, 2026-12-16).
 - General hull model, accepted limit (2026-12-17, `docs/hydrodynamics.md`): thin-ship theory on dinghy beams gives about 1.7 times the tank's
   pitch moment (bow up 1.7 to 2.1° too early on three Delft hulls) and +14 to +51 % hump drag; both boats take their hull forces from tables.
-- **Top problem (author, 2026-12-23): the boat loses too much speed in a tack and regains it too slowly** (back to 80 % in 8.2 s, measured 7.6). The forces add up, so inertia is not lost; wind drag is the largest loss.
-  Windage > Wind Slows Near Water (off) brings it to 7.8 s but makes the boat 3 to 8 % fast upwind (speed test 9/9 → 6/9): the author decides.
+- **Top problem: too fast upwind (+3 to +8 % against Day) and into a tack (2.78 against 2.43 m/s)** since the slower wind near the water became the default (2026-12-23, author's choice: real physics). It mended the slow recovery after a tack (7.8 s, measured 7.6).
+  Current grades (Editor, 2026-12-23): speed 80.4 %, 6/9; tack comparison 84.9 %, 5/6. The baseline above is from before it.
+- Video tack: its waves are held as read from the video (`TackVideoWaves`, `GerstnerWaveController.HoldWaves`), so one run repeats exactly; one sure run with a wide margin rather than averages over seeds (author, 2026-12-23).
 - `docs/open-questions.md` takes only faults with evidence (a disagreement with a reference, missing physics, or never compared), no impressions (author, 2026-12-23). Item numbers there are fixed.
-- Speed: 9 of 9 within (2026-12-22); ungraded: 12 kn 90° +10 %, 9 kn 90° about −9 % (the sail is on its ORC table, leave it), 18 to 20 kn reaches at 105 to 120° up to +10 % over race fleets (hull drag above the tank's 9 kn is extrapolated).
+- Ungraded speeds: 12 kn 90° +13 %, 9 kn 90° about −9 % (the sail is on its ORC table, leave it), 18 to 20 kn reaches at 105 to 120° up to +10 % over race fleets (hull drag above the tank's 9 kn is extrapolated).
   General hull on the Delft hulls, panel wave drag and OpenFOAM numbers: `docs/open-questions.md` (items 12, 17), `hydrodynamics.md`, `openfoam-method.md`.
 
 - GPU water solver (`Assets/Experiments/GpuFlow/`, `docs/gpu-flow.md`, skill `boat-gpu-flow`): the author wants it developed (2026-12-14). Passes known-answer checks, hulls float,

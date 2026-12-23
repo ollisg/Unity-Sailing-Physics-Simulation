@@ -585,12 +585,62 @@ public class GerstnerWaveController : MonoBehaviour
         _anglesReady = false;
     }
 
+    /// <summary>A sea written down wave by wave (at most Max Waves), for tests: the same crests at the same place and time in every run.
+    /// Directions are clockwise from the reference direction given to HoldWaves; phase: height = amplitude · sin(phase) at the origin, at time zero.</summary>
+    public struct HeldWave
+    {
+        public float toward, length, amplitude, phase;                // degrees, m, m, radians
+        public HeldWave(float toward, float length, float amplitude, float phase) { this.toward = toward; this.length = length; this.amplitude = amplitude; this.phase = phase; }
+    }
+
+    HeldWave[] _held; Vector3 _heldReference; double _heldTime; float _heldScale = 1f;
+
+    /// <summary>Where the held sea's origin lies (world). Move it slowly, or the waves jump.</summary>
+    public Vector3 HeldOrigin { get; set; }
+
+    /// <summary>Holds this sea instead of the weather's until ReleaseWaves. zeroAt: the game time (Time.fixedTime) of the waves' time zero.
+    /// They move by the deep-water law (w² = g k) as the others do; wind and gusts do not change them.</summary>
+    public void HoldWaves(HeldWave[] waves, Vector3 reference, Vector3 origin, double zeroAt, float heightScale = 1f)
+    {
+        _held = waves; _heldReference = reference; HeldOrigin = origin; _heldTime = zeroAt; _heldScale = heightScale;
+        Step(0f, true);
+    }
+
+    public void ReleaseWaves()
+    {
+        if (_held == null) return;
+        _held = null; _randomsReady = false; Step(0f, true);
+    }
+
+    void StepHeld(float dt)
+    {
+        _count = Mathf.Min(_held.Length, MaxWaves);
+        _simTime += dt * timeScale;
+        double t = Time.timeAsDouble - _heldTime;
+        float sumKA = 0f, energy = 0f;
+        for (int i = 0; i < MaxWaves; i++)
+        {
+            if (i >= _count) { _waveA[i] = _waveB[i] = Vector4.zero; continue; }
+            HeldWave w = _held[i];
+            Vector3 dir = Quaternion.AngleAxis(w.toward, Vector3.up) * _heldReference;
+            float k = 2f * Mathf.PI / w.length, omega = Mathf.Sqrt(gravity * k) * speedMultiplier, amp = w.amplitude * _heldScale;
+            double phase = w.phase - k * (dir.x * (double)HeldOrigin.x + dir.z * (double)HeldOrigin.z) - omega * t * timeScale;
+            _waveA[i] = new Vector4(dir.x, dir.z, amp, k);
+            _waveB[i] = new Vector4(0f, omega, (float)(phase - System.Math.Floor(phase / (2.0 * System.Math.PI)) * 2.0 * System.Math.PI), 0f);
+            sumKA += k * amp; energy += amp * amp;
+        }
+        float q = Mathf.Min(choppiness / Mathf.Max(sumKA, 1e-5f), 1f);
+        for (int i = 0; i < _count; i++) _waveB[i].x = q;
+        Upload(4f * Mathf.Sqrt(energy * 0.5f), q);
+    }
+
     /// <summary>
     /// Advances the sea state by dt seconds and uploads the waves.
     /// snap = jump straight to the weather (start-up, edit mode) instead of chasing it.
     /// </summary>
     void Step(float dt, bool snap)
     {
+        if (_held != null && Application.isPlaying) { StepHeld(dt); return; }
         _count = Mathf.Clamp(waveCount, 1, MaxWaves);
         EnsureRandoms();
 
@@ -798,6 +848,17 @@ public class GerstnerWaveController : MonoBehaviour
             _waveA[i].z *= _env[i]; // fading waves, applied last so the rest of the sea doesn't change
         }
 
+        liveSeaWindSpeed = _seaSpeed;
+        livePeakWavelength = peak;
+        liveSteepness = steep;
+        liveSpread = spread;
+        liveTurningWaves = turning;
+        Upload(hs, q);
+    }
+
+    // The waves in _waveA and _waveB to the shader and the CPU sampling; hs = the sea's height, q = the crests' sharpness.
+    void Upload(float hs, float q)
+    {
         // Used by the shader to colour troughs/crests: roughly +-1 at typical wave extremes
         _totalAmplitude = Mathf.Max(hs * 0.5f, 0.05f);
 
@@ -807,12 +868,7 @@ public class GerstnerWaveController : MonoBehaviour
         for (int i = 0; i < _count; i++) sumAmp += _waveA[i].z;
         float cullMargin = sumAmp * (1f + q) + 0.5f;
 
-        liveSeaWindSpeed = _seaSpeed;
-        livePeakWavelength = peak;
         liveWaveHeight = hs;
-        liveSteepness = steep;
-        liveSpread = spread;
-        liveTurningWaves = turning;
 
         // the sea's own significant height, from the waves as they are now (Hs = 4 x the surface's standard deviation)
         float energy = 0f;

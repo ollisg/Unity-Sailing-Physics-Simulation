@@ -298,7 +298,7 @@ suggestion for the author to decide. All entries are from the docs and a few cod
 | Luff range 10° to 0°, refill 0.3 s | - | Chosen, assumed | Keep; label |
 | Sailor speed 2.5 hike per s, seat position | - | Assumed | Keep; label |
 | Hand-steering stall limit (10° always allowed) | 10° | Chosen | Keep |
-| Wind the same at every height | - | The author's choice (2026-12-05) | Keep; the wind drag and the sail both depend on it, state it |
+| One wind over the sail's height; log profile on hull, mast, sailor | - | The author's choices (2026-12-05, 2026-12-23); roughness 0.0002 m textbook | State it; ORC uses 0.005 m |
 | Waves fitted to the Beaufort table | - | Fitted | Keep; motions in waves stay unvalidated |
 | Sail force ceiling `SailCloth.maxBoatForce` 3000 N, scaled by area since 2026-12-16 | 3000 N × area | A safety cap; it starved SMS when it did not scale | **Investigate**: is the cap ever reached on the ILCA? If not, remove it |
 | `Windage` mast sizes | - | Per boat | **Investigate**: the same trap as the cap (SMS's mast drag differs) |

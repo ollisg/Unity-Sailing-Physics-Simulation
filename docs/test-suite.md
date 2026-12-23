@@ -27,7 +27,7 @@ menu and flags use the scene's boat. Esc pauses a run (time stops); Back to star
 | 7 | Tack test | no | `tack_report.txt`, `tack.csv`, `tack_series.csv` |
 | 8 | Speed variants | no | `speed_variants.txt` |
 | 9 | Tack comparison with an ILCA 7 study (about 2 min) | yes | `tack_paper_report.txt`, `tack_paper.csv`, `tack_paper_series.csv` |
-| 10 | Video tack, London 2012 (about 12 min) | no | `tack_video_report.txt`, `tack_video.csv`, `tack_video_series.csv`, `tack_video_compare.csv`; stills in `Logs/tack_video/` |
+| 10 | Video tack, London 2012 (2.5 min) | no | `tack_video_report.txt`, `tack_video.csv`, `tack_video_series.csv`, `tack_video_compare.csv`; stills in `Logs/tack_video/` |
 
 Probes have their own menu items and flag files in `TestResults/`: `run_helm.flag` (1 steady cases and manoeuvres,
 2 slow-boat variants, 3 assumption sweeps), `run_probe.flag` (sailing probe), `run_captive.flag` (held-boat forces),
@@ -72,10 +72,10 @@ One rule for every check (`Assets/Simulation/Tests/TestGrade.cs`):
 | Hydrodynamics, waves | 8 m/s | built by the wind | pushed with a steady force, foils and sail off |
 | Speed, speed variants | set by each leg | flat | free, automatic sailor |
 | Tack, tack comparison | 16 kn; comparison 17.9 kn | flat, then waves | free, automatic sailor |
-| Video tack | 16 kn | waves 0.25 m, 5 m long, 25° right of the wind | free, automatic sailor |
+| Video tack | 16 kn | the waves read from the video, 0.12 m, 2.1 m long, 20° right of the wind (`TackVideoWaves`) | free, automatic sailor |
 
 Wind drag on hull, mast and sailor (`Windage`) is off in hydrostatics, sail aerodynamics and hydrodynamics, which look at
-the water or the sail alone. The wind is the same at every height everywhere (since 2026-12-05).
+the water or the sail alone. The sail meets one wind over its height; hull, mast and sailor the slower wind of their own (since 2026-12-23; `evenwind` for the same everywhere).
 
 ## Which hull model
 
@@ -180,7 +180,7 @@ into a stall) after a 24 s approach. After the tack it foots: up to 10° below t
 speed (`Foot Deg`, chosen, 2026-12-10). Since 2026-12-18 it roll-tacks (`Roll Tack`, chosen): it stays hiked on the old side until head to wind,
 coming in as the windward roll passes 10° (`Roll Heel`), then crosses and hikes hard to flatten the boat on the new tack; that swings the rig to
 windward through the air, which the sail feels as apparent wind. `Ease Until Speed` (off) keeps the sheet eased after the tack until the speed
-returns. Either can be switched for one headless run: `-tackopt roll,ease,noroll,noease,sheet=N,lee=N,flat=N,twist=N,nowindturn,exitease=N,foot=N,noduck,stiffexit,presum=N,rollgain=N,crossflow,lowwind,wind=N` (the last three since 2026-12-23: Windage's two switches, and the comparison in another wind; `-speedopt` takes `crossflow` and `lowwind` too). For the video tack `sweep` sails the copied crossing with one thing changed at a time, `sweep=034` only those variants (`TackTest.SweepNames`; about 34 s a case, three seeds each). Course change over the ground is reported, not graded. The study's rows
+returns. Either can be switched for one headless run: `-tackopt roll,ease,noroll,noease,sheet=N,lee=N,flat=N,twist=N,nowindturn,exitease=N,foot=N,noduck,stiffexit,presum=N,rollgain=N,crossflow,evenwind,randomsea,wind=N` (the last four since 2026-12-23: Windage's two switches, the video tack's old random sea, and the comparison in another wind; `-speedopt` takes `crossflow` and `evenwind` too). For the video tack `sweep` sails the copied crossing with one thing changed at a time, `sweep=034` only those variants (`TackTest.SweepNames`; about 34 s a case; `sweep=89ab` moves, raises and removes the waves). Course change over the ground is reported, not graded. The study's rows
 and Clark's (2014) summary figures: `ReferenceData/ilca_manoeuvre_reference.csv`. Clark (lake, 12.5 kn, 12 tacks) is a fifth
 flat-water case (rudder 49°) graded on the settling time to a steady heading, ±5° (his measure): 5.75 s, within his standard deviation, ±2.18 s, not the 5 % rule (untouched).
 The time to the bow within 10° of the new course (the turn alone) is shown, not graded since 2026-12-22.
@@ -193,7 +193,7 @@ helm target is weak (standard error about 1.1°); and the grade depends strongly
 | Probe | What it does |
 | --- | --- |
 | Tack test (flag 7) | Nine tacks in 16 kn, flat water and waves, rudder 15 to 30°, sheet held or trimmed, weight left out. "Clean" = on the new course with no heel past 60° within 8 s. The series logs every force's impulse along the motion |
-| Video tack (flag 10, `TackTest.video`, `TackVideoView`, 2026-12-22) | One filmed tack (Slingsby, Laser medal race, London 2012), 16 kn, five wave seeds, seen from the helicopter's angle. The sailor is the tack comparison's (42° rudder, bow at 40°); the boat is put on its course 24 s before and left to the physics. The waves read a weather of their own, so they can run 25° off the wind. Reports when the sail, the sailor and the heading change against the video; nothing is tuned to it. Each sea is sailed four times: by the test sailor; with the sailor's crossing copied from the video (`VideoHike`, an input, so not compared then); and with that and the rudder as Semb measured it (`StudyRudder`), put over only or the whole movement. Speed is compared with a reading of the video and its margin of error (`VideoSpeed`; the report says what the margin is made of). The first case of the first two saves stills at the video's moments (Editor only; a headless run draws nothing and was not tried). Findings: `results-log.md` |
+| Video tack (flag 10, `TackTest.video`, `TackVideoView`, 2026-12-22) | One filmed tack (Slingsby, Laser medal race, London 2012), 16 kn, in the waves read from the video, held the same in every run (five random seeds with `randomsea`), seen from the helicopter's angle. The sailor is the tack comparison's (42° rudder, bow at 40°); the boat is put on its course 24 s before and left to the physics. The waves read a weather of their own, so they can run 25° off the wind. Reports when the sail, the sailor and the heading change against the video; nothing is tuned to it. Each sea is sailed four times: by the test sailor; with the sailor's crossing copied from the video (`VideoHike`, an input, so not compared then); and with that and the rudder as Semb measured it (`StudyRudder`), put over only or the whole movement. Speed is compared with a reading of the video and its margin of error (`VideoSpeed`; the report says what the margin is made of). The first case of the first two saves stills at the video's moments (Editor only; a headless run draws nothing and was not tried). Findings: `results-log.md` |
 | Helm probe (`HelmProbe`) | 14 kn, flat water: the sailor holds a heading and a heel; then the rudder goes over, is let go, or the boat starts nearly stopped. Each part's yaw moment is read between the force scripts by `HelmTapAfter*` (execution order). Bear-away cases capsize to windward because the probe's sailor stays hiked |
 | Helm assumption sweeps | Three steady cases, each with one assumption changed (sail force position, mast bend and rake, downwash, rudder inflow, wetted rudder). Quote weather helm with its sweep range |
 | Held-boat forces (`HeldBoatTest`) | The boat held at a set speed, heel and leeway; forces read part by part: rudder, bare hull, hull with foils, sail against heel, steady turning (as on a rotating arm) |

@@ -2,6 +2,16 @@
 
 Modelling and benchmark changes, newest first. Repository housekeeping is listed at the end.
 
+## 2026-12-23 Slower wind near the water is the default; the video tack in the waves of its video
+
+- **Default physics changed (author's choice): Windage > Wind Slows Near Water on.** Tack comparison 84.9 %, 5/6 (81.5 %); **speed test 80.4 %, 6/9 (89.8 %, 9/9)**, upwind 3 to 8 % fast against Day. The reference height is each boat's own sail centre
+  (Wind Reference Height 0), so the SMS gets its own.
+- New `GerstnerWaveController.HoldWaves` / `ReleaseWaves`: a sea written down wave by wave, the same in every run. `TackVideoWaves`: the waves of the London 2012 tack, read from the video (`ReferenceData/london2012_tack_waves.csv`): 2.1 m long, 0.12 m high
+  (height from theory). The video tack sails each kind once, 2.5 min instead of 11.5, and repeats exactly; `-tackopt randomsea` for the old way.
+- **The video's speeds corrected** for the foam's own drift, now measured: 5.0, 3.3, 3.9 kn (were 5.2, 4.1, 4.7). All of the sim's are within the margins. Changed after results were seen; the basis is in `docs/results-log.md`.
+- `lowwind` is replaced by `evenwind` (`-tackopt`, `-speedopt`): the same wind at every height, as before. Sweep variants 8 to b move, raise or remove the waves.
+- Not repeated: hydrostatics, sail aerodynamics, hydrodynamics (held or towed; wind drag plays no part in what they grade), SMS sailing, strong wind legs, helm probe. The runs were in the visible Editor, not headless.
+
 ## 2026-12-23 Speed lost in a tack: a likely part of the cause, behind a switch (default physics unchanged)
 
 - **Windage > Wind Slows Near Water** (new, off): hull, mast and sailor meet the slower wind of their own height (logarithmic profile over the sea) instead of the sail's. With it the boat is back at 80 % of its speed after 7.8 s

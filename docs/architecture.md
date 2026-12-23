@@ -112,7 +112,7 @@ Outside `Assets/`: `TestResults/` (test outputs and `run_*.flag` files; `archive
   wet part) and plane (the mesh cut exactly at the water plane). The baseline is plane.
 - **Sail force from a wing, shape from the cloth.** Pressure on cloth triangles cannot make the lift of a curved sail
   upwind, so the force comes from lift and drag coefficients of the whole sail ([`sail-model.md`](sail-model.md)).
-- **Wind is the same at every height.** A logarithmic gradient was modelled from 2026-12-03 and removed on 2026-12-05
+- **The sail has one wind over its height** (hull, mast and sailor meet the slower wind of their own height since 2026-12-23, `Windage`). A logarithmic gradient was modelled from 2026-12-03 and removed on 2026-12-05
   (author's choice): it made benchmarks hard to compare and the set wind hard to read.
 - **Sail cloth** is simulated in the boat's own frame: it feels the boat's accelerations as inertial forces and the
   apparent wind including boat speed.

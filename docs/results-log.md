@@ -5,6 +5,44 @@ headings). How each test works is in [`test-suite.md`](test-suite.md); the curre
 changes are in [`../CHANGELOG.md`](../CHANGELOG.md). Newest entries are not always last: each section keeps the order
 it had. File names are the ones of the time (outputs were in `BuoyancyTests/` until 2026-12-08, now `TestResults/`).
 
+## The filmed tack in its own waves, and the slower wind near the water as the default (2026-12-23, visible Editor)
+
+**Default changed (author's choice): Windage > Wind Slows Near Water is on.** The stated wind now belongs to each boat's own sail centre (2.90 m on the ILCA, worked out from boom and mast; 2.8 was typed in for the runs below in this file).
+Tack comparison 84.9 %, 5/6 (81.5 %, 5/6): back to 80 % in 7.80 s (study 7.60), entry 2.78 m/s out (2.43). Speed test 80.4 %, 6/9 (89.8 %, 9/9): 6 kn 45° +5 %, 15 kn 45° +8 %, 15 kn 179° −6 % out, all against Day's calculation, which has one wind for
+all heights; against Binns's measurements 9 kn +4 %, 12 kn +1 %. Race upwind VMG (shown) +10, +14, +8 %.
+
+**The waves, read from the video.** 24 stills over 5.75 s, 0.25 s apart, laid on each other by some 200 points of wake foam a pair (1 px, 3 cm), turned to the water plane with the camera fitted on 2026-12-22. Waves that keep the deep-water law
+(speed from length) are fitted to the brightness within about 10 m of the boat, 30 of them.
+
+| Fit made on part of the stills, tested on the rest (correlation of brightness) | Right way round | Time reversed (what noise gives) |
+| --- | --- | --- |
+| Waves of 1.4 to 3.6 m, gaps of 0.75 s | **0.46** | −0.02 |
+| The same, the last 1.5 s foreseen from the earlier | 0.34 | −0.09 |
+| Waves of 4 to 14 m, gaps of 0.75 s (first fit) | 0.22 | 0.18 |
+
+- The short waves are real; the long ones cannot be told from changes of light and are left out. **If there was a swell, it is missing.**
+- Length 2.1 m, coming from 20° to the right of the wind (seen facing it), spread ± 10°. Yesterday's guess was 5 m and 0.25 m. Height 0.12 m is **theory**: the JONSWAP growth law gives it for 2.1 m waves in 16 kn (0.8 km of fetch).
+- Crest and trough could be swapped: that slopes facing away from the camera look brighter is theory, and whitecaps back it only weakly.
+
+**The foam drifts.** The short waves pass the foam slower than their law allows, by a drift of 0.39 ± 0.1 m/s to leeward (yesterday 0.2 assumed): the wind drags the surface along. The hull and board sit in the water below, so the drift comes off the speeds read from
+the foam: before 5.2 → **5.0**, lowest 4.1 → **3.3**, after 4.7 → **3.9 kn**; margins as before (± 0.6, 1.0, 1.0). The change was made after results were seen and moves the video towards the sim; its basis is the waves' speed, not the sim.
+Check: before the tack the course through the water is now 8 to 11° to leeward of the bow (0 to 3° over the foam), more than the 3 to 5° a Laser usually makes, so the drift may be somewhat too large.
+
+**Held waves.** `GerstnerWaveController.HoldWaves` keeps a sea written down wave by wave; `TackVideoWaves` is this one. Its place is fixed to where the boat is when the turn is seen (it came 16 cm off). One sailing of each kind, 2.5 min instead of 11.5.
+Two runs gave the same figures to 0.01 kn, which the random sea in the Editor did not. `-tackopt randomsea` brings the old five seeds back.
+
+| kn (± is the video's margin) | Video | Test sailor | Crossing copied | + rudder put over as measured | + whole rudder movement |
+| --- | --- | --- | --- | --- | --- |
+| Before | 5.0 ± 0.6 | 5.2 | 5.2 | 5.2 | 5.2 |
+| Lowest | 3.3 ± 1.0 | 3.0 | 2.9 | 2.7 | 2.7 |
+| After | 3.9 ± 1.0 | 4.4 | 4.3 | 3.7 | 4.0 |
+| Hull's angle in the picture, rms off | | 7.8° | 6.9° | **2.6°** | 2.9° |
+| Heading steady | 3.3 s | 1.90 | 2.76 | 3.10 | 2.28 |
+
+- **All 12 speeds are within the video's margin** (the lowest was outside in all 20 tacks before). Three things changed at once: about 0.8 kn from the foam's drift, 0.2 to 0.6 from the wind near the water, little from the waves.
+- **The waves hardly matter**: moved half a wave, moved 1 m, 1.6 times as high or taken away, the lowest speed stays at 2.9 kn (within 0.1). The hull is twice as long as they are, so it averages them out. A sailor using these
+  waves therefore does not explain a difference in the sim; a longer swell, not seen here, could.
+
 ## Where the speed goes in a tack (2026-12-23, visible Editor; diagnostics, default model unchanged)
 
 Question (author): the boat loses too much speed in a tack. Runs: the video tack with the copied crossing and one thing changed at a time, three wave seeds (`-tackopt sweep`), then the tack comparison and the speed test

@@ -297,9 +297,9 @@ public class SpeedTest : MonoBehaviour
         if (optWaves && _sea != null) { _hull.flatWater = false; _sea.forceFlatSea = false; }
         if (speedOpt.Contains(",tank,")) _hull.hullModel = HullModel.Tank;
         var legs = speedOpt.Contains(",strong,") ? StrongLegs : Legs;
-        // diagnostic (2026-12-23): crossflow, lowwind = the wind drag's two switches (Windage), put back at the end
+        // diagnostic (2026-12-23): crossflow, evenwind = the wind drag's two switches (Windage), put back at the end
         bool airCross = _windage != null && _windage.hullCrossFlow, airSlow = _windage != null && _windage.windSlowsNearWater;
-        if (_windage != null) { _windage.hullCrossFlow |= speedOpt.Contains(",crossflow,"); _windage.windSlowsNearWater |= speedOpt.Contains(",lowwind,"); }
+        if (_windage != null) { _windage.hullCrossFlow |= speedOpt.Contains(",crossflow,"); _windage.windSlowsNearWater &= !speedOpt.Contains(",evenwind,"); }
         // diagnostic (2026-12-19): w=N,a=M sails only the leg at N kn, M degrees; flat=F caps the sail's flat (the depowering sweep of
         // docs/research/sail-reaching-data-search-2026-12-19.md). Nothing is graded when a leg is picked.
         float optW = OptValue(speedOpt, "w"), optA = OptValue(speedOpt, "a"), optFlat = OptValue(speedOpt, "flat");
@@ -337,7 +337,7 @@ public class SpeedTest : MonoBehaviour
         alt.AppendLine("SPEED VARIANTS  " + System.DateTime.Now.ToString("yyyy-MM-dd HH:mm") + "   (diagnostic, nothing is graded)");
         alt.AppendLine($"   flat water, all-up mass {_rb.mass:F0} kg; the speed test's automatic sailor, with one thing changed at a time");
         Line("SPEED TEST  " + System.DateTime.Now.ToString("yyyy-MM-dd HH:mm") + (speedOpt.Length > 2 ? $"   DIAGNOSTIC -speedopt {speedOpt.Trim(',')}: hull {_hull.hullModel}, {(_sea != null ? "in waves" : "flat water")}, plate force {_rig.wing.plateForce:F3}" : ""));
-        Line($"   flat water, all-up mass {_rb.mass:F0} kg, wind drag on hull, mast and sailor {(_windage != null && _windage.apply ? "on" : "off")}, wind the same at every height, " +
+        Line($"   flat water, all-up mass {_rb.mass:F0} kg, wind drag on hull, mast and sailor {(_windage != null && _windage.apply ? "on" : "off")}, wind {(_windage != null && _windage.windSlowsNearWater ? "slower near the water on them" : "the same at every height")}, " +
              $"sail force from {(_rig.wing.useWingModel ? "the wing model" : "the cloth (earlier model)")}");
         Line($"   automatic sailor: holds the course over the ground, hikes, sheets for most drive; to hold {heelLimit:F0}° of heel flattens, twists, then eases the sheet; " +
              $"{firstSettle:F0} s to settle ({turnSettle:F0} s after a turn), then {averageTime:F0} s average");

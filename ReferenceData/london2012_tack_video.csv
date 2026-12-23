@@ -4,21 +4,23 @@
 # taken at the hull's middle, subtracted from the hull's motion (bow and stern read by eye every 0.4 s), turned to the water plane with the fitted camera
 # (30 deg down, rolled 40), scaled by the hull's 4.23 m. Means over +-0.45 s. Directions from the camera's line of sight, clockwise.
 # Margin: +-0.3 m/s to 0 s (more before -2 s, where the camera zooms fast), +-0.5 after. After 5 s the caption and other wakes spoil it: not used.
-time_s,speed_ms,course_deg,hull_heading_deg
--3.0,1.92,-128,-123
--2.5,2.15,-123,-123
--2.0,2.31,-122,-124
--1.5,2.64,-123,-123
--1.0,2.82,-123,-120
--0.5,2.79,-120,-118
-0.0,2.87,-105,-115
-0.5,2.91,-88,-98
-1.0,2.47,-68,-83
-1.5,2.10,-47,-68
-2.0,2.48,-26,-59
-2.5,2.61,-18,-47
-3.0,2.36,-30,-45
-3.5,2.34,-36,-44
-4.0,2.60,-38,-45
-4.5,2.42,-42,-45
-5.0,2.28,-47,-45
+# 2026-12-23: the foam itself drifts through the water, 0.39 m/s towards 130 deg (+-0.1), found from the short waves, whose speed is known (docs/results-log.md).
+# water_speed_ms and water_course_deg have it taken off (speed through water some 0.1 m deep); speed_ms and course_deg are over the foam, as read.
+time_s,speed_ms,course_deg,hull_heading_deg,water_speed_ms,water_course_deg
+-3.0,1.92,-128,-123,1.88,-140
+-2.5,2.15,-123,-123,2.07,-133
+-2.0,2.31,-122,-124,2.22,-132
+-1.5,2.64,-123,-123,2.55,-131
+-1.0,2.82,-123,-120,2.73,-131
+-0.5,2.79,-120,-118,2.68,-128
+0.0,2.87,-105,-115,2.66,-112
+0.5,2.91,-88,-98,2.61,-93
+1.0,2.47,-68,-83,2.10,-71
+1.5,2.10,-47,-68,1.71,-46
+2.0,2.48,-26,-59,2.13,-22
+2.5,2.61,-18,-47,2.29,-13
+3.0,2.36,-30,-45,2.00,-26
+3.5,2.34,-36,-44,1.96,-33
+4.0,2.60,-38,-45,2.22,-36
+4.5,2.42,-42,-45,2.03,-40
+5.0,2.28,-47,-45,1.89,-46

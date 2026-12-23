@@ -22,8 +22,8 @@ using UnityEngine;
 /// Hull Cross Flow (off; diagnostic): the topsides instead as a long body, each wind component on its own area,
 ///     F_along = ½ ρ Cd A_front u|u|,   F_across = ½ ρ Cd A_side w|w|,   u, w = apparent wind along and across the hull,
 /// so at small angles the side area counts with sin² β and pushes mostly sideways (cross-flow principle; not measured).
-/// Wind Slows Near Water (off; 2026-12-23): the true wind at each part's own height on the logarithmic profile of the wind over the sea,
-///     W(h) = W · ln(h / z0) / ln(h_ref / z0),   z0 = 0.0002 m (open sea, textbook), h_ref = 2.8 m (the sail's centre of effort),
+/// Wind Slows Near Water (on since 2026-12-23, author's choice): the true wind at each part's own height on the logarithmic profile of the wind over the sea,
+///     W(h) = W · ln(h / z0) / ln(h_ref / z0),   z0 = 0.0002 m (open sea, textbook), h_ref = the sail's centre of effort (2.8 m, ILCA),
 /// so the sail keeps the stated wind and only hull, mast and sailor meet less. The boat's own speed is not scaled.
 /// </summary>
 [DefaultExecutionOrder(-35)]
@@ -45,11 +45,11 @@ public class Windage : MonoBehaviour
     public bool hullCrossFlow;
 
     [Header("Wind near the water")]
-    [Tooltip("Off (default): the same wind at every height, as in Day (2017). On: hull, mast and sailor meet the slower wind of " +
-             "their own height (logarithmic profile over the sea); the sail keeps the stated wind.")]
-    public bool windSlowsNearWater;
-    [Tooltip("Height the stated wind belongs to: the sail's centre of effort (m).")]
-    [Min(0.5f)] public float windReferenceHeight = 2.8f;
+    [Tooltip("On (default since 2026-12-23): hull, mast and sailor meet the slower wind of their own height (logarithmic profile over " +
+             "the sea); the sail keeps the stated wind. Off: the same wind at every height, as in Day (2017).")]
+    public bool windSlowsNearWater = true;
+    [Tooltip("Height the stated wind belongs to (m). 0 = the sail's centre of effort, worked out from this boat's boom height and mast.")]
+    [Min(0f)] public float windReferenceHeight;
     [Tooltip("Roughness length of the sea surface (m): 0.0002 open sea (textbook); ORC's VPP uses 0.005 since 2022, 0.001 before.")]
     [Min(1e-5f)] public float seaRoughness = 0.0002f;
 
@@ -98,6 +98,7 @@ public class Windage : MonoBehaviour
     SailorMassModel _sailor;
     Vector3 _midshipL;    // middle of the hull, boat-root local
     float _mastAbove;     // mast length above the boom
+    float _waterlineY, _refHeight = 2.8f;   // the floating waterline at the start (world y); height above it where the stated wind blows
     bool _ready;
 
     void Start()
@@ -109,9 +110,12 @@ public class Windage : MonoBehaviour
         if (_hull == null || _hull.hull == null || _hull.hull.sharedMesh == null || !_hull.AxesReady) return;
         MeasureHull();
         MeasureMast();
+        if (windReferenceHeight > 0f) _refHeight = windReferenceHeight;
+        else if (_rig != null && _rig.Pivot != null) _refHeight = Mathf.Max(_rig.Pivot.position.y - _waterlineY + _rig.wing.centreHeight * _mastAbove, 0.5f);
         _ready = true;
         Debug.Log($"Windage: hull freeboard {hullFreeboard * 100f:F1} cm average, length {hullLength:F2} m, beam {hullBeam:F2} m; " +
-                  $"mast {_mastAbove:F2} m above the boom; sailor drag area {SailorArea(0f):F2} m² from ahead, {SailorArea(90f):F2} m² from abeam.", this);
+                  $"mast {_mastAbove:F2} m above the boom; sailor drag area {SailorArea(0f):F2} m² from ahead, {SailorArea(90f):F2} m² from abeam; " +
+                  $"the stated wind blows {_refHeight:F2} m above the water.", this);
     }
 
     // Average freeboard = side-view area of the hull above its floating waterline / its length.
@@ -131,6 +135,7 @@ public class Windage : MonoBehaviour
             low = Mathf.Min(low, w[i].y); high = Mathf.Max(high, w[i].y);
         }
         float waterline = low + _hull.FloatingDraft;
+        _waterlineY = waterline;
         var us = new float[v.Length]; var hs = new float[v.Length];
         for (int i = 0; i < v.Length; i++) { us[i] = Vector3.Dot(w[i], fwd); hs[i] = Mathf.Max(w[i].y, waterline); }
         const int N = 80;
@@ -231,7 +236,7 @@ public class Windage : MonoBehaviour
     {
         float height = at.y - water;
         dry = Mathf.Clamp01(height / 0.15f);
-        float share = windSlowsNearWater ? Mathf.Log(Mathf.Max(height, 0.05f) / seaRoughness) / Mathf.Log(windReferenceHeight / seaRoughness) : 1f;
+        float share = windSlowsNearWater ? Mathf.Log(Mathf.Max(height, 0.05f) / seaRoughness) / Mathf.Log(_refHeight / seaRoughness) : 1f;
         v = share * weather.WindVector - _rb.GetPointVelocity(at);
         v.y = 0f;
         beta = v.sqrMagnitude > 1e-4f ? Vector3.Angle(-v, bow) : 0f;
