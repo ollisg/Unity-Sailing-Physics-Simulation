@@ -15,7 +15,7 @@ using UnityEngine;
 ///                                           water's edge, Wagner's theory). c grows with the boat's speed, so the throw's
 ///                                           length and height grow with its square; nothing else sets the range.
 ///   amount      = Drops Per Metre · (c − Min Closing Speed) per metre of waterline and second (chosen)
-/// The bow wave also breaks along the sides, from about the mast aft: there c is at least Side Froth · boat speed (above 1.2 m/s), which
+/// The bow wave also breaks along the sides, from just behind the bow aft: there c is at least Side Froth · boat speed (above 1.2 m/s), which
 /// gives the low white band seen on both sides of a running Laser in the London 2012 film (chosen by eye from it).
 /// Part of the sheet stays together as froth near the hull, the rest tears into strings of drops. Wind, air drag and the hull
 /// itself act on both in SprayDrops. Where they come down they leave foam. The burst of a hull hitting the water is HullSplash.
@@ -23,7 +23,7 @@ using UnityEngine;
 public class HullSpray : MonoBehaviour, GerstnerWaveController.IFoamEmitter
 {
     [Tooltip("Speed of the water's edge out along the hull (m/s) above which a sheet leaves the hull (chosen).")]
-    [Min(0f)] public float minClosingSpeed = 0.22f;
+    [Min(0f)] public float minClosingSpeed = 0.15f;
     [Tooltip("Jet speed / speed of the water's edge along the hull (theory for a wedge: about 2).")]
     [Min(0f)] public float jetFactor = 2f;
     [Tooltip("Lowest angle of the sheet above the water (degrees, chosen): a flat bottom still throws a little upward.")]
@@ -31,17 +31,17 @@ public class HullSpray : MonoBehaviour, GerstnerWaveController.IFoamEmitter
     [Tooltip("Steepest angle of the sheet above the water (degrees, chosen): a side that stands upright still throws outward.")]
     [Range(0f, 85f)] public float steepestAngle = 58f;
     [Tooltip("Clusters of drops per metre of waterline per second, per m/s above the threshold (chosen).")]
-    [Min(0f)] public float dropsPerMetre = 260f;
+    [Min(0f)] public float dropsPerMetre = 380f;
     [Tooltip("Share of the clusters that stay near the hull as froth (chosen).")]
     [Range(0f, 1f)] public float frothShare = 0.4f;
     [Tooltip("Size of a cluster of drops as drawn on a dinghy (m).")]
-    [Min(0.001f)] public float dropSize = 0.13f;
+    [Min(0.001f)] public float dropSize = 0.15f;
     [Tooltip("Size of a cloud of froth as drawn on a dinghy (m).")]
-    [Min(0.001f)] public float frothSize = 0.24f;
+    [Min(0.001f)] public float frothSize = 0.27f;
     [Tooltip("Extra drops at the bow: the foremost third of the hull throws up to this many times more (2026-12-19, the author's request; chosen).")]
-    [Min(0f)] public float bowBoost = 1.5f;
+    [Min(0f)] public float bowBoost = 2.5f;
     [Tooltip("Low froth along the sides where the bow wave breaks: its water runs out at this share of the boat's speed (chosen by eye from film). 0 = none.")]
-    [Range(0f, 0.5f)] public float sideFroth = 0.17f;
+    [Range(0f, 0.5f)] public float sideFroth = 0.21f;
     [Tooltip("Foam the spray leaves where it comes down (1 = as tuned, chosen). 0 = none.")]
     [Min(0f)] public float landedFoam = 1f;
 
@@ -108,7 +108,7 @@ public class HullSpray : MonoBehaviour, GerstnerWaveController.IFoamEmitter
         {
             ref HullWaterline.Point p = ref _line.points[k];
             float place = (k / 2 + 0.5f) / HullWaterline.Stations;           // 0 at the stern, 1 at the stem
-            float sweep = Mathf.Max(p.sweep, breaking * Mathf.SmoothStep(0f, 1f, (0.78f - place) / 0.2f) * Mathf.SmoothStep(0f, 1f, (place - 0.05f) / 0.25f));
+            float sweep = Mathf.Max(p.sweep, breaking * Mathf.SmoothStep(0f, 1f, (0.92f - place) / 0.2f) * Mathf.SmoothStep(0f, 1f, (place - 0.05f) / 0.25f));
             float excess = p.touching ? sweep - minClosingSpeed : 0f;
             if (excess <= 0f) { _carry[k] = 0f; continue; }
             float bow = Mathf.Clamp01((place - 0.65f) / 0.35f);

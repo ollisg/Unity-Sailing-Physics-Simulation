@@ -496,7 +496,7 @@ float WakeFoam(float3 wake, float2 xz, float fn, float2 dxz, float2 dyz)
 }
 
 // ------------------------------------------------------------------
-// Detail normals: two scrolling layers of a normal map in world space.
+// Detail normals: three scrolling layers of a normal map in world space, the finest for the hand-sized ripples near the eye.
 // They add the small ripples that break up the sky reflection.
 // ------------------------------------------------------------------
 
@@ -509,7 +509,10 @@ float3 ApplyDetailNormals(float3 N, float2 xz)
 
     float3 n1 = UnpackNormalScale(SAMPLE_TEXTURE2D(_NormalMap, sampler_NormalMap, uv1), _NormalStrength);
     float3 n2 = UnpackNormalScale(SAMPLE_TEXTURE2D(_NormalMap, sampler_NormalMap, uv2), _NormalStrength);
-    float3 nTS = normalize(float3(n1.xy + n2.xy, n1.z * n2.z)); // whiteout blend
+    // without this one the water close by is smooth between metre-long ripples and looks oily; far away its mips are flat
+    float2 uv3 = xr.yx * _NormalTiling * 4.3 + _WaveTime * _NormalSpeed * float2(1.9, -1.3);
+    float3 n3 = UnpackNormalScale(SAMPLE_TEXTURE2D(_NormalMap, sampler_NormalMap, uv3), _NormalStrength * 0.8);
+    float3 nTS = normalize(float3(n1.xy + n2.xy + n3.xy, n1.z * n2.z * n3.z)); // whiteout blend
 
     // Tangent frame on the wave surface: tangent along +X, bitangent along +Z
     float3 T = normalize(float3(1, 0, 0) - N * N.x);
@@ -540,7 +543,7 @@ half4 ShadeWater(Varyings IN)
     // Ripples too small for a pixel no longer tilt the surface, but they still spread the light: the further away, the
     // rougher the water. This gives the long glitter path under the sun and a sea darker than the sky at the horizon.
     float dist = length(IN.positionWS - _WorldSpaceCameraPos);
-    float rough = _Roughness * lerp(0.45, 1.0, saturate((length(dxz) + length(dyz)) * 2.5));
+    float rough = _Roughness * lerp(0.75, 1.0, saturate((length(dxz) + length(dyz)) * 2.5));
 
     // The water's own colour: light scattered back from below. Opaque: nothing behind the surface is read.
     float  t01     = saturate(IN.height * 0.5 + 0.5);

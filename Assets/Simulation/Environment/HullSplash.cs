@@ -29,7 +29,7 @@ public class HullSplash : MonoBehaviour, GerstnerWaveController.IFoamEmitter
     [Tooltip("Fastest a drop leaves the hull (m/s, chosen).")]
     [Min(0f)] public float maxJetSpeed = 9f;
     [Tooltip("Clusters of drops per m² of hull entering, per m/s of entry speed above the threshold (chosen).")]
-    [Min(0f)] public float dropsPerArea = 150f;
+    [Min(0f)] public float dropsPerArea = 230f;
     [Tooltip("Size of a cluster of drops as drawn on a dinghy (m); larger boats draw larger ones.")]
     [Min(0.001f)] public float dropSize = 0.15f;
     [Tooltip("Size of a cloud of froth on a dinghy (m); it grows as it fades.")]
@@ -40,7 +40,7 @@ public class HullSplash : MonoBehaviour, GerstnerWaveController.IFoamEmitter
     [Tooltip("Foam laid per second on the water at the hardest impacts; softer ones lay less and smaller patches (0 = none). 7 for every impact until 2026-12-17: the author found the foam too much.")]
     [Min(0f)] public float foamStrength = 5f;
     [Tooltip("Extra drops at the bow: the foremost third of the hull throws up to this many times more (2026-12-19, the author's request; chosen).")]
-    [Min(0f)] public float bowBoost = 1.5f;
+    [Min(0f)] public float bowBoost = 2.5f;
 
     /// <summary>Diagnostics: bursts thrown at the bottom of a plunge and at a dry patch reaching the water; plunges ended in the water (also those too slow for a burst).</summary>
     public int turnBursts, entryBursts, turnsSeen;

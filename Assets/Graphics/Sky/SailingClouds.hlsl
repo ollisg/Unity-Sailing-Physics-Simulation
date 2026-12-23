@@ -180,13 +180,14 @@ float3 CloudLayer(float3 origin, float3 dir, float footAngle, float3 sky)
     return result;
 }
 
-// The same clouds for the water's reflection: flat, one read. Waves break the mirror image up, so the heaps don't show.
+// The same clouds for the water's reflection: flat, one read. Waves break the mirror image up, so the heaps don't show and
+// the edges and dark bases are soft (2026-12-23: crisp ones looked like oil on the water).
 float3 CloudLayerSimple(float3 origin, float3 dir, float footAngle, float3 sky)
 {
     float2 q; float t, cosI;
     if (!CloudHit(origin, dir, q, t, cosI)) return sky;
-    float d = saturate((CloudShapeAt(q, CloudLod(t, cosI, footAngle)) - 1.0 + _CloudParams.x) * _CloudParams.y * 1.5);
-    float3 col = lerp(_CloudLit.rgb, _CloudShade.rgb * float3(0.36, 0.42, 0.50), (0.3 + 0.5 * d) * _CloudForm.y);
+    float d = saturate((CloudShapeAt(q, CloudLod(t, cosI, footAngle)) - 1.0 + _CloudParams.x) * _CloudParams.y * 0.5);
+    float3 col = lerp(_CloudLit.rgb, _CloudShade.rgb * float3(0.62, 0.70, 0.80), (0.3 + 0.5 * d) * _CloudForm.y);
     float aerial = exp(-t / max(_CloudShape.w, 1.0));
     return lerp(sky, col, d * aerial * smoothstep(0.0, 0.08, dir.y));
 }

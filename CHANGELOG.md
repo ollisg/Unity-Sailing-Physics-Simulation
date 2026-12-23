@@ -2,6 +2,14 @@
 
 Modelling and benchmark changes, newest first. Repository housekeeping is listed at the end.
 
+## 2026-12-23 A sea that does not look oily, and a little more spray (picture only, no physics change)
+
+- The author found the sea oily. Cause: the clouds' dark bases mirrored with crisp edges, on water without ripples finer than about a metre.
+- **Water** (`GerstnerWaterCommon.hlsl`): a third, hand-sized layer of ripples (4.3 × the normal map's tiling, 0.8 × its strength); near water 0.75 of the far roughness (was 0.45). **Clouds in the reflection** (`CloudLayerSimple`): soft edges, lighter bases.
+- **Spray**: about 1.7 times as many clusters at 2.5 m/s, more of them at the bow, from a lower speed (0.15 m/s) and slightly larger. All of this chosen by eye.
+- Cost, uncapped in the Editor, one run each, against the entry below: frame + 0.5 ms still, + 0.7 ms at 2.5 m/s, + 1.0 ms at 7.5 m/s; still a little under the version before both changes. Drops inside the hull 0.0 to 0.1 %.
+- Not repeated: the tests, a build. `TackVideoView`'s own water colours get the ripples too; not looked at.
+
 ## 2026-12-23 Spray, splashes and wake that follow the hull's speed and heel (picture only, no physics change)
 
 - **Spray and splashes start where the water meets the hull as it lies** (`HullWaterline`, new: the hull's sections walked at the pose of the moment, one water lookup shared by `HullSpray`, `HullSplash` and `HullWake`).
