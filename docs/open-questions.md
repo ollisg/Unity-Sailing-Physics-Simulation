@@ -12,7 +12,7 @@ patch audit there. Model changes: [`../CHANGELOG.md`](../CHANGELOG.md).
 | | Problem | Size | Reference |
 | --- | --- | --- | --- |
 | **5** | **Too fast upwind and into a tack** (before 2026-12-23: too slow out of it) | +3 to +8 % upwind, +14 % entry | Day (a calculation), GPS |
-| 25 | Filmed gybe round a mark: slow on the run, fast after it | −23 %, +34 % | Video, London 2012 |
+| 26 | Filmed gybe round a mark: too slow in, too fast out | −23 % on the run, +34 % after it | Video, London 2012 |
 | 2 | Beam reach: too slow in 9 kn, too fast in 12 kn | −9 %, +13 % | On-water speeds |
 | 3 | Strong wind reaches at 105 to 120° too fast | up to +10 % | Race fleets |
 | 8 | Hull turns to windward too strongly when heeled | 46 N·m at 20° heel, Day 0 | Day (a calculation) |
@@ -43,7 +43,7 @@ station of unstated height: taken at 10 m the entry is 2.64 m/s, still outside. 
 **Next.**
 1. The wind drag of the hull. Two laws, neither measured for a Laser hull: Day's (default) and cross flow, about half as much along the boat (which would make the boat faster still). A CFD run of the topsides at 0, 15, 30 and 45° decides.
 2. Which height the wind of each reference belongs to; none of them states it.
-3. A second logged or filmed tack in 14 to 18 kn, with a swell if there is one.
+3. A second logged tack in 14 to 18 kn, with a swell if there is one. (The second film, 2026-12-23, is a gybe: problem 26. Its boat too is slower upwind than the sim.)
 
 **Settled when** the entry speed is within 5 % of Semb and the speed test within its limits with the same settings.
 
@@ -58,6 +58,13 @@ The hull's drag above 9 kn is an extrapolation (speed squared): the tank stops a
 
 **8. Yaw moment of the heeled hull.** Held boat, no leeway: 24, 46 and 70 N·m at 10, 20 and 30° of heel, where Day has 0; at 20° heel and 4° leeway 81 against 26. That is 1.3 to 1.5° of rudder. The weather helm before a tack is 3.3° against
 3.3 ± 2.2 measured, so within its margin. Not the Munk moment (tested). *Next:* split the moment into friction, wave and buoyancy parts in the held-boat test.
+
+**26. Filmed gybe round the leeward mark** (`GybeVideoTest`, one boat, one rounding, 16 kn assumed; [results-log.md](results-log.md), 2026-12-23). With the video's heading, sheet and crossing copied:
+- *Too slow in:* 3.25 m/s on the run against 4.20 ± 0.35. Day's flat-water calculation explains about 6 % (15 kn, 179°); the rest is not explained. Not the short waves in the sim (none or moved: 0.01 m/s). Possible, not tested: riding longer waves, a gust, more wind than 16 kn.
+- *Too fast out:* 2.40 m/s against 1.79 ± 0.2, 1 to 5 s after the turn. The same direction as problem 5; whether it is the same cause is not known. The sheet and trim there are the test sailor's, not read from the film.
+- The shorter way in the turn (11.8 m, 14.4 ± 0.9) and hitting the mark fit the low speed going in: the heading was followed within 2.6° rms.
+
+*Next:* the same test in 18 and 20 kn and with a longer swell, as a sensitivity and not to pick the best fit; it shows how much of the run's gap wind or waves could make.
 
 **23. Trim under way.** The tow's bow trim is 1.05° from the tank at the worst speed, limit 1°; bow up about 1° early at 5 to 7 kn.
 
