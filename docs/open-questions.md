@@ -12,7 +12,7 @@ patch audit there. Model changes: [`../CHANGELOG.md`](../CHANGELOG.md).
 | | Problem | Size | Reference |
 | --- | --- | --- | --- |
 | **5** | **Too fast upwind and into a tack** (before 2026-12-23: too slow out of it) | +3 to +8 % upwind (Day), +9 % (fleets, 14.5 kn), +14 % entry | Day (a calculation), GPS |
-| **27** | **Too slow downwind** | −21 % downwind, −11 % on a broad reach; downwind / upwind 21 to 23 % low | GPS of ILCA 7 fleets |
+| **27** | **Too slow downwind** (accepted 2026-12-23) | −21 % downwind, −11 % on a broad reach; downwind / upwind 21 to 23 % low | GPS of ILCA 7 fleets |
 | 26 | Filmed gybe round a mark: too slow in, too fast out | −23 % on the run, +34 % after it | Video, London 2012 |
 | 2 | Beam reach: too slow in 9 kn, too fast in 12 kn | −9 %, +13 % | On-water speeds |
 | 3 | Strong wind reaches at 105 to 120° too fast | up to +10 % | Race fleets |
@@ -64,8 +64,7 @@ The hull's drag above 9 kn is an extrapolation (speed squared): the tank stops a
 A beam reach agrees (+4 %), so one wrong wind cannot be the cause; on the broad reach 12 % more wind would do. Problem 26 shows the same on another day (−23 %). Day's flat-water calculation lies about halfway between the sim and the fleets (ratios 0.84, 0.97 and 1.10), so there are two parts: (a) 40 to 50 %, the sim against Day, slower on the run (3 to 6 %) and faster
 upwind (problem 5); (b) the rest, which Day lacks too. Not known for (b): how much is waves and the sailor's movement, which the sim has not, and how much is the sail's pull or the hull's drag on a run. **Looked into 2026-12-23** ([results-log.md](results-log.md), "Why the boat is too slow on the run"): ruled out as the main cause are the steady wake behind the sail (it is in the tunnel's force; the fleets would need 2.5 to 4.4 where the tunnel's best is 1.45), trim, 10 % of hull drag, and waves
 with a passive sailor (-0.2 to +0.4 kn). Most likely: the sailor's work, rocking and steering the sail through S-turns and staying on waves; +47.5 % pull in short waves, a figure from an unreviewed calculation, closes 52 to 60 % of the gap.
-*Next:* (1) read the numbers in Schutt's thesis (Cornell 2017, S-turns); (2) let the test sailor do S-turns with roll and sheet, and see whether the quasi-steady sail alone gains; (3) only then a force for the shed vortices, from Schutt's measurements and not fitted to these fleets; (4) why the sim is 3 to 6 % slower than Day.
-*Settled when* the ratio is within its margins with a cause that has its own evidence.
+**Accepted (author, 2026-12-23):** the sailor's work is the player's to do, so it is not added as a fixed force; the results state the gap as the limit of a steady simulation. *If taken up again:* S-turns with roll and sheet by the test sailor, to see what the quasi-steady sail gains; Schutt's thesis (Cornell 2017) for the shed vortices; why the sim is 3 to 6 % slower than Day.
 
 **26. Filmed gybe round the leeward mark** (`GybeVideoTest`, one boat, one rounding, 16 kn assumed; [results-log.md](results-log.md), 2026-12-23). With the video's heading, sheet and crossing copied:
 - *Too slow in:* 3.25 m/s on the run against 4.20 ± 0.35. Day's flat-water calculation explains about 6 % (15 kn, 179°); the rest is not explained. Not the short waves in the sim (none or moved: 0.01 m/s). Possible, not tested: riding longer waves, a gust, more wind than 16 kn.

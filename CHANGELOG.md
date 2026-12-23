@@ -6,6 +6,7 @@ Modelling and benchmark changes, newest first. Repository housekeeping is listed
 
 - **GPS test** (`SpeedTest.gps`, flag 12, `Tools > Boat > Tests > Run GPS Test`, the start menu; 20 min, not graded): upwind, beam reach, broad reach and downwind in 8 to 20 kn on flat water, against 506 race legs of ILCA 7 fleets, each at its own wind and angle (`ReferenceData/ilca7_gps_legs.csv`).
 - Result, 1 of 4 within: **upwind +9 % (5.35 kn, fleets 4.90 ± 0.30), beam reach +4 % (8.78, 8.47 ± 0.66, within), broad reach −11 % (7.71, 8.66 ± 0.79), downwind −21 % (5.72, 7.25 ± 0.66)**. Nothing was tuned. `docs/results-log.md`.
+- Author's decisions: the downwind gap is accepted as the limit of a steady simulation, with no fixed force for the sailor's work; the two film tests and this one are the final benchmarks for now.
 - Kept from the Miami test: the upwind speeds just before a tack, and downwind / upwind speed in the same race, which needs no wind (0.84 against 1.10, 1.00 against 1.26, as before). Dropped: the 20 legs with wind from weather stations (`miami_ilca7_measured_wind_legs.csv`, in git's history).
 
 ## 2026-12-23 Why the boat is too slow downwind: a first analysis (diagnostics only, no physics change)
