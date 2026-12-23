@@ -28,6 +28,7 @@ menu and flags use the scene's boat. Esc pauses a run (time stops); Back to star
 | 8 | Speed variants | no | `speed_variants.txt` |
 | 9 | Tack comparison with an ILCA 7 study (about 2 min) | yes | `tack_paper_report.txt`, `tack_paper.csv`, `tack_paper_series.csv` |
 | 10 | Video tack, London 2012 (2.5 min) | no | `tack_video_report.txt`, `tack_video.csv`, `tack_video_series.csv`, `tack_video_compare.csv`; stills in `Logs/tack_video/` |
+| 11 | Video gybe, London 2012 leeward mark (2 min) | no | `gybe_video_report.txt`, `gybe_video_series.csv`, `gybe_video_summary.csv`; stills in `Logs/gybe_video/` |
 
 Probes have their own menu items and flag files in `TestResults/`: `run_helm.flag` (1 steady cases and manoeuvres,
 2 slow-boat variants, 3 assumption sweeps), `run_probe.flag` (sailing probe), `run_captive.flag` (held-boat forces),
@@ -73,6 +74,7 @@ One rule for every check (`Assets/Simulation/Tests/TestGrade.cs`):
 | Speed, speed variants | set by each leg | flat | free, automatic sailor |
 | Tack, tack comparison | 16 kn; comparison 17.9 kn | flat, then waves | free, automatic sailor |
 | Video tack | 16 kn | the waves read from the video, 0.12 m, 2.1 m long, 20° right of the wind (`TackVideoWaves`) | free, automatic sailor |
+| Video gybe | 16 kn | the video tack's waves; then moved half a wave; then flat | free; heading, sheet and crossing as in the video |
 
 Wind drag on hull, mast and sailor (`Windage`) is off in hydrostatics, sail aerodynamics and hydrodynamics, which look at
 the water or the sail alone. The sail meets one wind over its height; hull, mast and sailor the slower wind of their own (since 2026-12-23; `evenwind` for the same everywhere).

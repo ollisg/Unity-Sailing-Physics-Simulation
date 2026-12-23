@@ -31,6 +31,9 @@ public static class BoatTestSuiteMenu
     [MenuItem("Tools/Boat/Tests/Run Video Tack (London 2012, video comparison)")]
     static void TackVideo() { Run(TestCategory.TackVideo); }
 
+    [MenuItem("Tools/Boat/Tests/Run Video Gybe (London 2012 leeward mark, video comparison)")]
+    static void GybeVideo() { Run(TestCategory.GybeVideo); }
+
     [MenuItem("Tools/Boat/Tests/Run Hydrostatics In Both Buoyancy Modes (columns vs plane)")]
     static void Modes() { Run(TestCategory.BuoyancyModes); }
 

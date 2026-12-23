@@ -1,0 +1,35 @@
+VIDEO GYBE (London 2012 Laser medal race, Kontides rounds the leeward mark, 36:37-36:51)  2026-12-23 09:24   (a comparison, nothing is graded)
+   copied from the video (what the sailor does): the bow's heading, the sheet, the sailor's crossing. Left to the physics: speed, path, when the sail comes across, heel.
+   ASSUMED, fixed before the first run: wind 16 kn, 80 kg sailor, board 30 % up on the run, sheet out to 90° there, waves of the race's other clip.
+
+   1: the waves of the other clip
+      speed on the run 3.25 m/s, at the gybe 2.53, lowest 2.00, after the rounding 2.40;  sail across 2.68 s;  sailed 11.8 m from 1.0 to 5.4 s
+      closest to the mark, hull's middle to its middle 0.2 m (video 2.7): a boat this slow, steered so, would have hit it;  heel 7° to starboard to 11° to port;  bow off the video's heading 2.6° rms (the input followed)
+
+   2: the same waves moved half a wave
+      speed on the run 3.24 m/s, at the gybe 2.40, lowest 1.99, after the rounding 2.40;  sail across 2.74 s;  sailed 11.4 m from 1.0 to 5.4 s
+      closest to the mark, hull's middle to its middle 0.4 m (video 2.7): a boat this slow, steered so, would have hit it;  heel 6° to starboard to 11° to port;  bow off the video's heading 3.0° rms (the input followed)
+
+   3: flat water
+      speed on the run 3.24 m/s, at the gybe 2.44, lowest 1.98, after the rounding 2.40;  sail across 2.70 s;  sailed 11.5 m from 1.0 to 5.4 s
+      closest to the mark, hull's middle to its middle 0.3 m (video 2.7): a boat this slow, steered so, would have hit it;  heel 6° to starboard to 11° to port;  bow off the video's heading 2.7° rms (the input followed)
+
+SUMMARY  (the few numbers that show the rounding best; accuracy = 100 % less the error as a share of the measured value; times from the bow starting to turn)
+   the waves of the other clip:
+      speed on the run, before the turn    sim  3.25 m/s  measured 4.20 ± 0.35   accuracy  77 %   OUTSIDE
+      sail comes across after              sim  2.68 s    measured 2.85 ± 0.15   accuracy  94 %   OUTSIDE
+      distance sailed in the turn (4.4 s)  sim 11.79 m    measured 14.40 ± 0.90   accuracy  82 %   OUTSIDE
+      speed after the rounding, upwind     sim  2.40 m/s  measured 1.79 ± 0.20   accuracy  66 %   OUTSIDE
+   the same waves moved half a wave (shows only what the waves change):
+      speed on the run, before the turn    sim  3.24 m/s  measured 4.20 ± 0.35   accuracy  77 %   OUTSIDE
+      sail comes across after              sim  2.74 s    measured 2.85 ± 0.15   accuracy  96 %   within
+      distance sailed in the turn (4.4 s)  sim 11.40 m    measured 14.40 ± 0.90   accuracy  79 %   OUTSIDE
+      speed after the rounding, upwind     sim  2.40 m/s  measured 1.79 ± 0.20   accuracy  66 %   OUTSIDE
+   flat water (shows only what the waves change):
+      speed on the run, before the turn    sim  3.24 m/s  measured 4.20 ± 0.35   accuracy  77 %   OUTSIDE
+      sail comes across after              sim  2.70 s    measured 2.85 ± 0.15   accuracy  95 %   OUTSIDE
+      distance sailed in the turn (4.4 s)  sim 11.50 m    measured 14.40 ± 0.90   accuracy  80 %   OUTSIDE
+      speed after the rounding, upwind     sim  2.40 m/s  measured 1.79 ± 0.20   accuracy  66 %   OUTSIDE
+   The first three come from the helicopter's shot, the last from the shore camera's.
+
+RESULT  0/4 within the video's margins

@@ -12,6 +12,7 @@ patch audit there. Model changes: [`../CHANGELOG.md`](../CHANGELOG.md).
 | | Problem | Size | Reference |
 | --- | --- | --- | --- |
 | **5** | **Too fast upwind and into a tack** (before 2026-12-23: too slow out of it) | +3 to +8 % upwind, +14 % entry | Day (a calculation), GPS |
+| 25 | Filmed gybe round a mark: slow on the run, fast after it | −23 %, +34 % | Video, London 2012 |
 | 2 | Beam reach: too slow in 9 kn, too fast in 12 kn | −9 %, +13 % | On-water speeds |
 | 3 | Strong wind reaches at 105 to 120° too fast | up to +10 % | Race fleets |
 | 8 | Hull turns to windward too strongly when heeled | 46 N·m at 20° heel, Day 0 | Day (a calculation) |

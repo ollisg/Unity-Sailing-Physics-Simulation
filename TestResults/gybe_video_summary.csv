@@ -1,0 +1,13 @@
+tack,measure,sim,measured,margin,unit,accuracy_pct,within
+the waves of the other clip,speed on the run, before the turn,3.247,4.200,0.350,m/s,77.3,0
+the waves of the other clip,sail comes across after,2.680,2.850,0.150,s,94.0,0
+the waves of the other clip,distance sailed in the turn (4.4 s),11.789,14.400,0.900,m,81.9,0
+the waves of the other clip,speed after the rounding, upwind,2.402,1.790,0.200,m/s,65.8,0
+the same waves moved half a wave,speed on the run, before the turn,3.239,4.200,0.350,m/s,77.1,0
+the same waves moved half a wave,sail comes across after,2.740,2.850,0.150,s,96.1,1
+the same waves moved half a wave,distance sailed in the turn (4.4 s),11.400,14.400,0.900,m,79.2,0
+the same waves moved half a wave,speed after the rounding, upwind,2.403,1.790,0.200,m/s,65.8,0
+flat water,speed on the run, before the turn,3.236,4.200,0.350,m/s,77.1,0
+flat water,sail comes across after,2.700,2.850,0.150,s,94.7,0
+flat water,distance sailed in the turn (4.4 s),11.502,14.400,0.900,m,79.9,0
+flat water,speed after the rounding, upwind,2.398,1.790,0.200,m/s,66.1,0

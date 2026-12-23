@@ -1,0 +1,40 @@
+# Pavlos Kontides' (CYP) Laser rounding the leeward mark with a gybe, read from the Olympic channel's video of the London 2012 medal race
+# (youtube.com/watch?v=MOFWQbZYK7s, 36:37 to 36:51) on 2026-12-23. Numbers only; no pictures of it are kept here. Used by GybeVideoTest.
+# Time zero: the bow starts to turn from the run, 2200.8 s of the video. Until 5.55 s one helicopter shot, then one shot from the shore, until the broadcast cuts to another boat at 10.4 s.
+# Camera: 38.9 deg down (+-1.3), 38.2 px/m in stills 701 px wide, fitted to the hull's 4.23 m at 35 headings; it turned less than 3 deg. Wind from 155 deg (anticlockwise from the picture's right), +-10.
+# bow_off_wind: wind on the port side; bow and transom read by eye, smoothed over 0.25 s. boom: off the centreline, + to port. x, y: the hull's middle from the mark's, m, y towards the wind, x to the right of it.
+# speed and way: 4.20 +-0.35 m/s from -3 to 0.8 s (over the foam, plus the foam's own drift of 0.3 m/s to leeward, measured against the moored mark); 3.86 +-0.24 at 2.6 to 3.1 s;
+# 1.92 +-0.25 at 4.4 to 5.4 s (both against the mark); 14.4 +-0.9 m sailed from 1.0 to 5.4 s; 1.79 +-0.2 from 6.1 to 10.1 s (shore camera, hull lengths past the mark; 1.72 in its first half, 1.92 in its second).
+# The speeds after 0.8 s are over the ground: a current would show as a difference. The sail comes across at 2.85 +-0.15 s. The waves' crests lie across a line 12 deg to the right of the wind.
+# speed_ms: slope of a 4th-degree curve through x and y; left out after 4.6 s, where the curve's end is unreliable
+t_s,bow_off_wind_deg,boom_deg,x_m,y_m,speed_ms
+-3.0,169,,,,
+-2.4,168,,,,
+-1.8,172,,,,
+-1.2,168,,,,
+-0.6,167,,,,
+0.0,163,,,,
+0.4,157,,,,
+0.8,150,,,,
+1.0,145,,-9.42,2.44,3.24
+1.2,141,,-8.99,1.75,3.66
+1.4,137,81,-8.78,1.04,3.97
+1.8,129,69,-8.00,-0.30,4.29
+2.0,125,,-7.18,-0.85,4.32
+2.2,120,55,-6.40,-1.37,4.29
+2.4,113,,-5.64,-1.88,4.19
+2.6,107,41,,,4.06
+2.8,100,,-4.41,-2.93,3.90
+3.0,96,,-3.90,-3.01,3.72
+3.2,94,-44,-3.10,-3.41,3.54
+3.4,90,,-2.33,-3.49,3.36
+3.6,84,-59,-1.69,-3.54,3.20
+3.8,78,,-1.21,-3.50,3.04
+4.0,71,,-0.71,-3.45,2.89
+4.2,65,-49,-0.07,-3.25,2.74
+4.4,60,,0.51,-2.96,2.58
+4.6,56,,1.02,-2.74,2.38
+4.8,53,-38,1.42,-2.44,
+5.0,50,,1.58,-2.31,
+5.2,47,,1.76,-2.10,
+5.4,44,-25,1.98,-1.84,

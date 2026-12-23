@@ -29,6 +29,34 @@ public class TackVideoView : MonoBehaviour
         new Vector4(7.7f, 45f, 0.381f, 0.496f),
     };
 
+    /// <summary>One camera of a filmed scene: where it looked from and what it framed, until the broadcast cut to the next one.</summary>
+    public class Take
+    {
+        public float until = float.PositiveInfinity;                  // s, the scene's clock: the cut to the next camera
+        public float lookDown, roll, windFromLeft, distance;
+        public Vector4[] shots;                                       // as Shots above
+        public Quaternion Attitude(Vector3 windFrom) => Quaternion.Euler(lookDown, Mathf.Atan2(windFrom.x, windFrom.z) * Mathf.Rad2Deg + windFromLeft, roll);
+    }
+
+    /// <summary>A filmed scene: its cameras in order, and where the film is if the author has put it beside the project.</summary>
+    public class Scene
+    {
+        public string film; public double turnAt;                     // file name without its ending; the scene's time zero in the whole broadcast (s)
+        public float filmFrom = -4f, filmTo = 7f;                     // s from time zero: before and after, the film stands still
+        public Take[] takes;
+    }
+
+    /// <summary>The tack of 21:12 to 21:23.</summary>
+    public static readonly Scene Tack = new Scene
+    {
+        film = "london2012_tack", turnAt = 1275.3,
+        takes = new[] { new Take { lookDown = LookDown, roll = Roll, windFromLeft = WindFromLeft, distance = Distance, shots = Shots } }
+    };
+    /// <summary>The whole broadcast under this name serves every scene.</summary>
+    public const string WholeFilm = "london2012_race";
+    Scene _scene = Tack;
+    Take Now { get { foreach (var k in _scene.takes) if (time < k.until) return k; return _scene.takes[_scene.takes.Length - 1]; } }
+
     /// <summary>Seconds from the rudder moving; the test sets it every step.</summary>
     [System.NonSerialized] public float time = -100f;
 
@@ -40,7 +68,7 @@ public class TackVideoView : MonoBehaviour
     public static float PictureAngle(Quaternion attitude, Vector3 bow) =>
         Mathf.Atan2(Vector3.Dot(bow, attitude * Vector3.up), -Vector3.Dot(bow, attitude * Vector3.right)) * Mathf.Rad2Deg;
 
-    static Vector4 At(float t)
+    static Vector4 At(Vector4[] Shots, float t)
     {
         if (t <= Shots[0].x) return Shots[0];
         for (int i = 1; i < Shots.Length; i++)
@@ -48,7 +76,7 @@ public class TackVideoView : MonoBehaviour
         return Shots[Shots.Length - 1];
     }
 
-    Transform _boat; float _waterY; Quaternion _attitude;
+    Transform _boat; float _waterY; Vector3 _windFrom = Vector3.forward;
     Camera _cam; float _oldFov; Vector3 _oldPos; Quaternion _oldRot;
     WaterClipmap _clip; Transform _oldFollow; GerstnerWaveController _sea; Camera _oldFoamCam;
     GameObject _anchor;
@@ -58,12 +86,12 @@ public class TackVideoView : MonoBehaviour
     readonly List<Behaviour> _paused = new List<Behaviour>();
 
     /// <summary>Takes the main camera over, or returns null when nothing is drawn (a headless run).</summary>
-    public static TackVideoView Open(Transform boat, GerstnerWaveController sea)
+    public static TackVideoView Open(Transform boat, GerstnerWaveController sea, Scene scene = null)
     {
         var cam = Camera.main;
         if (cam == null || SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null) return null;
         var v = new GameObject("Tack video view").AddComponent<TackVideoView>();
-        v._boat = boat; v._cam = cam; v._sea = sea;
+        v._scene = scene ?? Tack; v._boat = boat; v._cam = cam; v._sea = sea;
         v._oldFov = cam.fieldOfView; v._oldPos = cam.transform.position; v._oldRot = cam.transform.rotation;
         v.Pause(cam.GetComponent<MainCamera>());
         v.Hide(FindAnyObjectByType<Minimap>()); v.Hide(FindAnyObjectByType<CourseProgress>()); v.Hide(FindAnyObjectByType<LevelLoader>()); v.Hide(FindAnyObjectByType<WindParticles>());
@@ -109,26 +137,28 @@ public class TackVideoView : MonoBehaviour
 
     void Pause(Behaviour b) { if (b != null && b.enabled) { b.enabled = false; _paused.Add(b); } }
 
-    public void Aim(Vector3 windFrom, float waterY) { _attitude = Attitude(windFrom); _waterY = waterY; if (_sun != null) _sun.transform.rotation = Quaternion.Euler(45f, _attitude.eulerAngles.y - 25f, 0f); Place(); }
+    public void Aim(Vector3 windFrom, float waterY) { _windFrom = windFrom; _waterY = waterY; if (_sun != null) _sun.transform.rotation = Quaternion.Euler(45f, _scene.takes[0].Attitude(windFrom).eulerAngles.y - 25f, 0f); Place(); }
 
     // ---- the film beside the simulation (2026-12-23) ----
     // Plays the film itself on the left of the Game view, in step with the simulated tack, if the author has put the file into ResearchMaterial/videos/
     // (never in git: the broadcast belongs to its makers). Without the file the simulation has the whole picture, as before.
     //   london2012_tack.mp4 (or .mov, .m4v)   the film, or a clip of it
     //   london2012_tack.txt                   optional: turn_at_s = 5.0   the second of that file at which the turn is first seen; 1275.3 for the whole video
+    //   london2012_race.mp4                   or the whole broadcast once, which serves every scene without a .txt
+    // Another scene has its own name (Scene.film) and its own second.
     /// <summary>When the turn can be seen, seconds after the rudder moves; set by the test for each tack.</summary>
     [System.NonSerialized] public float seenAfter = 0.4f;
-    public const string FilmName = "london2012_tack"; const double WholeVideoTurn = 1275.3;
-    const float FilmFrom = -4f, FilmTo = 7f;                          // s from the turn seen: before and after, the film stands still
+    float FilmFrom => _scene.filmFrom; float FilmTo => _scene.filmTo;
     UnityEngine.Video.VideoPlayer _film; RenderTexture _filmPicture; double _turnAt; string _filmNote = ""; float _worst;
 
     void OpenFilm()
     {
         string folder = Path.Combine(ProjectPaths.Root, "ResearchMaterial", "videos"), file = null;
-        foreach (string end in new[] { ".mp4", ".mov", ".m4v" }) { string f = Path.Combine(folder, FilmName + end); if (file == null && File.Exists(f)) file = f; }
+        foreach (string name in new[] { _scene.film, WholeFilm })
+            foreach (string end in new[] { ".mp4", ".mov", ".m4v" }) { string f = Path.Combine(folder, name + end); if (file == null && File.Exists(f)) file = f; }
         if (file == null) return;
-        _turnAt = WholeVideoTurn; string side = Path.Combine(folder, FilmName + ".txt");
-        if (File.Exists(side))
+        _turnAt = _scene.turnAt; string side = Path.Combine(folder, _scene.film + ".txt");
+        if (File.Exists(side) && Path.GetFileNameWithoutExtension(file) == _scene.film)
             foreach (string line in File.ReadAllLines(side))
             {
                 string[] w = line.Split('=');
@@ -142,7 +172,7 @@ public class TackVideoView : MonoBehaviour
         _film.errorReceived += (v, e) => { _filmNote = "the film cannot be played: " + e; Debug.LogWarning("Tack video view: " + _filmNote); };
         _film.prepareCompleted += v =>
         {
-            if (v.length < _turnAt) { _filmNote = $"the file is {v.length:F0} s long but the turn is asked for at {_turnAt:F1} s: write turn_at_s = ... in {FilmName}.txt"; Debug.LogWarning("Tack video view: " + _filmNote); }
+            if (v.length < _turnAt) { _filmNote = $"the file is {v.length:F0} s long but the turn is asked for at {_turnAt:F1} s: write turn_at_s = ... in {_scene.film}.txt"; Debug.LogWarning("Tack video view: " + _filmNote); }
             else { _filmNote = ""; v.time = _turnAt + FilmFrom; v.Play(); v.Pause(); }
         };
         _filmNote = "loading the film"; _film.Prepare();
@@ -202,13 +232,14 @@ public class TackVideoView : MonoBehaviour
 
     void Place()
     {
-        Vector4 s = At(time);
+        Take k = Now; Quaternion attitude = k.Attitude(_windFrom);
+        Vector4 s = At(k.shots, time);
         float height = s.y / Aspect;
         Vector3 at = _boat.position; at.y = _waterY;                       // not the boat's heave
         _anchor.transform.position = at;
-        Vector3 pos = at - _attitude * new Vector3((s.z - 0.5f) * s.y, (0.5f - s.w) * height, Distance);
-        _cam.transform.SetPositionAndRotation(pos, _attitude);
-        _cam.fieldOfView = 2f * Mathf.Atan(0.5f * height / Distance) * Mathf.Rad2Deg;
+        Vector3 pos = at - attitude * new Vector3((s.z - 0.5f) * s.y, (0.5f - s.w) * height, k.distance);
+        _cam.transform.SetPositionAndRotation(pos, attitude);
+        _cam.fieldOfView = 2f * Mathf.Atan(0.5f * height / k.distance) * Mathf.Rad2Deg;
     }
 
     /// <summary>Saves what the camera sees now, 1280 x 720 and without the screen's texts.</summary>

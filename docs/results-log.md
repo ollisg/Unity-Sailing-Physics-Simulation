@@ -5,6 +5,24 @@ headings). How each test works is in [`test-suite.md`](test-suite.md); the curre
 changes are in [`../CHANGELOG.md`](../CHANGELOG.md). Newest entries are not always last: each section keeps the order
 it had. File names are the ones of the time (outputs were in `BuoyancyTests/` until 2026-12-08, now `TestResults/`).
 
+## The filmed leeward mark rounding with its gybe (2026-12-23, visible Editor)
+
+Pavlos Kontides, London 2012 medal race, 36:37 to 36:51 (`GybeVideoTest`; readings and margins in `ReferenceData/london2012_gybe_video.csv`). Every assumption was fixed before the first run; two runs agree to 0.01 m/s.
+
+| | sim | video | accuracy |
+| --- | --- | --- | --- |
+| speed on the run, before the turn | 3.25 m/s | 4.20 ± 0.35 | 77 % |
+| sail comes across after | 2.68 s | 2.85 ± 0.15 | 94 % |
+| distance sailed in the turn, 1.0 to 5.4 s | 11.8 m | 14.4 ± 0.9 | 82 % |
+| speed upwind after it, 6.1 to 10.1 s | 2.40 m/s | 1.79 ± 0.2 | 66 % |
+
+- All four are outside. The bow followed the video's heading within 2.6° rms, so the shorter way is the lower speed and not the steering: the simulated boat would have hit the mark (0.2 m between the middles; 2.7 m in the video).
+- **The run.** The sim is 6 % slow against Day's flat-water calculation at 15 kn dead downwind; the video's boat is about a quarter faster than the sim. What the rest is cannot be told from the film: riding the waves (the sim's sea here has only the short ones, 2.1 m),
+  a gust, or more wind than the assumed 16 kn. The sea in the sim changes little: 3.24 to 3.25 m/s with the waves moved half a wave or none.
+- **After the rounding** the sim is a third fast. The same direction as the known fault upwind (open question 5), and larger; but the video's boat had just lost more than half of its speed in 5 s, and its sheet and trim after 5.4 s are the test sailor's, not read.
+- The sail comes across 0.17 s early; in half-moved waves 2.74 s, which is within. The wind direction (± 10°) and the sheet read by eye both move it.
+- Two readings of the speed after the turn are independent and agree: 1.92 ± 0.25 m/s from the helicopter against the mark, 1.79 from the shore camera. The broadcast's own waves were not read for this clip; the other clip's are used.
+
 ## The filmed tack in its own waves, and the slower wind near the water as the default (2026-12-23, visible Editor)
 
 **Default changed (author's choice): Windage > Wind Slows Near Water is on.** The stated wind now belongs to each boat's own sail centre (2.90 m on the ILCA, worked out from boom and mast; 2.8 was typed in for the runs below in this file).

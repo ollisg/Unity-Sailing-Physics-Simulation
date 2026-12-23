@@ -2,6 +2,13 @@
 
 Modelling and benchmark changes, newest first. Repository housekeeping is listed at the end.
 
+## 2026-12-23 A second filmed manoeuvre: the leeward mark rounding with its gybe (new test, no physics change)
+
+- **Video gybe** (`GybeVideoTest`, flag 11, `Tools > Boat > Tests > Run Video Gybe`, the start menu; 2 min, not graded): Pavlos Kontides (CYP) in the same London 2012 medal race, 36:37 to 36:51. The first gybe test of the simulation. The camera starts as the
+  helicopter's and changes to the shore camera's place at the film's cut (5.55 s). Heading, sheet and the sailor's crossing are copied from the video; speed, path and the moment the sail comes across are the physics.
+- Result, 0 of 4 within the video's margins: run 3.25 m/s (4.20 ± 0.35), sail across 2.68 s (2.85 ± 0.15), 11.8 m sailed in the turn (14.4 ± 0.9), upwind after it 2.40 m/s (1.79 ± 0.2). Nothing was tuned. The shore camera's direction in the picture was moved 10° after the first run.
+- `ReferenceData/london2012_gybe_video.csv`: the readings. `TackVideoView` takes scenes with several cameras; a whole broadcast named `london2012_race.mp4` serves both film tests (not tried with the real film). The video tack was run again with the changed view.
+
 ## 2026-12-23 Tack tests: a short summary in plain per cent, and the film beside the simulation (no physics change)
 
 - The tack comparison and the video tack end with a **summary of about four telling numbers** (`tack_paper_summary.csv`, `tack_video_summary.csv`) with their accuracy: 100 % less the error as a share of the measured value. The suite's grade is unchanged; it is a share of the error allowed.

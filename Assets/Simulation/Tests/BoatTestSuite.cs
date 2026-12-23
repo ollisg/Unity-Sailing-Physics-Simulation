@@ -6,7 +6,7 @@ using System.Text;
 using UnityEngine;
 using static SimFormat;
 
-public enum TestCategory { All = 0, Hydrostatics = 1, SailAerodynamics = 2, BuoyancyModes = 3, Hydrodynamics = 4, Speed = 5, Tack = 6, SpeedVariants = 7, TackPaper = 8, TackVideo = 9 }
+public enum TestCategory { All = 0, Hydrostatics = 1, SailAerodynamics = 2, BuoyancyModes = 3, Hydrodynamics = 4, Speed = 5, Tack = 6, SpeedVariants = 7, TackPaper = 8, TackVideo = 9, GybeVideo = 10 }
 
 /// <summary>
 /// One runner for all boat tests (Tools > Boat > Tests). Every category runs in an environment that the runner
@@ -49,7 +49,7 @@ public class BoatTestSuite : MonoBehaviour
     HullBuoyancy _hull; Rigidbody _rb; BoomRig _rig; SailorPose _sailor; BoatMassModel _mass;
     Seabed _seabed;
     WeatherController _weather; GerstnerWaveController _sea; BoatControls _controls; FoilForces _foils; Windage _windage;
-    BuoyancyTest _buoy; SailWindTest _aero; HydroTest _hydro; SpeedTest _speed; TackTest _tack;
+    BuoyancyTest _buoy; SailWindTest _aero; HydroTest _hydro; SpeedTest _speed; TackTest _tack; GybeVideoTest _gybe;
     Env _env; Result _cur; int _violations;
     string _stage = "idle"; bool _running; float _t0;
     public bool Running => _running;
@@ -64,7 +64,7 @@ public class BoatTestSuite : MonoBehaviour
     static void Bootstrap()
     {
         int req = PlayerPrefs.GetInt(RequestKey, 0);
-        string flag = System.IO.Path.Combine(ProjectPaths.Results, "run_suite.flag");   // drop a file with 1 (all), 2 (hydrostatics), 3 (aerodynamics) 4 (hydrostatics in both buoyancy modes, columns vs plane) 5 (hydrodynamics), 6 (speed), 7 (tack), 8 (speed variants) 9 (tack comparison with a study) or 10 (the filmed tack, London 2012) to run on the next Play
+        string flag = System.IO.Path.Combine(ProjectPaths.Results, "run_suite.flag");   // drop a file with 1 (all), 2 (hydrostatics), 3 (aerodynamics) 4 (hydrostatics in both buoyancy modes, columns vs plane) 5 (hydrodynamics), 6 (speed), 7 (tack), 8 (speed variants) 9 (tack comparison with a study) 10 (the filmed tack, London 2012) or 11 (the filmed leeward mark rounding, same race) to run on the next Play
         if (req <= 0 && File.Exists(flag)) { int.TryParse(File.ReadAllText(flag).Trim(), out req); File.Delete(flag); }
         if (req <= 0) return;
         PlayerPrefs.DeleteKey(RequestKey); PlayerPrefs.Save();
@@ -133,6 +133,7 @@ public class BoatTestSuite : MonoBehaviour
             if (which == TestCategory.Tack) yield return TackRuns(false, false);
             if (which == TestCategory.TackPaper) yield return TackRuns(true, false);
             if (which == TestCategory.TackVideo) yield return TackRuns(false, true);
+            if (which == TestCategory.GybeVideo) yield return GybeRun();
         }
         finally
         {
@@ -285,6 +286,22 @@ public class BoatTestSuite : MonoBehaviour
         _cur.extra = _tack.Summary;
     }
 
+    IEnumerator GybeRun()
+    {
+        var env = new Env { name = "Video gybe", calmWind = false, windage = true, text = "boat free, automatic sailor, wind drag on hull, mast and sailor; the filmed rounding follows in its waves" };
+        yield return EnterEnvironment(env);
+        LeaveEnvironment(env);
+        _stage = "Video gybe";
+        _gybe = GetComponent<GybeVideoTest>(); if (_gybe == null) { _gybe = gameObject.AddComponent<GybeVideoTest>(); yield return null; }
+        if (_gybe.Begin())
+        {
+            _hull.flatWater = false; _sea.forceFlatSea = false;
+            yield return StartCoroutine(_gybe.Run(_sea));
+            _gybe.Finish();
+        }
+        _cur.extra = _gybe.Summary;
+    }
+
     // ------------------------------------------------------------------ environment
 
     IEnumerator EnterEnvironment(Env env)
@@ -338,6 +355,7 @@ public class BoatTestSuite : MonoBehaviour
         _env = null;
         if (_hydro != null) _hydro.Restore();
         if (_tack != null) _tack.Restore();
+        if (_gybe != null) _gybe.Restore();
         if (_weather != null) _weather.SetWind(_origSpeed, _origDir);
         if (_seabed != null) { _seabed.enabled = true; _seabed = null; }
         if (_sea != null) { _sea.forceFlatSea = _origFlatSea; _sea.SnapToWeather(); }   // the editor's sea is back at once
@@ -419,6 +437,7 @@ public class BoatTestSuite : MonoBehaviour
         string sub = _stage.StartsWith("Hydrostatics") && _buoy != null ? _buoy.Stage
                    : _stage.StartsWith("Hydrodynamics") && _hydro != null ? _hydro.Stage
                    : _stage.StartsWith("Speed") && _speed != null ? _speed.Stage
+                   : _stage == "Video gybe" && _gybe != null ? _gybe.Stage
                    : _stage.StartsWith("Tack") && _tack != null ? _tack.Stage
                    : _stage.StartsWith("Sail") && _aero != null ? _aero.Stage : "";
         float w = 560f;

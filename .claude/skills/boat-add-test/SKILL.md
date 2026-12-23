@@ -67,7 +67,9 @@ As done for London 2012 (2026-12-22 and 23; `TackTest` video mode, `docs/results
 2. Speed: the hull's motion over the foam of its own wake, less the foam's drift (found from the short waves, whose speed follows from their length). Pitfall: with the drift only guessed the lowest speed read 0.8 kn high.
 3. Waves: fit deep-water waves to stills laid on each other by the foam; test on stills left out and with time reversed. Keep only wavelengths that beat the reversed run. Put them in a class like `TackVideoWaves` and hold them.
 4. End with about four telling numbers and their accuracy (`SummaryRow`), those the film measures well; draw the margins at random to see which.
-5. No stills or film in git. The film itself goes into `ResearchMaterial/videos/` by the author.
+5. A moored mark in the picture is the best reference there is (second film, 2026-12-23, `GybeVideoTest`): it gives the path and the speed over the ground, and the foam's own drift. Several cameras: one `TackVideoView.Take` each in a `Scene`, with the time of the cut.
+   Copy what the sailor does (heading, sheet, crossing) and compare what the boat does (speed, path, when the sail crosses). Pitfall: the ends of a curve fitted through the path give useless speeds.
+6. No stills or film in git. The film itself goes into `ResearchMaterial/videos/` by the author.
 
 ## Check the test itself
 
