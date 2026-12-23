@@ -1,5 +1,5 @@
-VIDEO TACK (London 2012 Laser medal race, Slingsby, 21:12-21:23)  2026-12-23 07:57   (diagnostic, nothing is graded)
-   wind 16.0 kn, the same at every height, boat 167 kg, close-hauled: bow 40° off the wind, board down
+VIDEO TACK (London 2012 Laser medal race, Slingsby, 21:12-21:23)  2026-12-23 08:49   (diagnostic, nothing is graded)
+   wind 16.0 kn at the sail, slower near the water (Windage), boat 167 kg, close-hauled: bow 40° off the wind, board down
    sail held flat 0.60, twist 0.19 (set before the tack; 1.00 and 0 = the sail as full as before)
    rudder to the case's angle at 60°/s and held; weight across at 1.8/s; rudder reversed if the boat goes backwards
    completed = bow reaches 30° off the wind on the new tack within 20 s (seen 0.35 s ahead by the turn rate)
@@ -55,6 +55,32 @@ IN THE WAVES OF THIS WIND
       sail changes side 1.42 s, sailor on the new side 2.26 s, heading steady (last more than ±5° off) 2.28 s;  bow turned 81°;  heel -9° (to windward) to 10° (to leeward)
       hull's angle in the picture, sim / video:  -0.5 s 24/26°  +0.1 s 27/29°  +0.7 s 35/35°  +1.1 s 42/45°  +1.7 s 55/52°  +2.1 s 62/57°  +3.3 s 74/71°   (rms difference 3°)
       speed through the water, sim / video:  speed before the tack (-2 to 0 s) 5.2/5.0 ± 0.6 kn  lowest speed (0.5 to 3 s) 2.7/3.3 ± 1.0 kn  speed after the tack (3 to 5 s) 4.0/3.9 ± 1.0 kn
+
+SUMMARY  (the few numbers that show the tack best; accuracy = 100 % less the error as a share of the measured value; times from the turn that can be seen)
+   test sailor:
+      entry speed                        sim  2.67 m/s  measured 2.57 ± 0.30   accuracy  96 %   within
+      lowest / entry speed               sim  0.57      measured 0.67 ± 0.22   accuracy  86 %   within
+      exit / entry speed                 sim  0.85      measured 0.79 ± 0.21   accuracy  92 %   within
+      tack's length, to a steady heading sim  1.90 s    measured 3.30 ± 0.40   accuracy  58 %   OUTSIDE
+      (back to 80 % of the entry speed after 3.6 s; not compared: the video gives 1.9 s, but anything from 1.5 to more than 5 within its margin)
+   crossing copied from the video:
+      entry speed                        sim  2.67 m/s  measured 2.57 ± 0.30   accuracy  96 %   within
+      lowest / entry speed               sim  0.56      measured 0.67 ± 0.22   accuracy  84 %   within
+      exit / entry speed                 sim  0.83      measured 0.79 ± 0.21   accuracy  95 %   within
+      tack's length, to a steady heading sim  2.76 s    measured 3.30 ± 0.40   accuracy  84 %   OUTSIDE
+      (back to 80 % of the entry speed after 3.8 s; not compared: the video gives 1.9 s, but anything from 1.5 to more than 5 within its margin)
+   crossing copied, rudder put over as measured by Semb:
+      entry speed                        sim  2.68 m/s  measured 2.57 ± 0.30   accuracy  96 %   within
+      lowest / entry speed               sim  0.52      measured 0.67 ± 0.22   accuracy  78 %   within
+      exit / entry speed                 sim  0.71      measured 0.79 ± 0.21   accuracy  89 %   within
+      tack's length, to a steady heading sim  3.10 s    measured 3.30 ± 0.40   accuracy  94 %   within
+      (back to 80 % of the entry speed after 4.7 s; not compared: the video gives 1.9 s, but anything from 1.5 to more than 5 within its margin)
+   crossing copied, whole rudder movement as measured by Semb:
+      entry speed                        sim  2.68 m/s  measured 2.57 ± 0.30   accuracy  96 %   within
+      lowest / entry speed               sim  0.52      measured 0.67 ± 0.22   accuracy  78 %   within
+      exit / entry speed                 sim  0.77      measured 0.79 ± 0.21   accuracy  97 %   within
+      tack's length, to a steady heading sim  2.28 s    measured 3.30 ± 0.40   accuracy  69 %   OUTSIDE
+      (back to 80 % of the entry speed after 4.2 s; not compared: the video gives 1.9 s, but anything from 1.5 to more than 5 within its margin)
 
 AGAINST THE VIDEO  (seconds from the turn that can be seen; the video by eye from stills, ± 0.4 s, the sailor's crossing ± 0.2 s; nothing was tuned to them)
    share: 100 % on the video's time, 75 % at 0.4 s off (good), 50 % at 0.8 s (fair), 0 % at 1.6 s; the mean over the wave seeds. Shown, not in the suite's grades.

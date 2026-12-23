@@ -95,6 +95,7 @@ Docs: `docs/design-principles.md` (the aims: general physics before a Laser matc
   pitch moment (bow up 1.7 to 2.1° too early on three Delft hulls) and +14 to +51 % hump drag; both boats take their hull forces from tables.
 - **Top problem: too fast upwind (+3 to +8 % against Day) and into a tack (2.78 against 2.43 m/s)** since the slower wind near the water became the default (2026-12-23, author's choice: real physics). It mended the slow recovery after a tack (7.8 s, measured 7.6).
   Current grades (Editor, 2026-12-23): speed 80.4 %, 6/9; tack comparison 84.9 %, 5/6. The baseline above is from before it.
+- Tack tests end with about four telling numbers and plain accuracy per cent, chosen per test by what the source measures well (author, 2026-12-23): do the same for another film. Thesis results are gathered in `ResearchMaterial/tulokset-*` (private).
 - Video tack: its waves are held as read from the video (`TackVideoWaves`, `GerstnerWaveController.HoldWaves`), so one run repeats exactly; one sure run with a wide margin rather than averages over seeds (author, 2026-12-23).
 - `docs/open-questions.md` takes only faults with evidence (a disagreement with a reference, missing physics, or never compared), no impressions (author, 2026-12-23). Item numbers there are fixed.
 - Ungraded speeds: 12 kn 90° +13 %, 9 kn 90° about −9 % (the sail is on its ORC table, leave it), 18 to 20 kn reaches at 105 to 120° up to +10 % over race fleets (hull drag above the tank's 9 kn is extrapolated).

@@ -59,6 +59,16 @@ Examples to copy: `HelmProbe.cs` with `Editor/HelmProbeMenu.cs`, and `HeldBoatTe
 6. Update the flag comment in `Bootstrap()`, `docs/test-suite.md`, the flag list in `CLAUDE.md` and the table in the
    `boat-tests` skill.
 
+## C. Another filmed tack
+
+As done for London 2012 (2026-12-22 and 23; `TackTest` video mode, `docs/results-log.md`). Fix every assumption before the first run and report the differences as they are.
+
+1. Fit the camera to hull and mast directions in several stills. Read the times from stills 0.2 to 0.25 s apart.
+2. Speed: the hull's motion over the foam of its own wake, less the foam's drift (found from the short waves, whose speed follows from their length). Pitfall: with the drift only guessed the lowest speed read 0.8 kn high.
+3. Waves: fit deep-water waves to stills laid on each other by the foam; test on stills left out and with time reversed. Keep only wavelengths that beat the reversed run. Put them in a class like `TackVideoWaves` and hold them.
+4. End with about four telling numbers and their accuracy (`SummaryRow`), those the film measures well; draw the margins at random to see which.
+5. No stills or film in git. The film itself goes into `ResearchMaterial/videos/` by the author.
+
 ## Check the test itself
 
 - Let Unity create the `.meta` files and keep them with the scripts.

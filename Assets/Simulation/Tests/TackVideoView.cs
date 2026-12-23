@@ -75,6 +75,7 @@ public class TackVideoView : MonoBehaviour
         if (v._clip != null) { v._oldFollow = v._clip.follow; v._clip.follow = v._anchor.transform; }
         v._oldFoamCam = sea.foamCamera; sea.foamCamera = centre;
         v.Look();
+        v.OpenFilm();
         return v;
     }
 
@@ -110,6 +111,82 @@ public class TackVideoView : MonoBehaviour
 
     public void Aim(Vector3 windFrom, float waterY) { _attitude = Attitude(windFrom); _waterY = waterY; if (_sun != null) _sun.transform.rotation = Quaternion.Euler(45f, _attitude.eulerAngles.y - 25f, 0f); Place(); }
 
+    // ---- the film beside the simulation (2026-12-23) ----
+    // Plays the film itself on the left of the Game view, in step with the simulated tack, if the author has put the file into ResearchMaterial/videos/
+    // (never in git: the broadcast belongs to its makers). Without the file the simulation has the whole picture, as before.
+    //   london2012_tack.mp4 (or .mov, .m4v)   the film, or a clip of it
+    //   london2012_tack.txt                   optional: turn_at_s = 5.0   the second of that file at which the turn is first seen; 1275.3 for the whole video
+    /// <summary>When the turn can be seen, seconds after the rudder moves; set by the test for each tack.</summary>
+    [System.NonSerialized] public float seenAfter = 0.4f;
+    public const string FilmName = "london2012_tack"; const double WholeVideoTurn = 1275.3;
+    const float FilmFrom = -4f, FilmTo = 7f;                          // s from the turn seen: before and after, the film stands still
+    UnityEngine.Video.VideoPlayer _film; RenderTexture _filmPicture; double _turnAt; string _filmNote = ""; float _worst;
+
+    void OpenFilm()
+    {
+        string folder = Path.Combine(ProjectPaths.Root, "ResearchMaterial", "videos"), file = null;
+        foreach (string end in new[] { ".mp4", ".mov", ".m4v" }) { string f = Path.Combine(folder, FilmName + end); if (file == null && File.Exists(f)) file = f; }
+        if (file == null) return;
+        _turnAt = WholeVideoTurn; string side = Path.Combine(folder, FilmName + ".txt");
+        if (File.Exists(side))
+            foreach (string line in File.ReadAllLines(side))
+            {
+                string[] w = line.Split('=');
+                if (w.Length == 2 && w[0].Trim() == "turn_at_s" && double.TryParse(w[1].Trim(), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out double at)) _turnAt = at;
+            }
+        _film = gameObject.AddComponent<UnityEngine.Video.VideoPlayer>();
+        _film.playOnAwake = false; _film.source = UnityEngine.Video.VideoSource.Url; _film.url = "file://" + file; _film.isLooping = false; _film.skipOnDrop = true;
+        _film.audioOutputMode = UnityEngine.Video.VideoAudioOutputMode.None;
+        _filmPicture = new RenderTexture(1280, 720, 0); _film.renderMode = UnityEngine.Video.VideoRenderMode.RenderTexture; _film.targetTexture = _filmPicture;
+        _film.aspectRatio = UnityEngine.Video.VideoAspectRatio.FitInside;
+        _film.errorReceived += (v, e) => { _filmNote = "the film cannot be played: " + e; Debug.LogWarning("Tack video view: " + _filmNote); };
+        _film.prepareCompleted += v =>
+        {
+            if (v.length < _turnAt) { _filmNote = $"the file is {v.length:F0} s long but the turn is asked for at {_turnAt:F1} s: write turn_at_s = ... in {FilmName}.txt"; Debug.LogWarning("Tack video view: " + _filmNote); }
+            else { _filmNote = ""; v.time = _turnAt + FilmFrom; v.Play(); v.Pause(); }
+        };
+        _filmNote = "loading the film"; _film.Prepare();
+    }
+
+    void StepFilm()
+    {
+        if (_film == null || !_film.isPrepared || _filmNote != "") return;
+        float now = time - seenAfter; double want = _turnAt + Mathf.Clamp(now, FilmFrom, FilmTo);
+        bool runs = now > FilmFrom && now < FilmTo;
+        if (runs && !_film.isPlaying) _film.Play(); else if (!runs && _film.isPlaying) _film.Pause();
+        double off = _film.time - want;
+        if (System.Math.Abs(off) > (runs ? 0.5 : 0.1)) { if (Time.unscaledTime - _sought > 0.7f) { _film.time = want; _sought = Time.unscaledTime; } }
+        else if (runs) { _film.playbackSpeed = (float)System.Math.Max(0.8, System.Math.Min(1.2, 1.0 - off)); if (now > -2f) _worst = Mathf.Max(_worst, (float)System.Math.Abs(off)); }
+    }
+    float _sought = -10f;
+
+    /// <summary>How far the film has been from the simulation's clock since 2 s before a turn (s), 0 without a film; for the log.</summary>
+    public float WorstFilmOffset => _worst;
+    public bool HasFilm => _film != null;
+
+    // two pictures of 16:9 side by side; the camera draws the right one
+    Rect Half(bool right)
+    {
+        float w = 0.5f * Screen.width, h = Mathf.Min(w / Aspect, Screen.height); w = h * Aspect;
+        return new Rect((right ? 0.75f : 0.25f) * Screen.width - 0.5f * w, 0.5f * (Screen.height - h), w, h);
+    }
+
+    void OnGUI()
+    {
+        if (_film == null || Event.current.type != EventType.Repaint) return;
+        GUI.depth = 100;
+        Rect a = Half(false), b = Half(true); var black = Texture2D.blackTexture;
+        GUI.DrawTexture(new Rect(0, 0, b.x, Screen.height), black, ScaleMode.StretchToFill, false);
+        GUI.DrawTexture(new Rect(b.x, 0, Screen.width - b.x, b.y), black, ScaleMode.StretchToFill, false);
+        GUI.DrawTexture(new Rect(b.x, b.yMax, Screen.width - b.x, Screen.height - b.yMax), black, ScaleMode.StretchToFill, false);
+        GUI.DrawTexture(new Rect(b.xMax, 0, Screen.width - b.xMax, Screen.height), black, ScaleMode.StretchToFill, false);
+        if (_filmNote == "") GUI.DrawTexture(a, _filmPicture, ScaleMode.ScaleToFit, false);
+        var style = new GUIStyle(GUI.skin.label) { fontSize = Mathf.Max(12, Screen.height / 34), alignment = TextAnchor.UpperCenter, normal = { textColor = Color.white } };
+        float now = time - seenAfter, y = Mathf.Max(a.y - 1.6f * style.fontSize, 0f);
+        GUI.Label(new Rect(a.x, y, a.width, 2f * style.fontSize), _filmNote == "" ? "Video" : _filmNote, style);
+        GUI.Label(new Rect(b.x, y, b.width, 2f * style.fontSize), now < FilmFrom ? "Simulation (getting up to speed)" : $"Simulation   {(now < 0f ? "−" : "+")}{Mathf.Abs(now):F1} s", style);
+    }
+
     string _save;
     /// <summary>Saves the picture of the frame being drawn; the test's own steps do not wait for it.</summary>
     public void SaveNext(string file) => _save = file;
@@ -118,6 +195,8 @@ public class TackVideoView : MonoBehaviour
     {
         if (_cam == null || _boat == null) return;
         Place();
+        StepFilm();
+        if (_film != null) { Rect r = Half(true); _cam.rect = new Rect(r.x / Screen.width, 1f - r.yMax / Screen.height, r.width / Screen.width, r.height / Screen.height); }
         if (_save != null) { Save(_save); _save = null; }
     }
 
@@ -137,7 +216,8 @@ public class TackVideoView : MonoBehaviour
     {
         var rt = RenderTexture.GetTemporary(1280, 720, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB);
         var oldTarget = _cam.targetTexture; var oldActive = RenderTexture.active;
-        _cam.targetTexture = rt; _cam.Render();
+        Rect part = _cam.rect; _cam.rect = new Rect(0f, 0f, 1f, 1f);
+        _cam.targetTexture = rt; _cam.Render(); _cam.rect = part;
         RenderTexture.active = rt;
         var tex = new Texture2D(1280, 720, TextureFormat.RGB24, false);
         tex.ReadPixels(new Rect(0, 0, 1280, 720), 0, 0); tex.Apply();
@@ -150,6 +230,7 @@ public class TackVideoView : MonoBehaviour
     /// <summary>Gives the camera, the water's centre and the screen's texts back.</summary>
     public void Close()
     {
+        if (_film != null) { _film.Stop(); _cam.rect = new Rect(0f, 0f, 1f, 1f); _filmPicture.Release(); Destroy(_filmPicture); _film = null; }
         if (_cam != null) { _cam.fieldOfView = _oldFov; _cam.transform.SetPositionAndRotation(_oldPos, _oldRot); }
         if (_clip != null) _clip.follow = _oldFollow;
         if (_sea != null) { _sea.foamCamera = _oldFoamCam; _sea.foamInjectThreshold = _oldInject; if (_water != null) { _sea.enabled = false; _sea.waterMaterial = _oldWater; _sea.enabled = true; } }

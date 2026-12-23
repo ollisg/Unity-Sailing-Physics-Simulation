@@ -2,6 +2,13 @@
 
 Modelling and benchmark changes, newest first. Repository housekeeping is listed at the end.
 
+## 2026-12-23 Tack tests: a short summary in plain per cent, and the film beside the simulation (no physics change)
+
+- The tack comparison and the video tack end with a **summary of about four telling numbers** (`tack_paper_summary.csv`, `tack_video_summary.csv`) with their accuracy: 100 % less the error as a share of the measured value. The suite's grade is unchanged; it is a share of the error allowed.
+  Which numbers is chosen per test by what its source measures well: the video cannot tell the time back to 80 % (1.5 s to more than 5), so it shows the lowest speed instead.
+- **The film plays beside the simulation** in the Game view, in step with it, when the author has put the file into `ResearchMaterial/videos/` (never in git). Checked with a test clip: at most 0.02 s off. The real film has not been played. Editor only.
+- Both tests rerun: the same figures as before.
+
 ## 2026-12-23 Slower wind near the water is the default; the video tack in the waves of its video
 
 - **Default physics changed (author's choice): Windage > Wind Slows Near Water on.** Tack comparison 84.9 %, 5/6 (81.5 %); **speed test 80.4 %, 6/9 (89.8 %, 9/9)**, upwind 3 to 8 % fast against Day. The reference height is each boat's own sail centre

@@ -412,7 +412,7 @@ public class TackTest : MonoBehaviour
         if (video)
         {
             _videoCases = VideoCases();
-            _videoTimes = System.Array.ConvertAll(Active, _ => new float[11]);
+            _videoTimes = System.Array.ConvertAll(Active, _ => new float[12]);
             _compare.Clear();
             _compare.AppendLine("case,t,twa_deg,heel_deg,hike_shown,boom_deg,picture_angle_deg,speed_kn,rudder_deg");
             Line("   ASSUMED, fixed before the first run: rudder and bow angle from Semb et al. 2025 (another sailor), sailor's mass the project's, not Slingsby's;");
@@ -463,6 +463,8 @@ public class TackTest : MonoBehaviour
     public void Finish()
     {
         if (video) VideoSummary();
+        if (_view != null && _view.HasFilm) Debug.Log($"Tack video view: the film was at most {_view.WorstFilmOffset:F2} s from the simulation's clock.");
+        if (paper) PaperSummary();
         Line("");
         Summary = $"{_flatDone}/{_flatTotal} clean tacks on flat water, {_wavesDone}/{_wavesTotal} in waves";
         if (paper) Summary = $"grade {TestGrade.Percent(Grade)}, {_within}/{_gradeN} within limit; " + Summary;
@@ -537,7 +539,7 @@ public class TackTest : MonoBehaviour
             if (video)
             {
                 if (_view == null) _view = TackVideoView.Open(_hull.transform, sea);
-                if (_view != null) { _view.time = -100f; _view.Aim(from, sea.BaseHeight); }
+                if (_view != null) { _view.time = -100f; _view.seenAfter = SeenAfter(c); _view.Aim(from, sea.BaseHeight); }
                 if (index == 0 && !held) Line($"   waves: significant height {sea.LiveWaveHeight:F2} m");
             }
 
@@ -793,6 +795,7 @@ public class TackTest : MonoBehaviour
                 float settled = float.NaN;
                 if (nFin > 0) { settled = 0f; foreach (var s in settleTrack) if (Mathf.Abs(s.y - fin) > 5f) settled = s.x; }
                 Line($"      bow ends {D(fin, "F1")}° off the wind on the new tack; last more than 5° from that {D(settled)} s after the rudder moved");
+                _paperFour[3] = settled;
                 Check("settling time, rudder moving to a steady heading (±5°)", settled, ClarkTackS, ClarkTackSd, "s", TestGrade.Untouched, useSpread: true);
             }
             else if (paper) Compare(track, tAcross, before.Value, helmLow, helmHigh, !c.waves && c.rudder == PaperRudder);
@@ -844,13 +847,50 @@ public class TackTest : MonoBehaviour
             speeds.Append($"  {q.name} {D(r[8 + i] / Knot, "F1")}/{q.value / Knot:F1} ± {q.margin / Knot:F1} kn");
         }
         Line(speeds.ToString());
+        // time from the turn seen until the speed (smoothed as the video's) is first back at 80 % of the entry speed after its lowest
+        float SpeedAt(float x) { Vector3 mean = Vector3.zero; int w = 0; foreach (var s in seen) if (Mathf.Abs(s.t - tTurnSeen - x) <= SpeedWindow) { mean += s.v; w++; } return w == 0 ? float.NaN : mean.magnitude / w; }
+        float slowest = float.MaxValue, at = 0f; r[11] = float.NaN;
+        for (float x = 0.5f; x <= 3.001f; x += 0.05f) { float q = SpeedAt(x); if (q < slowest) { slowest = q; at = x; } }
+        for (float x = at; x <= 8f; x += 0.05f) if (SpeedAt(x) >= 0.8f * r[8]) { r[11] = x; break; }
         int k = 0;
         foreach (var s in seen)
             if (k++ % 5 == 0) _compare.AppendLine(string.Join(",", (index + 1).ToString(Inv), F(s.t), F(s.twa, "F1"), F(s.heel, "F1"), F(s.hike), F(s.boom, "F1"), F(s.picture, "F1"), F(s.v.magnitude / Knot), F(s.rudder, "F1")));
     }
 
+    // THE SUMMARY OF A FILMED OR LOGGED TACK (author, 2026-12-23): about four numbers that show at a glance how the tack goes, chosen for each test by what its
+    // source can measure well, with how close the sim is in plain per cent (100 % less the error as a share of the measured value). The suite's grade is another
+    // thing: a share of the error allowed.
+    const string SummaryHead = "tack,measure,sim,measured,margin,unit,accuracy_pct,within";
+    readonly StringBuilder _summaryCsv = new StringBuilder();
+    void SummaryRow(string tack, string measure, float sim, float measured, float margin, string unit, string note = "")
+    {
+        float accuracy = measured == 0f || float.IsNaN(sim) ? float.NaN : 100f * Mathf.Max(0f, 1f - Mathf.Abs(sim - measured) / Mathf.Abs(measured));
+        bool inside = Mathf.Abs(sim - measured) <= margin;
+        Line($"      {measure,-34} sim {D(sim, "F2"),5} {unit,-4} measured {measured:F2} ± {margin:F2}   accuracy {D(accuracy, "F0"),3} %   {(inside ? "within" : "OUTSIDE")}{note}");
+        _summaryCsv.AppendLine(string.Join(",", tack, measure, F(sim, "F3"), F(measured, "F3"), F(margin, "F3"), unit, F(accuracy, "F1"), inside ? "1" : "0"));
+    }
+    void SaveSummary() => File.WriteAllText(Path.Combine(_dir, Stem + "_summary.csv"), SummaryHead + "\n" + _summaryCsv);
+
+    // the video's own four, from ReferenceData/london2012_tack_video.csv (water_speed_ms). Margins (2026-12-23): 95 % of 20 000 draws of the speeds' margins;
+    // the recovery time then lies between 1.5 s and never within the 5 s that can be read, so it is not compared.
+    const float VideoLowRatio = 0.67f, VideoLowRatioMargin = 0.22f, VideoExitRatio = 0.79f, VideoExitRatioMargin = 0.21f, VideoBack80 = 1.9f;
+
     void VideoSummary()
     {
+        Line("");
+        Line("SUMMARY  (the few numbers that show the tack best; accuracy = 100 % less the error as a share of the measured value; times from the turn that can be seen)");
+        _summaryCsv.Clear();
+        for (int group = 0; group < VideoGroups.Length; group++)
+        {
+            float Mean(System.Func<float[], float> get) { float sum = 0f; for (int k = 0; k < Seeds; k++) sum += get(_videoTimes[group * Seeds + k]); return sum / Seeds; }
+            string name = VideoGroups[group].Replace(",", " +"); Line($"   {VideoGroups[group]}:");
+            SummaryRow(name, "entry speed", Mean(r => r[8]), VideoSpeed[0].value, VideoSpeed[0].margin, "m/s");
+            SummaryRow(name, "lowest / entry speed", Mean(r => r[9] / r[8]), VideoLowRatio, VideoLowRatioMargin, "");
+            SummaryRow(name, "exit / entry speed", Mean(r => r[10] / r[8]), VideoExitRatio, VideoExitRatioMargin, "");
+            SummaryRow(name, "tack's length, to a steady heading", Mean(r => r[3]), VideoHeading, VideoLimit, "s");
+            Line($"      (back to 80 % of the entry speed after {D(Mean(r => r[11]), "F1")} s; not compared: the video gives {VideoBack80:F1} s, but anything from 1.5 to more than 5 within its margin)");
+        }
+        SaveSummary();
         Line("");
         Line("AGAINST THE VIDEO  (seconds from the turn that can be seen; the video by eye from stills, ± 0.4 s, the sailor's crossing ± 0.2 s; nothing was tuned to them)");
         Line($"   share: 100 % on the video's time, 75 % at {VideoLimit:F1} s off (good), 50 % at {2f * VideoLimit:F1} s (fair), 0 % at {4f * VideoLimit:F1} s; the mean over the wave seeds. Shown, not in the suite's grades.");
@@ -898,6 +938,19 @@ public class TackTest : MonoBehaviour
 
     // The study's measures, taken the same way: a 10 s window centred on head to wind; entry from its first 2 s (course 1 s),
     // exit from its last; time from the start of the window until the speed first reaches 80 % of entry after its low.
+    readonly float[] _paperFour = new float[4];           // entry, exit / entry, back to 80 %, Clark's settling time
+    void PaperSummary()
+    {
+        Line("");
+        Line("SUMMARY  (the few numbers that show the tack best; accuracy = 100 % less the error as a share of the measured value; the grade above is a share of the error allowed)");
+        _summaryCsv.Clear();
+        SummaryRow("Semb 2025", "entry speed", _paperFour[0], 2.43f, TestGrade.DerivativeLimit * 2.43f, "m/s");
+        SummaryRow("Semb 2025", "exit / entry speed", _paperFour[1], 0.92f, 0.067f, "");
+        SummaryRow("Semb 2025", "back to 80 % of entry speed", _paperFour[2], 7.6f, TestGrade.DerivativeLimit * 7.6f, "s", "   (from 5 s before head to wind)");
+        SummaryRow("Clark 2014", "tack's length, to a steady heading", _paperFour[3], ClarkTackS, ClarkTackSd, "s");
+        SaveSummary();
+    }
+
     void Compare(System.Collections.Generic.List<Vector3> track, float apex, float helm, float helmLow, float helmHigh, bool graded)
     {
         if (float.IsNaN(apex)) { Line("      not through the wind: nothing to compare"); if (graded) for (int i = 0; i < 5; i++) Check("did not tack", float.NaN, 0f, 1f, ""); return; }
@@ -925,6 +978,7 @@ public class TackTest : MonoBehaviour
         Line($"      speed last below 80 % of entry {D(lastBelow)} s into the window (not graded; the window ends at 10 s)");
         if (!graded) return;
         // targets: mean of the study's 12 tacks; limits: 5 %, or two standard errors of that mean where those are wider (2026-12-22)
+        _paperFour[0] = entry.Value; _paperFour[1] = exit.Value / entry.Value; _paperFour[2] = t80;
         Check("entry speed over ground", entry.Value, 2.43f, 0.45f, "m/s");
         Check("exit speed / entry speed", exit.Value / entry.Value, 0.92f, 0.067f, "", null, useSpread: true);   // two standard errors of the study's mean (sd 0.117, 12 tacks): wider than 5 %
         Check("mean speed over the 10 s / entry speed", all.Value / entry.Value, 0.87f, 0.12f, "");

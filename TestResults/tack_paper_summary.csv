@@ -1,0 +1,5 @@
+tack,measure,sim,measured,margin,unit,accuracy_pct,within
+Semb 2025,entry speed,2.777,2.430,0.122,m/s,85.7,0
+Semb 2025,exit / entry speed,0.931,0.920,0.067,,98.9,1
+Semb 2025,back to 80 % of entry speed,7.800,7.600,0.380,s,97.4,1
+Clark 2014,tack's length, to a steady heading,5.860,5.750,2.180,s,98.1,1

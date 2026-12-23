@@ -1,0 +1,17 @@
+tack,measure,sim,measured,margin,unit,accuracy_pct,within
+test sailor,entry speed,2.669,2.570,0.300,m/s,96.2,1
+test sailor,lowest / entry speed,0.573,0.670,0.220,,85.5,1
+test sailor,exit / entry speed,0.854,0.790,0.210,,91.9,1
+test sailor,tack's length, to a steady heading,1.900,3.300,0.400,s,57.6,0
+crossing copied from the video,entry speed,2.669,2.570,0.300,m/s,96.2,1
+crossing copied from the video,lowest / entry speed,0.560,0.670,0.220,,83.6,1
+crossing copied from the video,exit / entry speed,0.826,0.790,0.210,,95.5,1
+crossing copied from the video,tack's length, to a steady heading,2.760,3.300,0.400,s,83.6,0
+crossing copied + rudder put over as measured by Semb,entry speed,2.676,2.570,0.300,m/s,95.9,1
+crossing copied + rudder put over as measured by Semb,lowest / entry speed,0.521,0.670,0.220,,77.8,1
+crossing copied + rudder put over as measured by Semb,exit / entry speed,0.705,0.790,0.210,,89.3,1
+crossing copied + rudder put over as measured by Semb,tack's length, to a steady heading,3.100,3.300,0.400,s,93.9,1
+crossing copied + whole rudder movement as measured by Semb,entry speed,2.676,2.570,0.300,m/s,95.9,1
+crossing copied + whole rudder movement as measured by Semb,lowest / entry speed,0.519,0.670,0.220,,77.5,1
+crossing copied + whole rudder movement as measured by Semb,exit / entry speed,0.769,0.790,0.210,,97.3,1
+crossing copied + whole rudder movement as measured by Semb,tack's length, to a steady heading,2.280,3.300,0.400,s,69.1,0
