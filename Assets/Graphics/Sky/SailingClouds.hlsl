@@ -18,7 +18,7 @@ float4 _CloudSun;     // xyz direction towards the sun, w shadow strength
 float4 _CloudMisc;    // x noise texture size (texels), y sun compensation for the water, z silver lining,
                       // w dome radius (m): the layer is a sphere shell of this radius, 0 = flat
 float4 _CloudSkyTint; // rgb storm sky colour, a how stormy it is (0-1)
-float4 _CloudForm;    // x height of the tallest heaps (m), yzw unused
+float4 _CloudForm;    // x height of the tallest heaps (m), y haze 0-1, zw unused
 TEXTURE2D(_CloudMapA);      // the older and the newer map: R light x cover, G cover, B cover x clearness of the air before it, A cover x height
 TEXTURE2D(_CloudMapB);
 SAMPLER(sampler_CloudMap_trilinear_clamp);
@@ -89,18 +89,27 @@ half4 CloudMapRead(TEXTURE2D_PARAM(map, smp), float3 origin, float3 dir, float2 
     return m;
 }
 
+// Air is not clear: the sky pales towards the horizon, and is nowhere pure blue.
+float3 HazySky(float3 sky, float up)
+{
+    float lum = dot(sky, float3(0.2126, 0.7152, 0.0722));
+    return lerp(sky, lum * float3(0.58, 1.06, 1.18), _CloudForm.y * (0.62 + 0.38 * exp(-9.0 * max(up, 0.0)))) * (1.0 - 0.2 * _CloudForm.y);
+}
+
 // Blends the clouds over 'sky' for a ray from 'origin' going 'dir' (normalised). footAngle: the cone of directions it stands
 // for (radians): a wider one reads a blurrier map.
 float3 CloudLayer(float3 origin, float3 dir, float footAngle, float3 sky)
 {
-    if (_CloudMapInfo.w <= 0.0 || _CloudParams.w <= origin.y || dir.y <= 0.0) return sky;
+    if (_CloudMapInfo.w <= 0.0 || _CloudParams.w <= origin.y) return sky;
+    sky = HazySky(sky, dir.y);
+    if (dir.y <= 0.0) return sky;
     float lod = log2(max(footAngle / max(_CloudMapInfo.y, 1e-5), 1.0));
     bool exact = lod < 2.0;
     half4 m = lerp(CloudMapRead(TEXTURE2D_ARGS(_CloudMapA, sampler_CloudMap_trilinear_clamp), origin, dir, _CloudMapShift.xy, lod, exact),
                    CloudMapRead(TEXTURE2D_ARGS(_CloudMapB, sampler_CloudMap_trilinear_clamp), origin, dir, _CloudMapShift.zw, lod, exact), (half)_CloudMapInfo.x);
     if (m.g < 0.004h) return sky;
-    half3 bright = (half3)_CloudLit.rgb * 0.70h;       // the sunlit side just reaches white, so its folds still show
-    half3 dark = lerp(bright, (half3)_CloudShade.rgb * half3(0.33h, 0.40h, 0.50h), (half)_CloudShape.z);
+    half3 bright = (half3)_CloudLit.rgb * half3(0.60h, 0.64h, 0.74h);       // the sunlit side just reaches white, so its folds still show
+    half3 dark = lerp(bright, (half3)_CloudShade.rgb * half3(0.41h, 0.43h, 0.475h), (half)_CloudShape.z);
     half3 col = lerp(dark, bright, saturate(m.r / m.g));
     float3 result = lerp(sky, col, m.b);
     // silver lining: thin cloud edges light up when you look towards the sun

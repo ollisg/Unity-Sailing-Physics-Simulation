@@ -28,8 +28,10 @@ public class SkyClouds : MonoBehaviour
     public bool followWind = true;
     [Tooltip("How much of the sky is covered (0 = clear, 1 = overcast). Used directly when Follow Wind is off.")]
     [Range(0f, 1f)] public float coverage = 0.35f;
-    [Range(0f, 1f)] public float coverageCalm = 0.25f;
+    [Range(0f, 1f)] public float coverageCalm = 0.12f;
     [Range(0f, 1f)] public float coverageGale = 0.85f;
+    [Tooltip("Wind speed (m/s) up to which the sky stays as open as in a calm.")]
+    [Min(0f)] public float calmWindSpeed = 3f;
     [Tooltip("Wind speed (m/s) where the cover reaches Coverage Gale. ~17 m/s is a gale (Beaufort 8).")]
     [Min(1f)] public float galeWindSpeed = 17f;
     [Tooltip("Seconds for the cover to catch up with a wind change.")]
@@ -37,9 +39,9 @@ public class SkyClouds : MonoBehaviour
 
     [Header("Shape")]
     [Tooltip("Height of the cloud layer in metres (fair-weather cumulus ~1000-2000 m).")]
-    [Min(50f)] public float cloudHeight = 1500f;
+    [Min(50f)] public float cloudHeight = 1300f;
     [Tooltip("World size of one repeat of the cloud pattern (m). Bigger = bigger clouds.")]
-    [Min(100f)] public float tileSize = 8000f;
+    [Min(100f)] public float tileSize = 5600f;
     [Tooltip("How crisp the cloud edges are.")]
     [Range(1f, 12f)] public float sharpness = 3.5f;
     [Tooltip("Small-scale detail that reshapes the clouds as they drift (calm weather).")]
@@ -52,9 +54,9 @@ public class SkyClouds : MonoBehaviour
     [Min(0f)] public float domeRadius = 30000f;
     public int seed = 7;
     [Tooltip("Height of the tallest cloud heaps above their base (m). Low = flat pancakes, high = towers.")]
-    [Min(50f)] public float puffHeight = 1500f;
+    [Min(50f)] public float puffHeight = 560f;
     [Tooltip("One repeat of the round lumps the heaps are built of (m); the largest lumps are a quarter of it.")]
-    [Min(50f)] public float lumpSize = 2600f;
+    [Min(50f)] public float lumpSize = 1500f;
     [Tooltip("How deep the hollows between the lumps are (0 = smooth heaps).")]
     [Range(0f, 1f)] public float lumpDepth = 0.6f;
 
@@ -84,7 +86,9 @@ public class SkyClouds : MonoBehaviour
     [Tooltip("Glow of thin cloud edges near the sun.")]
     [Range(0f, 3f)] public float silverLining = 1.2f;
     [Tooltip("Distance (m) over which far clouds fade into the sky colour.")]
-    [Min(100f)] public float horizonFade = 30000f;
+    [Min(100f)] public float horizonFade = 26000f;
+    [Tooltip("How much the blue of the sky is paled, most at the horizon (0 = the skybox as it is).")]
+    [Range(0f, 1f)] public float haze = 0.5f;
 
     [Header("Storm Sky")]
     [Tooltip("Colour the clear sky turns towards in a storm (it is also greyed out). " +
@@ -220,7 +224,7 @@ public class SkyClouds : MonoBehaviour
     {
         if (!followWind) return coverage;
         float w = WeatherController.Instance != null ? WeatherController.Instance.WindSpeed : 6f;
-        return Mathf.Lerp(coverageCalm, coverageGale, Mathf.SmoothStep(0f, 1f, w / galeWindSpeed));
+        return Mathf.Lerp(coverageCalm, coverageGale, Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(calmWindSpeed, galeWindSpeed, w)));
     }
 
     float CurrentDetail()
@@ -279,7 +283,7 @@ public class SkyClouds : MonoBehaviour
         Shader.SetGlobalVector(ShapeId, new Vector4(CurrentDetail(), DetailScale, selfShadow, horizonFade));
         Shader.SetGlobalVector(LitId, (Vector4)lit.linear);
         Shader.SetGlobalVector(ShadeId, (Vector4)shade.linear);
-        Shader.SetGlobalVector(FormId, new Vector4(puffHeight, 0f, 0f, 0f));
+        Shader.SetGlobalVector(FormId, new Vector4(puffHeight, haze, 0f, 0f));
         // storm amount follows the (gradually changing) cover, so the sky darkens with the clouds
         float lo = followWind ? coverageCalm : 0.3f, hi = followWind ? coverageGale : 0.95f;
         stormAmount = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(lo, hi, c));

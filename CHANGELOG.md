@@ -2,6 +2,15 @@
 
 Modelling and benchmark changes, newest first. Repository housekeeping is listed at the end.
 
+## 2026-12-23 Smaller, farther clouds and a more open sky in light wind (picture only, no physics change)
+
+- The author found the new clouds too many in light wind, too near and cartoonish. Compared by eye with a photographed sky (Poly Haven, "Kloofendal 48d Partly Cloudy", CC0; not in the repo): real fair-weather clouds are small and flat, frayed at the edges, thin in places and pale towards the horizon.
+- **Shape** (`CloudMap.shader`): heaps 560 m high (were 1500), bases at 1300 m (1500), pattern 5.6 km (8), three sizes of lumps (two), of which the smallest frays the edges; groups with open sky between, near as well as far. Lower contrast between lit and shaded sides.
+- **Cover against wind** (`SkyClouds`, new `Calm Wind Speed` 3 m/s): 0.10 at 4 kn, 0.16 at 10 kn (was 0.37), 0.35 at 15 kn, 0.70 at 22 kn (was 0.91). The clouds drift at 2 × the surface wind (3).
+- **Sky** (`SkyClouds > Haze` 0.65, 0 = the skybox as it was): less saturated blue, paler at the horizon, in the water's reflection too.
+- All of it chosen by eye. GPU of the whole frame in the Editor, one run: 7.1 ms at 10 kn (9.0 before), 10.0 ms at 22 kn (12.8). Motion even over 10 s.
+- Checks: a player builds. Not repeated: the graded tests (no physics changed).
+
 ## 2026-12-23 One sky, gulls, no sample island, 10 kn, a blue SMS (picture and defaults, no physics change)
 
 - **Clouds** (`SkyClouds`, `Resources/CloudMap.shader`, new): one field of 3D heaps with flat bases, so those overhead are seen from below and the same ones on the horizon from the side. Before: a flat layer overhead and a separate painted bank on the horizon, which did not fit together (author). A ray per pixel is marched through the field into a map of the sky, a few rows a frame (a new map every 2.5 s, `Map Seconds`), and the sky and the water's reflection read the last two maps. Chosen by eye: shape, lump size, and that far heaps are up to 2.4 × taller and stand in wider groups. The clouds' shadows on the sea are unchanged and follow the flat noise, so they fit the heaps only roughly.

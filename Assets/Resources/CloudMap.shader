@@ -28,50 +28,45 @@ Shader "Hidden/CloudMap"
 
             float4 _PaintPlace;    // the camera's place in the field, never wrapped: xy in tiles of the noise, zw in tiles of the lumps
 
-            static const int Steps = 170;
-            static const float Thick = 0.018;     // light lost per metre of solid cloud (1/m, chosen; real ones are denser and as opaque)
+            static const int Steps = 220;
+            static const float Thick = 0.020;     // light lost per metre of solid cloud (1/m, chosen; real ones are denser and as opaque)
 
             float4 vert(uint id : SV_VertexID) : SV_POSITION { return float4(id == 1 ? 3.0 : -1.0, id == 2 ? 3.0 : -1.0, 0.5, 1.0); }
 
             // how much taller the heaps are this far away (m)
             float Tall(float far) { return lerp(1.0, CLOUD_TALL, smoothstep(7000.0, 26000.0, far)); }
 
-            // 0: near, 1: far, where the heaps come in wider groups with clear sky between; one even field would stack up into stripes there
-            float Afar(float2 q) { return smoothstep(5000.0, 15000.0, length(q)); }
+            // 0: near, 1: far, where the heaps are read wider; one even field would stack up into stripes there
+            float Afar(float2 q) { return smoothstep(7000.0, 18000.0, length(q)); }
 
             // how far inside a heap this point is, before the lumps: > 0 inside. up: 0 at the bases, 1 at the highest tops
             float Heap(float2 q, float up, float lod, float w)
             {
                 // only the broad shape is taken from the flat noise: its small details would stand up as pillars
-                float n = SAMPLE_TEXTURE2D_LOD(_CloudNoise, sampler_CloudNoise, q * _CloudParams.z + _PaintOffset.xy, max(lod, 3.6)).r;
-                float cover = _PaintField.x;
+                float n = SAMPLE_TEXTURE2D_LOD(_CloudNoise, sampler_CloudNoise, q * _CloudParams.z + _PaintOffset.xy, max(lod, 2.6)).r;
+                float2 a = q * _CloudParams.z + _PaintPlace.xy;             // read turned and larger, so nothing lines up with the near field
+                // the heaps stand in groups with open sky between; an overcast stays closed
+                float group = SAMPLE_TEXTURE2D_LOD(_CloudNoise, sampler_CloudNoise, float2(0.819 * a.x - 0.574 * a.y, 0.574 * a.x + 0.819 * a.y) * 0.17 + float2(0.31, 0.77), 2.0).r;
+                float cover = _PaintField.x * lerp(1.0, 0.35 + 1.3 * group, 1.0 - smoothstep(0.5, 0.85, _PaintField.x));
                 if (w > 0.0)
-                {
-                    float2 a = q * _CloudParams.z + _PaintPlace.xy;             // read turned and larger, so nothing lines up with the near field
-                    float group = SAMPLE_TEXTURE2D_LOD(_CloudNoise, sampler_CloudNoise, float2(0.819 * a.x - 0.574 * a.y, 0.574 * a.x + 0.819 * a.y) * 0.19 + float2(0.31, 0.77), 2.0).r;
-                    float wider = SAMPLE_TEXTURE2D_LOD(_CloudNoise, sampler_CloudNoise, float2(0.469 * a.x + 0.883 * a.y, 0.883 * a.x - 0.469 * a.y) * 0.45 + float2(0.13, 0.59), max(lod - 1.1, 2.6)).r;
-                    n = lerp(n, wider, w);
-                    cover *= lerp(1.0, lerp(1.0, 0.25 + 1.05 * group, 1.0 - smoothstep(0.55, 0.9, cover)), w);     // an overcast stays closed
-                }
-                n = 0.5 + (n - 0.5) * 1.25;
-                return min((n - 1.0 + cover) * 3.2, 0.82) + 0.06 - up * 1.05;    // a dome: the higher, the narrower
+                    n = lerp(n, SAMPLE_TEXTURE2D_LOD(_CloudNoise, sampler_CloudNoise, float2(0.469 * a.x + 0.883 * a.y, 0.883 * a.x - 0.469 * a.y) * 0.55 + float2(0.13, 0.59), max(lod - 0.9, 2.0)).r, w);
+                return min((n - 1.0 + cover) * 4.4, 0.9) - up * (0.35 + 0.75 * up);    // a dome: the higher, the narrower
             }
 
+            // 0 clear air, 1 solid cloud. Three sizes of round lumps eat into the heap; the smallest frays its edges.
             float Solid(float3 p, float up, float lod)
             {
-                float w = Afar(p.xz), body = Heap(p.xz, up, lod, w);
-                if (body < -0.92 * _PaintField.z) return 0.0;
+                float body = Heap(p.xz, up, lod, Afar(p.xz));
+                if (body < -1.25 * _PaintField.z) return 0.0;
                 float3 l = float3(p.x * _PaintField.w + _PaintLump.x, p.y * _PaintField.w - _PaintLump.z, p.z * _PaintField.w + _PaintLump.y);
-                float ll = max(lod - 1.1, 0.0);
-                float lump = SAMPLE_TEXTURE3D_LOD(_Lumps, sampler_Lumps, l, ll).r;
-                float small = SAMPLE_TEXTURE3D_LOD(_Lumps, sampler_Lumps, l * 3.17 + 0.37, ll + 1.66).r;
-                if (w > 0.0)
-                {
-                    float3 m = float3(p.x * _PaintField.w + _PaintPlace.z, p.y * _PaintField.w, p.z * _PaintField.w + _PaintPlace.w) * 0.43 + float3(0.2, 0.0, 0.6);
-                    lump = lerp(lump, SAMPLE_TEXTURE3D_LOD(_Lumps, sampler_Lumps, m, max(ll - 1.2, 0.0)).r, w * 0.8);
-                }
-                body += ((lump - 0.52) * 2.2 + (small - 0.5) * 0.55) * _PaintField.z;
-                return saturate(body * lerp(6.0, 4.0, w)) * saturate(up * 14.0);       // the bases are flat
+                float ll = max(lod - 1.0, 0.0);
+                float lump = SAMPLE_TEXTURE3D_LOD(_Lumps, sampler_Lumps, l, ll).r - 0.5;
+                float small = SAMPLE_TEXTURE3D_LOD(_Lumps, sampler_Lumps, l * 3.0 + 0.37, ll + 1.58).r - 0.5;
+                body += (lump * 2.08 + small * 1.75) * _PaintField.z;
+                if (body < -0.63 * _PaintField.z) return 0.0;
+                float fray = SAMPLE_TEXTURE3D_LOD(_Lumps, sampler_Lumps, l * 9.0 + float3(0.11, 0.73, 0.41), ll + 3.17).r - 0.5;
+                body += fray * 1.42 * _PaintField.z * saturate(1.35 - 1.2 * body);
+                return saturate(body * 2.9) * saturate((up + small * 0.1) * 9.0);       // the bases are nearly flat
             }
 
             float4 frag(float4 pos : SV_POSITION) : SV_Target
@@ -113,8 +108,8 @@ Shader "Hidden/CloudMap"
                         if (ru < 1.0) way += Solid(r, ru, lod + 1.0) * ds;
                     }
                     way *= high / tall;
-                    float sunlit = 0.72 * exp(-way * 0.016) + 0.28 * exp(-way * 0.0035);     // much of the light finds its way by scattering
-                    float lit = saturate(0.86 * sunlit + 0.18 * up);
+                    float sunlit = 0.62 * exp(-way * 0.012) + 0.38 * exp(-way * 0.0028);     // much of the light finds its way by scattering
+                    float lit = saturate(0.92 * sunlit + 0.10 * up);
 
                     float here = clear * (1.0 - exp(-solid * Thick * dt));
                     light += here * lit;

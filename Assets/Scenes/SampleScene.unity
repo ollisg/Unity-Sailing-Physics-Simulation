@@ -20,9 +20,9 @@ RenderSettings:
   m_FogDensity: 0.01
   m_LinearFogStart: 0
   m_LinearFogEnd: 300
-  m_AmbientSkyColor: {r: 1.2510719, g: 1.4040263, b: 1.6030676, a: 1.9092966}
-  m_AmbientEquatorColor: {r: 1.2225659, g: 1.2083043, b: 1.170582, a: 1.9092966}
-  m_AmbientGroundColor: {r: 0.3153074, g: 0.3955958, b: 0.44842508, a: 1.9092966}
+  m_AmbientSkyColor: {r: 1.5703759, g: 1.746724, b: 1.9723111, a: 1.993882}
+  m_AmbientEquatorColor: {r: 1.5420558, g: 1.5021346, b: 1.4216443, a: 1.993882}
+  m_AmbientGroundColor: {r: 0.39408848, g: 0.49271354, b: 0.55221653, a: 1.993882}
   m_AmbientIntensity: 2
   m_AmbientMode: 1
   m_SubtractiveShadowColor: {r: 0.735849, g: 0.735849, b: 0.735849, a: 1}
@@ -3265,23 +3265,24 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::SkyClouds
   followWind: 1
   coverage: 0.38
-  coverageCalm: 0.099
-  coverageGale: 1
-  galeWindSpeed: 14
+  coverageCalm: 0.1
+  coverageGale: 0.95
+  calmWindSpeed: 3
+  galeWindSpeed: 16
   coverageChangeTime: 33
-  cloudHeight: 1500
-  tileSize: 8000
+  cloudHeight: 1300
+  tileSize: 5600
   sharpness: 2.31
   detail: 0.484
   detailGale: 0.55
   domeRadius: 180000
   seed: 31
-  puffHeight: 1500
-  lumpSize: 2600
+  puffHeight: 560
+  lumpSize: 1500
   lumpDepth: 0.6
   mapSize: 2048
   mapSeconds: 2.5
-  driftMultiplier: 3
+  driftMultiplier: 2
   shapeChange: 8
   shapeChangeMin: 1.5
   litColor: {r: 1.2299095, g: 1.1738287, b: 1.0616672, a: 1}
@@ -3289,7 +3290,8 @@ MonoBehaviour:
   selfShadow: 0.85
   overcastDarkening: 0.672
   silverLining: 0
-  horizonFade: 30000
+  horizonFade: 26000
+  haze: 0.65
   stormSkyTint: {r: 0.15864186, g: 0.21300258, b: 0.2924528, a: 1}
   stormSkyAmount: 0.965
   stormSunDim: 0.413
@@ -3308,9 +3310,9 @@ MonoBehaviour:
   shadeObjects: 0
   focus: {fileID: 1476220321}
   sun: {fileID: 410087040}
-  currentCoverage: 0.37456778
-  shadowAtFocus: 0.763038
-  stormAmount: 0.22340734
+  currentCoverage: 0.16175686
+  shadowAtFocus: 1
+  stormAmount: 0.0150692435
   reflectionIntensity: 1
   _envTaken: 1
   _envMode: 0
