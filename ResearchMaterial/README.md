@@ -9,6 +9,8 @@ Local research files for the thesis. **This repository is public**, so only the 
 | `Day_OE_2017_Performance_prediction_for_sailing_dinghies.pdf` | Paper: performance prediction for sailing dinghies | No |
 | `Wind-Tunnel Investigation of the ILCA 7.pdf` | Wind-tunnel study of the ILCA 7 | No |
 | `0windilca7fall.gif` | Capsize video used for comparison (about 31 MB) | No |
+| `Lopulliset-testitulokset-2026-12-23/` | **Final test results for the thesis**: summaries, reports, data, figures, scripts. Start from its `LUEMINUT.md`. Keep and back up | No |
+| `videos/` | Films the tests play beside the simulation, put there by the author | No |
 | `Suunnitelma-1.pdf` | The author's thesis plan | No (private) |
 | `1. Insinöörityöohjeet 2023-1.pdf` | Engineering thesis instructions | No |
 | `_gif_analysis/capsize_*comparison.png`, `heel_video.csv` | Own analysis: simulated capsize compared with the video, and heel angle read from it | Yes |
