@@ -22,6 +22,9 @@ using UnityEngine;
 /// Hull Cross Flow (off; diagnostic): the topsides instead as a long body, each wind component on its own area,
 ///     F_along = ½ ρ Cd A_front u|u|,   F_across = ½ ρ Cd A_side w|w|,   u, w = apparent wind along and across the hull,
 /// so at small angles the side area counts with sin² β and pushes mostly sideways (cross-flow principle; not measured).
+/// Wind Slows Near Water (off; 2026-12-23): the true wind at each part's own height on the logarithmic profile of the wind over the sea,
+///     W(h) = W · ln(h / z0) / ln(h_ref / z0),   z0 = 0.0002 m (open sea, textbook), h_ref = 2.8 m (the sail's centre of effort),
+/// so the sail keeps the stated wind and only hull, mast and sailor meet less. The boat's own speed is not scaled.
 /// </summary>
 [DefaultExecutionOrder(-35)]
 [RequireComponent(typeof(Rigidbody))]
@@ -40,6 +43,15 @@ public class Windage : MonoBehaviour
              "the hull meets the front area and the wind across it the side area, each pushing its own way (cross-flow; " +
              "a diagnostic to bracket the hull's share, not measured).")]
     public bool hullCrossFlow;
+
+    [Header("Wind near the water")]
+    [Tooltip("Off (default): the same wind at every height, as in Day (2017). On: hull, mast and sailor meet the slower wind of " +
+             "their own height (logarithmic profile over the sea); the sail keeps the stated wind.")]
+    public bool windSlowsNearWater;
+    [Tooltip("Height the stated wind belongs to: the sail's centre of effort (m).")]
+    [Min(0.5f)] public float windReferenceHeight = 2.8f;
+    [Tooltip("Roughness length of the sea surface (m): 0.0002 open sea (textbook); ORC's VPP uses 0.005 since 2022, 0.001 before.")]
+    [Min(1e-5f)] public float seaRoughness = 0.0002f;
 
     [Header("Mast")]
     [Min(0f)] public float bareCd = 0.8f;
@@ -219,7 +231,8 @@ public class Windage : MonoBehaviour
     {
         float height = at.y - water;
         dry = Mathf.Clamp01(height / 0.15f);
-        v = weather.WindVector - _rb.GetPointVelocity(at);
+        float share = windSlowsNearWater ? Mathf.Log(Mathf.Max(height, 0.05f) / seaRoughness) / Mathf.Log(windReferenceHeight / seaRoughness) : 1f;
+        v = share * weather.WindVector - _rb.GetPointVelocity(at);
         v.y = 0f;
         beta = v.sqrMagnitude > 1e-4f ? Vector3.Angle(-v, bow) : 0f;
     }

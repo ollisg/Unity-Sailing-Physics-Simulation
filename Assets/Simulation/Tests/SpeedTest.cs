@@ -297,6 +297,9 @@ public class SpeedTest : MonoBehaviour
         if (optWaves && _sea != null) { _hull.flatWater = false; _sea.forceFlatSea = false; }
         if (speedOpt.Contains(",tank,")) _hull.hullModel = HullModel.Tank;
         var legs = speedOpt.Contains(",strong,") ? StrongLegs : Legs;
+        // diagnostic (2026-12-23): crossflow, lowwind = the wind drag's two switches (Windage), put back at the end
+        bool airCross = _windage != null && _windage.hullCrossFlow, airSlow = _windage != null && _windage.windSlowsNearWater;
+        if (_windage != null) { _windage.hullCrossFlow |= speedOpt.Contains(",crossflow,"); _windage.windSlowsNearWater |= speedOpt.Contains(",lowwind,"); }
         // diagnostic (2026-12-19): w=N,a=M sails only the leg at N kn, M degrees; flat=F caps the sail's flat (the depowering sweep of
         // docs/research/sail-reaching-data-search-2026-12-19.md). Nothing is graded when a leg is picked.
         float optW = OptValue(speedOpt, "w"), optA = OptValue(speedOpt, "a"), optFlat = OptValue(speedOpt, "flat");
@@ -519,7 +522,7 @@ public class SpeedTest : MonoBehaviour
         }
 
         }
-        if (_windage != null) { _windage.apply = oldWindage; _windage.hullCrossFlow = oldCross; }
+        if (_windage != null) { _windage.apply = oldWindage; _windage.hullCrossFlow = airCross; _windage.windSlowsNearWater = airSlow; }
         if (_hydro != null) _hydro.dayYawMoment = oldYaw;
         _rig.wing.bentRakeDeg = oldRake;
         _sailor.foreAft = oldFore;

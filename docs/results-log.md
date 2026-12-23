@@ -5,6 +5,42 @@ headings). How each test works is in [`test-suite.md`](test-suite.md); the curre
 changes are in [`../CHANGELOG.md`](../CHANGELOG.md). Newest entries are not always last: each section keeps the order
 it had. File names are the ones of the time (outputs were in `BuoyancyTests/` until 2026-12-08, now `TestResults/`).
 
+## Where the speed goes in a tack (2026-12-23, visible Editor; diagnostics, default model unchanged)
+
+Question (author): the boat loses too much speed in a tack. Runs: the video tack with the copied crossing and one thing changed at a time, three wave seeds (`-tackopt sweep`), then the tack comparison and the speed test
+with the one candidate that has a basis. Reports: `TestResults/archive/*_2026-12-23.txt`.
+
+**Nothing is lost in the calculation.** Speed change from the start to the lowest point against the sum of the logged impulses over the mass, five tacks: −2.57 / −2.62, −2.29 / −2.34, −2.43 / −2.47, −2.12 / −2.17, −2.29 / −2.35 kn.
+
+| Video tack, kn, mean of three | Before | Lowest | 3 to 5 s after | After / before |
+| --- | --- | --- | --- | --- |
+| Video | 5.2 ± 0.6 | 4.1 ± 1.0 | 4.7 ± 1.0 | |
+| As it is | 4.7 | 2.5 | 3.7 | 0.78 |
+| No wind drag from the rudder moving to the new course (a bracket) | 4.7 | 2.8 | 3.9 | 0.83 |
+| Hull Cross Flow | 5.1 | 2.8 | 4.2 | 0.83 |
+| **Wind Slows Near Water** | 5.1 | 2.7 | 4.2 | 0.83 |
+| Both | 5.3 | 3.0 | 4.6 | 0.86 |
+| Sailor Reaction | 4.7 | 2.1 | 3.5 | 0.74 |
+| Added mass without turning terms | 4.7 | 2.9 | 3.9 | 0.84 |
+| Sheet left alone in the turn | 4.7 | 2.3 | 3.8 | 0.80 |
+
+- **Wind near the water.** `Windage.windSlowsNearWater`: the true wind at each part's height on a logarithmic profile, W(h) = W ln(h/z0) / ln(2.8 m/z0), z0 = 0.0002 m (textbook, open sea). The hull gets about 0.71 of the sail's wind, the sailor 0.85.
+  The boat's own speed is not scaled. (A first try multiplied the whole apparent wind by 0.72, too much; its rows in the first report are not used.)
+- **Tack comparison** (wind at 17.9 kn / 15.8 kn, which is 17.9 kn at 10 m brought down to the sail): back to 80 % 7.80 / 7.88 s (default 8.24, study 7.60), exit / entry 0.93 / 0.93 (0.88; 0.92), entry 2.77 / 2.64 m/s (2.55; 2.43),
+  helm 3.3 / 2.2° (4.2; 3.3), lowest 1.46 / 1.42 m/s (1.21; 0.96 to 1.39). Grade 85.0 / 86.3 % (81.5), 5/6 each. The recovery is now within and the entry speed out, the other way round from the default.
+- **Speed test**: 80.5 %, 6/9 (89.8 %, 9/9). Upwind 6, 9, 12, 15 kn: 3.90, 5.06, 5.34, 5.65 kn (3.72, 4.90, 5.09, 5.30), against Day +5, +3, +2, +8 %, against Binns 9 kn +4 %, 12 kn +1 %. Race upwind VMG +10, +14, +8 % (+5, +10, +1). Downwind 15 kn −6 %.
+- **Reading.** The profile is real physics and mends the part of the tack that is measured best, but shows that the boat is then too fast upwind. Off by default: the author chose one wind for all heights (2026-12-05), and Day's
+  calculation, most of the speed test, makes the same simplification.
+- **Added mass turning terms** checked against Kirchhoff's equations: form and sign are right, so they stay.
+- One run of each. The visible Editor does not repeat exactly; the unchanged case gave the same three means in both runs.
+
+### Older figures kept from `open-questions.md` (moved 2026-12-23)
+
+- **Beam reach, 12 kn 90°, depowering sweep** (2026-12-19, `flat=`, before the hull table was moved): 8.37 kn at flat 1.00, 8.09 at 0.95, 7.73 at 0.90, 7.27 at 0.85; measured 7.36. Heeling moment of the sail 606 N·m, full hike 783. Waves take 0.22 kn.
+- **ORC "low lift" lift coefficients** at 60, 90, 120, 150°: 1.239, 1.125, 0.838, 0.296 (2013, 2015); 1.353, 1.267, 0.931, 0.388 (2023). Drag is the same. The 12 kn reach makes 8.05 to 8.60 kn between them.
+- **Held boat, bare hull yaw moment** (2026-12-19): 24, 46, 70 N·m at 10, 20, 30° of heel without leeway (Day 0); 81 against Day's 26 at 20° heel, 4° leeway. The Munk part is 0 to −3 N·m.
+- **SMS turning test** (2026-12-22): starting heights off by the height of a dying wave gave 5.2 to 6.9 s to turn 90° at 24° of rudder.
+
 ## A filmed tack: Slingsby, London 2012 (2026-12-22, visible Editor, ungraded)
 
 Video: Olympic channel, Laser medal race, 21:12 to 21:23 (`youtube.com/watch?v=MOFWQbZYK7s`), starboard to port. Times by eye from stills, ± 0.4 s. All assumptions were fixed before the first run and nothing was tuned afterwards;

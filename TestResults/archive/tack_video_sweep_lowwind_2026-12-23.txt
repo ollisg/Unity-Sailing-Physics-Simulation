@@ -1,0 +1,141 @@
+VIDEO TACK (London 2012 Laser medal race, Slingsby, 21:12-21:23)  2026-12-23 07:11   (diagnostic, nothing is graded)
+   DIAGNOSTIC -tackopt sweep=034
+   wind 16.0 kn, the same at every height, boat 167 kg, close-hauled: bow 40° off the wind, board down
+   sail held flat 0.60, twist 0.19 (set before the tack; 1.00 and 0 = the sail as full as before)
+   rudder to the case's angle at 60°/s and held; weight across at 1.8/s; rudder reversed if the boat goes backwards
+   completed = bow reaches 30° off the wind on the new tack within 20 s (seen 0.35 s ahead by the turn rate)
+   sailor: roll tack on, sheet eased after the tack until the speed returns off, ducks under the boom in the turn on (wind drag area x 0.50)
+   knockdown = heel past 60°; clean = new course reached and no knockdown up to 8 s after the turn
+   ASSUMED, fixed before the first run: rudder and bow angle from Semb et al. 2025 (another sailor), sailor's mass the project's, not Slingsby's;
+   waves 0.25 m high and 5 m long (peak), coming from 25° to the right of the wind (read from the picture, ± 10°);
+   camera 30° down, rolled 40°, wind from 82° left of its line of sight (fitted), 200 m away (assumed).
+   Speed comes from the physics. The boat is not moved or held after it is put on the course. Not graded.
+
+IN THE WAVES OF THIS WIND
+   waves: significant height 0.25 m
+
+   1: rudder 42°, sheet trimmed, wave seed the scene's, as it is:  CLEAN TACK
+      head to wind after 1.2 s, new course after 1.6 s, furthest 17° (0 = head to wind), peak turn rate 59°/s
+      speed 4.54 kn at the start, 3.35 head to wind, lowest forward 2.80, 5.00 8 s after the turn;   largest heel 6° up to head to wind, 8° in all, rudder meets the water at 4° (first 2 s)
+      speed lost in the first 1.2 s: 1.19 kn = hull 0.59 + rudder 0.06 + centreboard 0.66 + sail -1.17 + other 1.06
+      mean yaw moment then (+ helps the turn): rudder 11, centreboard 147, sail 36 N·m
+      bow has turned 3° 0.32 s after the rudder moves (the video's 0 is the turn that can be seen, so the times below count from here):
+      sail changes side 1.10 s, sailor on the new side 2.26 s, heading steady (last more than ±5° off) 2.88 s;  bow turned 84°;  heel -4° (to windward) to 8° (to leeward)
+      hull's angle in the picture, sim / video:  -0.5 s 22/26°  +0.1 s 26/29°  +0.7 s 42/35°  +1.1 s 51/45°  +1.7 s 61/52°  +2.1 s 68/57°  +3.3 s 72/71°   (rms difference 7°)
+      speed through the water, sim / video:  speed before the tack (-2 to 0 s) 4.8/5.2 ± 0.6 kn  lowest speed (0.5 to 3 s) 2.6/4.1 ± 1.0 kn  speed after the tack (3 to 5 s) 3.7/4.7 ± 1.0 kn
+
+   2: rudder 42°, sheet trimmed, wave seed 1, as it is:  CLEAN TACK
+      head to wind after 1.2 s, new course after 1.5 s, furthest 16° (0 = head to wind), peak turn rate 56°/s
+      speed 4.67 kn at the start, 3.03 head to wind, lowest forward 2.76, 4.94 8 s after the turn;   largest heel 6° up to head to wind, 9° in all, rudder meets the water at 4° (first 2 s)
+      speed lost in the first 1.2 s: 1.64 kn = hull 0.65 + rudder 0.18 + centreboard 0.79 + sail -0.96 + other 0.98
+      mean yaw moment then (+ helps the turn): rudder 59, centreboard 134, sail 27 N·m
+      bow has turned 3° 0.42 s after the rudder moves (the video's 0 is the turn that can be seen, so the times below count from here):
+      sail changes side 1.08 s, sailor on the new side 2.26 s, heading steady (last more than ±5° off) 3.38 s;  bow turned 83°;  heel -1° (to windward) to 9° (to leeward)
+      hull's angle in the picture, sim / video:  -0.5 s 26/26°  +0.1 s 28/29°  +0.7 s 42/35°  +1.1 s 51/45°  +1.7 s 64/52°  +2.1 s 68/57°  +3.3 s 69/71°   (rms difference 7°)
+      speed through the water, sim / video:  speed before the tack (-2 to 0 s) 4.7/5.2 ± 0.6 kn  lowest speed (0.5 to 3 s) 2.4/4.1 ± 1.0 kn  speed after the tack (3 to 5 s) 3.7/4.7 ± 1.0 kn
+
+   3: rudder 42°, sheet trimmed, wave seed 2, as it is:  CLEAN TACK
+      head to wind after 1.3 s, new course after 1.6 s, furthest 17° (0 = head to wind), peak turn rate 61°/s
+      speed 4.84 kn at the start, 3.08 head to wind, lowest forward 2.74, 5.17 8 s after the turn;   largest heel 8° up to head to wind, 10° in all, rudder meets the water at 6° (first 2 s)
+      speed lost in the first 1.3 s: 1.77 kn = hull 0.65 + rudder 0.10 + centreboard 1.04 + sail -1.18 + other 1.15
+      mean yaw moment then (+ helps the turn): rudder 39, centreboard 127, sail 37 N·m
+      bow has turned 3° 0.48 s after the rudder moves (the video's 0 is the turn that can be seen, so the times below count from here):
+      sail changes side 1.12 s, sailor on the new side 2.28 s, heading steady (last more than ±5° off) 4.12 s;  bow turned 86°;  heel -2° (to windward) to 10° (to leeward)
+      hull's angle in the picture, sim / video:  -0.5 s 25/26°  +0.1 s 26/29°  +0.7 s 42/35°  +1.1 s 53/45°  +1.7 s 64/52°  +2.1 s 64/57°  +3.3 s 65/71°   (rms difference 7°)
+      speed through the water, sim / video:  speed before the tack (-2 to 0 s) 4.7/5.2 ± 0.6 kn  lowest speed (0.5 to 3 s) 2.5/4.1 ± 1.0 kn  speed after the tack (3 to 5 s) 3.7/4.7 ± 1.0 kn
+
+   4: rudder 42°, sheet trimmed, wave seed the scene's, hull, mast and sailor in the slower wind of their own height (Windage > Wind Slows Near Water):  CLEAN TACK
+      head to wind after 1.3 s, new course after 1.6 s, furthest 15° (0 = head to wind), peak turn rate 49°/s
+      speed 5.09 kn at the start, 3.20 head to wind, lowest forward 2.85, 5.20 8 s after the turn;   largest heel 3° up to head to wind, 5° in all, rudder meets the water at 3° (first 2 s)
+      speed lost in the first 1.3 s: 1.89 kn = hull 0.81 + rudder 0.17 + centreboard 0.80 + sail -0.78 + other 0.89
+      mean yaw moment then (+ helps the turn): rudder 44, centreboard 116, sail 27 N·m
+      bow has turned 3° 0.34 s after the rudder moves (the video's 0 is the turn that can be seen, so the times below count from here):
+      sail changes side 1.14 s, sailor on the new side 2.26 s, heading steady (last more than ±5° off) 2.72 s;  bow turned 83°;  heel -3° (to windward) to 5° (to leeward)
+      hull's angle in the picture, sim / video:  -0.5 s 24/26°  +0.1 s 29/29°  +0.7 s 40/35°  +1.1 s 48/45°  +1.7 s 63/52°  +2.1 s 64/57°  +3.3 s 69/71°   (rms difference 5°)
+      speed through the water, sim / video:  speed before the tack (-2 to 0 s) 5.0/5.2 ± 0.6 kn  lowest speed (0.5 to 3 s) 2.6/4.1 ± 1.0 kn  speed after the tack (3 to 5 s) 4.1/4.7 ± 1.0 kn
+
+   5: rudder 42°, sheet trimmed, wave seed 1, hull, mast and sailor in the slower wind of their own height (Windage > Wind Slows Near Water):  CLEAN TACK
+      head to wind after 1.2 s, new course after 1.5 s, furthest 14° (0 = head to wind), peak turn rate 54°/s
+      speed 5.08 kn at the start, 3.43 head to wind, lowest forward 3.17, 5.27 8 s after the turn;   largest heel 7° up to head to wind, 10° in all, rudder meets the water at 4° (first 2 s)
+      speed lost in the first 1.2 s: 1.65 kn = hull 0.77 + rudder 0.01 + centreboard 0.88 + sail -0.81 + other 0.80
+      mean yaw moment then (+ helps the turn): rudder 95, centreboard 143, sail 16 N·m
+      bow has turned 3° 0.40 s after the rudder moves (the video's 0 is the turn that can be seen, so the times below count from here):
+      sail changes side 1.06 s, sailor on the new side 2.26 s, heading steady (last more than ±5° off) 2.58 s;  bow turned 83°;  heel -2° (to windward) to 10° (to leeward)
+      hull's angle in the picture, sim / video:  -0.5 s 27/26°  +0.1 s 27/29°  +0.7 s 44/35°  +1.1 s 50/45°  +1.7 s 67/52°  +2.1 s 65/57°  +3.3 s 70/71°   (rms difference 8°)
+      speed through the water, sim / video:  speed before the tack (-2 to 0 s) 5.1/5.2 ± 0.6 kn  lowest speed (0.5 to 3 s) 2.8/4.1 ± 1.0 kn  speed after the tack (3 to 5 s) 4.3/4.7 ± 1.0 kn
+
+   6: rudder 42°, sheet trimmed, wave seed 2, hull, mast and sailor in the slower wind of their own height (Windage > Wind Slows Near Water):  CLEAN TACK
+      head to wind after 1.2 s, new course after 1.4 s, furthest 11° (0 = head to wind), peak turn rate 57°/s
+      speed 5.14 kn at the start, 3.32 head to wind, lowest forward 3.11, 5.39 8 s after the turn;   largest heel 8° up to head to wind, 10° in all, rudder meets the water at 3° (first 2 s)
+      speed lost in the first 1.2 s: 1.82 kn = hull 0.79 + rudder 0.20 + centreboard 0.81 + sail -0.73 + other 0.75
+      mean yaw moment then (+ helps the turn): rudder 65, centreboard 127, sail 27 N·m
+      bow has turned 3° 0.38 s after the rudder moves (the video's 0 is the turn that can be seen, so the times below count from here):
+      sail changes side 1.16 s, sailor on the new side 2.26 s, heading steady (last more than ±5° off) 2.88 s;  bow turned 83°;  heel -1° (to windward) to 10° (to leeward)
+      hull's angle in the picture, sim / video:  -0.5 s 24/26°  +0.1 s 29/29°  +0.7 s 39/35°  +1.1 s 51/45°  +1.7 s 65/52°  +2.1 s 65/57°  +3.3 s 70/71°   (rms difference 6°)
+      speed through the water, sim / video:  speed before the tack (-2 to 0 s) 5.1/5.2 ± 0.6 kn  lowest speed (0.5 to 3 s) 2.8/4.1 ± 1.0 kn  speed after the tack (3 to 5 s) 4.3/4.7 ± 1.0 kn
+
+   7: rudder 42°, sheet trimmed, wave seed the scene's, both: cross flow and slower wind near the water:  CLEAN TACK
+      head to wind after 1.2 s, new course after 1.4 s, furthest 11° (0 = head to wind), peak turn rate 57°/s
+      speed 5.32 kn at the start, 3.47 head to wind, lowest forward 3.21, 5.56 8 s after the turn;   largest heel 7° up to head to wind, 10° in all, rudder meets the water at 2° (first 2 s)
+      speed lost in the first 1.2 s: 1.85 kn = hull 0.87 + rudder 0.21 + centreboard 0.78 + sail -0.62 + other 0.61
+      mean yaw moment then (+ helps the turn): rudder 82, centreboard 128, sail 21 N·m
+      bow has turned 3° 0.32 s after the rudder moves (the video's 0 is the turn that can be seen, so the times below count from here):
+      sail changes side 1.16 s, sailor on the new side 2.26 s, heading steady (last more than ±5° off) 2.40 s;  bow turned 83°;  heel -2° (to windward) to 10° (to leeward)
+      hull's angle in the picture, sim / video:  -0.5 s 24/26°  +0.1 s 29/29°  +0.7 s 39/35°  +1.1 s 49/45°  +1.7 s 65/52°  +2.1 s 64/57°  +3.3 s 69/71°   (rms difference 6°)
+      speed through the water, sim / video:  speed before the tack (-2 to 0 s) 5.3/5.2 ± 0.6 kn  lowest speed (0.5 to 3 s) 2.9/4.1 ± 1.0 kn  speed after the tack (3 to 5 s) 4.6/4.7 ± 1.0 kn
+
+   8: rudder 42°, sheet trimmed, wave seed 1, both: cross flow and slower wind near the water:  CLEAN TACK
+      head to wind after 1.2 s, new course after 1.4 s, furthest 13° (0 = head to wind), peak turn rate 57°/s
+      speed 5.30 kn at the start, 3.51 head to wind, lowest forward 3.25, 5.47 8 s after the turn;   largest heel 6° up to head to wind, 10° in all, rudder meets the water at 4° (first 2 s)
+      speed lost in the first 1.2 s: 1.79 kn = hull 0.87 + rudder 0.23 + centreboard 0.81 + sail -0.84 + other 0.71
+      mean yaw moment then (+ helps the turn): rudder 106, centreboard 140, sail 27 N·m
+      bow has turned 3° 0.42 s after the rudder moves (the video's 0 is the turn that can be seen, so the times below count from here):
+      sail changes side 1.04 s, sailor on the new side 2.26 s, heading steady (last more than ±5° off) 2.90 s;  bow turned 82°;  heel -2° (to windward) to 10° (to leeward)
+      hull's angle in the picture, sim / video:  -0.5 s 27/26°  +0.1 s 28/29°  +0.7 s 44/35°  +1.1 s 53/45°  +1.7 s 65/52°  +2.1 s 67/57°  +3.3 s 69/71°   (rms difference 8°)
+      speed through the water, sim / video:  speed before the tack (-2 to 0 s) 5.3/5.2 ± 0.6 kn  lowest speed (0.5 to 3 s) 3.0/4.1 ± 1.0 kn  speed after the tack (3 to 5 s) 4.6/4.7 ± 1.0 kn
+
+   9: rudder 42°, sheet trimmed, wave seed 2, both: cross flow and slower wind near the water:  CLEAN TACK
+      head to wind after 1.2 s, new course after 1.3 s, furthest 10° (0 = head to wind), peak turn rate 62°/s
+      speed 5.34 kn at the start, 3.45 head to wind, lowest forward 3.22, 5.53 8 s after the turn;   largest heel 7° up to head to wind, 13° in all, rudder meets the water at 3° (first 2 s)
+      speed lost in the first 1.2 s: 1.90 kn = hull 0.85 + rudder 0.26 + centreboard 0.90 + sail -0.85 + other 0.74
+      mean yaw moment then (+ helps the turn): rudder 111, centreboard 135, sail 30 N·m
+      bow has turned 3° 0.46 s after the rudder moves (the video's 0 is the turn that can be seen, so the times below count from here):
+      sail changes side 1.04 s, sailor on the new side 2.26 s, heading steady (last more than ±5° off) 2.68 s;  bow turned 82°;  heel -1° (to windward) to 13° (to leeward)
+      hull's angle in the picture, sim / video:  -0.5 s 27/26°  +0.1 s 29/29°  +0.7 s 44/35°  +1.1 s 56/45°  +1.7 s 64/52°  +2.1 s 68/57°  +3.3 s 69/71°   (rms difference 8°)
+      speed through the water, sim / video:  speed before the tack (-2 to 0 s) 5.3/5.2 ± 0.6 kn  lowest speed (0.5 to 3 s) 3.1/4.1 ± 1.0 kn  speed after the tack (3 to 5 s) 4.6/4.7 ± 1.0 kn
+
+AGAINST THE VIDEO  (seconds from the turn that can be seen; the video by eye from stills, ± 0.4 s, the sailor's crossing ± 0.2 s; nothing was tuned to them)
+   share: 100 % on the video's time, 75 % at 0.4 s off (good), 50 % at 0.8 s (fair), 0 % at 1.6 s; the mean over the wave seeds. Shown, not in the suite's grades.
+   as it is:
+      sail changes side                video 1.2   sim mean 1.10 (1.08 to 1.12)   93.7 %
+      sailor half hiked, new side      video 2.2   sim mean 2.27 (2.26 to 2.28)   input
+      heading steady                   video 3.3   sim mean 3.46 (2.88 to 4.12)   72.5 %
+      hull's angle in the picture: rms difference 6.9° (mean);  largest heel, mean: -3° to windward, 9° to leeward
+      mean of the 2 times compared: 83.1 %
+      speed before the tack (-2 to 0 s)  video 5.2 ± 0.6 kn   sim mean 4.7 (4.7 to 4.8)   -0.5 kn, 3/3 within the margin
+      lowest speed (0.5 to 3 s)          video 4.1 ± 1.0 kn   sim mean 2.5 (2.4 to 2.6)   -1.6 kn, 0/3 within the margin
+      speed after the tack (3 to 5 s)    video 4.7 ± 1.0 kn   sim mean 3.7 (3.7 to 3.7)   -1.0 kn, 1/3 within the margin
+   hull, mast and sailor in the slower wind of their own height (Windage > Wind Slows Near Water):
+      sail changes side                video 1.2   sim mean 1.12 (1.06 to 1.16)   95.0 %
+      sailor half hiked, new side      video 2.2   sim mean 2.26 (2.26 to 2.26)   input
+      heading steady                   video 3.3   sim mean 2.73 (2.58 to 2.88)   64.2 %
+      hull's angle in the picture: rms difference 6.5° (mean);  largest heel, mean: -2° to windward, 9° to leeward
+      mean of the 2 times compared: 79.6 %
+      speed before the tack (-2 to 0 s)  video 5.2 ± 0.6 kn   sim mean 5.1 (5.0 to 5.1)   -0.2 kn, 3/3 within the margin
+      lowest speed (0.5 to 3 s)          video 4.1 ± 1.0 kn   sim mean 2.7 (2.6 to 2.8)   -1.4 kn, 0/3 within the margin
+      speed after the tack (3 to 5 s)    video 4.7 ± 1.0 kn   sim mean 4.2 (4.1 to 4.3)   -0.5 kn, 3/3 within the margin
+   both: cross flow and slower wind near the water:
+      sail changes side                video 1.2   sim mean 1.08 (1.04 to 1.16)   92.5 %
+      sailor half hiked, new side      video 2.2   sim mean 2.26 (2.26 to 2.26)   input
+      heading steady                   video 3.3   sim mean 2.66 (2.40 to 2.90)   60.0 %
+      hull's angle in the picture: rms difference 7.3° (mean);  largest heel, mean: -2° to windward, 11° to leeward
+      mean of the 2 times compared: 76.3 %
+      speed before the tack (-2 to 0 s)  video 5.2 ± 0.6 kn   sim mean 5.3 (5.3 to 5.3)   +0.0 kn, 3/3 within the margin
+      lowest speed (0.5 to 3 s)          video 4.1 ± 1.0 kn   sim mean 3.0 (2.9 to 3.1)   -1.1 kn, 0/3 within the margin
+      speed after the tack (3 to 5 s)    video 4.7 ± 1.0 kn   sim mean 4.6 (4.6 to 4.6)   -0.1 kn, 3/3 within the margin
+   MARGIN OF ERROR. Times: read by eye from stills 0.2 to 0.25 s apart, ± 0.4 s. Speeds: the hull's motion over the foam of its own wake, scaled by the hull's 4.23 m.
+      Chance (which foam patches) ± 0.1 m/s; the hull's ends read 2 px off, ± 0.1; near or far foam, 0.15 to 0.8; the zoom during the turn, where hull and foam disagree by 15 %;
+      and the foam's own drift with the wind, about 0.2 m/s (assumed). Together ± 0.3 m/s (0.6 kn) before the tack and ± 0.5 (1.0 kn) in and after it, set by judgement.
+      A difference smaller than the margin says nothing either way. After 5 s the reading fails (the caption covers the foam), so nothing is compared there.
+
+RESULT  0/0 clean tacks on flat water, 9/9 in waves

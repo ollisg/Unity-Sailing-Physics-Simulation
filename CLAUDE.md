@@ -93,12 +93,14 @@ Docs: `docs/design-principles.md` (the aims: general physics before a Laser matc
   starve a bigger boat (found with `SailCloth.maxBoatForce` and `Windage`'s mast sizes, 2026-12-16).
 - General hull model, accepted limit (2026-12-17, `docs/hydrodynamics.md`): thin-ship theory on dinghy beams gives about 1.7 times the tank's
   pitch moment (bow up 1.7 to 2.1° too early on three Delft hulls) and +14 to +51 % hump drag; both boats take their hull forces from tables.
-- Speed (2026-12-18, 5 % limits, `docs/evidence-ledger.md`): 9 of 9 within (2026-12-22, after `AutoSailor.DepowerGain` 1.2 → 0.4 stopped the test sailor weaving; the legs must now also be steady); 12 kn upwind 3 to 4 % low; 12 kn 90° +10 %, 9 kn 90° about −9 % (both ungraded), and 0.5 kn of wind is 0.5 kn of speed there: the sail is on its ORC table, leave it; gusts do not explain it (2026-12-22); 120° (−21 %) ungraded: Binns sailed in surfing conditions, flat water cannot reach it (`results-log.md` 2026-12-18);
-  the tack grade moves with the test sailor; weather helm 4.3° at 12° heel against a weak 3.3°; irons and knockdowns by hand; motions in waves unvalidated; strong wind confirmed too fast (2026-12-18, ILCA 7 race legs `sap_ilca7_race_legs.csv`, `-speedopt strong`): reaches +4 to +15 % over the fleet median at 18–20 kn, 20 kn 120° runs away (+48 %); split by `-hullopt` switches: mostly the hull drag above the tank's 9 kn (Michell's nearly flat curve), then the thin-ship lift; the rest (+5 to +17 %) is the wing's reaching drive, as at 12 kn 90°.
-  General hull on the Delft hulls, panel wave drag and OpenFOAM numbers: `docs/open-questions.md` ("Hull and foils", "Offline CFD"), `hydrodynamics.md`, `openfoam-method.md`.
+- **Top problem (author, 2026-12-23): the boat loses too much speed in a tack and regains it too slowly** (back to 80 % in 8.2 s, measured 7.6). The forces add up, so inertia is not lost; wind drag is the largest loss.
+  Windage > Wind Slows Near Water (off) brings it to 7.8 s but makes the boat 3 to 8 % fast upwind (speed test 9/9 → 6/9): the author decides.
+- `docs/open-questions.md` takes only faults with evidence (a disagreement with a reference, missing physics, or never compared), no impressions (author, 2026-12-23). Item numbers there are fixed.
+- Speed: 9 of 9 within (2026-12-22); ungraded: 12 kn 90° +10 %, 9 kn 90° about −9 % (the sail is on its ORC table, leave it), 18 to 20 kn reaches at 105 to 120° up to +10 % over race fleets (hull drag above the tank's 9 kn is extrapolated).
+  General hull on the Delft hulls, panel wave drag and OpenFOAM numbers: `docs/open-questions.md` (items 12, 17), `hydrodynamics.md`, `openfoam-method.md`.
 
 - GPU water solver (`Assets/Experiments/GpuFlow/`, `docs/gpu-flow.md`, skill `boat-gpu-flow`): the author wants it developed (2026-12-14). Passes known-answer checks, hulls float,
-  `hold=1` / `full=1` runs feed the hull force matrix idea; nothing feeds the sim. Details and numbers: `docs/gpu-flow.md` and `docs/open-questions.md` ("Offline CFD").
+  `hold=1` / `full=1` runs feed the hull force matrix idea; nothing feeds the sim. Details and numbers: `docs/gpu-flow.md` and `docs/open-questions.md` (item 18).
 
 ## Working rules
 - The author is curious about the physics: explain models plainly and say what is measured, fitted or assumed.

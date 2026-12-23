@@ -2,6 +2,17 @@
 
 Modelling and benchmark changes, newest first. Repository housekeeping is listed at the end.
 
+## 2026-12-23 Speed lost in a tack: a likely part of the cause, behind a switch (default physics unchanged)
+
+- **Windage > Wind Slows Near Water** (new, off): hull, mast and sailor meet the slower wind of their own height (logarithmic profile over the sea) instead of the sail's. With it the boat is back at 80 % of its speed after 7.8 s
+  (8.2 before, measured 7.6 ± 0.38) and exit / entry is 0.93 (0.88; 0.92), but it sails upwind too fast: speed test 80.5 %, 6/9 (89.8 %, 9/9), tack comparison 85.0 % (81.5), both 5/6 (`docs/results-log.md`).
+- The speed is not lost in the calculation: the logged forces add up to the speed change within 0.06 kn. Wind drag is the largest single loss.
+- Diagnostics: `-tackopt sweep` or `sweep=034` (the video tack with one thing changed at a time), `lowwind`, `crossflow`, `wind=N` (tack comparison); `-speedopt lowwind,crossflow`. All put back after the run.
+- **`docs/open-questions.md` rewritten**: only faults with a measured or calculated disagreement, missing physics, and parts never compared with anything; the tack's speed loss comes first. Numbers brought up to 2026-12-22.
+  Taken out: closed (centre of mass drift, Clark's timing, 12 kn upwind within its limit), impressions (low-speed helm "too strong", wake and spray by eye, "would a sailor ease first?"), chosen constants (they are in the evidence ledger), the list of
+  2026-12-18's shortening. Four sets of figures found nowhere else were moved to `results-log.md`.
+- Not repeated: hydrostatics, sail aerodynamics, hydrodynamics, SMS tests (the switch is off, no default changed).
+
 ## 2026-12-22 Clouds overhead end above the horizon clouds (picture only, no physics change)
 
 - The two overlapped near the horizon. The layer overhead now shrinks, thins out and fades between two and one times Horizon Cloud Height (18° to 9° by default; chosen by eye), so only the clouds seen from the side are left below it.
