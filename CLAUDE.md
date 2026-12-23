@@ -75,7 +75,7 @@ Docs: `docs/design-principles.md` (the aims: general physics before a Laser matc
   visible Editor only when the author wants to watch, and for probes and hand sailing, which headless does not cover.
 - Start tests only through the start menu (boat > Tests), `Tools > Boat > Tests`, or a number in `TestResults/run_suite.flag` and Play:
   1 all, 2 hydrostatics, 3 sail aero, 4 both buoyancy modes, 5 hydrodynamics, 6 speed, 7 tack, 8 speed variants
-  (7 and 8 ungraded), 9 tack comparison with an ILCA 7 study, 10 a filmed tack and 11 a filmed leeward mark gybe (London 2012, ungraded, visible Editor for the picture). Probes and held-boat forces have their own menu items. (The graded Delft series tow was removed 2026-12-19: the sim does not take general hulls.)
+  (7 and 8 ungraded), 9 tack comparison with an ILCA 7 study, 10 a filmed tack and 11 a filmed leeward mark gybe (London 2012, ungraded, visible Editor for the picture), 12 speeds against GPS of ILCA 7 fleets (ungraded). Probes and held-boat forces have their own menu items. (The graded Delft series tow was removed 2026-12-19: the sim does not take general hulls.)
 - Do not edit files under `Assets/` while in Play. `Logs/Editor.log` holds an access token: do not print it.
 - Baseline, 2026-12-22 headless, **every derivative check within 5 % of its reference, or 1° when it is in degrees** (the author's rules, 2026-12-17 and 2026-12-22, both set after runs; `TestGrade.DerivativeLimit`, `DerivativeLimitDegrees`,
   `docs/evidence-ledger.md`; zero-crossing references read as that file says). **Assertive** (a spec, a symmetry): 100 % in every test. **Derivative**
@@ -96,6 +96,7 @@ Docs: `docs/design-principles.md` (the aims: general physics before a Laser matc
 - **Top problem: too fast upwind (+3 to +8 % against Day) and into a tack (2.78 against 2.43 m/s)** since the slower wind near the water became the default (2026-12-23, author's choice: real physics). It mended the slow recovery after a tack (7.8 s, measured 7.6).
   Current grades (Editor, 2026-12-23): speed 80.4 %, 6/9; tack comparison 84.9 %, 5/6. The baseline above is from before it.
 - Tack tests end with about four telling numbers and plain accuracy per cent, chosen per test by what the source measures well (author, 2026-12-23): do the same for another film. Thesis results are gathered in `ResearchMaterial/Lopulliset-testitulokset-*` (private; keep them).
+- GPS speeds (`SpeedTest.gps`, 2026-12-23): upwind agrees (4.46 / 4.44 kn), **downwind about 20 to 30 % too slow**, by two independent ways; cause open (`open-questions.md` 27).
 - Video gybe (`GybeVideoTest`, 2026-12-23): 0/4 within its margins: 23 % slow on the run, 34 % fast after the rounding (`results-log.md`).
 - Video tack: its waves are held as read from the video (`TackVideoWaves`, `GerstnerWaveController.HoldWaves`), so one run repeats exactly; one sure run with a wide margin rather than averages over seeds (author, 2026-12-23).
 - `docs/open-questions.md` takes only faults with evidence (a disagreement with a reference, missing physics, or never compared), no impressions (author, 2026-12-23). Item numbers there are fixed.

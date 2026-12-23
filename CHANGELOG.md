@@ -2,6 +2,13 @@
 
 Modelling and benchmark changes, newest first. Repository housekeeping is listed at the end.
 
+## 2026-12-23 Speeds against the GPS of ILCA 7 fleets, with measured wind (new test, no physics change)
+
+- **GPS speed comparison** (`SpeedTest.gps`, flag 12, `Tools > Boat > Tests > Run GPS Speed Comparison`, the start menu; 7 min, not graded): 42 World Cup races on Biscayne Bay, Miami, 2017 to 2019. Upwind at 44° and downwind at 168° in 6 to 21 kn on flat water.
+- Two ways, so that it does not hang on one wind reading: legs whose wind two NOAA stations measured (20 of 170), and downwind / upwind speed in the same race, which needs no wind (85 pairs).
+- Result, 1 of 4 within: **upwind 4.46 kn against 4.44 ± 0.50; downwind 3.57 against 5.19 ± 0.95**; downwind / upwind 0.84 against 1.10 ± 0.05 and 1.00 against 1.26 ± 0.07. The sim is too slow downwind (`docs/open-questions.md`, 27). Nothing was tuned.
+- `ReferenceData/miami_ilca7_measured_wind_legs.csv`, `miami_ilca7_up_down_pairs.csv`: the readings and the rules, without names.
+
 ## 2026-12-23 A second filmed manoeuvre: the leeward mark rounding with its gybe (new test, no physics change)
 
 - **Video gybe** (`GybeVideoTest`, flag 11, `Tools > Boat > Tests > Run Video Gybe`, the start menu; 2 min, not graded): Pavlos Kontides (CYP) in the same London 2012 medal race, 36:37 to 36:51. The first gybe test of the simulation. The camera starts as the

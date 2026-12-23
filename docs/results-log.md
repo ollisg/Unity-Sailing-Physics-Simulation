@@ -5,6 +5,26 @@ headings). How each test works is in [`test-suite.md`](test-suite.md); the curre
 changes are in [`../CHANGELOG.md`](../CHANGELOG.md). Newest entries are not always last: each section keeps the order
 it had. File names are the ones of the time (outputs were in `BuoyancyTests/` until 2026-12-08, now `TestResults/`).
 
+## Speeds against GPS of ILCA 7 fleets, Miami (2026-12-23, visible Editor)
+
+SAP Sailing Analytics lists the speed and course before and after every tack and gybe: about 90 000 in 42 World Cup races on Biscayne Bay (January 2017, 2018, 2019). Its own wind readings need an account, so the wind comes from two NOAA stations: Virginia Key (11.9 m above the sea,
+6 min means) and Fowey Rocks (43.9 m, hourly), brought to the sail's 2.9 m by a logarithmic profile. Kept: legs where both directions are within 15° of the one the tacks show and the two speeds within 20 % of each other. 20 of 170 legs pass; in north-easterlies Virginia Key lies in the lee
+of land and reads well below Fowey Rocks. Rules, courses and margins were set before the sim sailed.
+
+| | sim | fleets | accuracy | |
+| --- | --- | --- | --- | --- |
+| upwind, 7.6 kn at the sail (10 legs) | 4.46 kn | 4.44 ± 0.50 | 100 % | within |
+| downwind, 7.8 kn (10 legs) | 3.57 kn | 5.19 ± 0.95 | 69 % | outside |
+| downwind / upwind, mean speed 4.7 kn (17 races) | 0.84 | 1.10 ± 0.05 | 77 % | outside |
+| downwind / upwind, mean speed 5.4 kn (10 races) | 1.00 | 1.26 ± 0.07 | 79 % | outside |
+
+- The fourth row replaced the ratio at 7 to 8 kn (1.81, six races of 2018) after the first run: the sim does not reach those speeds. Its last point is 1.67 at 7.0 kn in 21 kn of wind; in 24 kn it lost control downwind (sailed 132° instead of 168°).
+- **Downwind is too slow by about a fifth to a third**, by both ways. Day's flat-water calculation lies about halfway: at mean speeds of 4.1, 4.7 and 5.4 kn the ratio is 0.79, 0.84, 1.00 in the sim, 0.88, 0.97, 1.11 by Day and 1.01, 1.10, 1.26 in the fleets. So 40 to 50 % of the gap is the sim against theory
+  (it runs slower and beats faster than Day), and the rest is something both lack. Candidates for that rest, not separated: riding waves and body movement;
+  a sail that pulls more downwind than the ORC tables say (sailing by the lee included); a drag too high on the run (heeled to windward, board up). Light races show it as much as fresh ones (0.79 against 1.01 at 4.1 kn), where there is little to surf on.
+- **Upwind agrees**, against the fleets' median sailor with chop and turns before and after; a wind 15 % off would move the sim by about 0.4 kn, so this cannot tell errors under 10 %. It does not repeat the +3 to +8 % against Day.
+- Two runs gave the same speeds to 0.01 kn. A current adds to one direction and takes from the other: it mostly cancels in the mean of many races, and was not measured.
+
 ## The filmed leeward mark rounding with its gybe (2026-12-23, visible Editor)
 
 Pavlos Kontides, London 2012 medal race, 36:37 to 36:51 (`GybeVideoTest`; readings and margins in `ReferenceData/london2012_gybe_video.csv`). Every assumption was fixed before the first run; two runs agree to 0.01 m/s.

@@ -45,6 +45,7 @@ public static class BoatCatalog
             case BoatTest.Tack: return Suite("Tack", "Tacks in flat water and waves", "5 min", false, TestCategory.Tack);
             case BoatTest.TackVideo: return Suite("Video tack", "Slingsby's tack in the London 2012 medal race, seen from the helicopter's angle", "12 min", false, TestCategory.TackVideo);
             case BoatTest.GybeVideo: return Suite("Video gybe", "Kontides gybes round the leeward mark in the same race, from the helicopter and then the shore camera", "3 min", false, TestCategory.GybeVideo);
+            case BoatTest.SpeedGps: return Suite("GPS speeds", "Upwind and downwind against the GPS of ILCA 7 fleets, 42 World Cup races in Miami", "7 min", false, TestCategory.SpeedGps);
             case BoatTest.SpeedVariants: return Suite("Speed variants", "Speed legs with one thing changed at a time", "12 min", false, TestCategory.SpeedVariants);
             case BoatTest.BothBuoyancyModes: return Suite("Both buoyancy modes", "Hydrostatics with columns and with plane", "2.5 min", false, TestCategory.BuoyancyModes);
             case BoatTest.YachtSpeed:

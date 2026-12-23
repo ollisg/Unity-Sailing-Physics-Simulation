@@ -12,6 +12,7 @@ patch audit there. Model changes: [`../CHANGELOG.md`](../CHANGELOG.md).
 | | Problem | Size | Reference |
 | --- | --- | --- | --- |
 | **5** | **Too fast upwind and into a tack** (before 2026-12-23: too slow out of it) | +3 to +8 % upwind, +14 % entry | Day (a calculation), GPS |
+| **27** | **Too slow downwind** | −31 % at 7.8 kn; downwind / upwind 21 to 23 % low | GPS of ILCA 7 fleets, two weather stations |
 | 26 | Filmed gybe round a mark: too slow in, too fast out | −23 % on the run, +34 % after it | Video, London 2012 |
 | 2 | Beam reach: too slow in 9 kn, too fast in 12 kn | −9 %, +13 % | On-water speeds |
 | 3 | Strong wind reaches at 105 to 120° too fast | up to +10 % | Race fleets |
@@ -58,6 +59,11 @@ The hull's drag above 9 kn is an extrapolation (speed squared): the tank stops a
 
 **8. Yaw moment of the heeled hull.** Held boat, no leeway: 24, 46 and 70 N·m at 10, 20 and 30° of heel, where Day has 0; at 20° heel and 4° leeway 81 against 26. That is 1.3 to 1.5° of rudder. The weather helm before a tack is 3.3° against
 3.3 ± 2.2 measured, so within its margin. Not the Munk moment (tested). *Next:* split the moment into friction, wave and buoyancy parts in the held-boat test.
+
+**27. Too slow downwind.** 42 races of ILCA 7 fleets (`SpeedTest.gps`, [results-log.md](results-log.md), 2026-12-23): 3.57 kn against 5.19 ± 0.95 in 7.8 kn of measured wind; downwind / upwind speed 0.84 against 1.10 ± 0.05 and 1.00 against 1.26 ± 0.07, without any wind reading.
+Upwind in the same races agrees (4.46 against 4.44). Problem 26 shows the same on another day (−23 %). Day's flat-water calculation lies about halfway between the sim and the fleets (ratios 0.84, 0.97 and 1.10), so there are two parts: (a) 40 to 50 %, the sim against Day, slower on the run (3 to 6 %) and faster
+upwind (problem 5); (b) the rest, which Day lacks too. Not known for (b): how much is waves and the sailor's movement, which the sim has not, and how much is the sail's pull or the hull's drag on a run. *Next:* the sim in the waves of 8 to 12 kn on a run (`-speedopt waves`); the sail force at 150 to 200° of apparent wind against a measurement, by the lee included; the drag with windward heel. *Settled when* the ratio is within its margins with a cause
+that has its own evidence.
 
 **26. Filmed gybe round the leeward mark** (`GybeVideoTest`, one boat, one rounding, 16 kn assumed; [results-log.md](results-log.md), 2026-12-23). With the video's heading, sheet and crossing copied:
 - *Too slow in:* 3.25 m/s on the run against 4.20 ± 0.35. Day's flat-water calculation explains about 6 % (15 kn, 179°); the rest is not explained. Not the short waves in the sim (none or moved: 0.01 m/s). Possible, not tested: riding longer waves, a gust, more wind than 16 kn.

@@ -6,7 +6,7 @@ using System.Text;
 using UnityEngine;
 using static SimFormat;
 
-public enum TestCategory { All = 0, Hydrostatics = 1, SailAerodynamics = 2, BuoyancyModes = 3, Hydrodynamics = 4, Speed = 5, Tack = 6, SpeedVariants = 7, TackPaper = 8, TackVideo = 9, GybeVideo = 10 }
+public enum TestCategory { All = 0, Hydrostatics = 1, SailAerodynamics = 2, BuoyancyModes = 3, Hydrodynamics = 4, Speed = 5, Tack = 6, SpeedVariants = 7, TackPaper = 8, TackVideo = 9, GybeVideo = 10, SpeedGps = 11 }
 
 /// <summary>
 /// One runner for all boat tests (Tools > Boat > Tests). Every category runs in an environment that the runner
@@ -64,7 +64,7 @@ public class BoatTestSuite : MonoBehaviour
     static void Bootstrap()
     {
         int req = PlayerPrefs.GetInt(RequestKey, 0);
-        string flag = System.IO.Path.Combine(ProjectPaths.Results, "run_suite.flag");   // drop a file with 1 (all), 2 (hydrostatics), 3 (aerodynamics) 4 (hydrostatics in both buoyancy modes, columns vs plane) 5 (hydrodynamics), 6 (speed), 7 (tack), 8 (speed variants) 9 (tack comparison with a study) 10 (the filmed tack, London 2012) or 11 (the filmed leeward mark rounding, same race) to run on the next Play
+        string flag = System.IO.Path.Combine(ProjectPaths.Results, "run_suite.flag");   // drop a file with 1 (all), 2 (hydrostatics), 3 (aerodynamics) 4 (hydrostatics in both buoyancy modes, columns vs plane) 5 (hydrodynamics), 6 (speed), 7 (tack), 8 (speed variants) 9 (tack comparison with a study) 10 (the filmed tack, London 2012) 11 (the filmed leeward mark rounding, same race) or 12 (speeds against GPS of ILCA 7 fleets) to run on the next Play
         if (req <= 0 && File.Exists(flag)) { int.TryParse(File.ReadAllText(flag).Trim(), out req); File.Delete(flag); }
         if (req <= 0) return;
         PlayerPrefs.DeleteKey(RequestKey); PlayerPrefs.Save();
@@ -134,6 +134,7 @@ public class BoatTestSuite : MonoBehaviour
             if (which == TestCategory.TackPaper) yield return TackRuns(true, false);
             if (which == TestCategory.TackVideo) yield return TackRuns(false, true);
             if (which == TestCategory.GybeVideo) yield return GybeRun();
+            if (which == TestCategory.SpeedGps) yield return SpeedRuns(false, true);
         }
         finally
         {
@@ -251,16 +252,16 @@ public class BoatTestSuite : MonoBehaviour
         _cur.book.Merge(_hydro.Book); _cur.extra = "(towing, decay and head-sea speed checks)";
     }
 
-    IEnumerator SpeedRuns(bool variants)
+    IEnumerator SpeedRuns(bool variants, bool gps = false)
     {
         var env = new Env { name = "Speed", calmWind = false, windage = true,
             text = "sea flat (0 m waves), hull on flat water, boat free, automatic sailor, wind set by each leg, wind drag on hull, mast and sailor" };
         yield return EnterEnvironment(env);
         _stage = env.name;
-        _speed.variants = variants;
+        _speed.variants = variants; _speed.gps = gps;
         yield return StartCoroutine(_speed.Run());
         _cur.book.Merge(_speed.Book);
-        _cur.extra = _speed.Summary + (variants ? "" : " (sim / Day 2017)");
+        _cur.extra = _speed.Summary + (variants || gps ? "" : " (sim / Day 2017)");
         LeaveEnvironment(env);
     }
 

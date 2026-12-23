@@ -69,6 +69,82 @@ public class SpeedTest : MonoBehaviour
     /// <summary>Set before Run: sail the variants (ungraded) instead of the graded legs.</summary>
     [System.NonSerialized] public bool variants;
 
+    /// <summary>Set before Run: the GPS comparison (Miami World Cups, ungraded) instead of the graded legs.</summary>
+    [System.NonSerialized] public bool gps;
+
+    // The GPS comparison (2026-12-23): ILCA 7 fleets on Biscayne Bay, 42 races. The sim sails upwind and downwind at the fleets' median courses in a row of winds, which gives one
+    // curve each. Then (a) the legs whose wind two weather stations measured are compared at that wind, and (b) downwind speed / upwind speed at the same mean of the two, which needs no
+    // wind reading. The legs, courses, margins and rules were fixed before the first run; after it the fourth number was changed from the ratio at 7 to 8 kn, which the sim does not reach, to the
+    // one at 5 to 6 kn, which had been shown from the start. Flat water, no pumping or surfing: the fleets have both.
+    const float GpsUp = 44f, GpsDown = 168f;                          // median course to the wind before a tack and before a gybe
+    static readonly float[] GpsWinds = { 6f, 8f, 10f, 12f, 15f, 18f, 21f };   // 24 was tried 2026-12-23: downwind the sim lost control (sailed 132° instead of 168°, 28° of heel)
+    static Leg[] GpsLegs()
+    {
+        var l = new List<Leg>();
+        foreach (float w in GpsWinds) { l.Add(new Leg { wind = w, twa = GpsUp, newWind = true }); l.Add(new Leg { wind = w, twa = GpsDown, newWind = true }); }
+        return l.ToArray();
+    }
+    // margins (95 %, by judgement): the wind ± 15 % through the sim-independent slope of Day's curves, and twice the standard error of the races' means; the ratios' the latter alone
+    const float GpsUpMargin = 0.5f, GpsDownMargin = 0.95f, GpsLightMargin = 0.05f, GpsMiddleMargin = 0.07f;
+
+    static List<string[]> Rows(string file)
+    {
+        var rows = new List<string[]>(); string path = Path.Combine(ProjectPaths.Reference, file); if (!File.Exists(path)) return rows;
+        foreach (var line in File.ReadAllLines(path)) if (line.Length > 0 && line[0] != '#') rows.Add(line.Split(','));
+        if (rows.Count > 0) rows.RemoveAt(0);
+        return rows;
+    }
+
+    static float At(List<Vector2> curve, float x)                      // straight lines between the points, NaN outside
+    {
+        for (int i = 1; i < curve.Count; i++) if (x >= curve[i - 1].x && x <= curve[i].x) return Mathf.Lerp(curve[i - 1].y, curve[i].y, (x - curve[i - 1].x) / (curve[i].x - curve[i - 1].x));
+        return float.NaN;
+    }
+
+    void CompareGps(Dictionary<(int wind, int twa), float> speeds, bool steady)
+    {
+        var up = new List<Vector2>(); var down = new List<Vector2>(); var ratio = new List<Vector2>(); var windOf = new List<Vector2>();
+        foreach (float w in GpsWinds)
+        {
+            float u = speeds[((int)w, (int)GpsUp)], d = speeds[((int)w, (int)GpsDown)];
+            up.Add(new Vector2(w, u)); down.Add(new Vector2(w, d)); ratio.Add(new Vector2(0.5f * (u + d), d / u)); windOf.Add(new Vector2(0.5f * (u + d), w));
+        }
+        var csv = new StringBuilder("measure,sim,measured,margin,unit,accuracy_pct,within\n"); int inside = 0, n = 0;
+        void Row(string name, float sim, float real, float margin, string unit, string note)
+        {
+            float accuracy = float.IsNaN(sim) ? float.NaN : 100f * Mathf.Max(0f, 1f - Mathf.Abs(sim - real) / real); bool ok = Mathf.Abs(sim - real) <= margin; n++; if (ok) inside++;
+            Line($"      {name,-52} sim {F(sim),5} {unit,-2}  measured {real:F2} ± {margin:F2}   accuracy {F(accuracy, "F0"),3} %   {(ok ? "within" : float.IsNaN(sim) ? "NOT REACHED" : "OUTSIDE")}   {note}");
+            csv.AppendLine(string.Join(",", name.Replace(",", ""), F(sim, "F3"), F(real, "F3"), F(margin, "F3"), unit, F(accuracy, "F1"), ok ? "1" : "0"));
+        }
+        Line(""); Line("SUMMARY  (accuracy = 100 % less the error as a share of the measured value)");
+        Line("   The wind measured by two weather stations (20 legs):");
+        foreach (bool upwind in new[] { true, false })
+        {
+            float sim = 0f, real = 0f, wind = 0f; int c = 0;
+            foreach (var p in Rows("miami_ilca7_measured_wind_legs.csv"))
+                if (p[2] == (upwind ? "U" : "D")) { float w = float.Parse(p[5], Inv); sim += At(upwind ? up : down, w); real += float.Parse(p[4], Inv); wind += w; c++; }
+            Row($"{(upwind ? "upwind" : "downwind")} speed, mean wind {wind / c:F1} kn at the sail", sim / c, real / c, upwind ? GpsUpMargin : GpsDownMargin, "kn", $"{c} legs");
+        }
+        Line("   Without any wind reading: downwind / upwind speed at the same mean of the two:");
+        var pairs = Rows("miami_ilca7_up_down_pairs.csv");
+        foreach (var b in new[] { new Vector2(3.5f, 4.5f), new Vector2(4.5f, 5f), new Vector2(5f, 6f), new Vector2(7f, 8f) })
+        {
+            float mean = 0f, q = 0f; int c = 0; var races = new HashSet<string>();
+            foreach (var p in pairs)
+            {
+                float u = float.Parse(p[1], Inv), d = float.Parse(p[2], Inv), m = 0.5f * (u + d); if (m < b.x || m >= b.y) continue;
+                mean += m; q += d / u; c++; races.Add(p[0]);
+            }
+            mean /= c; q /= c; float sim = At(ratio, mean), wind = At(windOf, mean); string name = $"ratio where the mean speed is {mean:F1} kn", note = $"{c} legs of {races.Count} races; the sim is there in {F(wind, "F0")} kn of wind";
+            if (b.x == 4.5f || b.x == 5f) Row(name, sim, q, b.x == 5f ? GpsMiddleMargin : GpsLightMargin, "", note);
+            else if (float.IsNaN(sim)) Line($"      {name,-52} measured {q:F2}, {c} legs of {races.Count} races; the sim does not get there: its last point is {F(ratio[ratio.Count - 1].y)} at {F(ratio[ratio.Count - 1].x, "F1")} kn, in {GpsWinds[GpsWinds.Length - 1]:F0} kn of wind");
+            else Line($"      {name,-52} sim {F(sim),5}     measured {q:F2}   (shown only)   {note}");
+        }
+        Line(""); Line($"   every leg held its course steadily: {(steady ? "yes" : "NO, see the table")}");
+        Line($"RESULT  {inside}/{n} within the margins (a comparison, not graded)"); Summary = $"{inside}/{n} within the margins of the GPS data";
+        File.WriteAllText(Path.Combine(_dir, "speed_gps_summary.csv"), csv.ToString());
+    }
+
     class Variant
     {
         public string name = "the model as it is";
@@ -296,7 +372,7 @@ public class SpeedTest : MonoBehaviour
         _sea = optWaves ? FindAnyObjectByType<GerstnerWaveController>() : null;
         if (optWaves && _sea != null) { _hull.flatWater = false; _sea.forceFlatSea = false; }
         if (speedOpt.Contains(",tank,")) _hull.hullModel = HullModel.Tank;
-        var legs = speedOpt.Contains(",strong,") ? StrongLegs : Legs;
+        var legs = gps ? GpsLegs() : speedOpt.Contains(",strong,") ? StrongLegs : Legs;
         // diagnostic (2026-12-23): crossflow, evenwind = the wind drag's two switches (Windage), put back at the end
         bool airCross = _windage != null && _windage.hullCrossFlow, airSlow = _windage != null && _windage.windSlowsNearWater;
         if (_windage != null) { _windage.hullCrossFlow |= speedOpt.Contains(",crossflow,"); _windage.windSlowsNearWater &= !speedOpt.Contains(",evenwind,"); }
@@ -336,7 +412,7 @@ public class SpeedTest : MonoBehaviour
         var alt = new StringBuilder();
         alt.AppendLine("SPEED VARIANTS  " + System.DateTime.Now.ToString("yyyy-MM-dd HH:mm") + "   (diagnostic, nothing is graded)");
         alt.AppendLine($"   flat water, all-up mass {_rb.mass:F0} kg; the speed test's automatic sailor, with one thing changed at a time");
-        Line("SPEED TEST  " + System.DateTime.Now.ToString("yyyy-MM-dd HH:mm") + (speedOpt.Length > 2 ? $"   DIAGNOSTIC -speedopt {speedOpt.Trim(',')}: hull {_hull.hullModel}, {(_sea != null ? "in waves" : "flat water")}, plate force {_rig.wing.plateForce:F3}" : ""));
+        Line((gps ? "GPS SPEED COMPARISON with ILCA 7 fleets, Miami 2017 to 2019  " : "SPEED TEST  ") + System.DateTime.Now.ToString("yyyy-MM-dd HH:mm") + (speedOpt.Length > 2 ? $"   DIAGNOSTIC -speedopt {speedOpt.Trim(',')}: hull {_hull.hullModel}, {(_sea != null ? "in waves" : "flat water")}, plate force {_rig.wing.plateForce:F3}" : ""));
         Line($"   flat water, all-up mass {_rb.mass:F0} kg, wind drag on hull, mast and sailor {(_windage != null && _windage.apply ? "on" : "off")}, wind {(_windage != null && _windage.windSlowsNearWater ? "slower near the water on them" : "the same at every height")}, " +
              $"sail force from {(_rig.wing.useWingModel ? "the wing model" : "the cloth (earlier model)")}");
         Line($"   automatic sailor: holds the course over the ground, hikes, sheets for most drive; to hold {heelLimit:F0}° of heel flattens, twists, then eases the sheet; " +
@@ -354,6 +430,7 @@ public class SpeedTest : MonoBehaviour
         Vector3 from = Vector3.forward;
         var sailor = new AutoSailor();
         var asItIs = new Dictionary<int, float>();
+        var legSpeed = new Dictionary<(int wind, int twa), float>(); bool allSteady = true;
         var legVmg = new Dictionary<(int wind, int twa), float>();    // made-good speed of each leg, for the race comparison
         float windNow = float.NaN;
         foreach (var variant in variants ? Variants : new[] { new Variant() })
@@ -498,7 +575,8 @@ public class SpeedTest : MonoBehaviour
             }
 
             string id = $"{leg.wind:F0} kn, {leg.twa:F0}°";
-            legVmg[((int)leg.wind, (int)leg.twa)] = vmg.Mean;
+            legVmg[((int)leg.wind, (int)leg.twa)] = vmg.Mean; legSpeed[((int)leg.wind, (int)leg.twa)] = speed.Mean;
+            if (!(Mathf.Abs(sailed.Mean - leg.twa) < 6f && sailed.Sd < 2f && heelS.max < 45f && speed.n > 0)) allSteady = false;
             // Binns et al. 2002, measured on the water with waves (docs/evidence-ledger.md): graded at the 5 % rule upwind and at 90°.
             // Not from 120° on (ungraded 2026-12-18): Binns's runs were in surfing conditions, and a steady flat-water boat cannot
             // make his 120° point (drive coefficient about 1.5 needed, the ORC tables give 1.1 to 1.26; results-log.md).
@@ -527,6 +605,16 @@ public class SpeedTest : MonoBehaviour
         _rig.wing.bentRakeDeg = oldRake;
         _sailor.foreAft = oldFore;
         _weather.gustLevel = 0f; _weather.shiftDegrees = oldShift; averageTime = oldAverage;
+        if (gps)
+        {
+            CompareGps(legSpeed, allSteady);
+            _foils.rudderAngle = oldRudder; _rig.sheetMaxAngle = oldSheet; _sailor.hike = oldHike; _foils.boardUp = oldBoard; _rig.wing.flat = oldFlat; _rig.wing.twist = oldTwist;
+            _weather.SetWind(0f, _weather.windDirection); _rb.linearVelocity = Vector3.zero; _rb.angularVelocity = Vector3.zero;
+            Passed = Total = 0; Book.Clear();
+            File.WriteAllText(Path.Combine(_dir, "speed_gps_report.txt"), _rep.ToString()); File.WriteAllText(Path.Combine(_dir, "speed_gps.csv"), table.ToString());
+            Debug.Log(_rep.ToString()); Stage = "";
+            yield break;
+        }
         if (!variants) AddRaceChecks(checks, legVmg);
         if (variants)
         {

@@ -19,6 +19,8 @@ public enum BoatTest
     TackVideo = 9,
     /// <summary>One filmed leeward mark rounding with its gybe, same race, two camera angles (GybeVideoTest).</summary>
     GybeVideo = 10,
+    /// <summary>Upwind and downwind speeds against GPS of ILCA 7 fleets, with the wind of two weather stations (SpeedTest.gps).</summary>
+    SpeedGps = 11,
     /// <summary>Tows the boat's prefab at its size, upright; the water reads the Sysser 1 OBJ scaled to the prefab's length.</summary>
     DelftTowFullSize = 100,
     /// <summary>Tows the 1.6 m tank model, built from the OBJ file, whatever the boat's prefab.</summary>
