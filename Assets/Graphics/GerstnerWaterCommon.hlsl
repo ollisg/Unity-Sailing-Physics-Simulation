@@ -65,6 +65,7 @@ TEXTURE2D(_FoamMap);
 SAMPLER(sampler_FoamMap);
 TEXTURE2D(_WakeMap);   // R = fresh foam, G = old foam, B = smooth wake water, A = small waves (WakeFoamMap)
 SAMPLER(sampler_WakeMap);
+TEXTURE2D(_WakeFlow);  // water speed of the wake's whirls, X and Z (m/s)
 TEXTURE2D(_FoamLace);  // the web old foam breaks into
 SAMPLER(sampler_FoamLace);
 TEXTURE2D(_HullWaveMap);
@@ -481,11 +482,13 @@ float WakeFoam(float3 wake, float2 xz, float fn, float2 dxz, float2 dyz)
 {
     // bend the web a little so its cells never look regular
     float2 p = xz + (float2(ValueNoise(xz * 1.7), ValueNoise(xz * 1.7 + 7.1)) - 0.5) * 0.4;
+    // and wind it round the wake's whirls: the pattern is read from where the water there was a moment ago
+    p -= SAMPLE_TEXTURE2D_LOD(_WakeFlow, sampler_seabed_linear_clamp, (xz - _WakeMapParams.xy) * _WakeMapParams.z, 0).xy * 1.4;
     float web = max(SAMPLE_TEXTURE2D_GRAD(_FoamLace, sampler_FoamLace, p * 0.42 + _WaveTime * 0.003, dxz * 0.42, dyz * 0.42).r,
                     SAMPLE_TEXTURE2D_GRAD(_FoamLace, sampler_FoamLace, p * 1.15 - _WaveTime * 0.004, dxz * 1.15, dyz * 1.15).r * 0.85);
     // fresh foam: a thick froth with holes in it, thickest where the web's threads run
     float froth = fn * 0.65 + (1.0 - web) * 0.45;
-    float dense = smoothstep(froth, froth + 0.3, wake.x * 1.05) * 0.92;
+    float dense = smoothstep(froth, froth + 0.3, wake.x * 0.92) * 0.92;
     web = smoothstep(1.0 - wake.y * 0.75, 1.2 - wake.y * 0.75, web);       // the threads thin as the foam ages
     web = lerp(web, wake.y * 0.35, saturate((length(abs(dxz) + abs(dyz)) - 0.05) * 5.0));   // too fine to see: its average
     float patches = lerp(0.3, 1.0, smoothstep(0.3, 0.65, ValueNoise(xz * 0.9 + 3.1)));
@@ -587,7 +590,7 @@ half4 ShadeWater(Varyings IN)
     // Both are exactly 0 without fresh or old foam (WakeFoam's two terms scale with wake.x and wake.y) or without small waves (wake.a),
     // so the open sea and the empty part of the map skip them.
     if (wake.x + wake.y > 0.0) foam = max(foam, WakeFoam(wake.rgb, IN.positionWS.xz, fn, dxz, dyz));
-    if (wake.a > 0.0) foam = max(foam, smoothstep(0.4, 0.85, wake.a * (0.4 + 1.2 * ValueNoise(IN.positionWS.xz * 6.0))) * 0.7);  // flecks on the crests
+    if (wake.a > 0.0) foam = max(foam, smoothstep(0.4, 0.85, wake.a * (0.4 + 1.2 * ValueNoise(IN.positionWS.xz * 6.0))) * 0.35);  // flecks on the crests
     float3 light = mainLight.color * (ndl * 0.6 + 0.4) + ambient;
     col = lerp(col, _ShallowColor.rgb * light, aerated * (1.0 - wake.z));
     // thin foam lets the water's colour show between its bubbles, thick foam is white

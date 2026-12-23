@@ -15,6 +15,9 @@ using UnityEngine;
 ///  - Contact foam: a thin line of foam at every point of the waterline where the hull touches the water, also at rest
 ///    and in waves. It is thicker the faster the water runs past that point (the hull's velocity there against the
 ///    water's, as in HullSpray) and where a wave climbs the side. It is laid weakly, so it fades in about a second.
+/// Since 2026-12-23 the wake's two edges also shed whirls (WakeEddies) that roll the foam up, and the edge that lies deeper in the
+/// water, the leeward one of a heeled boat, leaves the most foam.
+///
 ///  - Water displaced by the hull: the shape the water shader gives the sea around the hull (IHullShape): a heap at the
 ///    bow, troughs along the sides, and the sea's waves calmed to the hull's own water plane near and behind it.
 /// </summary>
@@ -29,16 +32,19 @@ public class HullWake : MonoBehaviour, GerstnerWaveController.IFoamEmitter, Gers
     [Tooltip("How much of the white water trails from the stern and the hull's widest part: the edge lines, the foam " +
              "that drifts out from them and the specks in the middle (1 = as before 2026-12-17, picture only; chosen by eye " +
              "after the author found the foam too much). 0 = none. The small crests and the contact foam have their own settings.")]
-    [Min(0f)] public float wakeFoam = 0.55f;
+    [Min(0f)] public float wakeFoam = 0.75f;
     [Tooltip("Foam along every part of the hull that touches the water, also at rest (1 = as tuned). It fades in about " +
              "a second. 0 = none.")]
     [Min(0f)] public float contactFoam = 1f;
     [Tooltip("Contact foam: strength laid per second at the busiest point (chosen).")]
-    [Min(0f)] public float contactGain = 0.65f;
+    [Min(0f)] public float contactGain = 1.4f;
     [Tooltip("Contact foam: half-width of the band on a dinghy (m, chosen).")]
     [Min(0.01f)] public float contactWidth = 0.10f;
     [Tooltip("Contact foam: how far out from the waterline the band sits, in band half-widths (chosen).")]
     [Min(0f)] public float contactOut = 0.8f;
+    [Tooltip("Whirls at the edges of the wake that roll the foam up (1 = as tuned, chosen by eye from film). 0 = none: the foam " +
+             "lines lie still, as before 2026-12-23.")]
+    [Min(0f)] public float eddies = 1f;
     [Tooltip("How much the hull shapes the water around it: the bow heap, side troughs and the calmed sea (1 = as tuned, picture " +
              "only). 0 = none.")]
     [Min(0f)] public float displacement = 1f;
@@ -57,13 +63,14 @@ public class HullWake : MonoBehaviour, GerstnerWaveController.IFoamEmitter, Gers
     readonly List<GerstnerWaveController.FoamStamp> _marks = new List<GerstnerWaveController.FoamStamp>(8);
     readonly List<Crest> _crests = new List<Crest>(MaxCrests);
     readonly List<Drift> _drifts = new List<Drift>(MaxDrifts);
+    readonly WakeEddies _whirls = new WakeEddies();
+    HullWaterline _line;
     int _shed;
+    float _nextLeft, _nextRight;       // travel at which each edge sheds its next whirl
     float _edgeX, _edgeHalf, _wideX, _wideHalf, _scale, _run, _travel;
     int _spawned;
     bool _ready;
-    // the waterline's stations (hull-local): along the hull, half-breadth, slope of the half-breadth, lowest point
-    float[] _cx, _ch, _cs, _ck;
-    float _midX, _halfLen, _spacing;
+    float _midX, _halfLen;
     /// <summary>Diagnostics: contact stamps laid last frame, how many waterline points were skipped as dry, the last rise.</summary>
     public int contactStamps, contactDry;
     public float lastRise;
@@ -88,15 +95,9 @@ public class HullWake : MonoBehaviour, GerstnerWaveController.IFoamEmitter, Gers
         }
         cut.WaterlineStation(n / 8, out _edgeX, out float sternHalf, out _);
         _edgeHalf = Mathf.Max(sternHalf, 0.7f * _wideHalf);    // the sheet leaves a narrow stern wider than the stern is
-        _cx = new float[n]; _ch = new float[n]; _cs = new float[n]; _ck = new float[n];
-        for (int i = 0; i < n; i++)
-        {
-            cut.WaterlineStation(i, out _cx[i], out _ch[i], out _cs[i]);
-            _ck[i] = cut.Keel(i);
-        }
         _midX = 0.5f * (first + last);
         _halfLen = 0.5f * (last - first);
-        _spacing = Mathf.Abs(_cx[1] - _cx[0]);
+        _line = _hull.Waterline;
         _ready = true;
     }
 
@@ -104,13 +105,15 @@ public class HullWake : MonoBehaviour, GerstnerWaveController.IFoamEmitter, Gers
     {
         GerstnerWaveController.FoamEmitters.Add(this);
         GerstnerWaveController.HullShapes.Add(this);
+        WakeEddies.All.Add(_whirls);
     }
 
     void OnDisable()
     {
         GerstnerWaveController.FoamEmitters.Remove(this);
         GerstnerWaveController.HullShapes.Remove(this);
-        _marks.Clear(); _crests.Clear(); _drifts.Clear();
+        WakeEddies.All.Remove(_whirls);
+        _marks.Clear(); _crests.Clear(); _drifts.Clear(); _whirls.Clear();
     }
 
     /// <summary>The hull's shape in the water, for the water shader (see GerstnerWaveController.HullShape).</summary>
@@ -141,51 +144,42 @@ public class HullWake : MonoBehaviour, GerstnerWaveController.IFoamEmitter, Gers
     void CollectContact(List<GerstnerWaveController.FoamStamp> dst)
     {
         contactStamps = contactDry = 0;
-        if (!_ready) return;                              // the waves can ask between OnEnable and Start, before _hull is set
+        if (!_ready || _line == null) return;             // the waves can ask between OnEnable and Start, before _hull is set
         float amount = _hull.foamAmount * contactFoam;
         if (amount <= 0f || _rb.isKinematic) return;
-        Vector3 fwdL = _hull.LocalForward, sideL = _hull.LocalSide, upL = _hull.LocalUp;
-        float level = _hull.WakeSource.Waterline;
-        Vector3 ahead3 = transform.TransformDirection(fwdL);
+        Vector3 ahead3 = transform.TransformDirection(_hull.LocalForward);
         Vector2 ahead = new Vector2(ahead3.x, ahead3.z);
         if (ahead.sqrMagnitude < 1e-6f) return;
         ahead.Normalize();
-        for (int i = 0; i <= _cx.Length; i++)
+        _line.Refresh(_waves);
+        const int N = HullWaterline.Stations;
+        for (int k = 0; k <= 2 * N; k++)
         {
-            bool tip = i == _cx.Length;                       // the stem, after the last station
-            int j = tip ? i - 1 : i;
-            float half = tip ? 0f : _ch[j];
-            if (!tip && half < 0.02f) continue;
-            for (int s = -1; s <= 1; s += 2)
+            bool tip = k == 2 * N;                                      // the stem, ahead of the foremost station
+            ref HullWaterline.Point p = ref _line.points[tip ? k - 1 : k];
+            lastRise = p.height - p.at.y;
+            if (!p.touching) { contactDry++; continue; }
+            Vector3 n = tip ? ahead3 : p.normal;
+            n.y = 0f;
+            n = n.sqrMagnitude < 1e-6f ? ahead3 : n.normalized;
+            Vector3 rel = p.hull - p.water;
+            float flow = new Vector2(rel.x, rel.z).magnitude;
+            float strong = 0.7f + 0.5f * Mathf.Min(flow / 2.5f, 1.6f) + 0.45f * Mathf.Clamp(p.sweep, 0f, 2f)
+                      + 0.3f * Mathf.Min(Mathf.Abs(rel.y), 1.5f) + (p.buried ? 1.5f * Mathf.Clamp(lastRise, 0f, 0.3f) : 0f);
+            // uneven along the hull and in time, as the small waves pass it
+            strong *= 0.55f + 0.9f * Mathf.PerlinNoise(_travel * 1.6f + 0.6f * (k / 2), 2.2f + 5f * (k & 1));
+            strong = Mathf.Min(strong, 2.4f) * amount;
+            // a dinghy flares out above its waterline, so the foam is laid a hand's width outside the line to show from above
+            float w = (contactWidth + 0.05f * strong) * _scale;
+            contactStamps++;
+            Vector3 at = tip ? p.at + ahead3 * (0.5f * _line.Spacing) : p.at;
+            dst.Add(new GerstnerWaveController.FoamStamp
             {
-                if (tip && s > 0) break;
-                float x = tip ? _cx[j] + 0.5f * _spacing : _cx[j];
-                float slope = tip ? 1f : _cs[j];
-                Vector3 p = transform.TransformPoint(fwdL * x + sideL * (s * half) + upL * level);
-                float h = _waves.SampleWater(p, out Vector3 waterV);
-                float rise = h - p.y;                                   // the water against the side, above the resting waterline
-                lastRise = rise;
-                if (rise < _ck[j]) { contactDry++; continue; }          // below the hull's lowest point here: not touching
-                Vector3 n = transform.TransformDirection((fwdL * (-slope) + sideL * s).normalized);
-                n.y = 0f;
-                n = tip || n.sqrMagnitude < 1e-6f ? new Vector3(ahead.x, 0f, ahead.y) : n.normalized;
-                Vector3 rel = _rb.GetPointVelocity(p) - waterV;
-                float flow = new Vector2(rel.x, rel.z).magnitude;
-                float closing = Mathf.Max(Vector3.Dot(rel, n), 0f);
-                float k = 0.7f + 0.5f * Mathf.Min(flow / 2.5f, 1.6f) + 0.45f * Mathf.Min(closing, 2f)
-                          + 0.3f * Mathf.Min(Mathf.Abs(rel.y), 1.5f) + 1.5f * Mathf.Clamp(rise, 0f, 0.3f);
-                k = Mathf.Min(k, 2.4f) * amount;
-                // a dinghy flares out above its waterline, so the foam is laid a hand's width outside the line to show from above
-                float w = (contactWidth + 0.05f * k) * _scale;
-                contactStamps++;
-                dst.Add(new GerstnerWaveController.FoamStamp
-                {
-                    at = new Vector2(p.x, p.z) + new Vector2(n.x, n.z) * (contactOut * w),
-                    along = tip ? new Vector2(-ahead.y, ahead.x) : ahead,
-                    length = tip ? Mathf.Max(_ch[j], 0.1f) : 0.65f * _spacing, width = w,
-                    fresh = contactGain * k, old = Mathf.Max(k - 1.4f, 0f) * 0.1f
-                });
-            }
+                at = new Vector2(at.x, at.z) + new Vector2(n.x, n.z) * (contactOut * w),
+                along = tip ? new Vector2(-ahead.y, ahead.x) : ahead,
+                length = tip ? 0.1f : 0.65f * _line.Spacing, width = w,
+                fresh = contactGain * strong, old = Mathf.Max(strong - 1.4f, 0f) * 0.1f
+            });
         }
     }
 
@@ -199,8 +193,8 @@ public class HullWake : MonoBehaviour, GerstnerWaveController.IFoamEmitter, Gers
             dst.Add(new GerstnerWaveController.FoamStamp
             {
                 at = d.at, along = new Vector2(-d.way.y, d.way.x),
-                length = 0.24f * _scale, width = (0.14f + 0.04f * d.age) * _scale,
-                fresh = 2f * left, old = 1.5f * left
+                length = (0.15f + 0.05f * d.age) * _scale, width = (0.13f + 0.05f * d.age) * _scale,
+                fresh = 2f * left, old = 1.2f * left
             });
         }
         foreach (var c in _crests)
@@ -210,13 +204,15 @@ public class HullWake : MonoBehaviour, GerstnerWaveController.IFoamEmitter, Gers
             {
                 at = c.at, along = new Vector2(-c.way.y, c.way.x),   // a crest lies across the way it travels
                 length = (0.3f + 0.22f * c.age) * _scale, width = (0.24f + 0.06f * c.age) * _scale,
-                fresh = c.age < 0.8f ? 1.6f * amp * _run : 0f, old = 0.8f * amp * _run,
+                fresh = c.age < 0.8f ? 1.2f * amp * _run : 0f, old = 0.3f * amp * _run,
                 ripple = amp
             });
         }
     }
 
-    void FixedUpdate()
+    void FixedUpdate() { using (PerfMarkers.WakeFixed.Auto()) VisualStep(); }
+
+    void VisualStep()
     {
         _marks.Clear();
         if (!_ready) return;
@@ -235,6 +231,7 @@ public class HullWake : MonoBehaviour, GerstnerWaveController.IFoamEmitter, Gers
             d.at += d.way * (d.speed * Mathf.Exp(-d.age / 2.5f) * dt);   // out fast at first, then coming to rest
             if (d.age >= DriftLife) _drifts.RemoveAt(i); else _drifts[i] = d;
         }
+        _whirls.Step(dt);
         float amount = _hull.foamAmount;
         if (_rb.isKinematic || amount <= 0f) return;
         float foam = amount * wakeFoam;                 // the edge lines, drifts and specks; the crests keep 'amount'
@@ -274,17 +271,21 @@ public class HullWake : MonoBehaviour, GerstnerWaveController.IFoamEmitter, Gers
 
         for (int s = -1; s <= 1; s += 2)
         {
-            float wander = (Mathf.PerlinNoise(_travel * 0.8f, s * 5.1f + 9f) - 0.5f) * 0.55f * _scale;
-            float clump = Mathf.Max(2.6f * Mathf.PerlinNoise(_travel * 1.7f, s * 2.3f + 4f) - 0.8f, 0f);   // patches, never a ruled line
+            float wander = ((Mathf.PerlinNoise(_travel * 0.8f, s * 5.1f + 9f) - 0.5f) * 0.55f + (Mathf.PerlinNoise(_travel * 3.1f, s * 3.7f + 21f) - 0.5f) * 0.4f) * _scale;
+            float clump = Mathf.Max(2.0f * Mathf.PerlinNoise(_travel * 1.7f, s * 2.3f + 4f) + 1.8f * Mathf.PerlinNoise(_travel * 4.3f, s * 6.1f + 14f) - 1.3f, 0f);   // patches, never a ruled line
             Vector3 edge = Local(_edgeX, s * _edgeHalf), wide = Local(_wideX, s * _wideHalf);
-            if (_run > 0f && Wet(edge))
+            // the edge that lies deeper drags more water: to leeward when the boat heels
+            float deep = _waves.SampleWater(edge, out _) - edge.y;
+            float share = Mathf.Clamp(0.75f + 3.5f * deep / _scale, 0f, 1.7f);
+            clump *= share;
+            if (_run > 0f && deep > -0.15f * _scale)
             {
-                float len = 0.35f * _scale;
+                float len = 0.22f * _scale;
                 _marks.Add(new GerstnerWaveController.FoamStamp
                 {
                     at = new Vector2(edge.x, edge.z) + right * (s * (wander + 0.1f * _scale)), along = ahead,
-                    length = len, width = (0.22f + 0.1f * _run) * _scale,
-                    fresh = Rate(1.8f * foam * _run * clump, len), old = Rate(1.2f * foam * _run * clump, len)
+                    length = len, width = (0.14f + 0.1f * _run + 0.08f * Mathf.Min(clump, 2f)) * _scale,
+                    fresh = Rate(2.2f * foam * _run * clump, len), old = Rate(2.4f * foam * _run * clump, len)
                 });
             }
             if (_run > 0f && Wet(wide))
@@ -296,6 +297,17 @@ public class HullWake : MonoBehaviour, GerstnerWaveController.IFoamEmitter, Gers
                     length = len, width = 0.24f * _scale,
                     fresh = Rate(1.0f * foam * _run * clump, len), old = Rate(0.6f * foam * _run * clump, len)
                 });
+            }
+
+            // the edge rolls up: a whirl every hand to arm's length of travel, turning so that the water inside runs after the boat
+            ref float next = ref (s < 0 ? ref _nextLeft : ref _nextRight);
+            if (eddies > 0f && share > 0.1f && u > 0.4f && _travel >= next)
+            {
+                float power = Mathf.PerlinNoise(_travel * 5.3f, s * 1.7f + 33f), size = Mathf.PerlinNoise(_travel * 6.7f, s * 2.9f + 41f);
+                next = _travel + (size < 0.42f ? 0.3f : Mathf.Lerp(0.5f, 1.5f, power)) * _scale;     // small ones close together, big ones apart
+                float speed = eddies * Mathf.Min(0.17f * u, 0.75f) * Mathf.Lerp(0.4f, 1.7f, power) * Mathf.Min(share, 1.2f);
+                if (size < 0.36f) speed *= -0.7f;                       // now and then one turns the other way
+                _whirls.Add(new Vector2(edge.x, edge.z) + right * (s * (0.14f + 0.7f * (power - 0.5f)) * _scale), Mathf.Lerp(0.10f, 0.52f, size) * _scale, -speed * s);
             }
         }
 

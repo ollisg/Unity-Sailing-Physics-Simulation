@@ -5,6 +5,27 @@ description: Looks at the boat's water visuals (wake foam, crests, spray, splash
 
 # Check water visuals in Play
 
+## Towed pictures and numbers by themselves (worked 2026-12-23, the first choice)
+
+[references/TempWakeShots.cs](references/TempWakeShots.cs) tows the boat at set speeds and heels, saves five views of each and reports drops inside the hull, reach
+and height of the drops, frame and GPU time and the `Sailing.*` markers. It starts and stops Play by itself; only Unity in front is needed.
+
+1. Copy it to `Assets/Editor/` and refresh once (Assets > Refresh, or bring Unity to the front). Later edits: `touch Temp/wake_refresh.flag`.
+2. Write `Temp/wake_shots.flag`: line 1 the output folder (`Temp/shots_new`), then one case a line, `name wind_kn speed_ms heel_deg yaw_deg_s seconds [bow_up_deg]`.
+   Used: `up 12 2.5 12 0 12`, `upheel 14 2.6 28 0 10`, `run 12 3.8 0 0 10`, `reachtrim 17 5.5 8 0 10 2.5`, `planeheel 20 7.0 20 0 9 3`, `turn 12 2.8 6 45 12`.
+3. Wait for `report.txt` in that folder; pictures are `<case>_heli|top|lee|wind|stern.jpg`. Run the old code first for a comparison.
+4. Times: `touch Temp/wake_perf.flag` first (uncapped, no pictures, no drop count; 15 s cases). Delete it afterwards.
+5. `Temp/wake_play.flag` starts Play (with `11` in `TestResults/run_suite.flag`: the video gybe, stills in `Logs/gybe_video/`), `Temp/wake_stop.flag` stops it.
+6. Delete the script and its `.meta` from `Assets/Editor/`; put trial outputs in `TestResults/` back with git.
+
+- Unity behind another window runs at 10 fps and every time is wrong (frame 100.0 ms); bring it to the front.
+- The drop count tests every drop against every hull triangle and makes the picture stutter in the second half of a case; it is the probe, not the game.
+- The video gybe stays in Play after its report; stop it before editing `Assets/`.
+- It switches the start menu off for its own start and always on again.
+- Its turns are logged in `TestResults/hand_tacks.csv` and race tracks, as hand sailing would be.
+
+## By hand
+
 Headless runs draw nothing, so these are looked at in the Editor. Steps run 2026-12-16 and again 2026-12-17 (contact
 foam and hull displacement); the script in [references/TempWakeProbe.cs](references/TempWakeProbe.cs) is the one used on
 2026-12-17 (views 5 and 6, Tune, contact diagnostics; it compiled and its menu items ran).

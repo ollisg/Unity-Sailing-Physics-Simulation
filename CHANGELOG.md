@@ -2,6 +2,17 @@
 
 Modelling and benchmark changes, newest first. Repository housekeeping is listed at the end.
 
+## 2026-12-23 Spray, splashes and wake that follow the hull's speed and heel (picture only, no physics change)
+
+- **Spray and splashes start where the water meets the hull as it lies** (`HullWaterline`, new: the hull's sections walked at the pose of the moment, one water lookup shared by `HullSpray`, `HullSplash` and `HullWake`).
+  A sheet leaves up along the hull's own surface at 2 × the speed of the water's edge along it, c = v_n / sin(angle between hull and water) (Wagner's wedge). Range and height follow the boat's speed; heel turns the sheet low and far to leeward.
+  Dropped: the fixed 35° and the least sideways speed (`outwardShare`), which gave weak spray nearly the same throw at any speed.
+- **No water through the hull** (`SprayDrops`, new): one pair of particle systems for both, moved by a Burst job with air drag, wind and the hull as a wall. Drops inside the hull in tows: 1.0 to 4.1 % before, 0.0 to 0.1 % after. A particle is now a small cluster of drops, so there are about a third as many.
+- **The wake's foam rolls up** (`WakeEddies`, new; `HullWake.eddies`, 0 = off): the wake's edges shed whirls that carry the foam map and its pattern. Foam is laid in patches, more from the edge that lies deeper (to leeward when heeled). Low froth along the sides on a run (`HullSpray.sideFroth`).
+- Theory: the sheet's direction and speed. Chosen by eye against the London 2012 medal race film: whirl sizes and speeds, amounts, sizes, side froth.
+- Cost in the Editor, same tows: these scripts about 2.0 → 1.0 ms of main thread per frame at the 60 fps cap; uncapped frame 13.6 → 12.5 ms at 2.5 m/s and 14.7 → 13.5 ms at 7.5 m/s, GPU 0.3 to 0.6 ms less (`docs/performance.md`).
+- Check: the video gybe (flag 11) gives the same report as before the change. Not repeated: the graded tests, a player build, the SMS.
+
 ## 2026-12-23 One GPS test with four courses (replaces the Miami test of the same day, no physics change)
 
 - **GPS test** (`SpeedTest.gps`, flag 12, `Tools > Boat > Tests > Run GPS Test`, the start menu; 20 min, not graded): upwind, beam reach, broad reach and downwind in 8 to 20 kn on flat water, against 506 race legs of ILCA 7 fleets, each at its own wind and angle (`ReferenceData/ilca7_gps_legs.csv`).

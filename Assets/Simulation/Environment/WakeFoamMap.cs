@@ -8,12 +8,15 @@ using UnityEngine.Rendering;
 /// texels under a boat cost anything. Three things age at their own speeds: fresh white foam, the thin web of old foam it
 /// leaves, and the smooth water of the wake; a fourth holds the small waves shown right now, which the shader turns into
 /// slopes. The water shader draws them (GerstnerWaterCommon.hlsl); the web's pattern
-/// is made here. All times, gains and sizes are chosen by eye, none measured. Owned by GerstnerWaveController.
+/// is made here. The hulls' whirls (WakeEddies) are drawn as water speed on a map of their own; the fade pass takes each texel from
+/// where the water came from, so the foam rolls up with them, and leaves still water exactly as it was. All times, gains and sizes are chosen by eye, none measured. Owned by GerstnerWaveController.
 /// </summary>
 class WakeFoamMap
 {
-    const int Res = 1024;
-    const float Size = 128f;            // m, so a texel is 12.5 cm
+    const int Res = 1536;
+    const float Size = 96f;             // m, so a texel is 6 cm: fine enough for the curls
+    const int FlowRes = 512;
+    const int MaxEddies = 240;
     const float FreshTime = 2f;        // s, to fade to about a third
     const float OldTime = 18f;
     const float SlickTime = 25f;
@@ -22,9 +25,14 @@ class WakeFoamMap
 
     static readonly int MapId = Shader.PropertyToID("_WakeMap");
     static readonly int ParamsId = Shader.PropertyToID("_WakeMapParams");
+    static readonly int FlowId = Shader.PropertyToID("_WakeFlow");
     static readonly int LaceId = Shader.PropertyToID("_FoamLace");
 
     RenderTexture _a, _b;               // _a = latest
+    RenderTexture _flow;                // water speed of the whirls, X and Z (m/s)
+    Mesh _flowMesh;
+    bool _still;                        // the speed map is empty
+    readonly List<WakeEddies.Eddy> _eddies = new List<WakeEddies.Eddy>(MaxEddies);
     Material _mat;
     Mesh _mesh;
     CommandBuffer _cmd;
@@ -44,7 +52,11 @@ class WakeFoamMap
         if (sh == null) sh = Resources.Load<Shader>("WakeFoam");
         if (sh == null) return false;
         _mat = new Material(sh) { hideFlags = HideFlags.HideAndDontSave };
-        _a = Target(); _b = Target();
+        _a = Target(Res, RenderTextureFormat.ARGBHalf); _b = Target(Res, RenderTextureFormat.ARGBHalf);
+        _flow = Target(FlowRes, RenderTextureFormat.RGHalf);
+        _still = true;
+        _flowMesh = new Mesh { name = "Wake whirls", hideFlags = HideFlags.HideAndDontSave };
+        _flowMesh.MarkDynamic();
         _mesh = new Mesh { name = "Wake foam stamps", hideFlags = HideFlags.HideAndDontSave };
         _mesh.MarkDynamic();
         _cmd = new CommandBuffer { name = "Wake foam" };
@@ -54,9 +66,9 @@ class WakeFoamMap
         return true;
     }
 
-    static RenderTexture Target()
+    static RenderTexture Target(int res, RenderTextureFormat format)
     {
-        var rt = new RenderTexture(Res, Res, 0, RenderTextureFormat.ARGBHalf, RenderTextureReadWrite.Linear)
+        var rt = new RenderTexture(res, res, 0, format, RenderTextureReadWrite.Linear)
         {
             name = "WakeFoamMap", filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp, hideFlags = HideFlags.HideAndDontSave
         };
@@ -82,6 +94,11 @@ class WakeFoamMap
         _mat.SetFloat("_MapRes", Res);
         _mat.SetVector("_Shift", new Vector4(x - _x - whole.x, z - _z - whole.y, 0f, 0f));
         _mat.SetVector("_Decay", new Vector4(Mathf.Exp(-dt / FreshTime), Mathf.Exp(-dt / OldTime), Mathf.Exp(-dt / SlickTime), Mathf.Exp(-dt / RippleTime)));
+        _mat.SetVector("_MapOrigin", new Vector4(x * texel, z * texel, 0f, 0f));
+        _mat.SetFloat("_MapSize", Size);
+        DrawFlow();
+        _mat.SetTexture(FlowId, _flow);
+        _mat.SetFloat("_FlowStep", _still ? 0f : dt / texel);
         Graphics.Blit(_a, _b, _mat, 0);
         (_a, _b) = (_b, _a);
         _x = x; _z = z; _valid = true;
@@ -113,8 +130,6 @@ class WakeFoamMap
             _mesh.SetUVs(0, _uv);
             _mesh.SetUVs(1, _add);
             _mesh.SetTriangles(_tri, 0, false);
-            _mat.SetVector("_MapOrigin", new Vector4(x * texel, z * texel, 0f, 0f));
-            _mat.SetFloat("_MapSize", Size);
             _cmd.Clear();
             _cmd.SetRenderTarget(_a);
             _cmd.DrawMesh(_mesh, Matrix4x4.identity, _mat, 0, 1);
@@ -122,15 +137,51 @@ class WakeFoamMap
         }
 
         water.SetTexture(MapId, _a);
+        water.SetTexture(FlowId, _flow);
         water.SetVector(ParamsId, new Vector4((x + _drift.x) * texel, (z + _drift.y) * texel, 1f / Size, 1f));
+    }
+
+    // the whirls as water speed: one square each, added up
+    void DrawFlow()
+    {
+        _eddies.Clear();
+        foreach (var e in WakeEddies.All) e.Collect(_eddies);
+        int n = Mathf.Min(_eddies.Count, MaxEddies);
+        if (n == 0 && _still) return;
+        _still = n == 0;
+        _cmd.Clear();
+        _cmd.SetRenderTarget(_flow);
+        _cmd.ClearRenderTarget(false, true, Color.clear);
+        if (n > 0)
+        {
+            _v.Clear(); _uv.Clear(); _add.Clear(); _tri.Clear();
+            for (int i = 0; i < n; i++)
+            {
+                var e = _eddies[i];
+                int q = _v.Count;
+                for (int c = 0; c < 4; c++)
+                {
+                    float u = (c == 1 || c == 2) ? 3f : -3f, v = c >= 2 ? 3f : -3f;      // in radii
+                    _v.Add(new Vector3(e.at.x + u * e.radius, e.at.y + v * e.radius, 0f));
+                    _uv.Add(new Vector4(u, v, 0f, 0f));
+                    _add.Add(new Vector4(e.speed, 0f, 0f, 0f));
+                }
+                _tri.Add(q); _tri.Add(q + 1); _tri.Add(q + 2); _tri.Add(q); _tri.Add(q + 2); _tri.Add(q + 3);
+            }
+            _flowMesh.Clear();
+            _flowMesh.SetVertices(_v); _flowMesh.SetUVs(0, _uv); _flowMesh.SetUVs(1, _add);
+            _flowMesh.SetTriangles(_tri, 0, false);
+            _cmd.DrawMesh(_flowMesh, Matrix4x4.identity, _mat, 0, 2);
+        }
+        Graphics.ExecuteCommandBuffer(_cmd);
     }
 
     public void Release(Material water)
     {
         if (water != null) water.SetVector(ParamsId, Vector4.zero);
-        Destroy(_a); Destroy(_b); Destroy(_mat); Destroy(_mesh); Destroy(_lace);
+        Destroy(_a); Destroy(_b); Destroy(_flow); Destroy(_mat); Destroy(_mesh); Destroy(_flowMesh); Destroy(_lace);
         _cmd?.Release();
-        _a = _b = null; _mat = null; _mesh = null; _lace = null; _cmd = null;
+        _a = _b = _flow = null; _mat = null; _mesh = _flowMesh = null; _lace = null; _cmd = null;
         _valid = false;
     }
 
@@ -152,8 +203,12 @@ class WakeFoamMap
         for (int y = 0; y < N; y++)
             for (int x = 0; x < N; x++)
             {
-                var p = new Vector2((x + 0.5f) * Cells / N, (y + 0.5f) * Cells / N);
-                int cx = (int)p.x, cy = (int)p.y;
+                // bent by a few sines that repeat with the picture, so the threads curl instead of meeting like a honeycomb
+                const float Turn = 2f * Mathf.PI / N;
+                float bx = Mathf.Sin(Turn * (2 * y + x) + 1f) * 0.42f + Mathf.Sin(Turn * (5 * y - 3 * x) + 4f) * 0.24f + Mathf.Sin(Turn * (11 * y + 4 * x)) * 0.10f;
+                float by = Mathf.Sin(Turn * (2 * x - y) + 2f) * 0.42f + Mathf.Sin(Turn * (4 * x + 5 * y) + 5f) * 0.24f + Mathf.Sin(Turn * (10 * x - 5 * y) + 3f) * 0.10f;
+                var p = new Vector2(Mathf.Repeat((x + 0.5f) * Cells / N + bx, Cells), Mathf.Repeat((y + 0.5f) * Cells / N + by, Cells));
+                int cx = Mathf.Min((int)p.x, Cells - 1), cy = Mathf.Min((int)p.y, Cells - 1);
                 float first = 9f, second = 9f;
                 for (int j = -1; j <= 1; j++)
                     for (int i = -1; i <= 1; i++)

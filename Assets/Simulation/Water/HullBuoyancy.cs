@@ -1014,6 +1014,18 @@ public class HullBuoyancy : MonoBehaviour, GerstnerWaveController.IWaveEmitter,
         }
     }
 
+    HullWaterline _line;
+    /// <summary>Where the water meets the hull as it lies now, for the spray, splash and foam pictures (built on first use; null
+    /// without a hull mesh).</summary>
+    public HullWaterline Waterline
+    {
+        get
+        {
+            if (_line == null && _rb != null && WakeSource != null) _line = new HullWaterline(this, _rb);
+            return _line != null && _line.Valid ? _line : null;
+        }
+    }
+
     public int CollectWake(Vector4[] dst, int count, float ahead)
     {
         if (wakeScale <= 0f || _rb == null || _rb.isKinematic) return count;

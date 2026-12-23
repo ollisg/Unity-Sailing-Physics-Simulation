@@ -14,6 +14,7 @@ public static class PerfMarkers
         "Sailing.Hull.Fixed", "Sailing.Cloth.Fixed", "Sailing.Cloth.Late", "Sailing.RigWater.Fixed",
         "Sailing.Foils.Fixed", "Sailing.Boom.Fixed", "Sailing.Boom.Update", "Sailing.Mass.Fixed",
         "Sailing.Waves.Update", "Sailing.Clipmap.Late", "Sailing.Controls.OnGUI", "Sailing.Polar.OnGUI",
+        "Sailing.Spray.Late", "Sailing.Splash.Fixed", "Sailing.Wake.Fixed", "Sailing.Wake.FoamMap",
     };
 
     public static readonly ProfilerMarker HullFixed = M(Names[0]);
@@ -28,4 +29,8 @@ public static class PerfMarkers
     public static readonly ProfilerMarker ClipmapLate = M(Names[9]);
     public static readonly ProfilerMarker ControlsGui = M(Names[10]);
     public static readonly ProfilerMarker PolarGui = M(Names[11]);
+    public static readonly ProfilerMarker SprayLate = M(Names[12]);
+    public static readonly ProfilerMarker SplashFixed = M(Names[13]);
+    public static readonly ProfilerMarker WakeFixed = M(Names[14]);
+    public static readonly ProfilerMarker WakeFoam = M(Names[15]);
 }

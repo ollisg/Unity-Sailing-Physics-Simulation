@@ -1024,6 +1024,7 @@ public class GerstnerWaveController : MonoBehaviour
 
         // the boats' own foam, in the fine map
         float windTo = TargetWindDirection * Mathf.Deg2Rad;
+        using var wakeMarker = PerfMarkers.WakeFoam.Auto();
         _wake.Update(waterMaterial, simDt, centre, new Vector2(Mathf.Cos(windTo), Mathf.Sin(windTo)) * (_seaSpeed * foamDrift));
 
         waterMaterial.SetTexture(FoamMapId, _foamA);

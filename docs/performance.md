@@ -90,6 +90,21 @@ the differences are within run-to-run noise:
 The Linear step reads 4 neighbours for each of 7 scales plus the centre per texel (29 reads against the Simple model's 5) on a
 128² map, 60 times a second, plus one pass that draws the hull's head. Not measured in a player.
 
+## Spray, splashes and wake with whirls (2026-12-23)
+
+Editor in front, boat towed at a set speed and heel by the script of the skill `boat-check-visuals`, one run each (2.5 m/s twice, equal within 0.1 ms; GPU
+within 0.25). Uncapped, old = the version before:
+
+| Tow | Frame, old | Frame, new | GPU, old | GPU, new |
+|---|---|---|---|---|
+| lying still | 12.6 ms | 11.4 ms | 12.3 ms | 11.8 ms |
+| 2.5 m/s, heel 12° | 13.6 ms | 12.5 ms | 13.3 ms | 12.8 ms |
+| 7.5 m/s, heel 5°, bow up 3° | 14.7 ms | 13.5 ms | 14.1 ms | 13.5 ms |
+
+Main thread at the 60 fps cap, 2.5 m/s and 12° (markers `Sailing.Spray.Late`, `Sailing.Splash.Fixed`, `Sailing.Wake.Fixed`, `Sailing.Wake.FoamMap`):
+0.66 + 0.67 + 0.08 + 0.55 ms before, 0.10 + 0.41 + 0.09 + 0.42 ms after. The gain is mostly fewer water lookups (one set of 32 points for all three, where
+each had its own) and fewer particles. The foam map went from 1024² over 128 m to 1536² over 96 m, with a 512² map of the whirls' speed.
+
 ## Result
 
 The player measurements of 2026-12-02. Same scene, same autopilot, development player (Mono, not IL2CPP). Before = the code
