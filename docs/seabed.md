@@ -2,13 +2,13 @@
 
 Added 2026-12-09. A sea bottom made from a Unity Terrain that the boat can run aground on, with shallow water tinted.
 Since 2026-12-22 the waves are lowered in shallow water (height only, below). Code: `Environment/Seabed.cs`, `Water/SeabedContact.cs`,
-the tint in `Graphics/GerstnerWaterCommon.hlsl`; sample bottom from `Tools > Boat > Seabed`.
+the tint in `Graphics/GerstnerWaterCommon.hlsl`. The scene itself has open water; bottoms come with the levels (Nagu, Altea).
 
 The test suite switches the Seabed off while it runs.
 
 ## The bottom (`Seabed`)
 
-The terrain's heights are read into a grid (one sample per heightmap point; 513 × 513 for the sample, 2.3 m apart) and a
+The terrain's heights are read into a grid (one sample per heightmap point; 513 × 513 for the former sample, 2.3 m apart) and a
 GPU texture. The depth anywhere is the calm water level minus the bottom, interpolated between samples. Outside the
 terrain the sea is deep. The outer **Edge Fade** band (100 m, chosen) is blended to deep water, so a terrain that ends
 at 40 m does not make a step at its edge. Painting the terrain re-reads the grid.
@@ -20,7 +20,7 @@ wave height Hs is held to **0.6 × the depth** (`GerstnerWaveController > Breaki
 on natural beaches (Thornton and Guza 1983). All waves at a point are lowered by one factor, a rounded min(0.6 h / Hs, 1), exactly 1
 once 0.6 h is 1.5 Hs. The shader, the foam map and the water the boat feels use the same formula (`DepthFactor`).
 
-Measured in the Editor 2026-12-22 round the sample island (4 × the standard deviation of the height, one moment of the sea):
+Measured in the Editor 2026-12-22 round the former sample island (4 × the standard deviation of the height, one moment of the sea):
 
 | Wind | Depth 0.33 m | 0.92 m | 2.1 m | 6.6 m |
 | --- | --- | --- | --- | --- |
@@ -63,13 +63,11 @@ that the 0.02 s step stays stable with the whole bottom aground: the boat's weig
 Nothing is checked while the bottom is more than 6 m below the boat. The HUD shows the depth under the boat near a
 seabed, and AGROUND while any point touches.
 
-Checked 2026-12-09 by eye only: the boat put in 0.75 m of water off the sample beach with the board down stopped from
+Checked 2026-12-09 by eye only: the boat put in 0.75 m of water off the former sample beach with the board down stopped from
 2 kn to 0.3 kn within about 5 s, sat steady on its board and heeled a few degrees, with no bouncing.
 
-## Sample bottom
+## The former sample bottom
 
-`Tools > Boat > Seabed > Create Sample Seabed` builds a made-up 1.2 km square north of the start (z 150 to 1350 m,
-40 m deep at its edges): an island 240 m across at (100, 650) with a 17 m hill, a beach that shelves gently at first
-(depth = 0.15 d^(2/3) + 0.0005 d², d metres from the shore, shaped like a sandy beach's equilibrium profile near the
-shore) and a sand bank 0.5 m deep at (-220, 380). The start and the test course stay in open water. The terrain data and
-textures are in `Assets/Graphics/Terrain`.
+Until 2026-12-23 the scene had a made-up island north of the start (`Tools > Boat > Seabed`); the author had it removed. The
+checks above that name it were made there. Its sand and grass are now in `Assets/Resources/Land`: a level that builds its own
+terrain calls `Seabed.Dress(terrain)` (Nagu) or takes `Seabed.LandLayers()` (Altea).

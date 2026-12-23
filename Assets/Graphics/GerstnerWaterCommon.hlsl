@@ -401,7 +401,8 @@ float3 SkyReflection(float3 R, float perceptualRoughness, float3 positionWS)
     R.y = max(R.y, 0.01);
     R = normalize(R);
     float footprint = max(length(ddx(R)), length(ddy(R))) + 1e-6;
-    float3 clouded = CloudLayerSimple(positionWS, R, footprint + perceptualRoughness * 0.8, sky);
+    // soft on purpose: ripples smear a mirrored cloud, and crisp dark bases looked like oil on the water
+    float3 clouded = CloudLayer(positionWS, R, footprint + perceptualRoughness * 0.25, sky);
     return lerp(sky, clouded, _CloudReflection);
 }
 

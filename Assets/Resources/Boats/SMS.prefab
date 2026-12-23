@@ -459,12 +459,13 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 1898d81477b174e62972130874ff0bbf, type: 2}
   - {fileID: 2100000, guid: 6412a96b1b6714393a96dfb04df0fc4c, type: 2}
   - {fileID: 2100000, guid: 32772f351ae214fa9ae65fee41ccdc7f, type: 2}
   - {fileID: 2100000, guid: 9c658ddb8ff164c84b72956d4d7a0b55, type: 2}
   - {fileID: 2100000, guid: d2576fd9eac164257baf6af83b98f688, type: 2}
   - {fileID: 2100000, guid: 0955e9869fd6c42a49e477a3c3d71d50, type: 2}
+  - {fileID: 2100000, guid: 8f5d5c3ca19684fc995587b9a8b2ebb2, type: 2}
+  - {fileID: 2100000, guid: 1898d81477b174e62972130874ff0bbf, type: 2}
   - {fileID: 2100000, guid: b2eb82a0c49fa444381fc7ddd32d8a69, type: 2}
   - {fileID: 2100000, guid: a61833e9b20ca423c9ba933f5ead2c84, type: 2}
   - {fileID: 2100000, guid: 6eb71bc3329254d4ca2d505af2c30d47, type: 2}
@@ -729,9 +730,6 @@ MonoBehaviour:
   wakeScale: 1
   spray: 1
   foamAmount: 1
-  foamMinSpeed: 0.5
-  foamFullSpeed: 3.5
-  foamRadius: 0.5
   makeDynamic: 1
   placeAtWaterline: 1
   drawColumns: 1
@@ -831,6 +829,9 @@ MonoBehaviour:
   hullCd: 0.816
   waterplaneCoefficient: 0.73
   hullCrossFlow: 0
+  windSlowsNearWater: 1
+  windReferenceHeight: 0
+  seaRoughness: 0.0002
   bareCd: 0.8
   sleeveCd: 0.8
   bareLength: 1.81
@@ -843,6 +844,7 @@ MonoBehaviour:
   clothingFactor: 0.9
   shelterFactor: 0.8
   sailorFacesAcross: 1
+  duckFactor: 0.5
   hullFreeboard: 0
   hullLength: 0
   hullBeam: 0
@@ -985,7 +987,14 @@ MonoBehaviour:
   autoHeel: 5
   crossOnTack: 1
   boomSideAngle: 30
+  rollTack: 1
+  rollHeel: 10
+  rollTurnRate: 8
+  rollRudder: 15
   sailSideAngle: 2
+  slowReaction: 0.1
+  slowSpeed: 0.257222
+  fullSpeed: 1.543332
   autoTrim: 1
   autoTrimKey: 34
   depowerHeel: 20

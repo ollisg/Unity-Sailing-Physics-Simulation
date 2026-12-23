@@ -227,7 +227,7 @@ public class YachtTest : MonoBehaviour
             File.WriteAllText(Path.Combine(dir, stem + "_report.txt"), rep.ToString());
             Done = true; yield break;
         }
-        _seabed = Seabed.Active; if (_seabed != null) _seabed.enabled = false;     // far from the island, whatever the course
+        _seabed = Seabed.Active; if (_seabed != null) _seabed.enabled = false;     // deep water, whatever the course
         _origControls = _controls != null && _controls.enabled;
         if (_controls != null) _controls.enabled = false;
         // flat water, as the report says (until 2026-12-14 these runs sailed in the wind's sea, different at every Play)

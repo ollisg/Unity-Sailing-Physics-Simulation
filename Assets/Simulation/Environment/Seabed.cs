@@ -42,6 +42,20 @@ public class Seabed : MonoBehaviour
     /// <summary>Bottom height used where there is no bottom (outside the terrain): far below any wave's reach.</summary>
     public const float DeepBottom = -10000f;
 
+    /// <summary>Sand and grass for the shores of a level built at Play (Resources/Land), or null without them.</summary>
+    public static TerrainLayer[] LandLayers()
+    {
+        var sand = Resources.Load<TerrainLayer>("Land/SeabedSand"); var grass = Resources.Load<TerrainLayer>("Land/SeabedGrass");
+        return sand != null && grass != null ? new[] { sand, grass } : null;
+    }
+
+    /// <summary>Gives a terrain made at Play the pipeline's terrain material, which a build has only through this file.</summary>
+    public static void Dress(Terrain terrain)
+    {
+        var ground = Resources.Load<Material>("Land/Ground");
+        if (ground != null) terrain.materialTemplate = ground;
+    }
+
     float[] _h;            // bottom world Y, row-major [z * _n + x]
     int _n;                // samples per side
     float _x0, _z0, _dx, _dz, _sizeX, _sizeZ;

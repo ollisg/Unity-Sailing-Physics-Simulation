@@ -94,7 +94,7 @@ public class TackVideoView : MonoBehaviour
         v._scene = scene ?? Tack; v._boat = boat; v._cam = cam; v._sea = sea;
         v._oldFov = cam.fieldOfView; v._oldPos = cam.transform.position; v._oldRot = cam.transform.rotation;
         v.Pause(cam.GetComponent<MainCamera>());
-        v.Hide(FindAnyObjectByType<Minimap>()); v.Hide(FindAnyObjectByType<CourseProgress>()); v.Hide(FindAnyObjectByType<LevelLoader>()); v.Hide(FindAnyObjectByType<WindParticles>());
+        v.Hide(FindAnyObjectByType<Minimap>()); v.Hide(FindAnyObjectByType<CourseProgress>()); v.Hide(FindAnyObjectByType<LevelLoader>()); v.Hide(FindAnyObjectByType<WindParticles>()); v.Hide(FindAnyObjectByType<Gulls>());
         v.Pause(boat.GetComponent<PolarDiagramHUD>());
         // the fine water and the foam map are centred on the camera: here on the boat, which is far from it
         v._anchor = new GameObject("Tack video anchor");

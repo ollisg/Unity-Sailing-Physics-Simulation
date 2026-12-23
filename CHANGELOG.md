@@ -2,6 +2,16 @@
 
 Modelling and benchmark changes, newest first. Repository housekeeping is listed at the end.
 
+## 2026-12-23 One sky, gulls, no sample island, 10 kn, a blue SMS (picture and defaults, no physics change)
+
+- **Clouds** (`SkyClouds`, `Resources/CloudMap.shader`, new): one field of 3D heaps with flat bases, so those overhead are seen from below and the same ones on the horizon from the side. Before: a flat layer overhead and a separate painted bank on the horizon, which did not fit together (author). A ray per pixel is marched through the field into a map of the sky, a few rows a frame (a new map every 2.5 s, `Map Seconds`), and the sky and the water's reflection read the last two maps. Chosen by eye: shape, lump size, and that far heaps are up to 2.4 × taller and stand in wider groups. The clouds' shadows on the sea are unchanged and follow the flat noise, so they fit the heaps only roughly.
+- Cost of the whole cloud layer, Editor, 10 kn, one run: GPU 9.1 ms a frame with it, 7.7 ms without. Not compared with the old clouds. Motion: the change between pictures 0.25 s apart over 15 s is even, no jump when a map is swapped.
+- **Gulls** (`Gulls`, `Resources/Gull.shader`, new): nine in the air and five on the water near the boat; numbers in the Inspector. Hidden in the video tests' view.
+- **Sample island removed** with its menu (`Tools > Boat > Seabed`, "Sample island" in Free Sail). Free sail is open water or Nagu. Its sand and grass moved to `Resources/Land` for the levels.
+- **Default wind 10 kn** (`WeatherController`, was 4.08 m/s, 7.9 kn). Tests and races set their own.
+- **SMS**: navy hull, white stripes, red bottom, sand deck, grey cabin sides, so edges show. `Tools > Boat > Boats > Repaint SMS` applies the colours of `SmsModel` without building the boat again.
+- Checks: the speed test (Editor) gives the same 80.4 %, 6 of 9 as before. A player builds. Not repeated: the other tests.
+
 ## 2026-12-23 A sea that does not look oily, and a little more spray (picture only, no physics change)
 
 - The author found the sea oily. Cause: the clouds' dark bases mirrored with crisp edges, on water without ripples finer than about a metre.

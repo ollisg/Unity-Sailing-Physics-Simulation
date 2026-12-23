@@ -85,7 +85,6 @@ Shader "Sailing/Skybox Clouds"
                     sky = c * _Tint.rgb * csDouble * _Exposure;
                 }
                 sky = StormSky(sky);
-                sky = HorizonClouds(dir, sky);
                 float foot = 2.0 / (_ScreenParams.y * abs(UNITY_MATRIX_P[1][1]));   // the angle one pixel covers
                 sky = CloudLayer(_WorldSpaceCameraPos, dir, foot, sky);
                 return half4(sky, 1.0);

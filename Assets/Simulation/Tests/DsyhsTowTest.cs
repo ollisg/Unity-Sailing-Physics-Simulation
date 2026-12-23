@@ -297,7 +297,7 @@ public class DsyhsTowTest : MonoBehaviour
     GameObject MakeHull(Stage stage, Mesh mesh, GameObject picture, string name, out Rigidbody rb, out HullBuoyancy hull)
     {
         var boat = picture != null ? picture : new GameObject(name);
-        // towed south, away from the sample island north of the start
+        // towed south
         boat.transform.SetPositionAndRotation(new Vector3(stage.start.x, stage.seaLevel, stage.start.z), Quaternion.Euler(0f, 180f, 0f));
         rb = boat.GetComponent<Rigidbody>();
         if (rb == null) rb = boat.AddComponent<Rigidbody>();

@@ -20,9 +20,9 @@ RenderSettings:
   m_FogDensity: 0.01
   m_LinearFogStart: 0
   m_LinearFogEnd: 300
-  m_AmbientSkyColor: {r: 1.4234471, g: 1.589059, b: 1.8024752, a: 1.9556941}
-  m_AmbientEquatorColor: {r: 1.3950278, g: 1.3669542, b: 1.3062041, a: 1.9556941}
-  m_AmbientGroundColor: {r: 0.35784018, g: 0.44803149, b: 0.50447595, a: 1.9556941}
+  m_AmbientSkyColor: {r: 1.2510719, g: 1.4040263, b: 1.6030676, a: 1.9092966}
+  m_AmbientEquatorColor: {r: 1.2225659, g: 1.2083043, b: 1.170582, a: 1.9092966}
+  m_AmbientGroundColor: {r: 0.3153074, g: 0.3955958, b: 0.44842508, a: 1.9092966}
   m_AmbientIntensity: 2
   m_AmbientMode: 1
   m_SubtractiveShadowColor: {r: 0.735849, g: 0.735849, b: 0.735849, a: 1}
@@ -458,7 +458,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bd0bedd0484974c4a8c8c5c410f9b738, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WeatherController
-  windSpeed: 4.08
+  windSpeed: 5.1444397
   windDirection: 34
   gustShare: 0.25
   shiftDegrees: 10
@@ -2914,7 +2914,7 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &1394057888
+--- !u!1 &1452910792
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -2922,107 +2922,42 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 1394057892}
-  - component: {fileID: 1394057891}
-  - component: {fileID: 1394057890}
-  - component: {fileID: 1394057889}
+  - component: {fileID: 1452910794}
+  - component: {fileID: 1452910793}
   m_Layer: 0
-  m_Name: Seabed
+  m_Name: Gulls
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
-  m_StaticEditorFlags: 2147483647
+  m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &1394057889
+--- !u!114 &1452910793
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1394057888}
+  m_GameObject: {fileID: 1452910792}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: df4d46139ab1d4a159e62a2d0455f475, type: 3}
+  m_Script: {fileID: 11500000, guid: 09ad85f25be9d48848bddadb7e9f3c2b, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Sailing.Simulation::Seabed
-  terrain: {fileID: 0}
-  edgeFade: 100
-  shallowColor: {r: 0.06666667, g: 0.18039216, b: 0.19215687, a: 1}
-  shallowColorDepth: 1.5
-  gridResolution: 513
-  shallowestDepth: 0.018310547
-  deepestDepth: 40
---- !u!154 &1394057890
-TerrainCollider:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1394057888}
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_ProvidesContacts: 0
-  m_Enabled: 1
-  serializedVersion: 2
-  m_TerrainData: {fileID: 15600000, guid: 3a1b24b7b4abc44c5b099dd54b859179, type: 2}
-  m_EnableTreeColliders: 1
---- !u!218 &1394057891
-Terrain:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1394057888}
-  m_Enabled: 1
-  serializedVersion: 6
-  m_TerrainData: {fileID: 15600000, guid: 3a1b24b7b4abc44c5b099dd54b859179, type: 2}
-  m_TreeDistance: 5000
-  m_TreeBillboardDistance: 50
-  m_TreeCrossFadeLength: 5
-  m_TreeMaximumFullLODCount: 50
-  m_DetailObjectDistance: 80
-  m_DetailObjectDensity: 1
-  m_HeightmapPixelError: 5
-  m_SplatMapDistance: 1000
-  m_HeightmapMinimumLODSimplification: 0
-  m_HeightmapMaximumLOD: 0
-  m_ShadowCastingMode: 2
-  m_DrawHeightmap: 1
-  m_DrawInstanced: 1
-  m_DrawTreesAndFoliage: 1
-  m_StaticShadowCaster: 0
-  m_IgnoreQualitySettings: 0
-  m_ReflectionProbeUsage: 1
-  m_MaterialTemplate: {fileID: 2100000, guid: 594ea882c5a793440b60ff72d896021e, type: 2}
-  m_BakeLightProbesForTrees: 1
-  m_PreserveTreePrototypeLayers: 0
-  m_DeringLightProbesForTrees: 1
-  m_ReceiveGI: 1
-  m_ScaleInLightmap: 0.021333333
-  m_LightmapParameters: {fileID: 15203, guid: 0000000000000000f000000000000000, type: 0}
-  m_GroupingID: 0
-  m_RenderingLayerMask: 1
-  m_AllowAutoConnect: 1
-  m_EnableHeightmapRayTracing: 1
-  m_EnableTreesAndDetailsRayTracing: 0
-  m_EnableHeightmapLODFrustumCulling: 1
-  m_TreeMotionVectorModeOverride: 3
---- !u!4 &1394057892
+  m_EditorClassIdentifier: Sailing.Simulation::Gulls
+  flying: 9
+  sitting: 5
+  range: 85
+  shy: 13
+  wingspan: 1.4
+--- !u!4 &1452910794
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1394057888}
+  m_GameObject: {fileID: 1452910792}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -600, y: -40, z: 150}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -3246,6 +3181,7 @@ MonoBehaviour:
   speedMultiplier: 1
   gravity: 9.81
   timeScale: 1
+  breakingRatio: 0.6
   foamTexture: {fileID: 2800000, guid: 8cca5fac49695c43ad58cba66588432a, type: 3}
   syncSkyboxReflection: 1
   skyboxOverride: {fileID: 2100000, guid: 09dc111fa814b4eb69c287ee114de5a6, type: 2}
@@ -3271,11 +3207,11 @@ MonoBehaviour:
   hullWaveFoamHeight: 0.51
   hullWaveFoamSlope: 0.55
   hullWaveFoamRate: 22
-  liveSeaWindSpeed: 4.08
-  livePeakWavelength: 13.816511
-  liveWaveHeight: 0.43861628
+  liveSeaWindSpeed: 5.1444397
+  livePeakWavelength: 21.966166
+  liveWaveHeight: 0.644481
   liveSteepness: 0.0441
-  liveSpread: 108.16704
+  liveSpread: 105.94851
   liveTurningWaves: 0
   forceFlatSea: 0
 --- !u!114 &1754560899
@@ -3340,14 +3276,20 @@ MonoBehaviour:
   detailGale: 0.55
   domeRadius: 180000
   seed: 31
+  puffHeight: 1500
+  lumpSize: 2600
+  lumpDepth: 0.6
+  mapSize: 2048
+  mapSeconds: 2.5
   driftMultiplier: 3
   shapeChange: 8
   shapeChangeMin: 1.5
   litColor: {r: 1.2299095, g: 1.1738287, b: 1.0616672, a: 1}
   shadeColor: {r: 1, g: 1, b: 1, a: 1}
+  selfShadow: 0.85
   overcastDarkening: 0.672
   silverLining: 0
-  horizonFade: 20000
+  horizonFade: 30000
   stormSkyTint: {r: 0.15864186, g: 0.21300258, b: 0.2924528, a: 1}
   stormSkyAmount: 0.965
   stormSunDim: 0.413
@@ -3366,9 +3308,9 @@ MonoBehaviour:
   shadeObjects: 0
   focus: {fileID: 1476220321}
   sun: {fileID: 410087040}
-  currentCoverage: 0.28396577
-  shadowAtFocus: 0.81545484
-  stormAmount: 0.10912791
+  currentCoverage: 0.37456778
+  shadowAtFocus: 0.763038
+  stormAmount: 0.22340734
   reflectionIntensity: 1
   _envTaken: 1
   _envMode: 0
@@ -3464,4 +3406,4 @@ SceneRoots:
   - {fileID: 780220569}
   - {fileID: 1983968443}
   - {fileID: 1193182227}
-  - {fileID: 1394057892}
+  - {fileID: 1452910794}

@@ -32,22 +32,25 @@ public static class SmsModel
     }
 
     // ------------------------------------------------------------------ materials
-    enum M { Gelcoat, Antifoul, Stripe, Navy, Deck, Teak, Glass, Metal, Carbon }
+    // Neighbouring faces that meet at an edge get different paints, so the shape reads in any light (2026-12-23; before, hull, roof and
+    // cockpit were one white that hid their edges; the scene's light is strong, so a paint above about 0.6 burns out to white): topsides dark blue between white stripes, roof white on grey walls, sand-coloured deck.
+    enum M { Gelcoat, Antifoul, Stripe, Navy, Deck, Teak, Glass, Metal, Carbon, Wall }
 
     static Material[] Materials()
     {
         Directory.CreateDirectory(Folder);
         Texture2D teak = SaveTexture("Teak", TeakPixels(512, 512), 512, 512, true);
         var list = new Material[Enum.GetValues(typeof(M)).Length];
-        list[(int)M.Gelcoat] = Lit("Gelcoat", new Color(0.92f, 0.92f, 0.90f), 0f, 0.78f);
-        list[(int)M.Antifoul] = Lit("Antifoul", new Color(0.07f, 0.13f, 0.26f), 0f, 0.30f);
-        list[(int)M.Stripe] = Lit("Stripe", new Color(0.62f, 0.07f, 0.06f), 0f, 0.70f);
-        list[(int)M.Navy] = Lit("Navy", new Color(0.05f, 0.09f, 0.20f), 0f, 0.80f);
-        list[(int)M.Deck] = Lit("Deck", new Color(0.74f, 0.74f, 0.70f), 0f, 0.18f);
+        list[(int)M.Gelcoat] = Lit("Gelcoat", new Color(0.56f, 0.57f, 0.56f), 0f, 0.45f);
+        list[(int)M.Antifoul] = Lit("Antifoul", new Color(0.36f, 0.075f, 0.055f), 0f, 0.30f);
+        list[(int)M.Stripe] = Lit("Stripe", new Color(0.62f, 0.61f, 0.57f), 0f, 0.50f);
+        list[(int)M.Navy] = Lit("Navy", new Color(0.045f, 0.135f, 0.235f), 0f, 0.72f);
+        list[(int)M.Deck] = Lit("Deck", new Color(0.42f, 0.36f, 0.27f), 0f, 0.12f);
         list[(int)M.Teak] = Lit("Teak", Color.white, 0f, 0.25f, teak);
         list[(int)M.Glass] = Lit("Glass", new Color(0.03f, 0.05f, 0.07f), 0.2f, 0.95f);
         list[(int)M.Metal] = Lit("Metal", new Color(0.75f, 0.76f, 0.78f), 1f, 0.70f);
         list[(int)M.Carbon] = Lit("Carbon", new Color(0.045f, 0.047f, 0.05f), 0.3f, 0.62f);
+        list[(int)M.Wall] = Lit("Wall", new Color(0.22f, 0.26f, 0.29f), 0f, 0.35f);
         return list;
     }
 
@@ -141,7 +144,11 @@ public static class SmsModel
 
         public GameObject Make(string name, Transform parent, Material[] materials, string asset)
         {
-            var mesh = new Mesh { name = asset };
+            // written into the asset there is, so the prefab keeps it (CopySerialized would leave the old shape on the graphics card)
+            string path = Folder + "/" + asset + ".asset";
+            var mesh = AssetDatabase.LoadAssetAtPath<Mesh>(path);
+            bool made = mesh == null;
+            if (made) mesh = new Mesh { name = asset }; else mesh.Clear();
             if (_v.Count > 65000) mesh.indexFormat = UnityEngine.Rendering.IndexFormat.UInt32;
             mesh.SetVertices(_v); mesh.SetNormals(_n); mesh.SetUVs(0, _uv);
             var used = new List<Material>();
@@ -149,9 +156,7 @@ public static class SmsModel
             int s = 0;
             foreach (var kv in _t) { mesh.SetTriangles(kv.Value, s++); used.Add(materials[(int)kv.Key]); }
             mesh.RecalculateBounds(); mesh.RecalculateTangents();
-            string path = Folder + "/" + asset + ".asset";
-            AssetDatabase.DeleteAsset(path);
-            AssetDatabase.CreateAsset(mesh, path);
+            if (made) AssetDatabase.CreateAsset(mesh, path); else EditorUtility.SetDirty(mesh);
             var go = new GameObject(name);
             go.transform.SetParent(parent, false);
             go.AddComponent<MeshFilter>().sharedMesh = mesh;
@@ -162,6 +167,27 @@ public static class SmsModel
 
     /// <summary>Gives a foil blade (keel, rudder) the antifouling paint.</summary>
     public static void Paint(Transform blade) => blade.GetComponent<MeshRenderer>().sharedMaterial = Materials()[(int)M.Antifoul];
+
+    /// <summary>Paints the SMS again after a change of colours here: the hull's mesh (its parts by paint) and materials. The boat, its
+    /// rig and its masses stay as they are; Build SMS makes all of it anew.</summary>
+    [MenuItem("Tools/Boat/Boats/Repaint SMS")]
+    public static void Repaint()
+    {
+        if (Application.isPlaying) { Debug.LogError("SmsModel: not in Play."); return; }
+        const string prefab = "Assets/Resources/Boats/SMS.prefab";
+        var boat = PrefabUtility.LoadPrefabContents(prefab);
+        var hull = boat.transform.Find("Hull"); var painted = boat.transform.Find("Hull and deck");
+        if (hull == null || painted == null) { Debug.LogError("SmsModel: the SMS prefab has no Hull or Hull and deck."); PrefabUtility.UnloadPrefabContents(boat); return; }
+        var spare = new GameObject("SMS paint");
+        Hull(spare.transform, hull.GetComponent<MeshFilter>().sharedMesh, hull.localScale.x);
+        painted.GetComponent<MeshFilter>().sharedMesh = spare.GetComponentInChildren<MeshFilter>().sharedMesh;
+        painted.GetComponent<MeshRenderer>().sharedMaterials = spare.GetComponentInChildren<MeshRenderer>().sharedMaterials;
+        UnityEngine.Object.DestroyImmediate(spare);
+        PrefabUtility.SaveAsPrefabAsset(boat, prefab);
+        PrefabUtility.UnloadPrefabContents(boat);
+        AssetDatabase.SaveAssets();
+        Debug.Log("SmsModel: SMS painted.");
+    }
 
     // ------------------------------------------------------------------ hull, deck, fittings
     public static void Hull(Transform root, Mesh delft, float lam)
@@ -199,7 +225,7 @@ public static class SmsModel
 
         // ---- the hull's own surface, painted in bands by height
         float[] cuts = { -10f, 0.05f, 0.17f, 0.97f, 1.03f, 10f };
-        M[] bands = { M.Antifoul, M.Stripe, M.Gelcoat, M.Navy, M.Gelcoat };
+        M[] bands = { M.Antifoul, M.Stripe, M.Navy, M.Stripe, M.Navy };
         foreach (int i in skin)
         {
             var tri = new List<(Vector3 p, Vector3 n)>();
@@ -243,7 +269,7 @@ public static class SmsModel
                 // cockpit: side wall, floor, bench, coaming
                 Vector3 w0 = D(side * in0, z0), w1 = D(side * in1, z1);
                 Vector3 f0 = new Vector3(side * in0, floorY, z0), f1 = new Vector3(side * in1, floorY, z1);
-                b.Quad(M.Gelcoat, w0, w1, f1, f0, new Vector3(-side, 0f, 0f));
+                b.Quad(M.Wall, w0, w1, f1, f0, new Vector3(-side, 0f, 0f));
                 b.Quad(M.Teak, new Vector3(0f, floorY, z0), f0, f1, new Vector3(0f, floorY, z1), Vector3.up);
                 const float benchY = 0.98f, bench = 0.34f;
                 if (in0 > 0.6f && in1 > 0.6f)
@@ -251,7 +277,7 @@ public static class SmsModel
                     Vector3 i0 = new Vector3(side * (in0 - bench), benchY, z0), i1 = new Vector3(side * (in1 - bench), benchY, z1);
                     Vector3 o0 = new Vector3(side * in0, benchY, z0), o1 = new Vector3(side * in1, benchY, z1);
                     b.Quad(M.Teak, i0, o0, o1, i1, Vector3.up);
-                    b.Quad(M.Gelcoat, i0, i1, new Vector3(i1.x, floorY, z1), new Vector3(i0.x, floorY, z0), new Vector3(-side, 0f, 0f));
+                    b.Quad(M.Wall, i0, i1, new Vector3(i1.x, floorY, z1), new Vector3(i0.x, floorY, z0), new Vector3(-side, 0f, 0f));
                 }
                 Coaming(b, side, z0, z1, in0, in1, DeckY(side * in0, z0), DeckY(side * in1, z1));
             }
@@ -264,7 +290,7 @@ public static class SmsModel
             for (int k = 0; k < 8; k++)
             {
                 float x0 = Mathf.Lerp(-w, w, k / 8f), x1 = Mathf.Lerp(-w, w, (k + 1) / 8f);
-                b.Quad(M.Gelcoat, new Vector3(x0, floorY, z), new Vector3(x1, floorY, z), D(x1, z), D(x0, z), face);
+                b.Quad(M.Wall, new Vector3(x0, floorY, z), new Vector3(x1, floorY, z), D(x1, z), D(x0, z), face);
             }
         }
 
@@ -289,11 +315,11 @@ public static class SmsModel
             for (int k = 0; k + 1 < a.Length; k++)
             {
                 var outward = new Vector3(k == 0 ? -1f : k == a.Length - 2 ? 1f : 0f, k == 0 || k == a.Length - 2 ? 0.2f : 1f, 0f);
-                b.Quad(M.Gelcoat, a[k], a[k + 1], c[k + 1], c[k], outward);
+                b.Quad(k == 0 || k == a.Length - 2 ? M.Wall : M.Gelcoat, a[k], a[k + 1], c[k + 1], c[k], outward);
             }
         }
         var back = Section(roofAft);
-        for (int k = 1; k + 1 < back.Length; k++) b.Tri(M.Gelcoat, back[0], back[k], back[k + 1], Vector3.back);
+        for (int k = 1; k + 1 < back.Length; k++) b.Tri(M.Wall, back[0], back[k], back[k + 1], Vector3.back);
         // windows: along both sides, a little proud of the wall
         const float winAft = -0.6f, winFront = 2.7f; const int panes = 20;
         foreach (float side in new[] { -1f, 1f })
@@ -381,7 +407,7 @@ public static class SmsModel
         Vector3 ta0 = a0 + Vector3.up * high, ta1 = a1 + Vector3.up * high;
         Vector3 to0 = ta0 + new Vector3(side * wide * 0.7f, 0f, 0f), to1 = ta1 + new Vector3(side * wide * 0.7f, 0f, 0f);
         Vector3 o0 = a0 + new Vector3(side * wide, -0.02f, 0f), o1 = a1 + new Vector3(side * wide, -0.02f, 0f);
-        b.Quad(M.Gelcoat, a0, a1, ta1, ta0, new Vector3(-side, 0f, 0f));
+        b.Quad(M.Wall, a0, a1, ta1, ta0, new Vector3(-side, 0f, 0f));
         b.Quad(M.Teak, ta0, ta1, to1, to0, Vector3.up);
         b.Quad(M.Gelcoat, to0, to1, o1, o0, new Vector3(side, 0.5f, 0f));
     }

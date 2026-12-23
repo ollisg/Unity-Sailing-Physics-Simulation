@@ -230,13 +230,7 @@ public class NaguLevel : MonoBehaviour
 
     void BuildSeabed()
     {
-        // the sample seabed gives the materials, then makes way
-        Terrain sample = null;
-        foreach (var other in FindObjectsByType<Seabed>())
-        {
-            if (sample == null) sample = other.GetComponent<Terrain>();
-            other.gameObject.SetActive(false);
-        }
+        foreach (var other in FindObjectsByType<Seabed>()) other.gameObject.SetActive(false);
 
         var heights = new float[Samples, Samples];
         for (int j = 0; j < Samples; j++)
@@ -246,10 +240,11 @@ public class NaguLevel : MonoBehaviour
         data.size = new Vector3(2f * Half, High - Low, 2f * Half);
         data.SetHeights(0, 0, heights);
 
-        if (sample != null && sample.terrainData.terrainLayers.Length >= 2)
+        var layers = Seabed.LandLayers();
+        if (layers != null)
         {
             data.alphamapResolution = 1024;
-            data.terrainLayers = sample.terrainData.terrainLayers;
+            data.terrainLayers = layers;
             int n = data.alphamapResolution;
             var alpha = new float[n, n, data.terrainLayers.Length];
             for (int j = 0; j < n; j++)
@@ -271,7 +266,7 @@ public class NaguLevel : MonoBehaviour
         go.transform.position = new Vector3(_shift.x - Half, level + Low, _shift.y - Half);
         var terrain = go.GetComponent<Terrain>();
         terrain.drawInstanced = true;
-        if (sample != null) terrain.materialTemplate = sample.materialTemplate;
+        Seabed.Dress(terrain);
         var seabed = go.AddComponent<Seabed>();
         seabed.edgeFade = 0f;   // the square's edges are land or channel: nothing to blend
         seabed.Bake();

@@ -15,7 +15,7 @@ public class WeatherController : MonoBehaviour
 
     [Tooltip("Wind speed, the same at every height (the boat and sail meet all of it). Shown here in knots; the code and the " +
              "physics use metres per second.\n~6 light breeze, ~12 moderate (good dinghy sailing), ~20 strong, ~30 near gale.")]
-    [Knots] public float windSpeed = 6f;
+    [Knots] public float windSpeed = 10f * Physical.Knot;
 
     [Tooltip("Direction the wind blows towards, in degrees (0 = +X axis, 90 = +Z axis). " +
              "Same convention as the waves.")]

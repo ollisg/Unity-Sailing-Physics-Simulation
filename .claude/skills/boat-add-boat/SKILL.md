@@ -27,7 +27,7 @@ fix compiled; a copy after it was not made).
 ## Rename or vary a boat that a script builds (run 2026-12-16, SMS)
 
 - SMS comes from `Boat/Editor/DelftYachtBuilder.cs` (`Tools > Boat > Boats > Build SMS`): change its constants, not the
-  prefab. To rename: change `Name`, `displayName` and the menu item, `git rm` the old files, build, and update `-boat`
+  prefab (colours alone: `SmsModel`, then `Repaint SMS` in the same menu). To rename: change `Name`, `displayName` and the menu item, `git rm` the old files, build, and update `-boat`
   uses in `tools/` and `docs/`.
 - To compare designs, add a temporary menu item that sets the constants (made `static`) and calls `Build()` once per
   variant under its own name, build the headless player once, run each boat (they share report files: copy each out),

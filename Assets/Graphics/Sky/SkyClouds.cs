@@ -1,11 +1,14 @@
 using UnityEngine;
 
 /// <summary>
-/// Cheap clouds for the whole scene: a layer of cloud heaps drawn by the sky shader
-/// (Sailing/Skybox Clouds), reflected by the water, and casting moving shadows on the sea.
+/// Clouds for the whole scene: one field of cloud heaps in the air, seen overhead and all the way down to the horizon,
+/// reflected by the water, and casting moving shadows on the sea.
 ///
-/// Everything reads one tiling noise texture made here at start, through shader globals, so the
-/// sky, the reflections and the shadows always agree. The clouds drift with the
+/// What is seen of them is painted into a map of the sky (Resources/CloudMap.shader marches through the field), a few rows each
+/// frame, a new map every few seconds; the sky and the water read the last two maps, blended and shifted along with the wind
+/// (SailingClouds.hlsl). So the costly part is spread out, and the clouds on the horizon are the same clouds as those above
+/// (until 2026-12-23 a flat layer overhead and a separate painted bank on the horizon, which did not fit together).
+/// The field comes from one tiling noise texture made here at start, which the shadows read too. The clouds drift with the
 /// WeatherController's wind, and their cover and darkness follow the wind speed: a calm day has
 /// a few fair-weather clouds, a near gale is mostly overcast and grey. Like the sea, the cover
 /// changes gradually.
@@ -48,16 +51,18 @@ public class SkyClouds : MonoBehaviour
              "0 = flat. (The real Earth, 6 371 000 m, is almost flat at this scale.)")]
     [Min(0f)] public float domeRadius = 30000f;
     public int seed = 7;
-    [Tooltip("Height of the tallest cloud heaps above the base (m). 0 = a flat layer.")]
-    [Min(0f)] public float puffHeight = 900f;
-    [Tooltip("How solid the cloud edges are, on top of Sharpness.")]
-    [Range(0.5f, 6f)] public float edgeCrispness = 1.8f;
+    [Tooltip("Height of the tallest cloud heaps above their base (m). Low = flat pancakes, high = towers.")]
+    [Min(50f)] public float puffHeight = 1500f;
+    [Tooltip("One repeat of the round lumps the heaps are built of (m); the largest lumps are a quarter of it.")]
+    [Min(50f)] public float lumpSize = 2600f;
+    [Tooltip("How deep the hollows between the lumps are (0 = smooth heaps).")]
+    [Range(0f, 1f)] public float lumpDepth = 0.6f;
 
-    [Header("Horizon")]
-    [Tooltip("Far clouds seen from the side: towers standing along the horizon (0 = none).")]
-    [Range(0f, 1f)] public float horizonClouds = 0.8f;
-    [Tooltip("Height of the tallest ones above the horizon (degrees).")]
-    [Range(2f, 20f)] public float horizonCloudHeight = 9f;
+    [Header("Map of the sky")]
+    [Tooltip("Pixels along each side of the map the clouds are painted into (about 20 MB of video memory each for 2048, three of them).")]
+    [Range(512, 4096)] public int mapSize = 2048;
+    [Tooltip("Seconds to paint a new map. The work per frame is this much thinner; the clouds move on smoothly in between.")]
+    [Range(0.5f, 20f)] public float mapSeconds = 2.5f;
 
     [Header("Motion")]
     [Tooltip("Cloud drift speed relative to the surface wind (the wind higher up is stronger).")]
@@ -140,7 +145,7 @@ public class SkyClouds : MonoBehaviour
     Texture2D _noise;
     float[] _shapeMip3, _billowMip5;
     int _builtSeed = int.MinValue;
-    Vector2 _offA, _offB, _offBank;
+    Vector2 _offA, _offB;
     float _baseIntensity = -1f;
     bool _dimming;
     // Unity's own environment lighting from before we took over, to give it back
@@ -157,7 +162,10 @@ public class SkyClouds : MonoBehaviour
     static readonly int ShadeId = Shader.PropertyToID("_CloudShade");
     static readonly int SunId = Shader.PropertyToID("_CloudSun");
     static readonly int MiscId = Shader.PropertyToID("_CloudMisc");
-    static readonly int BankId = Shader.PropertyToID("_CloudBank");
+    static readonly int MapAId = Shader.PropertyToID("_CloudMapA");
+    static readonly int MapBId = Shader.PropertyToID("_CloudMapB");
+    static readonly int MapShiftId = Shader.PropertyToID("_CloudMapShift");
+    static readonly int MapInfoId = Shader.PropertyToID("_CloudMapInfo");
     static readonly int FormId = Shader.PropertyToID("_CloudForm");
     static readonly int SkyTintId = Shader.PropertyToID("_CloudSkyTint");
 
@@ -179,6 +187,7 @@ public class SkyClouds : MonoBehaviour
         _dimming = false;
         ReleaseAmbient();
         Shader.SetGlobalVector(ParamsId, Vector4.zero); // turns the clouds off everywhere
+        ReleaseMaps();
     }
 
     void OnDestroy()
@@ -191,6 +200,7 @@ public class SkyClouds : MonoBehaviour
         if (!isActiveAndEnabled) return;
         if (seed != _builtSeed) BuildNoise();
         if (!Application.isPlaying) currentCoverage = TargetCoverage();
+        _whole = true;       // show the change at once
         Push(0f);
     }
 
@@ -244,6 +254,8 @@ public class SkyClouds : MonoBehaviour
         Vector3 wind = WeatherController.Instance != null ? WeatherController.Instance.WindVector : Vector3.zero;
         Vector2 drift = new Vector2(wind.x, wind.z) * (driftMultiplier * dt * invTile);
         _offA = Frac(_offA - drift);
+        _drifted += drift * tileSize;
+        _boil += (1f + 0.15f * wind.magnitude) * dt;      // the lumps rise through the heaps, slowly (chosen)
         // detail moves with the clouds and a bit faster, in the same direction, which reshapes them
         // (faster in strong wind)
         Vector2 w2 = new Vector2(wind.x, wind.z);
@@ -264,13 +276,10 @@ public class SkyClouds : MonoBehaviour
         Shader.SetGlobalTexture(NoiseId, _noise);
         Shader.SetGlobalVector(ParamsId, new Vector4(c, sharpness, invTile, cloudHeight));
         Shader.SetGlobalVector(OffsetId, new Vector4(_offA.x, _offA.y, _offB.x, _offB.y));
-        Shader.SetGlobalVector(ShapeId, new Vector4(CurrentDetail(), DetailScale, 0f, horizonFade));
+        Shader.SetGlobalVector(ShapeId, new Vector4(CurrentDetail(), DetailScale, selfShadow, horizonFade));
         Shader.SetGlobalVector(LitId, (Vector4)lit.linear);
         Shader.SetGlobalVector(ShadeId, (Vector4)shade.linear);
-        // far clouds barely move: a slow slide along the horizon, a little faster in wind, and an even slower change of shape
-        _offBank = Frac(_offBank + new Vector2(1.5e-5f * ws, 1e-4f) * dt);
-        Shader.SetGlobalVector(BankId, new Vector4(Mathf.Sin(horizonCloudHeight * Mathf.Deg2Rad), horizonClouds, _offBank.x, _offBank.y));
-        Shader.SetGlobalVector(FormId, new Vector4(puffHeight, selfShadow, edgeCrispness, 0f));
+        Shader.SetGlobalVector(FormId, new Vector4(puffHeight, 0f, 0f, 0f));
         // storm amount follows the (gradually changing) cover, so the sky darkens with the clouds
         float lo = followWind ? coverageCalm : 0.3f, hi = followWind ? coverageGale : 0.95f;
         stormAmount = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(lo, hi, c));
@@ -294,6 +303,172 @@ public class SkyClouds : MonoBehaviour
             else sun.intensity = _baseIntensity * (1f - stormSunDim * stormAmount);
         }
         Shader.SetGlobalVector(MiscId, new Vector4(Size, comp, silverLining, domeRadius));
+        PaintMaps(dt, c, toSun, invTile);
+    }
+
+    // ---------- the map of the sky ----------
+
+    RenderTexture _mapOld, _mapNew, _mapNext;
+    Vector2 _placeOld, _placeNew, _placeNext;      // drift + camera (m) each was painted for
+    Vector2 _drifted;                              // how far the clouds have gone since the start (m)
+    Material _painter;
+    Texture3D _lumps;
+    UnityEngine.Rendering.CommandBuffer _cmd;
+    float _rows, _blend = 1f, _boil;
+    int _row;
+    bool _whole = true;                            // paint the next map at once
+    Hash128 _painted;
+
+    void PaintMaps(float dt, float cover, Vector3 toSun, float invTile)
+    {
+        if (SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null) return;
+        if (_painter == null)
+        {
+            var sh = Resources.Load<Shader>("CloudMap");
+            if (sh == null) return;
+            _painter = new Material(sh) { hideFlags = HideFlags.HideAndDontSave };
+        }
+        if (_lumps == null) _lumps = Lumps();
+        if (_mapNew == null || _mapNew.width != mapSize || !_mapNew.IsCreated())
+        {
+            ReleaseMaps(false);
+            _mapOld = Map(); _mapNew = Map(); _mapNext = Map();
+            _whole = true;
+        }
+        var cam = Camera.main;
+        Vector2 eye = cam != null ? new Vector2(cam.transform.position.x, cam.transform.position.z) : Vector2.zero;
+
+        // outside Play nothing moves: paint only when something was changed
+        if (!Application.isPlaying)
+        {
+            var now = new Hash128();
+            now.Append(cover); now.Append(cloudHeight); now.Append(tileSize); now.Append(CurrentDetail()); now.Append(domeRadius); now.Append(seed);
+            now.Append(puffHeight); now.Append(lumpSize); now.Append(lumpDepth); now.Append(horizonFade); now.Append(toSun.x); now.Append(toSun.y); now.Append(toSun.z);
+            _whole = now != _painted; _painted = now;
+        }
+        else if ((eye - _placeEye).sqrMagnitude > 1e6f) _whole = true;       // the camera jumped a kilometre
+
+        if (_whole)
+        {
+            Begin(cover, toSun, invTile, eye);
+            Rows(0, mapSize);
+            _mapNext.GenerateMips();
+            (_mapNew, _mapNext) = (_mapNext, _mapNew); _placeNew = _placeNext;
+            Graphics.CopyTexture(_mapNew, _mapOld); _placeOld = _placeNew;
+            _blend = 1f; _row = 0; _rows = 0f; _whole = false;
+        }
+        else if (Application.isPlaying)
+        {
+            float share = Mathf.Min(dt, 0.1f) / mapSeconds;
+            _blend = Mathf.Min(_blend + share, 1f);
+            if (_row == 0 && _rows <= 0f) Begin(cover, toSun, invTile, eye);
+            _rows += share * mapSize;
+            int upTo = Mathf.Min((int)_rows, mapSize);
+            if (upTo > _row) { Rows(_row, upTo); _row = upTo; }
+            if (_row >= mapSize && _blend >= 1f)
+            {
+                _mapNext.GenerateMips();
+                (_mapOld, _mapNew, _mapNext) = (_mapNew, _mapNext, _mapOld);
+                _placeOld = _placeNew; _placeNew = _placeNext;
+                _blend = 0f; _row = 0; _rows = 0f;
+            }
+        }
+        Shader.SetGlobalTexture(MapAId, _mapOld); Shader.SetGlobalTexture(MapBId, _mapNew);
+        // a cloud now at q was at q - (drift since) when the map was painted
+        Vector2 a = -_drifted - _placeOld, b = -_drifted - _placeNew;
+        Shader.SetGlobalVector(MapShiftId, new Vector4(a.x, a.y, b.x, b.y));
+        Shader.SetGlobalVector(MapInfoId, new Vector4(Mathf.SmoothStep(0f, 1f, _blend), 2.8f / mapSize, 0f, 1f));
+    }
+
+    Vector2 _placeEye;
+
+    // fixes the weather and the place for the whole of the next map
+    void Begin(float cover, Vector3 toSun, float invTile, Vector2 eye)
+    {
+        _placeNext = eye - _drifted; _placeEye = eye;
+        _painter.SetVector("_PaintField", new Vector4(cover, CurrentDetail(), lumpDepth, 1f / lumpSize));
+        // the noise's offsets, with the camera at the origin; the lumps move with the detail
+        _painter.SetVector("_PaintOffset", new Vector4(Mathf.Repeat(_offA.x + eye.x * invTile, 1f), Mathf.Repeat(_offA.y + eye.y * invTile, 1f),
+                                                       Mathf.Repeat(_offB.x + eye.x * invTile * DetailScale, 1f), Mathf.Repeat(_offB.y + eye.y * invTile * DetailScale, 1f)));
+        Vector2 lump = (eye - _drifted) / lumpSize;
+        _painter.SetVector("_PaintLump", new Vector4(Mathf.Repeat(lump.x, 1f), Mathf.Repeat(lump.y, 1f), Mathf.Repeat(_boil / lumpSize, 1f), mapSize));
+        _painter.SetVector("_PaintPlace", new Vector4(_placeNext.x * invTile, _placeNext.y * invTile, _placeNext.x / lumpSize, _placeNext.y / lumpSize));
+        _painter.SetVector("_PaintSun", toSun);
+        _painter.SetTexture("_Lumps", _lumps);
+    }
+
+    void Rows(int from, int to)
+    {
+        if (_cmd == null) _cmd = new UnityEngine.Rendering.CommandBuffer { name = "Cloud map" };
+        _cmd.Clear();
+        _cmd.SetRenderTarget(_mapNext, 0);
+        _cmd.EnableScissorRect(new Rect(0, from, mapSize, to - from));
+        _cmd.DrawProcedural(Matrix4x4.identity, _painter, 0, MeshTopology.Triangles, 3);
+        _cmd.DisableScissorRect();
+        Graphics.ExecuteCommandBuffer(_cmd);
+    }
+
+    RenderTexture Map()
+    {
+        var rt = new RenderTexture(mapSize, mapSize, 0, RenderTextureFormat.ARGB32, RenderTextureReadWrite.Linear)
+        {
+            name = "Cloud map", useMipMap = true, autoGenerateMips = false, filterMode = FilterMode.Trilinear, wrapMode = TextureWrapMode.Clamp,
+            hideFlags = HideFlags.HideAndDontSave
+        };
+        rt.Create();
+        return rt;
+    }
+
+    void ReleaseMaps(bool all = true)
+    {
+        foreach (var o in new Object[] { _mapOld, _mapNew, _mapNext, all ? _painter : null, all ? _lumps : null })
+        {
+            if (o == null) continue;
+            if (o is RenderTexture rt) rt.Release();
+            if (Application.isPlaying) Destroy(o); else DestroyImmediate(o);
+        }
+        _mapOld = _mapNew = _mapNext = null;
+        if (!all) return;
+        _painter = null; _lumps = null; _cmd?.Release(); _cmd = null; _whole = true; _painted = default;
+        Shader.SetGlobalVector(MapInfoId, Vector4.zero);
+    }
+
+    // Round lumps in space, in three sizes, repeating every tile: 1 in the middle of a lump, 0 in the hollows between.
+    static Texture3D Lumps()
+    {
+        const int N = 64;
+        var px = new byte[N * N * N];
+        int[] cells = { 4, 9, 19 }; float[] share = { 0.58f, 0.28f, 0.14f };
+        System.Threading.Tasks.Parallel.For(0, N, z =>
+        {
+            for (int y = 0; y < N; y++)
+                for (int x = 0; x < N; x++)
+                {
+                    float sum = 0f;
+                    for (int o = 0; o < 3; o++) sum += share[o] * Lump((x + 0.5f) / N, (y + 0.5f) / N, (z + 0.5f) / N, cells[o]);
+                    px[x + N * (y + N * z)] = (byte)Mathf.RoundToInt(255f * Mathf.Clamp01(sum));
+                }
+        });
+        var t = new Texture3D(N, N, N, TextureFormat.R8, true) { name = "Cloud lumps", wrapMode = TextureWrapMode.Repeat, filterMode = FilterMode.Trilinear, hideFlags = HideFlags.HideAndDontSave };
+        t.SetPixelData(px, 0);
+        t.Apply(true, true);
+        return t;
+    }
+
+    static float Lump(float u, float v, float w, int cells)
+    {
+        float x = u * cells, y = v * cells, z = w * cells, best = 4f;
+        int cx = (int)x, cy = (int)y, cz = (int)z;
+        for (int k = -1; k <= 1; k++)
+            for (int j = -1; j <= 1; j++)
+                for (int i = -1; i <= 1; i++)
+                {
+                    uint h = (uint)(Mod(cx + i, cells) * 73856093 ^ Mod(cy + j, cells) * 19349663 ^ Mod(cz + k, cells) * 83492791 ^ cells * 2654435);
+                    h ^= h >> 13; h *= 0x5bd1e995; h ^= h >> 15;
+                    float dx = cx + i + (h & 1023) / 1023f - x, dy = cy + j + ((h >> 10) & 1023) / 1023f - y, dz = cz + k + ((h >> 20) & 1023) / 1023f - z;
+                    best = Mathf.Min(best, dx * dx + dy * dy + dz * dz);
+                }
+        return 1f - Mathf.Min(Mathf.Sqrt(best), 1f);
     }
 
     // Ambient light as a sky / horizon / ground gradient, greyed and darkened by the storm the same

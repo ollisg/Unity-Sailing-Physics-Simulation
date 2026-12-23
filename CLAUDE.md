@@ -43,7 +43,7 @@ Docs: `docs/design-principles.md` (the aims: general physics before a Laser matc
 - The sail luffs between 10° and 0° of attack (chosen) and refills with a 0.3 s time constant (assumed).
 - `Assets/Resources/SimulationSettings.asset` (wing/cloth sail, buoyancy mode) overrides the components at Play.
 - Seabed (2026-12-09, `seabed.md`): a Terrain read as depth; the boat can ground, shallow water is tinted, the waves'
-  significant height is held to 0.6 × the depth (2026-12-22; no shoaling or refraction, removed 2026-12-09). Sample island north of the start (z ≥ 150 m); the test suite switches the Seabed off.
+  significant height is held to 0.6 × the depth (2026-12-22; no shoaling or refraction, removed 2026-12-09). The scene has open water only (sample island removed 2026-12-23); the test suite switches the Seabed off.
 - The sail has one wind over its height (gradient removed 2026-12-05, author's choice); hull, mast and sailor meet the slower wind of their own height since 2026-12-23 (author's choice; Windage > Wind Slows Near Water, log profile). Shown in knots
   (`[Knots]`, HUD), stored and used in m/s. Benchmarks are mostly in knots. Gusts and shifts (2026-12-16, chosen sizes,
   in time only): free sail, G; `BoatControls.gusts` raises `WeatherController.gustLevel`, so tests and races have none.

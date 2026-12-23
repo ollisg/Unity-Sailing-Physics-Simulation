@@ -2,7 +2,7 @@
 
 Copa de España ILCA 7 2025, Altea, 19 to 21 September, 9 races. Choose in the start menu (Play, ILCA 7, Races; the
 first row sets the leg), or with the start menu off (`Tools > Boat > Start Menu`) with `Tools > Race` and Play
-(`Levels/RaceDay.cs`; nothing in the scene changes; `Off` returns to the sample seabed).
+(`Levels/RaceDay.cs`; nothing in the scene changes; `Off` returns to open water).
 
 | What | Source | Basis |
 |---|---|---|
