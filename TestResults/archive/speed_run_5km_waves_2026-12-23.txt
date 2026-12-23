@@ -1,0 +1,15 @@
+GPS SPEED COMPARISON with ILCA 7 fleets, Miami 2017 to 2019  2026-12-23 10:29   DIAGNOSTIC -speedopt run,waves,fetch=5,avg=60: hull General, in waves, plate force 1.378
+   flat water, all-up mass 167 kg, wind drag on hull, mast and sailor on, wind slower near the water on them, sail force from the wing model
+   automatic sailor: holds the course over the ground, hikes, sheets for most drive; to hold 8° of heel flattens, twists, then eases the sheet; 18 s to settle (16 s after a turn), then 60 s average
+
+   centreboard: down upwind, 25 % up on reaches, 50 % up downwind
+
+   wind kn  course   speed kn   Day kn   diff     measured kn   made good kn   heel°  sheet°   hike   leeway°  speed sd   flat  twist  wind drag N  rudder°   trim°  plane lift %   Fn
+      sea of 5 km fetch: 0.15 m high, 4.3 m long, running at 5.0 kn
+         8    168°       3.66        -        -             -          -3.56     0.0    85.8   0.12       1.8      0.13   1.00   0.00          0.9     -1.9    -0.2           -13  0.31
+      sea of 5 km fetch: 0.22 m high, 5.7 m long, running at 5.8 kn
+        12    168°       5.27     5.27      0 %          6.80          -5.15     0.0    85.9   0.10       2.0      0.37   1.00   0.00          2.3     -2.0     0.7           -39  0.44
+      sea of 5 km fetch: 0.28 m high, 6.6 m long, running at 6.3 kn
+        15    168°       6.11        -        -             -          -5.96     0.0    84.8   0.10       1.9      0.33   1.00   0.00          4.2     -2.2     1.4           -33  0.52
+      sea of 5 km fetch: 0.33 m high, 7.5 m long, running at 6.7 kn
+        18    168°       7.04        -        -             -          -6.86     0.0    82.7   0.09       2.2      0.77   1.00   0.00          6.5     -2.2     1.9           -20  0.60

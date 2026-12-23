@@ -1,0 +1,14 @@
+GPS SPEED COMPARISON with ILCA 7 fleets, Miami 2017 to 2019  2026-12-23 10:17   DIAGNOSTIC -speedopt run,waves,avg=60: hull General, in waves, plate force 1.378
+   flat water, all-up mass 167 kg, wind drag on hull, mast and sailor on, wind slower near the water on them, sail force from the wing model
+   automatic sailor: holds the course over the ground, hikes, sheets for most drive; to hold 8° of heel flattens, twists, then eases the sheet; 18 s to settle (16 s after a turn), then 60 s average
+
+   centreboard: down upwind, 25 % up on reaches, 50 % up downwind
+
+   wind kn  course   speed kn   Day kn   diff     measured kn   made good kn   heel°  sheet°   hike   leeway°  speed sd   flat  twist  wind drag N  rudder°   trim°  plane lift %   Fn
+         6    168°       2.81        -        -             -          -2.74     0.0    85.8   0.12       2.6      0.35   1.00   0.00          0.5     -1.8    -0.4            -5  0.24
+         8    168°       3.68        -        -             -          -3.59    -0.1    85.8   0.12       2.6      0.37   1.00   0.00          1.0     -1.8    -0.3           -14  0.31
+        10    168°       4.38        -        -             -          -4.26     0.2    85.3   0.12       2.8      0.62   1.00   0.00          1.7     -2.1     0.2           -26  0.37
+        12    168°       5.09     5.27     -3 %          6.80          -4.96     0.5    85.7   0.09       2.2      1.05   1.00   0.00          2.7     -2.1     0.8           -33  0.42
+        15    168°       6.45        -        -             -          -6.30     0.0    84.8   0.08       1.9      1.15   1.00   0.00          3.9     -1.3     0.8           -29  0.54
+        18    168°       7.53        -        -             -          -7.25     1.3    84.9   0.18       4.4      1.83   0.88   0.05          7.8     -2.4    -0.4           -10  0.64
+        21    168°       8.21        -        -             -          -7.87     1.8    83.2   0.12       3.7      1.84   0.89   0.05          9.7     -3.7     0.7            -1  0.71

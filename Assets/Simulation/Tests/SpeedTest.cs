@@ -372,7 +372,8 @@ public class SpeedTest : MonoBehaviour
         _sea = optWaves ? FindAnyObjectByType<GerstnerWaveController>() : null;
         if (optWaves && _sea != null) { _hull.flatWater = false; _sea.forceFlatSea = false; }
         if (speedOpt.Contains(",tank,")) _hull.hullModel = HullModel.Tank;
-        var legs = gps ? GpsLegs() : speedOpt.Contains(",strong,") ? StrongLegs : Legs;
+        bool runsOnly = gps && speedOpt.Contains(",run,");       // -speedopt run (with the GPS comparison): only the downwind legs, no comparison; for trying causes (2026-12-23)
+        var legs = runsOnly ? System.Array.FindAll(GpsLegs(), l => l.twa == GpsDown && (!speedOpt.Contains(",fetch=") || l.wind == 8f || l.wind == 12f || l.wind == 15f || l.wind == 18f)) : gps ? GpsLegs() : speedOpt.Contains(",strong,") ? StrongLegs : Legs;
         // diagnostic (2026-12-23): crossflow, evenwind = the wind drag's two switches (Windage), put back at the end
         bool airCross = _windage != null && _windage.hullCrossFlow, airSlow = _windage != null && _windage.windSlowsNearWater;
         if (_windage != null) { _windage.hullCrossFlow |= speedOpt.Contains(",crossflow,"); _windage.windSlowsNearWater &= !speedOpt.Contains(",evenwind,"); }
@@ -395,6 +396,8 @@ public class SpeedTest : MonoBehaviour
         //   turn damping (AutoSailor.Steer, 0.05) (2026-12-22)
         float optEase = OptValue(speedOpt, "ease"), optDamp = OptValue(speedOpt, "damp");
         float easeGain = float.IsNaN(optEase) ? AutoSailor.DepowerGain : optEase, steerDamping = float.IsNaN(optDamp) ? 0.05f : optDamp;
+        //   fetch=K: with waves, the sea that K km of open water give instead of the ocean's (2026-12-23)
+        float optFetch = OptValue(speedOpt, "fetch"), oldSeaLength = _sea != null ? _sea.wavelengthScale : 1f, oldSeaHeight = _sea != null ? _sea.heightScale : 1f;
         float oldShift = _weather.shiftDegrees, oldAverage = averageTime;
         if (!float.IsNaN(optAvg)) averageTime = Mathf.Max(5f, optAvg);
         Passed = Total = 0; _gradeSum = 0f; Book.Clear(); Summary = ""; _rep.Clear();
@@ -459,6 +462,13 @@ public class SpeedTest : MonoBehaviour
                 Vector3 now = Flat(_hull.HullForward).normalized;
                 from = Quaternion.AngleAxis(leg.twa, Vector3.up) * now;
                 _weather.SetWind(tws, Mathf.Atan2(-from.z, -from.x) * Mathf.Rad2Deg);
+                if (_sea != null && !float.IsNaN(optFetch))
+                {
+                    // the JONSWAP growth laws for a wind of this strength over optFetch km of open water: significant height and peak length
+                    float x = 9.81f * optFetch * 1000f / (tws * tws), hs = 0.0016f * Mathf.Sqrt(x) * tws * tws / 9.81f, fp = 3.5f * Mathf.Pow(x, -0.33f) * 9.81f / tws, length = 9.81f / (2f * Mathf.PI * fp * fp);
+                    _sea.wavelengthScale = length / (0.83f * tws * tws); _sea.heightScale = hs / (_sea.heightCoefficient * Mathf.Pow(tws, _sea.heightExponent));
+                    Line($"      sea of {optFetch:F0} km fetch: {hs:F2} m high, {length:F1} m long, running at {Mathf.Sqrt(9.81f * length / (2f * Mathf.PI)) / Knot:F1} kn");
+                }
                 if (_sea != null) _sea.SnapToWeather();   // -speedopt waves: the sea of this wind at once
             }
             Vector3 course = Quaternion.AngleAxis(-leg.twa, Vector3.up) * from;      // wind on the starboard side
@@ -605,13 +615,15 @@ public class SpeedTest : MonoBehaviour
         _rig.wing.bentRakeDeg = oldRake;
         _sailor.foreAft = oldFore;
         _weather.gustLevel = 0f; _weather.shiftDegrees = oldShift; averageTime = oldAverage;
+        if (_sea != null) { _sea.wavelengthScale = oldSeaLength; _sea.heightScale = oldSeaHeight; }
         if (gps)
         {
-            CompareGps(legSpeed, allSteady);
+            if (!runsOnly) CompareGps(legSpeed, allSteady);
             _foils.rudderAngle = oldRudder; _rig.sheetMaxAngle = oldSheet; _sailor.hike = oldHike; _foils.boardUp = oldBoard; _rig.wing.flat = oldFlat; _rig.wing.twist = oldTwist;
             _weather.SetWind(0f, _weather.windDirection); _rb.linearVelocity = Vector3.zero; _rb.angularVelocity = Vector3.zero;
             Passed = Total = 0; Book.Clear();
-            File.WriteAllText(Path.Combine(_dir, "speed_gps_report.txt"), _rep.ToString()); File.WriteAllText(Path.Combine(_dir, "speed_gps.csv"), table.ToString());
+            File.WriteAllText(Path.Combine(_dir, runsOnly ? "speed_run_report.txt" : "speed_gps_report.txt"), _rep.ToString()); File.WriteAllText(Path.Combine(_dir, runsOnly ? "speed_run.csv" : "speed_gps.csv"), table.ToString());
+            if (runsOnly) File.WriteAllText(Path.Combine(_dir, "speed_run_series.csv"), series.ToString());
             Debug.Log(_rep.ToString()); Stage = "";
             yield break;
         }

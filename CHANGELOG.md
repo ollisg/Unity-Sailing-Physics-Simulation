@@ -2,6 +2,12 @@
 
 Modelling and benchmark changes, newest first. Repository housekeeping is listed at the end.
 
+## 2026-12-23 Why the boat is too slow downwind: a first analysis (diagnostics only, no physics change)
+
+- The sail's steady wake is not the cause: the downwind force is the ILCA 7 tunnel's, wake included; the fleets' speeds would need 2.5 to 4.4 times the wind pressure where the tunnel's best is 1.45.
+- Waves with a passive sailor give little (-0.2 to +0.4 kn). As a what-if, 47.5 % more pull (a published calculation of a sailor rocking the boat) in short waves closes 52 to 60 % of the gap. `docs/open-questions.md` 27, `docs/results-log.md`.
+- Diagnostics for the GPS comparison: `-speedopt run` (downwind legs only; `speed_run_report.txt`), `fetch=K` (with `waves`: the sea of K km of open water, JONSWAP growth laws). Put back after the run.
+
 ## 2026-12-23 Speeds against the GPS of ILCA 7 fleets, with measured wind (new test, no physics change)
 
 - **GPS speed comparison** (`SpeedTest.gps`, flag 12, `Tools > Boat > Tests > Run GPS Speed Comparison`, the start menu; 7 min, not graded): 42 World Cup races on Biscayne Bay, Miami, 2017 to 2019. Upwind at 44° and downwind at 168° in 6 to 21 kn on flat water.

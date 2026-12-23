@@ -5,6 +5,34 @@ headings). How each test works is in [`test-suite.md`](test-suite.md); the curre
 changes are in [`../CHANGELOG.md`](../CHANGELOG.md). Newest entries are not always last: each section keeps the order
 it had. File names are the ones of the time (outputs were in `BuoyancyTests/` until 2026-12-08, now `TestResults/`).
 
+## Why the boat is too slow on the run (2026-12-23, visible Editor, force balance offline)
+
+Reference here: 238 downwind legs of 133 races on SAP with the wind measured on the course (10 to 20 kn, within 3 kn; `sap_ilca7_race_legs.csv`): 5.92, 6.91, 7.66, 8.73 and 9.04 kn in 11.2, 12.9, 14.9, 16.9 and 18.7 kn of wind. The sim on flat water is 16 to 23 % slower.
+
+**Not the steady wake behind the sail** (the author's question). The downwind force is not a panel method's: it is the ILCA 7 wind tunnel's (Magnander and Larsson 2023), and a tunnel measures the low pressure of the swirling wake with the rest. The sim makes 1.40 to 1.44 of the wind pressure on
+7.06 m²; the tunnel's best trim 1.45. To hold the fleets' speeds against the sim's own drag the sail would need 4.1, 4.4, 3.6, 3.3 and 2.5. An endless flat plate has about 2.0, which would close a third of the gap. Day (2017) found the same: 1.345 raised to 1.500 gave 0.1 kn.
+
+| What if (offline balance, share of the gap closed, 11 to 17 kn) | |
+| --- | --- |
+| tunnel's best trim instead of the sim's | 2 % |
+| hull drag 10 % less | 8 to 12 % |
+| wind 10 % more than stated | 26 to 38 % |
+| sail pull +47.5 % | 32 to 47 % |
+
+| Sim, 168°, 60 s mean, kn | 8 kn | 12 kn | 15 kn | 18 kn |
+| --- | --- | --- | --- | --- |
+| flat water | 3.67 | 5.02 | 6.02 | 7.24 |
+| the ocean's waves of that wind | 3.68 | 5.09 | 6.45 | 7.53 |
+| short waves, 5 km of open water (0.15 to 0.33 m high, running at 5.0 to 6.7 kn) | 3.66 | 5.27 | 6.11 | 7.04 |
+| short waves and sail pull x 1.475 | 3.99 | 5.77 | 6.89 | 8.24 |
+| fleets (between the bands) | | 6.38 | 7.70 | 8.91 |
+
+- **Waves with a passive sailor give little.** The boat surges but does not stay on a wave: its best speed at 15 kn is 6.7 kn in short and 8.9 in ocean waves; the fleets' median best on a run is 10.6.
+- **The swirls a sailor makes by moving the sail may matter.** Schutt (Cornell, 2017) sailed an instrumented Laser: S-turns downwind raised the speed made good, and in the laboratory the sail gained from the vortices it had just shed (abstract; no figure given there). Brummer's calculation inspired by it has 45 to 50 %
+  more pull (first runs, a web page, not reviewed). That pull, put in by hand, closes 52 to 60 % of the gap at 12 to 18 kn. It is a what-if: nothing in the sim makes it.
+- Left after that: 8 to 11 %. Candidates: the sailor working each wave, the 3 to 6 % the sim is slower than Day, the wind's stated value (SAP does not give its height), trim and heel.
+- Not explained: light races show the gap too, where rules limit body movement and waves are small.
+
 ## Speeds against GPS of ILCA 7 fleets, Miami (2026-12-23, visible Editor)
 
 SAP Sailing Analytics lists the speed and course before and after every tack and gybe: about 90 000 in 42 World Cup races on Biscayne Bay (January 2017, 2018, 2019). Its own wind readings need an account, so the wind comes from two NOAA stations: Virginia Key (11.9 m above the sea,
