@@ -29,7 +29,7 @@ menu and flags use the scene's boat. Esc pauses a run (time stops); Back to star
 | 9 | Tack comparison with an ILCA 7 study (about 2 min) | yes | `tack_paper_report.txt`, `tack_paper.csv`, `tack_paper_series.csv` |
 | 10 | Video tack, London 2012 (2.5 min) | no | `tack_video_report.txt`, `tack_video.csv`, `tack_video_series.csv`, `tack_video_compare.csv`; stills in `Logs/tack_video/` |
 | 11 | Video gybe, London 2012 leeward mark (2 min) | no | `gybe_video_report.txt`, `gybe_video_series.csv`, `gybe_video_summary.csv`; stills in `Logs/gybe_video/` |
-| 12 | GPS speeds, ILCA 7 fleets in Miami (7 min) | no | `speed_gps_report.txt`, `speed_gps.csv`, `speed_gps_summary.csv` |
+| 12 | GPS test, ILCA 7 fleets on four courses (20 min) | no | `speed_gps_report.txt`, `speed_gps.csv`, `speed_gps_summary.csv`, `speed_gps_legs.csv` (each real leg) |
 
 Probes have their own menu items and flag files in `TestResults/`: `run_helm.flag` (1 steady cases and manoeuvres,
 2 slow-boat variants, 3 assumption sweeps), `run_probe.flag` (sailing probe), `run_captive.flag` (held-boat forces),

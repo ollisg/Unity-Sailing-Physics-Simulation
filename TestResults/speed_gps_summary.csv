@@ -1,5 +1,7 @@
-measure,sim,measured,margin,unit,accuracy_pct,within
-upwind speed mean wind 7.6 kn at the sail,4.459,4.442,0.500,kn,99.6,1
-downwind speed mean wind 7.8 kn at the sail,3.569,5.189,0.950,kn,68.8,0
-ratio where the mean speed is 4.7 kn,0.841,1.096,0.050,,76.7,0
-ratio where the mean speed is 5.4 kn,0.997,1.264,0.070,,78.9,0
+measure,sim,measured,margin,unit,accuracy_pct,within,legs
+upwind 44° in 14.5 kn of wind,5.350,4.903,0.300,kn,90.9,0,12
+side 98° in 14.1 kn of wind,8.783,8.469,0.660,kn,96.3,1,61
+broad 118° in 14.0 kn of wind,7.709,8.660,0.790,kn,89.0,0,151
+downwind 174° in 13.9 kn of wind,5.719,7.248,0.660,kn,78.9,0,282
+ratio where the mean speed is 4.7 kn,0.841,1.096,0.050,,76.7,0,25
+ratio where the mean speed is 5.4 kn,0.997,1.264,0.070,,78.9,0,17

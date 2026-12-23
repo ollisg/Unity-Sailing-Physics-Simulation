@@ -34,7 +34,7 @@ public static class BoatTestSuiteMenu
     [MenuItem("Tools/Boat/Tests/Run Video Gybe (London 2012 leeward mark, video comparison)")]
     static void GybeVideo() { Run(TestCategory.GybeVideo); }
 
-    [MenuItem("Tools/Boat/Tests/Run GPS Speed Comparison (ILCA 7 fleets, Miami)")]
+    [MenuItem("Tools/Boat/Tests/Run GPS Test (ILCA 7 fleets, four courses)")]
     static void SpeedGps() { Run(TestCategory.SpeedGps); }
 
     [MenuItem("Tools/Boat/Tests/Run Hydrostatics In Both Buoyancy Modes (columns vs plane)")]

@@ -33,7 +33,28 @@ Reference here: 282 downwind legs of 136 races on SAP with the wind measured on 
 - Left after that: 8 to 11 %. Candidates: the sailor working each wave, the 3 to 6 % the sim is slower than Day, the wind's stated value (SAP does not give its height), trim and heel.
 - Not explained: light races show the gap too, where rules limit body movement and waves are small.
 
-## Speeds against GPS of ILCA 7 fleets, Miami (2026-12-23, visible Editor)
+## The GPS test: four courses against ILCA 7 fleets (2026-12-23, visible Editor)
+
+One test in place of the Miami one below. The sim sails 42 legs (8 to 20 kn; 44°, 85 to 135°, 168°; flat water, a sailor who steers, hikes and trims); each real leg is compared at its own wind and angle, read between those runs. All 42 held their course.
+Real legs: SAP Sailing Analytics, wind measured (not typed in), 10 to 20 kn, within 3 kn over the race. Margins: the spread between regattas, 10 % of wind and 5° of course, added as squares. Rules and margins were set before the run, but not blind: rough gaps at 90, 120 and 168° were known.
+
+| | sim | fleets | gap | | wind 10 % lower / higher | wind that would close it |
+| --- | --- | --- | --- | --- | --- | --- |
+| upwind, 44° (12 legs, Miami, just before a tack) | 5.35 kn | 4.90 ± 0.30 | +9 % | outside | +9 / +9 % | none sensible (−38 %) |
+| beam reach, 98° (61 legs) | 8.78 kn | 8.47 ± 0.66 | +4 % | within | −6 / +11 % | −4 % |
+| broad reach, 118° (151 legs) | 7.71 kn | 8.66 ± 0.79 | −11 % | outside | −20 / −1 % | +12 % |
+| downwind, 174° (282 legs) | 5.72 kn | 7.25 ± 0.66 | −21 % | outside | −28 / −14 % | +27 % |
+
+By wind (10–13, 13–16, 16–20 kn): upwind +12, +11 (one leg), +6 %; beam reach 0, +6, +5 %; broad reach −15, −11, −6 %; downwind −21, −22, −20 %. Downwind / upwind without a wind reading: 0.84 against 1.10 ± 0.05, 1.00 against 1.26 ± 0.07, as before.
+
+- **The gap grows as the course turns away from the wind.** One wrong wind cannot make this pattern: 27 % more wind would close the run but make the beam reach far too fast, and upwind speed hardly depends on the wind.
+- **Beam reach: agrees**, though +4 % hides leg by leg errors of −6 to +12 % (the middle two thirds of the legs) and errors of the model that may cancel.
+- **Broad reach: 12 % more wind closes it**, so the wind's unknown height or 5° of course (−7 to −15 %) could be much of it. It shrinks in fresh wind.
+- **Downwind: more than the wind, angle and spread together** (margin 9 %, gap 21 %), the same in all winds, and the ratio that needs no wind says the same. Waves and the sailor's work are left as candidates (below); neither is shown.
+- **Upwind: 9 % too fast**, the same direction as against Day (+3 to +8 %). Chop, gusts and other boats' wind, which the sim lacks, all slow the fleets; how much is not known. The Miami test's "upwind agrees" was at 7.6 kn with a margin of 0.50; here the wind is 14.5 kn and the margin 0.30.
+- Limits: SAP does not give the wind's source or height. Speeds on reaches and runs are means over whole legs, turns included. Side and broad reach legs with more than one turn were left out. Legs at 80 to 84° are compared at 85°.
+
+## Speeds against GPS of ILCA 7 fleets, Miami (2026-12-23, visible Editor; replaced by the four courses above)
 
 SAP Sailing Analytics lists the speed and course before and after every tack and gybe: about 90 000 in 42 World Cup races on Biscayne Bay (January 2017, 2018, 2019). Its own wind readings need an account, so the wind comes from two NOAA stations: Virginia Key (11.9 m above the sea,
 6 min means) and Fowey Rocks (43.9 m, hourly), brought to the sail's 2.9 m by a logarithmic profile. Kept: legs where both directions are within 15° of the one the tacks show and the two speeds within 20 % of each other. 20 of 170 legs pass; in north-easterlies Virginia Key lies in the lee
