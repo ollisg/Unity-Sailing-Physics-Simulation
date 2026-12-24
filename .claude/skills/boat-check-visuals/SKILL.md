@@ -18,6 +18,9 @@ and height of the drops, frame and GPU time and the `Sailing.*` markers. It star
 5. `Temp/wake_play.flag` starts Play (with `11` in `TestResults/run_suite.flag`: the video gybe, stills in `Logs/gybe_video/`), `Temp/wake_stop.flag` stops it.
 6. Delete the script and its `.meta` from `Assets/Editor/`; put trial outputs in `TestResults/` back with git.
 
+- After changing code, `touch Temp/wake_refresh.flag` and check that `Library/ScriptAssemblies/Sailing.Simulation.dll` has a new time **before** writing `wake_shots.flag`:
+  with both waiting, the shots ran on the old code (2026-12-24).
+- `HullVisuals` puts the spray, splash and wake on the hull (2026-12-24); its Foam Amount and Spray are the per-boat settings.
 - Unity behind another window runs at 10 fps and every time is wrong (frame 100.0 ms); bring it to the front.
 - The drop count tests every drop against every hull triangle and makes the picture stutter in the second half of a case; it is the probe, not the game.
 - The video gybe stays in Play after its report; stop it before editing `Assets/`.

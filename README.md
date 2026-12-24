@@ -53,7 +53,7 @@ In the Unity Editor: press Play and choose the boat's **Tests** in the start men
 
 | Path | Contents |
 | --- | --- |
-| `Assets/Simulation/` | `Boat/` (mass, boat settings), `Air/` (sail, wind drag), `Water/` (hull, foils), `Environment/` (wind, sea), `Controls/`, `Levels/` (courses, races), `Menu/` (start menu), `Diagnostics/`, `Tests/` |
+| `Assets/Simulation/` | `Boat/` (mass, boat settings), `Air/` (sail, wind drag), `Water/` (hull, foils), `Environment/` (wind, sea), `Visuals/` (spray, wake, gulls; picture only), `Controls/`, `Levels/` (courses, races), `Menu/` (start menu), `Diagnostics/`, `Tests/` |
 | `Assets/Graphics/` | Models, materials, shaders, sky, wind effect, sailor character |
 | `Blender/` | Source `.blend` files, reference images, export scripts; `archive/` holds one-off scripts |
 | `TestResults/` | Test output and the `run_*.flag` files; `archive/` holds one-off runs |

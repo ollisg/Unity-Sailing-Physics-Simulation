@@ -1,4 +1,4 @@
-SAIL WIND TEST  2026-12-22 15:59
+SAIL WIND TEST  2026-12-24 09:39
    boat held still (upright, kinematic, flat water), wind 6.0 m/s, settle 2.5 s, average 1 s
    wind the same at every height, as in the wind tunnel
    sail force and boom torque: wing model (SailWing); the cloth is only the picture
@@ -55,7 +55,7 @@ TEST W  Real ILCA 7 sail against wind tunnel data (Magnander & Larsson 2023), bo
    light AWA 150°, sheet 70° drive    91.5 N   side   -26.1 N   |F|    95.3 N   efficiency 1.00   luff    0 %   boom  70.0° (sheet 70°)   signed   70.0°
   96 %                 derivative W 4 m/s AWA 150° sheet 70° drive CFx   model 1.32, tunnel 1.33 (±0.07)   [tuned to]
   98 %                 derivative W 4 m/s AWA 150° sheet 70° side CFy   model -0.38, tunnel -0.37 (±0.07)   [tuned to]
-   light AWA 150°, sheet 80° drive    94.6 N   side    -9.7 N   |F|    95.3 N   efficiency 1.00   luff    0 %   boom  80.0° (sheet 80°)   signed   80.0°
+   light AWA 150°, sheet 80° drive    94.7 N   side    -9.7 N   |F|    95.3 N   efficiency 1.00   luff    0 %   boom  80.0° (sheet 80°)   signed   80.0°
   94 %                 derivative W 4 m/s AWA 150° sheet 80° drive CFx   model 1.37, tunnel 1.38 (±0.07)   [tuned to]
   99 %                 derivative W 4 m/s AWA 150° sheet 80° side CFy   model -0.14, tunnel -0.14 (±0.07)   [tuned to]
    light AWA 150°, sheet 90° drive    92.6 N   side     8.4 N   |F|    93.1 N   efficiency 1.00   luff    0 %   boom  90.0° (sheet 90°)   signed   90.0°
@@ -99,6 +99,6 @@ TEST D  Upwind and reaching against the ORC mainsail table (Day 2017, 'low lift'
    AWA 120°, sheet 64.0°  drive   200.8 N   side   -51.9 N   |F|   207.6 N   efficiency 1.00   luff    0 %   boom  64.0° (sheet 64°)   signed   64.0°
   80 %                 derivative D AWA 120° lift coefficient (±0.04, 5 %)   sim 0.80, ORC 0.84  (drag sim 0.79, ORC 1.02)   [tuned to]
   41 %  OUTSIDE LIMIT  derivative D AWA 120° drive coefficient (±0.06, 5 %)   sim 1.09, ORC 1.24  (side 0.28)   [tuned to]
- 100 %                 assertive  boat stayed upright and at its height while held   largest height change 8.1 cm, turn 0.00°; sideways creep 33 cm (not used)
+ 100 %                 assertive  boat stayed upright and at its height while held   largest height change 12.9 cm, turn 0.00°; sideways creep 53 cm (not used)
 
 RESULT  ASSERTIVE 100.0 % (22/22)   DERIVATIVE 89.3 % (27/29: tuned to 27/29 89.3 %)

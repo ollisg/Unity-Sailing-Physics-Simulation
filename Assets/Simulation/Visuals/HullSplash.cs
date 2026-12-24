@@ -3,7 +3,7 @@ using UnityEngine;
 
 /// <summary>
 /// Splashes where the hull hits the water: landing after being airborne, or the bow driving into a wave. Visual only:
-/// nothing here pushes on the boat. Added at start by HullBuoyancy (Spray on), not in a headless run. HullSpray is the
+/// nothing here pushes on the boat. Added at start by HullVisuals (Spray on), not in a headless run. HullSpray is the
 /// steady sheet off the hull's side; this is the burst on impact.
 ///
 /// The hull mesh below the deck is gathered into patches (HullWaterline's stations along it, port and starboard, below and
@@ -64,6 +64,7 @@ public class HullSplash : MonoBehaviour, GerstnerWaveController.IFoamEmitter
     readonly List<Patch> _patches = new List<Patch>();
     readonly List<Foam> _foam = new List<Foam>();
     HullBuoyancy _hull;
+    HullVisuals _visuals;
     Rigidbody _rb;
     GerstnerWaveController _waves;
     HullWaterline _line;
@@ -74,9 +75,10 @@ public class HullSplash : MonoBehaviour, GerstnerWaveController.IFoamEmitter
     void Start()
     {
         _hull = GetComponent<HullBuoyancy>();
+        _visuals = GetComponent<HullVisuals>();
         _rb = GetComponent<Rigidbody>();
         _waves = _hull != null ? _hull.waves : null;
-        _line = _hull != null ? _hull.Waterline : null;
+        _line = _visuals != null ? _visuals.Waterline : null;
         if (_rb != null && _waves != null && _line != null) _white = SprayDrops.For(_hull, _rb);
         if (_white == null || !BuildPatches()) { enabled = false; return; }
         _ready = true;
@@ -87,7 +89,7 @@ public class HullSplash : MonoBehaviour, GerstnerWaveController.IFoamEmitter
     {
         Vector3[] v = _hull.LocalVertices;
         int[] t = _hull.Triangles;
-        var cut = _hull.WakeSource;
+        var cut = _visuals.WakeSource;
         if (v == null || t == null || cut == null || cut.Stations < 2) return false;
         Vector3 fwd = _hull.LocalForward, side = _hull.LocalSide, up = _hull.LocalUp;
         float volume = 0f;

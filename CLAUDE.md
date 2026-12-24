@@ -7,7 +7,7 @@ Docs: `docs/design-principles.md` (the aims: general physics before a Laser matc
 
 ## Layout
 - Code in `Assets/Simulation/`: `Boat/` (mass, `BoatSettings`), `Air/` (sail, boom, cloth, wind drag), `Water/` (hull, foils, added
-  mass), `Environment/` (wind, sea), `Controls/` (keys, `AutoSailor`), `Levels/` (courses, races), `Menu/` (start menu),
+  mass), `Environment/` (wind, sea), `Visuals/` (spray, wake, gulls: picture only, put on a hull by `HullVisuals`), `Controls/` (keys, `AutoSailor`), `Levels/` (courses, races), `Menu/` (start menu),
   `Diagnostics/` (taps, Rigidbody check), `Tests/`. Assemblies: `Sailing.Simulation`, `Sailing.Tests`, `Sailing.Menu`
   (uses both), `Sailing.Editor` (asmrefs pull in `Graphics/Character`, `Graphics/Sky` and every `Editor/` folder).
   The simulation cannot call test code.

@@ -52,12 +52,12 @@ public sealed class HullWaterline
 
     float RowZ(int j) => Z0 + (j + 0.5f) * (Z1 - Z0) / Rows;
 
-    public HullWaterline(HullBuoyancy hull, Rigidbody rb)
+    public HullWaterline(HullBuoyancy hull, HullWakeSource cut, Rigidbody rb)
     {
         _hull = hull; _rb = rb;
         Vector3[] v = hull.LocalVertices; int[] t = hull.Triangles;
-        if (v == null || t == null || hull.WakeSource == null) return;
-        _level = hull.WakeSource.Waterline;
+        if (v == null || t == null || cut == null) return;
+        _level = cut.Waterline;
         Vector3 fwd = hull.LocalForward, side = hull.LocalSide, up = hull.LocalUp;
         float x0 = float.MaxValue, x1 = float.MinValue, s0 = x0, s1 = x1, z0 = x0, z1 = x1;
         var q = new Vector3[v.Length];                          // along, side, up

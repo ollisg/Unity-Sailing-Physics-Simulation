@@ -3,7 +3,7 @@ using UnityEngine;
 
 /// <summary>
 /// Spray thrown off the hull where its side meets the water fast. Picture only: nothing here pushes on the boat.
-/// Added at start by HullBuoyancy (Spray on), not in a headless run.
+/// Added at start by HullVisuals (Spray on), not in a headless run.
 ///
 /// At every point where the water meets the hull as it lies now (HullWaterline: heel, trim and waves included) the surface
 /// pushes into the water at v_n = (hull point velocity − water velocity) · outward normal, and the water's edge runs out along the
@@ -46,6 +46,7 @@ public class HullSpray : MonoBehaviour, GerstnerWaveController.IFoamEmitter
     [Min(0f)] public float landedFoam = 1f;
 
     HullBuoyancy _hull;
+    HullVisuals _visuals;
     Rigidbody _rb;
     GerstnerWaveController _waves;
     HullWaterline _line;
@@ -58,9 +59,10 @@ public class HullSpray : MonoBehaviour, GerstnerWaveController.IFoamEmitter
     void Start()
     {
         _hull = GetComponent<HullBuoyancy>();
+        _visuals = GetComponent<HullVisuals>();
         _rb = GetComponent<Rigidbody>();
         _waves = _hull != null ? _hull.waves : null;
-        _line = _hull != null ? _hull.Waterline : null;
+        _line = _visuals != null ? _visuals.Waterline : null;
         if (_rb != null && _waves != null && _line != null) _white = SprayDrops.For(_hull, _rb);
         if (_white == null) { enabled = false; return; }
         _scale = Mathf.Sqrt(Mathf.Max(_line.X1 - _line.X0, 1f) / 4.2f);     // 1 on the dinghy

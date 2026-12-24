@@ -156,8 +156,10 @@ bloom and cloth nothing measurable.
   down (heel rms 68° and 53°, 1.8 kn), so many columns were dry. An upright boat saves less, not measured.
 - The probe's autopilot no longer holds the boat upright (2026-12-09: heel rms 53 to 68° at 6 m/s on a beam reach). Its
   numbers are still comparable between code versions, but not with an upright boat. Not investigated.
-- Batch the hull column water samples on one Burst job (`HullBuoyancy` plane mode samples 160 points for drag): about 0.9 ms off
-  each physics step.
+- Done another way, 2026-12-24: under the General hull model the columns sampled the water only for the old `Simple` wave picture,
+  which the `Linear` one had replaced. That now lives in `HullVisuals` and runs only when `Simple` is chosen. `Sailing.Hull.Fixed`
+  0.7 to 1.0 → 0.19 ms per frame (Editor, boat towed at 2.5 to 7 m/s, two runs before and one after). The Tank model and columns
+  mode still sample every wet column; a Burst job would help only those.
 - Replace the IMGUI HUD with UI Toolkit, or draw its static layers once: about 0.5 ms per frame and no per frame garbage.
 - The water fragment shader (sky reflection plus cloud layer per pixel) is the largest GPU item and only a GPU capture can say
   which part. Anything there changes the look, so it was left.

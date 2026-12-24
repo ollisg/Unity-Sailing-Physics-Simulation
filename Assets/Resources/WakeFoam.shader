@@ -1,4 +1,4 @@
-// The fine map of the foam that boats lay on the water (see Simulation/Environment/WakeFoamMap.cs).
+// The fine map of the foam that boats lay on the water (see Simulation/Visuals/WakeFoamMap.cs).
 // R = fresh foam (gone in seconds), G = old foam (the lacy web that lasts), B = the smooth water of the wake,
 // A = the height of the small waves shown right now.
 // Pass 0 fades last update's map (shifted by whole texels as the map follows the camera, and moved with the whirls where there

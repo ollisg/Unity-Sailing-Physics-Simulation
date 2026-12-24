@@ -2,6 +2,15 @@
 
 Modelling and benchmark changes, newest first. Repository housekeeping is listed at the end.
 
+## 2026-12-24 Pictures apart from the physics: `Visuals/` and `HullVisuals` (no physics change)
+
+- New folder `Assets/Simulation/Visuals/`: spray, splashes, wake foam, their helpers, gulls and wind streaks, moved from `Environment/`, and `HullWakeSource` from `Water/`.
+- `HullBuoyancy` (1067 → 955 lines) no longer knows of any picture. It raises `Floated` when it starts; the new `HullVisuals` puts itself on the hull then and adds `HullSpray`, `HullSplash` and `HullWake`.
+  Nothing of it is added in a run without graphics. The settings Foam Amount, Spray, Wake Scale and the bow wave's three moved with it, with the values the ILCA 7 and the SMS had; to change them for one boat, add `HullVisuals` to its prefab.
+- **Faster**: the hull's columns sampled the water every step for the old `Simple` wave picture although `Linear` had replaced it. Now only when `Simple` is chosen. `Sailing.Hull.Fixed` 0.7 to 1.0 → 0.19 ms per frame (Editor, towed at 2.5 to 7 m/s, two runs before and one after).
+- Checks, Editor, old and new code the same day: Run All 91.9 / 89.3 / 85.7 % both times. Speed test 80.4 %, 6/9, as on 2026-12-23 (largest speed change 0.01 kn). Towed pictures at three speeds alike by eye, drops as many as in two runs of the old code. The headless player builds.
+- Not repeated: tack comparison, film and GPS tests, the SMS and Delft tests, a headless run; the `Simple` hull wave model was compiled, not looked at.
+
 ## 2026-12-23 Depth in the sky (picture only, no physics change)
 
 - The author: the horizon looked as near as the sky overhead. Causes: the cloud layer met the horizon only about 20 km away, and far heaps were made up to 2.4 × taller and read from a wider pattern, so they did not shrink with distance.

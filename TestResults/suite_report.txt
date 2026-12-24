@@ -1,25 +1,16 @@
-BOAT TEST SUITE  2026-12-22 15:59   (All, 15 s)
-   editor wind was 4.1 m/s towards 34°: replaced by each category's environment, now put back
+BOAT TEST SUITE  2026-12-24 09:50   (Speed, 327 s)
+   editor wind was 5.1 m/s towards 34°: replaced by each category's environment, now put back
    model: hull General, buoyancy Plane, hull force table on
 
-HYDROSTATICS   ASSERTIVE 100.0 % (8/8)   DERIVATIVE 91.9 % (48/49: iterated against 2/2 88.8 %, tuned to 46/47 92.1 %)   environment 3/3
- 100 %                 environment set: wind 0 m/s, sea flat (0 m waves), hull on flat water, boat free, no sail force   wind 0.00 m/s, wave height 0.00 cm
- 100 %                 sea stayed flat   wave height 0.00 cm
- 100 %                 wind stayed 0 and the hull stayed on flat water   nothing was changed during the run
-
-SAIL AERODYNAMICS   ASSERTIVE 100.0 % (22/22)   DERIVATIVE 89.3 % (27/29: tuned to 27/29 89.3 %)   wind tunnel benchmark grade 92.0 % (22/22 within tolerance)   environment 3/3
- 100 %                 environment set: sea flat (0 m waves), hull on flat water, boat held still, wind set by each test case, uniform over height   wind 0.00 m/s, wave height 0.00 cm
+SPEED   ASSERTIVE 100.0 % (12/12)   DERIVATIVE 80.4 % (6/9: iterated against 6/8 81.6 %, untouched 0/1 70.6 %)   6 kn, 45°: 3.9/3.7 kn; 9 kn, 45°: 5.1/4.9 kn; 9 kn, 150°: 4.2/4.4 kn; 12 kn, 45°: 5.3/5.3 kn; 12 kn, 150°: 5.3/5.4 kn; 15 kn, 45°: 5.7/5.3 kn; 15 kn, 179°: 5.9/6.3 kn (sim / Day 2017)   environment 3/3
+ 100 %                 environment set: sea flat (0 m waves), hull on flat water, boat free, automatic sailor, wind set by each leg, wind drag on hull, mast and sailor   wind 0.00 m/s, wave height 0.00 cm
  100 %                 sea stayed flat   wave height 0.00 cm
  100 %                 hull stayed on flat water   nothing was changed during the run
 
-HYDRODYNAMICS   ASSERTIVE 100.0 % (9/9)   DERIVATIVE 85.7 % (1/2: tuned to 1/2 85.7 %)   (towing, decay and head-sea speed checks)   environment 3/3
- 100 %                 environment set: wind 0 m/s, sea flat (0 m waves), hull on flat water, boat towed, foils and sail force off   wind 0.00 m/s, wave height 0.00 cm
- 100 %                 sea stayed flat   wave height 0.00 cm
- 100 %                 wind stayed 0 and the hull stayed on flat water   nothing was changed during the run
-
-ASSERTIVE   mean 100.0 % over 3 categories (39/39 within limit): the answer is known (a spec, a symmetry, two ways of computing one thing, a guard). About 100 % or something is broken; it says nothing about the physics.
-DERIVATIVE  mean 89.0 % over 3 categories (76/80 within limit): the answer comes from published data through the model; this is how good the physics is. By what we did with the data: iterated against 2/2 88.8 %, tuned to 74/78 90.6 %.
+ASSERTIVE   mean 100.0 % over 1 categories (12/12 within limit): the answer is known (a spec, a symmetry, two ways of computing one thing, a guard). About 100 % or something is broken; it says nothing about the physics.
+DERIVATIVE  mean 80.4 % over 1 categories (6/9 within limit): the answer comes from published data through the model; this is how good the physics is. By what we did with the data: iterated against 6/8 81.6 %, untouched 0/1 70.6 %.
    Derivative checks in the suite: hull form, towing, the sail tunnel and ORC table (tuned to), the speed against Day's calculation and the tack comparison (iterated against: the sailor's settings were chosen after seeing it), Taylor's restoring moment (untouched, weight 0.5).
 
-Details: TestResults/report.txt (hydrostatics), sail_wind_report.txt (sail aerodynamics), hydro_report.txt (hydrodynamics), speed_report.txt (speed), tack_report.txt (tack), tack_paper_report.txt (tack comparison)
+Details: TestResults/report.txt (hydrostatics), sail_wind_report.txt (sail aerodynamics), hydro_report.txt (hydrodynamics), speed_report.txt (speed), tack_report.txt (tack), tack_paper_report.txt (tack comparison), tack_video_report.txt (video tack)
+   last run (2026-12-24 09:43): assertive 100.0 % (39/39), derivative 89.0 % (76/80)
 Not part of Run All: the speed test (Tools > Boat > Tests > Run Speed Test), the tack test (Run Tack Test) and the capsize drill (video comparison, Tools > Boat > Tests > Run Capsize Drill).

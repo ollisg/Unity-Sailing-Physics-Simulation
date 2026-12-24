@@ -1,4 +1,4 @@
-// The gulls (Environment/Gulls.cs): one mesh, one instance per bird, placed, banked and flapped here.
+// The gulls (Visuals/Gulls.cs): one mesh, one instance per bird, placed, banked and flapped here.
 // A wing is two stiff parts, the arm and the hand, that turn up and down one after the other; sitting, they fold back along the body.
 Shader "Sailing/Gull"
 {

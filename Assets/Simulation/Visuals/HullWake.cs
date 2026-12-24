@@ -3,7 +3,7 @@ using UnityEngine;
 
 /// <summary>
 /// The wake a moving hull leaves, as marks on the fine foam map (WakeFoamMap). Picture only: nothing pushes on the boat.
-/// Added at start by HullBuoyancy (Foam Amount above 0), not in a headless run.
+/// Added at start by HullVisuals (Foam Amount above 0), not in a headless run.
 ///
 /// Drawn after what is seen behind a dinghy: the middle, the width of the stern, is left smooth and nearly free of foam;
 /// white water trails from the two edges of the stern and, weaker, from the hull's widest part forward of them; and small
@@ -58,6 +58,7 @@ public class HullWake : MonoBehaviour, GerstnerWaveController.IFoamEmitter, Gers
     struct Drift { public Vector2 at, way; public float speed, age, amp; }
 
     HullBuoyancy _hull;
+    HullVisuals _visuals;
     Rigidbody _rb;
     GerstnerWaveController _waves;
     readonly List<GerstnerWaveController.FoamStamp> _marks = new List<GerstnerWaveController.FoamStamp>(8);
@@ -78,9 +79,10 @@ public class HullWake : MonoBehaviour, GerstnerWaveController.IFoamEmitter, Gers
     void Start()
     {
         _hull = GetComponent<HullBuoyancy>();
+        _visuals = GetComponent<HullVisuals>();
         _rb = GetComponent<Rigidbody>();
         _waves = _hull != null ? _hull.waves : null;
-        var cut = _hull != null ? _hull.WakeSource : null;
+        var cut = _visuals != null ? _visuals.WakeSource : null;
         if (_rb == null || _waves == null || cut == null || cut.Stations < 8) { enabled = false; return; }
 
         int n = cut.Stations;
@@ -97,7 +99,7 @@ public class HullWake : MonoBehaviour, GerstnerWaveController.IFoamEmitter, Gers
         _edgeHalf = Mathf.Max(sternHalf, 0.7f * _wideHalf);    // the sheet leaves a narrow stern wider than the stern is
         _midX = 0.5f * (first + last);
         _halfLen = 0.5f * (last - first);
-        _line = _hull.Waterline;
+        _line = _visuals.Waterline;
         _ready = true;
     }
 
@@ -121,13 +123,13 @@ public class HullWake : MonoBehaviour, GerstnerWaveController.IFoamEmitter, Gers
     {
         s = default;
         if (!_ready || displacement <= 0f) return false;
-        float wet = Mathf.Clamp01(_hull.SubmergedVolume / Mathf.Max(_hull.WakeSource.RestVolume, 1e-4f));
+        float wet = Mathf.Clamp01(_hull.SubmergedVolume / Mathf.Max(_visuals.WakeSource.RestVolume, 1e-4f));
         if (wet <= 0f) return false;
         Vector3 f = transform.TransformDirection(_hull.LocalForward);
         f.y = 0f;
         if (f.sqrMagnitude < 1e-6f) return false;
         f.Normalize();
-        Vector3 c = transform.TransformPoint(_hull.LocalForward * _midX + _hull.LocalUp * _hull.WakeSource.Waterline);
+        Vector3 c = transform.TransformPoint(_hull.LocalForward * _midX + _hull.LocalUp * _visuals.WakeSource.Waterline);
         var fp = _waves.SampleFootprint(c, f, _halfLen, _wideHalf, _rb.linearVelocity);
         Vector3 v = _rb.linearVelocity;
         s.centre = new Vector2(c.x, c.z);
@@ -145,7 +147,7 @@ public class HullWake : MonoBehaviour, GerstnerWaveController.IFoamEmitter, Gers
     {
         contactStamps = contactDry = 0;
         if (!_ready || _line == null) return;             // the waves can ask between OnEnable and Start, before _hull is set
-        float amount = _hull.foamAmount * contactFoam;
+        float amount = _visuals.foamAmount * contactFoam;
         if (amount <= 0f || _rb.isKinematic) return;
         Vector3 ahead3 = transform.TransformDirection(_hull.LocalForward);
         Vector2 ahead = new Vector2(ahead3.x, ahead3.z);
@@ -232,12 +234,12 @@ public class HullWake : MonoBehaviour, GerstnerWaveController.IFoamEmitter, Gers
             if (d.age >= DriftLife) _drifts.RemoveAt(i); else _drifts[i] = d;
         }
         _whirls.Step(dt);
-        float amount = _hull.foamAmount;
+        float amount = _visuals.foamAmount;
         if (_rb.isKinematic || amount <= 0f) return;
         float foam = amount * wakeFoam;                 // the edge lines, drifts and specks; the crests keep 'amount'
 
         Vector3 fwdL = _hull.LocalForward, sideL = _hull.LocalSide, upL = _hull.LocalUp;
-        float level = _hull.WakeSource.Waterline;
+        float level = _visuals.WakeSource.Waterline;
         Vector3 Local(float x, float s) => transform.TransformPoint(fwdL * x + sideL * s + upL * level);
 
         // speed through the water, at the stern

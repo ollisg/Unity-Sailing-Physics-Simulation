@@ -34,7 +34,7 @@ public class SprayDrops : MonoBehaviour
     public static SprayDrops For(HullBuoyancy hull, Rigidbody rb, int maxDrops = 3000)
     {
         if (ByHull.TryGetValue(hull, out var d) && d != null) return d;
-        var line = hull.Waterline;
+        var line = hull.TryGetComponent(out HullVisuals visuals) ? visuals.Waterline : null;
         d = line != null ? Make(hull, rb, line, maxDrops) : null;
         if (d != null) ByHull[hull] = d;
         return d;
